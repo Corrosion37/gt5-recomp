@@ -283,6 +283,8 @@ static const struct { const char* name; const char* en; const char* zh; } k_whee
     { "down", "D-pad down", "十字键下" }, { "left", "D-pad left", "十字键左" },
     { "throttle", "Throttle on a button", "用按钮代替油门" }, { "brake", "Brake on a button", "用按钮代替刹车" },
     { "clutch", "Clutch on a button", "用按钮代替离合" },
+    /* [wheelsong] the port's own, for your own music (GT5_MUSIC): the game never sees these two */
+    { "songnext", "Your music: next song", "自己的音乐：下一首" }, { "songprev", "Your music: previous song", "自己的音乐：上一首" },
 };
 static const char* const k_axis[GT5_WHEEL_AXES] = { "X", "Y", "Z", "RX", "RY", "RZ", "S0", "S1" };
 static const struct { const char* name; const char* en; const char* zh; } k_pedal[3] = {

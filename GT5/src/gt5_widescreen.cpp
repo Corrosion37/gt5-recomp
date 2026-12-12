@@ -42,6 +42,8 @@
 // reads c[133]) and whose c[133] holds a box, not the no-box value -1, 1, 1, -1, gets c[133].xy moved right
 // by the canvas's left edge in clip space, 1 - (16/9) / shape. The scissor boxes (placed right by the game),
 // the y edges and every other draw are left as they are, and every renderer gets the same constants.
+// The same font has a second box for the text in a list that scrolls, c[131], made the same way and moved the same
+// way (list_mask below).
 // GT5_TEXT_CLIP=0 leaves the game's boxes as they are.
 #include <math.h>
 #include <stdint.h>
@@ -344,14 +346,15 @@ Found find_shape_constants()
 
 // ---- the text clip boxes (see the top) ----------------------------------------------------------------------
 
-const uint32_t kClipBox = 133, kClipEdge = 134, kTextBounds = 128;   // the font's vertex constants
+const uint32_t kClipBox = 133, kClipEdge = 134, kTextBounds = 128, kListMask = 131;   // the font's vertex constants
 const uint32_t kNoBox[4] = {0xBF800000u, 0x3F800000u, 0x3F800000u, 0xBF800000u};   // -1, 1, 1, -1
 float s_box_shift;                       // the canvas's left edge in clip space
 uint32_t s_box_done[4], s_bounds_done[4];   // c[133] as moved here last, and c[128] then (the text's own size)
+uint32_t s_mask_done[4];                 // c[131] as moved here last
 const rsx_dispatch* s_vp_rsx;            // the font test, kept for one program: its dispatcher, start slot and
 uint32_t s_vp_start = ~0u, s_vp_loads;   // how many program words had been loaded when it was made
 bool s_vp_font;
-unsigned s_box_logged;
+unsigned s_box_logged, s_mask_logged;
 
 // The font's vertex program: an ADD reading c[133] (position - box) and a MUL by c[134] whose vector result
 // goes to output o[9] (TEXCOORD2). NV40 transform program words as rsx_vp_decompiler.c reads them: D1
@@ -380,8 +383,40 @@ bool font_program(const rsx_dispatch* rsx)
     return s_vp_font;
 }
 
+// Text inside a list that scrolls has a second box, c[131] = left, top, 1 / width, -1 / height: the program
+// hands (position - c[131].xy) * c[131].zw on as the place in a mask that fades the list's edges, and the mask is
+// empty outside 0..1. The game works out its left edge for a 16:9 canvas as well, so in a wider one the text to the
+// right of it was gone while its row and buttons were there (Giovana's report, the Master Mod's debug menu at
+// 21:9). Moved alone, the text was still cut at 0.12 and 0.88 of the box's width: the mask is a picture the game
+// draws on the same canvas, so what fills it at 16:9 fills only its middle, 16:9 / shape of it, in a wider one. So
+// the box is made wider by that much too, round the same middle. Text without a list has zeros there, and the same
+// constant holds other numbers for other text effects: only a box with a size that makes sense is changed.
+void list_mask(rsx_dispatch* rsx)
+{
+    uint32_t* mask = rsx->constants[kListMask];
+    if (!(mask[3] >> 31) || !memcmp(mask, s_mask_done, 16)) return;   // no height, or moved already
+    float v[4];
+    memcpy(v, mask, sizeof v);
+    if (!(fabsf(v[0]) <= 4.0f) || !(fabsf(v[1]) <= 4.0f)) return;     // not a place on the screen (or NaN)
+    if (!(v[2] >= 0.1f && v[2] <= 1000.0f) || !(v[3] <= -0.1f && v[3] >= -1000.0f)) return;
+    if (!font_program(rsx)) return;
+    const float left = v[0] + s_box_shift, wide = 1.0f / v[2], k = 1.0f - s_box_shift;   // k: 16:9 / shape
+    const float was = v[0];
+    v[0] = left - 0.5f * s_box_shift / k * wide;
+    v[2] *= k;
+    memcpy(mask, v, sizeof v);
+    memcpy(s_mask_done, mask, 16);
+    rsx->const_gen++;
+    if (s_mask_logged < 4) {
+        s_mask_logged++;
+        fprintf(stderr, "[widescreen] text list box x %.4f..%.4f -> %.4f..%.4f (its mask's picture %.4f..%.4f)%s\n", was,
+                was + wide, left, left + wide, v[0], v[0] + 1.0f / v[2], s_mask_logged == 4 ? " (no more of these lines)" : "");
+    }
+}
+
 void text_clip_hook(rsx_dispatch* rsx)
 {
+    list_mask(rsx);
     uint32_t* box = rsx->constants[kClipBox];
     if (!memcmp(box, kNoBox, sizeof kNoBox)) return;               // no box: the whole screen
     const uint32_t* bounds = rsx->constants[kTextBounds];

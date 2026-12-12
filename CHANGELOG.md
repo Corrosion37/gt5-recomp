@@ -9,6 +9,25 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 12 Dec 2026
 
+🏷️ Released as **v0.1.231**
+
+🖥️ **Ultrawide: missing text in lists that scroll** (Giovana 575)
+- Wider than 16:9, the names on the right of a scrolling list, and the values in its boxes, were cut or gone: the Master Mod's debug menu showed rows of buttons with no names. Text in such a list is cut by a second box, which the game places for a 16:9 picture. v0.1.135 only moved the first one. It is now in its place, and as wide as the list.
+- Checked here at 21:9: that menu on Europe 2.11, and the game's own manual on Europe 1.00. The picture at 16:9 is as before.
+
+👥 **Name your B-Spec drivers** (Giovana 575)
+- New window: **Mods** > **Save backups** > **B-Spec drivers...** shows the drivers in your team and lets you give them a name of your own, up to 24 letters. The whole save is backed up first, so Restore a backup... undoes it. A driver has to be in your team already.
+- Without the launcher: `save_edit.py drivers` and `save_edit.py name-drivers --name "1=M. Silva"`.
+- Checked here on Europe 1.00: the new name, with accents and quotes, shows under My Drivers in B-Spec. On a 2.11 save the window was tried on a copy, but not in the game: to be confirmed by players.
+
+🎵 **Wheel buttons for the next and previous song of your own music** (partygiz)
+- F1 > **Controls** > **Wheel** has two new rows at the end, **Your music: next song** and **Your music: previous song**: pick a button of your wheel for each. The launcher's controls profiles have them too, and `PS3_WHEEL_BUTTONS` knows them as `songnext` and `songprev`. Nothing is set until you do.
+- Checked here with the test wheel and four songs, on the track. Not tried with a real wheel: to be confirmed by players.
+
+🔎 **DirectX 12: a better report when the graphics stop** (RealLaugh, #143)
+- The stop on an Intel Arc card has not been found yet: nothing in our drawing was wrong in the tests here, on an NVIDIA card. To find it, the report made after a stop now names the draw the card was at, with its shaders and textures.
+- The extra tracking this needs comes on by itself after a stop, as before, but for the next ten starts and not just one, so a stop that takes a while to come back is caught too.
+
 🏷️ Released as **v0.1.230**
 
 🔧 **DirectX 12: the graphics stopping on AMD cards at 1440p and up, or with FSR** (YouSunkMyBattleship, #140; Miichi5, #129)

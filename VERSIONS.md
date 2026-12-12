@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.231](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.231) | 12 Dec 2026 | Ultrawide: missing text in lists that scroll; name your B-Spec drivers; wheel buttons for your own music; a better report when the graphics stop |
 | [v0.1.230](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.230) | 12 Dec 2026 | DX12: AMD cards no longer stop at 1440p and up or with FSR (to be confirmed by players) (#140, #129) |
 | [v0.1.229](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.229) | 12 Dec 2026 | Launcher: remove many gifts at once in Garage and gifts (Select all, Ctrl and Shift) |
 | [v0.1.228](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.228) | 11 Dec 2026 | Launcher: change the licence results in your save (Mods > Save backups > Licences) |

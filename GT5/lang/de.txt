@@ -584,6 +584,8 @@ PS button	PS-Taste
 Throttle on a button	Gas auf einer Taste
 Brake on a button	Bremse auf einer Taste
 Clutch on a button	Kupplung auf einer Taste
+Your music: next song	Eigene Musik: nächster Titel
+Your music: previous song	Eigene Musik: voriger Titel
 Throttle	Gas
 Clutch	Kupplung
 1080p (sharper)	1080p (schärfer)
@@ -1406,6 +1408,12 @@ Checking the processors	Prozessoren werden geprüft
 The processors were checked again.	Die Prozessoren wurden erneut geprüft.
 # launcher: the Licences window (Mods > Save backups)
 Licences...	Lizenzen...
+B-Spec drivers	B-Spec-Fahrer
+B-Spec drivers...	B-Spec-Fahrer...
+The names of the B-Spec drivers in your team, up to {0} letters each. Change them, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. Close the game first.	Die Namen der B-Spec-Fahrer in deinem Team, je bis zu {0} Buchstaben. Ändere sie und klicke auf Speichern. Vorher wird der ganze Spielstand gesichert, mit „Sicherung wiederherstellen...“ auf der Mods-Seite lässt es sich rückgängig machen. Schließe zuerst das Spiel.
+No B-Spec driver is in this save yet. Take one on in GT Mode's B-Spec first.	In diesem Spielstand gibt es noch keinen B-Spec-Fahrer. Nimm zuerst einen im B-Spec des GT-Modus unter Vertrag.
+Every driver needs a name.	Jeder Fahrer braucht einen Namen.
+Nothing to change: the save already has those names.	Nichts zu ändern: Der Spielstand hat diese Namen schon.
 Licences	Lizenzen
 The medal you have in each licence test. Click a test to change it, or use the list at the end of the row for all ten, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. When all ten tests of a licence have a medal, the licence is complete and the game gives its prize cars the next time you go into GT Mode. Close the game first.	Deine Medaille in jeder Lizenzprüfung. Klicke auf eine Prüfung, um sie zu ändern, oder nimm die Liste am Ende der Zeile für alle zehn und drücke dann Speichern. Vorher wird der ganze Spielstand gesichert, also macht Sicherung wiederherstellen... auf der Seite Mods es rückgängig. Wenn alle zehn Prüfungen einer Lizenz eine Medaille haben, ist die Lizenz geschafft, und das Spiel gibt dir beim nächsten Betreten des GT-Modus die Preisautos. Schließe zuerst das Spiel.
 Not done	Offen

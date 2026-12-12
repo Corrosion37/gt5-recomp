@@ -199,6 +199,7 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | Hide the HUD? | Yes: **F7** ([more](docs/FAQ.md#hide-hud)). |
 | Screenshots? | Yes: **F8** saves the picture as a PNG ([more](docs/FAQ.md#screenshots)). |
 | Change my credits, level or licences? | Yes: launcher, Mods, Credits and levels ([more](docs/MODS-AND-SAVES.md#save-edit)) and Licences ([more](docs/MODS-AND-SAVES.md#licence-edit)). |
+| Rename my B-Spec drivers? | Yes: launcher, Mods, B-Spec drivers ([more](docs/MODS-AND-SAVES.md#driver-names)). |
 | A profile picture of my own? | Yes: launcher, Mods, Profile pictures ([more](docs/MODS-AND-SAVES.md#profile-pictures)). |
 | Show the game on my Discord profile? | Yes, as an option, with an application ID of your own ([more](docs/FAQ.md#discord)). |
 | SimHub dashboards, rev lights, bass shakers? | Yes, as an option: car data over UDP ([more](docs/FAQ.md#car-data)). |

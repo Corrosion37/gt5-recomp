@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-r"""Show and change the credits, the A-Spec and B-Spec levels, the licences, the garage and the gifts in GT5's save.
+r"""Show and change the credits, the A-Spec and B-Spec levels, the licences, the garage, the gifts and the names of the
+B-Spec drivers in GT5's save.
 
 Run it with the install's own Python, from the GT5 folder, with the game closed:
 
@@ -8,6 +9,8 @@ Run it with the install's own Python, from the GT5 folder, with the game closed:
     ..\venv\Scripts\python.exe scripts\save_edit.py set --aspec-level 20 --bspec-level 20
     ..\venv\Scripts\python.exe scripts\save_edit.py licences
     ..\venv\Scripts\python.exe scripts\save_edit.py set-licences --set B=gold --set A-3=silver
+    ..\venv\Scripts\python.exe scripts\save_edit.py drivers
+    ..\venv\Scripts\python.exe scripts\save_edit.py name-drivers --name "1=M. Silva"
     ..\venv\Scripts\python.exe scripts\save_edit.py garage
     ..\venv\Scripts\python.exe scripts\save_edit.py add-car --label s14_silvia_qs_aero_96
 
@@ -18,6 +21,8 @@ Commands:
   licences    List the 60 licence tests (B, A, IC, IB, IA and S, ten each) and the medal you have in each.
   set-licences  --set WHAT=RESULT, as many times as you like, done in order. WHAT is a licence (B), one of its tests
               (B-7) or all; RESULT is gold, silver, bronze or none (not done yet).
+  drivers     List the B-Spec drivers in your team: their place in the team and their names.
+  name-drivers  --name N=NAME, as many times as you like: give the driver in place N another name. Up to 24 letters.
   garage      List the cars in the garage (number, name, colour, the one you drive) and the gifts waiting in
               GT Mode's Gifts (car coupons and paint items).
   cars        List the cars the game itself can give (the labels add-car takes), read from the save's db\system.db.
@@ -37,6 +42,7 @@ Options:
   --gt5 DIR        The GT5 folder (default: the one this script is in).
   --title-id ID    Which save, when there is more than one release's (e.g. BCES00569).
   --set WHAT=RESULT  set-licences: see above.
+  --name N=NAME    name-drivers: see above.
   --label L        add-car: the car's label, as `cars` lists it (e.g. beat_f_92).
   --id N           remove-car: the car's number in `garage`; remove-gift: the gift's number.
   --ids LIST       remove-gift: several gifts' numbers, with commas and ranges (3,7-900).
@@ -56,7 +62,8 @@ that depend on the game's version, then the sizes of two blocks) followed by the
 signed numbers of 1, 2, 4 and 8 bytes, 05 a float, 06 bytes with a length, 07 a name from the table, 08 a
 list, 09 a map, 0A an object, 0C 0D 0E 0F unsigned numbers of 1, 2, 4 and 8 bytes, 00 nothing. The first
 block is the game's own tree of settings and progress (user_profile/cash, aspec_point, bspec_point,
-aspec_lv, bspec_lv); the second holds one SQLite database (the garage and the event results). Numbers are
+aspec_lv, bspec_lv, residence/pool with one block of bytes for each B-Spec driver: its name is the 64 bytes
+from byte 10 on); the second holds one SQLite database (the garage and the event results). Numbers are
 changed in place, so the file keeps its size and everything else in it its place.
 
 The licence tests are rows of that database (t_license): category 0 to 5 is B, A, IC, IB, IA, S, category_index 0 to 9
@@ -129,7 +136,7 @@ def _names(b, off):
 
 def _walk(b, p, tab, spans, path, depth=0):
     """One value at p: returns (a key for it when it can be one, the place after it). Plain numbers are noted
-    in spans as path -> (place of the kind byte, kind)."""
+    in spans as path -> (place of the kind byte, kind); so are blocks of bytes (kind 6)."""
     if depth > 64:
         raise Layout("values nested too deep")
     t = b[p]
@@ -168,14 +175,14 @@ def _walk(b, p, tab, spans, path, depth=0):
         raise Layout("a value of a kind not known (%#x)" % t)
     if p > len(b):
         raise Layout("a value runs past the end")
-    if spans is not None and t in FMT:
+    if spans is not None and (t in FMT or t == 6):
         spans["/".join(path)] = (at, t)
     return key, p
 
 
 def read_file(path):
     """The file's bytes and, for the first block, where each plain number is: path -> (offset in the file of
-    the number itself, kind)."""
+    the number itself, kind). A block of bytes (kind 6) has the offset of its length."""
     return parse(Path(path).read_bytes())
 
 
@@ -911,7 +918,110 @@ def cmd_set_licences(a):
     return edit(a, change, said)
 
 
-COMMANDS = {"show": cmd_show, "set": cmd_set, "licences": cmd_licences, "set-licences": cmd_set_licences, "garage": cmd_garage, "cars": cmd_cars, "add-car": cmd_add_car,
+# ---------------------------------------------------------------- the B-Spec drivers' names (block 1)
+# user_profile/residence/pool/<0-5>/data, one block of bytes a driver (144 bytes on 1.00, 160 on 2.11): its version, its
+# own length, a byte whose upper half is 1 for a B-Spec driver and 15 for an empty place, a byte not known, then the
+# name: 64 bytes, UTF-8, ended by a zero; the driver's country ("RU") comes right after it.
+POOL = "user_profile/residence/pool/%d/data"
+POOL_MAX = 16
+NAME_AT, NAME_ROOM = 10, 64
+NAME_LETTERS = 24
+
+
+def driver_rows(raw, spans):
+    """[(place 1.., name, offset in the file of the name)] of the drivers in the team."""
+    if POOL % 0 not in spans:
+        raise Fail("layout", "The save has no list of B-Spec drivers; nothing was changed")
+    out = []
+    for i in range(POOL_MAX):
+        if POOL % i not in spans:
+            break
+        at, t = spans[POOL % i]
+        n = struct.unpack_from(">I", raw, at)[0] if t == 6 else 0
+        d = raw[at + 4:at + 4 + n]
+        if n < NAME_AT + NAME_ROOM + 2 or struct.unpack_from(">I", d, 4)[0] != n or d[8] >> 4 not in (1, 15):
+            raise Fail("layout", "The save's B-Spec drivers are laid out in a way this tool does not know; nothing was "
+                                 "changed")
+        name, end, rest = d[NAME_AT:NAME_AT + NAME_ROOM].partition(b"\0")
+        try:
+            name = name.decode("utf-8")
+        except UnicodeDecodeError:
+            end = b""
+        if not end or any(rest):
+            raise Fail("layout", "A B-Spec driver's name is not as this tool knows it; nothing was changed")
+        if d[8] >> 4 == 1 and name:
+            out.append((i + 1, name, at + 4 + NAME_AT))
+    return out
+
+
+def driver_view(rows):
+    return [{"n": n, "name": name} for n, name, _ in rows]
+
+
+def cmd_drivers(a):
+    tid, game, _ = save_folders(a.gt5, a.title_id)
+    rows = driver_rows(*read_file(game))
+    text = "\n".join(["%s: %d B-Spec driver(s)" % (tid, len(rows))] + ["  %d  %s" % (n, name) for n, name, _ in rows])
+    return {"title_id": tid, "letters": NAME_LETTERS, "drivers": driver_view(rows)}, text
+
+
+def cmd_name_drivers(a):
+    want = {}
+    for s in a.name or []:
+        m = re.fullmatch(r"\s*(\d+)\s*=(.*)", s, re.S)
+        name = " ".join(m.group(2).split()) if m else ""
+        if not name or len(name) > NAME_LETTERS or not name.isprintable() or len(name.encode("utf-8", "replace")) >= NAME_ROOM:
+            raise Fail("range", "--name %s: use the driver's place, = and a name of 1 to %d letters" % (s, NAME_LETTERS))
+        want[int(m.group(1))] = name
+    if not want:
+        raise Fail("nothing", 'Name at least one driver with --name (e.g. --name "1=M. Silva")')
+    import save_backup
+    if save_backup.game_running() and not a.force:
+        raise Fail("game", "Close the game first: it keeps the save in memory and writes it back")
+    tid, game, bkup = save_folders(a.gt5, a.title_id)
+
+    def change(path):
+        """The file with the new names, and how many were new."""
+        raw, spans = read_file(path)
+        rows = {n: (name, at) for n, name, at in driver_rows(raw, spans)}
+        missing = sorted(set(want) - set(rows))
+        if missing:
+            raise Fail("nodriver", "There is no B-Spec driver in place %s" % ", ".join(map(str, missing)))
+        out, new = bytearray(raw), 0
+        for n, name in want.items():
+            old, at = rows[n]
+            if old != name:
+                out[at:at + NAME_ROOM] = name.encode("utf-8").ljust(NAME_ROOM, b"\0")
+                new += 1
+        out = bytes(out)
+        return out, new, driver_rows(*parse(out))
+
+    data, new, rows = change(game)
+    r = {"title_id": tid, "letters": NAME_LETTERS, "changed": new, "backup": "", "drivers": driver_view(rows),
+         "second_copy": "none" if bkup is None else "changed"}
+    if not new:
+        return r, "Nothing to change: the drivers already have those names."
+    second = None
+    if bkup is not None:
+        try:
+            second = change(bkup)[0]
+        except Fail:
+            r["second_copy"] = "left"
+    try:
+        made = save_backup.backup(a.gt5, "before the save was edited", True)
+    except save_backup.Fail as e:
+        raise Fail("backup", "The save couldn't be backed up first (%s); nothing was changed" % e.text)
+    r["backup"] = made["name"]
+    write_file(game, data)
+    if second is not None:
+        write_file(bkup, second)
+    text = "Saved: %d name(s) changed. The save as it was is in %s (GT5\\save_backups)." % (new, made["name"])
+    if r["second_copy"] == "left":
+        text += " The game's second copy of the save (-BKUP) was different and was left as it was."
+    return r, text
+
+
+COMMANDS = {"show": cmd_show, "set": cmd_set, "drivers": cmd_drivers, "name-drivers": cmd_name_drivers, "licences": cmd_licences, "set-licences": cmd_set_licences, "garage": cmd_garage, "cars": cmd_cars, "add-car": cmd_add_car,
             "remove-car": cmd_remove_car, "add-paint": cmd_add_paint, "remove-gift": cmd_remove_gift}
 
 
@@ -924,6 +1034,7 @@ def main():
     ap.add_argument("--aspec-exp", type=int)
     ap.add_argument("--bspec-exp", type=int)
     ap.add_argument("--set", action="append", metavar="WHAT=RESULT")
+    ap.add_argument("--name", action="append", metavar="N=NAME")
     ap.add_argument("--label")
     ap.add_argument("--id", type=int)
     ap.add_argument("--ids", metavar="LIST")

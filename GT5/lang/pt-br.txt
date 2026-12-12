@@ -584,6 +584,8 @@ PS button	Botão PS
 Throttle on a button	Acelerador em um botão
 Brake on a button	Freio em um botão
 Clutch on a button	Embreagem em um botão
+Your music: next song	Sua música: próxima faixa
+Your music: previous song	Sua música: faixa anterior
 Throttle	Acelerador
 Clutch	Embreagem
 1080p (sharper)	1080p (mais nítido)
@@ -1406,6 +1408,12 @@ Checking the processors	Verificando os processadores
 The processors were checked again.	Os processadores foram verificados de novo.
 # launcher: the Licences window (Mods > Save backups)
 Licences...	Licenças...
+B-Spec drivers	Pilotos B-Spec
+B-Spec drivers...	Pilotos B-Spec...
+The names of the B-Spec drivers in your team, up to {0} letters each. Change them, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. Close the game first.	Os nomes dos pilotos B-Spec da sua equipe, com até {0} letras cada. Altere-os e clique em Salvar. Antes é feito um backup de todo o save, então "Restaurar um backup..." na página Mods desfaz a mudança. Feche o jogo antes.
+No B-Spec driver is in this save yet. Take one on in GT Mode's B-Spec first.	Este save ainda não tem nenhum piloto B-Spec. Contrate um primeiro no B-Spec do Modo GT.
+Every driver needs a name.	Todo piloto precisa de um nome.
+Nothing to change: the save already has those names.	Nada a mudar: o save já tem esses nomes.
 Licences	Licenças
 The medal you have in each licence test. Click a test to change it, or use the list at the end of the row for all ten, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. When all ten tests of a licence have a medal, the licence is complete and the game gives its prize cars the next time you go into GT Mode. Close the game first.	A medalha que você tem em cada teste de licença. Clique em um teste para mudar, ou use a lista no fim da linha para os dez, e clique em Salvar. Antes é feito um backup do save inteiro, então Restaurar um backup... na página Mods desfaz tudo. Quando os dez testes de uma licença têm medalha, a licença está completa e o jogo dá os carros de prêmio na próxima vez que você entrar no Modo GT. Feche o jogo antes.
 Not done	Não feito

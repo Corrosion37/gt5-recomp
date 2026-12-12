@@ -63,6 +63,7 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 | What | Turn on | Send |
 |---|---|---|
 | Licences on a 2.xx save | Mods > Save backups > **Licences...** (it keeps the save it replaces) | whether GT Mode gave the prize cars and the licence menu shows the results |
+| B-Spec driver names on a 2.xx save | Mods > Save backups > **B-Spec drivers...** (it keeps the save it replaces) | whether the new name shows under My Drivers in B-Spec |
 | Garage and gifts on a real save | Mods > Save backups > **Garage and gifts...** (it keeps the save it replaces) | what the game did with the coupon or the removed car |
 | The installer on a Japanese or Chinese Windows | `GT5-Installer.bat` | `GT5\logs\install.log` (it is in **Make a report**) |
 

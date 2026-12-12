@@ -584,6 +584,8 @@ PS button	Bouton PS
 Throttle on a button	Accélérateur sur un bouton
 Brake on a button	Frein sur un bouton
 Clutch on a button	Embrayage sur un bouton
+Your music: next song	Votre musique : titre suivant
+Your music: previous song	Votre musique : titre précédent
 Throttle	Accélérateur
 Clutch	Embrayage
 1080p (sharper)	1080p (plus net)
@@ -1406,6 +1408,12 @@ Checking the processors	Vérification des processeurs
 The processors were checked again.	Les processeurs ont été vérifiés à nouveau.
 # launcher: the Licences window (Mods > Save backups)
 Licences...	Permis...
+B-Spec drivers	Pilotes B-Spec
+B-Spec drivers...	Pilotes B-Spec...
+The names of the B-Spec drivers in your team, up to {0} letters each. Change them, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. Close the game first.	Les noms des pilotes B-Spec de votre équipe, {0} lettres au plus chacun. Modifiez-les, puis cliquez sur Enregistrer. Toute la sauvegarde est d'abord copiée : « Restaurer une copie... » sur la page Mods permet de revenir en arrière. Fermez d'abord le jeu.
+No B-Spec driver is in this save yet. Take one on in GT Mode's B-Spec first.	Cette sauvegarde n'a pas encore de pilote B-Spec. Engagez-en un d'abord dans le B-Spec du mode GT.
+Every driver needs a name.	Chaque pilote doit avoir un nom.
+Nothing to change: the save already has those names.	Rien à changer : la sauvegarde a déjà ces noms.
 Licences	Permis
 The medal you have in each licence test. Click a test to change it, or use the list at the end of the row for all ten, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. When all ten tests of a licence have a medal, the licence is complete and the game gives its prize cars the next time you go into GT Mode. Close the game first.	La médaille que vous avez à chaque épreuve de permis. Cliquez sur une épreuve pour la changer, ou utilisez la liste au bout de la ligne pour les dix, puis Enregistrer. Toute la sauvegarde est copiée avant, donc Restaurer une copie... sur la page Mods annule tout. Quand les dix épreuves d'un permis ont une médaille, le permis est complet et le jeu donne ses voitures de prix la prochaine fois que vous entrez dans le mode GT. Fermez d'abord le jeu.
 Not done	Pas faite

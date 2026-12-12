@@ -961,6 +961,8 @@ namespace Gt5Launcher
             { "prof.btn.sh", new[] { "Shifter button {0}", "换挡器按键 {0}" } },
             { "prof.gear", new[] { "Gear {0}", "{0} 挡" } },
             { "prof.gearr", new[] { "Reverse gear", "倒挡" } },
+            { "prof.songnext", new[] { "Your music: next song", "自己的音乐：下一首" } },
+            { "prof.songprev", new[] { "Your music: previous song", "自己的音乐：上一首" } },
             { "prof.curves", new[] { "Response", "响应" } },
             { "prof.curves.help", new[] { "Dead zone: the first part of the travel does nothing. End: the last part already gives all. Linearity: above 1 is gentler at first, below 1 quicker. Least: the smallest movement past the centre gives this much (with a dead zone of 0). Most: the most it gives.", "死区：行程的开始部分不起作用。末端：行程的最后部分已是全量。线性度：大于 1 起初更柔和，小于 1 更快。最小：越过中心的最小移动给出这么多（死区为 0 时）。最大：给出的最大值。" } },
             { "prof.own", new[] { "Tick a row to give it a curve of its own. Not ticked, it responds as it does now, as its numbers show.",
@@ -1168,6 +1170,7 @@ namespace Gt5Launcher
             { "ge.full", new[] { "Gifts is full.", "礼物已满。" } },
             // Licences (scripts\save_edit.py licences / set-licences).
             { "mods.saves.lic", new[] { "Licences...", "驾照..." } },
+            { "mods.saves.drv", new[] { "B-Spec drivers...", "B-Spec 车手..." } },
             { "lc.title", new[] { "Licences", "驾照" } },
             { "lc.intro", new[] { "The medal you have in each licence test. Click a test to change it, or use the list at the end of the row for all ten, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. When all ten tests of a licence have a medal, the licence is complete and the game gives its prize cars the next time you go into GT Mode. Close the game first.",
                                   "每项驾照测试中你获得的奖牌。点击某项测试即可更改，或用行末的列表一次设置全部十项，然后按“保存”。修改前会先备份整个存档，可用模组页面的“恢复备份...”撤销。某个驾照的十项测试都有奖牌时，该驾照即完成，下次进入 GT 模式时游戏会发放奖励车辆。请先关闭游戏。" } },
@@ -1180,6 +1183,11 @@ namespace Gt5Launcher
             { "lc.every", new[] { "Set every test...", "设置所有测试..." } },
             { "lc.same", new[] { "Nothing to change: the save already has those medals.", "无需更改：存档中已是这些奖牌。" } },
             { "lc.new", new[] { "This save has no licence tests yet. Open the licences in GT Mode once, then try again.", "此存档还没有驾照测试。请先在 GT 模式中打开一次驾照，然后再试。" } },
+            { "dn.title", new[] { "B-Spec drivers", "B-Spec 车手" } },
+            { "dn.intro", new[] { "The names of the B-Spec drivers in your team, up to {0} letters each. Change them, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. Close the game first.", "您车队中 B-Spec 车手的名字，每个最多 {0} 个字符。修改后按“保存”。会先备份整个存档，因此可以用“模组”页上的“还原备份...”撤销。请先关闭游戏。" } },
+            { "dn.none", new[] { "No B-Spec driver is in this save yet. Take one on in GT Mode's B-Spec first.", "此存档中还没有 B-Spec 车手。请先在 GT 模式的 B-Spec 中招募一名。" } },
+            { "dn.empty", new[] { "Every driver needs a name.", "每位车手都需要一个名字。" } },
+            { "dn.same", new[] { "Nothing to change: the save already has those names.", "无需更改：存档中已是这些名字。" } },
             { "mods.saves.pics", new[] { "Profile pictures...", "个人资料图片..." } },
             { "pp.title", new[] { "Profile pictures", "个人资料图片" } },
             { "pp.intro", new[] { "Your profile pictures from the game. To make one, go to GT Mode > Basic Information > Take Profile Picture in the game and pick any of the nine. Then choose it here and use a picture of your own: it is cut to a square and saved over the game's picture. Leave GT Mode and go back in to see it. The game's picture is kept, so Put the game's back undoes it.",
@@ -3304,6 +3312,132 @@ namespace Gt5Launcher
             string label = pick.SelectedItems[0].Text;
             if (!labels.Contains(label)) { state.Text = T.Get("ge.nolabel"); return; }
             Change(new List<string> { "add-car", "--label", label, "--count", ((int)count.Value).ToString(CultureInfo.InvariantCulture) }, true);
+        }
+    }
+
+    // ---- B-Spec drivers (Mods page, Save backups): scripts\save_edit.py's drivers and name-drivers --------------------
+    // One box for each driver in the team. Save sends only the names that differ; the script backs the save up first.
+    class DriversForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        const int Rows = 6;                                   // the places in the game's team
+        readonly Paths P;
+        readonly Func<bool> gameRunning;
+        readonly Label[] place = new Label[Rows];
+        readonly TextBox[] box = new TextBox[Rows];
+        readonly string[] number = new string[Rows], saved = new string[Rows];
+        readonly Label state;
+        readonly FlatButton save;
+        int count;
+        bool busy;
+
+        public DriversForm(Paths p, Func<bool> running)
+        {
+            P = p; gameRunning = running;
+            Text = T.Get("dn.title");
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int x = 20, y = 16;
+            Controls.Add(new Label { Text = T.Get("dn.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            var intro = new Label { Text = string.Format(T.Get("dn.intro"), 24), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(520, 0), AutoSize = true };
+            Controls.Add(intro);
+            y += intro.PreferredHeight + 14;
+            for (int i = 0; i < Rows; i++)
+            {
+                place[i] = new Label { AutoSize = false, Location = new Point(x, y), Size = new Size(30, 26), TextAlign = ContentAlignment.MiddleLeft, Visible = false };
+                box[i] = new TextBox { Location = new Point(x + 34, y), Width = 300, MaxLength = 24, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle, Visible = false };
+                box[i].TextChanged += delegate { if (!busy) { state.Text = ""; Draw(); } };
+                Controls.Add(place[i]); Controls.Add(box[i]);
+                y += 34;
+            }
+            y += 8;
+            ClientSize = new Size(560, y + 100);
+            state = new Label { ForeColor = Look.Text, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, y), Size = new Size(520, 44), TextAlign = ContentAlignment.MiddleLeft };
+            Controls.Add(state);
+            save = new FlatButton(T.Get("cs.save"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(290, y + 52), Size = new Size(120, 34), Enabled = false };
+            save.Click += delegate { Save(); };
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(420, y + 52), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(save); Controls.Add(close);
+            Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } ReadSave(); };
+        }
+
+        void Draw()
+        {
+            bool differs = false;
+            for (int i = 0; i < Rows; i++)
+            {
+                place[i].Visible = box[i].Visible = i < count;
+                box[i].Enabled = !busy;
+                if (i < count && box[i].Text.Trim() != saved[i]) differs = true;
+            }
+            save.Enabled = !busy && differs;
+        }
+
+        void Fill(Dictionary<string, object> r)
+        {
+            count = 0;
+            foreach (var d in ModTools.Rows(r, "drivers"))
+            {
+                if (count == Rows) break;
+                number[count] = ModTools.Str(d, "n");
+                place[count].Text = number[count];
+                box[count].Text = saved[count] = ModTools.Str(d, "name");
+                count++;
+            }
+        }
+
+        string Why(Dictionary<string, object> r, string o, string e)
+        {
+            switch (ModTools.Str(r, "why"))
+            {
+                case "nosave": return T.Get("save.nosave");
+                case "game": return T.Get("fail.game");
+                case "layout": case "many": return T.Get("se.layout");
+            }
+            return string.Format(T.Get("se.fail"), r != null ? ModTools.Str(r, "text") : ModTools.LastLine(o, e));
+        }
+
+        void ReadSave()
+        {
+            busy = true; Draw();
+            state.Text = T.Get("se.wait");
+            ModTools.Run(this, P, new List<string> { ModTools.SaveEditTool(P), "drivers", "--json" }, delegate (int code, string o, string e)
+            {
+                var r = ModTools.Json(o);
+                if (code != 0 || r == null || !ModTools.True(r, "ok")) state.Text = Why(r, o, e);
+                else { Fill(r); state.Text = count > 0 ? "" : T.Get("dn.none"); }
+                busy = false; Draw();
+            });
+        }
+
+        void Save()
+        {
+            if (busy) return;
+            if (gameRunning != null && gameRunning()) { state.Text = T.Get("fail.game"); return; }
+            var a = new List<string> { ModTools.SaveEditTool(P), "name-drivers", "--json" };
+            for (int i = 0; i < count; i++)
+            {
+                string name = box[i].Text.Trim();
+                if (name == "") { state.Text = T.Get("dn.empty"); return; }
+                if (name != saved[i]) { a.Add("--name"); a.Add(number[i] + "=" + name); }
+            }
+            busy = true; Draw();
+            state.Text = T.Get("se.saving");
+            ModTools.Run(this, P, a, delegate (int code, string o, string e)
+            {
+                var r = ModTools.Json(o);
+                if (code != 0 || r == null || !ModTools.True(r, "ok")) { state.Text = Why(r, o, e); busy = false; Draw(); return; }
+                Fill(r);
+                string zip = ModTools.Str(r, "backup");
+                state.Text = zip == "" ? T.Get("dn.same") : string.Format(T.Get("se.saved"), zip);
+                if (ModTools.Str(r, "second_copy") == "left") state.Text += " " + T.Get("ge.left");
+                busy = false; Draw();
+            });
         }
     }
 
@@ -8582,7 +8716,7 @@ namespace Gt5Launcher
             public Panel Draw;
         }
         static readonly string[] ProfWheelBtns = { "cross", "square", "circle", "triangle", "r1", "l1", "r2", "l2", "select", "start", "r3", "l3",
-                                                   "up", "down", "left", "right", "gear1", "gear2", "gear3", "gear4", "gear5", "gear6", "gearr" };
+                                                   "up", "down", "left", "right", "gear1", "gear2", "gear3", "gear4", "gear5", "gear6", "gearr", "songnext", "songprev" };
         static readonly string[] ProfPadBtns = { "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "l3", "r3",
                                                  "select", "start", "up", "down", "left", "right" };
         static readonly string[] ProfAxes = { "x", "y", "z", "rx", "ry", "rz", "s0", "s1" };
@@ -9013,7 +9147,7 @@ namespace Gt5Launcher
         // A wheel's button: click, then press it on the wheel; × gives the row back to the game.
         int ProfWheelBtnRow(Panel b, string name, int y)
         {
-            string label = name == "gearr" ? T.Get("prof.gearr") : name.StartsWith("gear") ? string.Format(T.Get("prof.gear"), name.Substring(4)) : T.Get("kb.b." + name);
+            string label = name == "gearr" || name.StartsWith("song") ? T.Get("prof." + name) : name.StartsWith("gear") ? string.Format(T.Get("prof.gear"), name.Substring(4)) : T.Get("kb.b." + name);
             var l = new Label { Text = label, AutoSize = false, Size = new Size(245, 26), Location = new Point(0, y + 2), ForeColor = Look.Text,
                                 TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand };
             var btn = new FlatButton("", Look.Panel, Look.NavHot) { Size = new Size(190, 28), Location = new Point(250, y + 1), TextAlign = ContentAlignment.MiddleLeft };
@@ -10544,6 +10678,8 @@ namespace Gt5Launcher
             y += 42;
             var sb7 = PageButton(p, T.Get("mods.saves.lic"), 0, y, 260);
             sb7.Click += delegate { OpenLicences(); };
+            var sb8 = PageButton(p, T.Get("mods.saves.drv"), 270, y, 220);
+            sb8.Click += delegate { OpenDrivers(); };
             y += 46;
 
             // Ghost laps: off unless ticked (GT5_GHOSTS); ticked, the Ghosts window's button shows.
@@ -11113,6 +11249,16 @@ namespace Gt5Launcher
             if (GameRunning() || running) { strip.Note("mods.saves", "fail.game"); return; }
             if (!ModTools.Ready(P, ModTools.SaveEditTool(P))) { strip.Note("mods.saves", "fail.update"); return; }
             using (var f = new LicencesForm(P, GameRunning)) f.ShowDialog(this);
+            RebuildModsPage();
+        }
+
+        // B-Spec drivers (scripts\save_edit.py): the same checks as Credits and levels.
+        void OpenDrivers()
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            if (GameRunning() || running) { strip.Note("mods.saves", "fail.game"); return; }
+            if (!ModTools.Ready(P, ModTools.SaveEditTool(P))) { strip.Note("mods.saves", "fail.update"); return; }
+            using (var f = new DriversForm(P, GameRunning)) f.ShowDialog(this);
             RebuildModsPage();
         }
 

@@ -23,7 +23,7 @@ window, then **Play**.
   speakers ([stereo, 5.1 or 7.1](FAQ.md#surround)).
 - **Mods:** the mods in `GT5\mods` with their settings and their order ([install one from a zip, find one
   other players have shared, or share yours](MODS-AND-SAVES.md#sharing-mods)), [save backups](MODS-AND-SAVES.md#save-backups) (with
-  [credits and levels](MODS-AND-SAVES.md#save-edit), [licences](MODS-AND-SAVES.md#licence-edit) and [garage and gifts](MODS-AND-SAVES.md#garage-edit)), [RPCS3's community patches](MODS-AND-SAVES.md#rpcs3-patches), the
+  [credits and levels](MODS-AND-SAVES.md#save-edit), [licences](MODS-AND-SAVES.md#licence-edit), [B-Spec drivers' names](MODS-AND-SAVES.md#driver-names) and [garage and gifts](MODS-AND-SAVES.md#garage-edit)), [RPCS3's community patches](MODS-AND-SAVES.md#rpcs3-patches), the
   [Master Mod](GAME-VERSIONS.md#game-mods) and other mods for the game's files (with the Master Mod's Debug Cam add-on as a
   tick), texture packs, **Car stats** (a car's weight, power, torque, rev limit, drag, weight split and
   price; [MODDING.md](../MODDING.md) has the details), **Events** (prize money, experience and laps for every

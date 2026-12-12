@@ -584,6 +584,8 @@ PS button	Tasto PS
 Throttle on a button	Acceleratore su un pulsante
 Brake on a button	Freno su un pulsante
 Clutch on a button	Frizione su un pulsante
+Your music: next song	La tua musica: brano successivo
+Your music: previous song	La tua musica: brano precedente
 Throttle	Acceleratore
 Clutch	Frizione
 1080p (sharper)	1080p (più nitido)
@@ -1406,6 +1408,12 @@ Checking the processors	Controllo dei processori
 The processors were checked again.	I processori sono stati controllati di nuovo.
 # launcher: the Licences window (Mods > Save backups)
 Licences...	Patenti...
+B-Spec drivers	Piloti B-Spec
+B-Spec drivers...	Piloti B-Spec...
+The names of the B-Spec drivers in your team, up to {0} letters each. Change them, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. Close the game first.	I nomi dei piloti B-Spec della tua squadra, fino a {0} lettere ciascuno. Modificali e premi Salva. Prima viene fatta una copia di tutto il salvataggio, quindi "Ripristina un backup..." nella pagina Mod annulla la modifica. Chiudi prima il gioco.
+No B-Spec driver is in this save yet. Take one on in GT Mode's B-Spec first.	In questo salvataggio non c'è ancora nessun pilota B-Spec. Ingaggiane prima uno nel B-Spec della modalità GT.
+Every driver needs a name.	Ogni pilota ha bisogno di un nome.
+Nothing to change: the save already has those names.	Niente da cambiare: il salvataggio ha già questi nomi.
 Licences	Patenti
 The medal you have in each licence test. Click a test to change it, or use the list at the end of the row for all ten, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. When all ten tests of a licence have a medal, the licence is complete and the game gives its prize cars the next time you go into GT Mode. Close the game first.	La medaglia che hai in ogni prova di patente. Fai clic su una prova per cambiarla, o usa l'elenco in fondo alla riga per tutte e dieci, poi premi Salva. Prima viene fatto un backup di tutto il salvataggio, quindi Ripristina un backup... nella pagina Mod annulla tutto. Quando tutte e dieci le prove di una patente hanno una medaglia, la patente è completa e il gioco dà le sue auto premio la prossima volta che entri nella modalità GT. Chiudi prima il gioco.
 Not done	Non fatta

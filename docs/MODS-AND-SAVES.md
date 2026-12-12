@@ -86,6 +86,17 @@ Tried in the game on the European 1.00 release: the prize cars arrived and the l
 results. A 2.xx save in the game after a change, and driving a test again afterwards, have not been tried. If the
 game does something odd after a change, put the backup back and please report it.
 
+<a id="driver-names"></a>
+## B-Spec drivers
+
+Launcher > **Mods** > **Save backups** > **B-Spec drivers...** shows the names of the B-Spec drivers in your
+team and lets you change them, with the game closed: up to 24 letters each. The whole save is backed up first,
+so **Restore a backup...** undoes it. A driver has to be in your team already: take one on in GT Mode's B-Spec
+first.
+
+Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_edit.py drivers`, and
+`... save_edit.py name-drivers --name "1=M. Silva"`.
+
 <a id="garage-edit"></a>
 ## Garage and gifts
 

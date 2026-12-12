@@ -54,7 +54,8 @@ int gt5_kb_vk(const char* name);
 
 /* ---- wheel ------------------------------------------------------------------------------------------- */
 
-#define GT5_WHEEL_BUTTONS 32   /* the G27's 23 buttons, Enter and PS ([g29btn]), the d-pad's 4 directions, 3 pedals on buttons */
+#define GT5_WHEEL_BUTTONS 34   /* the G27's 23 buttons, Enter and PS ([g29btn]), the d-pad's 4 directions, 3 pedals on buttons,
+                                * the next and the previous song of your own music ([wheelsong]) */
 #define GT5_WHEEL_AXES    8
 
 typedef struct gt5_wheelmap {
