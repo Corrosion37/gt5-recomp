@@ -10,11 +10,14 @@
 # 2. update_exe.ps1 unlocks the newest update's EBOOT.BIN into GT5\input\EBOOT.elf.
 # Then setup.bat (or setup.ps1) generates and builds the game for that version once (about an hour).
 #
+# Until that build is done the version before is kept (version_change.ps1), and it comes back by itself when an update
+# doesn't install or the game can't be built for it (12 Dec 2026, #144: a build that stopped left no game to play).
+#
 # DLC: a DLC package installs its voucher; the game still needs that licence's key in
 # GT5\hdd0\home\00000001\exdata (README, DLC). Nothing here makes or holds keys.
 #
 # -Rpcs3 is still accepted and ignored (older launchers pass it). For testing: GT5_PKG_NOPAUSE=1 doesn't
-# wait for Enter at the end.
+# wait for Enter at the end. GT5_VERSION_CHANGE=1 (game_version.ps1 sets it): the caller keeps the version before.
 param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$Paths,
       [string]$Gt5 = "", [string]$Rpcs3 = "", [int]$TimeoutMinutes = 30)
 $ErrorActionPreference = "Continue"
@@ -112,6 +115,19 @@ if (Test-Path $chainFile) {
     }
 }
 
+# The versions people have played on this port (version_addrs.py's KNOWN, README). Another one is said in one line, not
+# refused: its updates are Sony's own, but its game code may need something nobody has met yet.
+$tried = @("01.00", "02.01", "02.11", "02.17")
+function Show-Untried([string]$v) {
+    Say "Version $($v -replace '^0', '') hasn't been tried with this port yet: 1.00, 2.01, 2.11 and 2.17 are known to work. For 2.17, which DLC needs, use the launcher's Help > Game version and DLC." Yellow
+}
+$untried = ""
+foreach ($t in $titles) {
+    $have = Installed-Ver $t
+    $top = @($pkgs | Where-Object { $_.IsUpdate -and $_.Title -eq $t -and (-not $have -or [double]$_.Ver -gt [double]$have) } | ForEach-Object Ver) | Select-Object -Last 1
+    if ($top -and $tried -notcontains $top) { $untried = $top; Show-Untried $top; Say "GT5_VERSION_UNTRIED $($top -replace '^0', '')" }
+}
+
 # What the game is before this run: each title's version in GT5\hdd0 and the executable in GT5\input. An update
 # isn't always named as one: a disc's own PS3_GAME\INSDIR\DATA000.PKG holds 2.01 (with DLC) under that plain name,
 # was taken for DLC, and the game was never built for 2.01 (2 Dec 2026, #69). What changed decides it instead.
@@ -121,8 +137,22 @@ $verBefore = @{}
 foreach ($t in $titles) { $verBefore[$t] = Installed-Ver $t }
 $elfBefore = Elf-Sha
 
+# ---- The version before, kept until the game is built for the new one -----------------------------------------
+$change = Join-Path $PSScriptRoot "version_change.ps1"
+$ownChange = $env:GT5_VERSION_CHANGE -ne "1"
+function Invoke-Change([string]$what) {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $change "-$what" -Gt5 $Gt5 -Owner $PID | Out-Host
+    return $LASTEXITCODE
+}
+if ($ownChange) {
+    $r = Invoke-Change "Begin"
+    if ($r -eq 4) { Fail "Wait until that is finished, then try again. Nothing was installed." }
+    if ($r -ne 0) { Fail "Nothing was installed." }
+}
+$undo = Join-Path $Gt5 "hdd0\version-change"
+
 # ---- Unpack each package into GT5\hdd0\game\<title ID> -----------------------------------------------------
-$failed = @()
+$failed = @(); $updFailed = $false
 $updOk = 0   # updates that are in place now (installed in this run, or there already)
 foreach ($k in $pkgs) {
     $name = [IO.Path]::GetFileName($k.File)
@@ -132,7 +162,9 @@ foreach ($k in $pkgs) {
     }
     Say "Installing $name ..." White
     $why = ""; $skipped = $false; $lastPct = -1
-    & $py -I -X utf8 $tool pkg $k.File $hddGame --keys-dir $keys 2>&1 | ForEach-Object {
+    # (an update data folder that was set aside as a whole needs no list of what changes in the new one)
+    $keepArgs = if ($k.Title -and (Test-Path -LiteralPath (Join-Path $undo "whole\$($k.Title)"))) { @() } else { @("--undo", $undo) }
+    & $py -I -X utf8 $tool pkg $k.File $hddGame --keys-dir $keys @keepArgs 2>&1 | ForEach-Object {
         $l = "$_"
         if ($l -match '^PKG_PROGRESS\s+(\d+)\s+(\d+)') {
             $pct = if ([double]$Matches[2] -gt 0) { [int]([math]::Floor(100.0 * [double]$Matches[1] / [double]$Matches[2] / 10) * 10) } else { 100 }
@@ -149,7 +181,7 @@ foreach ($k in $pkgs) {
     } else {
         Say "  not installed: $(if ($why) { $why } else { "the unpacker stopped (code $code)" })" Yellow
         $failed += $name
-        if ($k.IsUpdate) { Say "  The updates after it need it, so stopping here." Yellow; break }
+        if ($k.IsUpdate) { $updFailed = $true; Say "  The updates after it need it, so stopping here." Yellow; break }
     }
 }
 foreach ($t in $titles) {
@@ -171,6 +203,24 @@ $exeChanged = (Elf-Sha) -ne $elfBefore
 
 Say ""
 if ($failed) { Say "Not installed: $($failed -join ', ')" Yellow }
+$changed = $verChanged -or $exeChanged
+if ($ownChange) {
+    # An update that stopped half way, or whose executable can't be unlocked, can't be played: back to what there was.
+    if ($updFailed -or ($code -eq 2 -and $changed)) {
+        if ($code -eq 2) { Say "The update's executable couldn't be unlocked (see above)." Yellow }
+        $null = Invoke-Change "Back"
+        if ($env:GT5_PKG_NOPAUSE -ne "1") { Read-Host "Press Enter to close" | Out-Null }
+        exit 1
+    }
+    # DLC alone changes nothing the game is built from: there is nothing to go back to.
+    $null = Invoke-Change $(if ($changed) { "Ready" } else { "Commit" })
+}
+if ($changed) {
+    foreach ($t in $titles) {
+        $v = Installed-Ver $t
+        if ($v -and $v -ne $verBefore[$t] -and $tried -notcontains $v) { if ($v -ne $untried) { Show-Untried $v }; Say "GT5_VERSION_UNTRIED $($v -replace '^0', '')" }
+    }
+}
 # Only when an update is in place now: with none installed nothing changed, and there is nothing to build. The
 # version or the executable changing says so too, whatever the packages are named.
 if ($code -eq 2) { Say "The update's data is in place, but its executable couldn't be unlocked (see above)." Yellow }

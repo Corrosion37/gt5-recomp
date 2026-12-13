@@ -139,6 +139,8 @@ extern "C" int gt5_headtrack_pose(float* out);
 extern "C" void gt5_telemetry_start(void);
 // The game on the player's Discord profile (gt5_discord.cpp): started here as well, after the car's data.
 extern "C" void gt5_discord_start(void);
+// The game's own race display: its speedometer, its places on a wide picture (gt5_hud.cpp).
+extern "C" void gt5_hud_start(void);
 extern "C" int race_mirror_onboard_enter(uint32_t cam);   // gt5_mirror.cpp [bumper]: before the camera's update
 extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);   // gt5_carstats.cpp [chasecam]
 
@@ -1256,6 +1258,7 @@ void gt5_cockpit_apply()
 
     gt5_telemetry_start();
     gt5_discord_start();
+    gt5_hud_start();
 }
 
 const int s_registered = (ps3_on_loaded(gt5_cockpit_apply), 0);

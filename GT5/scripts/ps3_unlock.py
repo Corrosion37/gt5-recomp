@@ -15,6 +15,9 @@ is there already is replaced only where the package says so. An update is skippe
 a newer one) is installed, and refused when the version it goes on top of is not: updates go in order.
 --info prints the package's line (content, folder, versions) and writes nothing. Progress is printed as
 "PKG_PROGRESS <done> <total>" about once a second.
+--undo DIR keeps what is needed to take the package out again (version_change.ps1 does that when the game can't
+be built for the new version): a file the package replaces is moved to DIR/files, and DIR/undo.txt lists what is
+new. It has to be on the same drive, so nothing is copied.
 
 Options (before or after the command):
     --keys-dir DIR   where the fetched key source files are kept (default: ./ps3_keys next to this file,
@@ -825,7 +828,74 @@ class Package:
         return {}
 
 
-def install_package(pkg_path, game_root, keys, aes, info_only=False, log=print):
+class Undo:
+    """What it takes to put game_root back as it was before one or more packages (--undo DIR).
+
+    DIR/undo.txt, one line each, the path with / from game_root:  new <file>   dir <folder>   old <file>
+    The lines of a package are on the disk before its first file is written, so a PC that goes off half way still
+    has them. An "old" file is moved to DIR/files/<path> at the moment it is replaced, once: what a second package
+    replaces again is the first one's. Going back: move DIR/files back over game_root, delete the "new" files,
+    remove the "dir" folders that are empty, and the .pkgpart of a file that was being written."""
+
+    def __init__(self, folder, game_root):
+        self.folder, self.root = folder, game_root
+        self.list = os.path.join(folder, "undo.txt")
+        self.new = set()
+        try:
+            with open(self.list, encoding="utf-8") as f:
+                for line in f:
+                    kind, _, rel = line.rstrip("\n").partition("\t")
+                    if kind == "new" and line.endswith("\n"):
+                        self.new.add(rel.lower())
+        except OSError:
+            pass
+
+    def rel(self, path):
+        return os.path.relpath(path, self.root).replace("\\", "/")
+
+    def plan(self, dest, table):
+        """Lists everything the package will add or replace, before anything is written."""
+        lines, seen = [], set()
+        for name, _off, _size, flags in table:
+            path = os.path.join(dest, *name.split("/"))
+            is_dir = (flags & 0xFF) in (4, 0x12)
+            up, missing = path if is_dir else os.path.dirname(path), []
+            while len(up) > len(self.root) and up not in seen and not os.path.isdir(up):
+                seen.add(up)
+                missing.append(up)
+                up = os.path.dirname(up)
+            lines += ["dir\t" + self.rel(d) for d in reversed(missing)]
+            if is_dir or path in seen:
+                continue
+            seen.add(path)
+            if not os.path.exists(path):
+                lines.append("new\t" + self.rel(path))
+                self.new.add(self.rel(path).lower())
+            elif flags & 0x80000000:
+                lines.append("old\t" + self.rel(path))
+        os.makedirs(self.folder, exist_ok=True)
+        with open(self.list, "a", encoding="utf-8", newline="\n") as f:
+            f.write("".join(x + "\n" for x in lines))
+            f.flush()
+            os.fsync(f.fileno())
+
+    def keep(self, path):
+        """Called right before path is replaced: the file that was there goes to DIR/files."""
+        rel = self.rel(path)
+        if rel.lower() in self.new or not os.path.exists(path):
+            return
+        kept = os.path.join(self.folder, "files", *rel.split("/"))
+        if os.path.exists(kept):
+            return
+        os.makedirs(os.path.dirname(kept), exist_ok=True)
+        try:
+            os.rename(path, kept)
+        except OSError:                          # the game folder is a link to another drive: a copy then
+            shutil.copy2(path, kept + ".part")
+            os.replace(kept + ".part", kept)
+
+
+def install_package(pkg_path, game_root, keys, aes, info_only=False, log=print, undo_dir=None):
     """Unpack a package into <game_root>/<its title folder>, as a PS3 (or RPCS3) installs it:
     files that are there are replaced only where the package says so; an update is refused unless
     the version it builds on is installed. Returns (folder name, files written, files kept)."""
@@ -867,6 +937,13 @@ def install_package(pkg_path, game_root, keys, aes, info_only=False, log=print):
                 log(f"PKG_PROGRESS {done[0] // scale} {total_work}", flush=True)
         total_work = p.size + total
         p.check_footer(tick)
+        undo = None
+        if undo_dir:
+            undo = Undo(undo_dir, game_root)
+            try:
+                undo.plan(dest, table)
+            except OSError as e:
+                raise UnlockError(4, "OUTPUT", f"cannot write {undo.list}: {e}")
         written = kept = 0
         made = set()
         for name, d_off, d_size, flags in table:
@@ -893,6 +970,8 @@ def install_package(pkg_path, game_root, keys, aes, info_only=False, log=print):
                         o.write(p.plain(d_off + pos, n))
                         pos += n
                         tick(n)
+                if undo:
+                    undo.keep(path)
                 os.replace(part, path)
             except OSError as e:
                 try:
@@ -910,6 +989,7 @@ def install_package(pkg_path, game_root, keys, aes, info_only=False, log=print):
 def main(argv):
     args, keys_dir, offline, info_only = [], os.environ.get("PS3_UNLOCK_KEYS") or os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "ps3_keys"), False, False
+    undo_dir = None
     it = iter(argv)
     for a in it:
         if a == "--keys-dir":
@@ -918,6 +998,8 @@ def main(argv):
             offline = True
         elif a == "--info":
             info_only = True
+        elif a == "--undo":
+            undo_dir = next(it, "")
         else:
             args.append(a)
     if not args or args[0] not in ("eboot", "firmware", "keys", "pkg") or len(args) != (1 if args[0] == "keys" else 3):
@@ -958,7 +1040,7 @@ def main(argv):
                 raise UnlockError(4, "OUTPUT", f"cannot write {dst}: {e}")
             print(f"done: {dst} ({len(elf)} bytes, SHA-1 {hashlib.sha1(elf).hexdigest().upper()}) in {time.time() - t0:.1f} s")
         elif args[0] == "pkg":
-            folder, written, kept = install_package(src, dst, keys, aes, info_only)
+            folder, written, kept = install_package(src, dst, keys, aes, info_only, undo_dir=undo_dir)
             if not info_only:
                 print(f"done: {written} files written, {kept} kept, in {os.path.join(dst, folder)} in {time.time() - t0:.1f} s")
         else:

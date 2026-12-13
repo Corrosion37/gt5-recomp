@@ -540,8 +540,11 @@ namespace Gt5Launcher
             { "fill", new[] { "Fill the screen", "铺满画面" } },
             { "fill.on", new[] { "On (no black border)", "开（无黑边）" } },
             { "fill.off", new[] { "Off (sharper, black border)", "关（更清晰，有黑边）" } },
-            { "conv", new[] { "Smooth the final picture (test)", "平滑最终画面（测试）" } },
-            { "conv.help", new[] { "The game's last copy of the 3D picture to the screen is read smoothed, as RPCS3 reads it. Off reads it sharp, as before, which can turn small bright details such as rain drops on the windscreen into hard squares. A test: the picture may look a little softer. From the next start.", "游戏把 3D 画面最后复制到屏幕时进行平滑读取，与 RPCS3 相同。关闭则与以前一样锐利读取，挡风玻璃上的雨滴等细小明亮的细节可能变成硬方块。测试功能：画面可能稍微柔和一些。下次启动生效。" } },
+            { "conv", new[] { "Sharp final picture", "最终画面锐利读取" } },
+            { "conv.help", new[] { "The game's last copy of the 3D picture to the screen is read sharp instead of smoothed. Small bright details, such as distant lamp posts or rain drops on the windscreen, can break into dots and squares. No difference with DLSS, FSR or SMAA. From the next start.", "游戏把 3D 画面最后复制到屏幕时进行锐利读取，而不是平滑读取。远处的灯杆或挡风玻璃上的雨滴等细小明亮的细节可能变成点和方块。使用 DLSS、FSR 或 SMAA 时没有区别。下次启动生效。" } },
+            { "fsrver", new[] { "AMD FSR version", "AMD FSR 版本" } },
+            { "fsrver.newest", new[] { "Newest for this card", "此显卡可用的最新版本" } },
+            { "fsrver.help", new[] { "For AMD FSR under Anti-aliasing. Newest for this card means FSR 4 on a Radeon RX 9000; a card without it stays on FSR 3.1. New, and not tried on such a card yet. From the next start.", "用于“抗锯齿”中的 AMD FSR。“此显卡可用的最新版本”在 Radeon RX 9000 上为 FSR 4；不支持的显卡仍使用 FSR 3.1。新功能，尚未在此类显卡上测试。下次启动生效。" } },
             { "window", new[] { "Window", "窗口" } },
             { "window.help", new[] { "", "" } },
             { "window.windowed", new[] { "Window", "窗口模式" } },
@@ -837,6 +840,14 @@ namespace Gt5Launcher
             { "lwarm", new[] { "Warmth", "色温" } },
             { "lnums.help", new[] { "Colour strength and Contrast: 100 is the game's own. Brightness and Warmth: 0 is the game's own; a higher Warmth is more red, a lower one more blue.", "色彩浓度和对比度：100 为游戏原样。亮度和色温：0 为游戏原样；色温越高越偏红，越低越偏蓝。" } },
             { "inrace", new[] { "In a race", "比赛中" } },
+            { "hmeter", new[] { "Speedometer in a race", "比赛中的车速表" } },
+            { "hmeter.help", new[] { "The game shows two round dials in the bumper view and a digital row in the others. This picks one of them for every view.", "游戏在保险杠视角显示两个圆形仪表，在其他视角显示一排数字。此项为所有视角选定其中一种。" } },
+            { "hmeter.dials", new[] { "Round dials", "圆形仪表" } },
+            { "hmeter.digital", new[] { "Digital", "数字显示" } },
+            { "hwide", new[] { "Race display on a wide screen", "宽屏上的比赛显示" } },
+            { "hwide.help", new[] { "With a picture wider than 16:9, the lap, the map and the tyres move out to the left, the times and the rev counter to the right. The round dials and the messages stay in the middle.", "画面宽于 16:9 时，圈数、地图和轮胎移到左侧，时间和转速表移到右侧。圆形仪表和提示信息留在中间。" } },
+            { "hwide.edge", new[] { "At the edges", "在两侧边缘" } },
+            { "hwide.half", new[] { "Halfway to the edges", "在中间与边缘之间" } },
             { "hinputs", new[] { "Show pedals and steering", "显示踏板和转向" } },
             { "hinputs.help", new[] { "In a race, bottom right: the steering above, the brake to the left and the accelerator to the right.", "比赛中显示在右下角：上方为转向，左侧为刹车，右侧为油门。" } },
             { "hdelta", new[] { "Show lap time difference", "显示圈速差" } },
@@ -1540,7 +1551,7 @@ namespace Gt5Launcher
             { "pkg.next.manual", new[] { "Installed. To play the update, run setup.bat in the install folder once (about an hour).", "已安装。要玩这个更新，请在安装文件夹中运行一次 setup.bat（约一小时）。" } },
             { "pkg.build.title", new[] { "Building the game for the update", "正在为更新构建游戏" } },
             { "pkg.build.done", new[] { "The game is built for the update. Press Play.", "游戏已为更新构建完成。请按“开始游戏”。" } },
-            { "pkg.build.notdone", new[] { "Building for the update didn't finish. Run setup.bat in the install folder to carry on.", "为更新构建未完成。请在安装文件夹中运行 setup.bat 继续。" } },
+            { "pkg.build.notdone", new[] { "Building the game didn't finish. Help > Save logs for a report makes a file to send.", "构建游戏未完成。“帮助 > 保存日志用于报告”会生成可发送的文件。" } },
             { "pkg.dlc", new[] { "Installed. Each DLC also needs its licence key (README, DLC).", "已安装。每个 DLC 还需要对应的许可密钥（见 README 的 DLC 部分）。" } },
             { "pkg.notdone", new[] { "The packages weren't all installed.", "部分安装包未能安装。" } },
             { "pkg.nounpack", new[] { "This install is missing a part it needs to unpack packages. Press Update now on the Updates page, then try again.", "此安装缺少解包所需的组件。请先在“更新”页点击“立即更新”，然后重试。" } },
@@ -1573,6 +1584,27 @@ namespace Gt5Launcher
             { "ver.notdone", new[] { "The version wasn't changed; the game is as it was. The log says why.", "版本未更改，游戏保持原样。详情见日志。" } },
             { "ver.space", new[] { "There isn't enough free disk space for the updates (the log says how much is needed).", "磁盘空间不足，无法下载更新（日志中写明需要多少）。" } },
             { "ver.net", new[] { "Downloading from Sony didn't work. Try again later: what's downloaded is kept.", "从 Sony 下载失败。请稍后再试：已下载的部分会保留。" } },
+            // A change of version that didn't get as far as a built game: the version before comes back (VersionChange)
+            { "ver.untried", new[] { "Version {0} hasn't been tried with this port yet; 1.00, 2.01, 2.11 and 2.17 work. For 2.17, which DLC needs, use Help > Game version and DLC.", "版本 {0} 尚未在此移植版上测试过；1.00、2.01、2.11 和 2.17 可以使用。DLC 需要的 2.17 请通过“帮助 > 游戏版本和 DLC”安装。" } },
+            { "ver.untried.here", new[] { "This version hasn't been tried with this port yet; 1.00, 2.01, 2.11 and 2.17 work.", "此版本尚未在此移植版上测试过；1.00、2.01、2.11 和 2.17 可以使用。" } },
+            { "vc.title", new[] { "Going back to the version before", "正在恢复之前的版本" } },
+            { "vc.build.title", new[] { "Building the game for the version before", "正在为之前的版本构建游戏" } },
+            { "vc.failed", new[] { "The game couldn't be built for version {0}, so it is back at {1} and works as before.", "无法为版本 {0} 构建游戏，因此已恢复到 {1}，可照常游玩。" } },
+            { "vc.notin", new[] { "An update didn't install, so the game is back at {0} and works as before.", "有更新未能安装，因此游戏已恢复到 {0}，可照常游玩。" } },
+            { "vc.stopped", new[] { "The game is at version {0} again and works as before.", "游戏已恢复到版本 {0}，可照常游玩。" } },
+            { "vc.cut", new[] { "A change to another version was cut short, so the game is back at {0} and works as before.", "更改版本的过程中断，因此游戏已恢复到 {0}，可照常游玩。" } },
+            { "vc.mod", new[] { "The mod put in with it was taken out again.", "随之安装的模组也已移除。" } },
+            { "vc.report", new[] { "To report this, send the file from Help > Save logs for a report.", "如需报告，请发送“帮助 > 保存日志用于报告”生成的文件。" } },
+            { "vc.newest", new[] { "For 2.17, the newest version and the one DLC needs, use Help > Game version and DLC: it comes straight from Sony.", "最新版本 2.17（DLC 需要它）可通过“帮助 > 游戏版本和 DLC”安装，直接来自 Sony。" } },
+            { "vc.rebuild", new[] { "The game goes back to version {0}, which is built now (about 20 minutes).", "游戏将恢复到版本 {0}，现在开始构建（约 20 分钟）。" } },
+            { "vc.inuse", new[] { "A file of the game is in use, so the version before isn't back yet. Close the game, then press Play: it goes on from there.", "游戏的某个文件正在使用中，之前的版本尚未恢复。请关闭游戏，然后按“开始游戏”：会从中断处继续。" } },
+            { "vc.busy", new[] { "The game's version is being changed in another window. Wait until it's finished.", "另一个窗口正在更改游戏版本，请等待完成。" } },
+            { "vc.ask", new[] { "The game isn't built for version {0} yet", "游戏尚未为版本 {0} 构建" } },
+            { "vc.ask.text", new[] { "The change from {0} to {1} stopped before the game was built. Finish it now (about 20 minutes), or go back to {0}.", "从 {0} 更改到 {1} 的过程在构建游戏前停止了。可以现在完成（约 20 分钟），或恢复到 {0}。" } },
+            { "vc.finish", new[] { "Finish it", "完成它" } },
+            { "vc.goback", new[] { "Go back to {0}", "恢复到 {0}" } },
+            { "vc.page", new[] { "The change to another game version isn't finished: press Play to finish it or go back.", "更改游戏版本尚未完成：请按“开始游戏”来完成或恢复。" } },
+            { "vc.status", new[] { "The game is at version {0}.", "游戏版本为 {0}。" } },
             // What this game version has (VersionForm's button, FeaturesForm): GT5\logs\features.txt from gt5_features.cpp
             { "feat.btn", new[] { "What this version has...", "此版本有哪些功能..." } },
             { "feat.head", new[] { "What this game version has", "此游戏版本有哪些功能" } },
@@ -1656,6 +1688,7 @@ namespace Gt5Launcher
             { "st.working", new[] { "Working", "正在处理" } },
             { "st.shaders", new[] { "Preparing shaders", "正在准备着色器" } },
             { "st.stopping", new[] { "Stopping", "正在停止" } },
+            { "st.closing", new[] { "The launcher closes when this is done", "完成后启动器将关闭" } },
             { "st.done", new[] { "Done.", "完成。" } },
             { "st.failed", new[] { "Didn't finish.", "未完成。" } },
             { "st.stopped", new[] { "Stopped.", "已停止。" } },
@@ -1822,7 +1855,7 @@ namespace Gt5Launcher
             new[] { "GT5_LAUNCH_WINDOW", "borderless" }, new[] { "GT5_LAUNCHER_LANG", "" },
             new[] { "GT5_LAUNCHER_HIDE", "1" }, new[] { "GT5_LAUNCHER_AUTOCHECK", "1" },
             new[] { "GT5_SPEED", "" }, new[] { "PS3_SKIP_INTRO", "1" }, new[] { "LD_WATCH_DRAW", "" },
-            new[] { "LD_FG_METHOD", "" }, new[] { "LD_FRAMEGEN", "" }, new[] { "LD_FRAMEGEN_MULT", "" }, new[] { "LD_RES_TARGET", "" }, new[] { "LD_AA", "" }, new[] { "LD_FILL", "" }, new[] { "LD_CONV_FILTER", "" }, new[] { "GT5_RENDERER", "" }, new[] { "PS3_TEX_DUMP", "" },
+            new[] { "LD_FG_METHOD", "" }, new[] { "LD_FRAMEGEN", "" }, new[] { "LD_FRAMEGEN_MULT", "" }, new[] { "LD_RES_TARGET", "" }, new[] { "LD_AA", "" }, new[] { "LD_FILL", "" }, new[] { "LD_CONV_FILTER", "" }, new[] { "GT5_FSR_UP_VERSION", "" }, new[] { "GT5_RENDERER", "" }, new[] { "PS3_TEX_DUMP", "" },
             new[] { "PS3_MOUSE_STEER", "" }, new[] { "PS3_MOUSE_STEER_SENS", "" }, new[] { "PS3_MOUSE_STEER_CENTER", "" },
             new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" },
             new[] { "PS3_KEYS", "" },
@@ -1831,7 +1864,7 @@ namespace Gt5Launcher
             new[] { "PS3_HEADTRACK", "" }, new[] { "PS3_HEADTRACK_PORT", "" },
             new[] { "GT5_LOOK", "" }, new[] { "GT5_LOOK_COLOUR", "" }, new[] { "GT5_LOOK_CONTRAST", "" }, new[] { "GT5_LOOK_BRIGHT", "" }, new[] { "GT5_LOOK_WARM", "" }, new[] { "GT5_LOOK_PIXELS", "" },
             new[] { "GT5_MUSIC", "" }, new[] { "GT5_MUSIC_DIR", "" }, new[] { "GT5_MUSIC_SHUFFLE", "" }, new[] { "GT5_MUSIC_MENU_DIR", "" }, new[] { "GT5_MUSIC_RACE_DIR", "" }, new[] { "GT5_MUSIC_SLIDESHOW_DIR", "" }, new[] { "GT5_MUSIC_PRERACE_DIR", "" }, new[] { "GT5_MUSIC_POSTRACE_DIR", "" }, new[] { "GT5_MUSIC_FINISH_DIR", "" }, new[] { "GT5_MUSIC_DEALER_DIR", "" }, new[] { "GT5_MUSIC_DEALER_KEEP", "" }, new[] { "GT5_MUSIC_USEDCAR_DIR", "" }, new[] { "GT5_MUSIC_USEDCAR_KEEP", "" }, new[] { "GT5_MUSIC_GTAUTO_DIR", "" }, new[] { "GT5_MUSIC_GTAUTO_KEEP", "" }, new[] { "GT5_MUSIC_TUNING_DIR", "" }, new[] { "GT5_MUSIC_TUNING_KEEP", "" }, new[] { "GT5_MUSIC_REWARD_DIR", "" }, new[] { "GT5_MUSIC_REWARD_KEEP", "" }, new[] { "GT5_PHOTO_DIR", "" },
-            new[] { "GT5_HUD_INPUTS", "" }, new[] { "GT5_HUD_DELTA", "" }, new[] { "GT5_HUD_RADAR", "" }, new[] { "GT5_HUD_RADAR_RANGE", "" }, new[] { "GT5_HUD_RADAR_POS", "" }, new[] { "GT5_HUD_RADAR_SIZE", "" }, new[] { "GT5_HUD_RADAR_STYLE", "" }, new[] { "GT5_HUD_RADAR_X", "" }, new[] { "GT5_HUD_RADAR_Y", "" }, new[] { "GT5_TELEMETRY", "" }, new[] { "GT5_TELEMETRY_ADDR", "" },
+            new[] { "GT5_HUD_METER", "" }, new[] { "GT5_HUD_WIDE", "" }, new[] { "GT5_HUD_INPUTS", "" }, new[] { "GT5_HUD_DELTA", "" }, new[] { "GT5_HUD_RADAR", "" }, new[] { "GT5_HUD_RADAR_RANGE", "" }, new[] { "GT5_HUD_RADAR_POS", "" }, new[] { "GT5_HUD_RADAR_SIZE", "" }, new[] { "GT5_HUD_RADAR_STYLE", "" }, new[] { "GT5_HUD_RADAR_X", "" }, new[] { "GT5_HUD_RADAR_Y", "" }, new[] { "GT5_TELEMETRY", "" }, new[] { "GT5_TELEMETRY_ADDR", "" },
             new[] { "PS3_OUTSIDE_FOV", "" }, new[] { "PS3_CHASE_DIST", "" }, new[] { "PS3_CHASE_HEIGHT", "" }, new[] { "GT5_ORBIT_CAM", "" }, new[] { "PS3_USER_NAME", "" }, new[] { "GT5_DISCORD_APP", "" },
             // The Detail page (BuildDetailPage): for slow PCs. "" = the game's own.
             // <settings-gen launcher-keys detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
@@ -5289,7 +5322,7 @@ namespace Gt5Launcher
         {
             ReadState(script, gt5);
             Text = T.Get("help.version");
-            ClientSize = new Size(600, 420);
+            ClientSize = new Size(600, 438);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
             BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
@@ -5322,8 +5355,8 @@ namespace Gt5Launcher
                 box.Items.Add(s);
             }
             Controls.Add(box); y += 40;
-            info = new Label { AutoSize = false, Size = new Size(w, 66), Location = new Point(x, y) };
-            Controls.Add(info); y += 70;
+            info = new Label { AutoSize = false, Size = new Size(w, 84), Location = new Point(x, y) };
+            Controls.Add(info); y += 88;
             var note = new Label { Text = T.Get("ver.note"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Size = new Size(w, 40), Location = new Point(x, y) };
             Controls.Add(note); y += 50;
             var line = new Panel { BackColor = Look.Line, Location = new Point(x, y), Size = new Size(w, 1) };
@@ -5407,6 +5440,7 @@ namespace Gt5Launcher
             double a, b;
             if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out a) && double.TryParse(installed, NumberStyles.Float, CultureInfo.InvariantCulture, out b) && a < b)
                 s += " " + T.Get("ver.back");
+            if (Array.IndexOf(VersionChange.Tried, ShowVer(v)) < 0) s += " " + T.Get("ver.untried.here");
             info.Text = s;
         }
     }
@@ -5425,7 +5459,7 @@ namespace Gt5Launcher
         {
             { "ultrawide", "feat.ultrawide" }, { "cockpit_view", "feat.cockpit" }, { "outside_fov", "ofov" },
             { "chase_view", "chdist" }, { "orbit_camera", "orbit" }, { "free_camera", "feat.freecam" },
-            { "car_hud", "feat.hud" }, { "radar", "hradar" }, { "telemetry", "tele" },
+            { "speedometer", "hmeter" }, { "hud_wide", "hwide" }, { "car_hud", "feat.hud" }, { "radar", "hradar" }, { "telemetry", "tele" },
             { "car_detail", "cardetail" }, { "world_detail", "worlddetail" }, { "shadows", "shadowdist" },
             { "shadow_rate", "shadowrate" }, { "shadow_far_rate", "farshadowrate" }, { "reflection_rate", "envrate" },
             { "no_crowd", "nocrowd" }, { "no_window_fx", "noglassfx" }, { "car_no_shadow", "carnoshadow" },
@@ -6141,6 +6175,84 @@ namespace Gt5Launcher
         }
     }
 
+    // ---- A change of the game's version that isn't done ----------------------------------------------------
+    // .gt5\version-change.txt, kept by GT5\scripts\version_change.ps1 from the first file an update package (or Help >
+    // Game version, or the Master Mod's button) changes until the game is built for the new version. While it is there
+    // the version before is kept, and gt5.exe, EBOOT.elf and the game's data may belong to different versions: Play
+    // doesn't start the game then. (Before, a build that failed left just that, and only a new install helped: #144.)
+    class VersionChange
+    {
+        public string Stage = "install", From = "", To = "";
+        public bool Busy;                              // another window (setup.bat, say) is working on it
+        // The versions people have played on this port (install_pkg.ps1 has the same list). Another one is said, not refused.
+        public static readonly string[] Tried = { "1.00", "2.01", "2.11", "2.17" };
+
+        public static string FileOf(Paths p) { return Path.Combine(p.Root ?? p.Gt5, ".gt5", "version-change.txt"); }
+        // (stage "done": the game is whole, only what was kept still has to go)
+        public static bool Pending(Paths p) { var v = Read(p); return v != null && v.Stage != "done"; }
+
+        // null: no change is open. A note that can't be read counts as a change that was cut short.
+        public static VersionChange Read(Paths p)
+        {
+            bool seen = false;
+            foreach (string f in new[] { FileOf(p), FileOf(p) + ".new" })
+            {
+                string[] lines;
+                try { if (!File.Exists(f)) continue; if (f == FileOf(p)) seen = true; lines = File.ReadAllLines(f); } catch { continue; }
+                var v = new VersionChange();
+                bool whole = false;
+                foreach (string l in lines)
+                {
+                    int s = l.IndexOf(' ');
+                    string k = s < 0 ? l : l.Substring(0, s), x = s < 0 ? "" : l.Substring(s + 1).Trim();
+                    if (k == "stage") v.Stage = x;
+                    else if (k == "from") v.From = x;
+                    else if (k == "to") v.To = x;
+                    else if (k == "owner") v.Busy = Alive(x);
+                    else if (k == "end") whole = true;
+                }
+                if (whole) return v;
+            }
+            return seen ? new VersionChange() : null;
+        }
+
+        // "<process id> <its start time in ticks>": the window that works on it is still there.
+        static bool Alive(string owner)
+        {
+            try
+            {
+                string[] o = owner.Split(' ');
+                using (var pr = Process.GetProcessById(int.Parse(o[0], CultureInfo.InvariantCulture)))
+                    return pr.StartTime.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture) == o[1];
+            }
+            catch { return false; }
+        }
+
+        // version_change.ps1 -Back's last line: GT5_VERSION_BACK from=1.00 to=2.05 mod=0 rebuild=0
+        static readonly Regex BackLine = new Regex(@"^GT5_VERSION_BACK from=(\S+) to=(\S+) mod=([01]) rebuild=([01])");
+        // What to tell the player once the version before is back; how: "failed" (the build), "notin" (an update didn't
+        // install), "stopped" (Cancel) or "cut" (the launcher or the PC went off meanwhile). null: not that line.
+        public static string Told(string line, string how, ref string from, ref bool rebuild)
+        {
+            Match m = BackLine.Match(line);
+            if (!m.Success) return null;
+            from = m.Groups[1].Value; rebuild = m.Groups[4].Value == "1";
+            string to = m.Groups[2].Value;
+            string s = rebuild ? string.Format(T.Get("vc.rebuild"), from)
+                     : how == "failed" ? string.Format(T.Get("vc.failed"), to, from) : string.Format(T.Get("vc." + how), from);
+            if (m.Groups[3].Value == "1") s += " " + T.Get("vc.mod");
+            if (how == "failed" || how == "notin") s += " " + T.Get("vc.report");
+            if (how == "failed" && !rebuild && to != "2.17" && from != "2.17") s += " " + T.Get("vc.newest");
+            return s;
+        }
+
+        // install_pkg.ps1's line for an update nobody has tried on this port: one sentence shown while it installs and builds.
+        public static string UntriedHint(string line)
+        {
+            return line.StartsWith("GT5_VERSION_UNTRIED ", StringComparison.Ordinal) ? string.Format(T.Get("ver.untried"), line.Substring(20).Trim()) : null;
+        }
+    }
+
     // ---- Helpers: scripts run with no window, their progress inside the launcher ---------------------------
     // One helper run: the script, its arguments, and how the launcher tells that it worked. The add-ons, Vulkan,
     // joining GT.VOL and installing .pkg files are each one of these, run and shown by the TaskStrip.
@@ -6160,6 +6272,9 @@ namespace Gt5Launcher
         public string CleanOnStop;                     // deleted when Cancel stops it while it downloads (a half fetch would stop the next try)
         public bool AutoHide = true;                   // the strip goes away by itself a few seconds after "Done."
         public Func<string, bool, string> Explain;     // (an output line, it worked) -> the text key for the end, or null
+        public Func<string, string> HintOf;            // an output line -> a sentence to show under the bar while it runs, or null
+        public string Hint;                            // that sentence from the start (null: none)
+        public bool NoCancel;                          // it puts something back: no Cancel, and the launcher closes after it
         public Action<bool> Ended;                     // on the window's thread, once the end is shown
     }
 
@@ -6363,7 +6478,9 @@ namespace Gt5Launcher
         DateTime detailsT;
         StreamWriter log;
         string logPath;
-        Action yes, no, onStopped;
+        Action yes, no, drop, onStopped;
+        string hint = "";  // HelperJob.Hint / HintOf
+        int hintH;
         long watched = -1;
         bool[] watchAlive;
         readonly FlatButton[] btn = new FlatButton[3];
@@ -6403,9 +6520,14 @@ namespace Gt5Launcher
         // with its second button first.
         public bool Ask(string title, string text, string yesKey, string noKey, Action onYes, Action onNo)
         {
+            return Ask(title, text, yesKey, noKey, onYes, onNo, onNo);
+        }
+        // onDrop: what happens instead of onNo when another question takes its place (null: nothing).
+        public bool Ask(string title, string text, string yesKey, string noKey, Action onYes, Action onNo, Action onDrop)
+        {
             if (Busy) return false;
             DropAsk();
-            mode = Mode.Ask; titleKey = title; textKey = text; yes = onYes; no = onNo;
+            mode = Mode.Ask; titleKey = title; textKey = text; yes = onYes; no = onNo; drop = onDrop;
             Buttons(new[] { yesKey, noKey }, new[] { 1, 0 }, new Action[] {
                 delegate { var y = yes; yes = null; no = null; Close2(); if (y != null) y(); },
                 delegate { var n = no; yes = null; no = null; Close2(); if (n != null) n(); } });
@@ -6426,7 +6548,7 @@ namespace Gt5Launcher
         void DropAsk()
         {
             if (mode != Mode.Ask) return;
-            var n = no; yes = null; no = null;
+            var n = drop; yes = null; no = null; drop = null;
             if (n != null) n();
         }
 
@@ -6436,6 +6558,7 @@ namespace Gt5Launcher
             DropAsk();
             job = j; mode = Mode.Run; titleKey = j.TitleKey; phase = j.StartKey; figure = "";
             pct = -1; watchPct = -1; shown = 0; stopped = false; ok = false; onStopped = null; addFmt = false; addEnd = null;
+            hint = j.Hint ?? "";
             lines.Clear(); live[0] = live[1] = null; linesChanged = true; watched = -1; t0 = DateTime.Now;
             RunButtons();
             StartLog();
@@ -6457,6 +6580,7 @@ namespace Gt5Launcher
 
         void RunButtons()
         {
+            if (job.NoCancel) { Buttons(new[] { details.Visible ? "uw.hide" : "uw.details" }, new[] { 0 }, new Action[] { ToggleDetails }); return; }
             Buttons(new[] { details.Visible ? "uw.hide" : "uw.details", "st.cancel" }, new[] { 0, 0 }, new Action[] { ToggleDetails, Cancel });
         }
 
@@ -6465,6 +6589,7 @@ namespace Gt5Launcher
         {
             if (!Busy) { closeNow(); return; }
             if (mode == Mode.Confirm) return;
+            if (mode == Mode.Run && job.NoCancel) { onStopped = closeNow; Invalidate(); return; }   // it is short: closed when it's done
             mode = Mode.Confirm; textKey = "st.closeask";
             Buttons(new[] { "st.stopclose", "st.keepgoing" }, new[] { 2, 0 }, new Action[] {
                 delegate { mode = Mode.Run; RunButtons(); onStopped = closeNow; Cancel(); Arrange(); Invalidate(); },
@@ -6477,7 +6602,7 @@ namespace Gt5Launcher
 
         void Cancel()
         {
-            if (hp == null || stopped) return;
+            if (hp == null || stopped || job.NoCancel) return;
             stopped = true;
             btn[1].Enabled = false;
             AddLine("[launcher] stopped by the player");
@@ -6576,6 +6701,8 @@ namespace Gt5Launcher
             live[s] = null;   // a new line over a progress line: that one is gone, as in a console
             AddLine(it.Text);
             Parse(it.Text);
+            string h = job.HintOf != null ? job.HintOf(it.Text.Trim()) : null;
+            if (h != null && h != hint) { hint = h; if (mode == Mode.Run) { Arrange(); Invalidate(); } }
         }
 
         void Phase(string key)
@@ -6860,8 +6987,12 @@ namespace Gt5Launcher
             Arrange();
             Invalidate();
             var j = job;
+            var a = onStopped; onStopped = null;
             if (j != null && j.Ended != null) j.Ended(good);
-            if (onStopped != null) { var a = onStopped; onStopped = null; a(); }
+            if (a == null) return;
+            // Stopped to close the launcher, and the version before is being put back now: closed when that is done.
+            if (mode == Mode.Run && job != j && job.NoCancel) { onStopped = a; Invalidate(); }
+            else a();
         }
 
         // Styles: 0 plain, 1 blue (the answer that goes ahead), 2 red (stops something).
@@ -6900,6 +7031,8 @@ namespace Gt5Launcher
             {
                 PlaceButtons(W, 34);
                 y = 92;
+                hintH = hint == "" ? 0 : TextRenderer.MeasureText(hint, fText, new Size(W - 2 * Pad, 2000), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height;
+                if (hintH > 0) y += hintH + 8;
             }
             else
             {
@@ -6952,7 +7085,7 @@ namespace Gt5Launcher
             }
             if (mode == Mode.Run)
             {
-                string now = T.Get(stopped ? "st.stopping" : phase);
+                string now = T.Get(job.NoCancel && onStopped != null ? "st.closing" : stopped ? "st.stopping" : phase);
                 TextRenderer.DrawText(g, now, fText, new Point(Pad, 39), Look.Text, TextFormatFlags.NoPrefix);
                 if (figure != "" && !stopped)
                 {
@@ -6960,6 +7093,7 @@ namespace Gt5Launcher
                     TextRenderer.DrawText(g, "·  " + figure, fText, new Point(Pad + nw + 4, 39), Look.Dim, TextFormatFlags.NoPrefix);
                 }
                 DrawBar(g, Pad, 74, W - 2 * Pad, 6);
+                if (hintH > 0) TextRenderer.DrawText(g, hint, fText, new Rectangle(Pad, 90, W - 2 * Pad, hintH + 4), Look.Dim, TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
                 return;
             }
             var wrap = TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl;
@@ -7073,7 +7207,7 @@ namespace Gt5Launcher
         // Settings the Vulkan renderer does nothing with yet: their rows are greyed while Vulkan is chosen, with one
         // line under Renderer. The rows the game's own menu hides on Vulkan (rsx_vulkan_backend.c, vk_menu_start, after
         // the Vulkan menu's first stage); take a key out when Vulkan gains that feature.
-        static readonly string[] VulkanLacks = { "LD_FG_METHOD", "LD_FRAMEGEN_MULT", "LD_SHADERS", "GT5_PREPARE_SHADERS",
+        static readonly string[] VulkanLacks = { "LD_FG_METHOD", "GT5_FSR_UP_VERSION", "LD_FRAMEGEN_MULT", "LD_SHADERS", "GT5_PREPARE_SHADERS",
                                                  "GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM", "GT5_LOOK_PIXELS" };
         // New shaders (LD_SHADERS) when not chosen ("" = this): false = wait for them, true = build in the background.
         // The game has the same constant (gt5_settings.h, GT5_SHADERS_BG_DEFAULT): flip both together.
@@ -7262,9 +7396,12 @@ namespace Gt5Launcher
             // with GT5_LAUNCHER_REPORT_TEST=crash / freeze / nostart / graphics / saved, the one-button line of a run the
             // game left a note about with note-freeze / note-crash / note-graphics, and that line once used with made;
             // cpu / cpuold: the words after a start the processor check stopped (the install's own play.err counts too).
+            // A change of the game's version that was cut short: put back by itself, or asked when only the build is left.
+            if (!shots) Shown += delegate { VersionLeftOver(); VersionUnfinished("cut"); };
             if (!shots) Shown += delegate { CheckLastRun(); };
             else
             {
+                if (VersionChange.Pending(P)) Shown += delegate { VersionUnfinished("cut"); };
                 string rt = Environment.GetEnvironmentVariable("GT5_LAUNCHER_REPORT_TEST") ?? "";
                 // (Once shown, as after a real run: the strip places its buttons only in a window on the screen.)
                 if (rt == "cpu" || rt == "cpuold") { bool again = rt == "cpu"; Shown += delegate { CpuNeedsBuild(again ? 1 : 2, again); }; rt = ""; }
@@ -7567,6 +7704,7 @@ namespace Gt5Launcher
                 // [fps30] Under Frame rate while 30 is chosen and frame generation is off: the next row can show 60.
                 case "speed.fgnote": return !HalfRateBuilt() || S.Get("GT5_SPEED") != "30" || FgOn() || RowOff("LD_FRAMEGEN");
                 case "LD_FG_METHOD": return !FgOn();
+                case "GT5_FSR_UP_VERSION": return !S.Get("LD_AA").StartsWith("fsr", StringComparison.OrdinalIgnoreCase);
                 case "LD_FRAMEGEN_MULT": return !FgOn() || FgOneFrame();
                 // [mon] One monitor: nothing to choose (a number set before stays shown).
                 case "PS3_MONITOR": return Screen.AllScreens.Length < 2 && S.Get("PS3_MONITOR") == "";
@@ -8065,6 +8203,7 @@ namespace Gt5Launcher
 
         string Warning()
         {
+            if (VersionChange.Pending(P)) return running ? "" : T.Get("vc.page");
             if (!File.Exists(P.Exe)) return T.Get("notbuilt");
             if (!File.Exists(P.Elf)) return T.Get("noelf");
             if (!File.Exists(P.Vol)) return T.Get(P.VolInPieces() ? "volparts.page" : "novol");
@@ -8076,7 +8215,8 @@ namespace Gt5Launcher
         void RefreshPlayButton()
         {
             if (playButton == null || playButton.IsDisposed) return;
-            playButton.Enabled = !running && CanStart();
+            // (a change of version that isn't done: Play asks whether to finish it or go back)
+            playButton.Enabled = !running && (CanStart() || VersionChange.Pending(P));
         }
 
         Panel BuildDisplayPage()
@@ -8123,6 +8263,9 @@ namespace Gt5Launcher
             }
             y = AddCombo(p, "aa", null, "LD_AA", aas.ToArray(), y);
             if (dlss != null) y = AddAddonRow(p, dlss, y);   // part of the Anti-aliasing row (Addon.ForKey)
+            // Under an FSR choice: the upscaler pinned here (3.1), or the newest AMD's file offers for the card (FSR 4 on
+            // a Radeon RX 9000; GT5\src\upscale\upscale_fsr.cpp, mas yuusa, 13 Dec).
+            if (fsr != null) y = AddCombo(p, "fsrver", "fsrver.help", "GT5_FSR_UP_VERSION", new[] { new Choice("", "FSR 3.1"), new Choice("auto", T.Get("fsrver.newest")) }, y);
             // Shadows: DirectX 12 draws the sun's shadow map at 2x (High, the default) or 4x with soft edges.
             y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")), new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);
             // New shaders: wait for them, or build them in the background (DirectX 12; Vulkan always builds in the background).
@@ -8169,9 +8312,10 @@ namespace Gt5Launcher
             // [fill] LD_FILL (on unless 0): GT5 draws inside a 90 % frame with a black border; on, the window shows only
             // the part drawn in (enlarged by 1/0.9); off, the whole frame 1:1, border and all (JohnnyGusta, #ideas, 6 Dec).
             y = AddCombo(p, "fill", null, "LD_FILL", new[] { new Choice("", T.Get("fill.on")), new Choice("0", T.Get("fill.off")) }, y);
-            // [conv] The game's copy of the 3D scene to the screen sets the RSX kernel filter; read as point unless
-            // LD_CONV_FILTER=linear (rsx_live_draw.c decode_sampler; steiner_77's blocky rain drops, 9 Dec). A test.
-            y = AddCheck(p, "conv", "conv.help", "LD_CONV_FILTER", "linear", y);
+            // [conv] The game's copy of the 3D scene to the screen sets the RSX kernel filter; read smoothed unless
+            // LD_CONV_FILTER=point (rsx_live_draw.c decode_sampler; steiner_77's blocky rain drops, JohnnyGusta's lamp
+            // posts in dots). Before v0.1.232 it was the other way round ("linear" stored then means the same as "").
+            y = AddCheck(p, "conv", "conv.help", "LD_CONV_FILTER", "point", y);
             // The colour look (GT5\src\menu\gt5_look_dx12.cpp, DirectX 12): a named look ("" = none), and four numbers
             // on top of it (nothing written = the game's own: 100, 100, 0, 0).
             y = AddHeading(p, T.Get("colours"), y + 10);
@@ -9542,7 +9686,12 @@ namespace Gt5Launcher
             // In a race (GT5\src\gt5_telemetry.cpp): the two displays the in-game menu draws from the car's data, and that
             // data for other programs over UDP ("" = off; the address "" = this PC and the format's usual port).
             y = AddHeading(p, T.Get("inrace"), y + 10);
-            y = AddCheck(p, "hinputs", "hinputs.help", "GT5_HUD_INPUTS", "1", y);
+            // [gamehud] The game's own display (GT5\src\gt5_hud.cpp): which speedometer, its pieces at a wide picture's edges.
+            y = AddCombo(p, "hmeter", "hmeter.help", "GT5_HUD_METER", new[] { new Choice("", T.Get("cockpit.game")), new Choice("dials", T.Get("hmeter.dials")),
+                new Choice("digital", T.Get("hmeter.digital")) }, y);
+            y = AddCombo(p, "hwide", "hwide.help", "GT5_HUD_WIDE", new[] { new Choice("", T.Get("cockpit.game")), new Choice("1", T.Get("hwide.edge")),
+                new Choice("half", T.Get("hwide.half")) }, y);
+            y = AddCheck(p, "hinputs", "hinputs.help", "GT5_HUD_INPUTS", "1", y + 4);
             y = AddCheck(p, "hdelta", "hdelta.help", "GT5_HUD_DELTA", "1", y);
             // [radar] The cars around yours from above (gt5_telemetry.cpp reads where they are; gt5_menu_ui.cpp draws it).
             y = AddCombo(p, "hradar", "hradar.help", "GT5_HUD_RADAR", new[] { new Choice("", T.Get("hradar.off")), new Choice("1", T.Get("hradar.on")),
@@ -11966,6 +12115,7 @@ namespace Gt5Launcher
                     if (strip.Busy) { status.Text = T.Get("busy"); return; }
                     if (GameRunning() || running) { strip.Note("help.version", "fail.game"); return; }
                     if (!File.Exists(VersionScript())) { strip.Note("help.version", "fail.update"); return; }
+                    if (VersionUnfinished("cut")) return;
                     string choice = null, ver = null;
                     Cursor = Cursors.WaitCursor;
                     using (var f = new VersionForm(VersionScript(), P.Gt5))
@@ -11987,6 +12137,7 @@ namespace Gt5Launcher
                     if (strip.Busy) { status.Text = T.Get("busy"); return; }
                     if (GameRunning() || running) { strip.Note("help.pkg", "fail.game"); return; }
                     if (!File.Exists(PkgScript())) { strip.Note("help.pkg", "fail.update"); return; }
+                    if (VersionUnfinished("cut")) return;
                     var dlg = new OpenFileDialog();
                     dlg.Filter = "PS3 packages (*.pkg)|*.pkg"; dlg.Multiselect = true; dlg.Title = T.Get("help.pkg");
                     if (dlg.ShowDialog(this) != DialogResult.OK || dlg.FileNames.Length == 0) return;
@@ -12003,7 +12154,8 @@ namespace Gt5Launcher
                     // as copies of the logs themselves (those named the Windows user in every path).
                     string lastErr = Path.Combine(P.Logs, "play.err");
                     if (File.Exists(lastErr) || File.Exists(Path.Combine(P.Logs, "play.out")) || File.Exists(Path.Combine(P.Logs, "update.log"))
-                        || File.Exists(Path.Combine(P.Logs, "install.log")))
+                        || File.Exists(Path.Combine(P.Logs, "install.log")) || File.Exists(Path.Combine(P.Logs, "setup.log"))
+                        || File.Exists(Path.Combine(P.Logs, "install_pkg.log")))
                     {
                         Cursor = Cursors.WaitCursor;
                         try { saved.Add(Path.GetFileName(ProblemReport.Save(P, ProblemReport.LastRun(P), desk, null))); }
@@ -12528,6 +12680,8 @@ namespace Gt5Launcher
             var j = new HelperJob { TitleKey = "pkg.title", Script = PkgScript(), Log = "install_pkg", DoneKey = "pkg.done", AutoHide = false };
             j.Args.AddRange(files);
             j.Env["GT5_PKG_NOPAUSE"] = "1";
+            j.HintOf = VersionChange.UntriedHint;
+            string untried = null, from = ""; bool rebuild = false;
             // A game update brings a new executable: the game has to be converted and built for it. That used to be
             // a line telling the player to run setup.bat; the launcher now does it itself, right after.
             bool needsBuild = false;
@@ -12541,8 +12695,11 @@ namespace Gt5Launcher
                         return needsBuild ? "pkg.next" : "pkg.next.manual";
                     }
                     if (l.StartsWith("DLC: the vouchers")) return "pkg.dlc";
+                    untried = VersionChange.UntriedHint(l) ?? untried;
                     return null;
                 }
+                string told = VersionChange.Told(l, "notin", ref from, ref rebuild);
+                if (told != null) return told;
                 if (l.Contains("This install is missing a part")) return "pkg.nounpack";
                 if (l.StartsWith("Updates install only in order")) return "pkg.order";
                 if (l.Contains("None of those is a PS3 package") || l.Contains("No .pkg files")) return "pkg.notpkg";
@@ -12552,7 +12709,8 @@ namespace Gt5Launcher
             j.Ended = delegate (bool ok)
             {
                 status.Text = T.Get(ok ? "pkg.done" : "pkg.notdone");
-                if (ok && needsBuild) BuildForUpdate(0);
+                if (ok && needsBuild) BuildForUpdate(0, untried);
+                else if (!ok) AfterNotDone(from, rebuild);
             };
             StartJob(j);
         }
@@ -12567,6 +12725,8 @@ namespace Gt5Launcher
             var j = new HelperJob { TitleKey = "ver.title", Script = VersionScript(), Log = "game_version", DoneKey = "ver.done", AutoHide = false };
             j.Args.Add("-To"); j.Args.Add(ver);
             j.Env["GT5_PKG_NOPAUSE"] = "1";
+            j.HintOf = VersionChange.UntriedHint;
+            string untried = null, from = ""; bool rebuild = false;
             bool needsBuild = false;
             j.Explain = delegate (string l, bool worked)
             {
@@ -12577,8 +12737,10 @@ namespace Gt5Launcher
                         needsBuild = SetupScript() != null;
                         return needsBuild ? "pkg.next" : "pkg.next.manual";
                     }
+                    untried = VersionChange.UntriedHint(l) ?? untried;
                     return null;
                 }
+                VersionChange.Told(l, "notin", ref from, ref rebuild);
                 if (l.StartsWith("A game mod is installed")) return "ver.modon";
                 if (l.StartsWith("Not enough free space")) return "ver.space";
                 if (l.StartsWith("Downloading update") || l.Contains("didn't come down as Sony lists it")) return "ver.net";
@@ -12589,8 +12751,9 @@ namespace Gt5Launcher
             j.Ended = delegate (bool ok)
             {
                 status.Text = T.Get(ok ? "ver.done" : "ver.notdone");
+                if (!ok && AfterNotDone(from, rebuild)) return;
                 if (then != null) { then(ok, ok && needsBuild); return; }
-                if (ok && needsBuild) BuildForUpdate(0);
+                if (ok && needsBuild) BuildForUpdate(0, untried);
             };
             StartJob(j);
         }
@@ -12617,6 +12780,7 @@ namespace Gt5Launcher
             if (strip.Busy) { status.Text = T.Get("busy"); return; }
             if (GameRunning() || running) { strip.Note("help.mm", "fail.game"); return; }
             if (!File.Exists(MasterScript()) || !File.Exists(ModScript())) { strip.Note("help.mm", "fail.update"); return; }
+            if (VersionUnfinished("cut")) return;
             string choice; bool toVer;
             Cursor = Cursors.WaitCursor;
             using (var f = new MasterModForm(MasterScript(), P.Gt5))
@@ -12649,6 +12813,7 @@ namespace Gt5Launcher
             if (strip.Busy) { status.Text = T.Get("busy"); return; }
             if (GameRunning() || running) { strip.Note("help.mod", "fail.game"); return; }
             if (!File.Exists(ModScript())) { strip.Note("help.mod", "fail.update"); return; }
+            if (VersionUnfinished("cut")) return;
             if (ModInstalled())
             {
                 strip.Ask("mod.ask.remove", "mod.ask.remove.text", "addon.remove", "ask.keep", delegate
@@ -12672,7 +12837,7 @@ namespace Gt5Launcher
                 RunVersion("02.11", delegate (bool ok, bool build)
                 {
                     if (ok) WhenFree(0, delegate { RunMasterGet(build); });
-                    else if (build) BuildForUpdate(0);
+                    else if (build) BuildForUpdate(0, null);
                 });
                 return;
             }
@@ -12695,7 +12860,7 @@ namespace Gt5Launcher
             {
                 status.Text = T.Get(ok ? "mm.done" : "mm.notdone");
                 // The version changed for the mod: the game is built for it either way.
-                if (buildAfter) WhenFree(0, delegate { BuildForUpdate(0); });
+                if (buildAfter) WhenFree(0, delegate { BuildForUpdate(0, null); });
             };
             StartJob(j);
         }
@@ -12710,7 +12875,11 @@ namespace Gt5Launcher
             }
             catch { return null; }
         }
-        void BuildForUpdate(int tries)
+        // hint: a sentence shown while it builds (an update nobody has tried yet), or null.
+        void BuildForUpdate(int tries, string hint) { BuildGame(tries, "pkg.build.title", "setup", hint); }
+        // After going back to a version that wasn't built either (an update installed before the game's first build).
+        void BuildBefore(string from) { BuildGame(0, "vc.build.title", "setup-back", string.Format(T.Get("vc.rebuild"), from)); }
+        void BuildGame(int tries, string title, string logName, string hint)
         {
             string s = SetupScript();
             if (s == null) return;
@@ -12719,14 +12888,99 @@ namespace Gt5Launcher
                 // the strip is still showing the package job's end: try again shortly (a few seconds at most)
                 if (tries >= 20) { status.Text = T.Get("pkg.build.notdone"); return; }
                 var t = new System.Windows.Forms.Timer { Interval = 300 };
-                t.Tick += delegate { t.Stop(); t.Dispose(); if (!IsDisposed) BuildForUpdate(tries + 1); };
+                t.Tick += delegate { t.Stop(); t.Dispose(); if (!IsDisposed) BuildGame(tries + 1, title, logName, hint); };
                 t.Start();
                 return;
             }
             if (GameRunning()) { status.Text = T.Get("pkg.build.notdone"); return; }
-            var j = new HelperJob { TitleKey = "pkg.build.title", Script = s, Log = "setup", DoneKey = "pkg.build.done", AutoHide = false };
-            j.Ended = delegate (bool ok) { status.Text = T.Get(ok ? "pkg.build.done" : "pkg.build.notdone"); };
+            var j = new HelperJob { TitleKey = title, Script = s, Log = logName, DoneKey = "pkg.build.done", AutoHide = false, Hint = hint };
+            string from = ""; bool rebuild = false;
+            // setup.ps1 puts the version before back itself when it can't build this one.
+            j.Explain = delegate (string l, bool worked) { return worked ? null : VersionChange.Told(l, "failed", ref from, ref rebuild); };
+            j.Ended = delegate (bool ok)
+            {
+                if (ok) { status.Text = T.Get("pkg.build.done"); return; }
+                if (!AfterNotDone(from, rebuild)) status.Text = T.Get("pkg.build.notdone");
+            };
             StartJob(j);
+        }
+
+        // A change of version, or its build, didn't get to its end. from: the version its script has put back (empty when
+        // the script was stopped, by Cancel say: then that is done here). false: nothing was kept to go back to.
+        bool AfterNotDone(string from, bool rebuild)
+        {
+            if (from == "")
+            {
+                if (!VersionChange.Pending(P)) return false;
+                GoBack("-Back", "stopped");
+                return true;
+            }
+            status.Text = string.Format(T.Get("vc.status"), from);
+            if (rebuild) WhenFree(0, delegate { BuildBefore(from); });
+            return true;
+        }
+
+        // version_change.ps1 puts the version before back (-Back), or does what is right for a change that was cut short
+        // (-Settle). It renames what was kept, so it takes moments; it has no Cancel.
+        string ChangeScript() { return Path.Combine(P.Gt5, "scripts", "version_change.ps1"); }
+        void GoBack(string what, string how)
+        {
+            if (!File.Exists(ChangeScript())) { strip.Note("vc.title", "fail.update"); return; }
+            var j = new HelperJob { TitleKey = "vc.title", StartKey = "st.working", Script = ChangeScript(), Log = "version_change", AutoHide = false, NoCancel = true };
+            j.Args.Add(what); j.Args.Add("-Gt5"); j.Args.Add(P.Gt5);
+            string from = ""; bool rebuild = false;
+            j.Explain = delegate (string l, bool worked)
+            {
+                if (worked) return VersionChange.Told(l, how, ref from, ref rebuild);
+                return l.Contains("in another window") ? "vc.busy" : l.Contains("in use") ? "vc.inuse" : null;
+            };
+            j.Ended = delegate (bool ok)
+            {
+                status.Text = ok && from != "" ? string.Format(T.Get("vc.status"), from) : "";
+                if (ok && rebuild) WhenFree(0, delegate { BuildBefore(from); });
+            };
+            StartJob(j);
+        }
+
+        // The change is done (or the version before is back), and the PC went off while what was kept was being deleted: the
+        // rest goes now, with nothing shown. The game is whole, so nothing waits for it.
+        void VersionLeftOver()
+        {
+            var v = VersionChange.Read(P);
+            if (v == null || v.Stage != "done" || v.Busy || !File.Exists(ChangeScript())) return;
+            try
+            {
+                Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File " + HelperProcess.Quote(ChangeScript()) +
+                                                   " -Settle -Gt5 " + HelperProcess.Quote(P.Gt5)) { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden });
+            }
+            catch { }
+        }
+
+        // At start, and before anything that needs the game whole (Play, another update, a mod): a change of version that
+        // isn't done. One cut short while its files were put in place goes back by itself; where only the build is left
+        // the player chooses. false: there is none. how: see VersionChange.Told.
+        bool VersionUnfinished(string how)
+        {
+            var v = VersionChange.Read(P);
+            if (v == null || v.Stage == "done") return false;
+            if (strip.Busy || running || GameRunning()) { status.Text = T.Get("busy"); return true; }
+            if (v.Busy) { strip.Note("ver.heading", "vc.busy"); return true; }
+            if (v.Stage != "build") { if (!shots) GoBack("-Settle", how); return true; }
+            string to = v.To == "" ? "2.xx" : v.To, from = v.From == "" ? "1.00" : v.From;
+            strip.Ask(string.Format(T.Get("vc.ask"), to), string.Format(T.Get("vc.ask.text"), from, to), "vc.finish", string.Format(T.Get("vc.goback"), from),
+                delegate
+                {
+                    if (GameRunning() || running) { strip.Note("ver.heading", "fail.game"); return; }
+                    if (SetupScript() == null) { strip.Note("ver.heading", "pkg.next.manual"); return; }
+                    BuildForUpdate(0, Array.IndexOf(VersionChange.Tried, to) < 0 ? string.Format(T.Get("ver.untried"), to) : null);
+                },
+                delegate
+                {
+                    if (GameRunning() || running) { strip.Note("ver.heading", "fail.game"); return; }
+                    GoBack("-Back", "stopped");
+                }, null);
+            RefreshPlayButton();
+            return true;
         }
 
         // A game mod that is a zip of PDIPFS files (the GT5 Master Mod): install_mod.ps1 copies them over the game's
@@ -12916,6 +13170,7 @@ namespace Gt5Launcher
             if (strip.Busy) { status.Text = T.Get("busy"); return; }
             if (prep != null) StopPrepare();   // PLAY NOW while the shaders are being prepared
             if (running || GameRunning()) { status.Text = T.Get("already"); return; }
+            if (VersionUnfinished("cut")) return;
             // Play is greyed while the game can't start, and the Play page says why (--play gets here anyway).
             if (!CanStart()) { status.Text = Warning(); ShowPage("nav.play"); return; }
             if (!File.Exists(P.Vol) && P.VolInPieces() && File.Exists(P.FixFiles))
@@ -13054,7 +13309,8 @@ namespace Gt5Launcher
                 try { verdict = ProblemReport.Classify(P, Path.Combine(P.Logs, "play.err"), code == int.MinValue ? (int?)null : code, secs, since); } catch { }
                 ProblemReport.Log(P, "play: the game ended, exit code " + (code == int.MinValue ? "?" : ProblemReport.CodeText(code)) +
                                      string.Format(CultureInfo.InvariantCulture, " after {0:0} s", secs) +
-                                     (verdict == null ? "" : ": " + ProblemReport.KindText(verdict) + (verdict.Picture ? "" : ", no picture shown")));
+                                     (verdict == null ? "" : ": " + ProblemReport.KindText(verdict) + (verdict.Picture ? "" : ", no picture shown") +
+                                     (code == 0 && verdict.Picture && !verdict.Quit ? ", but nobody asked it to end (no [quit] line in its log)" : "")));
                 if (verdict != null) ProblemReport.LogReports(P, verdict, "this run");
                 try
                 {
@@ -13484,6 +13740,7 @@ namespace Gt5Launcher
         public RunEnd Kind = RunEnd.Fine;
         public string Key = "";          // which run (ProblemReport.RunKey)
         public bool Picture;             // it showed at least one picture
+        public bool Quit;                // its log says it was asked to end ("[quit]": the player, or Windows)
         public int? Code;                // its exit code, when known
         public double Seconds = -1;      // how long it ran, when known
         public string Windows = "";      // what Windows recorded about its end (the launcher's own line in play.err)
@@ -13658,6 +13915,7 @@ namespace Gt5Launcher
                 string l = lines[i];
                 if (l.Length == 0 || l[0] != '[') continue;
                 if (!v.Picture && PictureLine.IsMatch(l)) v.Picture = true;
+                if (!v.Quit && l.StartsWith("[quit]", StringComparison.Ordinal)) v.Quit = true;
                 if (crashAt < 0 && (l.StartsWith("[CRASH]", StringComparison.Ordinal) || l.StartsWith("[ABORT]", StringComparison.Ordinal))) crashAt = i;
                 if (gpuAt < 0 && l.StartsWith("[win] the renderer stopped for good", StringComparison.Ordinal)) gpuAt = i;
                 if (failAt < 0 && (l.StartsWith("[d3d-fail]", StringComparison.Ordinal) || l.StartsWith("[dred]", StringComparison.Ordinal))) failAt = i;
@@ -14072,7 +14330,7 @@ namespace Gt5Launcher
             // explained by them, not by the game's own log (#69, 2 Dec 2026: an update whose rebuild missed its code).
             // install.log: GT5-Installer.bat's own log, copied here when an install stops or ends.
             foreach (var n in new[] { "launcher.log", "update.log", "prepare.log", "game_version.log", "install_pkg.log",
-                                      "master_mod.log", "setup.log", "install.log" })
+                                      "master_mod.log", "setup.log", "setup-back.log", "version_change.log", "install.log" })
             {
                 string f = Path.Combine(p.Logs, n);
                 if (File.Exists(f)) add(n + ".txt", Tail(f, 1500));

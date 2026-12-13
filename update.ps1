@@ -80,6 +80,15 @@ function Finish([int]$code) {
     exit $code
 }
 function Fail([string]$m) { Write-Host "update: $m" -ForegroundColor Red; Finish 1 }
+# The game was changed to another version (a game update, the launcher's Help page) and isn't built for it yet: this run
+# builds it, and GT5\scripts\version_change.ps1 keeps the version before until that is done (setup.ps1 does the same).
+$verChange = Join-Path $gt5 "scripts\version_change.ps1"
+$verMark = Join-Path $state "version-change.txt"
+function Invoke-VersionChange([string]$what) {
+    if (-not (Test-Path -LiteralPath $verMark) -or -not (Test-Path -LiteralPath $verChange)) { return 0 }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $verChange "-$what" -Gt5 $gt5 -Owner $PID | Out-Host
+    return $LASTEXITCODE
+}
 function Warn([string]$m) { Write-Host $m -ForegroundColor Yellow }
 # This folder was moved or copied (to an SSD, another drive): its Python environment still names the Python it was
 # made from at the old place, and doesn't start there any more (or would use the other copy's). It is made again
@@ -801,6 +810,8 @@ if (-not (Test-Path (Join-Path $gt5 "input\EBOOT.elf")) -or -not (Test-Path $py)
 }
 
 # ---- A game update installed in GT5\hdd0 needs its executable in GT5\input (scripts\update_exe.ps1) -------
+# A change of the game's version that was cut short while its files were being put in place goes back first.
+if ((Invoke-VersionChange "Settle") -eq 4) { Fail "the game's version is being changed in another window" }
 if (Test-Path (Join-Path $gt5 "scripts\update_exe.ps1")) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $gt5 "scripts\update_exe.ps1") -Gt5 $gt5
     if ($LASTEXITCODE -eq 2) { Warn "The game update in GT5\hdd0 still needs its executable (see above): until then the game stops before the main menu." }
@@ -848,6 +859,7 @@ if ($relift) {
     # compiles only what really changed.
     $keepTimes = Test-Path -LiteralPath "scripts\keep_times.py"
     if ($keepTimes) { & $py "scripts\keep_times.py" save }
+    if ((Invoke-VersionChange "Keep") -ne 0) { Pop-Location; $null = Invoke-VersionChange "Back"; Fail "the game's files are in use (is the game running?)" }
     & powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\relift.ps1"
     if ($LASTEXITCODE -ne 0) {
         # A step that stops inside Python itself: the processors are checked again with one of the lift's
@@ -859,7 +871,7 @@ if ($relift) {
         Write-Host "The re-lift stopped (see above). Trying once more from the start..." -ForegroundColor Yellow
         & powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\relift.ps1"
     }
-    if ($LASTEXITCODE -ne 0) { Pop-Location; Fail "the re-lift failed twice (see the messages above)" }
+    if ($LASTEXITCODE -ne 0) { Pop-Location; $null = Invoke-VersionChange "Back"; Fail "the re-lift failed twice (see the messages above)" }
     if ($keepTimes) { & $py "scripts\keep_times.py" restore }
     if (Test-Path -LiteralPath $estScript) { & $py $estScript record relift ([int]$sw.Elapsed.TotalSeconds) }
 } else {
@@ -911,7 +923,8 @@ if ($built -ne 0 -and $addOns -and (Test-VulkanInBuild)) {
     if ($built -eq 0) { Write-Host "  Vulkan: left out this time (the build with it stopped; GT5\logs says why). The next update tries again." }
 }
 Pop-Location
-if ($built -ne 0) { Fail "the build failed (see the messages above). The previous game is in GT5\build\gt5.previous.exe." }
+if ($built -ne 0) { $null = Invoke-VersionChange "Back"; Fail "the build failed (see the messages above). The previous game is in GT5\build\gt5.previous.exe." }
+$null = Invoke-VersionChange "Commit"
 Remove-Item -LiteralPath $pendingFile -Force -ErrorAction SilentlyContinue
 Save-BuiltInfo
 # The add-ons follow the game: their small plug-ins are built for one version of it, so they are built again

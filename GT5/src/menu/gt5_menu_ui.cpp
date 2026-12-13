@@ -36,6 +36,9 @@ extern "C" int gt5_cockpit_steady_found(void);
 extern "C" int gt5_chasecam_found(void);
 // [orbit] GT5/src/gt5_cockpit.cpp
 extern "C" int gt5_orbit_found(void);
+// [gamehud] GT5/src/gt5_hud.cpp, ps3recomp libs/video/display_aspect.c
+extern "C" int gt5_hud_found(void);
+extern "C" int ps3_display_wide(void);
 // [carlod] GT5/src/gt5_carlod.cpp
 extern "C" int gt5_car_detail_found(void);
 extern "C" int gt5_car_passes_found(void);
@@ -77,6 +80,32 @@ const gt5_setting_def k_hud_row =
       "For videos and screenshots: nothing is drawn over the 3D picture, the game's own menus in a race included. The F7 key switches it too. Shown again at the next start.",
       "用于录像和截图：3D 画面上不再绘制任何内容，包括比赛中的游戏菜单。也可按 F7 键切换。下次启动时恢复显示。",
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
+
+// [gamehud] The game's own race display (gt5_hud.cpp), under the HUD row on the Game page: which speedometer, and its
+// pieces at the edges of a wide picture. Not in the settings registry: in settings.bat, read at once. Each is shown
+// only when the executable has what it needs; the second waits for a picture wider than 16:9 (row_idle_reason).
+const gt5_choice k_ch_hud_meter[] = {       /* (launcher) hmeter */
+    { "",        "As in the game", "游戏原样", 0 },
+    { "dials",   "Round dials", "圆形仪表", 0 },
+    { "digital", "Digital", "数字显示", 0 },
+};
+const gt5_choice k_ch_hud_wide[] = {        /* (launcher) hwide */
+    { "",     "As in the game", "游戏原样", 0 },
+    { "1",    "At the edges", "在两侧边缘", 0 },
+    { "half", "Halfway to the edges", "在中间与边缘之间", 0 },
+};
+const gt5_setting_def k_gamehud_rows[] = {
+    { "GT5_HUD_METER", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
+      "Speedometer in a race", "比赛中的车速表",
+      "The game shows two round dials in the bumper view and a digital row in the others. This picks one of them for every view.",
+      "游戏在保险杠视角显示两个圆形仪表，在其他视角显示一排数字。此项为所有视角选定其中一种。",
+      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_hud_meter, (int)(sizeof k_ch_hud_meter / sizeof k_ch_hud_meter[0]) },
+    { "GT5_HUD_WIDE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
+      "Race display on a wide screen", "宽屏上的比赛显示",
+      "With a picture wider than 16:9, the lap, the map and the tyres move out to the left, the times and the rev counter to the right. The round dials and the messages stay in the middle.",
+      "画面宽于 16:9 时，圈数、地图和轮胎移到左侧，时间和转速表移到右侧。圆形仪表和提示信息留在中间。",
+      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_hud_wide, (int)(sizeof k_ch_hud_wide / sizeof k_ch_hud_wide[0]) },
+};
 
 // [carhud] The car's data (gt5_telemetry.cpp), under the HUD row on the Game page: the two displays the menu
 // draws in a race, and the data for other programs. Not in the settings registry: in settings.bat, read at once.
@@ -1129,6 +1158,8 @@ const char* row_idle_reason(const char* key)
             return T("not used while the mouse steers", "鼠标转向时不使用");
         if (gt5_setting_bool("PS3_PAD_STEER", 0))
             return T("not used while the stick steers the wheel", "摇杆转向时不使用");
+    } else if (!strcmp(key, "GT5_HUD_WIDE")) {          // [gamehud]
+        if (!ps3_display_wide()) return T("only with a picture wider than 16:9", "仅在画面宽于 16:9 时有效");
     } else if (!strncmp(key, "GT5_HUD_RADAR_", 14)) {   // [radar] its other rows with it off, the own place's without it
         if (!gt5_setting_bool("GT5_HUD_RADAR", 0))
             return T("turn the radar on first", "请先开启雷达");
@@ -1553,6 +1584,9 @@ void settings_page(int page, const PadEdges& pad)
     if (page == GT5_PAGE_GAME && gt5_freecam_found())        // [freecam]
         for (const gt5_setting_def& d : k_freecam_rows) setting_row(&d, pad);
     if (page == GT5_PAGE_GAME) setting_row(&k_hud_row, pad);  // [hudoff]
+    if (page == GT5_PAGE_GAME)                                // [gamehud]
+        for (int i = 0; i < 2; i++)
+            if (gt5_hud_found() & (1 << i)) setting_row(&k_gamehud_rows[i], pad);
     if (page == GT5_PAGE_GAME && gt5_telemetry_found())       // [carhud]
         for (const gt5_setting_def& d : k_carhud_rows) setting_row(&d, pad);
     if (page == GT5_PAGE_GAME && gt5_radar_found())           // [radar] a row not in use now is left out

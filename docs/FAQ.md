@@ -4,7 +4,7 @@ Part of the [GT5 Recomp README](../README.md#contents).
 
 - **The picture:** [Widescreen and ultrawide](#widescreen) · [More than one monitor](#monitors) · [Resolution](#resolution) · [Vulkan](#vulkan) · [Colour look](#colour-look) · [A slow PC or laptop](#slow-pc)
 - **Cameras, screenshots and video:** [The cockpit view](#cockpit-view) · [Head tracking](#head-tracking) · [Free camera](#free-camera) · [Hiding the HUD](#hide-hud) · [Screenshots](#screenshots) · [A replay as a video file](#replay-video) · [Photo Mode pictures](#photo-export)
-- **In a race:** [Pedals, lap time difference, radar](#race-displays) · [Car data for other programs](#car-data) · [Discord](#discord)
+- **In a race:** [Pedals, lap time difference, radar](#race-displays) · [Speedometer and race display on a wide screen](#game-hud) · [Car data for other programs](#car-data) · [Discord](#discord)
 - **Sound:** [Your own music](#own-music) · [5.1 and 7.1 sound](#surround) · [Sound gaps on a busy processor](#sound-gaps)
 - **The game and its files:** [Game updates, DLC and the Master Mod](#update-dlc) · [A ready-made download](#download) · [Moving the game to another drive](#move) · [Clearing the shader cache](#shader-cache) · [Preparing shaders and asynchronous shader loading](#shaders) · [Player name](#player-name) · [Trophies](#trophies) · [Saves, and saves from RPCS3](#saves)
 - **Problems:** [Setup errors](#setup-errors) · [A black window](#black-window) · [The picture froze](#picture-froze) · [Attaching a log](#attach-log)
@@ -258,6 +258,21 @@ Yes, all off until switched on: launcher > **Game** > **In a race**, or the Game
 They are drawn by the port over the game's picture, like the F1 menu, and go away with the HUD
 ([F7](#hide-hud)), in replays and in the menus. Which way is left is taken from your controller the first
 time you steer; with a wheel it starts with a guess, so tell us if the steering bar is mirrored.
+
+<a id="game-hud"></a>
+**Q: Can I have the round speedometer in every view, or the race display at the edges of a wide screen?**
+
+Yes, in the same places (launcher > **Game** > **In a race**, or the Game page of the F1 menu). Both change
+the game's own display, also while you drive.
+
+- **Speedometer in a race** (`GT5_HUD_METER`): the game shows two round dials in the bumper view and a
+  digital row in the cockpit, roof and chase views. *Round dials* (`dials`) or *Digital* (`digital`) picks
+  one of them for every view.
+- **Race display on a wide screen** (`GT5_HUD_WIDE`): with a picture wider than 16:9, *At the edges* (`1`)
+  moves the position, the lap, the map, the tyres, the fuel and the speed out to the left edge, and the times,
+  the list of drivers, the gear and the rev counter to the right edge. The round dials, the mirror and the
+  messages stay in the middle. *Halfway to the edges* (`half`) is meant for 32:9. Nothing changes at 16:9, in
+  the menus, or in a two-player race on one screen.
 
 <a id="colour-look"></a>
 **Q: Can I change the colours of the picture?**

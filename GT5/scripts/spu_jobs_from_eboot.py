@@ -12,8 +12,9 @@ entry header right after it (job_entry_header below); a Wws job (0xC0DEC0DE at +
 is left out here. Every such start in the EBOOT's loaded segments is a candidate. Its size is the one the
 game keeps next to its address (a word with the address, then a word with the size, as the game's job
 table holds them), rounded up as the runtime's DMA takes it: 16 bytes for a job binary, 128 for a policy
-module. For the few the EBOOT gives no size next to their address, the size the known list below has
-for those bytes (no game data is stored in this script: hashes and sizes only). The list also checks
+module. For the few the EBOOT gives no size next to their address (the sound jobs), the size the known list
+below has for those bytes (no game data is stored in this script: hashes and sizes only), and for a version
+the list does not know, the row of sizes the EBOOT keeps elsewhere (sizes_from_table). The list also checks
 that nothing it names is lost: every job of the European release (BCES00569, disc 01.00), which the
 other discs share, in one of its versions (the game updates' 2.xx versions are listed too).
 
@@ -127,6 +128,52 @@ def references(data, segs, addrs):
     return {a: (sizes[a], seen[a]) for a in addrs}
 
 
+def listed_size(data, o, known):
+    """The size the known list has for the image at this file offset, or None."""
+    for _, size, _, full in known.get(hashlib.sha1(data[o:o + PREFIX]).hexdigest(), []):
+        if hashlib.sha1(data[o:o + size]).hexdigest() == full:
+            return size
+    return None
+
+
+def sizes_from_table(data, segs, cands, jobs, listed):
+    """Sizes of job binaries the game states away from their address: {address: size}.
+
+    The sound library's jobs (two or three, one after the other in the EBOOT) have only their address in its
+    job table; their sizes are a row of words elsewhere in the data, in the order the images lie in the EBOOT
+    (disc 01.00, 2.01, 2.11 and 2.17 all do this). An image is padded with zeros to the next 128-byte line,
+    where the next one starts, so every size in the right row ends in its image's padding; and the sizes the known
+    list has for some of the group (listed: {address: size}) must be in it. A group of jobs gets sizes only when
+    all the rows that fit say the same."""
+    order = {a: n for n, a in enumerate(sorted(cands))}
+    groups = []
+    for ea in sorted(jobs):
+        if groups and order[ea] == order[groups[-1][-1]] + 1:
+            groups[-1].append(ea)
+        else:
+            groups.append([ea])
+
+    def fits(ea, size, end):
+        """Can the image at ea be this long? end: where the next one of the group starts, 0 for the last."""
+        o, line = cands[ea][0], (size + 127) & ~127
+        if size < 0x100 or size > 0x40000 or (end and line != end) or listed.get(ea, size) - size not in range(16):
+            return False
+        return not any(data[o + ((size + 15) & ~15):o + line]) and any(data[o + size - min(size, 1024):o + size])
+
+    out = {}
+    for group in groups:
+        ends = [b - a for a, b in zip(group, group[1:])] + [0]
+        rows = set()
+        for off, va, fsz in segs[1:]:            # the data segment
+            words = struct.unpack(f">{fsz // 4}I", data[off:off + (fsz & ~3)])
+            for p in range(len(words) - len(group) + 1):
+                if all(fits(ea, words[p + k], ends[k]) for k, ea in enumerate(group)):
+                    rows.add(tuple((words[p + k] + 15) & ~15 for k in range(len(group))))
+        if len(rows) == 1:
+            out.update(zip(group, rows.pop()))
+    return out
+
+
 def main():
     eboot = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "input" / "EBOOT.elf"
     data = eboot.read_bytes()
@@ -138,6 +185,7 @@ def main():
     cands = candidates(data, segs)
     refs = references(data, segs, cands)
     found, failed, left_out, unsized, by_hash_only = {}, [], [], [], []
+    table = None                                 # sizes_from_table's answer, worked out when a job needs it
     for ea, (o, kind) in sorted(cands.items()):
         stated, pointed = refs[ea]
         align = 16 if kind == "job" else 128
@@ -157,6 +205,14 @@ def main():
             fp, size = listed[0]
             found[fp] = (o, data[o:o + size], "known")
         elif pointed and kind == "job":
+            if table is None:
+                away = {a: listed_size(data, cands[a][0], known) for a in cands
+                        if cands[a][1] == "job" and refs[a][1] and not refs[a][0]}
+                table = sizes_from_table(data, segs, cands, away, {a: s for a, s in away.items() if s})
+            if ea in table:
+                blob = data[o:o + table[ea]]
+                found[fingerprint(blob)] = (o, blob, "table")
+                continue
             failed.append(f"the SPU job at 0x{ea:08X} is used by the game, but its size is nowhere next to its address")
         elif pointed:
             unsized.append(ea)
@@ -176,7 +232,8 @@ def main():
     new = [fp for fp in found if fp not in {j[0] for j in JOBS + UPDATED}]
     upd = [fp for fp, *_, old in UPDATED if old is None and fp in found]
     print(f"SPU jobs found in {eboot.name}: {len(found)} ({sum(1 for v in found.values() if v[2] == 'stated')} sized by the game's "
-          f"own table, {sum(1 for v in found.values() if v[2] == 'known')} by the known list); {len(JOBS) - len(missing)} of the "
+          f"own table, {sum(1 for v in found.values() if v[2] == 'known')} by the known list, "
+          f"{sum(1 for v in found.values() if v[2] == 'table')} by its table of sizes); {len(JOBS) - len(missing)} of the "
           f"{len(JOBS)} the list names" + (f", plus {len(upd)} that only game updates have" if upd else "")
           + (f", plus {len(new)} the list does not know" if new else ""))
     if left_out:

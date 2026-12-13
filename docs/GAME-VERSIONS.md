@@ -34,7 +34,7 @@ An update brings a new executable and data (in `PDIPFS`); the port needs both, m
 **Easiest:** launcher > **Help** > **Game version and DLC**. Pick 1.00, any update up to 2.17, or 2.11 for the
 [Master Mod](#game-mods). The launcher downloads Sony's official packages, checks them against Sony's list
 (`GT5\scripts\gt5_updates.txt`), installs them and rebuilds the game (about 20 minutes after the download;
-1.05 to 2.17 is about 4.6 GB). If anything fails, the game is put back as it was. Packages are kept in
+1.05 to 2.17 is about 4.6 GB). If anything fails, the build after it included, the game is put back as it was. Packages are kept in
 `downloads\game-updates`. Remove a game mod before changing versions. Without the launcher:
 `powershell -ExecutionPolicy Bypass -File GT5\scripts\game_version.ps1 -To 2.11`.
 

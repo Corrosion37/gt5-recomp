@@ -12,8 +12,8 @@
 #                   unpacker; no RPCS3), then the game is converted and built again.
 #   older than now: the updates up to the one chosen are installed again from 1.05 on.
 #   1.00:           the update data goes and the disc's executable comes back.
-# Either way the installed update data (GT5\hdd0\game\<title ID>) and executable are set aside first, deleted once
-# the change has worked and put back if it didn't.
+# Either way the version before is kept (version_change.ps1) until the game is built for the new one, and comes back when
+# the change or the build doesn't work. The player's own pictures, tracks and replays stay.
 # Saves are not touched (they are in GT5\gamedata). Not while a game mod is installed (remove it first: an update
 # would overwrite part of it). DLC isn't changed either way.
 #
@@ -103,6 +103,21 @@ if ($Show) {
         }
     }
     exit 0
+}
+
+# A change before this one that was never built or was cut short: back to the version that was built, and on from there.
+$change = Join-Path $PSScriptRoot "version_change.ps1"
+function Invoke-Change([string]$what) {
+    $of = @(if ($title) { "-Title", $title })
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $change "-$what" -Gt5 $Gt5 @of -Owner $PID | Out-Host
+    return $LASTEXITCODE
+}
+if (Test-Path -LiteralPath (Join-Path $base ".gt5\version-change.txt")) {
+    if ((Invoke-Change "Back") -ne 0) { Fail "The version wasn't changed." }
+    $cur = "01.00"
+    $s = Read-Sfo (Join-Path $gameDir "PARAM.SFO")
+    if ($s -and $s["APP_VER"]) { $cur = Norm-Ver ([string]$s["APP_VER"]) }
+    $modOn = Test-Path (Join-Path $gameDir "USRDIR\mod_installed.txt")
 }
 
 if (-not $title) { Fail "Couldn't tell which GT5 this is (no GT5\vfs\PS3_GAME\PARAM.SFO)." }
@@ -219,58 +234,41 @@ function Restore-Disc-Exe {
     return $ok
 }
 
-# ---- Set the installed data aside (put back if anything below fails) --------------------------------------
-$aside = "$gameDir.before-version-change"
-$elfAside = "$elf.before-version-change"
-if (Test-Path $aside) { Remove-Item -LiteralPath $aside -Recurse -Force -ErrorAction SilentlyContinue }
-if (Test-Path $elf) { Copy-Item -LiteralPath $elf -Destination $elfAside -Force }
+# ---- Keep what is installed (it comes back if anything below, or the build after it, fails) -----------------
+# (what a change cut short left behind when this script kept these copies itself, before v0.1.232)
+Remove-Item -LiteralPath "$gameDir.before-version-change" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath "$elf.before-version-change" -Force -ErrorAction SilentlyContinue
+$r = Invoke-Change "Begin"
+if ($r -ne 0) { Fail "The version wasn't changed." }
 function Undo([string]$why) {
     Say $why Yellow
-    if (Test-Path $aside) {
-        if (Test-Path $gameDir) { Remove-Item -LiteralPath $gameDir -Recurse -Force -ErrorAction SilentlyContinue }
-        Move-Item -LiteralPath $aside -Destination $gameDir
-        Say "  the game's update data is back as it was (version $(Show-Ver $cur))"
-    }
-    if (Test-Path $elfAside) { Move-Item -LiteralPath $elfAside -Destination $elf -Force }
+    $null = Invoke-Change "Back"
     exit 2
 }
-# An installed update's data goes aside in either direction: the install writes a whole new copy, and a change
-# that fails part-way must not leave data of one version with the executable of another.
-if ($cur -ne "01.00" -and (Test-Path $gameDir)) {
+# Going back, or to the disc's 1.00, starts from an empty folder: the installed data goes aside as a whole. Going on to
+# a newer update adds to what is there, and ps3_unlock.py keeps what each package replaces (install_pkg.ps1).
+if ($cur -ne "01.00" -and $older) {
     Say "== Setting update $(Show-Ver $cur)'s data aside until the change has worked" White
-    try { Move-Item -LiteralPath $gameDir -Destination $aside -ErrorAction Stop }
-    catch { if (Test-Path $elfAside) { Remove-Item $elfAside -Force }; Fail "Couldn't move GT5\hdd0\game\$title aside ($($_.Exception.Message)). Is the game running?" }
+    if ((Invoke-Change "SetAside") -ne 0) { Undo "The version wasn't changed." }
 }
 if ($cur -ne "01.00" -and -not (Restore-Disc-Exe)) { Undo "The disc's executable isn't in GT5\input (EBOOT.disc-01.00.elf) and couldn't be unlocked again." }
 
 if ($want -eq "01.00") {
-    if (Test-Path $aside) { Remove-Item -LiteralPath $aside -Recurse -Force -ErrorAction SilentlyContinue }
-    if (Test-Path $elfAside) { Remove-Item -LiteralPath $elfAside -Force }
+    $null = Invoke-Change "Ready"
     Say "GT5 is the disc's version 1.00 again." Green
     Say "Next: run setup.bat (or setup.ps1) once. It generates and builds the game for this version (about an hour)." Green
     exit 0
 }
 
-# Going on from an installed update: its data goes back in place as a copy (the one set aside stays until the
-# change has worked) and the newer updates go on top of it. Going back, or from the disc's 1.00: the updates
-# are installed from 1.05 on into an empty folder.
-$from = if ($older -or $cur -eq "01.00") { "" } else { $cur }
-if ($from) {
-    Say "  update $(Show-Ver $from)'s data stays as the start"
-    robocopy $aside $gameDir /E /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { Undo "Copying the update data back failed (robocopy code $LASTEXITCODE)." }
-}
-
 # ---- Install them (install_pkg.ps1: unpacked into GT5\hdd0, then the update's executable) -----------------
 Say "== Installing $($files.Count) update package(s)" White
-$env:GT5_PKG_NOPAUSE = "1"
+$env:GT5_PKG_NOPAUSE = "1"; $env:GT5_VERSION_CHANGE = "1"
 & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "install_pkg.ps1") @files -Gt5 $Gt5
 $code = $LASTEXITCODE
 $now = Read-Sfo (Join-Path $gameDir "PARAM.SFO")
 $now = if ($now -and $now["APP_VER"]) { Norm-Ver ([string]$now["APP_VER"]) } else { "" }
 if ($code -ne 0 -or $now -ne $want) { Undo "The game isn't at $(Show-Ver $want) after the install (it reads $(if ($now) { Show-Ver $now } else { 'none' }))." }
 if ((Test-Path $elf) -and ($discSha -contains (Get-FileHash $elf -Algorithm SHA1).Hash)) { Undo "The update's executable couldn't be unlocked (see above)." }
-if (Test-Path $aside) { Remove-Item -LiteralPath $aside -Recurse -Force -ErrorAction SilentlyContinue }
-if (Test-Path $elfAside) { Remove-Item -LiteralPath $elfAside -Force }
+$null = Invoke-Change "Ready"
 Say "GT5 $title is now at version $(Show-Ver $want)." Green
 exit 0

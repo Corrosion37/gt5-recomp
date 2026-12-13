@@ -44,7 +44,26 @@ function Todo([string]$m, [string]$fix) {
     if ($fix) { Write-Host "            $fix" }
     $script:todo++
 }
-function Stop-Setup([string]$m) { Write-Host ""; Write-Host "setup stopped: $m" -ForegroundColor Red; exit 1 }
+function Stop-Setup([string]$m) {
+    Write-Host ""; Write-Host "setup stopped: $m" -ForegroundColor Red
+    Undo-VersionChange
+    exit 1
+}
+# The game was just changed to another version (a game update, the launcher's Help page) and is built for it here:
+# until that is done GT5\scripts\version_change.ps1 keeps the version before. A setup that can't finish puts it back, so
+# there is always a game to play; -NoBuild only checks and changes nothing.
+$verChange = Join-Path $gt5 "scripts\version_change.ps1"
+$verMark = Join-Path $base ".gt5\version-change.txt"
+function Invoke-VersionChange([string]$what) {
+    if (-not (Test-Path -LiteralPath $verMark) -or -not (Test-Path -LiteralPath $verChange)) { return 0 }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $verChange "-$what" -Gt5 $gt5 -Owner $PID | Out-Host
+    return $LASTEXITCODE
+}
+function Undo-VersionChange {
+    if ($NoBuild -or -not (Test-Path -LiteralPath $verMark)) { return }
+    Write-Host "The game couldn't be built for its new version, so the version before comes back."
+    $null = Invoke-VersionChange "Back"
+}
 # PARAM.SFO's values by key (APP_VER, TITLE_ID, ...), or $null when it isn't one.
 function Read-Sfo([string]$path) {
     try { $b = [IO.File]::ReadAllBytes($path) } catch { return $null }
@@ -70,6 +89,9 @@ if (-not (Test-Path (Join-Path $gt5 "scripts\relift.ps1"))) {
 }
 Write-Host "== GT5 Recomp setup in $base"
 Write-Host ""
+# A change of version that was cut short while its files were being put in place goes back first; one that only has to
+# be built is built below.
+if (-not $NoBuild -and (Invoke-VersionChange "Settle") -eq 4) { exit 1 }
 
 # ---- Can this PC run the game? Before anything long (GT5-Installer.bat asks the same on its first page) ----------
 # The game code is built for this PC's processor (GT5\scripts\build.cmd, GT5_CPU): any with SSE4.2 (Intel 2008, AMD
@@ -363,6 +385,7 @@ if (Test-Path (Join-Path $game "USRDIR")) {
 Write-Host ""
 if ($script:todo -gt 0) {
     Write-Host "$($script:todo) thing(s) still to do (marked [missing] above). Sort them out, then run setup.ps1 again." -ForegroundColor Yellow
+    Undo-VersionChange
     exit 1
 }
 if ($NoBuild) { Write-Host "Everything is in place. Run setup.ps1 without -NoBuild to build the game." -ForegroundColor Green; exit 0 }
@@ -403,6 +426,8 @@ if ($needLift) {
     # the same text keeps its old time (scripts\keep_times.py), so the build compiles only what changed.
     $keepTimes = Test-Path -LiteralPath "scripts\keep_times.py"
     if ($keepTimes) { & $py "scripts\keep_times.py" save }
+    # The code and the game built for the version before, aside until this version's build is done.
+    if ((Invoke-VersionChange "Keep") -ne 0) { Pop-Location; Stop-Setup "the game's files are in use (is the game running?)." }
     & powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\relift.ps1"
     if ($LASTEXITCODE -ne 0) {
         # Seen on a player's PC: a step stopped with an error from inside Python itself that no line of the
@@ -452,6 +477,7 @@ if ($built -ne 0 -and $addOns -and (Test-VulkanInBuild)) {
 }
 Pop-Location
 if ($built -ne 0) { Stop-Setup "the build didn't finish." }
+$null = Invoke-VersionChange "Commit"   # built for the new version: what was kept of the one before goes
 # The launcher (settings, Play, updates) is built after every good build (GT5\scripts\build_run.ps1). Without it the
 # shortcut would start the game in a console window: once more, else the setup isn't done.
 $launcherExe = Join-Path $base "GT5Launcher.exe"

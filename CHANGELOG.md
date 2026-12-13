@@ -7,6 +7,42 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 13 Dec 2026
+
+🏷️ Released as **v0.1.232**
+
+🧱 **A game version that can't be built goes back by itself** (fabiojimmy1981, [#144](https://github.com/MormonFTP-hub/gt5-recomp/issues/144))
+- The game is built on your PC for one version of GT5. When an update was installed and the build for it stopped, the old version was gone too, and only a new install helped. Now the version before is kept until the new one is built, and comes back when the build fails, when you press Cancel, or when the PC goes off half way. The launcher says in one line what happened.
+- This also covers **Help** > **Game version and DLC** and the Master Mod's button. It takes about 1.6 GB more while the change runs; saves are never touched.
+- Going to an older version used to delete the photos, tracks and replays saved inside the game's data. They stay now.
+- Installing a version nobody has tried with this port says so in one line. 1.00, 2.01, 2.11 and 2.17 are known to work.
+- Checked here with a stand-in for the build, for each way it can stop; not with a full build.
+
+🔊 **Building for a version in between** (fabiojimmy1981, [#144](https://github.com/MormonFTP-hub/gt5-recomp/issues/144))
+- The step that stopped there looked for the size of a sound program in a place some versions don't have. It now reads it from the game's own table of sizes. Checked on five versions; the one in the report (2.05) couldn't be tried here.
+
+🎛️ **The round speedometer in every view** (Giovana 575)
+- The game shows its two round dials only in the bumper view, and a digital row in the others. New under **Game** > **In a race**: **Speedometer in a race** (`GT5_HUD_METER`) picks *Round dials* or *Digital* for every view. It's the game's own display, so nothing is drawn over the picture. Also on the Game page of the F1 menu, and it changes while you drive.
+
+↔️ **The race display at the edges of a wide screen** (Giovana 575)
+- **Race display on a wide screen** (`GT5_HUD_WIDE`), in the same two places: with a picture wider than 16:9, the position, lap, map, tyres, fuel and speed move out to the left edge, the times, the list of drivers, the gear and the rev counter to the right edge. *Halfway to the edges* is meant for 32:9. The dials, the mirror and the messages stay in the middle.
+- Both are off until you pick something. Checked here in races on Europe 1.00 (16:9, 21:9, 32:9) and on Europe 2.11 with the Master Mod (21:9). On Asia 1.00 and 2.01, North America 2.11 and Europe 2.17 the game's parts were found, but no race was driven.
+
+🚗 **Made frames no longer mix the car with the road** (Day_dreamer1217)
+- Frame generation and the anti-aliasing of DLSS and FSR are told how each thing in the picture moves. The car's paint wasn't part of that: it was treated as if it moved with the road under it. In a view with the bonnet in it, such as a replay's, the paint was half road in every made frame.
+- The paint and the road now have movement of their own, so other cars should also stay cleaner with DLSS, DLAA and FSR. Checked here in the bonnet view of a replay, with DLSS frame generation; the other generators take the same movement. To be confirmed by players.
+- With DLSS, FSR or frame generation on, those shaders are made once more before the first start after this update.
+- The same for DLSS on Vulkan. Known there, and older than this version: with DLSS on Vulkan the picture can go black while you drive. DirectX 12 is fine; so is Vulkan without DLSS. Not fixed yet.
+
+🖼️ **Distant lamp posts and other fine lines no longer break into dots** (JohnnyGusta)
+- The game's last copy of the 3D picture to the screen is now read smoothed, as on the PS3. It was a test setting since v0.1.216; now it's the default. Display > **Sharp final picture** (`LD_CONV_FILTER=point`) brings the old look back. With DLSS, FSR or SMAA nothing changes.
+
+🔺 **AMD FSR version** (mas yuusa)
+- New under Display while an AMD FSR anti-aliasing choice is on: **FSR 3.1**, as before, or **Newest for this card**, which means FSR 4 on a Radeon RX 9000. A card without it stays on 3.1, and so does one on which it can't start. Not tried on such a card yet: to be confirmed by players. Frame generation isn't changed by this.
+
+📝 **The launcher's log says when the game ended without being asked to**
+- Until now a run that went away on its own with exit code 0 read as "fine" there, like one the player quit.
+
 ## 12 Dec 2026
 
 🏷️ Released as **v0.1.231**

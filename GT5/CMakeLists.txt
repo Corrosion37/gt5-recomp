@@ -103,6 +103,7 @@ add_executable(gt5
     src/gt5_widescreen.cpp
     src/gt5_cockpit.cpp
     src/gt5_headtrack.cpp
+    src/gt5_hud.cpp
     src/gt5_telemetry.cpp
     src/gt5_discord.cpp
     src/gt5_music.cpp

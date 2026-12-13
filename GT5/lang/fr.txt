@@ -349,7 +349,7 @@ Installed. The game is now built for this update (about 20 minutes).	Installé. 
 Installed. To play the update, run setup.bat in the install folder once (about an hour).	Installé. Pour jouer avec la mise à jour, lancez une fois setup.bat dans le dossier d'installation (environ une heure).
 Building the game for the update	Compilation du jeu pour la mise à jour
 The game is built for the update. Press Play.	Le jeu est compilé pour la mise à jour. Cliquez sur Jouer.
-Building for the update didn't finish. Run setup.bat in the install folder to carry on.	La compilation pour la mise à jour n'est pas allée au bout. Lancez setup.bat dans le dossier d'installation pour continuer.
+Building the game didn't finish. Help > Save logs for a report makes a file to send.	La compilation du jeu n'est pas allée au bout. Aide > Enregistrer les journaux crée un fichier à envoyer.
 Installed. Each DLC also needs its licence key (README, DLC).	Installé. Chaque DLC a aussi besoin de sa clé de licence (README, DLC).
 The packages weren't all installed.	Les paquets n'ont pas tous été installés.
 This install is missing a part it needs to unpack packages. Press Update now on the Updates page, then try again.	Il manque à cette installation un élément nécessaire pour décompresser les paquets. Cliquez sur « Mettre à jour » dans la page Mises à jour, puis réessayez.
@@ -372,6 +372,27 @@ The updates' data is removed and the game is built again for the disc's version 
 Downloads {0} MB of official updates from Sony and installs them, then builds the game for that version (about 20 minutes once they're downloaded).	Télécharge {0} MB de mises à jour officielles depuis Sony et les installe, puis compile le jeu pour cette version (environ 20 minutes une fois le téléchargement terminé).
 The updates it needs are already downloaded: installs them, then builds the game for that version (about 20 minutes).	Les mises à jour nécessaires sont déjà téléchargées : elles sont installées, puis le jeu est compilé pour cette version (environ 20 minutes).
 Going back installs the updates from 1.05 on again.	Revenir en arrière réinstalle les mises à jour à partir de la 1.05.
+Version {0} hasn't been tried with this port yet; 1.00, 2.01, 2.11 and 2.17 work. For 2.17, which DLC needs, use Help > Game version and DLC.	La version {0} n'a pas encore été essayée avec ce portage ; les versions 1.00, 2.01, 2.11 et 2.17 fonctionnent. Pour la 2.17, nécessaire aux DLC, utilisez Aide > Version du jeu et DLC.
+This version hasn't been tried with this port yet; 1.00, 2.01, 2.11 and 2.17 work.	Cette version n'a pas encore été essayée avec ce portage ; les versions 1.00, 2.01, 2.11 et 2.17 fonctionnent.
+Going back to the version before	Retour à la version précédente
+Building the game for the version before	Compilation du jeu pour la version précédente
+The game couldn't be built for version {0}, so it is back at {1} and works as before.	Le jeu n'a pas pu être compilé pour la version {0} : il est revenu à la {1} et fonctionne comme avant.
+An update didn't install, so the game is back at {0} and works as before.	Une mise à jour ne s'est pas installée : le jeu est revenu à la {0} et fonctionne comme avant.
+The game is at version {0} again and works as before.	Le jeu est de nouveau à la version {0} et fonctionne comme avant.
+A change to another version was cut short, so the game is back at {0} and works as before.	Un changement de version a été interrompu : le jeu est revenu à la {0} et fonctionne comme avant.
+The mod put in with it was taken out again.	Le mod installé avec elle a été retiré.
+To report this, send the file from Help > Save logs for a report.	Pour le signaler, envoyez le fichier de Aide > Enregistrer les journaux.
+For 2.17, the newest version and the one DLC needs, use Help > Game version and DLC: it comes straight from Sony.	Pour la 2.17, la version la plus récente et celle qu'il faut aux DLC, utilisez Aide > Version du jeu et DLC : elle vient directement de Sony.
+The game goes back to version {0}, which is built now (about 20 minutes).	Le jeu revient à la version {0}, compilée maintenant (environ 20 minutes).
+A file of the game is in use, so the version before isn't back yet. Close the game, then press Play: it goes on from there.	Un fichier du jeu est utilisé : la version précédente n'est pas encore revenue. Fermez le jeu, puis cliquez sur Jouer : cela reprend là.
+The game's version is being changed in another window. Wait until it's finished.	La version du jeu est en train d'être changée dans une autre fenêtre. Attendez que ce soit fini.
+The game isn't built for version {0} yet	Le jeu n'est pas encore compilé pour la version {0}
+The change from {0} to {1} stopped before the game was built. Finish it now (about 20 minutes), or go back to {0}.	Le passage de la {0} à la {1} s'est arrêté avant la compilation du jeu. Terminez-le maintenant (environ 20 minutes) ou revenez à la {0}.
+Finish it	Terminer
+Go back to {0}	Revenir à la {0}
+The change to another game version isn't finished: press Play to finish it or go back.	Le changement de version du jeu n'est pas fini : cliquez sur Jouer pour le terminer ou revenir en arrière.
+The game is at version {0}.	Le jeu est à la version {0}.
+The launcher closes when this is done	Le launcher se ferme dès que c'est fini
 Updates come straight from Sony's servers, the same ones a PS3 gets, and each is checked against Sony's list before it's used. Your saves aren't touched.	Les mises à jour viennent directement des serveurs de Sony, les mêmes que ceux d'une PS3, et chacune est vérifiée d'après la liste de Sony avant d'être utilisée. Vos sauvegardes ne sont pas modifiées.
 DLC	DLC
 DLC is bought content, so it can't be downloaded here: install the packages you have. Each also needs its licence key (README, DLC).	Les DLC sont des contenus payants, ils ne peuvent donc pas être téléchargés ici : installez les paquets que vous possédez. Chacun a aussi besoin de sa clé de licence (README, DLC).
@@ -1164,8 +1185,11 @@ Keep the music playing at the tuning shop	Garder la musique en cours à l'atelie
 Keep the music playing on the car reward screen	Garder la musique en cours sur l'écran de remise de voiture
 Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.	Votre propre musique pour cet écran du mode GT au lieu de celle du jeu. L'écran de remise de voiture vient après l'achat d'une voiture ou l'ouverture d'un ticket de voiture. Vide : la musique du jeu, comme avant. Un dossier sans musique : le dossier de musique des menus. Il faut votre propre musique pour les menus dans les options du jeu. Europe 1.00 et 2.11.
 The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.	La musique des menus en cours continue ici au lieu de la musique propre à cet écran, et aussi après. Passe avant le dossier au-dessus. Chez GT Auto, et sur l'écran de remise de voiture depuis le menu du mode GT, elle continue pendant que le jeu charge cet écran ; si le chargement dure plus que d'habitude, elle peut encore s'effacer puis revenir. Il faut votre propre musique pour les menus dans les options du jeu. Europe 1.00 et 2.11.
-Smooth the final picture (test)	Lisser l'image finale (test)
-The game's last copy of the 3D picture to the screen is read smoothed, as RPCS3 reads it. Off reads it sharp, as before, which can turn small bright details such as rain drops on the windscreen into hard squares. A test: the picture may look a little softer. From the next start.	La dernière copie de l'image 3D vers l'écran est lue lissée, comme dans RPCS3. Désactivé, elle est lue nette, comme avant, et de petits détails clairs comme les gouttes de pluie sur le pare-brise peuvent devenir des carrés durs. Un test : l'image peut paraître un peu plus douce. Au prochain démarrage.
+AMD FSR version	Version d'AMD FSR
+Newest for this card	La plus récente pour cette carte
+For AMD FSR under Anti-aliasing. Newest for this card means FSR 4 on a Radeon RX 9000; a card without it stays on FSR 3.1. New, and not tried on such a card yet. From the next start.	Pour AMD FSR sous Anticrénelage. La plus récente pour cette carte, c'est FSR 4 sur une Radeon RX 9000 ; une carte sans lui reste sur FSR 3.1. Nouveau, pas encore essayé sur une telle carte. Dès le prochain démarrage.
+Sharp final picture	Image finale nette
+The game's last copy of the 3D picture to the screen is read sharp instead of smoothed. Small bright details, such as distant lamp posts or rain drops on the windscreen, can break into dots and squares. No difference with DLSS, FSR or SMAA. From the next start.	La dernière copie de l'image 3D vers l'écran est lue nette au lieu d'être lissée. Les petits détails lumineux, comme des lampadaires lointains ou des gouttes de pluie sur le pare-brise, peuvent se casser en points et en carrés. Aucune différence avec DLSS, FSR ou SMAA. Dès le prochain démarrage.
 # car shadows by distance (PS3_CAR_SHADOW_NEAR / PS3_CAR_SHADOW_DIST)
 Car shadows	Ombres des voitures
 Car shadow distance	Distance des ombres des voitures
@@ -1425,3 +1449,12 @@ This save has no licence tests yet. Open the licences in GT Mode once, then try 
 Select all	Tout sélectionner
 {0} selected. Ctrl and Shift work as in Explorer.	{0} sélectionnés. Ctrl et Maj fonctionnent comme dans l'Explorateur.
 Take these {0} gifts out of Gifts? {1} of them are car coupons. Restore a backup puts them back.	Retirer ces {0} cadeaux des Cadeaux ? {1} sont des tickets de voiture. Restaurer une copie les remet.
+Speedometer in a race	Compteur de vitesse en course
+The game shows two round dials in the bumper view and a digital row in the others. This picks one of them for every view.	Le jeu affiche deux cadrans ronds dans la vue pare-chocs et une ligne numérique dans les autres. Ce réglage choisit l'un des deux pour toutes les vues.
+Round dials	Cadrans ronds
+Digital	Numérique
+Race display on a wide screen	Affichage de course sur écran large
+With a picture wider than 16:9, the lap, the map and the tyres move out to the left, the times and the rev counter to the right. The round dials and the messages stay in the middle.	Avec une image plus large que 16:9, le tour, la carte et les pneus vont vers le bord gauche, les temps et le compte-tours vers le bord droit. Les cadrans ronds et les messages restent au centre.
+At the edges	Aux bords
+Halfway to the edges	À mi-chemin des bords
+only with a picture wider than 16:9	seulement avec une image plus large que 16:9

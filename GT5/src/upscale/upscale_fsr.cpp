@@ -62,6 +62,8 @@ char s_up_why[200];            // why the upscaler is not available, for init's 
 char s_up_version[48];         // the upscaler in use, as AMD names it
 uint64_t s_up_version_id;
 bool s_up_pinned;
+uint64_t s_up31_id;            // the 3.1 upscaler's id, for when the newest one AMD offers can't be made
+char s_up31_version[48];
 char s_version[48];            // the generator in use, as AMD names it
 uint64_t s_version_id;         // its id, when it is pinned
 bool s_pinned;
@@ -150,9 +152,11 @@ bool find_dir(wchar_t* out)
 
 // Which versions of one effect AMD's DLLs offer on this card, and which one this plug-in takes: the first
 // whose name starts with `env`'s text (default `pin`), or AMD's own choice (the first listed) with
-// env=auto or when none matches. false: none offered (why says so).
+// env=auto or when none matches. false: none offered (why says so). older_id, older: the version `pin` names,
+// whatever was taken (0: not offered).
 bool pick_version(ID3D12Device* device, uint64_t desc_type, const char* what, const char* env, const char* pin,
-                  char* version, size_t version_size, uint64_t* id, bool* pinned, char* why, size_t why_size)
+                  char* version, size_t version_size, uint64_t* id, bool* pinned, char* why, size_t why_size,
+                  uint64_t* older_id = nullptr, char* older = nullptr, size_t older_size = 0)
 {
     ffxQueryDescGetVersions q = {};
     q.header.type = FFX_API_QUERY_DESC_TYPE_GET_VERSIONS;
@@ -171,6 +175,11 @@ bool pick_version(ID3D12Device* device, uint64_t desc_type, const char* what, co
     }
     char want[32] = "";
     if (!GetEnvironmentVariableA(env, want, sizeof want) || !want[0]) snprintf(want, sizeof want, "%s", pin);
+    if (older_id) {
+        *older_id = 0;
+        for (uint64_t i = 0; i < n && !*older_id; i++)
+            if (names[i] && !strncmp(names[i], pin, strlen(pin))) { *older_id = ids[i]; snprintf(older, older_size, "%s", names[i]); }
+    }
     *pinned = false;
     if (_stricmp(want, "auto") != 0)
         for (uint64_t i = 0; i < n && !*pinned; i++)
@@ -239,7 +248,8 @@ void fsr_start(ID3D12Device* device)
         s_loaded = pick_version(device, FFX_API_CREATE_CONTEXT_DESC_TYPE_FRAMEGENERATION, "frame generation", "GT5_FSR_FG_VERSION",
                                 "3.1", s_version, sizeof s_version, &s_version_id, &s_pinned, s_why, sizeof s_why);
     // the upscaler: its DLL, AMD's. FSR 3.1 is pinned like the generator: the learned one (FSR 4, Radeon RX
-    // 9000) could not be tried where this was written. GT5_FSR_UP_VERSION=auto lets AMD's DLL choose.
+    // 9000) could not be tried where this was written. GT5_FSR_UP_VERSION=auto (the launcher's "AMD FSR
+    // version") takes the newest AMD's DLL offers for the card, and 3.1 again if that one can't be made or fails.
     _snwprintf(path, MAX_PATH + 64, L"%ls\\amd_fidelityfx_upscaler_dx12.dll", where);
     path[MAX_PATH + 63] = 0;
     if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
@@ -248,7 +258,8 @@ void fsr_start(ID3D12Device* device)
         snprintf(s_up_why, sizeof s_up_why, "amd_fidelityfx_upscaler_dx12.dll is not signed by AMD: run \"Get AMD FSR 3\" in the launcher again");
     else
         s_up_loaded = pick_version(device, FFX_API_CREATE_CONTEXT_DESC_TYPE_UPSCALE, "upscaler", "GT5_FSR_UP_VERSION", "3.1",
-                                   s_up_version, sizeof s_up_version, &s_up_version_id, &s_up_pinned, s_up_why, sizeof s_up_why);
+                                   s_up_version, sizeof s_up_version, &s_up_version_id, &s_up_pinned, s_up_why, sizeof s_up_why,
+                                   &s_up31_id, s_up31_version, sizeof s_up31_version);
 }
 
 int fsr_init(ID3D12Device* device, const wchar_t* dir, gt5_upscale_caps* caps)
@@ -451,7 +462,8 @@ ffxCreateContextDescUpscaleVersion s_uver;
 ffxOverrideVersion s_uovr;
 ffxCreateContextDescUpscale s_ucd;
 ffxContext s_uctx;
-unsigned s_u_rw, s_u_rh, s_u_ow, s_u_oh;
+unsigned s_u_rw, s_u_rh, s_u_ow, s_u_oh, s_u_flags;
+bool s_u_ran;                  // this context has made a picture
 
 uint32_t ffx_quality(gt5_upscale_mode m)
 {
@@ -492,6 +504,17 @@ void fsr_destroy()
     s_u_rw = s_u_rh = s_u_ow = s_u_oh = 0;
 }
 
+// The newest version AMD offers for this card (FSR 4 on a Radeon RX 9000) was asked for and doesn't work here:
+// 3.1 from now on. False when 3.1 is what is in use already, or isn't offered.
+bool fsr_back_to_31(const char* what, ffxReturnCode_t rc)
+{
+    if (!s_up31_id || (s_up_pinned && s_up_version_id == s_up31_id)) return false;
+    fprintf(stderr, "[fsr] upscaler %s %s (%u: %s): %s instead\n", s_up_version, what, (unsigned)rc, rc_name(rc), s_up31_version);
+    s_up_pinned = true; s_up_version_id = s_up31_id;
+    snprintf(s_up_version, sizeof s_up_version, "%s", s_up31_version);
+    return true;
+}
+
 int fsr_create(ID3D12GraphicsCommandList* list, unsigned render_w, unsigned render_h, unsigned out_w, unsigned out_h,
                gt5_upscale_mode mode, unsigned flags, int preset)
 {
@@ -521,7 +544,13 @@ int fsr_create(ID3D12GraphicsCommandList* list, unsigned render_w, unsigned rend
     s_ucd.maxRenderSize.width = render_w; s_ucd.maxRenderSize.height = render_h;
     s_ucd.maxUpscaleSize.width = out_w; s_ucd.maxUpscaleSize.height = out_h;
     s_uctx = nullptr;
-    const ffxReturnCode_t rc = fCreate(&s_uctx, &s_ucd.header, nullptr);
+    ffxReturnCode_t rc = fCreate(&s_uctx, &s_ucd.header, nullptr);
+    if ((rc != FFX_API_RETURN_OK || !s_uctx) && fsr_back_to_31("could not be made", rc)) {
+        s_uovr.header.type = FFX_API_DESC_TYPE_OVERRIDE_VERSION; s_uovr.versionId = s_up_version_id;
+        s_ube.header.pNext = &s_uovr.header;
+        s_uctx = nullptr;
+        rc = fCreate(&s_uctx, &s_ucd.header, nullptr);
+    }
     if (rc != FFX_API_RETURN_OK || !s_uctx) {
         set_error("AMD FSR upscaling could not be made for these sizes", rc);
         s_uctx = nullptr;
@@ -532,7 +561,7 @@ int fsr_create(ID3D12GraphicsCommandList* list, unsigned render_w, unsigned rend
         pv.header.type = FFX_API_QUERY_DESC_TYPE_GET_PROVIDER_VERSION;
         if (fQuery(&s_uctx, &pv.header) == FFX_API_RETURN_OK && pv.versionName) snprintf(s_up_version, sizeof s_up_version, "%s", pv.versionName);
     }
-    s_u_rw = render_w; s_u_rh = render_h; s_u_ow = out_w; s_u_oh = out_h;
+    s_u_rw = render_w; s_u_rh = render_h; s_u_ow = out_w; s_u_oh = out_h; s_u_flags = flags; s_u_ran = false;
     fprintf(stderr, "[fsr] upscaler %s made: up to %ux%u to %ux%u\n", s_up_version, render_w, render_h, out_w, out_h);
     return 1;
 }
@@ -573,8 +602,14 @@ int fsr_evaluate(const gt5_upscale_frame* fr)
     d.cameraFovAngleVertical = cam && fr->cam_fov_y > 0.01f && fr->cam_fov_y < 3.0f ? fr->cam_fov_y : 0.9f;
     d.viewSpaceToMetersFactor = 1.0f;
     d.flags = 0;
-    const ffxReturnCode_t rc = fDispatch(&s_uctx, &d.header);
+    ffxReturnCode_t rc = fDispatch(&s_uctx, &d.header);
+    // the newest version's very first picture failed: 3.1 in its place, at once (nothing of the failed one is in use)
+    if (rc != FFX_API_RETURN_OK && !s_u_ran && fsr_back_to_31("made no picture", rc)) {
+        if (!fsr_create(fr->list, s_u_rw, s_u_rh, s_u_ow, s_u_oh, GT5_UPSCALE_QUALITY, s_u_flags, 0)) return 0;
+        rc = fDispatch(&s_uctx, &d.header);
+    }
     if (rc != FFX_API_RETURN_OK) { set_error("AMD FSR upscaling", rc); return 0; }
+    s_u_ran = true;
     return 1;
 }
 
