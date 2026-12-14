@@ -248,7 +248,7 @@ void fsr_start(ID3D12Device* device)
         s_loaded = pick_version(device, FFX_API_CREATE_CONTEXT_DESC_TYPE_FRAMEGENERATION, "frame generation", "GT5_FSR_FG_VERSION",
                                 "3.1", s_version, sizeof s_version, &s_version_id, &s_pinned, s_why, sizeof s_why);
     // the upscaler: its DLL, AMD's. FSR 3.1 is pinned like the generator: the learned one (FSR 4, Radeon RX
-    // 9000) could not be tried where this was written. GT5_FSR_UP_VERSION=auto (the launcher's "AMD FSR
+    // 6000, 7000 and 9000 since SDK 2.4.0) could not be tried where this was written. GT5_FSR_UP_VERSION=auto (the launcher's "AMD FSR
     // version") takes the newest AMD's DLL offers for the card, and 3.1 again if that one can't be made or fails.
     _snwprintf(path, MAX_PATH + 64, L"%ls\\amd_fidelityfx_upscaler_dx12.dll", where);
     path[MAX_PATH + 63] = 0;

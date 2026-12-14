@@ -9,6 +9,13 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 13 Dec 2026
 
+🏷️ Released as **v0.1.234**
+
+🔺 **FSR 4 also runs on a Radeon RX 6000 or 7000** (mas yuusa)
+- The launcher and the F1 menu said FSR 4 needs an RX 9000. That was out of date: AMD added the RX 7000 in June and the RX 6000 in October. The AMD files this port uses have both, so with v0.1.232 or v0.1.233 it already works; only the name and the help text were wrong. The choice is now called **FSR 4 (Radeon RX 6000 or newer)**.
+- It needs AMD's driver 26.10.1 or newer, and costs more speed than FSR 3.1. Any other card stays on 3.1.
+- Not tried here on any of these cards: to be confirmed by players.
+
 🏷️ Released as **v0.1.233**
 
 🖤 **Vulkan with DLSS: the picture no longer goes black while you drive**

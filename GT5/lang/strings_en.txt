@@ -346,9 +346,9 @@
 # launcher fsrver
 172	AMD FSR version
 # launcher fsrver.newest
-173	FSR 4 (Radeon RX 9000)
+173	FSR 4 (Radeon RX 6000 or newer)
 # launcher fsrver.help
-174	For AMD FSR under Anti-aliasing. FSR 4 runs only on a Radeon RX 9000; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.
+174	For AMD FSR under Anti-aliasing. FSR 4 looks better and costs more speed than FSR 3.1. It runs on a Radeon RX 6000, 7000 or 9000 with AMD's driver 26.10.1 or newer; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.
 # launcher window
 175	Window
 # launcher window.max
@@ -2808,7 +2808,7 @@
 # menu gt5_settings_table.h
 1403	PS3 video mode
 # menu gt5_settings_table.h
-1404	FSR 4 needs a Radeon RX 9000. Other cards stay on FSR 3.1.
+1404	FSR 4 needs a Radeon RX 6000 or newer and a current AMD driver. Other cards stay on FSR 3.1.
 # menu gt5_settings_table.h
 1405	DLSS model
 # menu gt5_settings_table.h

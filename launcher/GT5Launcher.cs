@@ -543,8 +543,8 @@ namespace Gt5Launcher
             { "conv", new[] { "Sharp final picture", "最终画面锐利读取" } },
             { "conv.help", new[] { "The game's last copy of the 3D picture to the screen is read sharp instead of smoothed. Small bright details, such as distant lamp posts or rain drops on the windscreen, can break into dots and squares. No difference with DLSS, FSR or SMAA. From the next start.", "游戏把 3D 画面最后复制到屏幕时进行锐利读取，而不是平滑读取。远处的灯杆或挡风玻璃上的雨滴等细小明亮的细节可能变成点和方块。使用 DLSS、FSR 或 SMAA 时没有区别。下次启动生效。" } },
             { "fsrver", new[] { "AMD FSR version", "AMD FSR 版本" } },
-            { "fsrver.newest", new[] { "FSR 4 (Radeon RX 9000)", "FSR 4（Radeon RX 9000）" } },
-            { "fsrver.help", new[] { "For AMD FSR under Anti-aliasing. FSR 4 runs only on a Radeon RX 9000; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.", "用于“抗锯齿”中的 AMD FSR。FSR 4 仅能在 Radeon RX 9000 上运行；其他显卡仍使用 FSR 3.1。下次启动生效。游戏中，F1 菜单的“抗锯齿”下方会显示正在运行的版本。" } },
+            { "fsrver.newest", new[] { "FSR 4 (Radeon RX 6000 or newer)", "FSR 4（Radeon RX 6000 及更新）" } },
+            { "fsrver.help", new[] { "For AMD FSR under Anti-aliasing. FSR 4 looks better and costs more speed than FSR 3.1. It runs on a Radeon RX 6000, 7000 or 9000 with AMD's driver 26.10.1 or newer; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.", "用于“抗锯齿”中的 AMD FSR。FSR 4 的画面优于 FSR 3.1，但更耗性能。需要 Radeon RX 6000、7000 或 9000 以及 AMD 驱动 26.10.1 或更新版本；其他显卡仍使用 FSR 3.1。下次启动生效。游戏中，F1 菜单的“抗锯齿”下方会显示正在运行的版本。" } },
             { "window", new[] { "Window", "窗口" } },
             { "window.help", new[] { "", "" } },
             { "window.windowed", new[] { "Window", "窗口模式" } },
@@ -8264,7 +8264,7 @@ namespace Gt5Launcher
             y = AddCombo(p, "aa", null, "LD_AA", aas.ToArray(), y);
             if (dlss != null) y = AddAddonRow(p, dlss, y);   // part of the Anti-aliasing row (Addon.ForKey)
             // Under an FSR choice: the upscaler pinned here (3.1), or the newest AMD's file offers for the card (FSR 4 on
-            // a Radeon RX 9000; GT5\src\upscale\upscale_fsr.cpp, mas yuusa, 13 Dec).
+            // a Radeon RX 6000, 7000 or 9000; GT5\src\upscale\upscale_fsr.cpp, mas yuusa, 13 Dec).
             if (fsr != null) y = AddCombo(p, "fsrver", "fsrver.help", "GT5_FSR_UP_VERSION", new[] { new Choice("", "FSR 3.1"), new Choice("auto", T.Get("fsrver.newest")) }, y);
             // Shadows: DirectX 12 draws the sun's shadow map at 2x (High, the default) or 4x with soft edges.
             y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")), new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);

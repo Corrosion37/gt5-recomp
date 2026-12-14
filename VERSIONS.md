@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.234](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.234) | 13 Dec 2026 | FSR 4 also runs on a Radeon RX 6000 or 7000: the launcher and the F1 menu say so now |
 | [v0.1.233](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.233) | 13 Dec 2026 | Vulkan with DLSS: the picture no longer goes black while you drive, and textures stay smooth |
 | [v0.1.232](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.232) | 13 Dec 2026 | The car no longer mixes with the road in made frames; the round speedometer in every view; the race display at the edges of a wide screen; FSR 4 for a Radeon RX 9000; a failed game version change goes back by itself (#144) |
 | [v0.1.231](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.231) | 12 Dec 2026 | Ultrawide: missing text in lists that scroll; name your B-Spec drivers; wheel buttons for your own music; a better report when the graphics stop |

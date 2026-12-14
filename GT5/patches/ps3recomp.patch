@@ -53011,7 +53011,7 @@ new file mode 100644
 +#endif /* GT5_MENU_H */
 diff --git a/runtime/settings/gt5_settings_table.h b/runtime/settings/gt5_settings_table.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..29aaab799f52113a5ff2f0510888c211941011ea
+index 0000000000000000000000000000000000000000..5974949c4e2b49db870b201b17e75cb478f6ff57
 --- /dev/null
 +++ b/runtime/settings/gt5_settings_table.h
 @@ -0,0 +1,671 @@
@@ -53069,7 +53069,7 @@ index 0000000000000000000000000000000000000000..29aaab799f52113a5ff2f0510888c211
 +};
 +static const gt5_choice k_ch_fsr_version[] = {     /* (launcher) fsrver: the upscaler's version, read by the FSR plug-in at its start */
 +    { "",     "FSR 3.1", NULL, 0 },
-+    { "auto", "FSR 4 (Radeon RX 9000)", "FSR 4（Radeon RX 9000）", 0 },
++    { "auto", "FSR 4 (Radeon RX 6000 or newer)", "FSR 4（Radeon RX 6000 及更新）", 0 },
 +};
 +static const gt5_choice k_ch_dlss_preset[] = {     /* NVIDIA's model variants (their SDK's "render presets") */
 +    { "",  "Default", "默认", 0 },
@@ -53298,8 +53298,8 @@ index 0000000000000000000000000000000000000000..29aaab799f52113a5ff2f0510888c211
 +    /* Under an FSR choice (the menu's row_idle_reason); enabled by ld_up_load when the FSR plug-in can be used. */
 +    { "GT5_FSR_UP_VERSION", GT5_SET_CHOICE, NEXT, GT5_PAGE_DISPLAY, GT5_SF_NEEDS_HOST, "",
 +      "AMD FSR version", "AMD FSR 版本",
-+      "FSR 4 needs a Radeon RX 9000. Other cards stay on FSR 3.1.",
-+      "FSR 4 需要 Radeon RX 9000。其他显卡仍使用 FSR 3.1。",
++      "FSR 4 needs a Radeon RX 6000 or newer and a current AMD driver. Other cards stay on FSR 3.1.",
++      "FSR 4 需要 Radeon RX 6000 或更新的显卡以及最新的 AMD 驱动。其他显卡仍使用 FSR 3.1。",
 +      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_fsr_version, N_(k_ch_fsr_version) },
 +
 +    { "LD_DLSS_PRESET", GT5_SET_CHOICE, LIVE, GT5_PAGE_DISPLAY, GT5_SF_NEEDS_HOST, "",
