@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.236](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.236) | 14 Dec 2026 | Built-in frame generation: no second tail light, exhaust or shadow beside the car, no doubled posts |
 | [v0.1.235](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.235) | 13 Dec 2026 | More even frame generation on G-Sync and FreeSync, a sharper cockpit view with DLSS and FSR, the GT5 Sound mod, power and torque units |
 | [v0.1.234](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.234) | 13 Dec 2026 | FSR 4 also runs on a Radeon RX 6000 or 7000: the launcher and the F1 menu say so now |
 | [v0.1.233](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.233) | 13 Dec 2026 | Vulkan with DLSS: the picture no longer goes black while you drive, and textures stay smooth |

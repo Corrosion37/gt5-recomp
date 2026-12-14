@@ -31617,10 +31617,10 @@ new file mode 100644
 +#endif
 diff --git a/libs/video/rsx_framegen.c b/libs/video/rsx_framegen.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962edaade8942
+index 0000000000000000000000000000000000000000..08bd30f9cde6237e8a0e10bc4d784c635bd05775
 --- /dev/null
 +++ b/libs/video/rsx_framegen.c
-@@ -0,0 +1,3573 @@
+@@ -0,0 +1,3712 @@
 +/*
 + * ps3recomp - frame generation for the D3D12 live renderer (Windows); see rsx_framegen.h.
 + *
@@ -31862,11 +31862,34 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +" *     never interpolated;\n"
 +" *   - elsewhere: the surface that is at this pixel at time T (0 = the frame before, 1 = this one).\n"
 +" *     The vectors are known at this frame's pixels, so the pixel q with q + (1 - T) v(q) = x is\n"
-+" *     looked for from five starts (x and 16 pixels to each side), two steps each; of those that\n"
-+" *     land on x the nearest surface wins (what is in front covers what is behind);\n"
-+" *   - that surface is taken from both frames and mixed by T, unless the frame before had\n"
-+" *     something nearer at that place or the place was outside its picture: then this frame alone\n"
-+" *     (ground that was uncovered has no earlier picture). */\n"
++" *     looked for from seven starts (x, 7 and 16 pixels to each side: a lamp post is thinner than 16;\n"
++" *     16 up and down), three steps each (the start at x takes its second one longer, by how much the\n"
++" *     first two shrank: the road near the camera needs it); of those that land on x the nearest\n"
++" *     surface wins (what is in front covers what is behind). Where all seven move alike the first is\n"
++" *     enough: most of the picture, and what makes seven starts as cheap as five were;\n"
++" *   - that surface is taken from both frames and mixed by T, each frame only where it shows it:\n"
++" *       this one: where q is inside the picture;\n"
++" *       the one before: where the place is inside its picture, nothing nearer was there, and what was\n"
++" *       there moved as this surface does. The depth alone let the player's own car through: the road\n"
++" *       beside it is as near as the car is, so a dim second tail light, exhaust and wheel lay on the\n"
++" *       road beside and behind it (dwhittz, 13 Dec 2026). The car stands on the screen while the road\n"
++" *       runs under it, so the vectors tell them apart. The limit is wide (0.7 of the vector) because\n"
++" *       the road's own vector grows by up to half from one frame to the next as it comes nearer;\n"
++" *     no q found: something covers the surface in this frame, so the frame before shows it, at the place\n"
++" *     its own vector gives: this pixel's, or that of a start at least twice as far away, as this pixel\n"
++" *     may belong to what covers the surface now (every fence post stood in a made frame twice: where it\n"
++" *     belonged and where this frame has it). In neither frame: this frame's pixel as it is;\n"
++" *   - light that stands on the screen while the ground moves through it (the car's shadow, its lamps'\n"
++" *     glow) has no vector of its own. Where the two samples differ, the place itself in both frames\n"
++" *     says what the light is there, and the sample nearer to that counts more: the shadow's edge was\n"
++" *     there twice before. Where the ground was seen in one frame only and is not like the place, the\n"
++" *     place is shown, if it is the same in both frames: without that the ground the car has just\n"
++" *     uncovered came out sunlit under the rear bumper in every made frame. Not where both frames show\n"
++" *     the surface: white letters on a wall, at the same place by chance, were painted into it.\n"
++" *     Also there only, as most of the picture has no need of it: two pixels round the earlier place must\n"
++" *     move as the surface does too (the soft edge of the exhaust left a thin outline), and \"seen in\n"
++" *     both\" means it moved as the ground there has to, carried on from what it does here and at q: the\n"
++" *     foot of a rolling wheel runs about as fast as the road and passes the wide limit. */\n"
 +"cbuffer K : register(b0) { float T; float K1; float K2; float K3; float4 K4; };\n"
 +"Texture2D<float4> PrevH : register(t0);\n"
 +"Texture2D<float4> CurH : register(t1);\n"
@@ -31879,38 +31902,92 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +"    return float4(uv * float2(2, -2) + float2(-1, 1), 0, 1);\n"
 +"}\n"
 +"int2 cl(float2 p) { return clamp(int2(floor(p)), int2(0, 0), int2(W - 1, H - 1)); }\n"
++"bool inside(float2 p) { return p.x >= 0.0 && p.y >= 0.0 && p.x < W && p.y < H; }\n"
++"float diff(float3 a, float3 b) { float3 d = abs(a - b); return max(d.r, max(d.g, d.b)); }\n"
 +"float4 ps(float4 pos : SV_Position) : SV_Target {\n"
 +"    int2 ip = int2(pos.xy);\n"
 +"    float3 cf = CurF.Load(int3(ip, 0)).rgb;\n"
-+"    if (MvC.Load(int3(ip, 0)).w < 0.5) return float4(cf, 1.0);\n"
++"    float4 here = MvC.Load(int3(ip, 0));\n"
++"    if (here.w < 0.5) return float4(cf, 1.0);\n"
 +"    float hud = 0.0;\n"
 +"    [unroll] for (int j = -1; j <= 1; j++) [unroll] for (int i = -1; i <= 1; i++) {\n"
 +"        int3 q = int3(clamp(ip + int2(i, j) * 2, int2(0, 0), int2(W - 1, H - 1)), 0);\n"
-+"        float3 d = abs(CurF.Load(q).rgb - CurH.Load(q).rgb);\n"
-+"        hud = max(hud, max(d.r, max(d.g, d.b)));\n"
++"        hud = max(hud, diff(CurF.Load(q).rgb, CurH.Load(q).rgb));\n"
 +"    }\n"
 +"    if (hud > 0.012) return float4(cf, 1.0);\n"
 +"    float2 x = pos.xy;\n"
 +"    float bz = 2.0;\n"
-+"    float2 bq = x;\n"
-+"    float2 bv = float2(0, 0);\n"
-+"    [unroll] for (int c = 0; c < 5; c++) {\n"
-+"        float2 o = c == 0 ? float2(0, 0) : c == 1 ? float2(16, 0) : c == 2 ? float2(-16, 0) : c == 3 ? float2(0, 16) : float2(0, -16);\n"
-+"        float2 q = x - (1.0 - T) * MvC.Load(int3(cl(x + o), 0)).xy;\n"
++"    float2 bq = x, bv = float2(0, 0);\n"
++"    static const float2 side[7] = { float2(0, 0), float2(7, 0), float2(-7, 0), float2(16, 0), float2(-16, 0), float2(0, 16), float2(0, -16) };\n"
++"    float4 at[7], back = here;\n"
++"    at[0] = here;\n"
++"    float apart = 0.0;\n"
++"    [unroll] for (int s = 1; s < 7; s++) {\n"
++"        at[s] = MvC.Load(int3(cl(x + side[s]), 0));\n"
++"        if (at[s].w < 0.5) { at[s] = here; continue; }\n"
++"        float2 d = at[s].xy - here.xy;\n"
++"        apart = max(apart, dot(d, d));\n"
++"        if (1.0 - at[s].z < 0.5 * (1.0 - back.z)) back = at[s];\n"
++"    }\n"
++"    float same = 0.1 * length(here.xy) + 1.0;\n"
++"    bool done = false;\n"
++"    [unroll] for (int c = 0; c < 7; c++) [branch] if (!done) {\n"
++"        float2 q1 = x - (1.0 - T) * at[c].xy;\n"
++"        float2 q = x - (1.0 - T) * MvC.Load(int3(cl(q1), 0)).xy;\n"
++"        if (c == 0) {\n"
++"            float2 s1 = q1 - x, s2 = q - q1;\n"
++"            float r = dot(s1, s2) / max(dot(s1, s1), 1.0);\n"
++"            if (abs(r) < 0.6) q = q1 + s2 / (1.0 - r);\n"
++"        }\n"
 +"        q = x - (1.0 - T) * MvC.Load(int3(cl(q), 0)).xy;\n"
 +"        float4 e = MvC.Load(int3(cl(q), 0));\n"
 +"        float2 miss = q + (1.0 - T) * e.xy - x;\n"
 +"        if (e.w > 0.5 && dot(miss, miss) < 2.25 && e.z < bz) { bz = e.z; bq = q; bv = e.xy; }\n"
++"        if (c == 0 && bz < 1.5 && apart < same * same) done = true;\n"
 +"    }\n"
-+"    if (bz > 1.5) return float4(cf, 1.0);\n"
++"    float2 pp = bq + bv;\n"
++"    bool okc = bz < 1.5 && inside(bq);\n"
++"    if (bz > 1.5) { bz = back.z; bv = back.xy; pp = x + T * bv; }\n"
++"    float4 mp = MvP.Load(int3(cl(pp), 0));\n"
++"    float2 dv = mp.xy - bv;\n"
++"    float lim = 0.7 * length(bv) + 2.0;\n"
++"    bool okp = mp.w > 0.5 && inside(pp) && mp.z > bz - max(0.00002, (1.0 - bz) * 0.25) && dot(dv, dv) < lim * lim;\n"
++"    if (!okc && !okp) return float4(cf, 1.0);\n"
 +"    float2 inv = float2(1.0 / W, 1.0 / H);\n"
 +"    float3 cur = CurH.SampleLevel(S, bq * inv, 0).rgb;\n"
-+"    float2 pp = bq + bv;\n"
-+"    float4 mp = MvP.Load(int3(cl(pp), 0));\n"
-+"    bool seen = mp.w > 0.5 && pp.x >= 0.0 && pp.y >= 0.0 && pp.x < W && pp.y < H &&\n"
-+"                mp.z > bz - max(0.00002, (1.0 - bz) * 0.25);\n"
 +"    float3 prev = PrevH.SampleLevel(S, pp * inv, 0).rgb;\n"
-+"    return float4(seen ? lerp(prev, cur, T) : cur, 1.0);\n"
++"    float3 made = okc && okp ? lerp(prev, cur, T) : okc ? cur : prev;\n"
++"    [branch] if (dot(bv, bv) > 4.0 && !(okc && okp && diff(cur, prev) < 0.016)) {\n"
++"        bool both = okc && okp;\n"
++"        if (both) {\n"
++"            float2 turn = here.xy - bv, want = bv;\n"
++"            float near = lim;\n"
++"            if (dot(turn, turn) < 0.16 * dot(bv, bv)) { want = bv + turn / (1.0 - T); near = 0.1 * length(bv) + 2.0; }\n"
++"            [unroll] for (int g = 0; g < 4; g++) {\n"
++"                float2 o = float2(g == 0 ? 2.0 : g == 1 ? -2.0 : 0.0, g == 2 ? 2.0 : g == 3 ? -2.0 : 0.0);\n"
++"                float4 n = MvP.Load(int3(cl(pp + o), 0));\n"
++"                float2 dl = n.xy - bv, dn = n.xy - want;\n"
++"                if (n.w < 0.5 || dot(dl, dl) > lim * lim) okp = false;\n"
++"                if (dot(dn, dn) > near * near) both = false;\n"
++"            }\n"
++"            both = both && okp;\n"
++"        }\n"
++"        float3 c0 = 0, p0 = 0, c1 = 0, p1 = 0;\n"
++"        float still = 0;\n"
++"        [unroll] for (int k = 0; k < 4; k++) {\n"
++"            float2 o = float2(k & 1 ? 3.0 : -3.0, k & 2 ? 3.0 : -3.0);\n"
++"            float3 a = CurH.SampleLevel(S, (x + o) * inv, 0).rgb, b = PrevH.SampleLevel(S, (x + o) * inv, 0).rgb;\n"
++"            c0 += a * 0.25; p0 += b * 0.25; still += diff(a, b) * 0.25;\n"
++"            c1 += CurH.SampleLevel(S, (bq + o) * inv, 0).rgb * 0.25; p1 += PrevH.SampleLevel(S, (pp + o) * inv, 0).rgb * 0.25;\n"
++"        }\n"
++"        float3 light = lerp(p0, c0, T);\n"
++"        float dc = okc ? diff(c1, light) : 9.0, dp = okp ? diff(p1, light) : 9.0;\n"
++"        float wc = okc ? T / (dc * dc + 0.0004) : 0.0, wp = okp ? (1.0 - T) / (dp * dp + 0.0004) : 0.0;\n"
++"        made = (cur * wc + prev * wp) / max(wc + wp, 1e-6);\n"
++"        float3 place = lerp(PrevH.Load(int3(ip, 0)).rgb, CurH.Load(int3(ip, 0)).rgb, T);\n"
++"        if (!both) made = lerp(made, place, saturate((min(dc, dp) - still) * 30.0 - 0.6));\n"
++"    }\n"
++"    return float4(made, 1.0);\n"
 +"}\n"
 +"#elif PASS == 12\n"
 +"/* [fgv] For a vendor's generator: the 3D picture's vectors and depth out of pass 10's result, into\n"
@@ -32022,6 +32099,9 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +    /* LD_FRAMEGEN_DUMP (presenter) */
 +    const char* dump_dir;
 +    unsigned dump_every, dump_n, dump_files, dump_pending, dump_pending_n;
++    const char* dump_trig;   /* LD_FRAMEGEN_DUMP_FILE: a dump each time this file appears, instead of every n-th */
++    int dump_raw, dump_raw_pending;   /* LD_FRAMEGEN_DUMP_RAW: also what version 2 made the frame from; */
++    float dump_t;            /* ... and the moment it was made for */
 +    ID3D12Resource* rb;
 +    UINT rb_pitch;
 +    ID3D12Fence* fence;
@@ -33066,7 +33146,11 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +        hp.Type = D3D12_HEAP_TYPE_READBACK;
 +        D3D12_RESOURCE_DESC bd = {0};
 +        bd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-+        bd.Width = (UINT64)fg.rb_pitch * h * 5u;   /* [fg1] five frames for LD_FG_TEST */
++        fg.dump_trig = getenv("LD_FRAMEGEN_DUMP_FILE");
++        if (fg.dump_trig && !fg.dump_trig[0]) fg.dump_trig = NULL;
++        const char* raw = getenv("LD_FRAMEGEN_DUMP_RAW");
++        fg.dump_raw = raw && atoi(raw) != 0;
++        bd.Width = (UINT64)fg.rb_pitch * h * (fg.dump_raw ? 11u : 5u);   /* [fg1] five frames for LD_FG_TEST; fg_dump_raw's six more */
 +        bd.Height = 1; bd.DepthOrArraySize = 1; bd.MipLevels = 1;
 +        bd.Format = DXGI_FORMAT_UNKNOWN; bd.SampleDesc.Count = 1;
 +        bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
@@ -33157,6 +33241,42 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +    l->lpVtbl->CopyTextureRegion(l, &dst, 0, 0, 0, &s, NULL);
 +}
 +
++/* LD_FRAMEGEN_DUMP_RAW=1: the five textures pass 11 works from, behind the pictures in the read-back buffer, so that the
++ * shader can be run on the same frames again outside the game: slot 5 the earlier picture without HUD, 6 the newer
++ * one, 7 + 8 the newer one's vectors and depth (8 bytes a pixel), 9 + 10 the earlier one's. */
++static void fg_dump_raw(ID3D12GraphicsCommandList* l, const fg_item* it)
++{
++    const int b4 = it->v2 == 2 ? (it->n + 1) % FG_SLOTS : it->p;
++    ID3D12Resource* const src[4] = { s_v2.hf[b4], s_v2.hf[it->n], s_v2.mvr[it->n], s_v2.mvr[b4] };
++    static const unsigned slot[4] = { 5u, 6u, 7u, 9u };
++    D3D12_RESOURCE_BARRIER t[4];
++    for (int i = 0; i < 4; i++) fg_trans(&t[i], src[i], FG_SR, D3D12_RESOURCE_STATE_COPY_SOURCE);
++    l->lpVtbl->ResourceBarrier(l, 4, t);
++    for (int i = 0; i < 4; i++) {
++        if (i < 2) { fg_copy_out(l, src[i], DXGI_FORMAT_R8G8B8A8_TYPELESS, slot[i]); continue; }
++        D3D12_TEXTURE_COPY_LOCATION dst = {0}, s = {0};
++        dst.pResource = fg.rb; dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
++        dst.PlacedFootprint.Offset = (UINT64)fg.rb_pitch * fg.H * slot[i];
++        dst.PlacedFootprint.Footprint.Format = DXGI_FORMAT_R16G16B16A16_FLOAT;
++        dst.PlacedFootprint.Footprint.Width = fg.W; dst.PlacedFootprint.Footprint.Height = fg.H;
++        dst.PlacedFootprint.Footprint.Depth = 1; dst.PlacedFootprint.Footprint.RowPitch = fg.rb_pitch * 2u;
++        s.pResource = src[i]; s.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
++        l->lpVtbl->CopyTextureRegion(l, &dst, 0, 0, 0, &s, NULL);
++    }
++    for (int i = 0; i < 4; i++) fg_trans(&t[i], src[i], D3D12_RESOURCE_STATE_COPY_SOURCE, FG_SR);
++    l->lpVtbl->ResourceBarrier(l, 4, t);
++    fg.dump_raw_pending = 1;
++}
++
++/* Is this made frame one to write? */
++static int fg_dump_now(int k)
++{
++    if (!fg.dump_dir || k != 1) return 0;
++    if (!fg.dump_trig) return fg.dump_files < 12u && (fg.dump_n++ % fg.dump_every) == 0u;
++    if (GetFileAttributesA(fg.dump_trig) == INVALID_FILE_ATTRIBUTES) return 0;
++    return DeleteFileA(fg.dump_trig) && fg.dump_files < 1000u;
++}
++
 +/* Made frame k of it->made into back buffer bb. */
 +static void fg_draw(ID3D12GraphicsCommandList* l, const fg_item* it, int k, ID3D12Resource* bb,
 +                    D3D12_CPU_DESCRIPTOR_HANDLE rtv)
@@ -33193,7 +33313,8 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +    l->lpVtbl->DrawInstanced(l, 3, 1, 0, 0);
 +    if (gt5_menu_overlay_visible()) gt5_menu_overlay_composite(l, rtv);
 +
-+    const int dump = fg.dump_dir && fg.dump_files < 12u && k == 1 && (fg.dump_n++ % fg.dump_every) == 0u;
++    const int dump = fg_dump_now(k);
++    if (dump && fg.dump_raw && it->v2 && !it->vend) { fg.dump_t = cst[0]; fg_dump_raw(l, it); }
 +    if (dump && it->v2 == 2) {
 +        /* [fg1] the test: two frames back, the made frame, the newest, the real one between, the
 +         * newest without HUD */
@@ -33512,7 +33633,7 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +    }
 +    unsigned char* p = NULL;
 +    const unsigned n_img = fg.dump_pending_n ? fg.dump_pending_n : 3u;
-+    D3D12_RANGE rr = { 0, (SIZE_T)fg.rb_pitch * fg.H * n_img };
++    D3D12_RANGE rr = { 0, (SIZE_T)fg.rb_pitch * fg.H * (fg.dump_raw_pending ? 11u : n_img) };
 +    if (FAILED(fg.rb->lpVtbl->Map(fg.rb, 0, &rr, (void**)&p)) || !p) return;
 +    /* [fg1] the test's two more: the real frame between, and the newest frame's picture without HUD */
 +    static const char* tag[5] = { "a_before", "b_made", "c_after", "d_middle", "e_after_nohud" };
@@ -33535,6 +33656,25 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +        fclose(f);
 +    }
 +    free(row);
++    if (fg.dump_raw_pending) {
++        /* "GT5FGRAW", width, height, the moment T; then, rows without padding: the earlier picture without HUD, the newer
++         * one, the newer finished frame (RGBA8 each), the newer one's vectors + depth, the earlier one's (RGBA16F) */
++        fg.dump_raw_pending = 0;
++        char path[MAX_PATH * 2];
++        snprintf(path, sizeof path, "%s\\fg_%03u_raw.bin", fg.dump_dir, fg.dump_files);
++        FILE* f = fopen(path, "wb");
++        if (f) {
++            const unsigned hd[2] = { fg.W, fg.H };
++            fwrite("GT5FGRAW", 1, 8, f); fwrite(hd, 4, 2, f); fwrite(&fg.dump_t, 4, 1, f);
++            static const unsigned slot[5] = { 5u, 6u, 2u, 7u, 9u };
++            for (unsigned i = 0; i < 5; i++) {
++                const unsigned k = i < 3 ? 1u : 2u;
++                for (unsigned y = 0; y < fg.H; y++)
++                    fwrite(p + (size_t)fg.rb_pitch * fg.H * slot[i] + (size_t)fg.rb_pitch * k * y, 4u * k, fg.W, f);
++            }
++            fclose(f);
++        }
++    }
 +    D3D12_RANGE none = { 0, 0 };
 +    fg.rb->lpVtbl->Unmap(fg.rb, 0, &none);
 +    fprintf(stderr, "[framegen] dump %u written to %s\n", fg.dump_files, fg.dump_dir);
@@ -34077,8 +34217,7 @@ index 0000000000000000000000000000000000000000..d24486d7f30d2572dcf58aced6a962ed
 +            s_vn.eval_seq = 0; s_vn.ok_seq = 0;
 +            fg_vendor_label();
 +        }
-+        const char* e = getenv("LD_FG_TEST");
-+        s_v2.test = e && atoi(e) != 0;
++        s_v2.test = gt5_setting_int("LD_FG_TEST", 0) != 0;   /* the registry, so GT5_SET_CYCLE can turn it on in a run */
 +    }
 +    return s_v2.ver == 2 && !s_v2.failed ? 2 : s_v2.ver != 0 ? 1 : 0;
 +}

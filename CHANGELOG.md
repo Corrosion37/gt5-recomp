@@ -7,6 +7,17 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 14 Dec 2026
+
+🏷️ Released as **v0.1.236**
+
+🚗 **Built-in frame generation: no second tail light beside your car** (dwhittz)
+- In the chase view the made frames showed a dim copy of the tail light, the exhaust, the wheels and the shadow on the road beside and behind the car. The road there had just been covered by the car one frame earlier, and the generator took that bit of car for road, because both are about equally near. It now also compares how the two move.
+- In the same frames, fence and lamp posts no longer appear twice, and the streaks at the bottom edge are gone.
+- Compared with the real frame in between on 10 chase view frames, two frames apart: 2.1 % of the picture around the car is clearly off, before 5.0 %. A made frame costs 0.02 to 0.05 ms more on an RTX 4070 Ti SUPER at 1440p.
+- Checked in a time trial by day with a Golf, a Lotus Elise and a Maserati, at 2x, 3x and 4x. Not in rain, at night or close behind other cars. DirectX 12 only.
+- DLSS leaves copies of its own under some cars, with or without frame generation. That isn't fixed yet.
+
 ## 13 Dec 2026
 
 🏷️ Released as **v0.1.235**
