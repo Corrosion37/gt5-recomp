@@ -4,7 +4,7 @@ There are four ways into the port, from no code at all to changing the PC side i
 **Mods** page has the ones a player uses in one place: the mods in `GT5\mods` (a tick each, their order, and an
 RPCS3 patch's settings; **Install a mod (.zip)** and **Share** move them between players, and **Find mods...**
 lists the ones players have shared), RPCS3's community patches, the GT5 Master Mod and other mods for the game's files (and
-the Master Mod's Debug Cam add-on, a tick), texture packs, and Course Maker tracks to export and import
+the Master Mod's Debug Cam add-on and Lunard's GT5 Sound mod, a tick each), texture packs, and Course Maker tracks to export and import
 (README: [Course Maker tracks](README.md#course-maker-tracks)). Whatever you make, share **your own work only**: never the game's files, `gt5.exe` builds or the generated code.
 When you've made something, tell us with the
 [fork/mod form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=4-my-fork-or-mod.yml)

@@ -1040,6 +1040,11 @@ namespace Gt5Launcher
             // Game
             { "lang", new[] { "Game language", "游戏语言" } },
             { "lang.help", new[] { "Only languages your disc has.", "仅限光盘包含的语言。" } },
+            { "upower", new[] { "Unit for power", "功率单位" } },
+            { "upower.help", new[] { "PS, CV and CH are one unit with three names. Not set, the game goes by its language: HP in American English. A page that is already open shows the change when you open it again.", "PS、CV 和 CH 是同一单位的三种名称。未设置时由游戏语言决定：美式英语为 HP。已打开的页面重新打开后才会显示更改。" } },
+            { "utorque", new[] { "Unit for torque", "扭矩单位" } },
+            { "utorque.help", new[] { "Also goes by the game's language when it is not set. Kilometres or miles: the game's own Options > Units.", "未设置时同样由游戏语言决定。公里或英里：在游戏自带的“选项 > 单位”中选择。" } },
+            { "feat.units", new[] { "Units for power and torque", "功率和扭矩单位" } },
             { "lang.system", new[] { "Same as Windows", "与 Windows 相同" } },
             { "mods", new[] { "Mods", "模组" } },
             // The Mods page (BuildModsPage), Add patches from RPCS3 (Rpcs3Form), the update window for -Mods.
@@ -1280,6 +1285,19 @@ namespace Gt5Launcher
             { "dcam.on", new[] { "The Debug Cam add-on is on from the next start of the game.", "Debug Cam 附加组件将在下次启动游戏时开启。" } },
             { "dcam.off", new[] { "The Debug Cam add-on is off: the Master Mod's own files are back.", "Debug Cam 附加组件已关闭：Master Mod 原本的文件已恢复。" } },
             { "dcam.fail", new[] { "The Debug Cam add-on wasn't changed. The log says why.", "Debug Cam 附加组件未更改。详情见日志。" } },
+            // Lunard's GT5 Sound mod (install_mod.ps1 with its zip, then -Addon GT5_Sound_mod): a tick once it is here, else two buttons.
+            { "mods.gsm", new[] { "GT5 Sound mod", "GT5 Sound mod" } },
+            { "mods.gsm.help", new[] { "By Lunard: new engine sounds for most cars, and other music in some shops and menus. Takes effect the next time you start the game; untick to put the Master Mod's own files back. It and the Debug Cam add-on can't be on at the same time.",
+                                       "作者 Lunard：为大多数车辆提供新的引擎声，并在部分商店和菜单中使用不同的音乐。下次启动游戏时生效；取消勾选即可恢复 Master Mod 原本的文件。它与 Debug Cam 附加组件不能同时开启。" } },
+            { "mods.gsm.get", new[] { "Get the GT5 Sound mod...", "获取 GT5 Sound mod..." } },
+            { "mods.gsm.zip", new[] { "Install the Sound mod's zip...", "安装 Sound mod 的 zip..." } },
+            { "mods.gsm.none", new[] { "The GT5 Sound mod by Lunard goes on top of the Master Mod: new engine sounds for most cars, and other music in some shops and menus. Download its zip from GTPlanet (3.1 GB), then choose it here as it is, without unpacking it.",
+                                       "Lunard 的 GT5 Sound mod 安装在 Master Mod 之上：为大多数车辆提供新的引擎声，并在部分商店和菜单中使用不同的音乐。从 GTPlanet 下载它的 zip（3.1 GB），然后直接在这里选择，无需解压。" } },
+            { "gsm.title", new[] { "Turning on the GT5 Sound mod", "正在开启 GT5 Sound mod" } },
+            { "gsm.rtitle", new[] { "Turning off the GT5 Sound mod", "正在关闭 GT5 Sound mod" } },
+            { "gsm.on", new[] { "The GT5 Sound mod is on from the next start of the game.", "GT5 Sound mod 将在下次启动游戏时开启。" } },
+            { "gsm.off", new[] { "The GT5 Sound mod is off: the Master Mod's own files are back.", "GT5 Sound mod 已关闭：Master Mod 原本的文件已恢复。" } },
+            { "gsm.fail", new[] { "The GT5 Sound mod wasn't changed. The log says why.", "GT5 Sound mod 未更改。详情见日志。" } },
             // Course Maker tracks (TracksForm): the game's own saved tracks, exported to a .zip and imported from one.
             { "mods.tracks", new[] { "Course Maker tracks", "赛道编辑器赛道" } },
             { "mods.tracks.open", new[] { "Tracks...", "赛道..." } },
@@ -1635,6 +1653,10 @@ namespace Gt5Launcher
             { "mod.nofit", new[] { "This mod doesn't fit the game installed here. The Master Mod needs game update 2.11 exactly, and the zip made for your game's region.", "这个模组与这里安装的游戏不匹配。Master Mod 需要游戏更新 2.11（不能更高或更低），并且要用对应你游戏地区的 zip。" } },
             { "mod.noupdate", new[] { "Install the game update the mod needs first (the button above).", "请先安装模组所需的游戏更新（上面的按钮）。" } },
             { "mod.notmod", new[] { "That zip isn't a mod this can install.", "这个 zip 不是可以安装的模组。" } },
+            { "mod.needmm", new[] { "The GT5 Sound mod needs the GT5 Master Mod first. Install that, then choose this zip again.", "GT5 Sound mod 需要先安装 GT5 Master Mod。安装后请再次选择这个 zip。" } },
+            { "mod.sndver", new[] { "This Sound mod was made for another version of the Master Mod than the one installed here.", "这个 Sound mod 是为另一个版本的 Master Mod 制作的，与这里安装的版本不同。" } },
+            { "mod.space", new[] { "There isn't enough free disk space for the mod (the log says how much is needed).", "磁盘空间不足，无法安装模组（日志中写明需要多少）。" } },
+            { "mod.sndpart", new[] { "That is only one part of the Sound mod. Choose the whole zip as you downloaded it.", "这只是 Sound mod 的一部分。请选择下载的完整 zip。" } },
             { "mod.ask.remove", new[] { "Remove the game mod?", "移除游戏模组？" } },
             { "mod.ask.remove.text", new[] { "The game's own files come back. A save made with the mod may not load without it.", "游戏原本的文件会恢复。用模组存的存档在没有模组时可能无法读取。" } },
             // The GT5 Master Mod in one window (MasterModForm): master_mod.ps1 finds the newest version on the mod's own site,
@@ -1864,7 +1886,7 @@ namespace Gt5Launcher
             new[] { "PS3_HEADTRACK", "" }, new[] { "PS3_HEADTRACK_PORT", "" },
             new[] { "GT5_LOOK", "" }, new[] { "GT5_LOOK_COLOUR", "" }, new[] { "GT5_LOOK_CONTRAST", "" }, new[] { "GT5_LOOK_BRIGHT", "" }, new[] { "GT5_LOOK_WARM", "" }, new[] { "GT5_LOOK_PIXELS", "" },
             new[] { "GT5_MUSIC", "" }, new[] { "GT5_MUSIC_DIR", "" }, new[] { "GT5_MUSIC_SHUFFLE", "" }, new[] { "GT5_MUSIC_MENU_DIR", "" }, new[] { "GT5_MUSIC_RACE_DIR", "" }, new[] { "GT5_MUSIC_SLIDESHOW_DIR", "" }, new[] { "GT5_MUSIC_PRERACE_DIR", "" }, new[] { "GT5_MUSIC_POSTRACE_DIR", "" }, new[] { "GT5_MUSIC_FINISH_DIR", "" }, new[] { "GT5_MUSIC_DEALER_DIR", "" }, new[] { "GT5_MUSIC_DEALER_KEEP", "" }, new[] { "GT5_MUSIC_USEDCAR_DIR", "" }, new[] { "GT5_MUSIC_USEDCAR_KEEP", "" }, new[] { "GT5_MUSIC_GTAUTO_DIR", "" }, new[] { "GT5_MUSIC_GTAUTO_KEEP", "" }, new[] { "GT5_MUSIC_TUNING_DIR", "" }, new[] { "GT5_MUSIC_TUNING_KEEP", "" }, new[] { "GT5_MUSIC_REWARD_DIR", "" }, new[] { "GT5_MUSIC_REWARD_KEEP", "" }, new[] { "GT5_PHOTO_DIR", "" },
-            new[] { "GT5_HUD_METER", "" }, new[] { "GT5_HUD_WIDE", "" }, new[] { "GT5_HUD_INPUTS", "" }, new[] { "GT5_HUD_DELTA", "" }, new[] { "GT5_HUD_RADAR", "" }, new[] { "GT5_HUD_RADAR_RANGE", "" }, new[] { "GT5_HUD_RADAR_POS", "" }, new[] { "GT5_HUD_RADAR_SIZE", "" }, new[] { "GT5_HUD_RADAR_STYLE", "" }, new[] { "GT5_HUD_RADAR_X", "" }, new[] { "GT5_HUD_RADAR_Y", "" }, new[] { "GT5_TELEMETRY", "" }, new[] { "GT5_TELEMETRY_ADDR", "" },
+            new[] { "GT5_UNIT_POWER", "" }, new[] { "GT5_UNIT_TORQUE", "" }, new[] { "GT5_HUD_METER", "" }, new[] { "GT5_HUD_WIDE", "" }, new[] { "GT5_HUD_INPUTS", "" }, new[] { "GT5_HUD_DELTA", "" }, new[] { "GT5_HUD_RADAR", "" }, new[] { "GT5_HUD_RADAR_RANGE", "" }, new[] { "GT5_HUD_RADAR_POS", "" }, new[] { "GT5_HUD_RADAR_SIZE", "" }, new[] { "GT5_HUD_RADAR_STYLE", "" }, new[] { "GT5_HUD_RADAR_X", "" }, new[] { "GT5_HUD_RADAR_Y", "" }, new[] { "GT5_TELEMETRY", "" }, new[] { "GT5_TELEMETRY_ADDR", "" },
             new[] { "PS3_OUTSIDE_FOV", "" }, new[] { "PS3_CHASE_DIST", "" }, new[] { "PS3_CHASE_HEIGHT", "" }, new[] { "GT5_ORBIT_CAM", "" }, new[] { "PS3_USER_NAME", "" }, new[] { "GT5_DISCORD_APP", "" },
             // The Detail page (BuildDetailPage): for slow PCs. "" = the game's own.
             // <settings-gen launcher-keys detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
@@ -5459,7 +5481,7 @@ namespace Gt5Launcher
         {
             { "ultrawide", "feat.ultrawide" }, { "cockpit_view", "feat.cockpit" }, { "outside_fov", "ofov" },
             { "chase_view", "chdist" }, { "orbit_camera", "orbit" }, { "free_camera", "feat.freecam" },
-            { "speedometer", "hmeter" }, { "hud_wide", "hwide" }, { "car_hud", "feat.hud" }, { "radar", "hradar" }, { "telemetry", "tele" },
+            { "speedometer", "hmeter" }, { "hud_wide", "hwide" }, { "units", "feat.units" }, { "car_hud", "feat.hud" }, { "radar", "hradar" }, { "telemetry", "tele" },
             { "car_detail", "cardetail" }, { "world_detail", "worlddetail" }, { "shadows", "shadowdist" },
             { "shadow_rate", "shadowrate" }, { "shadow_far_rate", "farshadowrate" }, { "reflection_rate", "envrate" },
             { "no_crowd", "nocrowd" }, { "no_window_fx", "noglassfx" }, { "car_no_shadow", "carnoshadow" },
@@ -9678,6 +9700,11 @@ namespace Gt5Launcher
                 new Choice("2", T.Get("htrack.net")) }, y + 4);
             y = AddNumber(p, "htport", null, "PS3_HEADTRACK_PORT", 1024m, 65535m, 1m, 4242m, 0, "", y);
             y = AddCombo(p, "lang", "lang.help", "PS3_LANG", LangChoices(), y + 8);
+            // [units] Power and torque in a unit of the player's (GT5\src\gt5_units.cpp): "" = by the game's language.
+            y = AddCombo(p, "upower", "upower.help", "GT5_UNIT_POWER", new[] { new Choice("", T.Get("cockpit.game")), new Choice("hp", "HP"),
+                new Choice("ps", "PS"), new Choice("cv", "CV"), new Choice("ch", "CH"), new Choice("kw", "kW") }, y);
+            y = AddCombo(p, "utorque", "utorque.help", "GT5_UNIT_TORQUE", new[] { new Choice("", T.Get("cockpit.game")), new Choice("ftlb", "ft-lb"),
+                new Choice("kgfm", "kgf-m"), new Choice("nm", "Nm") }, y);
             y = AddCheck(p, "intro", "intro.help", "PS3_SKIP_INTRO", "1", y + 4);
             // The player's name (PS3_USER_NAME, ps3recomp libs\system\cellUserInfo.c): "" = the game's "User".
             y = AddText(p, "uname", "uname.help", "PS3_USER_NAME", 16, y + 4);
@@ -10801,9 +10828,27 @@ namespace Gt5Launcher
             if (dc != "")
             {
                 var dcBox = new CheckBox { Text = T.Get("mods.dcam"), AutoSize = true, Location = new Point(0, y + 2), ForeColor = Look.Text, Checked = dc == "on" };
-                dcBox.CheckedChanged += delegate { if (comboQuiet) return; SetDebugCam(dcBox.Checked, dcZip, dcBox); };
+                dcBox.CheckedChanged += delegate { if (comboQuiet) return; SetAddon(DebugCam, "dcam", dcBox.Checked, dcZip, dcBox); };
                 p.Controls.Add(dcBox);
                 y = AddHelp(p, T.Get("mods.dcam.help"), y + 26, 22);
+            }
+            // Lunard's GT5 Sound mod, which goes over the Master Mod too: a tick once its zip was installed, until then where
+            // to get it (its site lets only a browser download it) and a button for the zip.
+            string gsm = SoundModState();
+            if (gsm == "none")
+            {
+                var sg = PageButton(p, T.Get("mods.gsm.get"), 0, y + 4, 260);
+                sg.Click += delegate { OpenLink("https://www.gtplanet.net/forum/downloads/gran-turismo-5-sound-mod.7146/"); };
+                var sz = PageButton(p, T.Get("mods.gsm.zip"), 270, y + 4, 300);
+                sz.Click += delegate { PickSoundMod(); };
+                y = AddHelp(p, T.Get("mods.gsm.none"), y + 46, 0);
+            }
+            else if (gsm != "")
+            {
+                var gsBox = new CheckBox { Text = T.Get("mods.gsm"), AutoSize = true, Location = new Point(0, y + 2), ForeColor = Look.Text, Checked = gsm == "on" };
+                gsBox.CheckedChanged += delegate { if (comboQuiet) return; SetAddon(SoundMod, "gsm", gsBox.Checked, null, gsBox); };
+                p.Controls.Add(gsBox);
+                y = AddHelp(p, T.Get("mods.gsm.help"), y + 26, 22);
             }
 
             // Save backups: the whole save as a zip (save_backup.py). install_mod.ps1 makes one by itself before a mod
@@ -11496,20 +11541,55 @@ namespace Gt5Launcher
             return "";
         }
 
-        void SetDebugCam(bool on, string zip, CheckBox c)
+        // The GT5 Sound mod's: "" without the Master Mod, "none" when it isn't here yet, else "on" / "off".
+        const string SoundMod = "GT5_Sound_mod";
+        string SoundModState()
+        {
+            try
+            {
+                string games = Path.Combine(P.Gt5, "hdd0", "game");
+                if (!Directory.Exists(games)) return "";
+                foreach (string g in Directory.GetDirectories(games))
+                {
+                    string usr = Path.Combine(g, "USRDIR"), f = Path.Combine(usr, "mod_installed.txt");
+                    if (!File.Exists(f)) continue;
+                    string mod = "";
+                    foreach (string l in File.ReadAllLines(f)) if (l.StartsWith("mod: ")) { mod = l; break; }
+                    if (mod.IndexOf("Master_Mod", StringComparison.OrdinalIgnoreCase) < 0) return "";
+                    string on = Path.Combine(usr, "addon_installed.txt"), kept = Path.Combine(usr, "mod_addons", SoundMod);
+                    if (File.Exists(on) && Array.IndexOf(File.ReadAllLines(on), "addon: " + SoundMod) >= 0) return "on";
+                    return File.Exists(Path.Combine(kept, "from.txt")) && File.Exists(Path.Combine(kept, "files.zip")) ? "off" : "none";
+                }
+            }
+            catch { }
+            return "";
+        }
+
+        void PickSoundMod()
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            if (GameRunning() || running) { strip.Note("mods.gsm", "fail.game"); return; }
+            if (!File.Exists(ModScript())) { strip.Note("mods.gsm", "fail.update"); return; }
+            var d = new OpenFileDialog { Filter = "GT5 Sound mod (*.zip)|*.zip", Title = T.Get("mods.gsm") };
+            if (d.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(d.FileName)) return;
+            RunMod(d.FileName);
+        }
+
+        // An add-on of the Master Mod on or off. key: its texts ("dcam", "gsm").
+        void SetAddon(string name, string key, bool on, string zip, CheckBox c)
         {
             Action undo = delegate { comboQuiet = true; c.Checked = !on; comboQuiet = false; };
             if (strip.Busy) { status.Text = T.Get("busy"); undo(); return; }
             if (GameRunning() || running) { strip.Note("help.mm", "fail.game"); undo(); return; }
             if (!File.Exists(ModScript())) { strip.Note("help.mm", "fail.update"); undo(); return; }
-            var j = new HelperJob { TitleKey = on ? "dcam.title" : "dcam.rtitle", StartKey = on ? "st.install" : "st.remove", Script = ModScript(),
-                                    Log = "install_mod-addon", DoneKey = on ? "dcam.on" : "dcam.off" };
-            j.Args.Add("-Addon"); j.Args.Add(DebugCam);
+            var j = new HelperJob { TitleKey = key + (on ? ".title" : ".rtitle"), StartKey = on ? "st.install" : "st.remove", Script = ModScript(),
+                                    Log = "install_mod-addon", DoneKey = key + (on ? ".on" : ".off") };
+            j.Args.Add("-Addon"); j.Args.Add(name);
             if (!on) j.Args.Add("-Off");
             else if (zip != null) { j.Args.Add("-Zip"); j.Args.Add(zip); }
             j.Ended = delegate (bool ok)
             {
-                status.Text = T.Get(ok ? (on ? "dcam.on" : "dcam.off") : "dcam.fail");
+                status.Text = T.Get(key + (ok ? (on ? ".on" : ".off") : ".fail"));
                 RebuildModsPage();
             };
             StartJob(j);
@@ -11543,7 +11623,7 @@ namespace Gt5Launcher
         {
             var sb = new StringBuilder(GameFileModName());
             string dcZip;
-            sb.Append("|dcam ").Append(DebugCamState(out dcZip));
+            sb.Append("|dcam ").Append(DebugCamState(out dcZip)).Append("|gsm ").Append(SoundModState());
             try
             {
                 if (Directory.Exists(P.Mods))
@@ -13012,6 +13092,10 @@ namespace Gt5Launcher
                 if (worked) return null;
                 if (l.StartsWith("This mod doesn't fit")) return "mod.nofit";
                 if (l.StartsWith("This install has no game update data")) return "mod.noupdate";
+                if (l.StartsWith("The GT5 Sound mod needs")) return "mod.needmm";
+                if (l.StartsWith("The GT5 Sound mod was made for another")) return "mod.sndver";
+                if (l.StartsWith("This is one part of the GT5 Sound mod")) return "mod.sndpart";
+                if (l.StartsWith("Not enough free space")) return "mod.space";
                 if (l.Contains("isn't a mod this can install") || l.Contains("isn't a zip that can be read")) return "mod.notmod";
                 return null;
             };

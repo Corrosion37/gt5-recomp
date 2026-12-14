@@ -1460,3 +1460,23 @@ With a picture wider than 16:9, the lap, the map and the tyres move out to the l
 At the edges	An den Rändern
 Halfway to the edges	Halb bis zu den Rändern
 only with a picture wider than 16:9	nur bei einem Bild breiter als 16:9
+Unit for power	Einheit für die Leistung
+PS, CV and CH are one unit with three names. Not set, the game goes by its language: HP in American English. A page that is already open shows the change when you open it again.	PS, CV und CH sind dieselbe Einheit unter drei Namen. Ohne Auswahl richtet sich das Spiel nach seiner Sprache: HP in amerikanischem Englisch. Eine Seite, die schon offen ist, zeigt die Änderung, wenn du sie erneut öffnest.
+Unit for torque	Einheit für das Drehmoment
+Also goes by the game's language when it is not set. Kilometres or miles: the game's own Options > Units.	Richtet sich ohne Auswahl ebenfalls nach der Sprache des Spiels. Kilometer oder Meilen: im Spiel selbst unter Optionen > Einheiten.
+Units for power and torque	Einheiten für Leistung und Drehmoment
+# launcher: the GT5 Sound mod on the Mods page
+By Lunard: new engine sounds for most cars, and other music in some shops and menus. Takes effect the next time you start the game; untick to put the Master Mod's own files back. It and the Debug Cam add-on can't be on at the same time.	Von Lunard: neue Motorklänge für die meisten Autos und andere Musik in einigen Läden und Menüs. Gilt ab dem nächsten Spielstart; Haken entfernen, um die eigenen Dateien des Master Mods zurückzuholen. Die Sound mod und das Debug-Cam-Add-on können nicht gleichzeitig an sein.
+Get the GT5 Sound mod...	GT5 Sound mod holen...
+Install the Sound mod's zip...	Zip der Sound mod installieren...
+The GT5 Sound mod by Lunard goes on top of the Master Mod: new engine sounds for most cars, and other music in some shops and menus. Download its zip from GTPlanet (3.1 GB), then choose it here as it is, without unpacking it.	Die GT5 Sound mod von Lunard kommt auf den Master Mod: neue Motorklänge für die meisten Autos und andere Musik in einigen Läden und Menüs. Lade das Zip von GTPlanet herunter (3,1 GB) und wähle es hier so aus, wie es ist, ohne es zu entpacken.
+Turning on the GT5 Sound mod	GT5 Sound mod wird eingeschaltet
+Turning off the GT5 Sound mod	GT5 Sound mod wird ausgeschaltet
+The GT5 Sound mod is on from the next start of the game.	Die GT5 Sound mod ist ab dem nächsten Spielstart an.
+The GT5 Sound mod is off: the Master Mod's own files are back.	Die GT5 Sound mod ist aus: Die eigenen Dateien des Master Mods sind zurück.
+The GT5 Sound mod wasn't changed. The log says why.	Die GT5 Sound mod wurde nicht geändert. Das Protokoll sagt, warum.
+The GT5 Sound mod needs the GT5 Master Mod first. Install that, then choose this zip again.	Die GT5 Sound mod braucht zuerst den GT5 Master Mod. Installiere ihn und wähle dann dieses Zip noch einmal.
+This Sound mod was made for another version of the Master Mod than the one installed here.	Diese Sound mod wurde für eine andere Version des Master Mods gemacht als die hier installierte.
+There isn't enough free disk space for the mod (the log says how much is needed).	Für die Mod ist nicht genug Speicherplatz frei (das Protokoll sagt, wie viel nötig ist).
+That is only one part of the Sound mod. Choose the whole zip as you downloaded it.	Das ist nur ein Teil der Sound mod. Wähle das ganze Zip, so wie du es heruntergeladen hast.
+GT5 Sound mod	GT5 Sound mod

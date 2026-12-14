@@ -39,6 +39,8 @@ extern "C" int gt5_orbit_found(void);
 // [gamehud] GT5/src/gt5_hud.cpp, ps3recomp libs/video/display_aspect.c
 extern "C" int gt5_hud_found(void);
 extern "C" int ps3_display_wide(void);
+// [units] GT5/src/gt5_units.cpp
+extern "C" int gt5_units_found(void);
 // [carlod] GT5/src/gt5_carlod.cpp
 extern "C" int gt5_car_detail_found(void);
 extern "C" int gt5_car_passes_found(void);
@@ -105,6 +107,35 @@ const gt5_setting_def k_gamehud_rows[] = {
       "With a picture wider than 16:9, the lap, the map and the tyres move out to the left, the times and the rev counter to the right. The round dials and the messages stay in the middle.",
       "画面宽于 16:9 时，圈数、地图和轮胎移到左侧，时间和转速表移到右侧。圆形仪表和提示信息留在中间。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_hud_wide, (int)(sizeof k_ch_hud_wide / sizeof k_ch_hud_wide[0]) },
+};
+
+// [units] Power and torque in the player's unit (gt5_units.cpp), under the game's language on the Game page. Not in the
+// settings registry: in settings.bat, read at once. Shown only when the executable has what they need.
+const gt5_choice k_ch_unit_power[] = {      /* (launcher) upower */
+    { "",   "As in the game", "游戏原样", 0 },
+    { "hp", "HP", "HP", 0 },
+    { "ps", "PS", "PS", 0 },
+    { "cv", "CV", "CV", 0 },
+    { "ch", "CH", "CH", 0 },
+    { "kw", "kW", "kW", 0 },
+};
+const gt5_choice k_ch_unit_torque[] = {     /* (launcher) utorque */
+    { "",     "As in the game", "游戏原样", 0 },
+    { "ftlb", "ft-lb", "ft-lb", 0 },
+    { "kgfm", "kgf-m", "kgf-m", 0 },
+    { "nm",   "Nm", "Nm", 0 },
+};
+const gt5_setting_def k_unit_rows[] = {
+    { "GT5_UNIT_POWER", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
+      "Unit for power", "功率单位",
+      "PS, CV and CH are one unit with three names. Not set, the game goes by its language: HP in American English. A page that is already open shows the change when you open it again.",
+      "PS、CV 和 CH 是同一单位的三种名称。未设置时由游戏语言决定：美式英语为 HP。已打开的页面重新打开后才会显示更改。",
+      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_unit_power, (int)(sizeof k_ch_unit_power / sizeof k_ch_unit_power[0]) },
+    { "GT5_UNIT_TORQUE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
+      "Unit for torque", "扭矩单位",
+      "Also goes by the game's language when it is not set. Kilometres or miles: the game's own Options > Units.",
+      "未设置时同样由游戏语言决定。公里或英里：在游戏自带的“选项 > 单位”中选择。",
+      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_unit_torque, (int)(sizeof k_ch_unit_torque / sizeof k_ch_unit_torque[0]) },
 };
 
 // [carhud] The car's data (gt5_telemetry.cpp), under the HUD row on the Game page: the two displays the menu
@@ -1575,6 +1606,8 @@ void settings_page(int page, const PadEdges& pad)
         const gt5_setting_def* d = gt5_settings_at(i);
         if (d->page != page || !has_row(d, true)) continue;
         setting_row(d, pad);
+        if (!strcmp(d->key, "PS3_LANG") && gt5_units_found())                // [units] the language picks them if not set
+            for (const gt5_setting_def& r : k_unit_rows) setting_row(&r, pad);
         if (!strcmp(d->key, "PS3_COCKPIT_FOV") && gt5_outside_fov_found())   // [outfov] next to the cockpit's
             setting_row(&k_outside_fov_row, pad);
         if (!strcmp(d->key, "PS3_COCKPIT_FOV") && gt5_chasecam_found())      // [chasecam] under the outside views'

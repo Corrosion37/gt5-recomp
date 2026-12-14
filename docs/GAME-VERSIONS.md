@@ -69,6 +69,22 @@ mod and keeps the mod's own in `USRDIR\PDIPFS_before_addon`; unticking puts them
 updating the Master Mod takes the add-on off first. Without the launcher:
 `GT5\scripts\install_mod.ps1 -Addon Debug_Cam_Addon` (add `-Off` to take it off).
 
+<a id="sound-mod"></a>
+
+**GT5 Sound mod.** [Lunard's GT5 Sound mod](https://www.gtplanet.net/forum/downloads/gran-turismo-5-sound-mod.7146/)
+goes on top of the Master Mod: new engine sounds for most cars, and other music in some shops and menus.
+
+1. Install the Master Mod as above.
+2. Download the Sound mod's zip (3.1 GB) from its GTPlanet page with your browser, and leave it packed.
+3. Launcher > **Mods** > **Install the Sound mod's zip...** and choose it. The zip holds a copy for each release of
+   the game; the launcher takes yours.
+
+The page then has a **GT5 Sound mod** tick to turn it off and on. It keeps a 0.4 GB copy for that, so you can delete the
+download. The Sound mod and the Debug Cam add-on each bring their own list of the game's files, so only one of them can
+be on. A Sound mod fits one version of the Master Mod (2.0 goes with Master Mod 2.0.1): the launcher checks this, and
+updating or removing the Master Mod takes the Sound mod out. Without the launcher:
+`GT5\scripts\install_mod.ps1 "<the zip>"`, then `-Addon GT5_Sound_mod -Off` and `-Addon GT5_Sound_mod`.
+
 <a id="dlc"></a>
 
 ### DLC

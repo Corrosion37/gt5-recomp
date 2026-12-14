@@ -9,6 +9,27 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 13 Dec 2026
 
+🏷️ Released as **v0.1.235**
+
+🖥️ **Frame generation: more even on G-Sync and FreeSync screens** (dwhittz)
+- The port asked for its pictures at even distances, but the graphics card handed them to the screen unevenly: a made picture had to wait until the next frame was drawn. A fixed-refresh screen hides that, a G-Sync or FreeSync screen follows it, so its refresh rate jumped around and the motion looked rough.
+- Each picture is now ready ahead of its time and goes out when it is due, with the built-in generator, DLSS and FSR. Measured in a time trial at 120 pictures a second, RTX 4070 Ti SUPER: the two distances were 4.6 and 12.1 ms with DLSS, now 8.7 and 8.0. The controls don't react later than before.
+- Not seen on a G-Sync or FreeSync screen here: to be confirmed by players. `LD_FG_EVEN=0` is the old way. DirectX 12 only.
+
+🪟 **Cockpit view with DLSS, DLAA or FSR: a sharper view through the windscreen** (Giovana 575)
+- These modes put several frames together and need to know how everything moves. In some cars the windscreen counted as a solid part of the car, so all you see through it was said to stand still, and it smeared more the faster you drove. The side windows were right, and so was the chase view. The road, the sky and the other cars behind the glass now have their own movement, which shows most in fine detail: grandstands, banners, fences.
+- The mirrors in the cockpit mostly had no movement either, in all three cars tried. They have it now.
+- Checked here with DLSS in a Daihatsu Copen (it had the fault), a Fiat 500 and a Maserati GranTurismo. Vulkan got the same change, not tried there. `LD_MV_GLASS=0` is the old way.
+- GT5's own motion blur is only used in replays, intros and Photo Mode, never while you drive, so there is no switch for it.
+
+🔊 **The GT5 Sound mod goes on top of the Master Mod** (mark13-byte, [148](https://github.com/MormonFTP-hub/gt5-recomp/discussions/148))
+- Lunard's [GT5 Sound mod](https://www.gtplanet.net/forum/downloads/gran-turismo-5-sound-mod.7146/) has new engine sounds for most cars and other music in some shops and menus. Until now the launcher took the Master Mod out before it installed another mod, so the two couldn't be used together.
+- With the Master Mod installed, **Mods** has **Install the Sound mod's zip...**: choose the zip as you downloaded it. The launcher takes the part for your release of the game, checks that it goes with your Master Mod, and adds a tick to turn it off and on. See [Game mods](docs/GAME-VERSIONS.md#sound-mod).
+
+📐 **Power in CV or kW, torque in kgf-m or Nm** (Giovana 575)
+- GT5 picks these units by its language: HP and ft-lb in American English, whatever the player is used to. New: **Unit for power** (HP, PS, CV, CH or kW) and **Unit for torque** (ft-lb, kgf-m or Nm), in the launcher under **Game** and on the Game page of the F1 menu.
+- The numbers are converted by the game itself. *As in the game* is the default. Kilometres or miles stay in the game's own Options > Units.
+
 🏷️ Released as **v0.1.234**
 
 🔺 **FSR 4 also runs on a Radeon RX 6000 or 7000** (mas yuusa)

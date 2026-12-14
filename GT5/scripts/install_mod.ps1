@@ -26,6 +26,11 @@
 #   -Addon <name> puts one on: the mod's files it replaces are kept in USRDIR\PDIPFS_before_addon, and
 #   USRDIR\addon_installed.txt lists what it added and replaced; -Addon <name> -Off puts the mod's own files back.
 #   Removing or replacing the mod takes its add-on off first.
+# - Lunard's GT5 Sound mod goes over the Master Mod too, from a zip of its own (as downloaded: a folder for each release
+#   of the game, with the mod's zip and the Master Mod it was made over inside). Given that zip, this takes the part for
+#   the game here, checks that the installed Master Mod is the version it was made over, keeps that part in
+#   USRDIR\mod_addons\GT5_Sound_mod\files.zip and turns it on like any add-on (one add-on at a time). It stays a zip
+#   there: it is nearly 5,000 files, and writing them twice takes a hard disk many minutes.
 param([Parameter(Position = 0)][string]$Zip = "", [switch]$Remove, [string]$Gt5 = "", [string]$Addon = "", [switch]$Off)
 $ErrorActionPreference = "Stop"
 if (-not $Gt5) { $Gt5 = Split-Path $PSScriptRoot -Parent }
@@ -183,6 +188,73 @@ if ($Remove) {
     exit 0
 }
 
+# ---- Lunard's GT5 Sound mod, from its own zip: kept as an add-on of the installed Master Mod, then turned on below -----
+if ($Zip -and -not $Addon) {
+    $sz = $Zip.Trim('"')
+    if ([IO.Path]::GetFileName($sz) -match 'Sound[ _]mod[ _]PDIPFS') {
+        Fail "This is one part of the GT5 Sound mod's zip. Choose the whole zip as it was downloaded: it has a folder for each release of the game. Nothing was changed."
+    }
+    if (Test-Path -LiteralPath $sz -PathType Leaf) {
+        Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+        try { $z = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $sz).Path) } catch { Fail "That file isn't a zip that can be read." }
+        try {
+            $parts = @{}; $masters = @{}     # title ID -> the Sound mod's zip, the Master Mod's zip
+            foreach ($e in $z.Entries) {
+                if ($e.FullName.Replace('\', '/') -notmatch '([A-Z]{4}\d{5})[^/]*/([^/]+)\.zip$') { continue }
+                $id = $Matches[1]; $leaf = $Matches[2]
+                if ($leaf -match 'Sound[ _]mod') { $parts[$id] = $e } elseif ($leaf -match 'Master[ _]mod') { $masters[$id] = $e }
+            }
+            if ($parts.Count) {
+                $name = [IO.Path]::GetFileNameWithoutExtension($sz)
+                Say "Mod: $name (goes over the GT5 Master Mod)" White
+                $g = $games | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "USRDIR\mod_installed.txt") } | Select-Object -First 1
+                $usr = if ($g) { Join-Path $g.FullName "USRDIR" } else { "" }
+                $modLine = if ($g) { [IO.File]::ReadAllLines((Join-Path $usr "mod_installed.txt")) | Where-Object { $_ -like "mod: *" } | Select-Object -First 1 } else { "" }
+                if ($modLine -notmatch 'Master[ _]mod') {
+                    Fail "The GT5 Sound mod needs the GT5 Master Mod first: install it with the launcher (Mods > GT5 Master Mod), then choose this zip again. Nothing was changed."
+                }
+                if (-not $parts.ContainsKey($g.Name)) { Fail "This mod doesn't fit the game that is installed here: the zip has no part for $($g.Name). Nothing was changed." }
+                $need = 2.2 * $parts[$g.Name].Length + 200MB
+                $drive = (Get-Item -LiteralPath $usr).PSDrive
+                if ($drive -and $drive.Free -lt $need) { Fail ("Not enough free space on drive $($drive.Name): (the mod needs about {0:0.0} GB)." -f ($need / 1GB)) }
+                $onList = Join-Path $usr "addon_installed.txt"
+                $tmp = Join-Path $usr "mod_addons\unpacking.zip"
+                New-Item -ItemType Directory -Force (Split-Path $tmp -Parent) | Out-Null
+                try {
+                    # K/4D is the list of the game's files, and the one file of the Master Mod this replaces: it has to be a
+                    # list that names the installed Master Mod's files, so the Master Mod it was made over has to be this one.
+                    if ($masters.ContainsKey($g.Name)) {
+                        Say "== Checking the installed Master Mod" White
+                        [IO.Compression.ZipFileExtensions]::ExtractToFile($masters[$g.Name], $tmp, $true)
+                        $m = [IO.Compression.ZipFile]::OpenRead($tmp)
+                        try {
+                            $e = $m.GetEntry("PDIPFS/K/4D")
+                            $ms = New-Object IO.MemoryStream
+                            if ($e) { $s = $e.Open(); try { $s.CopyTo($ms) } finally { $s.Close() } }
+                        } finally { $m.Dispose() }
+                        $have = Join-Path $usr "PDIPFS_before_addon\K\4D"
+                        if (-not ((Test-Path -LiteralPath $onList) -and (Test-Path -LiteralPath $have))) { $have = Join-Path $usr "PDIPFS\K\4D" }
+                        if ($ms.Length -and -not ((Test-Path -LiteralPath $have) -and (Same ([IO.File]::ReadAllBytes($have)) $ms.ToArray()))) {
+                            Fail "The GT5 Sound mod was made for another version of the Master Mod than the one installed here ($($modLine -replace '^mod: ', '')). Nothing was changed."
+                        }
+                    }
+                    Say "== Taking the part for $($g.Name) out of the zip" White
+                    [IO.Compression.ZipFileExtensions]::ExtractToFile($parts[$g.Name], $tmp, $true)
+                    # An older version of it that is on: off first, so its own files don't stay behind.
+                    if ((Test-Path -LiteralPath $onList) -and ([IO.File]::ReadAllLines($onList) -contains "addon: GT5_Sound_mod")) { $null = Remove-Addon $usr; Say "  took out the GT5 Sound mod that was installed first" }
+                    $dir = Join-Path $usr "mod_addons\GT5_Sound_mod"
+                    Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+                    New-Item -ItemType Directory -Force $dir | Out-Null
+                    Move-Item -LiteralPath $tmp -Destination (Join-Path $dir "files.zip") -Force
+                    [IO.File]::WriteAllLines((Join-Path $dir "from.txt"), [string[]]@($modLine, "name: $name"))
+                } finally { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+                Say "== Turning it on" White
+                $Addon = "GT5_Sound_mod"; $Zip = ""
+            }
+        } finally { $z.Dispose() }
+    }
+}
+
 # ---- An add-on of the installed mod, on or off ----------------------------------------------------------------
 if ($Addon) {
     if ($Addon -notmatch '^[A-Za-z0-9_.\-]+$' -or $Addon -like "PDIPFS*") { Fail "`"$Addon`" isn't an add-on name this knows." }
@@ -238,8 +310,23 @@ if ($Addon) {
         } finally { $z.Dispose() }
     }
     $src = Join-Path $kept "PDIPFS"
-    $files = @(Get-ChildItem -LiteralPath $src -Recurse -File -ErrorAction SilentlyContinue)
-    if (-not $files) { Fail "The add-on's files aren't here. Installing the mod again keeps them." }
+    $kz = Join-Path $kept "files.zip"
+    $pack = $null
+    $rels = @(); $inZip = @{}
+    if (Test-Path -LiteralPath $kz) {
+        try { $pack = [IO.Compression.ZipFile]::OpenRead($kz) } catch { Fail "The add-on's files can't be read: install it again from its own zip. Nothing was changed." }
+        foreach ($e in $pack.Entries) {
+            $n = $e.FullName.Replace('\', '/')
+            if ($e.Name -and $n.StartsWith("PDIPFS/")) { $inZip[$n.Substring(7)] = $e }
+        }
+        $rels = @($inZip.Keys)
+    } else {
+        $rels = @(Get-ChildItem -LiteralPath $src -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName.Substring($src.Length + 1).Replace('\', '/') })
+    }
+    if (-not $rels) { Fail "The add-on's files aren't here. Installing the mod again keeps them." }
+    foreach ($rel in $rels) {
+        if ($rel -notmatch '^[A-Za-z0-9_.\-]+(/[A-Za-z0-9_.\-]+)*$' -or $rel.Contains("..")) { Fail "The add-on has a file name this won't write ($rel): nothing was changed." }
+    }
     # Another add-on is on: off first, so what gets kept below is the mod's own files.
     if ($onName) { $null = Remove-Addon $usr; Say "  turned the add-on $onName off first" }
     $pd = Join-Path $usr "PDIPFS"
@@ -248,12 +335,6 @@ if ($Addon) {
     $lines.Add("# Written by install_mod.ps1: the add-on that is on, and what it added (+) and replaced (*) in PDIPFS. -Addon <name> -Off reads this.")
     $lines.Add("addon: $Addon")
     $lines.Add("installed: " + (Get-Date).ToString("yyyy-MM-dd HH:mm"))
-    $rels = @()
-    foreach ($f in $files) {
-        $rel = $f.FullName.Substring($src.Length + 1).Replace('\', '/')
-        if ($rel -notmatch '^[A-Za-z0-9_.\-]+(/[A-Za-z0-9_.\-]+)*$') { Fail "The add-on has a file name this won't write ($rel): nothing was changed." }
-        $rels += $rel
-    }
     $added = 0; $replaced = 0
     foreach ($rel in ($rels | Sort-Object)) {
         $dst = Join-Path $pd $rel.Replace('/', '\')
@@ -266,11 +347,16 @@ if ($Addon) {
     }
     # The list before the first file, as for the mod: a copy cut short can still be taken off.
     [IO.File]::WriteAllLines($onList, $lines)
-    foreach ($rel in $rels) {
-        $dst = Join-Path $pd $rel.Replace('/', '\')
-        New-Item -ItemType Directory -Force (Split-Path $dst -Parent) | Out-Null
-        Copy-Item -LiteralPath (Join-Path $src $rel.Replace('/', '\')) -Destination $dst -Force
+    $done = 0; $tick = [Environment]::TickCount
+    foreach ($rel in ($rels | Sort-Object)) {
+        $dst = [IO.Path]::Combine($pd, $rel.Replace('/', '\'))
+        $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dst))
+        if ($pack) { [IO.Compression.ZipFileExtensions]::ExtractToFile($inZip[$rel], $dst, $true) }
+        else { [IO.File]::Copy([IO.Path]::Combine($src, $rel.Replace('/', '\')), $dst, $true) }
+        $done++
+        if ([Environment]::TickCount - $tick -ge 2000) { $tick = [Environment]::TickCount; Say "  $done of $($rels.Count) files" }
     }
+    if ($pack) { $pack.Dispose() }
     Say "Turned the add-on $Addon on: $added files added, $replaced replaced (the mod's own kept in PDIPFS_before_addon)." Green
     exit 0
 }

@@ -6,7 +6,7 @@ Part of the [GT5 Recomp README](../README.md#contents).
 - **Cameras, screenshots and video:** [The cockpit view](#cockpit-view) · [Head tracking](#head-tracking) · [Free camera](#free-camera) · [Hiding the HUD](#hide-hud) · [Screenshots](#screenshots) · [A replay as a video file](#replay-video) · [Photo Mode pictures](#photo-export)
 - **In a race:** [Pedals, lap time difference, radar](#race-displays) · [Speedometer and race display on a wide screen](#game-hud) · [Car data for other programs](#car-data) · [Discord](#discord)
 - **Sound:** [Your own music](#own-music) · [5.1 and 7.1 sound](#surround) · [Sound gaps on a busy processor](#sound-gaps)
-- **The game and its files:** [Game updates, DLC and the Master Mod](#update-dlc) · [A ready-made download](#download) · [Moving the game to another drive](#move) · [Clearing the shader cache](#shader-cache) · [Preparing shaders and asynchronous shader loading](#shaders) · [Player name](#player-name) · [Trophies](#trophies) · [Saves, and saves from RPCS3](#saves)
+- **The game and its files:** [Game updates, DLC and the Master Mod](#update-dlc) · [A ready-made download](#download) · [Moving the game to another drive](#move) · [Clearing the shader cache](#shader-cache) · [Preparing shaders and asynchronous shader loading](#shaders) · [HP, CV, kW and kgf-m](#units) · [Player name](#player-name) · [Trophies](#trophies) · [Saves, and saves from RPCS3](#saves)
 - **Problems:** [Setup errors](#setup-errors) · [A black window](#black-window) · [The picture froze](#picture-froze) · [Attaching a log](#attach-log)
 
 <a id="widescreen"></a>
@@ -499,6 +499,21 @@ Two ways to keep new shaders from pausing the game.
   skips the step (DirectX 12; Vulkan keeps its own list).
 - **Asynchronous shader loading** (Display, on by default, DirectX 12): a part whose shader isn't ready is
   drawn with a stand-in until it is, instead of pausing. **Off** waits. Vulkan always works this way.
+
+<a id="units"></a>
+**Q: Can power be shown in CV or kW, and torque in kgf-m or Nm?**
+
+Yes: launcher > **Game** > **Unit for power** and **Unit for torque**, or the Game page of the F1 menu (under Game
+language). With *As in the game* GT5 picks them by its language: HP and ft-lb in American English, BHP and kgf-m in
+British English, CV and Nm in Spanish and Italian, CV and kgf-m in Portuguese, kW and Nm in German. GT5's own
+Options > Units only shows kilometres or miles.
+
+- **Unit for power** (`GT5_UNIT_POWER`): `hp`, `ps`, `cv`, `ch` or `kw`. PS, CV and CH are the same unit (metric
+  horsepower) under its German, Spanish / Portuguese / Italian and French names.
+- **Unit for torque** (`GT5_UNIT_TORQUE`): `ftlb`, `kgfm` or `nm`.
+
+A page that is already open shows the change when you open it again. Weight is always in kg: GT5 has no other unit
+for it.
 
 <a id="player-name"></a>
 **Q: The game calls me "User". Can I change it?**
