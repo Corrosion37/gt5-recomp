@@ -5,7 +5,7 @@
   "channels": {
     "stable": { "version": "", "tag": "", "since": "" },
     "weekly": { "version": "", "tag": "", "since": "" },
-    "test": { "version": "v0.1.232", "tag": "v0.1.232", "since": "2026-12-13" }
+    "test": { "version": "v0.1.233", "tag": "v0.1.233", "since": "2026-12-13" }
   },
   "pulled": []
 }

@@ -517,6 +517,7 @@ The game's log files. Add them when you report a problem.	I file di log del gioc
 Not in this version yet.	Non ancora in questa versione.
 A change applies after the game restarts.	La modifica si applica dopo il riavvio del gioco.
 pick DLAA or a DLSS mode above first	prima scegli DLAA o una modalità DLSS qui sopra
+pick an FSR mode above first	prima scegli una modalità FSR qui sopra
 only for "DLSS: custom scale" above	solo per "DLSS: scala personalizzata" qui sopra
 turn frame generation on first	prima attiva la generazione dei fotogrammi
 2x with this generator	2x con questo generatore
@@ -1186,8 +1187,9 @@ Keep the music playing on the car reward screen	Continuare la musica nella conse
 Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.	La tua musica per questa schermata della modalità GT al posto di quella del gioco. La consegna dell'auto arriva dopo l'acquisto di un'auto o l'apertura di un biglietto auto. Vuoto: la musica del gioco, come prima. Una cartella senza musica: la cartella musica dei menu. Serve la tua musica per i menu nelle opzioni del gioco. Europa 1.00 e 2.11.
 The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.	La musica dei menu che sta suonando continua qui al posto della musica propria di questa schermata, e anche dopo. Ha la precedenza sulla cartella sopra. Da GT Auto, e nella consegna dell'auto quando arrivi dal menu della modalità GT, continua mentre il gioco carica quella schermata; se il caricamento dura più del solito può ancora abbassarsi e poi tornare. Serve la tua musica per i menu nelle opzioni del gioco. Europa 1.00 e 2.11.
 AMD FSR version	Versione di AMD FSR
-Newest for this card	La più recente per questa scheda
-For AMD FSR under Anti-aliasing. Newest for this card means FSR 4 on a Radeon RX 9000; a card without it stays on FSR 3.1. New, and not tried on such a card yet. From the next start.	Per AMD FSR in Anti-aliasing. La più recente per questa scheda è FSR 4 su una Radeon RX 9000; una scheda senza resta su FSR 3.1. È nuovo e non ancora provato su una scheda simile. Dal prossimo avvio.
+FSR 4 (Radeon RX 9000)	FSR 4 (Radeon RX 9000)
+For AMD FSR under Anti-aliasing. FSR 4 runs only on a Radeon RX 9000; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.	Per AMD FSR in Anti-aliasing. FSR 4 funziona solo su una Radeon RX 9000; ogni altra scheda resta su FSR 3.1. Dal prossimo avvio. Mentre giochi, il menu F1 dice sotto Anti-aliasing quale versione è in uso.
+FSR 4 needs a Radeon RX 9000. Other cards stay on FSR 3.1.	FSR 4 richiede una Radeon RX 9000. Le altre schede restano su FSR 3.1.
 Sharp final picture	Immagine finale nitida
 The game's last copy of the 3D picture to the screen is read sharp instead of smoothed. Small bright details, such as distant lamp posts or rain drops on the windscreen, can break into dots and squares. No difference with DLSS, FSR or SMAA. From the next start.	L'ultima copia dell'immagine 3D sullo schermo viene letta nitida invece che ammorbidita. I piccoli dettagli luminosi, come lampioni lontani o gocce di pioggia sul parabrezza, possono spezzarsi in punti e quadrati. Nessuna differenza con DLSS, FSR o SMAA. Dal prossimo avvio.
 # car shadows by distance (PS3_CAR_SHADOW_NEAR / PS3_CAR_SHADOW_DIST)

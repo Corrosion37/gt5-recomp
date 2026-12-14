@@ -632,6 +632,9 @@ const gt5_upscale_api kApi = {
 }  // namespace
 
 extern "C" __declspec(dllexport) const gt5_upscale_api* gt5_upscale_get(void) { return &kApi; }
+// The upscaler now in use, as AMD names it ("3.1.5", "4.0.3"), for the line under Anti-aliasing in the F1 menu
+// (gt5_upscale.h, GT5_UPSCALE_IN_USE_NAME); "" while none is made.
+extern "C" __declspec(dllexport) const char* gt5_upscale_in_use(void) { return s_uctx ? s_up_version : ""; }
 
 #ifdef GT5_UPSCALE_WITH_VK
 // ---- Vulkan: the same generator through AMD's Vulkan back end (gt5_upscale_vk.h) ---------------------------------

@@ -346,9 +346,9 @@
 # launcher fsrver
 172	AMD FSR version
 # launcher fsrver.newest
-173	Newest for this card
+173	FSR 4 (Radeon RX 9000)
 # launcher fsrver.help
-174	For AMD FSR under Anti-aliasing. Newest for this card means FSR 4 on a Radeon RX 9000; a card without it stays on FSR 3.1. New, and not tried on such a card yet. From the next start.
+174	For AMD FSR under Anti-aliasing. FSR 4 runs only on a Radeon RX 9000; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.
 # launcher window
 175	Window
 # launcher window.max
@@ -2488,378 +2488,402 @@
 # menu gt5_menu_ui.cpp
 1243	pick DLAA or a DLSS mode above first
 # menu gt5_menu_ui.cpp
-1244	only for "DLSS: custom scale" above
+1244	pick an FSR mode above first
 # menu gt5_menu_ui.cpp
-1245	turn frame generation on first
+1245	only for "DLSS: custom scale" above
 # menu gt5_menu_ui.cpp
-1246	2x with this generator
+1246	turn frame generation on first
 # menu gt5_menu_ui.cpp
-1247	only in window mode
+1247	2x with this generator
 # menu gt5_menu_ui.cpp
-1248	turn "Steer with the mouse" on first
+1248	only in window mode
 # menu gt5_menu_ui.cpp
-1249	turn "Steer with the stick, without delay" on first
+1249	turn "Steer with the mouse" on first
 # menu gt5_menu_ui.cpp
-1250	not used while the mouse steers
+1250	turn "Steer with the stick, without delay" on first
 # menu gt5_menu_ui.cpp
-1251	the steering wheel is switched off above
+1251	not used while the mouse steers
 # menu gt5_menu_ui.cpp
-1252	not used while the stick steers the wheel
+1252	the steering wheel is switched off above
 # menu gt5_menu_ui.cpp
-1253	only with a picture wider than 16:9
+1253	not used while the stick steers the wheel
 # menu gt5_menu_ui.cpp
-1254	turn the radar on first
+1254	only with a picture wider than 16:9
 # menu gt5_menu_ui.cpp
-1255	only for "Own place" above
+1255	turn the radar on first
 # menu gt5_menu_ui.cpp
-1256	applies after a restart
+1256	only for "Own place" above
 # menu gt5_menu_ui.cpp
-1257	add NVIDIA DLSS or AMD FSR in the launcher first
+1257	applies after a restart
 # menu gt5_menu_ui.cpp
-1258	not in this version yet
+1258	add NVIDIA DLSS or AMD FSR in the launcher first
 # menu gt5_menu_ui.cpp
-1259	frame generation (Display page) can show 60 again
+1259	not in this version yet
 # menu gt5_menu_ui.cpp
-1260	restart the game to apply
+1260	frame generation (Display page) can show 60 again
 # menu gt5_menu_ui.cpp
-1261	(not set)
+1261	restart the game to apply
 # menu gt5_menu_ui.cpp
-1262	Change...
+1262	(not set)
 # menu gt5_menu_ui.cpp
-1263	Game %.0f fps
+1263	Change...
 # menu gt5_menu_ui.cpp
-1264	Shown %.0f
+1264	Game %.0f fps
 # menu gt5_menu_ui.cpp
-1265	Drawn %.0f
+1265	Shown %.0f
 # menu gt5_menu_ui.cpp
-1266	Made %.0f
+1266	Drawn %.0f
 # menu gt5_menu_ui.cpp
-1267	CPU %.1f cores busy
+1267	Made %.0f
 # menu gt5_menu_ui.cpp
-1268	GPU %.1f ms a frame
+1268	CPU %.1f cores busy
 # menu gt5_menu_ui.cpp
-1269	Frame %d x %d
+1269	GPU %.1f ms a frame
 # menu gt5_menu_ui.cpp
-1270	Screen %d Hz
+1270	Frame %d x %d
 # menu gt5_menu_ui.cpp
-1271	%d draws
+1271	Screen %d Hz
 # menu gt5_menu_ui.cpp
-1272	No numbers from the game yet.
+1272	%d draws
 # menu gt5_menu_ui.cpp
-1273	game frames a second
+1273	No numbers from the game yet.
 # menu gt5_menu_ui.cpp
-1274	, 
+1274	game frames a second
 # menu gt5_menu_ui.cpp
-1275	Restart the game to apply:
+1275	, 
 # menu gt5_menu_ui.cpp
-1276	Graphics card
+1276	Restart the game to apply:
 # menu gt5_menu_ui.cpp
-1277	Version history
+1277	Graphics card
 # menu gt5_menu_ui.cpp
-1278	Quit the game
+1278	Version history
 # menu gt5_menu_ui.cpp
-1279	Discord: mormonftp
+1279	Quit the game
 # menu gt5_menu_ui.cpp
-1280	The menu is drawn with
+1280	Discord: mormonftp
 # menu gt5_menu_ui.cpp
-1281	The rows are GT5's own pad buttons: change a button's job in the game's options and its key follows. Left View, Right View and Flash Lights have no button at first: give them one in the game, then a key here.
+1281	The menu is drawn with
 # menu gt5_menu_ui.cpp
-1282	Pedals from
+1282	The rows are GT5's own pad buttons: change a button's job in the game's options and its key follows. Left View, Right View and Flash Lights have no button at first: give them one in the game, then a key here.
 # menu gt5_menu_ui.cpp
-1283	Buttons from
+1283	Pedals from
 # menu gt5_menu_ui.cpp
-1284	Shifter from
+1284	Buttons from
 # menu gt5_menu_ui.cpp
-1285	Only for pedals, wheel buttons or a shifter that plug in with their own USB cable. Enter or Cross: the next device found. Delete or Triangle: the wheel's own. Then set the pedals and buttons below.
+1285	Shifter from
 # menu gt5_menu_ui.cpp
-1286	The wheel
+1286	Only for pedals, wheel buttons or a shifter that plug in with their own USB cable. Enter or Cross: the next device found. Delete or Triangle: the wheel's own. Then set the pedals and buttons below.
 # menu gt5_menu_ui.cpp
-1287	%s (not connected)
+1287	The wheel
 # menu gt5_menu_ui.cpp
-1288	Wheel buttons and pedals
+1288	%s (not connected)
 # menu gt5_menu_ui.cpp
-1289	Reading:
+1289	Wheel buttons and pedals
 # menu gt5_menu_ui.cpp
-1290	a steering wheel
+1290	Reading:
 # menu gt5_menu_ui.cpp
-1291	No steering wheel found, so a button can't be picked by pressing it. Plug the wheel in before starting the game.
+1291	a steering wheel
 # menu gt5_menu_ui.cpp
-1292	Pedals:
+1292	No steering wheel found, so a button can't be picked by pressing it. Plug the wheel in before starting the game.
 # menu gt5_menu_ui.cpp
-1293	 (not connected)
+1293	Pedals:
 # menu gt5_menu_ui.cpp
-1294	Buttons:
+1294	 (not connected)
 # menu gt5_menu_ui.cpp
-1295	Shifter:
+1295	Buttons:
 # menu gt5_menu_ui.cpp
-1296	Profile:
+1296	Shifter:
 # menu gt5_menu_ui.cpp
-1297	Changes here apply after a restart.
+1297	Profile:
 # menu gt5_menu_ui.cpp
-1298	Press a button on the wheel...
+1298	Changes here apply after a restart.
 # menu gt5_menu_ui.cpp
-1299	Put the shifter in that gear...
+1299	Press a button on the wheel...
 # menu gt5_menu_ui.cpp
-1300	As the wheel has it
+1300	Put the shifter in that gear...
 # menu gt5_menu_ui.cpp
-1301	Axis
+1301	As the wheel has it
 # menu gt5_menu_ui.cpp
-1302	, reversed
+1302	Axis
 # menu gt5_menu_ui.cpp
-1303	As the shifter has it
+1303	, reversed
 # menu gt5_menu_ui.cpp
-1304	Shifter button %d
+1304	As the shifter has it
 # menu gt5_menu_ui.cpp
-1305	Button %d
+1305	Shifter button %d
 # menu gt5_menu_ui.cpp
-1306	Pedals
+1306	Button %d
 # menu gt5_menu_ui.cpp
-1307	Push the pedal down...
+1307	Pedals
 # menu gt5_menu_ui.cpp
-1308	%s  close
+1308	Push the pedal down...
 # menu gt5_menu_ui.cpp
-1309	Up / Down  move
+1309	%s  close
 # menu gt5_menu_ui.cpp
-1310	Left / Right  change
+1310	Up / Down  move
 # menu gt5_menu_ui.cpp
-1311	Enter or Cross  choose
+1311	Left / Right  change
 # menu gt5_menu_ui.cpp
-1312	Esc or Circle  back
+1312	Enter or Cross  choose
 # menu gt5_menu_ui.cpp
-1313	L1 / R1 or Page Up / Down  page
+1313	Esc or Circle  back
 # menu gt5_menu_ui.cpp
-1314	Yes
+1314	L1 / R1 or Page Up / Down  page
 # menu gt5_menu_ui.cpp
-1315	No
+1315	Yes
 # menu gt5_menu_ui.cpp
-1316	Quit the game?
+1316	No
 # menu gt5_menu_ui.cpp
-1317	Xbox button
+1317	Quit the game?
 # menu gt5_menu_ui.cpp
-1318	%s / %s: settings
+1318	Xbox button
 # menu gt5_menu_ui.cpp
-1319	%s: settings
+1319	%s / %s: settings
 # menu gt5_menu_ui.cpp
-1320	Settings couldn't be saved
+1320	%s: settings
 # menu gt5_menu_ui.cpp
-1321	Settings
+1321	Settings couldn't be saved
+# menu gt5_menu_ui.cpp
+1322	Settings
 # menu gt5_menu.cpp
-1322	Trophy earned
+1323	Trophy earned
 # menu gt5_menu.cpp
-1323	HUD hidden: its key brings it back
+1324	HUD hidden: its key brings it back
 # menu gt5_menu.cpp
-1324	HUD hidden: the menu's Game page brings it back
+1325	HUD hidden: the menu's Game page brings it back
 # menu gt5_menu.cpp
-1325	Screenshot saved
+1326	Screenshot saved
 # menu gt5_menu.cpp
-1326	Screenshot not saved: its folder can't be written
+1327	Screenshot not saved: its folder can't be written
 # menu gt5_menu.cpp
-1327	No screenshot: only with DirectX 12 and frame generation off
+1328	No screenshot: only with DirectX 12 and frame generation off
 # menu gt5_menu.cpp
-1328	Recording video: press the key again to stop
+1329	Recording video: press the key again to stop
 # menu gt5_menu.cpp
-1329	Recording video
+1330	Recording video
 # menu gt5_menu.cpp
-1330	Recording stopped: encode_replays.ps1 in the scripts folder makes the video
+1331	Recording stopped: encode_replays.ps1 in the scripts folder makes the video
 # menu gt5_menu.cpp
-1331	Recording stopped: video saved
+1332	Recording stopped: video saved
 # menu gt5_menu.cpp
-1332	Recording not started: its folder can't be written
+1333	Recording not started: its folder can't be written
 # menu gt5_menu.cpp
-1333	No video: only with DirectX 12 and frame generation off
+1334	No video: only with DirectX 12 and frame generation off
 # menu gt5_menu.cpp
-1334	Wheel not found
+1335	Wheel not found
 # menu gt5_menu.cpp
-1335	Wheel not responding
+1336	Wheel not responding
 # menu gt5_menu.cpp
-1336	Turn the wheel a little
+1337	Turn the wheel a little
 # menu gt5_menu.cpp
-1337	Pedals not found
+1338	Pedals not found
 # menu gt5_menu.cpp
-1338	Wheel buttons not found
+1339	Wheel buttons not found
 # menu gt5_menu.cpp
-1339	Shifter not found
+1340	Shifter not found
 # menu gt5_menu.cpp
-1340	Free camera: in a race or a replay
+1341	Free camera: in a race or a replay
 # menu gt5_binds.c
-1341	(nothing by default: Left View?)
+1342	(nothing by default: Left View?)
 # menu gt5_binds.c
-1342	(nothing by default: Right View?)
+1343	(nothing by default: Right View?)
 # menu gt5_binds.c
-1343	R1 (right paddle: shift up)
+1344	R1 (right paddle: shift up)
 # menu gt5_binds.c
-1344	L1 (left paddle: shift down)
+1345	L1 (left paddle: shift down)
 # menu gt5_binds.c
-1345	Shifter: 1st gear
+1346	Shifter: 1st gear
 # menu gt5_binds.c
-1346	Shifter: 2nd gear
+1347	Shifter: 2nd gear
 # menu gt5_binds.c
-1347	Shifter: 3rd gear
+1348	Shifter: 3rd gear
 # menu gt5_binds.c
-1348	Shifter: 4th gear
+1349	Shifter: 4th gear
 # menu gt5_binds.c
-1349	Shifter: 5th gear
+1350	Shifter: 5th gear
 # menu gt5_binds.c
-1350	Shifter: 6th gear
+1351	Shifter: 6th gear
 # menu gt5_binds.c
-1351	Shifter: reverse
+1352	Shifter: reverse
 # menu gt5_binds.c
-1352	+ button
+1353	+ button
 # menu gt5_binds.c
-1353	- button
+1354	- button
 # menu gt5_binds.c
-1354	Dial, clockwise
+1355	Dial, clockwise
 # menu gt5_binds.c
-1355	Dial, anticlockwise
+1356	Dial, anticlockwise
 # menu gt5_binds.c
-1356	Enter (middle of the dial)
+1357	Enter (middle of the dial)
 # menu gt5_binds.c
-1357	PS button
+1358	PS button
 # menu gt5_binds.c
-1358	Throttle on a button
+1359	Throttle on a button
 # menu gt5_binds.c
-1359	Brake on a button
+1360	Brake on a button
 # menu gt5_binds.c
-1360	Clutch on a button
+1361	Clutch on a button
 # menu gt5_binds.c
-1361	Throttle
+1362	Throttle
 # menu gt5_binds.c
-1362	Clutch
+1363	Clutch
 # menu gt5_settings_table.h
-1363	1080p (sharper)
+1364	1080p (sharper)
 # menu gt5_settings_table.h
-1364	720p (faster on slow graphics)
+1365	720p (faster on slow graphics)
 # menu gt5_settings_table.h
-1365	K (best picture)
+1366	K (best picture)
 # menu gt5_settings_table.h
-1366	M (faster)
+1367	M (faster)
 # menu gt5_settings_table.h
-1367	J (less ghosting, more flicker)
+1368	J (less ghosting, more flicker)
 # menu gt5_settings_table.h
-1368	L (for Ultra Performance)
+1369	L (for Ultra Performance)
 # menu gt5_settings_table.h
-1369	1 frame in 2
+1370	As the screen reports
 # menu gt5_settings_table.h
-1370	1 frame in 3 (laptops)
+1371	1 frame in 2
 # menu gt5_settings_table.h
-1371	1 frame in 4 (weakest PCs)
+1372	1 frame in 3 (laptops)
 # menu gt5_settings_table.h
-1372	Sleep (recommended)
+1373	1 frame in 4 (weakest PCs)
 # menu gt5_settings_table.h
-1373	Spin (busy-wait)
+1374	Sleep (recommended)
 # menu gt5_settings_table.h
-1374	Automatic (CPUs with 12 threads or fewer)
+1375	Spin (busy-wait)
 # menu gt5_settings_table.h
-1375	Always
+1376	Automatic (CPUs with 12 threads or fewer)
 # menu gt5_settings_table.h
-1376	Never
+1377	Always
 # menu gt5_settings_table.h
-1377	Select + Start, held
+1378	Never
 # menu gt5_settings_table.h
-1378	L3 + R3 (both sticks pressed)
+1379	Logitech G27: clutch and H-shifter
 # menu gt5_settings_table.h
-1379	Xbox button (PS button)
+1380	Driving Force GT: +, -, dial, Enter and PS
 # menu gt5_settings_table.h
-1380	None (keyboard only)
+1381	Select + Start, held
 # menu gt5_settings_table.h
-1381	30 cm back
+1382	L3 + R3 (both sticks pressed)
 # menu gt5_settings_table.h
-1382	20 cm back
+1383	Xbox button (PS button)
 # menu gt5_settings_table.h
-1383	10 cm back
+1384	None (keyboard only)
 # menu gt5_settings_table.h
-1384	5 cm back
+1385	30 cm back
 # menu gt5_settings_table.h
-1385	5 cm forward
+1386	20 cm back
 # menu gt5_settings_table.h
-1386	10 cm forward
+1387	10 cm back
 # menu gt5_settings_table.h
-1387	20 cm forward
+1388	5 cm back
 # menu gt5_settings_table.h
-1388	30 cm forward
+1389	5 cm forward
 # menu gt5_settings_table.h
-1389	10 cm lower
+1390	10 cm forward
 # menu gt5_settings_table.h
-1390	5 cm lower
+1391	20 cm forward
 # menu gt5_settings_table.h
-1391	5 cm higher
+1392	30 cm forward
 # menu gt5_settings_table.h
-1392	10 cm higher
+1393	10 cm lower
 # menu gt5_settings_table.h
-1393	ja
+1394	5 cm lower
 # menu gt5_settings_table.h
-1394	zh-t
+1395	5 cm higher
 # menu gt5_settings_table.h
-1395	zh-s
+1396	10 cm higher
 # menu gt5_settings_table.h
-1396	Same as the launcher
+1397	ja
 # menu gt5_settings_table.h
-1397	zh
+1398	zh-t
 # menu gt5_settings_table.h
-1398	Very large (TV)
+1399	zh-s
 # menu gt5_settings_table.h
-1399	PS3 video mode
+1400	Same as the launcher
 # menu gt5_settings_table.h
-1400	DLSS model
+1401	zh
 # menu gt5_settings_table.h
-1401	DLSS custom scale
+1402	Very large (TV)
 # menu gt5_settings_table.h
-1402	Extra frames for a smoother picture.
+1403	PS3 video mode
 # menu gt5_settings_table.h
-1403	Auto picks the best one available.
+1404	FSR 4 needs a Radeon RX 9000. Other cards stay on FSR 3.1.
 # menu gt5_settings_table.h
-1404	3x and 4x: built-in generator only.
+1405	DLSS model
 # menu gt5_settings_table.h
-1405	F11 switches full screen.
+1406	DLSS custom scale
 # menu gt5_settings_table.h
-1406	Save textures (for texture packs)
+1407	Extra frames for a smoother picture.
 # menu gt5_settings_table.h
-1407	For making texture packs.
+1408	Auto picks the best one available.
 # menu gt5_settings_table.h
-1408	Show the frame rate on screen
+1409	3x and 4x: built-in generator only.
 # menu gt5_settings_table.h
-1409	Watch mode by itself
+1410	F11 switches full screen.
 # menu gt5_settings_table.h
-1410	For slow PCs: draws fewer frames when it can't keep up.
+1411	For a screen with Windows HDR switched on. Frame generation is not used while HDR is on.
 # menu gt5_settings_table.h
-1411	Watch mode draws
+1412	HDR white level
 # menu gt5_settings_table.h
-1412	Extra SPU threads
+1413	How bright white is, menus and HUD included.
 # menu gt5_settings_table.h
-1413	More can help on CPUs with many cores.
+1414	HDR peak brightness
 # menu gt5_settings_table.h
-1414	Threads waiting for work
+1415	How bright the sun, lights and reflections may get.
 # menu gt5_settings_table.h
-1415	Short naps in wait loops
+1416	Save textures (for texture packs)
 # menu gt5_settings_table.h
-1416	Set it to what your wheel is set to.
+1417	For making texture packs.
 # menu gt5_settings_table.h
-1417	Invert force feedback
+1418	Show the frame rate on screen
 # menu gt5_settings_table.h
-1418	Raise it if a pedal reads a little pressed with your foot off.
+1419	Watch mode by itself
 # menu gt5_settings_table.h
-1419	Wheel pedals
+1420	For slow PCs: draws fewer frames when it can't keep up.
 # menu gt5_settings_table.h
-1420	Throttle from
+1421	Watch mode draws
 # menu gt5_settings_table.h
-1421	Brake from
+1422	Extra SPU threads
 # menu gt5_settings_table.h
-1422	Clutch from
+1423	More can help on CPUs with many cores.
 # menu gt5_settings_table.h
-1423	In races the left stick turns an emulated wheel, which the game follows at once.
+1424	Threads waiting for work
 # menu gt5_settings_table.h
-1424	How far the wheel turns with the stick pushed all the way. Lower is gentler.
+1425	Short naps in wait loops
 # menu gt5_settings_table.h
-1425	Menu key
+1426	Set it to what your wheel is set to.
 # menu gt5_settings_table.h
-1426	Menu buttons on a controller
+1427	Wheel the game sees
 # menu gt5_settings_table.h
-1427	Cockpit view: field of view
+1428	GT5 reads some parts of a wheel only from the model that has them. As a G27 it uses the clutch and the H-shifter; as a Driving Force GT it uses +, -, the red dial, Enter and the PS button instead.
 # menu gt5_settings_table.h
-1428	Cockpit view: seat forward / back
+1429	Invert force feedback
 # menu gt5_settings_table.h
-1429	Cockpit view: seat height
+1430	Raise it if a pedal reads a little pressed with your foot off.
 # menu gt5_settings_table.h
-1430	Menu language
+1431	Wheel pedals
 # menu gt5_settings_table.h
-1431	Menu size
+1432	Throttle from
+# menu gt5_settings_table.h
+1433	Brake from
+# menu gt5_settings_table.h
+1434	Clutch from
+# menu gt5_settings_table.h
+1435	In races the left stick turns an emulated wheel, which the game follows at once.
+# menu gt5_settings_table.h
+1436	How far the wheel turns with the stick pushed all the way. Lower is gentler.
+# menu gt5_settings_table.h
+1437	Menu key
+# menu gt5_settings_table.h
+1438	Menu buttons on a controller
+# menu gt5_settings_table.h
+1439	Cockpit view: field of view
+# menu gt5_settings_table.h
+1440	Cockpit view: seat forward / back
+# menu gt5_settings_table.h
+1441	Cockpit view: seat height
+# menu gt5_settings_table.h
+1442	Menu language
+# menu gt5_settings_table.h
+1443	Menu size

@@ -1128,6 +1128,9 @@ const char* row_idle_reason(const char* key)
         gt5_setting_stored("LD_AA", v, sizeof v);
         if (_strnicmp(v, "dlaa", 4) && _strnicmp(v, "dlss", 4))
             return T("pick DLAA or a DLSS mode above first", "请先在上方选择 DLAA 或 DLSS 模式");
+    } else if (!strcmp(key, "GT5_FSR_UP_VERSION")) {
+        gt5_setting_stored("LD_AA", v, sizeof v);
+        if (_strnicmp(v, "fsr", 3)) return T("pick an FSR mode above first", "请先在上方选择 FSR 模式");
     } else if (!strcmp(key, "LD_DLSS_SCALE")) {
         gt5_setting_stored("LD_AA", v, sizeof v);
         if (_stricmp(v, "dlss_c"))

@@ -9,6 +9,24 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 13 Dec 2026
 
+🏷️ Released as **v0.1.233**
+
+🖤 **Vulkan with DLSS: the picture no longer goes black while you drive**
+- With DLSS on Vulkan the 3D scene is drawn smaller, and the depth buffer that goes with it came out narrower than the picture. Most of the track was then left out, and the game's exposure, measured from that dark picture, took the rest to black within seconds. Both have one size now, as on DirectX 12.
+- Checked here on Vulkan with DLSS Quality, DLSS Performance and DLAA, in a time trial at Grand Valley, and DLSS Quality in a replay. Other tracks and night races are to be confirmed by players.
+
+🧵 **Vulkan: textures stay smooth with DLSS on**
+- The list of ways to read a texture had room for 64, and DLSS needs about twice as many as a race without it. Textures loaded after it was full were read unfiltered. It holds 1024 now.
+- On long sessions a single part of the picture could also go missing for good when the list of shaders was full. Fixed as well.
+
+🔺 **FSR 4 is easier to find** (JohnnyGusta)
+- The choice was called "Newest for this card", and only the launcher had it. It's now named **FSR 4 (Radeon RX 9000)**, in the launcher's Display page and in the F1 menu, right under Anti-aliasing while an FSR choice is on. It counts from the next start.
+- The line under Anti-aliasing in the F1 menu says which FSR version runs. Any other card stays on FSR 3.1.
+- FSR 4 itself still can't be tried here: to be confirmed by players with such a card.
+
+🌐 **Translations in the F1 menu**
+- The HDR rows and **Wheel the game sees** showed in English in every other language. They are translated again.
+
 🏷️ Released as **v0.1.232**
 
 🧱 **A game version that can't be built goes back by itself** (fabiojimmy1981, [#144](https://github.com/MormonFTP-hub/gt5-recomp/issues/144))
@@ -32,7 +50,7 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 - Frame generation and the anti-aliasing of DLSS and FSR are told how each thing in the picture moves. The car's paint wasn't part of that: it was treated as if it moved with the road under it. In a view with the bonnet in it, such as a replay's, the paint was half road in every made frame.
 - The paint and the road now have movement of their own, so other cars should also stay cleaner with DLSS, DLAA and FSR. Checked here in the bonnet view of a replay, with DLSS frame generation; the other generators take the same movement. To be confirmed by players.
 - With DLSS, FSR or frame generation on, those shaders are made once more before the first start after this update.
-- The same for DLSS on Vulkan. Known there, and older than this version: with DLSS on Vulkan the picture can go black while you drive. DirectX 12 is fine; so is Vulkan without DLSS. Not fixed yet.
+- The same for DLSS on Vulkan. Known there, and older than this version: with DLSS on Vulkan the picture could go black while you drive. DirectX 12 was fine; so was Vulkan without DLSS. Fixed in the next version.
 
 🖼️ **Distant lamp posts and other fine lines no longer break into dots** (JohnnyGusta)
 - The game's last copy of the 3D picture to the screen is now read smoothed, as on the PS3. It was a test setting since v0.1.216; now it's the default. Display > **Sharp final picture** (`LD_CONV_FILTER=point`) brings the old look back. With DLSS, FSR or SMAA nothing changes.
