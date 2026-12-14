@@ -434,7 +434,7 @@ redrawn** and **Reflections redrawn** make the game redraw those two extra pictu
 help a slow graphics chip. **Frame rate: 30 fps** (Display page) runs the game at its own 30 frames a second
 at full speed and takes about a third of the work off the CPU: a steady 30 instead of a rate that swings
 below 60. **Frame generation**, the row under it, can make a picture between each two so the screen shows 60
-again (DirectX 12 and Vulkan). On a laptop, plug it in and set Windows' power mode to
+again (DirectX 12 and Vulkan); **Only in replays** leaves your races as they are. On a laptop, plug it in and set Windows' power mode to
 *Best performance* (and the maker's performance mode): a tester's laptop CPU was held at 2.9 GHz instead of
 4.2 by its power limit. On a CPU with few cores the race itself keeps real time: when it falls behind, its
 thread is put first.

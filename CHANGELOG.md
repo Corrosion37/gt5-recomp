@@ -9,6 +9,22 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 14 Dec 2026
 
+🏷️ Released as **v0.1.237**
+
+🎬 **Frame generation only in replays** (JohnnyGusta)
+- **Frame generation** on the Display page (launcher and F1) has a third choice, **Only in replays**: it starts by itself when a replay begins and stops when you are back in the menus or driving. Races keep the game's own pictures.
+- The port takes it from the game itself when a replay is on. Checked with a race and its replay on 1.00 and 2.11 (DirectX 12): the replay went from 30 to 60 or 120 pictures a second, depending on the generator, and the races stayed as they are. On Vulkan it wasn't tried. The setting is `LD_FRAMEGEN=replay`.
+- With **Generator** on Auto, the port now uses NVIDIA DLSS where it runs and the built-in generator everywhere else. AMD's is still there to choose, but in a player's test on an RX 9060 XT it showed the mirror, the front of the car and other cars' wheels twice, and the built-in one didn't.
+
+🪞 **DLSS: no more faint copies of your car on the road behind it**
+- In the chase view a second number plate and exhaust lay on the road under the car, and faint wing mirrors beside it, with or without frame generation. DLSS builds its picture from the last few frames, and where the car had just moved on it kept the car's old colours. It is now told to take those places from the current frame alone.
+- Checked with the game's own frames, run through DLSS with and without the fix, and in a race at High Speed Ring. It costs 0.03 ms at 1440p with DLSS Quality on an RTX 4070 Ti SUPER. FSR 3.1 doesn't have this fault. Other DLSS models and FSR 4 weren't tried. DirectX 12 only; `LD_AA_UNCOVER=0` is the old way.
+
+☁️ **Frame generation: the sky and the mirror of the bumper view** (JohnnyGusta)
+- Game version 2.11 keeps its sky at a depth of its own. The port read that as a place behind the camera, so the sky was said to move faster the faster you drove, and made frames could tear or double it. That movement is right now. Version 1.00 was never affected.
+- The mirror at the top of the bumper view: its thin frame was torn in made frames, and its sky had no movement. Both are fixed, except for a short light dash at the bottom edge now and then.
+- The wrong movement was measured and is gone, at High Speed Ring and Deep Forest. Eiger, Daytona and La Sarthe weren't driven, so the clouds there are to be confirmed by players. Vulkan has the same change, not tried there.
+
 🏷️ Released as **v0.1.236**
 
 🚗 **Built-in frame generation: no second tail light beside your car** (dwhittz)

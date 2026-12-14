@@ -737,6 +737,7 @@ namespace Gt5Launcher
             { "fgmult", new[] { "Multiplier", "倍数" } },
             { "fg.off", new[] { "Off", "关" } },
             { "fg.on", new[] { "On", "开" } },
+            { "fg.replay", new[] { "Only in replays", "仅在回放中" } },
             { "fgmethod", new[] { "Generator", "生成器" } },
             { "fgmethod.auto", new[] { "Auto (best available)", "自动（最佳可用）" } },
             { "fgmethod.builtin", new[] { "Built-in", "内置" } },
@@ -7677,15 +7678,14 @@ namespace Gt5Launcher
             return IsOn(S.Get("LD_FRAMEGEN")) || (int.TryParse(S.Get("LD_FRAMEGEN_MULT"), out m) && m >= 2);
         }
         // AMD's and NVIDIA's generators make one frame between two (2x): the one named, or the one Auto takes here
-        // (rsx_framegen.c, fg_method_auto: NVIDIA's where it runs and is added, then AMD's when added, else built-in).
+        // (rsx_framegen.c, fg_method_auto: NVIDIA's where it runs and is added, else the built-in one).
         bool FgOneFrame()
         {
             string m = S.Get("LD_FG_METHOD").ToLowerInvariant();
             if (m == "fsr" || m == "dlss") return true;
             if (m != "") return false;
             var dlss = addons.Find(delegate (Addon a) { return a.Id == "dlss"; });
-            var fsr = addons.Find(delegate (Addon a) { return a.Id == "fsr"; });
-            return (dlss != null && Gpu.RtxFrameGen && dlss.Present()) || (fsr != null && fsr.Present());
+            return dlss != null && Gpu.RtxFrameGen && dlss.Present();
         }
 
         // [fps30] Frame rate 30 needs the half-rate mod's switch in this gt5.exe: the mod is there, and the last conversion
@@ -7897,13 +7897,13 @@ namespace Gt5Launcher
         {
             string on = S.Get("LD_FRAMEGEN"), mult = S.Get("LD_FRAMEGEN_MULT"), how = S.Get("LD_FG_METHOD");
             bool multOn = mult == "2" || mult == "3" || mult == "4", changed = false;
-            if (on != "" && on != "1")
+            if (on != "" && on != "1" && on != "replay")   // "replay": only while a replay is on
             {
                 if (how == "" && (on == "2" || on == "fsr" || on == "dlss")) S.Set("LD_FG_METHOD", on);
                 S.Set("LD_FRAMEGEN", IsOn(on) || on == "2" || on == "fsr" || on == "dlss" ? "1" : ""); on = S.Get("LD_FRAMEGEN"); changed = true;
             }
             if (on == "" && multOn) { S.Set("LD_FRAMEGEN", "1"); on = "1"; changed = true; }
-            if (on == "1" && !multOn) { S.Set("LD_FRAMEGEN_MULT", "2"); changed = true; }
+            if ((on == "1" || on == "replay") && !multOn) { S.Set("LD_FRAMEGEN_MULT", "2"); changed = true; }
             return changed;
         }
 
@@ -8309,7 +8309,7 @@ namespace Gt5Launcher
             }
             // Frame generation, as in the game's menu: one switch; the generator (automatic unless one is named;
             // NVIDIA's and AMD's each need their add-on) and the multiplier only while it is on.
-            y = AddCombo(p, "framegen", null, "LD_FRAMEGEN", new[] { new Choice("", T.Get("fg.off")), new Choice("1", T.Get("fg.on")) }, y);
+            y = AddCombo(p, "framegen", null, "LD_FRAMEGEN", new[] { new Choice("", T.Get("fg.off")), new Choice("1", T.Get("fg.on")), new Choice("replay", T.Get("fg.replay")) }, y);
             // NVIDIA's generator only on a card that runs it (an RTX 40 series or newer).
             var gens = new List<Choice> { new Choice("", T.Get("fgmethod.auto")) };
             if (dlss != null && Gpu.RtxFrameGen) gens.Add(new Choice("dlss", "NVIDIA DLSS") { Needs = dlss });

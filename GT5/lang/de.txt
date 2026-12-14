@@ -1480,3 +1480,5 @@ This Sound mod was made for another version of the Master Mod than the one insta
 There isn't enough free disk space for the mod (the log says how much is needed).	Für die Mod ist nicht genug Speicherplatz frei (das Protokoll sagt, wie viel nötig ist).
 That is only one part of the Sound mod. Choose the whole zip as you downloaded it.	Das ist nur ein Teil der Sound mod. Wähle das ganze Zip, so wie du es heruntergeladen hast.
 GT5 Sound mod	GT5 Sound mod
+# frame generation only while a replay is on (LD_FRAMEGEN=replay)
+Only in replays	Nur in Wiederholungen

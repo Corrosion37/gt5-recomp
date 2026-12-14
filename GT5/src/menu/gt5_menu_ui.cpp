@@ -1082,7 +1082,9 @@ bool fg_one_frame()
     gt5_menu_stats st;
     return stats_get(&st) && (!strncmp(st.fg_state, "NVIDIA", 6) || !strncmp(st.fg_state, "AMD", 3));
 }
-const char* fg_label(int i, void*) { return i ? T("On", "开") : T("Off", "关"); }
+const char* fg_label(int i, void*) { return i == 2 ? T("Only in replays", "仅在回放中") : i ? T("On", "开") : T("Off", "关"); }
+// [replayfg] the row's choice: 0 off, 1 on, 2 only while a replay is on (LD_FRAMEGEN=replay)
+int fg_choice() { return !fg_is_on() ? 0 : gt5_setting_is("LD_FRAMEGEN", "replay") ? 2 : 1; }
 bool fg_ok(int, void*) { return true; }
 
 // [radar] The radar's size and place on the picture, for drawing it (ui_build_radar) and for the Position row (the own
@@ -1337,10 +1339,10 @@ void setting_row(const gt5_setting_def* d, const PadEdges& pad)
     } else if (!strcmp(d->key, "LD_FRAMEGEN")) {
         // One switch. On gives 2x unless a multiplier is already chosen; Off clears both (a multiplier
         // alone turns frame generation on, which is how the launcher's older setting wrote it).
-        const int now = fg_is_on() ? 1 : 0;
-        const int pick = choice_box(fg_label(now, nullptr), 2, now, fg_label, fg_ok, nullptr, &focused, &hovered, widget_w);
+        const int now = fg_choice();
+        const int pick = choice_box(fg_label(now, nullptr), 3, now, fg_label, fg_ok, nullptr, &focused, &hovered, widget_w);
         if (pick >= 0 && pick != now) {
-            gt5_setting_set("LD_FRAMEGEN", pick ? "1" : "");
+            gt5_setting_set("LD_FRAMEGEN", pick == 2 ? "replay" : pick ? "1" : "");
             if (!pick) gt5_setting_set("LD_FRAMEGEN_MULT", "");
             else if (gt5_setting_int("LD_FRAMEGEN_MULT", 1) < 2) gt5_setting_set("LD_FRAMEGEN_MULT", "2");
             changed();

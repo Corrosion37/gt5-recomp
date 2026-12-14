@@ -83,6 +83,9 @@ extern "C" int rsx_bench_on(void);
 extern "C" void rsx_bench_begin(int what);
 extern "C" void rsx_bench_label(int what);
 extern "C" void rsx_bench_end(long long ms_ago);
+// [replayfg] the runtime's rsx_frame_rate.c: frame generation only in replays
+extern "C" void rsx_replay_known(void);
+extern "C" void rsx_replay_note(void);
 
 // The lifted function table (generated/ppu_recomp_table.cpp): guest address -> lifted function.
 struct gt5_func_entry {
@@ -336,6 +339,18 @@ constexpr std::array<void (*)(ppu_context*), sizeof...(I)> status_wraps(std::int
 }
 const std::array<void (*)(ppu_context*), kStatusMax> kStatusWrap = status_wraps(std::make_integer_sequence<int, kStatusMax>{});
 
+// How often each of the n descriptors (at most 64) is named anywhere in the image: once = by its own table only.
+void count_refs(const uint32_t* opd, int n, unsigned* refs)
+{
+    uint32_t lo = opd[0], hi = opd[0];
+    for (int i = 1; i < n; i++) { if (opd[i] < lo) lo = opd[i]; if (opd[i] > hi) hi = opd[i]; }
+    for (uint32_t ea = kImageLo; ea < kImageHi; ea += 4) {
+        const uint32_t w = rd32(ea);
+        if (w < lo || w > hi) continue;
+        for (int i = 0; i < n; i++) if (w == opd[i]) refs[i]++;
+    }
+}
+
 // Wraps DirectRaceStatus's functions that read this+4 and have a descriptor of their own (no other
 // table or code refers to it, so only calls on this class land in the wrapper). Returns how many.
 int hook_race_status()
@@ -355,14 +370,8 @@ int hook_race_status()
         if (reads_x) { opd[n] = o; code[n] = c; n++; }
     }
     if (!n) return 0;
-    uint32_t lo = opd[0], hi = opd[0];
-    for (int i = 1; i < n; i++) { if (opd[i] < lo) lo = opd[i]; if (opd[i] > hi) hi = opd[i]; }
     unsigned refs[64] = {};
-    for (uint32_t ea = kImageLo; ea < kImageHi; ea += 4) {
-        const uint32_t w = rd32(ea);
-        if (w < lo || w > hi) continue;
-        for (int i = 0; i < n; i++) if (w == opd[i]) refs[i]++;
-    }
+    count_refs(opd, n, refs);
     for (int i = 0; i < n && s_nstatus < kStatusMax; i++) {
         if (refs[i] != 1) continue;
         void (*fn)(ppu_context*) = lifted(code[i]);
@@ -374,6 +383,83 @@ int hook_race_status()
         wr32(opd[i], opd[i]);
     }
     return s_nstatus;
+}
+
+// [replayfg] When a replay is on. GT5 asks one class for the state of the race on screen (cars, laps, times): the live
+// race's DirectRaceStatus above, and in a replay GTEngine::ReplayRaceStatus. Its functions with a descriptor of their
+// own are wrapped; a call to any of them is a replay being shown. Found by the class's type name, in every release.
+// (The race input's replay mode, 2, isn't enough: Europe 1.00 plays a time trial's replay without it, 14 Dec 2026.)
+// GT5_REPLAY_LOG=1: every 5 seconds which of them were called, and how often.
+StatusSlot s_replay_fn[kStatusMax];
+int s_nreplay, s_replay_log;
+volatile unsigned s_replay_calls[kStatusMax];
+
+void replay_seen(int k)
+{
+    rsx_replay_note();
+    if (!s_replay_log) return;
+    __atomic_add_fetch(&s_replay_calls[k], 1u, __ATOMIC_RELAXED);
+    static volatile unsigned long long s_last;
+    const unsigned long long now = cellPad_now_ms(), last = __atomic_load_n(&s_last, __ATOMIC_RELAXED);
+    if (now < last + 5000) return;
+    __atomic_store_n(&s_last, now, __ATOMIC_RELAXED);
+    char b[700];
+    int n = 0;
+    b[0] = 0;
+    for (int i = 0; i < s_nreplay && n < (int)sizeof b - 32; i++) {
+        const unsigned c = __atomic_exchange_n(&s_replay_calls[i], 0u, __ATOMIC_RELAXED);
+        if (c) n += snprintf(b + n, sizeof b - n, " %d:%u", i, c);
+    }
+    fprintf(stderr, "[replay-log] t=%llu calls since the last line:%s\n", now, b);
+}
+
+template <int N>
+void replay_wrap(ppu_context* ctx)
+{
+    replay_seen(N);
+    s_replay_fn[N].fn(ctx);
+    while (g_trampoline_fn) {
+        void (*tf)(void*) = g_trampoline_fn;
+        g_trampoline_fn = nullptr;
+        tf(ctx);
+    }
+}
+
+template <int... I>
+constexpr std::array<void (*)(ppu_context*), sizeof...(I)> replay_wraps(std::integer_sequence<int, I...>)
+{
+    return {{&replay_wrap<I>...}};
+}
+const std::array<void (*)(ppu_context*), kStatusMax> kReplayWrap = replay_wraps(std::make_integer_sequence<int, kStatusMax>{});
+
+void hook_replay_status()
+{
+    const uint32_t vt = find_vtable("N8GTEngine16ReplayRaceStatusE");
+    uint32_t opd[64], code[64];
+    unsigned refs[64] = {};
+    int n = 0;
+    for (int i = 2; vt && i < 64; i++) {               // after the two destructors
+        const uint32_t o = rd32(vt + 8 + 4 * i);
+        if (o < kImageLo || o >= kImageHi || (o & 3)) break;
+        const uint32_t c = rd32(o);
+        if (c < kImageLo || c >= kImageHi || (c & 3)) break;
+        opd[n] = o; code[n] = c; n++;
+    }
+    if (n) count_refs(opd, n, refs);
+    const char* e = getenv("GT5_REPLAY_LOG");
+    s_replay_log = e && *e && *e != '0';
+    for (int i = 0; i < n && s_nreplay < kStatusMax; i++) {
+        void (*fn)(ppu_context*) = refs[i] == 1 ? lifted(code[i]) : nullptr;
+        if (!fn) continue;
+        const int k = s_nreplay++;
+        s_replay_fn[k].opd = opd[i];
+        s_replay_fn[k].fn = fn;
+        if (s_replay_log) fprintf(stderr, "[replay-log] %d: 0x%08X, function %d of the class\n", k, code[i], i + 2);
+        ppu_register_function(opd[i], kReplayWrap[k]);
+        wr32(opd[i], opd[i]);
+    }
+    if (s_nreplay) rsx_replay_known();
+    else fprintf(stderr, "[pad] the replay's status class isn't where it's expected: when a replay is on isn't known\n");
 }
 
 // When the current driving began after a gap (a new race): an X noted before the last race ended is stale.
@@ -828,6 +914,7 @@ void inputport_update(ppu_context* ctx)
 
 void gt5_padmap_apply()
 {
+    hook_replay_status();   // [replayfg]
     const char* e = getenv("PAD_DRIVE_HOOK");
     if (e && e[0] == '0') {
         fprintf(stderr, "[pad] PAD_DRIVE_HOOK=0: the triggers stay as on a PS3 pad\n");
