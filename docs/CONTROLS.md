@@ -100,7 +100,7 @@ emulated wheel instead, so the car steers as fast as the stick moves. The stick'
 (`PAD_STICK_DEADZONE`, `PAD_STICK_RANGE`) still apply, and throttle, brake and the buttons work as before
 (`PAD_TRIGGERS=drive` puts analog throttle and brake on the triggers). At the menus and on the pause screen
 the stick works as it always did. Mouse steering wins when both are on, and a real wheel isn't used at the
-same time.
+same time. The controller vibrates as it does without the setting.
 
 | Setting | Default | What it does |
 |---|---|---|

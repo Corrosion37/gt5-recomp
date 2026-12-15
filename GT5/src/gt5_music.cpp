@@ -135,6 +135,13 @@
 //    game's start would have). A shop left while its folder is still being faded to keeps the menu song.
 // Still heard ~2.5 s late: a shop's folder starting and ending (the queue); only a drop of it (a cut) is sooner.
 //
+// [shops3] (Keroppi, 15 Dec, the GT5 Sound mod 2.0: the shops played the mod's music over his own, now and then his.)
+// The mod gives the shops other songs: 'dealer_used' two, 'gtauto' four (The Entertainer is one of them) and
+// 'tuning_shop' three, and the game takes the next one each time. The codes above were a fixed list, so GT Auto was
+// known one time in four, the used cars never, and a tuning shop song was taken for the dealerships'. Now the songs of
+// the four shops are read from the list the game itself loads (sound_gt/library/bgm.lib, gt5_modfiles.cpp hands it
+// over), whatever a mod put in it; the fixed list stays for a game whose list isn't read.
+//
 // Pins: Europe 1.00 00AA7A78 play, 00AA77F0 fadeout, 00AA74D0 fadeinDirect; Europe 2.11 00971508, 00970E9C,
 // 00970F38 (found from the script method table "play" .. "fadeout" of pdistd::MMusic; 2.11 pinned on a lift, not
 // run). Other releases keep one folder for everything (the runtime says so in the log once).
@@ -237,10 +244,20 @@ const ShopCode kShopCodes[] = {
     // the reward screen: 'buy_car' (and 'prize_car'), 'buy_car2' (and 'car_delivery', the X1 car's)
     {"GT5_Car_Get", kShopReward, false}, {"GT5_Goal_Win2_elec", kShopReward, false},
 };
+// [shops3] The same, from the game's own list. Written once by the thread that loads it, then only read.
+const int kLibMax = 64;
+ShopCode s_lib[kLibMax];
+char s_lib_text[kLibMax][40];
+bool s_lib_has[kShopCount];        // this shop's songs are in s_lib: the fixed ones don't count for it
+std::atomic<int> s_lib_n{0};
+
 const ShopCode* shop_code(const char* code)
 {
+    const int n = s_lib_n.load(std::memory_order_acquire);
+    for (int i = 0; i < n; i++)
+        if (strcmp(code, s_lib[i].code) == 0) return &s_lib[i];
     for (const ShopCode& c : kShopCodes)
-        if (strcmp(code, c.code) == 0) return &c;
+        if (!(n && s_lib_has[c.shop]) && strcmp(code, c.code) == 0) return &c;
     return nullptr;
 }
 
@@ -671,6 +688,68 @@ void guest_str(uint32_t ea, char* out, size_t size)
 }
 
 }  // namespace
+
+// [shops3] gt5_modfiles.cpp, as the game has loaded sound_gt/library/bgm.lib (its bytes, read only, on the game's
+// file thread). The file, all little-endian: "BGML", -, size, -, the songs' count and place, the groups' count and
+// place. A song: 0x30 bytes, the first word its code's place. A group: its name's place, ..., +0x10 how many songs,
+// +0x14 their numbers.
+extern "C" int gt5_music_library_wanted(void) { return music_on() && s_lib_n.load(std::memory_order_relaxed) == 0; }
+
+extern "C" void gt5_music_library_seen(const unsigned char* p, uint64_t size)
+{
+    if (!gt5_music_library_wanted() || size < 0x20 || size > 0x400000 || memcmp(p, "BGML", 4) != 0) return;
+    const uint32_t len = (uint32_t)size;
+    auto u = [&](uint64_t o) -> uint32_t {
+        return o + 4 <= len ? (uint32_t)p[o] | (uint32_t)p[o + 1] << 8 | (uint32_t)p[o + 2] << 16 | (uint32_t)p[o + 3] << 24
+                            : 0;
+    };
+    auto text = [&](uint32_t o) -> const char* {
+        return o && o < len && memchr(p + o, 0, len - o) ? (const char*)p + o : "";
+    };
+    const uint32_t songs = u(0x10), songs_at = u(0x14), groups = u(0x18), groups_at = u(0x1C);
+    if (!songs || songs > 4096 || !groups || groups > 1024) return;
+    auto group = [&](const char* name) -> uint32_t {
+        for (uint32_t i = 0; i < groups; i++) {
+            const uint32_t g = u(groups_at + 4ull * i);
+            if (g && strcmp(text(u(g)), name) == 0) return g;
+        }
+        return 0;
+    };
+    auto song = [&](uint32_t g, uint32_t i) -> const char* {
+        const uint32_t k = u(g + 0x14ull + 4ull * i);
+        return k < songs ? text(u(songs_at + 0x30ull * k)) : "";
+    };
+    static const char* const kShopGroups[] = {"dealer", "dealer_used", "gtauto", "tuning_shop"};
+    const uint32_t menu = group("menu"), menu_n = menu ? u(menu + 0x10ull) : 0;
+    char line[512];
+    size_t o = 0;
+    line[0] = 0;
+    int n = 0;
+    for (int s = kShopDealer; s <= kShopTuning; s++) {
+        const uint32_t g = group(kShopGroups[s]), cnt = g ? u(g + 0x10ull) : 0;
+        for (uint32_t i = 0; i < cnt && i < 64 && n < kLibMax; i++) {
+            const char* c = song(g, i);
+            if (!*c || strlen(c) >= sizeof s_lib_text[0]) continue;
+            bool menu_too = false;
+            for (uint32_t m = 0; m < menu_n && m < 1024 && !menu_too; m++) menu_too = strcmp(song(menu, m), c) == 0;
+            strcpy(s_lib_text[n], c);
+            s_lib[n].code = s_lib_text[n];
+            s_lib[n].shop = s;
+            s_lib[n].menu_too = menu_too;
+            const bool first = !s_lib_has[s];
+            s_lib_has[s] = true;
+            n++;
+            if (o < sizeof line) {
+                const int w = first ? snprintf(line + o, sizeof line - o, "%s%s: %s", o ? "; " : "", kShops[s].name, c)
+                                    : snprintf(line + o, sizeof line - o, ", %s", c);
+                if (w > 0) o += (size_t)w;
+            }
+        }
+    }
+    if (!n) return;
+    s_lib_n.store(n, std::memory_order_release);
+    fprintf(stderr, "[music] the GT Mode shops' songs in the game's list: %s\n", line);
+}
 
 // gt5_telemetry.cpp: 1 = read the car's data (the finish folder needs the race's state; the after-race folder whether
 // the game's own music starts in a race).

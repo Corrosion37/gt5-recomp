@@ -31677,10 +31677,10 @@ new file mode 100644
 +#endif
 diff --git a/libs/video/rsx_framegen.c b/libs/video/rsx_framegen.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..650d69f14304b3704becf5eb41cff4f43bdc7869
+index 0000000000000000000000000000000000000000..c2a303e16452286c3635204a275cb6a05f5e11fb
 --- /dev/null
 +++ b/libs/video/rsx_framegen.c
-@@ -0,0 +1,3717 @@
+@@ -0,0 +1,3741 @@
 +/*
 + * ps3recomp - frame generation for the D3D12 live renderer (Windows); see rsx_framegen.h.
 + *
@@ -33451,8 +33451,8 @@ index 0000000000000000000000000000000000000000..650d69f14304b3704becf5eb41cff4f4
 + *     left in front of it on its queue;
 + *   - the renderer's lists run on a queue of their own, and in pieces (rsx_live_draw.c, ld_rq_split and
 + *     ld_piece_draw), as a Present also waits for the list the card is at on another queue;
-+ *   - what is left of that wait is measured, and the picture that has the longer one is presented earlier by the
-+ *     difference (fg_even_lead).
++ *   - when each picture came out is measured, and the one that comes out late is presented earlier, the others later
++ *     (fg_even_lead).
 + * In the game (RTX 4070 Ti SUPER, a time trial, 2x, 8.33 ms wanted), given to the screen, before and now:
 + *   built in   8.3 / 8.4, 26 % within 1 ms    8.5 / 8.2, 61 %
 + *   DLSS       4.6 / 12.1, 8 %                8.7 / 8.0, 47 %
@@ -33877,7 +33877,9 @@ index 0000000000000000000000000000000000000000..650d69f14304b3704becf5eb41cff4f4
 +    LONGLONG spare[FG_EV_N];         /* what the last groups had to spare, counted from the schedule as it is now */
 +    unsigned n, i;
 +    LONGLONG typ;                    /* from a hand-over until its first picture is ready, where it was waited for */
-+    double   lag[FG_EV_K];           /* from the call of a Present until it was carried out, by picture of the group */
++    double   lead[FG_EV_K];          /* how much later than its time a picture is presented, by picture of the group */
++    double   out[FG_EV_K];           /* this group: when each one came out, against its time on the schedule */
++    LONGLONG last_lead;              /* the last one's lead */
 +    HANDLE   timer, ev;
 +    unsigned groups, late, fresh, skipped; double sum, hi;   /* for LD_FG_SPACING */
 +} s_ev;
@@ -34011,36 +34013,53 @@ index 0000000000000000000000000000000000000000..650d69f14304b3704becf5eb41cff4f4
 +    return *skip ? due : due + move;         /* a left out picture's time goes to the one shown instead of it */
 +}
 +
-+/* When picture k's Present is to be called, against its time on the schedule. A Present waits a millisecond or two for
-+ * the card when the card is drawing, and less when it is idle, and the pictures of a group are always at the same
-+ * place in the game's frame: the made one's took 1.7 ms and the drawn one's 0.8 in a race, so the distances were 9.3 and
-+ * 7.4 ms with even calls. The one that takes longer is called that much earlier. */
-+static LONGLONG fg_even_lead(int k, int made, LONGLONG step)
++/* When picture k's Present is to be called, against its time on the schedule. A Present waits for the card when the card is
++ * drawing and hardly when it is idle, and the pictures of a group are always at the same place in the game's frame, so
++ * even calls come out uneven. What counts is when each one came out: one that comes out later than the group's others is
++ * called earlier by that much, the others later, a little with every group.
++ * The wait can be most of a step: on an RTX 4060 at 1440p in a race the drawn one's was 4.6 to 6.7 ms of 8.3, the made
++ * one's 0.7, and the card let the drawn one through at about the same moment however early it was called (a player's
++ * log, 14 Dec 2026). Then the made one has to come later. The first version here only knew how long the waits were and
++ * moved a picture by a quarter of a step at most: 6.5 and 10.2 ms apart, 90 and 180 Hz in turns on the screen. */
++#define FG_EV_LEAD 0.6               /* of a step, the most */
++static LONGLONG fg_even_lead(int k, LONGLONG step)
 +{
-+    if (k >= FG_EV_K || made >= FG_EV_K || !step) return 0;
-+    double m = 0.0;
-+    for (int i = 0; i <= made; i++) m += s_ev.lag[i];
-+    m = m / (made + 1) - s_ev.lag[k];
-+    const double most = (double)step / 4.0;
-+    return (LONGLONG)(m > most ? most : m < -most ? -most : m);
++    if (k >= FG_EV_K || !step) return 0;
++    const double most = (double)step * FG_EV_LEAD, v = s_ev.lead[k];
++    return (LONGLONG)(v > most ? most : v < -most ? -most : v);
 +}
-+/* Until the Present called at t is carried out; how long that took goes into the mean. The next picture cannot be made
-+ * before that (its buffer is the one on the screen until then), so the wait costs nothing. */
-+static void fg_even_lag(int k, LONGLONG t, LONGLONG step)
++/* Until the Present just called is carried out. from: the time it was to be called, without its lead, or a later one it
++ * could only be called at. The next picture cannot be made before that (its buffer is the one on the screen until then),
++ * so the wait costs nothing. */
++static int fg_even_out(int k, LONGLONG from, LONGLONG step)
 +{
-+    if (!step || k >= FG_EV_K) return;
-+    if (FAILED(fg.q->lpVtbl->Signal(fg.q, fg.pf, ++fg.pfv)) || !fg_card_done(fg.pfv)) return;
++    if (!step || k >= FG_EV_K) return 0;
++    if (FAILED(fg.q->lpVtbl->Signal(fg.q, fg.pf, ++fg.pfv)) || !fg_card_done(fg.pfv)) return 0;
 +    LARGE_INTEGER q;
 +    QueryPerformanceCounter(&q);
-+    double d = (double)(q.QuadPart - t);
-+    if (d > (double)step / 2.0) d = (double)step / 2.0;          /* held up by something else */
-+    s_ev.lag[k] += (d - s_ev.lag[k]) / 32.0;
++    if (q.QuadPart - from > 2 * step) return 0;                  /* held up by something else: says nothing */
++    s_ev.out[k] = (double)(q.QuadPart - from);
++    return 1;
++}
++/* The group is out, all of it: the leads for the next one. */
++static void fg_even_learn(int made, LONGLONG step)
++{
++    double m = 0.0;
++    const double most = (double)step * FG_EV_LEAD;
++    if (made >= FG_EV_K) return;
++    for (int k = 0; k <= made; k++) m += s_ev.out[k];
++    m /= made + 1;
++    for (int k = 0; k <= made; k++) {
++        double v = s_ev.lead[k] + (m - s_ev.out[k]) / 24.0;
++        s_ev.lead[k] = v > most ? most : v < -most ? -most : v;
++    }
 +}
 +
 +/* A drawn frame and the ones made for it: step apart (QueryPerformanceCounter ticks; 0: the frame alone, at once). */
 +static void fg_show_even(const fg_item* it, LONGLONG step, LONGLONG freq)
 +{
 +    const int made = step > 0 ? it->made : 0;
++    int whole = made > 0;                    /* every picture came out, and when is known */
 +    const int waited = it->gf->lpVtbl->GetCompletedValue(it->gf) < it->gv;   /* the card is still at the frame */
 +    int skip = 0;
 +    LONGLONG due = 0;
@@ -34062,9 +34081,10 @@ index 0000000000000000000000000000000000000000..650d69f14304b3704becf5eb41cff4f4
 +            } else if (it->off + s_ev.typ < ready) {
 +                ready = it->off + s_ev.typ;
 +            }
-+            const LONGLONG lead = fg_even_lead(made > 0 ? 1 : 0, made, step);
++            const LONGLONG lead = fg_even_lead(made > 0 ? 1 : 0, step);
 +            due = fg_even_due(now.QuadPart - lead, ready - lead, step, made, &skip);
 +            if (skip) {                      /* made again: another picture of the group goes first */
++                whole = 0;
 +                i = skip + 1;
 +                fb = fg_even_make(it, i <= made ? i : 0, 0, &v);
 +                if (fb >= 0) fg_card_done(v);
@@ -34074,9 +34094,11 @@ index 0000000000000000000000000000000000000000..650d69f14304b3704becf5eb41cff4f4
 +            due += step;
 +        }
 +        const int kk = i <= made ? i : 0;
-+        /* behind a late one the next keeps its time, but is not closer to it than half a step */
-+        LONGLONG at = due + fg_even_lead(kk, made, step);
-+        if (s_ev.last && at < s_ev.last + step / 2) at = s_ev.last + step / 2;
++        /* behind a late one the next keeps its time, but does not come out closer to it than half a step */
++        const LONGLONG lead = fg_even_lead(kk, step);
++        LONGLONG at = due + lead;
++        if (s_ev.last && at < s_ev.last + step / 2 + lead - s_ev.last_lead) at = s_ev.last + step / 2 + lead - s_ev.last_lead;
++        s_ev.last_lead = lead;
 +        if (at > now.QuadPart) fg_even_wait(at, freq);
 +
 +        HRESULT hr = E_FAIL;
@@ -34098,8 +34120,10 @@ index 0000000000000000000000000000000000000000..650d69f14304b3704becf5eb41cff4f4
 +        if (kk > 0) fg_dump_write();
 +        if (FAILED(hr)) InterlockedExchange(&fg.err, (LONG)hr);
 +        else InterlockedIncrement64(kk == 0 ? &fg.shown : it->dup ? &fg.repeated : &fg.made);
-+        if (SUCCEEDED(hr)) fg_even_lag(kk, s_ev.last, step);
++        /* The first one of a group that was ready too late is the schedule's business (fg_even_due): only its wait counts. */
++        if (FAILED(hr) || !fg_even_out(kk, i == 1 && s_ev.last > at ? due + (s_ev.last - at) : due, step)) whole = 0;
 +    }
++    if (whole) fg_even_learn(made, step);
 +    s_ev.next = step ? due + step : 0;
 +}
 +
@@ -90253,7 +90277,7 @@ diff --git a/runtime/spu/spu_coherency.c b/runtime/spu/spu_coherency.c
  #endif
 +unsigned long long spu_coh_unmarked_count(void) { return s_coh_unmarked; }
 diff --git a/libs/input/cellPad.c b/libs/input/cellPad.c
-index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079471e6175 100644
+index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..5e2fcea443fc3491227aebd4831b6a1bd9561bee 100644
 --- a/libs/input/cellPad.c
 +++ b/libs/input/cellPad.c
 @@ -20,6 +20,9 @@
@@ -92721,7 +92745,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  #endif /* PAD_BACKEND_SDL2 */
  
  /* ---------------------------------------------------------------------------
-@@ -693,6 +2789,801 @@ static unsigned long long pad_now_ms(void)
+@@ -693,6 +2789,804 @@ static unsigned long long pad_now_ms(void)
  #endif
  }
  
@@ -93458,6 +93482,8 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
 +static unsigned long long s_ps_ms;     /* pad_now_ms of that reading, 0: none yet */
 +
 +void cellPad_pad_steer_active(int on) { InterlockedExchange(&s_ps_active, on ? 1 : 0); }
++/* 1 while it does. The game then leaves the pad's vibration out, and gt5_padmap.cpp puts it back (GitHub #154). */
++int cellPad_pad_steering(void) { return s_ps_active != 0; }
 +
 +/* The stick's latest reading, -1 (left) .. 1 (right), and 1; 0 and 0 when no controller gave one in the
 + * last half second. *port: the controller's port (-1: none). */
@@ -93505,6 +93531,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
 +/* Only the Windows wheel thread steers with the stick. These stay defined elsewhere because
 + * gen_hle_nids.py --all lists every cell* definition in this file, #if blocks or not (GitHub #112). */
 +void cellPad_pad_steer_active(int on) { (void)on; }
++int cellPad_pad_steering(void) { return 0; }
 +
 +int cellPad_pad_steer_read(float* steer, int* port)
 +{
@@ -93523,7 +93550,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  static void pad_poll_backend(void)
  {
      static unsigned long long s_last_ms = 0;
-@@ -704,19 +3595,100 @@ static void pad_poll_backend(void)
+@@ -704,19 +3598,100 @@ static void pad_poll_backend(void)
       * changed, and libpad buffers them; a fresh sweep is a fresh report for
       * every port. cellPadGetData hands each one out exactly once. */
      for (int _i = 0; _i < PAD_MAX_HOST_PORTS; _i++) s_data_fresh[_i] = 1;
@@ -93626,7 +93653,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  /* ---------------------------------------------------------------------------
   * API implementations
   * -----------------------------------------------------------------------*/
-@@ -738,12 +3710,19 @@ s32 cellPadInit(u32 max_connect)
+@@ -738,12 +3713,19 @@ s32 cellPadInit(u32 max_connect)
      s_pad_initialized = 1;
      s_max_connect = max_connect > CELL_PAD_MAX_PORT_NUM ? CELL_PAD_MAX_PORT_NUM : max_connect;
      memset(s_port_setting, 0, sizeof(s_port_setting));
@@ -93646,7 +93673,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  
      /* Do an initial poll to detect connected controllers */
      pad_poll_backend();
-@@ -786,6 +3765,10 @@ void cellPad_poll(void)
+@@ -786,6 +3768,10 @@ void cellPad_poll(void)
   * were fixed.) These used to be redeclared here with a 64-bit address
   * parameter, which conflicts with the header now that it is included. */
  
@@ -93657,7 +93684,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  s32 cellPadGetData(u32 port_no, CellPadData* data_guest)
  {
      { static int _once = 0;
-@@ -800,6 +3783,26 @@ s32 cellPadGetData(u32 port_no, CellPadData* data_guest)
+@@ -800,6 +3786,26 @@ s32 cellPadGetData(u32 port_no, CellPadData* data_guest)
      CellPadData _d; CellPadData* data = &_d;
      memset(data, 0, sizeof(CellPadData));
  
@@ -93684,7 +93711,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
      /* Poll fresh state */
      pad_poll_backend();
  
-@@ -854,7 +3857,15 @@ skip_inject: ;
+@@ -854,7 +3860,15 @@ skip_inject: ;
       * physical device, which yields no-buttons-pressed data below. */
  
      {
@@ -93700,7 +93727,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
      u32 setting = s_port_setting[port_no];
  
      /* Determine data length based on port settings */
-@@ -913,7 +3924,7 @@ skip_inject: ;
+@@ -913,7 +3927,7 @@ skip_inject: ;
       * LEFT 0x0080, RIGHT 0x0020, CROSS 0x4000, CIRCLE 0x2000, TRIANGLE 0x1000.
       * Legit input simulation on the same footing as PAD_AUTOPRESS/PAD_STICK. */
      { static int s_sc = -1;
@@ -93709,7 +93736,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
        static unsigned long long t0 = 0;   /* not ULONGLONG: this builds on POSIX too */
        if (s_sc < 0) {
            s_sc = 0;
-@@ -925,7 +3936,10 @@ skip_inject: ;
+@@ -925,7 +3939,10 @@ skip_inject: ;
                    double t = strtod(p, (char**)&p);
                    if (*p == ':') p++;
                    unsigned m = (unsigned)strtoul(p, (char**)&p, 0);
@@ -93721,7 +93748,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
                    while (*p == ',' || *p == ' ') p++;
                }
                printf("[cellPad] PAD_SCRIPT: %d event(s)%s\n", n_ev,
-@@ -941,8 +3955,11 @@ skip_inject: ;
+@@ -941,8 +3958,11 @@ skip_inject: ;
             * hold it for a fixed number of polls, which is what a real press
             * looks like regardless of poll rate. */
            static int fired[256], held[256];
@@ -93734,7 +93761,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
                if (held[i] > 0) {
                    held[i]--;
                    data->button[CELL_PAD_BTN_OFFSET_DIGITAL1] |= (u16)(ev[i].mask & 0xFF);
-@@ -966,22 +3983,33 @@ skip_inject: ;
+@@ -966,22 +3986,33 @@ skip_inject: ;
       *   echo 0x4000 > pad.txt    # CROSS
       *   echo 0x0040 4 > pad.txt  # DOWN for 4 reports (menus auto-repeat a
       *                            # long hold; the default is 40)
@@ -93771,7 +93798,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
                                 printf("[cellPad] PAD_FILE press 0x%04X\n", m); fflush(stdout); }
                    }
                    fclose(f);
-@@ -991,8 +4019,18 @@ skip_inject: ;
+@@ -991,8 +4022,18 @@ skip_inject: ;
            if (held_n > 0) {
                if (data->len > 0) held_n--;
                data->button[CELL_PAD_BTN_OFFSET_DIGITAL1] |= (u16)(held_mask & 0xFF);
@@ -93792,7 +93819,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  
      /* Analog sticks */
      /* PAD_STICK="lx,ly,rx,ry" (0-255, 128 = centred): hold the analog sticks at
-@@ -1080,7 +4118,9 @@ skip_inject: ;
+@@ -1080,7 +4121,9 @@ skip_inject: ;
              { CELL_PAD_BTN_OFFSET_DIGITAL2, 0x01, CELL_PAD_BTN_OFFSET_PRESS_L2 },
              { CELL_PAD_BTN_OFFSET_DIGITAL2, 0x02, CELL_PAD_BTN_OFFSET_PRESS_R2 } };
          for (unsigned k = 0; k < sizeof pm / sizeof pm[0]; k++)
@@ -93803,7 +93830,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
                  data->button[pm[k].off] = 255;
      }
  
-@@ -1095,6 +4135,17 @@ skip_inject: ;
+@@ -1095,6 +4138,17 @@ skip_inject: ;
      }  /* end connected block */
  
  emit:
@@ -93821,7 +93848,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
      /* A non-zero len means "here is a CHANGE packet" -- the constant is literally
       * named CELL_PAD_LEN_CHANGE_DEFAULT. Hardware reports len = 0 once the port
       * has nothing new, and titles DRAIN on that: The Simpsons Arcade Game's
-@@ -1120,6 +4171,24 @@ emit:
+@@ -1120,6 +4174,24 @@ emit:
       * attack firing once.
       *
       * PAD_ALWAYS_CHANGE=1 restores the old always-a-packet behaviour. */
@@ -93846,7 +93873,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
      {
          unsigned int ea = (unsigned int)(uintptr_t)data_guest;
          vm_write32((unsigned long long)ea + 0, (unsigned int)data->len);   /* len (s32) */
-@@ -1157,8 +4226,8 @@ s32 cellPadGetInfo(CellPadInfo2* info)
+@@ -1157,8 +4229,8 @@ s32 cellPadGetInfo(CellPadInfo2* info)
       * it ever finished booting. Both entry points describe the same hardware
       * and have to answer the same way. */
      u32 connected = 0;
@@ -93857,7 +93884,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  
      vm_write32(gaddr + 0x00, s_max_connect);
      vm_write32(gaddr + 0x04, connected);
-@@ -1168,10 +4237,11 @@ s32 cellPadGetInfo(CellPadInfo2* info)
+@@ -1168,10 +4240,11 @@ s32 cellPadGetInfo(CellPadInfo2* info)
       * Packed for 7 ports, status landed at 0x28 and GH3 -- which reads
       * info+0x208+port -- saw port 0 disconnected and never polled the pad. */
      for (u32 i = 0; i < CELL_PAD_MAX_PORT_NUM; i++) {
@@ -93873,7 +93900,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
          vm_write8(gaddr + 0x208 + i, (u8)((on ? CELL_PAD_STATUS_CONNECTED : 0) | pad_status_take(i)));
      }
      return CELL_OK;
-@@ -1194,7 +4264,21 @@ s32 cellPadGetInfo2(CellPadInfo2* info_guest)
+@@ -1194,7 +4267,21 @@ s32 cellPadGetInfo2(CellPadInfo2* info_guest)
      info->max_connect = s_max_connect;
  
      u32 connected = 0;
@@ -93896,7 +93923,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
          /* Always present a virtual pad on port 0 (standard emulator behavior) so
           * boot flows that block until a controller is connected can proceed even
           * with no physical device attached. */
-@@ -1251,6 +4335,17 @@ s32 cellPadPeriphGetInfo(CellPadPeriphInfo* info_guest)
+@@ -1251,6 +4338,17 @@ s32 cellPadPeriphGetInfo(CellPadPeriphInfo* info_guest)
  
      u32 connected = 0;
      for (u32 i = 0; i < s_max_connect && i < CELL_PAD_MAX_PORT_NUM; i++) {
@@ -93914,7 +93941,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
          /* Same virtual-pad-on-port-0 rule as cellPadGetInfo2, so both views of
           * the ports agree (a game that cross-checks them must see one truth). */
          if ((i < PAD_MAX_HOST_PORTS && s_host_state[i].connected) || i == 0) {
-@@ -1385,6 +4480,72 @@ s32 cellPadGetCapabilityInfo(u32 port_no, CellPadCapabilityInfo* info)
+@@ -1385,6 +4483,72 @@ s32 cellPadGetCapabilityInfo(u32 port_no, CellPadCapabilityInfo* info)
      return CELL_OK;
  }
  
@@ -93987,7 +94014,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  s32 cellPadSetActDirect(u32 port_no, CellPadActParam* param)
  {
      if (!s_pad_initialized)
-@@ -1395,23 +4556,26 @@ s32 cellPadSetActDirect(u32 port_no, CellPadActParam* param)
+@@ -1395,23 +4559,26 @@ s32 cellPadSetActDirect(u32 port_no, CellPadActParam* param)
  
      param = GUEST_PTR(param, CellPadActParam*);
  
@@ -94021,7 +94048,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..ea82fe6092984ad8c173e9ebb512c079
  #endif
  
  #if PAD_BACKEND_SDL2
-@@ -1434,3 +4598,97 @@ s32 cellPadClearBuf(u32 port_no)
+@@ -1434,3 +4601,97 @@ s32 cellPadClearBuf(u32 port_no)
      /* Nothing to clear in our implementation -- state is polled fresh */
      return CELL_OK;
  }

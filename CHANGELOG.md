@@ -7,6 +7,22 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 15 Dec 2026
+
+🏷️ Released as **v0.1.239**
+
+🎮 **Vibration is back with "Steer with the stick, without delay"** ([#154](https://github.com/MormonFTP-hub/gt5-recomp/issues/154), StefMel)
+- With that setting on, the controller never vibrated in a race: not on grass or gravel, not against a wall or another car. The setting gives the game an emulated wheel, and with a wheel the game leaves the controller's vibration out.
+- The controller now gets the vibration the game works out for it anyway, just as without the setting. In races on 1.00 and 2.11, through gravel and into walls, it went from nothing at all to the game's usual strength. No real controller was used for that, so how it feels is to be confirmed by players.
+
+🎬 **DLSS frame generation: pictures at even distances in races too** (dwhittz)
+- v0.1.235 made the distances between pictures more even, but in races the number on a G-Sync screen could still jump between about 90 and 180. The card finishes the game's own picture later than the made one, by several milliseconds in a heavy scene, and the correction went only a quarter of the way.
+- The port now measures when each picture really comes out and starts it earlier or later by that much. On the RTX 4070 Ti SUPER here the distances in a race are 8.4 and 8.2 ms for a wanted 8.3. This card never had the long waits seen in the player's log, and no G-Sync screen was used, so whether the jumping is gone is to be confirmed by players. `LD_FG_EVEN=0` is still the way it was before v0.1.235.
+
+🎵 **Your own music in the shops, also with a music mod** (Keroppi)
+- With the GT5 Sound mod, the folders for the used car dealership, GT Auto and the tuning shop worked only now and then. The mod gives these shops one to four songs each, and the port only knew the original game's. It now reads the shops' songs from the game's own list, so it works with whatever songs a mod puts there.
+- Checked on 2.11 with the Sound mod 2.0: all its songs for the four shops are known. The shops weren't visited one by one, so that is to be confirmed by players.
+
 ## 14 Dec 2026
 
 🏷️ Released as **v0.1.238**

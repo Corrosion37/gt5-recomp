@@ -75,6 +75,7 @@ extern "C" void cellPad_drive_frame(int play, unsigned accel, unsigned brake, un
                                     unsigned accel_full, unsigned brake_full, unsigned jobs);
 extern "C" unsigned long long cellPad_now_ms(void);
 extern "C" void cellPad_race_pause(int state);   // 1 paused, 0 running, -1 not known
+extern "C" int cellPad_pad_steering(void);       // [padsteer] a controller's stick turns the emulated wheel now
 // gt5_freecam.cpp: ms since GT5 last asked for a race view, -1 not known
 extern "C" long long gt5_race_view_age_ms(void);
 extern "C" uint32_t cellGcm_flip_request_count(void);   // libs/video: the pictures the game has asked for
@@ -912,6 +913,65 @@ void inputport_update(ppu_context* ctx)
     if (s_trace) trace(self, mode, out);
 }
 
+// [padsteer] The controller's vibration while its stick steers the emulated G27 (PS3_PAD_STEER, GitHub #154).
+// InputPort's fifth function turns what a car feeds back into what the controller is told:
+//     feedback(this, type, in, out)
+//     in       +0 the small motor, +1 the large one (a byte each), +2 up the force for a wheel
+//     out      +2 the small motor, +4 the large one (a halfword each, 255 at most), +6 up a wheel's
+// For a type with a wheel in it, it fills in the wheel's part and leaves the two motors at 0, so with the G27
+// attached a controller never shook in a race: measured over the same 20 s through gravel and into a wall, the game
+// asked for up to 106 of 255 without the wheel and for nothing with it. `in` has the motors all the same. While a
+// stick steers they are put in here as the function does for a pad alone. What comes after it (the game's vibration
+// option, the port's own guard) stays as it was, and a real wheel's player has the pad still, as on a PS3.
+void (*s_feedback)(ppu_context*);
+
+void inputport_feedback(ppu_context* ctx)
+{
+    const uint32_t type = (uint32_t)ctx->gpr[4], in = (uint32_t)ctx->gpr[5], out = (uint32_t)ctx->gpr[6];
+    s_feedback(ctx);
+    while (g_trampoline_fn) {
+        void (*tf)(void*) = g_trampoline_fn;
+        g_trampoline_fn = nullptr;
+        tf(ctx);
+    }
+    if (type < 8 || !cellPad_pad_steering()) return;
+    vm_base[out + 2] = 0;
+    vm_base[out + 3] = vm_base[in];
+    vm_base[out + 4] = 0;
+    vm_base[out + 5] = vm_base[in + 1];
+    static bool said;
+    if (!said && (vm_base[in] || vm_base[in + 1])) {
+        said = true;
+        fprintf(stderr, "[padsteer] the game's vibration goes to the controller while its stick steers\n");
+    }
+}
+
+// Its end, the same in every release here (Europe 1.00, 2.11 and 2.17, Asia 1.00 and 2.01):
+//   lbz r0,0(r28); lbz r5,1(r28); each kept to 255; sth r0,2(r29); sth r5,4(r29)
+void hook_feedback()
+{
+    static const uint32_t kEnd[10] = {0x881C0000u, 0x88BC0001u, 0x2F8000FFu, 0x409D0008u, 0x380000FFu,
+                                      0x2F8500FFu, 0xB01D0002u, 0x409D0008u, 0x38A000FFu, 0xB0BD0004u};
+    const uint32_t vt = find_vtable("N12GTController9InputPortE");
+    const uint32_t opd = vt ? rd32(vt + 8 + 4 * 4) : 0;
+    const uint32_t code = opd >= kImageLo && opd < kImageHi && (opd & 3) == 0 ? rd32(opd) : 0;
+    bool known = false;
+    if (code >= kImageLo && code < kImageHi - 0x500 && (code & 3) == 0)
+        for (uint32_t ea = code; ea < code + 0x480 && !known; ea += 4) {
+            int i = 0;
+            while (i < 10 && rd32(ea + 4 * i) == kEnd[i]) i++;
+            known = i == 10;
+        }
+    s_feedback = known ? lifted(code) : nullptr;
+    if (!s_feedback) {
+        fprintf(stderr, "[padsteer] the game's vibration isn't where it's expected (0x%08X): none while a stick "
+                        "steers\n", code);
+        return;
+    }
+    ppu_register_function(opd, inputport_feedback);
+    wr32(opd, opd);
+}
+
 void gt5_padmap_apply()
 {
     hook_replay_status();   // [replayfg]
@@ -947,6 +1007,7 @@ void gt5_padmap_apply()
     s_opd = opd;
     ppu_register_function(opd, inputport_update);
     wr32(opd, opd);
+    hook_feedback();   // [padsteer]
     fprintf(stderr, "[pad] the game's race input at 0x%08X: the triggers follow its buttons (full throttle at "
                     "pressure %u, full brake at %u)\n", s_code, s_accel_full, s_brake_full);
     // The race's pause: its getter's numbers, and the status object that names the race engine.
