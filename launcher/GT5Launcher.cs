@@ -8737,7 +8737,7 @@ namespace Gt5Launcher
             y = AddNumber(p, "padlock", null, "PS3_PAD_STEER_LOCK", 10m, 100m, 5m, 100m, 0, "%", y);
             // [tilt] the same wheel, turned by a DualSense's or DualShock 4's tilt.
             y = AddCheck(p, "tilt", "tilt.help", "PS3_TILT_STEER", "1", y);
-            y = AddNumber(p, "tiltangle", null, "PS3_TILT_STEER_ANGLE", 10m, 80m, 5m, 40m, 0, "°", y);
+            y = AddNumber(p, "tiltangle", null, "PS3_TILT_STEER_ANGLE", 10m, 120m, 5m, 40m, 0, "°", y);
             y = AddKeyRows(p, y + 14);
             // [inl] One wheel's or controller's own profile (GT5\controls): last on the page, as its rows change with the device.
             y = AddProfiles(p, y + 20);

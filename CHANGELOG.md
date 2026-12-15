@@ -9,6 +9,13 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 15 Dec 2026
 
+🏷️ Released as **v0.1.242**
+
+🎮 **Steadier tilt steering** (Desturno)
+- The steering jittered, even with *Tilt for full lock* at 80 degrees: the shaking of the controller's motors and of the hands reached it. A new filter keeps it steady. In a simulation of both, the wobble went from 1.4 to 0.2 degrees on average, and a quick turn is 4 ms later than before.
+- The steering is gentler around the middle, and *Tilt for full lock* goes up to 120 degrees.
+- Not tried with a real controller here: to be confirmed by players.
+
 🏷️ Released as **v0.1.241**
 
 🎮 **Vibrate on both sides** ([#154](https://github.com/MormonFTP-hub/gt5-recomp/issues/154), StefMel)

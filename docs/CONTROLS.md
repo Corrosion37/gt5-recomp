@@ -124,7 +124,7 @@ work. It also works with Steam Input or DS4Windows, as long as the port can stil
 
 | Setting | Default | What it does |
 |---|---|---|
-| Tilt for full lock, `PS3_TILT_STEER_ANGLE` | 40 | Degrees (10-80): how far to tilt for full steering. Higher is gentler. |
+| Tilt for full lock, `PS3_TILT_STEER_ANGLE` | 40 | Degrees (10-120): how far to tilt for full steering. Higher is gentler. Near the middle the steering is gentler than further out. |
 | `PS3_TILT_STEER_INVERT=1` | off | The other way round, for a controller that reports its tilt mirrored. |
 
 <a id="vibration-both-sides"></a>
