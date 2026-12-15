@@ -1094,6 +1094,8 @@ DualSense and DualShock 4: in races, turn the controller like a wheel. The left 
 Tilt for full lock	Inclinaison pour braquage complet
 How far to tilt the controller for full steering. Higher is gentler.	De combien incliner la manette pour braquer à fond. Plus haut, c'est plus doux.
 Tilt steering	Direction par inclinaison
+Vibrate on both sides	Vibrer des deux côtés
+GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.	GT5 n'utilise que le moteur gauche de la manette. Avec ceci, le droit vibre tout autant.
 DualSense trigger resistance	Résistance des gâchettes DualSense
 The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	Le frein durcit quand vous appuyez, et les deux vibrent quand les pneus glissent. Avec accélérateur et frein sur les gâchettes.
 Strong	Forte

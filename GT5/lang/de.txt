@@ -1094,6 +1094,8 @@ DualSense and DualShock 4: in races, turn the controller like a wheel. The left 
 Tilt for full lock	Neigung für vollen Einschlag
 How far to tilt the controller for full steering. Higher is gentler.	Wie weit du den Controller für vollen Lenkeinschlag neigst. Höher ist sanfter.
 Tilt steering	Neigungslenkung
+Vibrate on both sides	Auf beiden Seiten vibrieren
+GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.	GT5 nutzt nur den linken Motor eines Controllers. Damit vibriert der rechte genauso stark.
 DualSense trigger resistance	DualSense-Triggerwiderstand
 The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	Die Bremse wird beim Drücken schwerer, und beide pulsieren, wenn die Reifen rutschen. Mit Gas und Bremse auf den Triggern.
 Strong	Stark

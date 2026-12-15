@@ -1094,6 +1094,8 @@ DualSense and DualShock 4: in races, turn the controller like a wheel. The left 
 Tilt for full lock	Inclinazione per sterzata massima
 How far to tilt the controller for full steering. Higher is gentler.	Quanto inclinare il controller per la sterzata massima. Più alto è più dolce.
 Tilt steering	Sterzo a inclinazione
+Vibrate on both sides	Vibra su entrambi i lati
+GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.	GT5 usa solo il motore sinistro del controller. Con questa opzione anche il destro vibra allo stesso modo.
 DualSense trigger resistance	Resistenza dei grilletti DualSense
 The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	Il freno diventa più duro mentre premi ed entrambi vibrano quando le gomme slittano. Con acceleratore e freno sui grilletti.
 Strong	Forte

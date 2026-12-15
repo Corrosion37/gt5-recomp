@@ -127,6 +127,15 @@ work. It also works with Steam Input or DS4Windows, as long as the port can stil
 | Tilt for full lock, `PS3_TILT_STEER_ANGLE` | 40 | Degrees (10-80): how far to tilt for full steering. Higher is gentler. |
 | `PS3_TILT_STEER_INVERT=1` | off | The other way round, for a controller that reports its tilt mirrored. |
 
+<a id="vibration-both-sides"></a>
+
+## Vibration on both sides
+
+GT5 only uses the large motor of a controller, the one on the left. On a controller with one motor in each
+side, such as the Xbox 360 Wireless Speed Wheel, the right side therefore stays still. Turn on *Vibrate on both
+sides* on the launcher's Controls page (or `PAD_RUMBLE_BOTH=1`) and the right motor vibrates as strongly as the
+left one. Most controllers have a smaller motor on the right, which feels more like a buzz. Off by default.
+
 <a id="dualsense-triggers"></a>
 
 ## DualSense trigger resistance

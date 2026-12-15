@@ -9,6 +9,12 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 15 Dec 2026
 
+🏷️ Released as **v0.1.241**
+
+🎮 **Vibrate on both sides** ([#154](https://github.com/MormonFTP-hub/gt5-recomp/issues/154), StefMel)
+- On an Xbox 360 Speed Wheel only the left side vibrated. GT5 itself only uses a controller's left motor: the right one stayed off in every log, the author's and players'. A new setting, *Vibrate on both sides* (launcher > Controls and F1, off by default), makes the right motor follow the left one. `PAD_RUMBLE_BOTH=1`.
+- Checked with a test of what is sent to the controller. Not tried on a Speed Wheel: to be confirmed by players.
+
 🏷️ Released as **v0.1.240**
 
 🎮 **DualSense: steer by tilting, and trigger resistance** (Desturno)

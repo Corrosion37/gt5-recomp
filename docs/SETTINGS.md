@@ -21,6 +21,7 @@ the launcher.
 | `PAD_STICK_RANGE=100` | How much of a stick's travel reaches full, in percent (30-100). At `50`, half the travel steers to full lock (and the rest stays at full). For a wheel seen as a pad, or a stick you'd rather barely move. Works with any `PAD_STICK_DEADZONE` except `old`. On the Xbox 360 Wireless Speed Wheel a player uses `75`. |
 | `PAD_MENU_ALL_PADS=0` | The F1 menu reads only the first controller. |
 | `PAD_RUMBLE_GUARD=0` | Don't stop rumble while the F1 menu is open or the game pauses. `PAD_DS_RUMBLE=0`: no rumble on DualSense / DualShock 4. |
+| `PAD_RUMBLE_BOTH=1` | [Vibration on both sides](CONTROLS.md#vibration-both-sides): the right motor follows the left one, the only one GT5 uses. |
 | `PAD_CURSOR_CLIP=1` | Keep the mouse in the window while a controller is used. |
 | `PS3_KEYS=...` | Your own keys, see [Your own keys](CONTROLS.md#keyboard-keys). |
 | `PS3_KEYS_ARROWS=split` | Left/Right push the left stick (full lock at once) instead of the d-pad. `both`: always both. |

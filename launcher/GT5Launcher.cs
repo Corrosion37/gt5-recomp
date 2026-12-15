@@ -936,6 +936,8 @@ namespace Gt5Launcher
             { "tilt.help", new[] { "DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.", "DualSense 和 DualShock 4：比赛中像方向盘一样转动手柄。左摇杆仍可使用。" } },
             { "tiltangle", new[] { "Tilt for full lock", "满舵所需倾斜角度" } },
             { "tilt.short", new[] { "Tilt steering", "倾斜转向" } },
+            { "rumboth", new[] { "Vibrate on both sides", "两侧都振动" } },
+            { "rumboth.help", new[] { "GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.", "GT5 只使用手柄左侧的马达。开启后，右侧也会同样振动。" } },
             { "dstrig", new[] { "DualSense trigger resistance", "DualSense 扳机阻力" } },
             { "dstrig.help", new[] { "The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.", "刹车越踩越硬，轮胎打滑时两个扳机会振动。需要用扳机控制油门和刹车。" } },
             { "dstrig.light", new[] { "Light", "轻" } },
@@ -1888,7 +1890,7 @@ namespace Gt5Launcher
             new[] { "GT5_SPEED", "" }, new[] { "PS3_SKIP_INTRO", "1" }, new[] { "LD_WATCH_DRAW", "" },
             new[] { "LD_FG_METHOD", "" }, new[] { "LD_FRAMEGEN", "" }, new[] { "LD_FRAMEGEN_MULT", "" }, new[] { "LD_RES_TARGET", "" }, new[] { "LD_AA", "" }, new[] { "LD_FILL", "" }, new[] { "LD_CONV_FILTER", "" }, new[] { "GT5_FSR_UP_VERSION", "" }, new[] { "GT5_RENDERER", "" }, new[] { "PS3_TEX_DUMP", "" },
             new[] { "PS3_MOUSE_STEER", "" }, new[] { "PS3_MOUSE_STEER_SENS", "" }, new[] { "PS3_MOUSE_STEER_CENTER", "" },
-            new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_TRIGGERS", "" },
+            new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_TRIGGERS", "" }, new[] { "PAD_RUMBLE_BOTH", "" },
             new[] { "PS3_KEYS", "" },
             new[] { "PS3_COCKPIT_FOV", "" }, new[] { "PS3_COCKPIT_SEAT", "" }, new[] { "PS3_COCKPIT_HEIGHT", "" },
             new[] { "PS3_COCKPIT_HEAD", "" }, new[] { "PS3_COCKPIT_LEVEL", "" }, new[] { "PS3_COCKPIT_LOOK", "" },
@@ -8709,6 +8711,8 @@ namespace Gt5Launcher
             // A controller's triggers while driving (cellPad.c, PAD_TRIGGERS): as on a PS3 pad (the game's own layout,
             // the default), or throttle and brake.
             y = AddCombo(p, "triggers", null, "PAD_TRIGGERS", new[] { new Choice("", T.Get("triggers.ps3")), new Choice("drive", T.Get("triggers.drive")) }, y);
+            // [both] GT5 only drives the left motor (cellPad.c, PAD_RUMBLE_BOTH). #154
+            y = AddCheck(p, "rumboth", "rumboth.help", "PAD_RUMBLE_BOTH", "1", y);
             // [dstrig] A DualSense's adaptive triggers while driving (cellPad.c, PAD_DS_TRIGGERS).
             y = AddCombo(p, "dstrig", "dstrig.help", "PAD_DS_TRIGGERS", new[] { new Choice("", T.Get("off")), new Choice("light", T.Get("dstrig.light")), new Choice("strong", T.Get("dstrig.strong")) }, y);
             // The game's button symbols (GT5\src\gt5_glyphs.cpp, GT5_BUTTON_SYMBOLS): the game's own (the default), an
