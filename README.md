@@ -137,6 +137,11 @@ Launcher > **Controls** > **Keyboard keys**, or `PS3_KEYS`: [Your own keys](docs
 
 *Steer with the stick, without delay* on the launcher's Controls page: [Stick steering](docs/CONTROLS.md#stick-steering).
 
+### DualSense: tilt steering and trigger resistance
+
+Both are on the launcher's Controls page, off by default: [tilt steering](docs/CONTROLS.md#tilt-steering) (a DualShock 4
+too) and [trigger resistance](docs/CONTROLS.md#dualsense-triggers).
+
 <a id="input-profiles"></a>
 
 ### Profiles for a wheel or controller

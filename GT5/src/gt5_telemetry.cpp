@@ -85,6 +85,7 @@ extern "C" const uint64_t function_table_count;
 // The settings registry (ps3recomp runtime/settings/gt5_settings.h).
 extern "C" size_t gt5_setting_str(const char* key, char* buf, size_t cap);
 extern "C" int gt5_setting_bool(const char* key, int if_unset);
+extern "C" void cellPad_drive_feel(int brake_slip, int wheelspin);   // [dstrig] the DualSense's triggers
 // gt5_discord.cpp: 1 when the game is shown on the player's Discord profile, which wants the lap and the position.
 extern "C" int gt5_discord_wanted(void);
 // gt5_music.cpp: 1 when your own music has a folder for the race finish, which wants the lap record's finished flag.
@@ -321,6 +322,10 @@ const uint32_t kStatusAuto = 0x14;    // DirectCarStatus -> Automobile (what eve
 const uint32_t kDriverVehicle = 0x04; // CarDriver -> Vehicle (== CarObject, single inheritance)
 const uint32_t kPOmega = 0x66C;       // engine angular velocity, rad/s (the game derives P+0x66a from it)
 const uint32_t kPShiftFlag = 0x653;   // byte: shift indicator forced on
+// [dstrig] Four blocks at the start of P, one per wheel (front left, front right, rear left, rear right), each with the
+// road's speed under the tyre and, next to it, the speed the tyre turns at, both in m/s: found in a recorded drive on
+// 1.00 (locked: 2.6 and 0.0; spinning at the start: 0.8 and 4.1). read_wheels checks them against the car's speed.
+const uint32_t kPWheel = 0xD4, kPWheelStride = 0x14C;
 const uint32_t kOrgRace = 0xA6C;      // Organizer::Impl -> race status object R
 const uint32_t kRaceParam = 0x04;     // R -> race parameters (u16 +0xc laps, u16 +8 nonzero: not a lap race)
 const uint32_t kEntryVehicle = 0x0C;  // race entry -> its Vehicle
@@ -343,6 +348,8 @@ void (*s_thk_orig)(ppu_context*);
 std::atomic<uint32_t> s_org{0};     // the Organizer seen last
 
 bool s_wrapped;
+std::atomic<bool> s_trig_want{false};   // [dstrig] PAD_DS_TRIGGERS is on: the wheels' slip is read and handed to cellPad.c
+const float kSlipPulse = 0.11f;         // [dstrig] from here on a trigger pulses (read_wheels)
 std::atomic<bool> s_want{false};    // something asks for the data (an output or one of the menu's displays)
 std::atomic<uint32_t> s_lr_now{0};  // [finish5] the player's lap record as last found by read_race (0 = none)
 
@@ -499,6 +506,43 @@ bool read_car(uint32_t driver, Gt5CarState* st, uint32_t* vehicle_out, int* why)
     }
     *vehicle_out = car;
     return true;
+}
+
+// [dstrig] The wheels' slip. The blocks count once the road's speed under the four wheels has agreed with the car's
+// speed for a while (the middle of the four: in a spin each has its own), and never again after it plainly didn't.
+void read_wheels(uint32_t car, Gt5CarState* st)
+{
+    static int good, bad;          // updates; bad counts ten to one
+    if (bad > 300) return;
+    const uint32_t p = rd32(rd32(car + kCarObjStatus + kStatusAuto) + kAutoPhys);
+    float road[4], rim[4], mid = 0.0f;
+    for (int i = 0; i < 4; i++) {
+        road[i] = rdf(p + kPWheel + kPWheelStride * (uint32_t)i);
+        rim[i] = rdf(p + kPWheel + kPWheelStride * (uint32_t)i + 4);
+        if (!finite_in(road[i], -150.0f, 150.0f) || !finite_in(rim[i], -500.0f, 500.0f)) { bad += 10; return; }
+        mid += 0.25f * road[i];
+    }
+    if (good < 120 || bad) {
+        if (st->speed_ms > 5.0f && fabsf(st->lat_g) < 0.3f) {   // straight on
+            if (fabsf(fabsf(mid) - st->speed_ms) < 0.5f + 0.05f * st->speed_ms) { good++; if (bad > 0) bad--; }
+            else bad += 10;
+            if (good == 120)
+                fprintf(stderr, "[telemetry] the wheels' speeds are read: at %.1f m/s the road passes the wheels at %.1f %.1f %.1f %.1f\n",
+                        st->speed_ms, road[0], road[1], road[2], road[3]);
+            if (bad > 300)
+                fprintf(stderr, "[telemetry] the wheels' speeds don't agree with the car's (%.1f and %.1f m/s): not used\n", mid, st->speed_ms);
+        }
+        if (good < 120) return;
+    }
+    // The slip as the game's tyres have it: the difference over the road's speed, which counts as 15 m/s when it is less.
+    // On tarmac half the brakes give 0.07 to 0.09, full ones with ABS stay at 0.13 to 0.14, where the tyre grips most,
+    // and full throttle without wheelspin gives 0.03 to 0.05 (1.00, Special Stage Route 7, a small road car).
+    for (int i = 0; i < 4; i++) {
+        const float v = fabsf(road[i]), w = fabsf(rim[i]), d = fabsf(rim[i] - road[i]) / fmaxf(v, 15.0f);
+        if (w < v && rim[i] * road[i] >= 0.0f) st->slip_brake = fmaxf(st->slip_brake, d);
+        else st->slip_drive = fmaxf(st->slip_drive, d);
+    }
+    st->valid |= GT5T_WHEELS;
 }
 
 void read_race(uint32_t vehicle, Gt5CarState* st)
@@ -974,6 +1018,11 @@ void snapshot(uint32_t driver)
         return;
     }
     read_race(vehicle, &st);
+    if (s_trig_want.load(std::memory_order_relaxed)) {   // [dstrig]
+        read_wheels(vehicle, &st);
+        const bool w = (st.valid & GT5T_WHEELS) != 0;
+        cellPad_drive_feel(w && st.brake > 0.1f && st.slip_brake > kSlipPulse, w && st.throttle > 0.1f && st.slip_drive > kSlipPulse);
+    }
     s_driver_locked = driver;
     s_driver_seen = now;
     if (++s_good_run < kSettleFrames) return;
@@ -1380,7 +1429,16 @@ void refresh()
     }
     s_radar_want.store((radar || rig) && s_radar_ok);
     // [/radar]
-    const bool want = fmt != FMT_OFF || hud || (radar && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] + radar
+    bool trig = false;
+#ifdef _WIN32
+    {   // [dstrig] only Windows reads a DualSense itself
+        char v[16];
+        gt5_setting_str("PAD_DS_TRIGGERS", v, sizeof v);
+        trig = v[0] && strcmp(v, "0") != 0 && _stricmp(v, "off") != 0;
+    }
+#endif
+    s_trig_want.store(trig);
+    const bool want = trig || fmt != FMT_OFF || hud || (radar && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] + radar
                       gt5_music_wanted() != 0
 #ifdef _WIN32
                       || gt5_governor_wanted() != 0   // [gov]

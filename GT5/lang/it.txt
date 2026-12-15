@@ -1089,6 +1089,15 @@ Stick steering lock	Sterzata massima con la levetta
 How far the wheel turns with the stick pushed all the way. Lower is gentler.	Quanto gira il volante con la levetta spinta fino in fondo. Più basso è più dolce.
 Stick steering	Sterzo con la levetta
 turn "Steer with the stick, without delay" on first	prima attiva "Sterza con la levetta, senza ritardo"
+Steer by tilting the controller	Sterza inclinando il controller
+DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.	DualSense e DualShock 4: in gara gira il controller come un volante. La levetta sinistra funziona ancora.
+Tilt for full lock	Inclinazione per sterzata massima
+How far to tilt the controller for full steering. Higher is gentler.	Quanto inclinare il controller per la sterzata massima. Più alto è più dolce.
+Tilt steering	Sterzo a inclinazione
+DualSense trigger resistance	Resistenza dei grilletti DualSense
+The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	Il freno diventa più duro mentre premi ed entrambi vibrano quando le gomme slittano. Con acceleratore e freno sui grilletti.
+Strong	Forte
+turn "Steer by tilting the controller" on first	prima attiva "Sterza inclinando il controller"
 not used while the stick steers the wheel	non usato mentre la levetta sterza il volante
 Xbox button (PS button)	Tasto Xbox (tasto PS)
 Chase view distance	Distanza della visuale inseguimento

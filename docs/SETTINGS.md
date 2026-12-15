@@ -28,6 +28,8 @@ the launcher.
 | `PS3_ESC_CONFIRM=0` | Esc quits without asking. |
 | `PS3_WHEEL=off` | Don't look for a wheel. Other wheel settings: [wheels](CONTROLS.md#wheels). |
 | `PS3_MOUSE_STEER=1` | [Mouse steering](CONTROLS.md#mouse-steering). |
+| `PAD_DS_TRIGGERS=light` | [DualSense trigger resistance](CONTROLS.md#dualsense-triggers) while driving; `strong` for more of it. |
+| `PS3_TILT_STEER=1` | [Steering by tilting a DualSense or DualShock 4](CONTROLS.md#tilt-steering). `PS3_TILT_STEER_ANGLE=40`: degrees of tilt for full lock. |
 | `PS3_PAD_STEER=1` | [Stick steering without delay](CONTROLS.md#stick-steering). `PS3_PAD_STEER_LOCK=70`: the wheel turns 70 % as far with the stick all the way over. |
 | `PS3_COCKPIT_*`, `PS3_OUTSIDE_FOV`, `PS3_CHASE_DIST`, `PS3_CHASE_HEIGHT`, `GT5_ORBIT_CAM` | Camera settings, see [Cockpit view](FAQ.md#cockpit-view). |
 | `PS3_ASPECT`, `PS3_WINDOW_SIZE` | Screen shape and window size, see [Widescreen and ultrawide](FAQ.md#widescreen). |

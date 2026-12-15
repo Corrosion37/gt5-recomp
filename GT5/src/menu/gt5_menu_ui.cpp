@@ -1180,9 +1180,14 @@ const char* row_idle_reason(const char* key)
     } else if (!strcmp(key, "PS3_MOUSE_STEER_SENS") || !strcmp(key, "PS3_MOUSE_STEER_CENTER")) {
         if (!gt5_setting_bool("PS3_MOUSE_STEER", 0))
             return T("turn \"Steer with the mouse\" on first", "请先开启“用鼠标转向”");
-    } else if (!strcmp(key, "PS3_PAD_STEER_LOCK")) {   // [padsteer] #86
-        if (!gt5_setting_bool("PS3_PAD_STEER", 0))
+    } else if (!strcmp(key, "PS3_PAD_STEER_LOCK")) {   // [padsteer] #86; [tilt] the tilt turns the same wheel
+        if (!gt5_setting_bool("PS3_PAD_STEER", 0) && !gt5_setting_bool("PS3_TILT_STEER", 0))
             return T("turn \"Steer with the stick, without delay\" on first", "请先开启“用摇杆转向，无延迟”");
+        if (gt5_setting_bool("PS3_MOUSE_STEER", 0))
+            return T("not used while the mouse steers", "鼠标转向时不使用");
+    } else if (!strcmp(key, "PS3_TILT_STEER_ANGLE")) {
+        if (!gt5_setting_bool("PS3_TILT_STEER", 0))
+            return T("turn \"Steer by tilting the controller\" on first", "请先开启“倾斜手柄转向”");
         if (gt5_setting_bool("PS3_MOUSE_STEER", 0))
             return T("not used while the mouse steers", "鼠标转向时不使用");
     } else if (!strcmp(key, "PS3_WHEEL_RANGE") || !strcmp(key, "PS3_WHEEL_FFB") || !strcmp(key, "PS3_WHEEL_FFB_INVERT") ||
@@ -1192,7 +1197,7 @@ const char* row_idle_reason(const char* key)
             return T("the steering wheel is switched off above", "上方已关闭方向盘");
         if (gt5_setting_bool("PS3_MOUSE_STEER", 0))
             return T("not used while the mouse steers", "鼠标转向时不使用");
-        if (gt5_setting_bool("PS3_PAD_STEER", 0))
+        if (gt5_setting_bool("PS3_PAD_STEER", 0) || gt5_setting_bool("PS3_TILT_STEER", 0))
             return T("not used while the stick steers the wheel", "摇杆转向时不使用");
     } else if (!strcmp(key, "GT5_HUD_WIDE")) {          // [gamehud]
         if (!ps3_display_wide()) return T("only with a picture wider than 16:9", "仅在画面宽于 16:9 时有效");

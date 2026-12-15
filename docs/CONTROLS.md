@@ -111,6 +111,33 @@ settings too. A player's settings for that wheel, for karts, road cars and race 
 ([#86](https://github.com/MormonFTP-hub/gt5-recomp/issues/86)): `PS3_PAD_STEER=1`, `PS3_PAD_STEER_LOCK=35`
 (at 30 it did not reach full left and right), `PAD_STICK_DEADZONE=1`, `PAD_STICK_RANGE=70`.
 
+<a id="tilt-steering"></a>
+
+## Steering by tilting a DualSense or DualShock 4
+
+Off by default, Windows only. Turn on *Steer by tilting the controller* on the launcher's Controls page (or
+`PS3_TILT_STEER=1`) and in races the first controller steers like a wheel: turn it to the right, and the car
+goes right. It turns the same emulated wheel as [stick steering](#stick-steering), so the car follows at once
+and *Stick steering lock* applies too. The left stick still steers, added to the tilt. USB and Bluetooth both
+work. It also works with Steam Input or DS4Windows, as long as the port can still see the controller itself
+(DS4Windows' *Hide DS4 Controller* stops that).
+
+| Setting | Default | What it does |
+|---|---|---|
+| Tilt for full lock, `PS3_TILT_STEER_ANGLE` | 40 | Degrees (10-80): how far to tilt for full steering. Higher is gentler. |
+| `PS3_TILT_STEER_INVERT=1` | off | The other way round, for a controller that reports its tilt mirrored. |
+
+<a id="dualsense-triggers"></a>
+
+## DualSense trigger resistance
+
+Off by default, Windows only. *DualSense trigger resistance* on the launcher's Controls page (or
+`PAD_DS_TRIGGERS=light` / `strong`) uses the adaptive triggers while you drive. The brake gets harder the
+further you press, and the throttle has a little weight. The brake pulses when a tyre locks or ABS works, and
+the throttle when the driven wheels spin. It needs throttle and brake on the triggers: *Triggers: Throttle and
+brake*, or the same set in the game's own controller settings. The triggers move freely in menus, while the
+race is paused and in replays.
+
 <a id="input-profiles"></a>
 
 ## Profiles for a wheel or controller

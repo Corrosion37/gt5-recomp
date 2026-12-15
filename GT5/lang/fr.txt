@@ -1089,6 +1089,15 @@ Stick steering lock	Braquage au stick
 How far the wheel turns with the stick pushed all the way. Lower is gentler.	De combien le volant tourne avec le stick poussé à fond. Plus bas est plus doux.
 Stick steering	Direction au stick
 turn "Steer with the stick, without delay" on first	activez d'abord « Diriger au stick, sans délai »
+Steer by tilting the controller	Diriger en inclinant la manette
+DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.	DualSense et DualShock 4 : en course, tournez la manette comme un volant. Le stick gauche fonctionne toujours.
+Tilt for full lock	Inclinaison pour braquage complet
+How far to tilt the controller for full steering. Higher is gentler.	De combien incliner la manette pour braquer à fond. Plus haut, c'est plus doux.
+Tilt steering	Direction par inclinaison
+DualSense trigger resistance	Résistance des gâchettes DualSense
+The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	Le frein durcit quand vous appuyez, et les deux vibrent quand les pneus glissent. Avec accélérateur et frein sur les gâchettes.
+Strong	Forte
+turn "Steer by tilting the controller" on first	activez d'abord « Diriger en inclinant la manette »
 not used while the stick steers the wheel	inutilisé tant que le stick dirige le volant
 Xbox button (PS button)	Bouton Xbox (bouton PS)
 Chase view distance	Distance de la vue poursuite

@@ -932,6 +932,14 @@ namespace Gt5Launcher
             { "padsteer.help", new[] { "", "" } },
             { "padlock", new[] { "Stick steering lock", "摇杆转向幅度" } },
             { "padsteer.short", new[] { "Stick steering", "摇杆转向" } },
+            { "tilt", new[] { "Steer by tilting the controller", "倾斜手柄转向" } },
+            { "tilt.help", new[] { "DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.", "DualSense 和 DualShock 4：比赛中像方向盘一样转动手柄。左摇杆仍可使用。" } },
+            { "tiltangle", new[] { "Tilt for full lock", "满舵所需倾斜角度" } },
+            { "tilt.short", new[] { "Tilt steering", "倾斜转向" } },
+            { "dstrig", new[] { "DualSense trigger resistance", "DualSense 扳机阻力" } },
+            { "dstrig.help", new[] { "The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.", "刹车越踩越硬，轮胎打滑时两个扳机会振动。需要用扳机控制油门和刹车。" } },
+            { "dstrig.light", new[] { "Light", "轻" } },
+            { "dstrig.strong", new[] { "Strong", "强" } },
             { "mouse.short", new[] { "Mouse steering", "鼠标转向" } },
             // The Play page: how to reach the game's own settings ({0}: the menu key, and the controller's buttons).
             { "menukey", new[] { "In the game, {0} opens the settings.", "游戏中按 {0} 打开设置。" } },
@@ -1880,7 +1888,7 @@ namespace Gt5Launcher
             new[] { "GT5_SPEED", "" }, new[] { "PS3_SKIP_INTRO", "1" }, new[] { "LD_WATCH_DRAW", "" },
             new[] { "LD_FG_METHOD", "" }, new[] { "LD_FRAMEGEN", "" }, new[] { "LD_FRAMEGEN_MULT", "" }, new[] { "LD_RES_TARGET", "" }, new[] { "LD_AA", "" }, new[] { "LD_FILL", "" }, new[] { "LD_CONV_FILTER", "" }, new[] { "GT5_FSR_UP_VERSION", "" }, new[] { "GT5_RENDERER", "" }, new[] { "PS3_TEX_DUMP", "" },
             new[] { "PS3_MOUSE_STEER", "" }, new[] { "PS3_MOUSE_STEER_SENS", "" }, new[] { "PS3_MOUSE_STEER_CENTER", "" },
-            new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" },
+            new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_TRIGGERS", "" },
             new[] { "PS3_KEYS", "" },
             new[] { "PS3_COCKPIT_FOV", "" }, new[] { "PS3_COCKPIT_SEAT", "" }, new[] { "PS3_COCKPIT_HEIGHT", "" },
             new[] { "PS3_COCKPIT_HEAD", "" }, new[] { "PS3_COCKPIT_LEVEL", "" }, new[] { "PS3_COCKPIT_LOOK", "" },
@@ -7744,11 +7752,12 @@ namespace Gt5Launcher
                            !(S.Get("GT5_HUD_RADAR_POS").Trim().Equals("custom", StringComparison.OrdinalIgnoreCase) ||
                              (S.Get("GT5_HUD_RADAR_X").Trim() != "" && S.Get("GT5_HUD_RADAR_Y").Trim() != ""));
                 // [padsteer] Mouse steering wins when both are on.
-                case "PS3_PAD_STEER_LOCK": return !IsOn(S.Get("PS3_PAD_STEER")) || IsOn(S.Get("PS3_MOUSE_STEER"));
+                case "PS3_PAD_STEER_LOCK": return !(IsOn(S.Get("PS3_PAD_STEER")) || IsOn(S.Get("PS3_TILT_STEER"))) || IsOn(S.Get("PS3_MOUSE_STEER"));
+                case "PS3_TILT_STEER_ANGLE": return !IsOn(S.Get("PS3_TILT_STEER")) || IsOn(S.Get("PS3_MOUSE_STEER"));   // [tilt]
                 case "PS3_WHEEL_RANGE": case "PS3_WHEEL_FFB": case "PS3_WHEEL_FFB_INVERT": case "PS3_WHEEL_PEDAL_DEADZONE":
                     {
                         string w = S.Get("PS3_WHEEL").Trim().ToLowerInvariant();
-                        return w == "off" || w == "0" || w == "no" || IsOn(S.Get("PS3_MOUSE_STEER")) || IsOn(S.Get("PS3_PAD_STEER"));
+                        return w == "off" || w == "0" || w == "no" || IsOn(S.Get("PS3_MOUSE_STEER")) || IsOn(S.Get("PS3_PAD_STEER")) || IsOn(S.Get("PS3_TILT_STEER"));
                     }
             }
             return false;
@@ -8211,7 +8220,7 @@ namespace Gt5Launcher
             string win = wm == "borderless" ? T.Get("window.borderless") : wm == "max" ? T.Get("window.max") : T.Get("window.windowed");
             string size = S.Get("PS3_WINDOW_SIZE");
             if (wm != "borderless" && wm != "max" && size != "") win += ", " + Unlisted("PS3_WINDOW_SIZE", size);
-            string wheel = IsOn(S.Get("PS3_MOUSE_STEER")) ? T.Get("mouse.short") : IsOn(S.Get("PS3_PAD_STEER")) ? T.Get("padsteer.short") : S.Get("PS3_WHEEL").ToLowerInvariant() == "off" ? T.Get("off") : T.Get("wheel.on");
+            string wheel = IsOn(S.Get("PS3_MOUSE_STEER")) ? T.Get("mouse.short") : IsOn(S.Get("PS3_TILT_STEER")) ? T.Get("tilt.short") : IsOn(S.Get("PS3_PAD_STEER")) ? T.Get("padsteer.short") : S.Get("PS3_WHEEL").ToLowerInvariant() == "off" ? T.Get("off") : T.Get("wheel.on");
             var sb = new StringBuilder();
             sb.AppendLine(string.Format("{0}:  {1}", T.Get("renderer"), T.Get(vk ? "renderer.vk" : "renderer.dx12")));
             sb.AppendLine(string.Format("{0}:  {1}", T.Get("res"), res));
@@ -8700,6 +8709,8 @@ namespace Gt5Launcher
             // A controller's triggers while driving (cellPad.c, PAD_TRIGGERS): as on a PS3 pad (the game's own layout,
             // the default), or throttle and brake.
             y = AddCombo(p, "triggers", null, "PAD_TRIGGERS", new[] { new Choice("", T.Get("triggers.ps3")), new Choice("drive", T.Get("triggers.drive")) }, y);
+            // [dstrig] A DualSense's adaptive triggers while driving (cellPad.c, PAD_DS_TRIGGERS).
+            y = AddCombo(p, "dstrig", "dstrig.help", "PAD_DS_TRIGGERS", new[] { new Choice("", T.Get("off")), new Choice("light", T.Get("dstrig.light")), new Choice("strong", T.Get("dstrig.strong")) }, y);
             // The game's button symbols (GT5\src\gt5_glyphs.cpp, GT5_BUTTON_SYMBOLS): the game's own (the default), an
             // Xbox pad's, the keys bound below, or by the device used last. The same row as in the game's menu.
             y = AddCombo(p, "symbols", null, "GT5_BUTTON_SYMBOLS", new[] { new Choice("", T.Get("symbols.game")), new Choice("xbox", T.Get("symbols.xbox")),
@@ -8720,6 +8731,9 @@ namespace Gt5Launcher
             // [padsteer] #86: the stick steers the emulated G27 in races, without the game's easing.
             y = AddCheck(p, "padsteer", "padsteer.help", "PS3_PAD_STEER", "1", y + 10);
             y = AddNumber(p, "padlock", null, "PS3_PAD_STEER_LOCK", 10m, 100m, 5m, 100m, 0, "%", y);
+            // [tilt] the same wheel, turned by a DualSense's or DualShock 4's tilt.
+            y = AddCheck(p, "tilt", "tilt.help", "PS3_TILT_STEER", "1", y);
+            y = AddNumber(p, "tiltangle", null, "PS3_TILT_STEER_ANGLE", 10m, 80m, 5m, 40m, 0, "°", y);
             y = AddKeyRows(p, y + 14);
             // [inl] One wheel's or controller's own profile (GT5\controls): last on the page, as its rows change with the device.
             y = AddProfiles(p, y + 20);

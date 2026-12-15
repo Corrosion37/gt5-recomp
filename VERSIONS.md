@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.240](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.240) | 15 Dec 2026 | DualSense: steer by tilting the controller, and trigger resistance (both opt-in, Controls page) |
 | [v0.1.239](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.239) | 15 Dec 2026 | Vibration with stick steering; DLSS frame generation at even distances in races; own shop music with the Sound mod |
 | [v0.1.238](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.238) | 14 Dec 2026 | Two-player split screen with two PlayStation controllers: up to four DualShock 4 / DualSense controllers on Windows, each its own player |
 | [v0.1.237](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.237) | 14 Dec 2026 | DLSS without copies of the car on the road, frame generation only in replays, the sky's movement on game version 2.11 |

@@ -1089,6 +1089,15 @@ Stick steering lock	Giro máximo com o analógico
 How far the wheel turns with the stick pushed all the way. Lower is gentler.	Quanto o volante gira com o analógico no máximo. Menos é mais suave.
 Stick steering	Direção com analógico
 turn "Steer with the stick, without delay" on first	ative "Dirigir com o analógico, sem atraso" primeiro
+Steer by tilting the controller	Dirigir inclinando o controle
+DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.	DualSense e DualShock 4: nas corridas, gire o controle como um volante. O analógico esquerdo continua funcionando.
+Tilt for full lock	Inclinação para giro máximo
+How far to tilt the controller for full steering. Higher is gentler.	Quanto inclinar o controle para o giro máximo. Mais alto é mais suave.
+Tilt steering	Direção por inclinação
+DualSense trigger resistance	Resistência dos gatilhos do DualSense
+The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	O freio fica mais duro ao apertar, e os dois vibram quando os pneus escorregam. Com acelerador e freio nos gatilhos.
+Strong	Forte
+turn "Steer by tilting the controller" on first	ative "Dirigir inclinando o controle" primeiro
 not used while the stick steers the wheel	não é usado enquanto o analógico controla o volante
 Xbox button (PS button)	Botão Xbox (botão PS)
 Chase view distance	Distância da câmera de perseguição

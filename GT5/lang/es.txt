@@ -1089,6 +1089,15 @@ Stick steering lock	Giro máximo con el joystick
 How far the wheel turns with the stick pushed all the way. Lower is gentler.	Cuánto gira el volante con el joystick a fondo. Menos es más suave.
 Stick steering	Dirección con joystick
 turn "Steer with the stick, without delay" on first	activa primero "Conducir con el joystick, sin retraso"
+Steer by tilting the controller	Conducir inclinando el mando
+DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.	DualSense y DualShock 4: en carrera, gira el mando como un volante. El joystick izquierdo sigue funcionando.
+Tilt for full lock	Inclinación para giro máximo
+How far to tilt the controller for full steering. Higher is gentler.	Cuánto hay que inclinar el mando para el giro máximo. Más alto es más suave.
+Tilt steering	Dirección por inclinación
+DualSense trigger resistance	Resistencia de los gatillos del DualSense
+The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	El freno se endurece al pisarlo y ambos vibran cuando patinan los neumáticos. Con acelerador y freno en los gatillos.
+Strong	Fuerte
+turn "Steer by tilting the controller" on first	activa primero "Conducir inclinando el mando"
 not used while the stick steers the wheel	no se usa mientras el joystick dirige el volante
 Xbox button (PS button)	Botón Xbox (botón PS)
 Chase view distance	Distancia de la cámara de persecución

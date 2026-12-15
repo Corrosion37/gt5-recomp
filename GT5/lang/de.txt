@@ -1089,6 +1089,15 @@ Stick steering lock	Lenkeinschlag mit dem Stick
 How far the wheel turns with the stick pushed all the way. Lower is gentler.	Wie weit das Lenkrad bei voll ausgelenktem Stick dreht. Weniger ist sanfter.
 Stick steering	Sticklenkung
 turn "Steer with the stick, without delay" on first	schalte zuerst "Mit dem Stick lenken, ohne Verzögerung" ein
+Steer by tilting the controller	Durch Neigen des Controllers lenken
+DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.	DualSense und DualShock 4: Dreh den Controller in Rennen wie ein Lenkrad. Der linke Stick funktioniert weiterhin.
+Tilt for full lock	Neigung für vollen Einschlag
+How far to tilt the controller for full steering. Higher is gentler.	Wie weit du den Controller für vollen Lenkeinschlag neigst. Höher ist sanfter.
+Tilt steering	Neigungslenkung
+DualSense trigger resistance	DualSense-Triggerwiderstand
+The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	Die Bremse wird beim Drücken schwerer, und beide pulsieren, wenn die Reifen rutschen. Mit Gas und Bremse auf den Triggern.
+Strong	Stark
+turn "Steer by tilting the controller" on first	schalte zuerst "Durch Neigen des Controllers lenken" ein
 not used while the stick steers the wheel	nicht genutzt, solange der Stick das Lenkrad lenkt
 Xbox button (PS button)	Xbox-Taste (PS-Taste)
 Chase view distance	Abstand der Verfolgerkamera

@@ -14,6 +14,7 @@ enum {
     GT5T_LAPS_TOTAL = 1u << 6,   // laps_total
     GT5T_DELTA = 1u << 7,        // delta_s: a whole lap of this drive is there to compare with
     GT5T_DISTANCE = 1u << 8,     // lap_distance_m: this lap was followed from its start
+    GT5T_WHEELS = 1u << 9,       // slip_brake, slip_drive
 };
 
 typedef struct Gt5CarState {
@@ -39,6 +40,9 @@ typedef struct Gt5CarState {
     float lon_g;               // forward acceleration in g, worked out here from the speed
     float rpm_redline;         // GT5T_REDLINE: the rpm the shift light compares with
     int32_t shift_light;       // 1 = the game's shift indicator is on
+
+    float slip_brake;          // GT5T_WHEELS: how much slower than the road the slowest wheel turns, in parts of the
+    float slip_drive;          // road's speed (taken as 15 m/s or more); how much faster the fastest one turns
 
     float vel[3];              // GT5T_VELOCITY: m/s in the game's frame
     float fuel;                // GT5T_FUEL

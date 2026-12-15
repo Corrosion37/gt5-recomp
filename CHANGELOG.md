@@ -9,6 +9,14 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 15 Dec 2026
 
+🏷️ Released as **v0.1.240**
+
+🎮 **DualSense: steer by tilting, and trigger resistance** (Desturno)
+- **Steer by tilting the controller** (launcher > Controls and F1, off by default): in races a DualSense or DualShock 4 steers like a wheel you hold in your hands. The car follows at once, as with stick steering, and the left stick still works. **Tilt for full lock** sets how far to tilt, 40 degrees unless you change it. `PS3_TILT_STEER=1`, `PS3_TILT_STEER_ANGLE=40`.
+- **DualSense trigger resistance** (same page, off by default, *Light* or *Strong*): while you drive with the triggers, the brake gets harder the further you press and the throttle has a little weight. The brake pulses when a tyre locks or ABS works, and the throttle when the driven wheels spin. The port reads that from the game's own tyres. `PAD_DS_TRIGGERS=light`.
+- Both are Windows only, over USB and Bluetooth.
+- Tried with a simulated DualSense. On 1.00 the car steered by tilt alone, and the effects came on at full brakes on tarmac and at wheelspin, not at half brakes or normal throttle. On 2.11 the tyres are read the same way and the throttle pulsed at wheelspin. No real controller was used, so how it feels is to be confirmed by players.
+
 🏷️ Released as **v0.1.239**
 
 🎮 **Vibration is back with "Steer with the stick, without delay"** ([#154](https://github.com/MormonFTP-hub/gt5-recomp/issues/154), StefMel)
