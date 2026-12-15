@@ -37,6 +37,18 @@ The actions are GT5's own setting (**Options > Hardware > Change Button Assignme
 View and the separate light controls have no button by default: assign them to a free button there
 (d-pad down, left stick up/down, right stick left/right), then bind a key to that button.
 
+<a id="two-players"></a>
+
+## Two players
+
+Arcade's **2P Split Screen** takes player 2 from a second controller. Up to four controllers work, of
+any kind. The first one is player 1. On Windows a further PlayStation controller becomes the next free
+player when you press a button on it (not Share / Create, and not a trigger alone). It keeps that
+player while it is connected, and gets the same one back if it is unplugged and plugged in again.
+
+If Steam Input or DS4Windows also shows your PlayStation controller as an Xbox pad, that copy is player
+1, and the controller itself doesn't become a second player: its presses come together with the copy's.
+
 <a id="keyboard-keys"></a>
 
 ## Your own keys

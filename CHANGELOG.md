@@ -9,6 +9,14 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 14 Dec 2026
 
+🏷️ Released as **v0.1.238**
+
+🎮 **Two-player split screen with two PlayStation controllers** (Mark Wazowski)
+- On Windows only one DualShock 4 or DualSense was read, and always as player 1. A second one did nothing, so it couldn't be player 2 in Arcade's 2P Split Screen, and one next to an Xbox controller was ignored completely. A second Xbox controller already worked.
+- Now up to four PlayStation controllers are read at once, each as its own player. With one controller nothing changes. A further one becomes the next free player at its first button press (not Share / Create, not a trigger alone), keeps it while connected, and gets it back when plugged in again. Rumble goes to each controller's own motors.
+- A copy of the same controller that Steam Input or DS4Windows makes doesn't become a second player: its presses come together with the copy's.
+- Tried with two simulated DualSense controllers on 1.00: player 2 chose its own car and drove the bottom half alone while player 1 stood still, and the other way round. Not tried with two real controllers, so that is to be confirmed by players. Linux and Android already read up to four controllers of any kind.
+
 🏷️ Released as **v0.1.237**
 
 🎬 **Frame generation only in replays** (JohnnyGusta)

@@ -116,7 +116,8 @@ Changes still being tried, installed only if you ask: [Test builds](docs/UPDATIN
 ## Controls
 
 DualSense, DualShock 4, Xbox and other XInput pads, the keyboard, steering wheels and the mouse all work,
-together or alone. The buttons are GT5's own. Every key and setting: [Controls and steering wheels](docs/CONTROLS.md).
+together or alone. The buttons are GT5's own. A second controller is player 2 in Arcade's 2P Split
+Screen ([Two players](docs/CONTROLS.md#two-players)). Every key and setting: [Controls and steering wheels](docs/CONTROLS.md).
 
 <a id="keyboard-keys"></a>
 

@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.238](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.238) | 14 Dec 2026 | Two-player split screen with two PlayStation controllers: up to four DualShock 4 / DualSense controllers on Windows, each its own player |
 | [v0.1.237](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.237) | 14 Dec 2026 | DLSS without copies of the car on the road, frame generation only in replays, the sky's movement on game version 2.11 |
 | [v0.1.236](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.236) | 14 Dec 2026 | Built-in frame generation: no second tail light, exhaust or shadow beside the car, no doubled posts |
 | [v0.1.235](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.235) | 13 Dec 2026 | More even frame generation on G-Sync and FreeSync, a sharper cockpit view with DLSS and FSR, the GT5 Sound mod, power and torque units |
