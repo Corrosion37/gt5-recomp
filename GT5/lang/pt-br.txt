@@ -1496,3 +1496,6 @@ Only in replays	Só nos replays
 Vibration strength	Intensidade da vibração
 How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off.	A força com que o controle vibra. 100 % é o que o jogo pede, 0 desliga.
 In the game, F5 skips to the next song of your own music and Shift+F5 goes back to the previous one.	No jogo, F5 pula para a próxima música da sua própria coleção e Shift+F5 volta para a anterior.
+Other keys	Outras teclas
+Settings in the game	Configurações no jogo
+Screenshot	Captura de tela

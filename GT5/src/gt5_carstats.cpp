@@ -84,6 +84,18 @@ extern "C" int gt5_ppu_hook_note(const char* name, unsigned addr, int how)
     return g_hook_n;
 }
 
+// The names of the hooks and wraps built in, in one line.
+extern "C" void gt5_ppu_hook_list(char* out, size_t cap)
+{
+    size_t n = 0;
+    if (cap) out[0] = 0;
+    for (int i = 0; i < g_hook_n && n + 1 < cap; i++) {
+        const int w = snprintf(out + n, cap - n, "%s%s", i ? " " : "", g_hook_notes[i].name);
+        if (w < 0) break;
+        n += (size_t)w;
+    }
+}
+
 // 1 when the hook or wrap <name> is built in, with its address and how it was pinned (0 the lifted text, 1 the game's
 // code); 0 when it is not.
 extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how)

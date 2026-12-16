@@ -9,6 +9,24 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 16 Dec 2026
 
+🏷️ Released as **v0.1.244**
+
+🌐 **LAN play: no crash when the save has no current car** (ElGFAS, Desturno)
+- Making or joining a room ended the game at once when there was no current car in GT Mode (a new save, or the car was sold): the room takes a copy of that car as it opens, and there was none. The room now opens with a rental car, and any other can be picked in the lobby. `GT5_LOBBY_CAR=0` turns this off.
+- On the North American 2.11 the port's catch for script errors was left out when the game was built, so there such an error always ended the game. It is in now, as on the European version.
+- The log now names a script error (`[script-error]`) and lists what is built in for each game version.
+- Found in two players' logs and tested apart from the game, not in a room: to be confirmed by players.
+
+🧱 **More room for textures** ([#157](https://github.com/MormonFTP-hub/gt5-recomp/issues/157), gaznik80-coder)
+- The port kept 4096 textures at most. A long track goes through more in a lap, and the ones thrown out had to be made again when they came round, which can stutter at the same places every lap. With DirectX 12 there is now room for up to 8192 while the graphics card has at least 1 GB to spare. `LD_TEX_CAP=4096` is the old limit.
+- The log says every 5 seconds how many textures were thrown out and how many of those came back (`[texture-cache]`), which shows whether this was the stutter. The black buildings from the same report are not solved yet.
+
+⌨️ **The port's own keys in the launcher** (Keroppi)
+- Controls > *Other keys* sets the keys for the settings in the game, the free camera, hiding the HUD, screenshots and the next and previous song. A key taken from another row moves, and × takes a key away.
+
+🩹 **Reports with the right game ID**
+- A problem report said `BLES00000` for every game version. It now has the real ID.
+
 🏷️ Released as **v0.1.243**
 
 🎵 **Your own music: no second fade, and a key for the previous song** (Keroppi)

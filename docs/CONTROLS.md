@@ -63,6 +63,9 @@ set "PS3_KEYS=cross:W,square:Space,l2:Q,r2:E,circle:LAlt"
 `button:key` pairs separated by commas; `cross:W/Up` gives two keys, `l1:none` none. A key you bind stops
 doing its old job. On Linux, put `export PS3_KEYS="..."` in `GT5/settings.sh`.
 
+**Other keys**, under them, has the port's own: the settings in the game (F1), the free camera (F6), hiding the
+HUD (F7), a screenshot (F8) and the next (F5) and previous song (Shift+F5) of your own music.
+
 - **Buttons:** `cross` `circle` `square` `triangle` `l1` `r1` `l2` `r2` `l3` `r3` `start` `select`, the d-pad
   `up` `down` `left` `right`, and full stick pushes `lstick_up` `lstick_down` `lstick_left` `lstick_right`
   `rstick_up` `rstick_down` `rstick_left` `rstick_right`.

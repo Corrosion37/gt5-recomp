@@ -118,7 +118,7 @@ Yes: **F7**, and F7 again to bring it back (or **Hide the HUD** on the F1 menu's
 hidden, the speedometer, map and lap times go, and so do the game's own menus over a race or replay, its
 pause bar too. Only the bumper view's mirror stays; the cockpit and chase views don't have it. Screens
 without a 3D picture are not touched. It is never saved: the HUD is there again at the next start.
-`set "GT5_HUD_KEY=F9"` in `settings.bat` picks another key, `none` no key. If F7 is one of your driving
+Launcher > Controls > *Other keys* picks another key or none. If F7 is one of your driving
 keys, it stays yours. Together with the [free camera](#free-camera) it gives clean replay shots and clean
 shots of a paused race.
 
@@ -138,7 +138,7 @@ and time (`GT5_2026-12-04_18-30-05.png`); nothing is ever overwritten, and a few
 that it was saved. The file is the finished picture at the size of the window's picture (a 4K window gives
 a 4K file), with the colour look if you use one and without the port's own menu and notices. For a clean
 shot hide the HUD first ([F7](#hide-hud)); in a race or a replay the [free camera](#free-camera) puts the
-camera where you want it. `set "GT5_SHOT_KEY=F9"` in `settings.bat` picks another key, `none` no key, and
+camera where you want it. Launcher > Controls > *Other keys* picks another key or none, and
 `GT5_SHOT_DIR` names another folder. If F8 is one of your driving keys, it stays yours. DirectX 12 only for
 now, and not while frame generation is on: a notice says so. Photo Mode's own pictures are another thing
 ([where those go](#photo-export)).
@@ -322,7 +322,7 @@ stereo.
 | `set "GT5_MUSIC_MENU_DIR=<folder>"`, `GT5_MUSIC_RACE_DIR`, `GT5_MUSIC_SLIDESHOW_DIR` | A folder for menus, races or slideshows (unset = the music folder) |
 | `set "GT5_MUSIC_PRERACE_DIR=<folder>"`, `GT5_MUSIC_POSTRACE_DIR` | A folder for the screens just before or after a race (unset = the menu one) |
 | `set "GT5_MUSIC_FINISH_DIR=<folder>"` | Played once your car has finished a race, in B-Spec too (unset = the race music plays on) |
-| `set "GT5_MUSIC_NEXT_KEY=F9"` | The key that skips to the next song of your own music, in races and menus (unset = F5, `none` = no key; never one of your driving keys). Shift with it goes back to the previous song; `GT5_MUSIC_PREV_KEY` gives that a key of its own. A wheel can have a button for the next song and one for the previous: F1 > Controls > Wheel, the last two rows |
+| `set "GT5_MUSIC_NEXT_KEY=PageDown"` | The key that skips to the next song of your own music, in races and menus (unset = F5, `none` = no key; never one of your driving keys). Shift with it goes back to the previous song; `GT5_MUSIC_PREV_KEY` gives that a key of its own. Both are on the launcher's Controls page too, under *Other keys*. A wheel can have a button for the next song and one for the previous: F1 > Controls > Wheel, the last two rows |
 | `set "GT5_MUSIC_FINISH_AT=line"` | The finish music starts as your car goes over the finish line: the game's queued race music (about 2.5 seconds) is dropped there (unset: the queued music plays out and the finish music fades in as the results come up) |
 | `set "GT5_MUSIC_DEALER_DIR=<folder>"`, `GT5_MUSIC_USEDCAR_DIR`, `GT5_MUSIC_GTAUTO_DIR`, `GT5_MUSIC_TUNING_DIR`, `GT5_MUSIC_REWARD_DIR` | A folder for the new car dealerships, the used car dealership (with the Master Mod also the Online Collector's Dealership), GT Auto, the tuning shop, and the car reward screen (after buying a car or opening a car ticket). Unset = the game's own music there; a folder with no music in it = the menu one. Needs your own music for menus in the game's options. Works with the shop songs of a music mod too, such as the GT5 Sound mod |
 | `set "GT5_MUSIC_DEALER_KEEP=1"`, `GT5_MUSIC_USEDCAR_KEEP`, `GT5_MUSIC_GTAUTO_KEEP`, `GT5_MUSIC_TUNING_KEEP`, `GT5_MUSIC_REWARD_KEEP` | The menu music that is playing goes on there instead of that screen's own music, and the same song goes on after it (wins over the folder). At GT Auto, and on the car reward screen reached from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade and come back. Only your own music can be kept, not the game's |

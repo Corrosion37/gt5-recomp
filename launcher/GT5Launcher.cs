@@ -954,6 +954,14 @@ namespace Gt5Launcher
             { "kb.reset", new[] { "Reset to defaults", "恢复默认" } },
             { "kb.press", new[] { "Press a key...", "请按一个键..." } },
             { "kb.none", new[] { "(no key)", "（无按键）" } },
+            // The port's own keys (PortKeys)
+            { "pk.title", new[] { "Other keys", "其他按键" } },
+            { "pk.menu", new[] { "Settings in the game", "游戏内设置" } },
+            { "pk.freecam", new[] { "Free camera", "自由视角" } },
+            { "pk.hud", new[] { "Hide the HUD", "隐藏 HUD" } },
+            { "pk.shot", new[] { "Screenshot", "截图" } },
+            { "pk.next", new[] { "Your music: next song", "自选音乐：下一首" } },
+            { "pk.prev", new[] { "Your music: previous song", "自选音乐：上一首" } },
             // Profiles for one wheel or controller (GT5\controls\*.txt, read by the game's input layer)
             { "prof.title", new[] { "Profiles for a wheel or controller", "方向盘或手柄的配置文件" } },
             { "prof.help", new[] { "A profile changes one device only: its buttons, its axes and how its sticks, pedals or rim respond. Nothing changes until you save one. Profiles are small text files in GT5\\controls that you can share.", "配置文件只改变一个设备：它的按键、轴，以及摇杆、踏板或方向盘的响应。保存之前不会有任何改变。配置文件是 GT5\\controls 中的小文本文件，可以分享。" } },
@@ -1895,6 +1903,7 @@ namespace Gt5Launcher
             new[] { "PS3_MOUSE_STEER", "" }, new[] { "PS3_MOUSE_STEER_SENS", "" }, new[] { "PS3_MOUSE_STEER_CENTER", "" },
             new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_TRIGGERS", "" }, new[] { "PAD_RUMBLE_BOTH", "" }, new[] { "PAD_RUMBLE_STRENGTH", "" },
             new[] { "PS3_KEYS", "" },
+            new[] { "GT5_MENU_KEY", "" }, new[] { "GT5_FREECAM_KEY", "" }, new[] { "GT5_HUD_KEY", "" }, new[] { "GT5_SHOT_KEY", "" }, new[] { "GT5_MUSIC_NEXT_KEY", "" }, new[] { "GT5_MUSIC_PREV_KEY", "" },
             new[] { "PS3_COCKPIT_FOV", "" }, new[] { "PS3_COCKPIT_SEAT", "" }, new[] { "PS3_COCKPIT_HEIGHT", "" },
             new[] { "PS3_COCKPIT_HEAD", "" }, new[] { "PS3_COCKPIT_LEVEL", "" }, new[] { "PS3_COCKPIT_LOOK", "" },
             new[] { "PS3_HEADTRACK", "" }, new[] { "PS3_HEADTRACK_PORT", "" },
@@ -7772,6 +7781,7 @@ namespace Gt5Launcher
         void ApplyRows()
         {
             ReadFeatureList();
+            if (keyMap != null) ShowKeys();   // the screenshot key is DirectX 12 only
             var addonCtl = new HashSet<Control>();
             foreach (var a in addonRows.Values) { addonCtl.Add(a.Add); addonCtl.Add(a.Tick); addonCtl.Add(a.Added); addonCtl.Add(a.Remove); }
             foreach (var r in rows.Values)
@@ -8801,7 +8811,7 @@ namespace Gt5Launcher
             y = AddHeading(p, T.Get("kb.title"), y);
             y = AddHelp(p, T.Get("kb.help"), y - 4, 0);
             var reset = new FlatButton(T.Get("kb.reset"), Look.Panel, Look.NavHot) { Size = new Size(240, 30), Location = new Point(0, y) };
-            reset.Click += delegate { keyWait = null; keyMap = KeyBinds.Defaults(); SaveKeys(); };
+            reset.Click += delegate { keyWait = null; keyMap = KeyBinds.Defaults(); foreach (var pk in PortKeys) S.Set(pk[0], ""); SaveKeys(); };
             p.Controls.Add(reset);
             y += 42;
             foreach (var b in KeyBinds.Order)
@@ -8824,16 +8834,84 @@ namespace Gt5Launcher
                 y += 32;
             }
             y = AddHelp(p, T.Get("kb.views"), y + 8, 0);
+            y = AddPortKeyRows(p, y + 14);
             ShowKeys();
             return y;
+        }
+
+        // The port's own keys (gt5_menu.cpp, refresh_settings, has their rules): the setting, the row's name, the key
+        // when the setting is empty ("" = none of its own). "none" in the setting takes the key away. The game leaves
+        // a key out that another of these or a driving key has, so here a key taken for one row leaves the other.
+        static readonly string[][] PortKeys =
+        {
+            new[] { "GT5_MENU_KEY", "pk.menu", "F1" }, new[] { "GT5_FREECAM_KEY", "pk.freecam", "F6" },
+            new[] { "GT5_HUD_KEY", "pk.hud", "F7" }, new[] { "GT5_SHOT_KEY", "pk.shot", "F8" },
+            new[] { "GT5_MUSIC_NEXT_KEY", "pk.next", "F5" }, new[] { "GT5_MUSIC_PREV_KEY", "pk.prev", "" },
+        };
+        static string[] PortRow(string set) { foreach (var k in PortKeys) if (k[0] == set) return k; return null; }
+
+        // The key a row has now, "" for none.
+        string PortKey(string[] row)
+        {
+            string v = S.Get(row[0]).Trim();
+            if (v == "") return row[2];
+            if (v == "0" || string.Equals(v, "none", StringComparison.OrdinalIgnoreCase)) return "";
+            return KeyBinds.Canon(v) ?? row[2];   // a name the game doesn't know: its default, as there
+        }
+
+        int AddPortKeyRows(Panel p, int y)
+        {
+            y = AddHeading(p, T.Get("pk.title"), y);
+            foreach (var row in PortKeys)
+            {
+                string set = row[0];
+                var action = new Label { Text = T.Get(row[1]), AutoSize = false, Size = new Size(445, 26), Location = new Point(0, y + 2), ForeColor = Look.Text, TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand };
+                var key = new FlatButton("", Look.Panel, Look.NavHot) { Size = new Size(190, 28), Location = new Point(455, y + 1), TextAlign = ContentAlignment.MiddleLeft };
+                MouseEventHandler start = delegate(object s, MouseEventArgs e)
+                {
+                    if (e.Button != MouseButtons.Left) return;
+                    keyWait = set; keyAdd = false; ShowKeys();
+                };
+                action.MouseUp += start; key.MouseUp += start;
+                p.Controls.Add(action); p.Controls.Add(key);
+                if (set != "GT5_MENU_KEY")   // the settings always have a key
+                {
+                    var clear = new FlatButton("×", Look.Panel, Look.NavHot) { Size = new Size(30, 28), Location = new Point(649, y + 1) };
+                    clear.Click += delegate { keyWait = null; S.Set(set, PortRow(set)[2] == "" ? "" : "none"); SaveKeys(); };
+                    p.Controls.Add(clear);
+                }
+                keyButtons[set] = key;
+                y += 32;
+            }
+            return y;
+        }
+
+        // A key pressed for one of those rows. Not for them: the mouse, Shift, Ctrl and Alt (held with other keys), F11
+        // (full screen) and the settings' own key.
+        void PortKeyTaken(string[] row, string k)
+        {
+            bool no = k == "F11" || k.StartsWith("Mouse") || k.EndsWith("Shift") || k.EndsWith("Ctrl") || k.EndsWith("Alt");
+            if (!no && row[0] != "GT5_MENU_KEY" && PortKey(PortKeys[0]) == k) no = true;
+            if (!no)
+            {
+                foreach (var o in PortKeys) if (o != row && PortKey(o) == k) S.Set(o[0], o[2] == "" ? "" : "none");
+                foreach (var kv in keyMap) kv.Value.Remove(k);
+                S.Set(row[0], k == row[2] ? "" : k);
+                SaveKeys();
+                return;
+            }
+            ShowKeys();
         }
 
         void KeyTaken(string k)
         {
             string b = keyWait;
             keyWait = null;
+            string[] port = b == null ? null : PortRow(b);
+            if (port != null && k != null) { PortKeyTaken(port, k); return; }
             if (b != null && k != null)
             {
+                foreach (var o in PortKeys) if (o[0] != "GT5_MENU_KEY" && PortKey(o) == k) S.Set(o[0], o[2] == "" ? "" : "none");
                 foreach (var kv in keyMap) if (kv.Key != b) kv.Value.Remove(k);   // a key used elsewhere moves here
                 if (!keyAdd) keyMap[b].Clear();
                 if (!keyMap[b].Contains(k) && keyMap[b].Count < 4) keyMap[b].Add(k);
@@ -8855,6 +8933,15 @@ namespace Gt5Launcher
             foreach (var kv in keyButtons)
             {
                 var names = new List<string>();
+                string[] port = PortRow(kv.Key);
+                if (port != null)
+                {
+                    string k = PortKey(port), next = PortKey(PortRow("GT5_MUSIC_NEXT_KEY"));
+                    if (k == "" && port[0] == "GT5_MUSIC_PREV_KEY" && next != "") k = "Shift + " + KeyBinds.Pretty(next);
+                    if (k != "") names.Add(KeyBinds.Pretty(k));
+                    kv.Value.Enabled = port[0] != "GT5_SHOT_KEY" || !VulkanChosen();   // pictures are saved with DirectX 12 only
+                }
+                else
                 foreach (var k in keyMap[kv.Key]) names.Add(KeyBinds.Pretty(k));
                 bool wait = kv.Key == keyWait;
                 kv.Value.Text = wait ? T.Get("kb.press") : names.Count == 0 ? T.Get("kb.none") : string.Join("  /  ", names.ToArray());

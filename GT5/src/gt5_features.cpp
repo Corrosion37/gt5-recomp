@@ -29,9 +29,11 @@
 #include <string.h>
 #include <time.h>
 
+#include <chrono>
 #include <initializer_list>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "gt5_find.h"
@@ -52,6 +54,7 @@ extern "C" size_t gt5_setting_str(const char* key, char* buf, size_t cap);
 extern "C" const char* cellGame_get_title_id(void);
 extern "C" int ps3_display_wide(void);
 extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);   // gt5_carstats.cpp
+extern "C" void gt5_ppu_hook_list(char* out, size_t cap);                                      // gt5_carstats.cpp
 
 // The features' own checks (the F1 menu asks the same ones before it shows a row).
 extern "C" int gt5_widescreen_found(void);
@@ -287,6 +290,13 @@ std::wstring wide(const std::string& u)
 }
 #endif
 
+// Whether the runtime has read the game's ID yet: cellGame answers BLES00000 until it has read PARAM.SFO.
+bool title_known()
+{
+    const char* t = cellGame_get_title_id();
+    return t && *t && strcmp(t, "BLES00000") != 0;
+}
+
 // Written to a new file, then put in place of the old one, so the launcher never reads half a file.
 void write_file()   // under g_mu
 {
@@ -295,7 +305,7 @@ void write_file()   // under g_mu
     std::string text = "# GT5 Recomp: what this game version has. Written by the game at each start (GT5\\src\\gt5_features.cpp);"
                        " the launcher shows it under Help > Game version and DLC. Tab-separated.\n";
     const char* tid = cellGame_get_title_id();
-    text += std::string("game\t") + (tid && *tid ? tid : "?") + "\t" + gt5_find_release_name() + "\n";
+    text += std::string("game\t") + (title_known() ? tid : "?") + "\t" + gt5_find_release_name() + "\n";
     char when[32] = "?";
     const time_t now = time(nullptr);
     struct tm lt;
@@ -355,13 +365,25 @@ void features_late()
         r.state = r.pull(&why) ? 1 : 0;
         r.why = why ? why : "";
     }
-    const char* tid = cellGame_get_title_id();
-    fprintf(stderr, "[features] game %s, the code of %s; this list is also in logs\\features.txt\n",
-            tid && *tid ? tid : "?", gt5_find_release_name());
+    fprintf(stderr, "[features] the game's code is %s's; this list is also in logs\\features.txt\n", gt5_find_release_name());
     for (const Row& r : g_rows)
         if (r.state >= 0) say(r);
+    // The build-time hooks of this copy (src/native/ppu_natives.txt), so a report says which ones a game version lacks.
+    char list[2048];
+    gt5_ppu_hook_list(list, sizeof list);
+    fprintf(stderr, "[features] build-time hooks in this copy: %s\n", list[0] ? list : "none");
     g_written = true;
     write_file();
+    // The runtime reads the game's ID from PARAM.SFO only after these start-up functions (until then it answers a
+    // placeholder, which the file and every report then showed): wait for it and write the file again with it.
+    if (!title_known())
+        std::thread([] {
+            for (int i = 0; i < 600 && !title_known(); i++) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            if (!title_known()) return;
+            std::lock_guard<std::mutex> lk2(g_mu);
+            fprintf(stderr, "[features] game %s\n", cellGame_get_title_id());
+            write_file();
+        }).detach();
 }
 
 void features_loaded()

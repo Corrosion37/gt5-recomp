@@ -182,6 +182,7 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_racecars.cpp"
     "${GT5_DIR}/src/gt5_arrayguard.cpp"
     "${GT5_DIR}/src/gt5_ehcatch.cpp"
+    "${GT5_DIR}/src/gt5_lobbycar.cpp"
     "${GT5_DIR}/src/gt5_onemake.cpp"
     "${GT5_DIR}/src/gt5_find.cpp"
     "${GT5_DIR}/src/gt5_features.cpp"

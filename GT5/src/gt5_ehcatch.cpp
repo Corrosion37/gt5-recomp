@@ -700,3 +700,35 @@ extern "C" void gt5_hook_ehcatch_top(ppu_context*, uint64_t, uint64_t, uint64_t,
 
 // For the in-game menu / logs: whether catching is on.
 extern "C" int gt5_eh_catch_on(void) { return on() ? 1 : 0; }
+
+// [script-error] The game's script error helper (2.11 0x009C3048: kind r3 "FatalError", source file r4, line r5,
+// format r6, its argument r7), which builds the exception and throws it. Logged here, before the throw, so a report
+// says which error it was ("nil object cannot be used as MCarParameter.") and not only that one was thrown.
+// The helper always runs. wrap:script_error in ppu_natives.txt.
+extern "C" int gt5_pre_script_error(ppu_context* ctx)
+{
+    static std::atomic<int> said{0};
+    const int n = said.fetch_add(1);
+    if (n >= 20) return 0;
+    auto text = [](uint64_t ea64, char* out, size_t cap) {
+        const uint32_t ea = (uint32_t)ea64;
+        size_t i = 0;
+        if (ea >= 0x00010000u && (uint64_t)ea + cap <= 0xF0000000u)
+            for (; i + 1 < cap; i++) {
+                const unsigned char c = vm_base[ea + i];
+                if (!c) break;
+                out[i] = c < 0x20 || c > 0x7E ? ' ' : (char)c;
+            }
+        out[i] = 0;
+    };
+    char file[64], fmt[160], arg[200];
+    text(ctx->gpr[4], file, sizeof file);
+    text(ctx->gpr[6], fmt, sizeof fmt);
+    arg[0] = 0;
+    if (strstr(fmt, "%s")) text(ctx->gpr[7], arg, sizeof arg);
+    fprintf(stderr, "[script-error] %s (%s, line %d)%s\n", arg[0] ? arg : fmt, file, (int)(uint32_t)ctx->gpr[5],
+            n == 19 ? "; more are not logged" : "");
+    return 0;
+}
+
+extern "C" void gt5_hook_script_error(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t) {}
