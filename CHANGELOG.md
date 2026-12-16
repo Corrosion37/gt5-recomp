@@ -7,6 +7,31 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 16 Dec 2026
+
+🏷️ Released as **v0.1.243**
+
+🎵 **Your own music: no second fade, and a key for the previous song** (Keroppi)
+- Going into a place with its own music, such as the used car dealership, could fade the song out twice: once, then again from full volume. When the game changes the music while a fade is running, the fade now simply goes on to the new song. A test that plays the same order of events gave the second fade before and one fade now.
+- **F5** skips to the next song, as before. **Shift+F5** goes back to the previous one. `GT5_MUSIC_PREV_KEY` gives that its own key.
+
+🎮 **Vibration strength** ([#159](https://github.com/MormonFTP-hub/gt5-recomp/issues/159), lytvynenko98a)
+- A new setting on the launcher's Controls page and in F1: 0 to 200 %, where 100 % is what the game asks for. It works with every controller and changes at once. `PAD_RUMBLE_STRENGTH=60`.
+- Not tried with a real controller here: to be confirmed by players.
+
+🎬 **Frame generation: even distances in races** (dwhittz)
+- The last fix made the menus even (every picture within 1 ms of its time in their log), but not the races. There the port corrected itself only by how late the first picture of each pair came out, and drifted too far the other way: about 14 and 2.5 ms apart where it should have been 8 and 8. It now goes by when both pictures really came out. In a simulation with the times from the log that brings them to about 9.5 and 8.6 ms.
+- For a number that still jumps there is a new switch to try, off by default: `LD_FG_ROOM=1`. The port then sends the card no work just before a picture is due, so it can be shown on time. It may cost a little speed.
+- Not tried on a G-Sync screen here: to be confirmed by players.
+
+🧱 **Black textures on buildings** ([#157](https://github.com/MormonFTP-hub/gt5-recomp/issues/157), gaznik80-coder): not solved yet, but the log will now say why
+- Some buildings at Madrid and Fuji are solid black on one PC. The cause isn't known. Two ways a texture could stay old or empty were found while looking, and are fixed: a change to a small part of a large texture could be missed, and a texture that couldn't be made when memory was short stayed black or white for good.
+- The log now says which textures are still empty a second after they were first drawn (`[tex-empty]`), and whether a file of the game is damaged or too short (`[fs-hole]`).
+- A draw of more than 256 packets lost the rest of it. Seen in the start menu in their log, not in races. Now all of it is drawn.
+
+📯 **The horn that stays on** (Desturno)
+- With tilt steering, one player's horn stayed on until they pressed L3 again. Nothing in the game or the port was found that could hold it, so a new log line, `[horn]`, says at each change whether the horn is on and whether L3 is down. That tells which side holds it.
+
 ## 15 Dec 2026
 
 🏷️ Released as **v0.1.242**

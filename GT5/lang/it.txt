@@ -1493,3 +1493,6 @@ That is only one part of the Sound mod. Choose the whole zip as you downloaded i
 GT5 Sound mod	GT5 Sound mod
 # frame generation only while a replay is on (LD_FRAMEGEN=replay)
 Only in replays	Solo nei replay
+Vibration strength	Intensità della vibrazione
+How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off.	Quanto forte vibra il controller. 100 % è quello che chiede il gioco, 0 la disattiva.
+In the game, F5 skips to the next song of your own music and Shift+F5 goes back to the previous one.	Nel gioco, F5 passa al brano successivo della tua musica e Maiusc+F5 torna al precedente.

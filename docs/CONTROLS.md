@@ -127,6 +127,15 @@ work. It also works with Steam Input or DS4Windows, as long as the port can stil
 | Tilt for full lock, `PS3_TILT_STEER_ANGLE` | 40 | Degrees (10-120): how far to tilt for full steering. Higher is gentler. Near the middle the steering is gentler than further out. |
 | `PS3_TILT_STEER_INVERT=1` | off | The other way round, for a controller that reports its tilt mirrored. |
 
+<a id="vibration-strength"></a>
+
+## Vibration strength
+
+*Vibration strength* on the launcher's Controls page (also F1 > Controls, or `PAD_RUMBLE_STRENGTH`) makes the
+vibration weaker or stronger on any controller. 100 % is what the game asks for, 0 turns it off, and up to
+200 % makes the weak parts stronger; what is already at full strength stays there. It changes at once, so you
+can try it while you drive.
+
 <a id="vibration-both-sides"></a>
 
 ## Vibration on both sides

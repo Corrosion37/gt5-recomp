@@ -169,6 +169,7 @@ extern "C" int music_host_finish_hold(void);       // [bspec]
 extern "C" int music_host_finish_fanfare(void);
 extern "C" void music_host_hold_end(void);
 extern "C" int music_host_next_song(void);         // [musicnext]
+extern "C" int music_host_skip_song(int dir);      // [musicprev] -1: the song before
 extern "C" int music_host_shop_hold(int wait_ms);  // [shops]
 extern "C" void music_host_shop_wait_more(int wait_ms);   // [shops2]
 extern "C" int music_host_shop(int sit, int keep);
@@ -971,6 +972,11 @@ extern "C" int gt5_music_on(void)
 extern "C" void gt5_music_next_song(void)
 {
     if (music_on()) music_host_next_song();
+}
+// [musicprev] (Keroppi, 16 Dec) Shift with that key, or GT5_MUSIC_PREV_KEY: the song before, as a wheel's songprev=.
+extern "C" void gt5_music_prev_song(void)
+{
+    if (music_on()) music_host_skip_song(-1);
 }
 
 // [shops2] gt5_modfiles.cpp's hook on the game's path lookup (any thread): nonzero while a held fade of the player's

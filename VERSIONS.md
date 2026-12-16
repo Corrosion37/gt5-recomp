@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.243](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.243) | 16 Dec 2026 | v0.1.243: vibration strength, one music fade, even frame generation in races, textures (#157, #159) |
 | [v0.1.242](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.242) | 15 Dec 2026 | Steadier tilt steering: motors and a trembling hand no longer shake it, gentler middle, up to 120 degrees |
 | [v0.1.241](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.241) | 15 Dec 2026 | Vibrate on both sides: the right motor follows the left one, opt-in (#154) |
 | [v0.1.240](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.240) | 15 Dec 2026 | DualSense: steer by tilting the controller, and trigger resistance (both opt-in, Controls page) |

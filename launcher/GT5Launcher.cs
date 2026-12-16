@@ -936,6 +936,8 @@ namespace Gt5Launcher
             { "tilt.help", new[] { "DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.", "DualSense 和 DualShock 4：比赛中像方向盘一样转动手柄。左摇杆仍可使用。" } },
             { "tiltangle", new[] { "Tilt for full lock", "满舵所需倾斜角度" } },
             { "tilt.short", new[] { "Tilt steering", "倾斜转向" } },
+            { "rumpct", new[] { "Vibration strength", "振动强度" } },
+            { "rumpct.help", new[] { "How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off.", "手柄振动的强度。100 % 为游戏要求的强度，0 为关闭。" } },
             { "rumboth", new[] { "Vibrate on both sides", "两侧都振动" } },
             { "rumboth.help", new[] { "GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.", "GT5 只使用手柄左侧的马达。开启后，右侧也会同样振动。" } },
             { "dstrig", new[] { "DualSense trigger resistance", "DualSense 扳机阻力" } },
@@ -1458,6 +1460,7 @@ namespace Gt5Launcher
             { "musicshop.help", new[] { "Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.", "在这个 GT 模式画面播放你自己的音乐，代替游戏的音乐。获得车辆画面出现在买车或打开车辆兑换券之后。留空：和以前一样播放游戏自己的音乐。文件夹里没有音乐：使用菜单音乐文件夹。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。" } },
             { "musickeep.help", new[] { "The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.", "正在播放的菜单音乐在这里继续播放，代替这个画面自己的音乐，离开后也继续。优先于上面的文件夹。在 GT Auto，以及从 GT 模式菜单进入获得车辆画面时，游戏加载该画面期间音乐继续播放；如果加载比平时久，音乐仍可能淡出后再恢复。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。" } },
             { "mshuffle", new[] { "Shuffle the music", "随机播放音乐" } },
+            { "mshuffle.help", new[] { "In the game, F5 skips to the next song of your own music and Shift+F5 goes back to the previous one.", "在游戏中，F5 跳到自己音乐的下一首，Shift+F5 返回上一首。" } },
             { "musicopen", new[] { "Open the music folder", "打开音乐文件夹" } },
             { "photodir", new[] { "Photos folder", "照片文件夹" } },
             { "photodir.help", new[] { "Photo Mode's export saves a file here. Empty: the folder named photos beside the game.", "照片模式的导出会在此保存文件。留空：游戏旁名为 photos 的文件夹。" } },
@@ -1890,7 +1893,7 @@ namespace Gt5Launcher
             new[] { "GT5_SPEED", "" }, new[] { "PS3_SKIP_INTRO", "1" }, new[] { "LD_WATCH_DRAW", "" },
             new[] { "LD_FG_METHOD", "" }, new[] { "LD_FRAMEGEN", "" }, new[] { "LD_FRAMEGEN_MULT", "" }, new[] { "LD_RES_TARGET", "" }, new[] { "LD_AA", "" }, new[] { "LD_FILL", "" }, new[] { "LD_CONV_FILTER", "" }, new[] { "GT5_FSR_UP_VERSION", "" }, new[] { "GT5_RENDERER", "" }, new[] { "PS3_TEX_DUMP", "" },
             new[] { "PS3_MOUSE_STEER", "" }, new[] { "PS3_MOUSE_STEER_SENS", "" }, new[] { "PS3_MOUSE_STEER_CENTER", "" },
-            new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_TRIGGERS", "" }, new[] { "PAD_RUMBLE_BOTH", "" },
+            new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_TRIGGERS", "" }, new[] { "PAD_RUMBLE_BOTH", "" }, new[] { "PAD_RUMBLE_STRENGTH", "" },
             new[] { "PS3_KEYS", "" },
             new[] { "PS3_COCKPIT_FOV", "" }, new[] { "PS3_COCKPIT_SEAT", "" }, new[] { "PS3_COCKPIT_HEIGHT", "" },
             new[] { "PS3_COCKPIT_HEAD", "" }, new[] { "PS3_COCKPIT_LEVEL", "" }, new[] { "PS3_COCKPIT_LOOK", "" },
@@ -8711,6 +8714,8 @@ namespace Gt5Launcher
             // A controller's triggers while driving (cellPad.c, PAD_TRIGGERS): as on a PS3 pad (the game's own layout,
             // the default), or throttle and brake.
             y = AddCombo(p, "triggers", null, "PAD_TRIGGERS", new[] { new Choice("", T.Get("triggers.ps3")), new Choice("drive", T.Get("triggers.drive")) }, y);
+            // [strength] #159 (cellPad.c, PAD_RUMBLE_STRENGTH).
+            y = AddNumber(p, "rumpct", "rumpct.help", "PAD_RUMBLE_STRENGTH", 0m, 200m, 10m, 100m, 0, "%", y);
             // [both] GT5 only drives the left motor (cellPad.c, PAD_RUMBLE_BOTH). #154
             y = AddCheck(p, "rumboth", "rumboth.help", "PAD_RUMBLE_BOTH", "1", y);
             // [dstrig] A DualSense's adaptive triggers while driving (cellPad.c, PAD_DS_TRIGGERS).
@@ -9768,7 +9773,7 @@ namespace Gt5Launcher
             // Photo Mode's export (libs/misc/cellPhotoExport_hle.c) saves a file ("" = GT5/photos).
             y = AddCheck(p, "mymusic", "mymusic.help", "GT5_MUSIC", "1", y + 4);
             y = AddText(p, "musicdir", "musicdir.help", "GT5_MUSIC_DIR", 240, y);
-            y = AddCheck(p, "mshuffle", null, "GT5_MUSIC_SHUFFLE", "1", y);
+            y = AddCheck(p, "mshuffle", "mshuffle.help", "GT5_MUSIC_SHUFFLE", "1", y);
             var mo = PageButton(p, T.Get("musicopen"), 250, y, 240);
             mo.Click += delegate
             {

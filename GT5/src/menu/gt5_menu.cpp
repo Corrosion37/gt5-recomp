@@ -48,6 +48,7 @@ extern "C" void gt5_freecam_pad(int connected, unsigned buttons, int lx, int ly,
 // [musicnext] Your own music (GT5/src/gt5_music.cpp): its key for the next song.
 extern "C" int  gt5_music_on(void);
 extern "C" void gt5_music_next_song(void);
+extern "C" void gt5_music_prev_song(void);
 
 namespace gt5m {
 
@@ -140,6 +141,7 @@ struct State {
     bool rec_auto = false;                //        this stop is the time limit's, not the player's
     int rec_max_min = 5;                  // GT5_REC_MAX_MIN, 0 = no limit
     int music_vk = 0;                     // [musicnext] GT5_MUSIC_NEXT_KEY (F5 unless set), 0 = none
+    int musicprev_vk = 0;                 // [musicprev] GT5_MUSIC_PREV_KEY, 0 = none of its own (Shift + the next song's)
     char music_key[32] = "";              //             its name, for the log
     bool music_key_said = false;          //             the key's line went to the log once
     unsigned fc_keys = 0;                 // the flying keys held (gt5_freecam_keys)
@@ -270,13 +272,23 @@ void refresh_settings()
         if (taken) mk = 0;
         if ((mk != s.music_vk || !s.music_key_said) && gt5_music_on()) {
             if (mk) fprintf(stderr, "[music] next song key: %s (GT5_MUSIC_NEXT_KEY): it skips to the next song of your "
-                                    "own music\n", name);
+                                    "own music; with Shift, back to the one before\n", name);
             else if (taken) fprintf(stderr, "[music] no next song key: %s is taken (another of the port's keys, or one "
                                             "you drive with in PS3_KEYS); GT5_MUSIC_NEXT_KEY can name another\n", name);
             else fprintf(stderr, "[music] no next song key (GT5_MUSIC_NEXT_KEY=%s)\n", b);
         }
         s.music_key_said = true;
         s.music_vk = mk;
+        // [musicprev] GT5_MUSIC_PREV_KEY: a key of its own for the song before, by the same rules. Unset: Shift with
+        // the next song's key.
+        gt5_setting_str("GT5_MUSIC_PREV_KEY", b, sizeof b);
+        int pk = b[0] && _stricmp(b, "none") && strcmp(b, "0") && gt5_music_on() ? gt5_kb_vk(b) : 0;
+        if (pk && (pk == s.menu_vk || pk == s.freecam_vk || pk == s.hud_vk || pk == s.shot_vk || pk == s.rec_vk ||
+                   pk == s.music_vk || pk == VK_F11 || pk == VK_ESCAPE || key_in_game_map(b))) {
+            fprintf(stderr, "[music] no key of its own for the previous song: %s is taken; GT5_MUSIC_PREV_KEY can name another\n", b);
+            pk = 0;
+        }
+        s.musicprev_vk = pk;
         snprintf(s.music_key, sizeof s.music_key, "%s", mk ? name : "");
     }
     s.rec_max_min = gt5_setting_int("GT5_REC_MAX_MIN", 5);
@@ -1400,7 +1412,12 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             // [musicnext] its key: the next song of your own music (in a race too; nothing while the game's own
             // music plays). Only reaches here with the window in front and the menu closed.
             if (plain && s.music_vk && (int)wp == s.music_vk) {
-                if (!repeat) gt5_music_next_song();
+                if (!repeat) { if (GetKeyState(VK_SHIFT) < 0) gt5_music_prev_song(); else gt5_music_next_song(); }
+                s.swallow_up_vk = (int)wp;
+                return 1;
+            }
+            if (plain && s.musicprev_vk && (int)wp == s.musicprev_vk) {   // [musicprev]
+                if (!repeat) gt5_music_prev_song();
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }

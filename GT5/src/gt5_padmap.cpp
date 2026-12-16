@@ -74,6 +74,7 @@ extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 extern "C" void cellPad_drive_frame(int play, unsigned accel, unsigned brake, unsigned up, unsigned down,
                                     unsigned accel_full, unsigned brake_full, unsigned jobs);
 extern "C" unsigned long long cellPad_now_ms(void);
+extern "C" unsigned short cellPad_host_buttons(void);   // the first controller's, as on a PS3 pad (bit 1 is L3)
 extern "C" void cellPad_race_pause(int state);   // 1 paused, 0 running, -1 not known
 extern "C" int cellPad_pad_steering(void);       // [padsteer] a controller's stick turns the emulated wheel now
 // gt5_freecam.cpp: ms since GT5 last asked for a race view, -1 not known
@@ -898,6 +899,23 @@ void trace(uint32_t self, uint32_t mode, uint32_t out)
     }
 }
 
+// [horn] The horn stayed on until L3 was pressed again for a player who steers by tilting (Desturno, 16 Dec 2026). The
+// game keeps nothing here: out +0x20 bit 0 is whether a horn button is down at this moment, from the pad's bits to the
+// sound (1.00 and 2.11). So a line at each change says which side holds it: the horn on with L3 down is the controller
+// (or what stands in for it, such as Steam Input), with L3 up the game.
+void horn_note(uint32_t self, uint32_t mode, uint32_t input, uint32_t out)
+{
+    static int was;
+    static unsigned lines;
+    if (!(mode == 1 || mode == 3) || self != s_player_self || !guest_ok(out, 0x24)) return;
+    const int horn = rd8(out + 0x20) & 1, l3 = (cellPad_host_buttons() >> 1) & 1, is = horn | l3 << 1;
+    if (is == was || lines >= 300) return;
+    was = is;
+    lines++;
+    fprintf(stderr, "[horn] t=%llu horn %s, L3 %s (controller type %u)\n", cellPad_now_ms(), horn ? "on" : "off",
+            l3 ? "down" : "up", guest_ok(input, 4) ? rd16(input + 2) : 0u);
+}
+
 void inputport_update(ppu_context* ctx)
 {
     const uint32_t self = (uint32_t)ctx->gpr[3], mode = (uint32_t)ctx->gpr[4];
@@ -911,6 +929,7 @@ void inputport_update(ppu_context* ctx)
         tf(ctx);
     }
     if (s_trace) trace(self, mode, out);
+    horn_note(self, mode, input, out);
 }
 
 // [padsteer] The controller's vibration while its stick steers the emulated G27 (PS3_PAD_STEER, GitHub #154).

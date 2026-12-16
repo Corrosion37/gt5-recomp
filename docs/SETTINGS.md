@@ -21,6 +21,7 @@ the launcher.
 | `PAD_STICK_RANGE=100` | How much of a stick's travel reaches full, in percent (30-100). At `50`, half the travel steers to full lock (and the rest stays at full). For a wheel seen as a pad, or a stick you'd rather barely move. Works with any `PAD_STICK_DEADZONE` except `old`. On the Xbox 360 Wireless Speed Wheel a player uses `75`. |
 | `PAD_MENU_ALL_PADS=0` | The F1 menu reads only the first controller. |
 | `PAD_RUMBLE_GUARD=0` | Don't stop rumble while the F1 menu is open or the game pauses. `PAD_DS_RUMBLE=0`: no rumble on DualSense / DualShock 4. |
+| `PAD_RUMBLE_STRENGTH=60` | [Vibration strength](CONTROLS.md#vibration-strength) in percent (0-200, default 100). |
 | `PAD_RUMBLE_BOTH=1` | [Vibration on both sides](CONTROLS.md#vibration-both-sides): the right motor follows the left one, the only one GT5 uses. |
 | `PAD_CURSOR_CLIP=1` | Keep the mouse in the window while a controller is used. |
 | `PS3_KEYS=...` | Your own keys, see [Your own keys](CONTROLS.md#keyboard-keys). |
@@ -57,6 +58,7 @@ the launcher.
 | `LD_AA_VIEW=1` | Test view for the anti-aliasing modes that use motion vectors (DLSS, DLAA, FSR): `1` the motion vectors as colours, `2` the depth (near white, far black, sky purple), `3` where each vector comes from (green: the object's own, blue: the camera, purple: sky), `4` what a car has just uncovered (yellow) and what moves by itself (green), with DLSS. Shown in place of the 3D picture, HUD on top; F8 saves it. Changes at once. |
 | `LD_FRAMEGEN=replay` | Frame generation only while a replay is on; in races and menus the game shows its own pictures. Launcher and F1: Display > Frame generation > **Only in replays**. `1` is on everywhere. The log says `[framegen] ... a replay: on` and `no replay: off`. DirectX 12 and Vulkan. |
 | `LD_FG_EVEN=0` | Frame generation shows its pictures the way it did before v0.1.235. On by default, the new way shows them at more even distances, which matters most on G-Sync and FreeSync screens. `LD_FG_SPACING=1` writes how far apart the pictures were to the log every 5 seconds (`[fgpace]`). DirectX 12. |
+| `LD_FG_ROOM=1` | With frame generation: the port sends the card less work just before a picture is due, so that the card is free to show it on time. For a frame rate number that still jumps in races. It can cost a little speed. Off by default, and not tried on a real G-Sync screen yet. DirectX 12. |
 | `LD_AA_UNCOVER=0` | Turns off the fix for faint copies of the car on the road behind it with DLSS or DLAA (on by default, since v0.1.237). `2` uses it with FSR too, which doesn't need it in version 3.1. Changes at once. DirectX 12. |
 | `LD_MV_GLASS=0` | Turns off the fix for the cockpit view with DLSS, DLAA or FSR (on by default). With it, the anti-aliasing gets the movement of the road you see through the car's own windows and in its mirrors, not that of the glass. `0` is how it was before. Changes at once; nothing changes with those modes off. |
 | `GT5_HUD_METER`, `GT5_HUD_WIDE` | The game's own race display: which speedometer, and its place on a wide screen, see [Race display](FAQ.md#game-hud). |
