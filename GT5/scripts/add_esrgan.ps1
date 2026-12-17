@@ -16,7 +16,7 @@ Nothing to accept; GT5\deps\esrgan\LICENCES.txt says where the texts are.
   powershell -File GT5\scripts\add_esrgan.ps1 -Path "<your folder>\realesrgan-ncnn-vulkan"
   powershell -File GT5\scripts\add_esrgan.ps1 -Remove            # take it out (a -Path copy is left where it is)
   -NoPause: ask nothing, wait for nothing (for programs). Progress: GT5_ADD lines, see addon_common.ps1.
-Exit code: 0 done, 1 failed (nothing half-fetched is left), 2 skipped (the fetch isn't pinned yet: see $Pin).
+Exit code: 0 done, 1 failed (nothing half-fetched is left), 2 skipped (no SHA-256 in $Pin).
 #>
 param(
     [switch]$Remove,
@@ -29,15 +29,13 @@ $gt5 = Split-Path -Parent $PSScriptRoot
 Initialize-AddOn $gt5 ([bool]$NoPause)
 $dir = Join-Path $gt5 'deps\esrgan'
 
-# The release. PIN ME: the URL is the authors' Windows build of Real-ESRGAN ncnn Vulkan v0.2.5.0 as their release page
-# names it, written from memory and NOT checked here; the SHA-256 is NOT known (this script was written on a PC that
-# may not download programs). Until someone fetches that exact zip once, checks it, and writes its SHA-256 below
-# (64 hex digits) and its size in MB, the fetch says so and stops (exit 2), and -Path still works.
+# The release: the authors' Windows build of Real-ESRGAN ncnn Vulkan v0.2.5.0, from their release page on GitHub.
+# Its SHA-256 goes here before the button is switched on (branch ov/esrgan has it): until then exit 2, and -Path works.
 $Pin = @{
     Name   = 'Real-ESRGAN ncnn Vulkan v0.2.5.0 (20220424)'
-    Url    = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip'   # PIN ME: confirm
-    Sha256 = 'PIN-ME'                                                                                                       # PIN ME: 64 hex digits
-    MB     = 45                                                                                                             # PIN ME: its size
+    Url    = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip'
+    Sha256 = 'PIN-ME'
+    MB     = 45
 }
 $Exe = 'realesrgan-ncnn-vulkan.exe'
 $Need = @($Exe, 'models\realesrgan-x4plus.param', 'models\realesrgan-x4plus.bin')
@@ -93,14 +91,24 @@ Remove-Tree $dir
 New-Item -ItemType Directory -Force $dir | Out-Null
 $zip = Join-Path $dir 'download.zip.part'
 Write-Host "Fetching $($Pin.Name) from $($Pin.Url)"
-$pr = Start-Process -FilePath $curl -ArgumentList @('-L', '--fail', '--silent', '--show-error', '--retry', '2', '-o', "`"$zip`"", "`"$($Pin.Url)`"") -NoNewWindow -PassThru
 $total = [double]$Pin.MB * 1MB
-while (-not $pr.HasExited) {
-    Start-Sleep -Milliseconds 500
-    $have = 0; if (Test-Path -LiteralPath $zip) { $have = (Get-Item -LiteralPath $zip).Length }
-    Send-Add 'fetch' ([math]::Min(80, 80 * $have / [math]::Max(1, $total))) 'Downloading'
+# A connection can crawl for an hour while a new one is quick (seen on 17 Dec 2026: 10 KB a second, then 12 MB). Under
+# 50 KB a second for 20 seconds curl stops, and the next try goes on where it stopped; the last one takes any speed
+# and stops only when nothing comes for a minute.
+$slow = @('--speed-limit', '50000', '--speed-time', '20')
+foreach ($try in 1..8) {
+    if ($try -eq 8) { $slow = @('--speed-limit', '1', '--speed-time', '60') }
+    $pr = Start-Process -FilePath $curl -ArgumentList (@('-L', '--fail', '--silent', '--show-error', '--connect-timeout', '30', '-C', '-') + $slow + @('-o', "`"$zip`"", "`"$($Pin.Url)`"")) -NoNewWindow -PassThru
+    $null = $pr.Handle   # keeps the exit code readable after it ends
+    while (-not $pr.HasExited) {
+        Start-Sleep -Milliseconds 500
+        $have = 0; if (Test-Path -LiteralPath $zip) { $have = (Get-Item -LiteralPath $zip).Length }
+        Send-Add 'fetch' ([math]::Min(80, 80 * $have / [math]::Max(1, $total))) 'Downloading'
+    }
+    $pr.WaitForExit()
+    if ($pr.ExitCode -eq 0 -or $pr.ExitCode -eq 22) { break }   # 22: the server said no
+    if ($try -lt 8) { Write-Host "The download was slow or stopped (curl $($pr.ExitCode)): trying again."; Start-Sleep -Seconds 2 }
 }
-$pr.WaitForExit()
 if ($pr.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $zip)) {
     $code = $pr.ExitCode
     Remove-Tree $dir

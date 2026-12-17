@@ -9880,7 +9880,7 @@ diff --git a/libs/audio/tests/test_audio_ring.c b/libs/audio/tests/test_audio_ri
  }
 diff --git a/libs/hardware/wheel.h b/libs/hardware/wheel.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..b84174b989f48d09123fc94513558feefd12d991
+index 0000000000000000000000000000000000000000..a3e3a2a47a2de1782bb95d5e877c71b684dcf7f2
 --- /dev/null
 +++ b/libs/hardware/wheel.h
 @@ -0,0 +1,139 @@
@@ -10016,7 +10016,7 @@ index 0000000000000000000000000000000000000000..b84174b989f48d09123fc94513558fee
 +unsigned wheel_host_pad_buttons(void);
 +/* [rtakeys] cellPad.c (Windows): 1 << WHEEL_BTN_* of the keys bound to the wheel's +, -, dial and Enter that are
 + * held now (PS3_KEYS wheel_plus ...), 0 = none. wheel_host_read adds them to the wheel the game is shown. */
-+unsigned cellPad_kb_wheel_buttons(void);
++unsigned pad_kb_wheel_buttons(void);
 +
 +#ifdef __cplusplus
 +}
@@ -51312,7 +51312,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..31b5c23da9bc89e2108e252733cc80a3
              return CELL_OK;
 diff --git a/libs/hardware/wheel_host_win.c b/libs/hardware/wheel_host_win.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..d72b3ff60ee596bbde53897709f2eb995de608cc
+index 0000000000000000000000000000000000000000..a2fe9f6213e2915d47ca58eb8d60bbbcf674c18f
 --- /dev/null
 +++ b/libs/hardware/wheel_host_win.c
 @@ -0,0 +1,2856 @@
@@ -51898,7 +51898,7 @@ index 0000000000000000000000000000000000000000..d72b3ff60ee596bbde53897709f2eb99
 +    }
 +    /* [rtakeys] Keys bound to the wheel's own +, -, dial and Enter (PS3_KEYS wheel_*, cellPad.c), on whatever
 +     * wheel the game is shown. */
-+    if (out->connected) out->buttons |= cellPad_kb_wheel_buttons();
++    if (out->connected) out->buttons |= pad_kb_wheel_buttons();
 +    /* The in-game menu has the input: the game gets a centred rim and released pedals, as it gets a
 +     * controller at rest. */
 +    if (out->connected && gt5_menu_input_captured()) {
@@ -91788,7 +91788,7 @@ diff --git a/runtime/spu/spu_coherency.c b/runtime/spu/spu_coherency.c
  #endif
 +unsigned long long spu_coh_unmarked_count(void) { return s_coh_unmarked; }
 diff --git a/libs/input/cellPad.c b/libs/input/cellPad.c
-index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..4910f440b7fca4301ed47f4d0ff15e64d0680336 100644
+index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..623de7f1c3de08823c5432b1e3801671e8870d81 100644
 --- a/libs/input/cellPad.c
 +++ b/libs/input/cellPad.c
 @@ -20,6 +20,9 @@
@@ -92424,7 +92424,7 @@ index afdd93dea436efe8782e33bc7bcd34d26c9a66b9..4910f440b7fca4301ed47f4d0ff15e64
 + * no wheel shown they do nothing. The WHEEL_BTN_* bits held now, for wheel_host_read: */
 +static const int k_kb_wheel_bit[5] = { WHEEL_BTN_PLUS, WHEEL_BTN_MINUS, WHEEL_BTN_DIAL_CW, WHEEL_BTN_DIAL_CCW, WHEEL_BTN_ENTER };
 +static volatile LONG s_kb_wheel;
-+unsigned cellPad_kb_wheel_buttons(void) { return (unsigned)s_kb_wheel; }
++unsigned pad_kb_wheel_buttons(void) { return (unsigned)s_kb_wheel; }
 +/* Key names beyond A-Z, 0-9, F1-F24 and Num0-Num9. The launcher writes these spellings. */
 +static const struct { const char* name; unsigned char vk; } kb_names[] = {
 +    { "Space", VK_SPACE }, { "Enter", VK_RETURN }, { "Tab", VK_TAB }, { "Backspace", VK_BACK },

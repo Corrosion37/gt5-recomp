@@ -9,6 +9,15 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 17 Dec 2026
 
+🏷️ Released as **v0.1.249**
+
+🐧 **Linux and Steam Deck: v0.1.248 didn't build, this one does**
+- The new keyboard keys for a wheel's buttons are Windows only, but their code was also asked for on Linux, so the build stopped at the last step. If you are on v0.1.248 or tried to update to it, just update again.
+
+🛣️ **Lighter detail on heavy tracks** switched on from F1 in the middle of a race now works at once, not only from the next start.
+
+📸 Worth knowing about v0.1.248: in the **free camera** (F6), Z, C and the d-pad's left and right now tilt the picture, P opens Photo Mode, and K, L and Backspace are for camera paths.
+
 🏷️ Released as **v0.1.248**
 
 ⚙️ **A little faster on slow processors** (JohnnyGusta)

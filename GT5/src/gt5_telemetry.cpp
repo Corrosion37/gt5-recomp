@@ -1621,6 +1621,7 @@ extern "C" void gt5_telemetry_start(void)
     gt5_settings_on_change("GT5_HUD_DRIFT", setting_changed, nullptr);   // [drift] (menu/gt5_drift_ui.cpp)
     gt5_settings_on_change("GT5_AUTO_DETAIL", setting_changed, nullptr); // [gov] (refresh asks only on Windows)
     gt5_settings_on_change("GT5_BSPEC_LIGHT", setting_changed, nullptr); // [bspec-light] (the same)
+    gt5_settings_on_change("GT5_HEAVY_TRACKS", setting_changed, nullptr); // [heavy] (the same: from F1 in a race)
     gt5_spotter_start();                                                  // [spotter] (its changes call refresh)
 }
 
