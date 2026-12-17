@@ -3,6 +3,89 @@ PC recompilation	Recompilación para PC
 Play	Jugar
 Display	Pantalla
 Controls	Controles
+Detail	Detalle
+Detail: for slow PCs	Detalle: para PC lentos
+On most PCs the processor sets the pace of this game. Each row here takes work away from it, and the picture gets simpler. Nothing changes until you pick something; every row is also in the game's menu (F1).	En la mayoría de los PC, el procesador marca el ritmo de este juego. Cada fila le quita trabajo, y la imagen se simplifica. Nada cambia hasta que elijas algo; cada fila está también en el menú del juego (F1).
+Resolution (down to 240p), anti-aliasing, shadows and the 30 fps game are on the Display page; the old-console picture is under Colours there.	La resolución (hasta 240p), el antialiasing, las sombras y el juego a 30 fps están en la página Pantalla; la imagen de consola antigua está allí, en Colores.
+Each part on its own	Cada parte por separado
+How much of the picture to give up for speed, in one step. Lighter: simpler cars sooner, plain shadows. Light: also a simpler track, shorter shadows, no cars in reflections, no spectators. Very light: also no car shadows, fewer shadow layers, no rain on the glass, reflections redrawn less often, 720p, half-size textures, the 30 fps game. 1999: the lowest of everything, no mirror, 240p, big pixels. Each step sets the other rows; change one of them and this says Custom.	Cuánta imagen ceder a cambio de velocidad, en un solo paso. Más ligero: coches más simples antes, sombras sencillas. Ligero: además un circuito más simple, sombras más cortas, sin coches en los reflejos, sin espectadores. Muy ligero: además sin sombras de coches, menos capas de sombra, sin lluvia en el cristal, reflejos redibujados menos veces, 720p, texturas a la mitad, el juego a 30 fps. 1999: lo más bajo de todo, sin retrovisor, 240p, píxeles grandes. Cada paso ajusta las demás filas; cambia una de ellas y aquí dirá Personalizado.
+Original	Original
+Lighter	Más ligero
+Light	Ligero
+Very light	Muy ligero
+Custom	Personalizado
+Automatic detail	Detalle automático
+While you drive, the game lowers the least noticeable detail for a while when your PC can't keep up, and brings it back when it can. Your own settings stay as they are.	Mientras conduces, el juego reduce durante un rato el detalle que menos se nota cuando tu PC no da abasto, y lo recupera cuando puede. Tus propios ajustes no cambian.
+Watching B-Spec	Ver B-Spec
+While a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows, and lets other programs go first. Your own settings come back the moment you drive. Replays stay as they are.	Mientras en pantalla hay una carrera que nadie conduce (B-Spec, o la vuelta después de tu llegada), el juego va a 30 fps con coches, circuito y sombras más sencillos, y deja pasar primero a otros programas. Tus propios ajustes vuelven en cuanto conduces. Las repeticiones se quedan como están.
+Cars in a race	Coches en carrera
+The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.	El máximo de coches con que empieza una carrera: menos coches es el mayor ahorro para un procesador lento. Desde la próxima carrera. Las pruebas de licencia, las misiones y otros eventos con sus propios coches los conservan. No en el juego en LAN.
+Car detail	Detalle de vehículos
+How far away cars switch to simpler models. Lower: simpler cars sooner, less work for the processor.	A qué distancia los vehículos pasan a modelos más simples. Más bajo: vehículos simples antes, menos trabajo para el procesador.
+200 % (more detail)	200 % (más detalle)
+50 % (faster)	50 % (más rápido)
+10 % (simplest)	10 % (lo más simple)
+Track detail	Detalle del circuito
+How far away the track's objects switch to simpler models. Lower: simpler scenery sooner, less work for the processor.	A qué distancia los objetos del circuito pasan a modelos más simples. Más bajo: escenario más simple antes, menos trabajo para el procesador.
+Detail distance	Distancia de detalle
+For fast PCs: cars and the track keep their detailed models this much further away. Works on top of Car detail and Track detail.	Para PC rápidos: los vehículos y el circuito conservan sus modelos detallados hasta esta distancia mayor. Se suma a Detalle de vehículos y Detalle del circuito.
+300 % (fast PCs)	300 % (PC rápidos)
+Shadow distance	Distancia de las sombras
+How far from the camera a track's sun shadows reach. Lower: fewer things in the shadow pass, less work for the processor.	Hasta qué distancia de la cámara llegan las sombras del sol en un circuito. Más bajo: menos objetos en la pasada de sombras, menos trabajo para el procesador.
+Shadow layers	Capas de sombra
+A track's sun shadow is drawn in several layers, near to far. Fewer layers: less work, rougher shadows further away. Off: no sun shadows on the track, the least work.	La sombra del sol de un circuito se dibuja en varias capas, de cerca a lejos. Menos capas: menos trabajo, sombras más toscas a lo lejos. Desactivado: sin sombras del sol en el circuito, lo que menos trabajo da.
+Shadows from lamps	Sombras de las farolas
+How many of a track's own lamps cast shadows (night tracks). Fewer: less work for the processor.	Cuántas de las farolas propias de un circuito proyectan sombras (circuitos nocturnos). Menos: menos trabajo para el procesador.
+One lamp	Una farola
+Sun shadows redrawn	Sombras del sol redibujadas
+How often the sun's shadows are redrawn. Less often: less work for the processor, but in a race the shadows of moving cars jump at each redraw and can look like they flicker.	Cada cuánto se redibujan las sombras del sol. Menos veces: menos trabajo para el procesador, pero en carrera las sombras de los coches en movimiento saltan en cada redibujado y pueden parecer un parpadeo.
+Every frame	Cada fotograma
+30 times a second	30 veces por segundo
+15 times a second	15 veces por segundo
+8 times a second	8 veces por segundo
+Far shadows redrawn	Redibujado de sombras lejanas
+How often the sun's shadows further from the camera are redrawn. The shadows near the camera are still redrawn every frame. Less often: less work for the processor; far shadows lag a little behind moving cars.	Cada cuánto se redibujan las sombras del sol más alejadas de la cámara. Las sombras cerca de la cámara se siguen redibujando en cada fotograma. Menos a menudo: menos trabajo para el procesador; las sombras lejanas se retrasan un poco respecto a los coches en movimiento.
+Every 2nd frame	Cada 2 fotogramas
+Every 3rd frame	Cada 3 fotogramas
+Every 4th frame	Cada 4 fotogramas
+Reflections redrawn	Reflejos redibujados
+How often the surroundings mirrored in the cars' paint are redrawn. Less often: less work for the processor; the reflections lag a little.	Cada cuánto se redibuja el entorno reflejado en la pintura de los coches. Menos veces: menos trabajo para el procesador; los reflejos van un poco retrasados.
+Simplest models	Modelos más simples
+On a track everything, the cars too, is drawn as its simplest model at any distance. The plainest picture, the least work.	En un circuito todo, también los coches, se dibuja con su modelo más simple a cualquier distancia. La imagen más sencilla, el menor trabajo.
+No rear-view mirror	Sin retrovisor
+The picture in the rear-view mirrors of the cockpit view and the bumper view is not drawn, so the game no longer draws the track a second time looking back. The mirror housings are part of the car and still show.	No se dibuja la imagen de los retrovisores en la vista de cabina ni en la de parachoques, así el juego deja de dibujar el circuito una segunda vez mirando atrás. Las carcasas de los retrovisores son parte del coche y siguen visibles.
+No spectators	Sin espectadores
+The crowd at the trackside is not drawn.	No se dibuja el público junto a la pista.
+No rain and dirt on the glass	Sin lluvia ni suciedad en el cristal
+The cockpit view's rain drops and dirt on the car windows are not run: less work for the processor in that view. The glass itself is still drawn, wet tracks included.	No se ejecutan las gotas de lluvia y la suciedad de las ventanillas en la vista de cabina: menos trabajo para el procesador en esa vista. Los cristales se siguen dibujando, también en circuitos mojados.
+No car interiors	Sin interiores de coche
+The cars of a race are loaded without their cockpit interior, the game's own lighter setting. From the next race. Experimental: the cockpit view may look empty.	Los coches de una carrera se cargan sin el interior de la cabina, el ajuste ligero del propio juego. Desde la próxima carrera. Experimental: la vista de cabina puede verse vacía.
+Cars cast no shadows	Los coches no proyectan sombras
+The cars are left out of the shadow pass: less work for the processor. The track's own shadows stay.	Los coches no se dibujan en la pasada de sombras: menos trabajo para el procesador. Las sombras del propio circuito se mantienen.
+Car shadows	Sombras de los coches
+Which cars cast a shadow. Fewer: less work for the processor. Your car keeps its shadow; the cars furthest away lose theirs first.	Qué coches proyectan sombra. Menos: menos trabajo para el procesador. Tu coche conserva su sombra; los coches más lejanos la pierden primero.
+Every car	Todos los coches
+Yours and the 5 nearest	El tuyo y los 5 más cercanos
+Yours and the 3 nearest	El tuyo y los 3 más cercanos
+Yours and the nearest	El tuyo y el más cercano
+Only yours	Solo el tuyo
+Car shadow distance	Distancia de las sombras de los coches
+Cars further from the camera than this cast no shadow. Your car keeps its shadow.	Los coches más lejos de la cámara que esto no proyectan sombra. Tu coche conserva su sombra.
+Any distance	Cualquier distancia
+Simplest cars in shadows	Coches más simples en las sombras
+The cars' shadows are drawn from their simplest models: less work for the processor. The cars themselves look as before.	Las sombras de los coches se dibujan con sus modelos más simples: menos trabajo para el procesador. Los coches se ven igual que antes.
+No cars in reflections	Sin coches en los reflejos
+Other cars don't show in a car's paint and glass: less work for the processor. The track still does.	Los demás coches no aparecen en la pintura ni en los cristales de un coche: menos trabajo para el procesador. El circuito sí.
+Texture detail	Detalle de texturas
+Smaller textures on cars and tracks: a little less work for a slow graphics chip, and the look of an older game.	Texturas más pequeñas en coches y circuitos: algo menos de trabajo para un chip gráfico lento, y el aspecto de un juego más antiguo.
+Full	Completo
+Half	La mitad
+Quarter	Un cuarto
+Eighth	Un octavo
+Texture filtering	Filtrado de texturas
+Sharp pixels: the textures on cars and tracks are not smoothed, as on a 1990s console. Only a look.	Píxeles nítidos: las texturas de coches y circuitos no se suavizan, como en una consola de los 90. Solo es un estilo.
+Smooth	Suave
+Sharp pixels	Píxeles nítidos
 Game	Juego
 Updates	Actualizaciones
 Help	Ayuda
@@ -64,6 +147,8 @@ As the game draws them	Como los dibuja el juego
 The reflections in the cars' paint, drawn at 2 or 4 times the PS3's size each way, so they look less blocky on a big screen. A little more work for the graphics card.	Los reflejos en la pintura de los coches, dibujados a 2 o 4 veces el tamaño de la PS3 en cada dirección, para que se vean menos pixelados en una pantalla grande. Un poco más de trabajo para la tarjeta gráfica.
 Asynchronous shader loading	Carga asíncrona de shaders
 On	Activado
+Prepare shaders before playing	Preparar shaders antes de jugar
+After an update or a settings change, the shaders this PC has used are made before the game starts, so races stutter less. Off: the game makes them when it first needs them.	Tras una actualización o un cambio de ajustes, los shaders que este PC ya ha usado se preparan antes de que empiece el juego, así las carreras tienen menos tirones. Desactivado: el juego los crea cuando los necesita por primera vez.
 NVIDIA DLSS	NVIDIA DLSS
 From NVIDIA, about 60 MB. Adding it accepts [[NVIDIA's licence]].	De NVIDIA, unos 60 MB. Al agregarlo aceptas [[la licencia de NVIDIA]].
 NVIDIA's software, under [[NVIDIA's licence]].	Software de NVIDIA, bajo [[la licencia de NVIDIA]].
@@ -83,9 +168,24 @@ Remove	Quitar
 Removing...	Quitando...
 Screen shape	Formato de pantalla
 Auto (your monitor)	Auto (tu monitor)
+Game's video mode	Modo de vídeo del juego
+On a screen wider than 16:9, the game's 720p mode draws races at the full width, so they are sharper across. Not every screen is drawn wide, and the screens before a race take more graphics card time. Resolution sets how sharp either mode is drawn.	En una pantalla más ancha que 16:9, el modo 720p del juego dibuja las carreras a todo lo ancho, así que se ven más nítidas a lo ancho. No todas las pantallas se dibujan anchas, y las pantallas antes de una carrera piden más a la tarjeta gráfica. La resolución decide la nitidez de los dos modos.
+1080p (default)	1080p (predeterminado)
+720p, drawn wide on wide screens	720p, dibujado ancho en pantallas anchas
+Fill the screen	Llenar la pantalla
+On (no black border)	Activado (sin borde negro)
+Off (sharper, black border)	Desactivado (más nítido, borde negro)
+Sharp final picture	Imagen final nítida
+The game's last copy of the 3D picture to the screen is read sharp instead of smoothed. Small bright details, such as distant lamp posts or rain drops on the windscreen, can break into dots and squares. No difference with DLSS, FSR or SMAA. From the next start.	La última copia de la imagen 3D a la pantalla se lee nítida en vez de suavizada. Los detalles pequeños y brillantes, como farolas lejanas o gotas de lluvia en el parabrisas, pueden romperse en puntos y cuadrados. Sin diferencia con DLSS, FSR o SMAA. Desde el próximo inicio.
+AMD FSR version	Versión de AMD FSR
+FSR 4 (Radeon RX 6000 or newer)	FSR 4 (Radeon RX 6000 o más nueva)
+For AMD FSR under Anti-aliasing. FSR 4 looks better and costs more speed than FSR 3.1. It runs on a Radeon RX 6000, 7000 or 9000 with AMD's driver 26.10.1 or newer; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.	Para AMD FSR en Antialiasing. FSR 4 se ve mejor que FSR 3.1 y cuesta más velocidad. Funciona en una Radeon RX 6000, 7000 o 9000 con el controlador de AMD 26.10.1 o más nuevo; cualquier otra tarjeta sigue con FSR 3.1. Desde el próximo inicio. Mientras juegas, el menú F1 dice bajo Antialiasing qué versión se usa.
 Window	Ventana
 Maximized window	Ventana maximizada
 Borderless full screen	Pantalla completa sin bordes
+Monitor	Monitor
+Where the mouse is	Donde esté el ratón
+(main)	(principal)
 Window size	Tamaño de ventana
 Default	Predeterminado
 Frame rate	Tasa de fotogramas
@@ -160,12 +260,110 @@ Opens a party with you as the host. Then press Play and create the room in the g
 Copies a line with the code to paste in Discord.	Copia una línea con el código para pegarla en Discord.
 Leaves the party. If you are the host, the party closes for everyone.	Sales del grupo. Si eres el anfitrión, el grupo se cierra para todos.
 Everyone in the party, with their connection and ping to you.	Todos los del grupo, con su conexión y su ping contigo.
+Who can find it	Quién puede encontrarlo
+Public (listed)	Público (en la lista)
+Private (code only)	Privado (solo con código)
+Show my name in public lists	Mostrar mi nombre en las listas públicas
+Hidden driver	Piloto oculto
+{0} open  ·  {1} players	{0} abiertos  ·  {1} jugadores
+Drivers: {0}	Pilotos: {0}
+This party has a password: type it next to Password, then press Join.	Este grupo tiene contraseña: escríbela junto a Contraseña y pulsa Unirse.
+your name is hidden in public lists	tu nombre está oculto en las listas públicas
+through the lobby relay	a través del relé del lobby
+through a relay server	a través de un servidor de relé
+can't be reached yet	aún no se puede conectar
+Can't reach {0} yet: no direct path has worked so far. The link keeps trying by itself. If it stays like this, the help (?) on this page has what to try.	Aún no se puede conectar con {0}: hasta ahora no ha funcionado ninguna ruta directa. La conexión sigue intentándolo sola. Si sigue así, la ayuda (?) de esta página explica qué probar.
+Can't reach {0} yet: there is no direct path, and the lobby relay isn't available right now. The link keeps trying by itself.	Aún no se puede conectar con {0}: no hay ruta directa y el relé del lobby no está disponible ahora. La conexión sigue intentándolo sola.
+Public: the party is in the list for everyone. Private: it isn't in any list, and players join with its code (Copy invite puts it on the clipboard).	Público: el grupo aparece en la lista para todos. Privado: no aparece en ninguna lista y los jugadores se unen con su código (Copiar invitación lo copia al portapapeles).
+Untick to show as "Hidden driver" in public lists. The members of your party still see your name.	Desmárcalo para aparecer como "Piloto oculto" en las listas públicas. Los miembros de tu grupo siguen viendo tu nombre.
+Kick	Expulsar
+Kick {0} from the party	Expulsar a {0} del grupo
+Kick a player	Expulsar a un jugador
+Kick {0} from the party? They can't join this party again from the same internet connection for 30 minutes.	¿Expulsar a {0} del grupo? No podrá volver a unirse a este grupo desde la misma conexión a internet durante 30 minutos.
+{0} was kicked from the party.	{0} fue expulsado del grupo.
+Couldn't kick {0}: {1}	No se pudo expulsar a {0}: {1}
+Everyone in the party, with their connection and ping to you. As the host, you can kick a player with the Kick button on their row, or with a right-click.	Todos los del grupo, con su conexión y su ping contigo. Como anfitrión, puedes expulsar a un jugador con el botón Expulsar de su fila o con clic derecho.
+The host removed you from the party. You can join other parties right away, and this one again after 30 minutes.	El anfitrión te sacó del grupo. Puedes unirte a otros grupos ahora mismo, y a este de nuevo dentro de 30 minutos.
+You were removed from the party.	Te sacaron del grupo.
+This party was closed.	Este grupo se cerró.
+Your place in the party was given up: this PC was out of touch for more than 2 minutes.	Tu lugar en el grupo se liberó: este PC estuvo sin contacto más de 2 minutos.
+Couldn't open the party: {0}	No se pudo abrir el grupo: {0}
+The lobby relay is paused for you for 10 minutes: too much was sent through it at once. Direct connections still work, and the relay comes back by itself.	El relé del lobby está en pausa para ti durante 10 minutos: se envió demasiado por él de una vez. Las conexiones directas siguen funcionando, y el relé vuelve solo.
+This party has used its share of the lobby relay for today. It works again at {0}. Direct connections still work.	Este grupo ya usó su parte del relé del lobby por hoy. Vuelve a funcionar a las {0}. Las conexiones directas siguen funcionando.
+Your internet connection has used its share of the lobby relay for today. It works again at {0}. Direct connections still work.	Tu conexión a internet ya usó su parte del relé del lobby por hoy. Vuelve a funcionar a las {0}. Las conexiones directas siguen funcionando.
+The lobby relay has reached today's limit for everyone. It works again at {0}. Direct connections still work.	El relé del lobby llegó al límite de hoy para todos. Vuelve a funcionar a las {0}. Las conexiones directas siguen funcionando.
+The lobby relay isn't available right now. The link tries again by itself.	El relé del lobby no está disponible ahora. La conexión vuelve a intentarlo sola.
+Parties can't be opened from this internet connection.	No se pueden abrir grupos desde esta conexión a internet.
+Parties can't be joined from this internet connection.	No se puede unir a grupos desde esta conexión a internet.
+This internet connection already has 3 open parties. Close one first.	Esta conexión a internet ya tiene 3 grupos abiertos. Cierra uno primero.
+Too many new parties from this internet connection in the last hour. Try again later.	Demasiados grupos nuevos desde esta conexión a internet en la última hora. Inténtalo más tarde.
+Too many tries to join from this internet connection. Wait a few minutes and try again.	Demasiados intentos de unirse desde esta conexión a internet. Espera unos minutos e inténtalo de nuevo.
+The host removed you from this party. You can join it again after 30 minutes.	El anfitrión te sacó de este grupo. Puedes volver a unirte dentro de 30 minutos.
+Too many wrong passwords for this party. Wait a few minutes and try again.	Demasiadas contraseñas incorrectas para este grupo. Espera unos minutos e inténtalo de nuevo.
+Too many wrong passwords from this internet connection. Wait a few minutes and try again.	Demasiadas contraseñas incorrectas desde esta conexión a internet. Espera unos minutos e inténtalo de nuevo.
+Too many players from this internet connection are in parties already.	Ya hay demasiados jugadores de esta conexión a internet en grupos.
+Wrong password.	Contraseña incorrecta.
+There is no open party with that code.	No hay ningún grupo abierto con ese código.
+The party is full.	El grupo está lleno.
+The party list is full right now. Try again later.	La lista de grupos está llena ahora. Inténtalo más tarde.
 Player name	Nombre de jugador
 The name the game shows on GT Life and beside the other drivers in a race, up to 16 characters. Empty: User. Used from the next start of the game.	El nombre que el juego muestra en GT Life y junto a los demás pilotos en una carrera, hasta 16 caracteres. Vacío: User. Se usa desde el próximo inicio del juego.
+Find my best settings	Buscar mis mejores ajustes
+A starting point from this PC's parts and from how your last drive ran. You see every change before it is made.	Un punto de partida a partir de las piezas de este PC y de cómo fue tu última conducción. Ves cada cambio antes de que se haga.
+Suggestions from your PC's parts and from how your last drive ran. Nothing changes until you press Apply. Controls, sound, mods and the number of cars are never touched.	Sugerencias a partir de las piezas de tu PC y de cómo fue tu última conducción. Nada cambia hasta que pulses Aplicar. Los controles, el sonido, los mods y el número de coches nunca se tocan.
+Your PC	Tu PC
+Processor: {0} ({1} cores, {2} threads)	Procesador: {0} ({1} núcleos, {2} hilos)
+Processor: {0} ({1} threads)	Procesador: {0} ({1} hilos)
+Graphics card: {0}	Tarjeta gráfica: {0}
+Graphics card: {0}, {1} GB of its own memory	Tarjeta gráfica: {0}, {1} GB de memoria propia
+Screen: {0} x {1} at {2} Hz	Pantalla: {0} x {1} a {2} Hz
+Your last drive	Tu última conducción
+No drive to read yet. Drive any race for half a minute, close the game and open this again: the suggestions then also use how it ran.	Aún no hay ninguna conducción que leer. Corre cualquier carrera durante medio minuto, cierra el juego y vuelve a abrir esto: entonces las sugerencias también tendrán en cuenta cómo fue.
+The last session had less than half a minute of driving: drive a little longer for a reading.	La última sesión tuvo menos de medio minuto de conducción: conduce un poco más para obtener una lectura.
+While you drove: {0} frames a second on average, {1} at the slowest moments (the game aims for {2}).	Mientras conducías: {0} fotogramas por segundo de media, {1} en los momentos más lentos (el juego apunta a {2}).
+Your settings changed after that drive, so the list below starts from your PC's parts. Drive once more for a reading of the new ones.	Tus ajustes cambiaron después de esa conducción, así que la lista de abajo parte de las piezas de tu PC. Conduce una vez más para tener una lectura de los nuevos.
+What set the pace: the processor. The graphics card had time to spare.	Lo que marcó el ritmo: el procesador. A la tarjeta gráfica le sobraba tiempo.
+What set the pace: the graphics card. The processor had time to spare.	Lo que marcó el ritmo: la tarjeta gráfica. Al procesador le sobraba tiempo.
+Both the processor and the graphics card were busy.	Tanto el procesador como la tarjeta gráfica estaban ocupados.
+Your PC kept up: the game held its frame rate the whole drive.	Tu PC aguantó el ritmo: el juego mantuvo su tasa de fotogramas toda la conducción.
+These settings fit it well.	Estos ajustes le van bien.
+The numbers don't point at one part. In this game it is usually the processor.	Los números no señalan una pieza concreta. En este juego suele ser el procesador.
+From your last drive	Según tu última conducción
+From your PC's parts	Según las piezas de tu PC
+Suggested from your last drive	Sugerido según tu última conducción
+Suggested from your PC's parts	Sugerido según las piezas de tu PC
+Nothing to change: your settings already fit.	Nada que cambiar: tus ajustes ya encajan.
+Apply	Aplicar
+Keep mine	Dejar los míos
+Undo	Deshacer
+Done. Undo puts back what you had before.	Hecho. Deshacer devuelve lo que tenías antes.
+Your earlier settings are back.	Tus ajustes anteriores han vuelto.
+Takes work off the processor, which sets the pace on most PCs in this game.	Le quita trabajo al procesador, que marca el ritmo en la mayoría de los PC en este juego.
+This PC can take the game's full detail.	Este PC puede con todo el detalle del juego.
+Lighter work for the graphics card.	Menos trabajo para la tarjeta gráfica.
+Matches your screen and graphics card.	Se ajusta a tu pantalla y tu tarjeta gráfica.
+Draws fewer pixels and sharpens them back up: 4K for less work.	Dibuja menos píxeles y los vuelve a afinar: 4K con menos trabajo.
+Smooths jagged edges for very little work.	Suaviza los bordes dentados con muy poco trabajo.
+Saves the graphics card some work.	Ahorra algo de trabajo a la tarjeta gráfica.
+Makes a picture between each two, so the screen shows 60 again.	Crea una imagen entre cada dos, para que la pantalla vuelva a mostrar 60.
+Replays play smoother on your fast screen; races stay as they are.	Las repeticiones se ven más fluidas en tu pantalla rápida; las carreras quedan como están.
+Making extra pictures takes graphics card time that is better spent on the game.	Crear imágenes extra le quita a la tarjeta gráfica un tiempo que es mejor dedicar al juego.
+The game's own 30 fps: real speed, with a third less work for the processor.	Los 30 fps propios del juego: velocidad real, con un tercio menos de trabajo para el procesador.
+This step runs at 60 fps.	Este nivel va a 60 fps.
+Lowers the least noticeable detail only in the moments your PC can't keep up.	Baja el detalle menos visible solo en los momentos en que tu PC no da abasto.
+Your PC had time to spare: a little more detail.	A tu PC le sobraba tiempo: un poco más de detalle.
+The processor set the pace on your last drive.	El procesador marcó el ritmo en tu última conducción.
+The graphics card set the pace on your last drive.	La tarjeta gráfica marcó el ritmo en tu última conducción.
+Fewer cars in a race (on this page) saves the most work for the processor. That one is your choice, so it isn't changed here.	Menos coches en una carrera (en esta página) es lo que más trabajo ahorra al procesador. Eso lo eliges tú, así que aquí no se cambia.
+A lower resolution (Display page) gives the graphics card the most room.	Una resolución más baja (página Pantalla) es lo que más margen da a la tarjeta gráfica.
+Last time the game ran on {0}. On a laptop, Windows can be told to use the faster graphics card for gt5.exe (Settings > System > Display > Graphics).	La última vez el juego funcionó con {0}. En un portátil, se le puede decir a Windows que use la tarjeta gráfica más rápida para gt5.exe (Configuración > Sistema > Pantalla > Gráficos).
 60 fps	60 fps
 30 fps	30 fps
+For PCs that can't hold 60: the game draws 30 pictures a second and still runs at real speed, with less work for the processor.	Para PC que no mantienen 60: el juego dibuja 30 imágenes por segundo y sigue funcionando a velocidad real, con menos trabajo para el procesador.
+Frame generation, the next row, can make a picture between each two, so the screen shows 60 again.	La generación de fotogramas, en la fila siguiente, puede crear una imagen entre cada dos, para que la pantalla vuelva a mostrar 60.
 Frame generation	Generación de fotogramas
 Multiplier	Multiplicador
+Only in replays	Solo en repeticiones
 Generator	Generador
 Auto (best available)	Auto (el mejor disponible)
 Built-in	Integrado
@@ -187,9 +385,23 @@ Vulkan (experimental)	Vulkan (experimental)
 Greyed settings need DirectX 12.	Los ajustes en gris requieren DirectX 12.
 Camera	Cámara
 As in the game	Como en el juego
+Camera preset	Preajuste de cámara
+A preset is the camera settings below under one name: pick one to apply it, then change anything you like. Save keeps the settings as they are now as a preset of your own.	Un preajuste reúne los ajustes de cámara de abajo bajo un nombre: elige uno para aplicarlo y luego cambia lo que quieras. Guardar conserva los ajustes actuales como un preajuste tuyo.
+Your own settings	Tus propios ajustes
+Steering wheel: narrow and steady	Volante: vista estrecha y estable
+Wide view	Vista amplia
+Steady view	Vista estable
+Controller: look into turns	Mando: mirar hacia la curva
+Save as a preset	Guardar como preajuste
 Cockpit field of view	Campo de visión en cabina
 Outside views' field of view	Campo de visión en vistas exteriores
 Bumper, roof and chase views.	Vistas de parachoques, techo y persecución.
+Chase view distance	Distancia de la cámara de persecución
+Against each car's own. Lower is closer.	Respecto a la de cada coche. Menos es más cerca.
+Chase view height	Altura de la cámara de persecución
+Against each car's own. Lower is nearer the road.	Respecto a la de cada coche. Menos es más cerca del suelo.
+Look around with the right stick	Mirar alrededor con el joystick derecho
+The controller's right stick swings the chase camera around your car and turns the bumper, cockpit and roof views to the side; let go and it swings back.	El joystick derecho del mando gira la cámara de persecución alrededor de tu coche y gira hacia un lado las vistas de parachoques, cabina y techo; al soltarlo, vuelve.
 {0}° wider	{0}° más amplio
 {0}° narrower	{0}° más estrecho
 Seat forward / back	Asiento adelante / atrás
@@ -205,6 +417,95 @@ Keep the horizon level	Mantener el horizonte nivelado
 The cockpit view turns with the car but never tilts sideways.	La vista de cabina gira con el vehículo pero nunca se inclina hacia los lados.
 Look into turns	Mirar hacia las curvas
 The cockpit view turns toward the steering (wheel, mouse steering or stick), this far at full lock.	La vista de cabina gira hacia donde diriges (volante, dirección con mouse o joystick); este es el giro con la dirección a tope.
+Trophies	Trofeos
+Trophies...	Trofeos...
+Trophies: {0} of {1}	Trofeos: {0} de {1}
+{0} of {1} earned	{0} de {1} conseguidos
+Processors {0} gave wrong answers in a check on {1}: the game and the build tools keep off them.	Los procesadores {0} dieron resultados erróneos en una comprobación del {1}: el juego y las herramientas de compilación no los usan.
+Processor {0} gave wrong answers in a check on {1}: the game and the build tools keep off it.	El procesador {0} dio resultados erróneos en una comprobación del {1}: el juego y las herramientas de compilación no lo usan.
+{0} and {1}	{0} y {1}
+Check again	Comprobar de nuevo
+What to do	Qué hacer
+Checking the processors	Comprobando los procesadores
+The processors were checked again.	Los procesadores se han comprobado de nuevo.
+The game's own trophies, earned as you play. They are kept on this PC (GT5\\gamedata\\trophies) and are not sent to PlayStation Network.	Los trofeos del propio juego, que se consiguen al jugar. Se guardan en este PC (GT5\\gamedata\\trophies) y no se envían a PlayStation Network.
+Hidden trophy	Trofeo oculto
+Keep playing to find out.	Sigue jugando para descubrirlo.
+Earned	Conseguido
+Platinum	Platino
+Gold	Oro
+Silver	Plata
+Bronze	Bronce
+Head tracking	Seguimiento de cabeza
+Your own head turns the driver's in the cockpit view. Needs OpenTrack on this PC (or a phone app) with its output set to "UDP over network", address 127.0.0.1 (a phone: this PC's address), and the port below. README: Head tracking.	Tu propia cabeza gira la del piloto en la vista de cabina. Necesita OpenTrack en este PC (o una app de móvil) con la salida en "UDP over network", dirección 127.0.0.1 (un móvil: la dirección de este PC) y el puerto de abajo. README: Head tracking.
+On: a tracker on this PC	Activado: un rastreador en este PC
+On: from the network too (phone app)	Activado: también desde la red (app de móvil)
+Head tracking port	Puerto del seguimiento de cabeza
+Colours	Colores
+Colour look	Estilo de color
+Changes the colours of the whole picture, the game's own menus included. The four numbers below work on top of it. DirectX 12 only, and not with frame generation. README: Colour look.	Cambia los colores de toda la imagen, incluidos los menús del propio juego. Los cuatro números de abajo se aplican encima. Solo con DirectX 12, y no con generación de fotogramas. README: Colour look.
+Vivid	Vivo
+Warm	Cálido
+Cool	Frío
+Soft	Suave
+Black and white	Blanco y negro
+Colour strength	Intensidad del color
+Contrast	Contraste
+Brightness	Brillo
+Warmth	Calidez
+Colour strength and Contrast: 100 is the game's own. Brightness and Warmth: 0 is the game's own; a higher Warmth is more red, a lower one more blue.	Intensidad del color y Contraste: 100 es lo del propio juego. Brillo y Calidez: 0 es lo del propio juego; una Calidez más alta es más roja, una más baja, más azul.
+In a race	En carrera
+Speedometer in a race	Velocímetro en carrera
+The game shows two round dials in the bumper view and a digital row in the others. This picks one of them for every view.	El juego muestra dos relojes redondos en la vista de parachoques y una fila digital en las demás. Aquí eliges uno de los dos para todas las vistas.
+Round dials	Relojes redondos
+Digital	Digital
+Race display on a wide screen	Información de carrera en pantalla ancha
+With a picture wider than 16:9, the lap, the map and the tyres move out to the left, the times and the rev counter to the right. The round dials and the messages stay in the middle.	Con una imagen más ancha que 16:9, la vuelta, el mapa y los neumáticos se mueven hacia la izquierda, y los tiempos y el cuentarrevoluciones hacia la derecha. Los relojes redondos y los mensajes se quedan en el centro.
+At the edges	En los bordes
+Halfway to the edges	A medio camino de los bordes
+Show pedals and steering	Mostrar pedales y dirección
+In a race, bottom right: the steering above, the brake to the left and the accelerator to the right.	En carrera, abajo a la derecha: arriba la dirección, el freno a la izquierda y el acelerador a la derecha.
+Show lap time difference	Mostrar diferencia de tiempo por vuelta
+Radar	Radar
+In a race, a small view from above: your car red in the middle, the cars around it blue (amber when beside you), rings at half the range and at the range.	En carrera, una pequeña vista desde arriba: tu coche en rojo en el centro, los coches de alrededor en azul (ámbar cuando están a tu lado), con anillos a la mitad del alcance y en el alcance.
+While driving	Al conducir
+Only with a car close by	Solo con un coche cerca
+Radar range	Alcance del radar
+How far the radar looks around your car. Cars farther away are left out.	Hasta dónde mira el radar alrededor de tu coche. Los coches más lejanos no se muestran.
+Radar position	Posición del radar
+Left	Izquierda
+Right	Derecha
+Bottom middle	Abajo en el centro
+Radar size	Tamaño del radar
+Small	Pequeño
+Normal	Normal
+Large	Grande
+Radar style	Estilo del radar
+Standard: rings, the other cars blue (amber beside you). Crosshair: lines through your car, faint rings, light grey cars, and an orange cone toward any car close beside, behind or ahead of you. Minimal: no background, only the cars and a red cone.	Estándar: anillos, los demás coches en azul (ámbar a tu lado). Cruz: líneas que cruzan tu coche, anillos tenues, coches gris claro y un cono naranja hacia cualquier coche cerca a tu lado, detrás o delante. Mínimo: sin fondo, solo los coches y un cono rojo.
+Crosshair	Cruz
+Minimal	Mínimo
+Top middle	Arriba en el centro
+Own place	Lugar propio
+Own place: the two rows below say where, in percent of the picture.	Lugar propio: las dos filas de abajo dicen dónde, en porcentaje de la imagen.
+Own place: left to right	Lugar propio: de izquierda a derecha
+0 % is the left edge, 50 % the middle, 100 % the right edge. The whole radar stays on the picture.	0 % es el borde izquierdo, 50 % el centro, 100 % el borde derecho. El radar siempre queda entero en la imagen.
+Own place: top to bottom	Lugar propio: de arriba abajo
+0 % is the top edge, 50 % the middle, 100 % the bottom edge. The whole radar stays on the picture.	0 % es el borde superior, 50 % el centro, 100 % el borde inferior. El radar siempre queda entero en la imagen.
+This lap against your best whole lap of this drive, at the same place on the track. It shows from the lap after your first whole lap.	Esta vuelta frente a tu mejor vuelta completa de esta sesión, en el mismo punto del circuito. Aparece a partir de la vuelta siguiente a tu primera vuelta completa.
+Send car data to other programs	Enviar datos del coche a otros programas
+For dashboards, rev lights and bass shakers: revs, speed, gear, pedals and lap times go out over UDP while you drive. README: Car data for other programs.	Para tableros, luces de revoluciones y vibradores: las revoluciones, la velocidad, la marcha, los pedales y los tiempos de vuelta salen por UDP mientras conduces. README: Car data for other programs.
+DiRT Rally format (SimHub, port 20777)	Formato DiRT Rally (SimHub, puerto 20777)
+OutGauge format (rev lights, port 4444)	Formato OutGauge (luces de revoluciones, puerto 4444)
+Old-console picture	Imagen de consola antigua
+Big square pixels and fewer colours, like a late-1990s console. Only a look: the game does not run faster with it. Not with frame generation.	Píxeles cuadrados grandes y menos colores, como una consola de finales de los 90. Solo es un estilo: el juego no va más rápido con él. No con la generación de fotogramas.
+480 lines	480 líneas
+360 lines	360 líneas
+240 lines (1999)	240 líneas (1999)
+144 lines	144 líneas
+Discord application ID	ID de aplicación de Discord
+Shows the game on your Discord profile while you play: the time played, and on track the lap and your position. Make an application at discord.com/developers/applications (its name is what Discord shows) and paste its Application ID here. Empty: off. Used from the next start of the game. README: Discord.	Muestra el juego en tu perfil de Discord mientras juegas: el tiempo jugado y, en pista, la vuelta y tu posición. Crea una aplicación en discord.com/developers/applications (su nombre es lo que muestra Discord) y pega aquí su Application ID. Vacío: desactivado. Se usa desde el próximo inicio del juego. README: Discord.
+Send it to	Enviarlo a
+Empty: this PC. Another PC or a phone on your network: its address, such as 192.168.1.20. A port can follow: 192.168.1.20:20777.	Vacío: este PC. Otro PC o un móvil de tu red: su dirección, por ejemplo 192.168.1.20. Puede seguir un puerto: 192.168.1.20:20777.
 Triggers	Gatillos
 Throttle and brake	Acelerador y freno
 As on a PS3 pad	Como en un mando de PS3
@@ -220,13 +521,27 @@ Don't look for a wheel	No buscar volante
 Wheel rotation	Rotación del volante
 Force feedback strength	Intensidad del force feedback
 Forces push the wrong way (invert)	Las fuerzas empujan al revés (invertir)
+Pedal dead zone	Zona muerta de los pedales
 Steer with the mouse	Conducir con el mouse
 Mouse steering speed	Velocidad de dirección con mouse
-Normal	Normal
 Wheel straightens by itself	El volante se centra solo
 Slowly	Despacio
 Medium	Medio
 Quickly	Rápido
+Steer with the stick, without delay	Conducir con el joystick, sin retraso
+Stick steering lock	Giro máximo con el joystick
+Stick steering	Dirección con joystick
+Steer by tilting the controller	Conducir inclinando el mando
+DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.	DualSense y DualShock 4: en carrera, gira el mando como un volante. El joystick izquierdo sigue funcionando.
+Tilt for full lock	Inclinación para giro máximo
+Tilt steering	Dirección por inclinación
+Vibration strength	Intensidad de la vibración
+How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off.	Con qué fuerza vibra el mando. 100 % es lo que pide el juego, 0 la apaga.
+Vibrate on both sides	Vibrar en los dos lados
+GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.	GT5 solo usa el motor izquierdo del mando. Con esto, el derecho vibra igual.
+DualSense trigger resistance	Resistencia de los gatillos del DualSense
+The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.	El freno se endurece al pisarlo y ambos vibran cuando patinan los neumáticos. Con acelerador y freno en los gatillos.
+Strong	Fuerte
 Mouse steering	Dirección con mouse
 In the game, {0} opens the settings.	En el juego, {0} abre los ajustes.
 Keyboard keys	Teclas del teclado
@@ -234,6 +549,67 @@ Left View, Right View, Flash Lights: give them a button in the game first.	Left 
 Reset to defaults	Restablecer predeterminados
 Press a key...	Presiona una tecla...
 (no key)	(sin tecla)
+Other keys	Otras teclas
+Settings in the game	Ajustes en el juego
+Free camera	Cámara libre
+Autopilot	Piloto automático
+Hide the HUD	Ocultar el HUD
+Screenshot	Captura de pantalla
+Your music: next song	Tu música: canción siguiente
+Your music: previous song	Tu música: canción anterior
+Profiles for a wheel or controller	Perfiles para un volante o mando
+A profile changes one device only: its buttons, its axes and how its sticks, pedals or rim respond. Nothing changes until you save one. Profiles are small text files in GT5\\controls that you can share.	Un perfil cambia solo un dispositivo: sus botones, sus ejes y cómo responden sus joysticks, pedales o aro. Nada cambia hasta que guardes uno. Los perfiles son pequeños archivos de texto en GT5\\controls que puedes compartir.
+Device	Dispositivo
+Look again	Buscar de nuevo
+It is a	Es un
+Wheel	Volante
+Controller	Mando
+Every wheel	Todos los volantes
+Every controller	Todos los mandos
+{0} (saved, not connected)	{0} (guardado, no conectado)
+Now: buttons held {0}; axes {1}	Ahora: botones pulsados {0}; ejes {1}
+Connect the device and press Look again to see what it sends.	Conecta el dispositivo y pulsa Buscar de nuevo para ver lo que envía.
+Name (optional)	Nombre (opcional)
+Axes	Ejes
+Steering	Dirección
+Throttle pedal	Pedal del acelerador
+Brake pedal	Pedal del freno
+Clutch pedal	Pedal del embrague
+As the game sets it	Como lo pone el juego
+Slider {0}	Deslizador {0}
+Reversed	Invertido
+Buttons	Botones
+Click a row, then press the button on the wheel. × gives the row back to the game.	Haz clic en una fila y luego pulsa el botón en el volante. × devuelve la fila al juego.
+Which of the controller's buttons gives each PS3 button.	Qué botón del mando da cada botón de PS3.
+Press a button...	Pulsa un botón...
+Button {0}	Botón {0}
+Shifter button {0}	Botón {0} de la palanca
+Gear {0}	Marcha {0}
+Reverse gear	Marcha atrás
+Response	Respuesta
+Dead zone: the first part of the travel does nothing. End: the last part already gives all. Linearity: above 1 is gentler at first, below 1 quicker. Least: the smallest movement past the centre gives this much (with a dead zone of 0). Most: the most it gives.	Zona muerta: la primera parte del recorrido no hace nada. Final: la última parte ya lo da todo. Linealidad: por encima de 1 es más suave al principio, por debajo de 1 más rápida. Mínimo: el menor movimiento más allá del centro ya da esto (con una zona muerta de 0). Máximo: lo máximo que da.
+Tick a row to give it a curve of its own. Not ticked, it responds as it does now, as its numbers show.	Marca una fila para darle su propia curva. Sin marcar, responde como ahora, como muestran sus números.
+Dead zone	Zona muerta
+End	Final
+Linearity	Linealidad
+Least	Mínimo
+Most	Máximo
+Left stick	Joystick izquierdo
+Right stick	Joystick derecho
+L2 trigger	Gatillo L2
+R2 trigger	Gatillo R2
+If the wheel stops responding in a race, the game reconnects it	Si el volante deja de responder en una carrera, el juego lo vuelve a conectar
+Save profile	Guardar perfil
+Remove profile	Quitar perfil
+Open the folder	Abrir la carpeta
+No profile for this device: the game uses its own settings.	Sin perfil para este dispositivo: el juego usa sus propios ajustes.
+No profile of its own: the game uses {0}, the one for every device of this kind. Saving here makes one for this device only.	Sin perfil propio: el juego usa {0}, el de todos los dispositivos de este tipo. Guardar aquí crea uno solo para este dispositivo.
+Profile: {0}	Perfil: {0}
+Saved as {0}. The game reads it when it starts.	Guardado como {0}. El juego lo lee al iniciarse.
+Changed, not saved yet.	Cambiado, aún sin guardar.
+Removed. The game uses its own settings for this device.	Quitado. El juego usa sus propios ajustes para este dispositivo.
+It couldn't be saved: {0}	No se pudo guardar: {0}
+Remove the profile {0}?	¿Quitar el perfil {0}?
 Sticks (full tilt)	Joysticks (a fondo)
 Accelerate, OK	Acelerar, Aceptar
 Brake	Frenar
@@ -281,11 +657,415 @@ Right stick left	Joystick der. izquierda
 Right stick right	Joystick der. derecha
 Game language	Idioma del juego
 Only languages your disc has.	Solo los idiomas que tiene tu disco.
+Unit for power	Unidad de potencia
+PS, CV and CH are one unit with three names. Not set, the game goes by its language: HP in American English. A page that is already open shows the change when you open it again.	PS, CV y CH son la misma unidad con tres nombres. Si no eliges nada, el juego sigue su idioma: HP en inglés americano. Una página que ya está abierta muestra el cambio cuando la vuelves a abrir.
+Unit for torque	Unidad de par motor
+Also goes by the game's language when it is not set. Kilometres or miles: the game's own Options > Units.	Si no eliges nada, también depende del idioma del juego. Kilómetros o millas: en Opciones > Unidades del propio juego.
+Units for power and torque	Unidades de potencia y par motor
 Same as Windows	Igual que Windows
 Mods	Mods
+Everything that changes the game. A tick takes effect the next time you start the game. A mod that changes the game's code is built into the game, so after adding or removing one the game is built again (about 10 minutes).	Todo lo que cambia el juego. Una casilla surte efecto la próxima vez que inicies el juego. Un mod que cambia el código del juego se integra en él, así que tras añadir o quitar uno el juego se vuelve a compilar (unos 10 minutos).
+Game mods	Mods del juego
+No mods yet. Install one someone shared, add patches from RPCS3, or make your own (MODDING.md says how).	Aún no hay mods. Instala uno que alguien haya compartido, añade parches de RPCS3 o crea el tuyo (MODDING.md explica cómo).
+RPCS3 patch by {0}.	Parche de RPCS3 de {0}.
+Changes the game's code.	Cambia el código del juego.
+Changes the game's data.	Cambia los datos del juego.
+Changes car stats. In LAN play and online parties your name ends in -mod, so other players can see it.	Cambia los datos de los coches. En el juego en LAN y en las partidas en línea tu nombre termina en -mod, para que los demás jugadores lo vean.
+Replaces files of the game. In LAN play and online parties your name ends in -mod, so other players can see it.	Sustituye archivos del juego. En el juego en LAN y en las partidas en línea tu nombre termina en -mod, para que los demás jugadores lo vean.
+Share...	Compartir...
+Install a mod (.zip)...	Instalar un mod (.zip)...
+Open the mods folder	Abrir la carpeta de mods
+A mod someone shared is a zip with a mod.json in it. Install checks it against this copy of the game and puts it in GT5\\mods; Share makes such a zip from a mod of yours.	Un mod que alguien compartió es un zip con un mod.json dentro. Instalar lo comprueba con esta copia del juego y lo pone en GT5\\mods; Compartir crea un zip así a partir de un mod tuyo.
+By {0}.	De {0}.
+Version {0}.	Versión {0}.
+Made for another version of the game: it does nothing on this one.	Hecho para otra versión del juego: en esta no hace nada.
+Not in the game yet: press Build the game again.	Aún no está en el juego: pulsa Volver a compilar el juego.
+Changes the same place as {0}: only one of them can work at a time.	Cambia el mismo lugar que {0}: solo uno de ellos puede funcionar a la vez.
+This mod has a mistake, and the game can't be built while it is here: remove it. ({0})	Este mod tiene un error, y el juego no se puede compilar mientras esté aquí: quítalo. ({0})
+Checking the mod...	Comprobando el mod...
+The mod is installed. It takes effect the next time you start the game.	El mod está instalado. Tendrá efecto la próxima vez que inicies el juego.
+The mod is installed. It changes the game's code, so the game has to be built again.	El mod está instalado. Cambia el código del juego, así que hay que volver a compilar el juego.
+The mod is installed, but it was made for another version of the game: it does nothing on this one.	El mod está instalado, pero se hizo para otra versión del juego: en esta no hace nada.
+Replace this mod?	¿Reemplazar este mod?
+A mod with this name is already installed. The new one takes its place.	Ya hay un mod instalado con este nombre. El nuevo ocupa su lugar.
+Replace	Reemplazar
+That file isn't a zip that can be read.	Ese archivo no es un zip que se pueda leer.
+That zip isn't a mod for GT5\\mods: it has no mod.json. A mod for the game's files and a texture pack each have their own button further down.	Ese zip no es un mod para GT5\\mods: no tiene mod.json. Un mod de archivos del juego y un paquete de texturas tienen cada uno su propio botón más abajo.
+That zip holds more than one mod. Install them one at a time.	Ese zip contiene más de un mod. Instálalos de uno en uno.
+The mod's mod.json can't be read.	No se puede leer el mod.json del mod.
+The mod has no usable name (lowercase letters, digits and dashes).	El mod no tiene un nombre válido (minúsculas, cifras y guiones).
+The mod uses a name the port keeps for itself. Its maker has to rename it.	El mod usa un nombre que el port se reserva. Su autor tiene que cambiarle el nombre.
+The mod changes nothing.	El mod no cambia nada.
+This mod comes with a files folder, which a zip doesn't carry. Copy the mod's folder into the mods folder by hand (Open the mods folder).	Este mod trae una carpeta files, que un zip no lleva. Copia la carpeta del mod a la carpeta de mods a mano (Abrir la carpeta de mods).
+The mod has a mistake and wasn't installed: {0}	El mod tiene un error y no se instaló: {0}
+The mod wasn't installed: {0}	El mod no se instaló: {0}
+Saved {0}. Anyone with this port can install it from their Mods page.	Se guardó {0}. Cualquiera que tenga este port puede instalarlo desde su página Mods.
+The mod couldn't be saved: {0}	No se pudo guardar el mod: {0}
+When two mods change the same thing, the one higher in this list wins. ▲ and ▼ move a mod; the order is used the next time you start the game. For the game's code the name first in the alphabet wins instead.	Cuando dos mods cambian lo mismo, gana el que está más arriba en esta lista. ▲ y ▼ mueven un mod; el orden se usa la próxima vez que inicies el juego. Para el código del juego gana, en cambio, el nombre que va primero en orden alfabético.
+Move up	Subir
+Move down	Bajar
+This mod and {0} both change {1}; {2} wins.	Este mod y {0} cambian {1}; gana {2}.
+this mod	este mod
+For the game's code the name first in the alphabet wins, whatever the order.	Para el código del juego gana el nombre que va primero en orden alfabético, sea cual sea el orden.
+the game's code	código del juego
+the game's data	datos del juego
+car values	valores de coches
+event values	valores de eventos
+game files	archivos del juego
+Find mods...	Buscar mods...
+Find mods	Buscar mods
+Mods other players have shared. Nothing is downloaded until you press a button. Get the list downloads the list of mods from {0}. Install downloads that one mod's zip from the address shown under the list, checks that it is the very file the list names, and installs it the way Install a mod (.zip) does.	Mods que otros jugadores han compartido. No se descarga nada hasta que pulses un botón. Obtener la lista descarga la lista de mods desde {0}. Instalar descarga el zip de ese mod desde la dirección que se muestra bajo la lista, comprueba que es exactamente el archivo que nombra la lista y lo instala como hace Instalar un mod (.zip).
+Get the list	Obtener la lista
+Getting the list...	Obteniendo la lista...
+The list has no mods in it yet.	La lista todavía no tiene mods.
+The list could not be read: {0}	No se pudo leer la lista: {0}
+{0} mod(s) in the list.	{0} mod(s) en la lista.
+Mod	Mod
+By	Autor
+Changes	Cambia
+For	Para
+this copy of the game	esta copia del juego
+any version	cualquier versión
+Install downloads {0} KB from {1}.	Instalar descarga {0} KB desde {1}.
+Install	Instalar
+Open its page	Abrir su página
+Downloading from {0}...	Descargando desde {0}...
+The file that arrived is not the one the list names, so it was not installed.	El archivo que llegó no es el que nombra la lista, así que no se instaló.
+The download did not finish: {0}	La descarga no terminó: {0}
+This mod's address is not an https address, so it is not downloaded.	La dirección de este mod no es una dirección https, así que no se descarga.
+How a mod of yours gets into this list: MODDING.md, The shared list (a pull request on GitHub).	Cómo entra un mod tuyo en esta lista: MODDING.md, The shared list (una pull request en GitHub).
+Size	Tamaño
+Here	Aquí
+Update: {0}	Actualizar: {0}
+Update	Actualizar
+Installed here: version {0}, in GT5\\mods\\{1}.	Instalado aquí: versión {0}, en GT5\\mods\\{1}.
+Installed here: version {0}, in GT5\\mods\\{1}. The list has another copy of it: Update puts that one in its place.	Instalado aquí: versión {0}, en GT5\\mods\\{1}. La lista tiene otra copia: Actualizar la pone en su lugar.
+Wait until this finishes, then close the window.	Espera a que esto termine y luego cierra la ventana.
+{0} is installed. It takes effect the next time you start the game.	{0} está instalado. Tendrá efecto la próxima vez que inicies el juego.
+{0} is updated. It takes effect the next time you start the game.	{0} está actualizado. Tendrá efecto la próxima vez que inicies el juego.
+{0} is installed. It changes the game's code: when you close this window, the launcher offers to build the game again.	{0} está instalado. Cambia el código del juego: al cerrar esta ventana, el launcher ofrece volver a compilar el juego.
+A mod named {0} is already here, and it didn't come from this list. Remove it on the Mods page first to install this one.	Ya hay aquí un mod llamado {0}, y no vino de esta lista. Quítalo primero en la página Mods para instalar este.
+Remove {0}?\n\nIts folder GT5\\mods\\{1} is deleted.	¿Quitar {0}?\n\nSe borra su carpeta GT5\\mods\\{1}.
+{0} was removed.	Se quitó {0}.
+Mod profiles...	Perfiles de mods...
+Mod profiles	Perfiles de mods
+A profile keeps which mods are on, under a name of your choice: Use turns those mods on and every other mod off. The race code sums up the mods that are on and change a race: car values, the game's code and data, and game files. Before a LAN race, compare it with the other players': the same code means the same cars and the same rules.	Un perfil guarda qué mods están activados, con el nombre que elijas: Usar activa esos mods y desactiva todos los demás. El código de carrera resume los mods activados que cambian una carrera: valores de coches, el código y los datos del juego, y archivos del juego. Antes de una carrera en LAN, compáralo con el de los demás jugadores: el mismo código significa los mismos coches y las mismas reglas.
+Your race code	Tu código de carrera
+Copy my list	Copiar mi lista
+Working it out...	Calculando...
+No mod that changes a race is on.	No hay ningún mod activado que cambie una carrera.
+Mods that count: {0}.	Mods que cuentan: {0}.
+That didn't work: {0}	Eso no funcionó: {0}
+A friend's code or list:	Código o lista de un amigo:
+Compare	Comparar
+Paste a friend's race code or list first.	Primero pega el código de carrera o la lista de un amigo.
+The same mods for racing ({0}).	Los mismos mods para correr ({0}).
+Not the same mods for racing: yours is {0}, theirs {1}.	No son los mismos mods para correr: el tuyo es {0}, el suyo {1}.
+Only you have: {0}.	Solo tú tienes: {0}.
+Only they have: {0}.	Solo él tiene: {0}.
+Both have, but not the same copy of: {0}.	Ambos tienen, pero no la misma copia de: {0}.
+The same mods, but where two change the same thing another one wins: put them in the same order on the Mods page.	Los mismos mods, pero donde dos cambian lo mismo gana otro: ponlos en el mismo orden en la página Mods.
+With their whole list instead of only the code, this says which mods differ (Copy my list makes one).	Con su lista completa en vez de solo el código, aquí se ve qué mods difieren (Copiar mi lista crea una).
+Profiles	Perfiles
+Use	Usar
+Delete	Borrar
+Name:	Nombre:
+Save the mods that are on now	Guardar los mods activados ahora
+Use sets which mods are on from the next start of the game. Mods a profile names that aren't here are listed: Find mods may have them. The frame-rate mods belong to the Display page and stay as they are.	Usar fija qué mods están activados desde el próximo inicio del juego. Los mods que nombra un perfil y no están aquí se indican: Buscar mods puede tenerlos. Los mods de fotogramas por segundo pertenecen a la página Pantalla y se quedan como están.
+{0} mod(s)	{0} mod(s)
+{0} not here	{0} no están aquí
+(on now)	(activado ahora)
+No profiles yet: give the mods that are on now a name and save them.	Aún no hay perfiles: ponles un nombre a los mods activados ahora y guárdalos.
+This profile has no mods on.	Este perfil no tiene mods activados.
+On in this profile: {0}.	Activados en este perfil: {0}.
+Your list is on the clipboard: paste it to the other players.	Tu lista está en el portapapeles: pégasela a los demás jugadores.
+Give the profile a name first.	Primero ponle un nombre al perfil.
+Saved the profile {0}.	Se guardó el perfil {0}.
+Saved the profile {0} again, with the mods that are on now.	Se volvió a guardar el perfil {0}, con los mods activados ahora.
+The profile {0} is on. It takes effect the next time you start the game.	El perfil {0} está activado. Tendrá efecto la próxima vez que inicies el juego.
+Not here: {0}.	No están aquí: {0}.
+Delete the profile {0}? The mods themselves stay.	¿Borrar el perfil {0}? Los mods se quedan.
+Deleted the profile {0}.	Se borró el perfil {0}.
+Your race code: working it out...	Tu código de carrera: calculando...
+Your race code: {0} ({1} mod(s) that change a race are on).	Tu código de carrera: {0} ({1} mod(s) activado(s) que cambian una carrera).
+Your race code: {0} (no mod that changes a race is on).	Tu código de carrera: {0} (ningún mod activado cambia una carrera).
+Your race code can't be worked out here: update first (Updates page).	Tu código de carrera no se puede calcular aquí: actualiza primero (página Actualizaciones).
+Before a race, check that everyone in the room has the same race code: the same code means the same cars and the same rules. Mod profiles compares two lists and says which mods differ.	Antes de una carrera, comprueba que todos en la sala tengan el mismo código de carrera: el mismo código significa los mismos coches y las mismas reglas. Perfiles de mods compara dos listas y dice qué mods difieren.
+Save backups	Copias de seguridad de la partida
+A backup holds your whole save: progress, garage, replays, ghosts and tracks. One is made by itself before a mod for the game's files goes on or comes off.	Una copia de seguridad contiene toda tu partida: progreso, garaje, repeticiones, fantasmas y circuitos. Se hace una automáticamente antes de poner o quitar un mod de archivos del juego.
+Newest backup: {0}.	Copia más reciente: {0}.
+No backups yet.	Aún no hay copias de seguridad.
+Back up the save now	Hacer una copia ahora
+Restore a backup...	Restaurar una copia...
+Open the backups folder	Abrir la carpeta de copias
+Credits and levels...	Créditos y niveles...
+Credits and levels	Créditos y niveles
+Change the credits and the A-Spec and B-Spec levels in your save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. With a higher level the game tells you, level by level, what it opens the next time you go into GT Mode. Close the game first.	Cambia los créditos y los niveles A-Spec y B-Spec de tu partida. Antes se hace una copia de seguridad de toda la partida, así que Restaurar una copia... en la página Mods lo deshace. Con un nivel más alto, el juego te dice, nivel a nivel, lo que desbloquea la próxima vez que entres en el modo GT. Cierra el juego antes.
+Credits (Cr.)	Créditos (Cr.)
+A-Spec level	Nivel A-Spec
+B-Spec level	Nivel B-Spec
+Reading the save...	Leyendo la partida...
+Backing up and saving...	Haciendo la copia y guardando...
+"{0}" has to be a whole number from 0 to {1}.	"{0}" tiene que ser un número entero de 0 a {1}.
+Saved. The save as it was is in {0}.	Guardado. La partida como estaba está en {0}.
+Nothing to change: the save already has those numbers.	Nada que cambiar: la partida ya tiene esos números.
+This save is laid out in a way the launcher does not know. Nothing was changed.	Esta partida tiene un formato que el launcher no conoce. No se ha cambiado nada.
+The save could not be changed: {0}	No se pudo cambiar la partida: {0}
+Garage and gifts...	Garaje y regalos...
+Garage and gifts	Garaje y regalos
+Add a car as a gift, take a car out of the garage, or get more of a paint item you have. A car you add arrives in GT Mode under Gifts as a Special Car Coupon: open it there and the game puts the car in your garage. The whole save is backed up first. Close the game before you change anything.	Añade un coche como regalo, saca un coche del garaje o consigue más de una pintura que tengas. Un coche que añadas llega en el Modo GT a Regalos como vale de coche (Special Car Coupon): ábrelo allí y el juego pone el coche en tu garaje. Antes se hace una copia de seguridad de toda la partida. Cierra el juego antes de cambiar nada.
+Your garage	Tu garaje
+Waiting in Gifts	Esperando en Regalos
+(you drive this one)	(el que conduces)
+Add a car	Añadir un coche
+Find a car:	Buscar un coche:
+How many:	Cuántos:
+Add as a gift	Añadir como regalo
+Remove from the garage	Sacar del garaje
+Take car {0} ({1}) out of the garage? It can be put back with Restore a backup.	¿Sacar el coche {0} ({1}) del garaje? Se puede recuperar con Restaurar una copia.
+One more	Uno más
+Remove from Gifts	Quitar de Regalos
+Take gift {0} ({1}) out of Gifts?	¿Quitar el regalo {0} ({1}) de Regalos?
+Select all	Seleccionar todo
+{0} selected. Ctrl and Shift work as in Explorer.	{0} seleccionados. Ctrl y Mayús funcionan como en el Explorador.
+Take these {0} gifts out of Gifts? {1} of them are car coupons. Restore a backup puts them back.	¿Quitar estos {0} regalos de Regalos? {1} de ellos son vales de coche. Restaurar una copia los devuelve.
+Car coupon: {0}	Vale de coche: {0}
+Paint item: {0}	Pintura: {0}
+Other gift	Otro regalo
+Saved. Open Gifts in GT Mode to get the car. The save as it was is in {0}.	Guardado. Abre Regalos en el Modo GT para recibir el coche. La partida tal como estaba está en {0}.
+The game's second copy of the save was different and was left as it was.	La segunda copia de la partida que guarda el juego era distinta y se dejó como estaba.
+The list of the game's cars couldn't be read. Start GT Mode once with this save, then try again.	No se pudo leer la lista de coches del juego. Entra una vez en el Modo GT con esta partida y vuelve a intentarlo.
+Pick a car from the list.	Elige un coche de la lista.
+That is the car you drive (or lend online). Pick another car in the game first.	Ese es el coche que conduces (o prestas en línea). Elige antes otro coche en el juego.
+That is the last car in the garage.	Es el último coche del garaje.
+Gifts is full.	Regalos está lleno.
+Licences...	Licencias...
+B-Spec drivers...	Pilotos B-Spec...
+Licences	Licencias
+The medal you have in each licence test. Click a test to change it, or use the list at the end of the row for all ten, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. When all ten tests of a licence have a medal, the licence is complete and the game gives its prize cars the next time you go into GT Mode. Close the game first.	La medalla que tienes en cada prueba de licencia. Haz clic en una prueba para cambiarla, o usa la lista del final de la fila para las diez, y pulsa Guardar. Antes se hace una copia de seguridad de toda la partida, así que Restaurar una copia... en la página Mods lo deshace. Cuando las diez pruebas de una licencia tienen medalla, la licencia está completa y el juego da sus coches de premio la próxima vez que entres en el modo GT. Cierra el juego antes.
+Not done	Sin hacer
+Set all ten...	Cambiar las diez...
+All licences:	Todas las licencias:
+Set every test...	Cambiar todas...
+Nothing to change: the save already has those medals.	Nada que cambiar: la partida ya tiene esas medallas.
+This save has no licence tests yet. Open the licences in GT Mode once, then try again.	Esta partida aún no tiene pruebas de licencia. Abre las licencias en el Modo GT una vez y vuelve a intentarlo.
+B-Spec drivers	Pilotos B-Spec
+The names of the B-Spec drivers in your team, up to {0} letters each. Change them, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. Close the game first.	Los nombres de los pilotos B-Spec de tu equipo, de hasta {0} letras cada uno. Cámbialos y pulsa Guardar. Antes se hace una copia de toda la partida, así que «Restaurar una copia...» en la página Mods lo deshace. Cierra antes el juego.
+No B-Spec driver is in this save yet. Take one on in GT Mode's B-Spec first.	Esta partida aún no tiene ningún piloto B-Spec. Ficha primero a uno en el B-Spec del modo GT.
+Every driver needs a name.	Cada piloto necesita un nombre.
+Nothing to change: the save already has those names.	No hay nada que cambiar: la partida ya tiene esos nombres.
+Profile pictures...	Imágenes de perfil...
+Profile pictures	Imágenes de perfil
+Your profile pictures from the game. To make one, go to GT Mode > Basic Information > Take Profile Picture in the game and pick any of the nine. Then choose it here and use a picture of your own: it is cut to a square and saved over the game's picture. Leave GT Mode and go back in to see it. The game's picture is kept, so Put the game's back undoes it.	Tus imágenes de perfil del juego. Para hacer una, ve en el juego a Modo GT > Información básica > Hacer foto de perfil y elige cualquiera de las nueve. Luego elígela aquí y usa una imagen tuya: se recorta en un cuadrado y se guarda sobre la imagen del juego. Sal del modo GT y vuelve a entrar para verla. La imagen del juego se guarda, así que Devolver la del juego lo deshace.
+Use a picture of mine...	Usar una imagen mía...
+Put the game's back	Devolver la del juego
+Pictures	Imágenes
+{0} (yours)	{0} (tuya)
+Choose a profile picture in the list first.	Elige primero una imagen de perfil de la lista.
+No profile pictures yet. Take one in the game first (GT Mode > Basic Information > Take Profile Picture), then open this again.	Todavía no hay imágenes de perfil. Haz una primero en el juego (Modo GT > Información básica > Hacer foto de perfil) y vuelve a abrir esto.
+The game's data folder isn't there yet: start the game once first.	La carpeta de datos del juego todavía no existe: inicia el juego una vez primero.
+Done. Leave GT Mode and go back in to see it.	Listo. Sal del modo GT y vuelve a entrar para verla.
+The game's picture is back.	La imagen del juego ha vuelto.
+That one is still the game's own picture.	Esa sigue siendo la imagen del propio juego.
+The launcher can't read {0} as a picture.	El launcher no puede leer {0} como imagen.
+Backing up the save...	Haciendo la copia de seguridad...
+The save is backed up: {0}.	Copia de seguridad hecha: {0}.
+The save couldn't be backed up: {0}	No se pudo hacer la copia de seguridad: {0}
+There's no save yet. Play the game once first.	Aún no hay partida guardada. Juega una vez primero.
+Put this backup back?	¿Restaurar esta copia?
+Your save becomes what it was when the backup was made. The save as it is now is backed up first, so this can be undone.	Tu partida vuelve a ser como era cuando se hizo la copia. Antes se hace una copia de la partida actual, así que se puede deshacer.
+Restore	Restaurar
+Restoring the save...	Restaurando la partida...
+The save is restored. The save as it was is kept as {0}.	La partida está restaurada. La partida anterior se conserva como {0}.
+The save wasn't restored: {0}	La partida no se restauró: {0}
+That file isn't a save backup made here.	Ese archivo no es una copia de seguridad hecha aquí.
+That backup is from another release of the game.	Esa copia es de otra edición del juego.
+Car stats...	Datos de coches...
+Car stats	Datos de coches
+Event changes	Cambios en los eventos
+Events...	Eventos...
+Changes the game's events (prize money, experience, laps).	Cambia los eventos del juego (premios, experiencia, vueltas).
+Change every event of the game's career at once: A-Spec, B-Spec and the special events. A number sets the value, x2 multiplies it, +1 or -1 adds to it, and an empty box keeps the game's own. Prize money and experience are what each finishing place pays; laps are for races counted in laps. The changes take effect the next time you start the game, and with the tick off on the Mods page every event is as it always was. A single event, or other numbers of an event, can be changed by hand: MODDING.md says how.	Cambia de una vez todos los eventos de la carrera del juego: A-Spec, B-Spec y los eventos especiales. Un número fija el valor, x2 lo multiplica, +1 o -1 lo suma o resta, y una casilla vacía deja el valor del juego. Los premios y la experiencia son lo que paga cada puesto de llegada; las vueltas valen para las carreras que se cuentan por vueltas. Los cambios se aplican la próxima vez que inicies el juego, y con la casilla desmarcada en la página Mods cada evento queda como siempre. Un solo evento, u otros números de un evento, se pueden cambiar a mano: MODDING.md explica cómo.
+Prize money	Premios
+Experience	Experiencia
+Laps	Vueltas
+Saved with no changes: every event is the game's own.	Guardado sin cambios: cada evento es el del juego.
+Change a car's numbers. A number sets the value, x1.5 multiplies it, +20 or -20 adds to it, and an empty box keeps the game's value. Weight is in kg, power in PS (1 PS is 0.986 hp), torque in kgfm, the rev limit in rpm, drag as the Cd figure (for example 0.30), front weight as the share of the weight on the front wheels, and the price in credits. The car * is every car that has no line of its own. The changes take effect the next time you start the game. While this is on, your name ends in -mod in LAN play and online parties.	Cambia los valores de un coche. Un número fija el valor, x1.5 lo multiplica, +20 o -20 le suma o resta, y una casilla vacía deja el valor del juego. El peso va en kg, la potencia en PS (1 PS son 0,986 hp), el par en kgfm, el límite de revoluciones en rpm, la resistencia como la cifra de Cd (por ejemplo 0.30), el peso delantero como la parte del peso sobre las ruedas delanteras y el precio en créditos. El coche * es cada coche que no tiene una línea propia. Los cambios se aplican la próxima vez que inicies el juego. Mientras esté activado, tu nombre termina en -mod en el juego en LAN y en las partidas en línea.
+Car	Coche
+The list of cars shows here after you save, start the game and reach a car screen once (GT Mode's cars, or a race), then quit and open this window again. Until then, type a car's label (for example _500_f_68).	La lista de coches aparece aquí después de guardar, iniciar el juego y llegar una vez a una pantalla de coches (los coches del Modo GT o una carrera), y luego salir del juego y volver a abrir esta ventana. Hasta entonces, escribe la etiqueta de un coche (por ejemplo _500_f_68).
+Weight (kg)	Peso (kg)
+Power (PS)	Potencia (PS)
+Torque (kgfm)	Par (kgfm)
+Rev limit (rpm)	Régimen máximo (rpm)
+Drag (Cd)	Resistencia (Cd)
+Front weight (%)	Peso delantero (%)
+Price (Cr.)	Precio (Cr.)
+Add or change	Añadir o cambiar
+Remove car	Quitar coche
+Save	Guardar
+Pick a car first.	Elige primero un coche.
+"{0}" is not in this game's list of cars.	"{0}" no está en la lista de coches de este juego.
+"{0}" is not a number, x1.5 or +20.	"{0}" no es un número, x1.5 ni +20.
+Fill in at least one box.	Rellena al menos una casilla.
+{0} is in the list. Save to keep it.	{0} está en la lista. Guarda para conservarlo.
+Saved. The changes take effect the next time you start the game.	Guardado. Los cambios se aplican la próxima vez que inicies el juego.
+Saved with no cars. Start the game once and the list of cars shows here.	Guardado sin coches. Inicia el juego una vez y la lista de coches aparecerá aquí.
+Add patches from RPCS3...	Añadir parches de RPCS3...
+Build the game again	Volver a compilar el juego
+RPCS3's community patches for this copy of the game, the ones that can work in this port. The list comes from rpcs3.net when you ask for it.	Los parches de la comunidad de RPCS3 para esta copia del juego, los que pueden funcionar en este port. La lista se descarga de rpcs3.net cuando la pides.
+Installed: {0}	Instalado: {0}
+Not installed. It brings back unused tracks and adds LAN Battle, among other things, for the game at version 2.11.	No instalado. Recupera circuitos sin usar y añade LAN Battle, entre otras cosas, para el juego en la versión 2.11.
+GT5 Master Mod...	GT5 Master Mod...
+Install a mod for the game's files (.zip)...	Instalar un mod de archivos del juego (.zip)...
+Remove the installed mod	Quitar el mod instalado
+Mods for the game's files replace files in the game's update data, one mod at a time. The Master Mod is one of them.	Los mods de archivos del juego sustituyen archivos de los datos de actualización del juego, de uno en uno. El Master Mod es uno de ellos.
+Debug Cam add-on	Complemento Debug Cam
+Part of the Master Mod, off unless ticked: in Photo Mode during a replay, a free debug camera takes the place of the walking camera. Takes effect the next time you start the game; untick to put the Master Mod's own files back.	Parte del Master Mod, desactivado salvo que lo marques: en el Modo Foto durante una repetición, una cámara de depuración libre sustituye a la cámara a pie. Se aplica la próxima vez que inicies el juego; desmárcalo para recuperar los archivos propios del Master Mod.
+Turning on the Debug Cam add-on	Activando el complemento Debug Cam
+Turning off the Debug Cam add-on	Desactivando el complemento Debug Cam
+The Debug Cam add-on is on from the next start of the game.	El complemento Debug Cam estará activo desde el próximo inicio del juego.
+The Debug Cam add-on is off: the Master Mod's own files are back.	El complemento Debug Cam está desactivado: los archivos propios del Master Mod han vuelto.
+The Debug Cam add-on wasn't changed. The log says why.	El complemento Debug Cam no se cambió. El registro dice por qué.
+GT5 Sound mod	GT5 Sound mod
+By Lunard: new engine sounds for most cars, and other music in some shops and menus. Takes effect the next time you start the game; untick to put the Master Mod's own files back. It and the Debug Cam add-on can't be on at the same time.	De Lunard: nuevos sonidos de motor para la mayoría de los coches y otra música en algunas tiendas y menús. Se aplica la próxima vez que inicies el juego; desmárcalo para recuperar los archivos propios del Master Mod. El Sound mod y el complemento Debug Cam no pueden estar activos a la vez.
+Get the GT5 Sound mod...	Conseguir el GT5 Sound mod...
+Install the Sound mod's zip...	Instalar el zip del Sound mod...
+The GT5 Sound mod by Lunard goes on top of the Master Mod: new engine sounds for most cars, and other music in some shops and menus. Download its zip from GTPlanet (3.1 GB), then choose it here as it is, without unpacking it.	El GT5 Sound mod de Lunard va encima del Master Mod: nuevos sonidos de motor para la mayoría de los coches y otra música en algunas tiendas y menús. Descarga su zip de GTPlanet (3,1 GB) y elígelo aquí tal cual, sin descomprimirlo.
+Turning on the GT5 Sound mod	Activando el GT5 Sound mod
+Turning off the GT5 Sound mod	Desactivando el GT5 Sound mod
+The GT5 Sound mod is on from the next start of the game.	El GT5 Sound mod estará activo desde el próximo inicio del juego.
+The GT5 Sound mod is off: the Master Mod's own files are back.	El GT5 Sound mod está desactivado: los archivos propios del Master Mod han vuelto.
+The GT5 Sound mod wasn't changed. The log says why.	El GT5 Sound mod no se cambió. El registro dice por qué.
+Course Maker tracks	Circuitos del Course Maker
+Tracks...	Circuitos...
+Course Maker...	Course Maker...
+GT5CourseMaker.exe isn't there yet: run Update.bat once.	GT5CourseMaker.exe aún no está: ejecuta Update.bat una vez.
+Tracks made in the game's Course Maker: export one as a .zip to share it, or import one someone sent you.	Circuitos hechos en el Course Maker del juego: exporta uno como .zip para compartirlo, o importa uno que te hayan enviado.
+The tracks you made in the game's Course Maker. Export saves one as a .zip to share. Import adds a track from such a .zip as your next free track and puts it in the game's own track list (a copy of that list is kept first).	Los circuitos que hiciste en el Course Maker del juego. Exportar guarda uno como .zip para compartirlo. Importar añade el circuito de un .zip así como tu siguiente circuito libre y lo pone en la lista de circuitos del propio juego (antes se guarda una copia de esa lista).
+Import is a test feature. It has been tried in the game: an imported track showed in Arcade > My Tracks and raced (European game, 1.00). Your own tracks stay as they are.	Importar es una función de prueba. Ya se ha probado en el juego: un circuito importado apareció en Arcade > My Tracks y se pudo correr (juego europeo, 1.00). Tus propios circuitos no cambian.
+Still working: the window can be closed once this is done.	Todavía trabajando: la ventana se podrá cerrar cuando termine.
+No tracks yet. Tracks you make in the game's Course Maker show here.	Aún no hay circuitos. Los circuitos que hagas en el Course Maker del juego aparecen aquí.
+The game's data folder isn't there yet. Start the game once, then try again.	La carpeta de datos del juego aún no existe. Inicia el juego una vez y vuelve a intentarlo.
+Track	Circuito
+Made by	Creado por
+Length	Longitud
+Corners	Curvas
+Shown in game	Visible en el juego
+yes	sí
+no	no
+Export...	Exportar...
+Import (test)...	Importar (prueba)...
+Pick a track first.	Elige primero un circuito.
+Working...	Trabajando...
+Saved as {0}.	Guardado como {0}.
+Added. Start the game to see it in your track list.	Añadido. Inicia el juego para verlo en tu lista de circuitos.
+This needs the course tracks tool that comes with the install (GT5\\scripts\\course_tracks.py). Update the install, then try again.	Esto necesita la herramienta de circuitos que viene con la instalación (GT5\\scripts\\course_tracks.py). Actualiza la instalación y vuelve a intentarlo.
+Close the game first: it keeps its list of tracks while it runs.	Cierra primero el juego: mantiene su lista de circuitos mientras está abierto.
+Ghost laps	Vueltas fantasma
+Ghost sharing	Compartir fantasmas
+Share your Time Trial ghost laps with a short code you can post on Discord, and add other players' ghosts to race against.	Comparte tus vueltas fantasma de Time Trial con un código corto que puedes publicar en Discord, y añade fantasmas de otros jugadores para correr contra ellos.
+Ghosts...	Fantasmas...
+Your one-lap ghosts from Time Trial. Share one to get a 6-letter code for Discord; the code works for 90 days. Sharing sends the lap (course, car, time), the driver name the game shows, when the lap was saved, and the game's title ID and version. Nothing else. To race someone else's ghost, type their code below and add it, then pick Load Ghost Replay in Time Trial on that course.	Tus fantasmas de una vuelta de Time Trial. Comparte uno para obtener un código de 6 letras para Discord; el código vale durante 90 días. Al compartir se envía la vuelta (circuito, coche, tiempo), el nombre de piloto que muestra el juego, cuándo se guardó la vuelta y el ID de título y la versión del juego. Nada más. Para correr contra el fantasma de otra persona, escribe su código abajo y añádelo; luego elige Load Ghost Replay en Time Trial en ese circuito.
+Lap time	Tiempo de vuelta
+Saved	Guardado
+No ghosts yet. In Time Trial, drive a lap, then save it as a ghost from the pause menu. It shows here after that.	Aún no hay fantasmas. En Time Trial, da una vuelta y guárdala como fantasma desde el menú de pausa. Después aparecerá aquí.
+Share this ghost	Compartir este fantasma
+Sending...	Enviando...
+Copy for Discord	Copiar para Discord
+GT5 ghost lap: {0}. Add it in the GT5 PC launcher (Mods > Ghost laps > Ghosts...) with the code {1}	Vuelta fantasma de GT5: {0}. Añádela en el launcher de GT5 PC (Mods > Vueltas fantasma > Fantasmas...) con el código {1}
+Shared. The code works until {0}. Copy it and post it on Discord.	Compartido. El código vale hasta el {0}. Cópialo y publícalo en Discord.
+Shared. Copy the code and post it on Discord.	Compartido. Copia el código y publícalo en Discord.
+Copied. Paste it in Discord.	Copiado. Pégalo en Discord.
+Someone's code (6 letters):	Código de otra persona (6 letras):
+Add the ghost	Añadir el fantasma
+A ghost code is 6 letters, such as KTRWXA.	Un código de fantasma tiene 6 letras, por ejemplo KTRWXA.
+Getting the ghost...	Obteniendo el fantasma...
+Added. In Time Trial on that course, pick Load Ghost Replay.	Añadido. En Time Trial en ese circuito, elige Load Ghost Replay.
+Pick a ghost first.	Elige primero un fantasma.
+Close the game first: it keeps its list of replays while it runs.	Cierra primero el juego: mantiene su lista de repeticiones mientras está abierto.
+This needs the ghosts tool that comes with the install (GT5\\scripts\\ghosts.py). Update the install, then try again.	Esto necesita la herramienta de fantasmas que viene con la instalación (GT5\\scripts\\ghosts.py). Actualiza la instalación y vuelve a intentarlo.
+Save as a file...	Guardar como archivo...
+Add from a file...	Añadir desde archivo...
+Remove...	Quitar...
+Take the ghost "{0}" out of the game? A copy of its lap and of the replay list is kept.	¿Quitar el fantasma "{0}" del juego? Se guarda una copia de su vuelta y de la lista de repeticiones.
+Removed. Time Trial no longer offers it.	Quitado. Time Trial ya no lo ofrece.
+Texture packs	Paquetes de texturas
+No texture packs yet. A pack is a folder of pictures in GT5\\textures\\replace.	Aún no hay paquetes de texturas. Un paquete es una carpeta de imágenes en GT5\\textures\\replace.
+Install a texture pack (.zip)...	Instalar un paquete de texturas (.zip)...
+Open the textures folder	Abrir la carpeta de texturas
+Ticked packs are used the next time you start the game. To make your own, tick Save the game's textures: what the game draws is saved in GT5\\textures\\dump, named the way a pack needs.	Los paquetes marcados se usan la próxima vez que inicies el juego. Para hacer el tuyo, marca Guardar las texturas del juego: lo que dibuja el juego se guarda en GT5\\textures\\dump, con los nombres que necesita un paquete.
+Save the game's textures	Guardar las texturas del juego
+Build the game again?	¿Volver a compilar el juego?
+Mods that change the game's code are built into it. This takes about 10 minutes; the launcher closes and opens again when it's done.	Los mods que cambian el código del juego se integran en él. Tarda unos 10 minutos; el launcher se cierra y se vuelve a abrir al terminar.
+Build now	Compilar ahora
+Later	Más tarde
+Remove this mod?	¿Quitar este mod?
+Its folder in GT5\\mods is deleted.	Se borra su carpeta en GT5\\mods.
+The mod was removed.	Se quitó el mod.
+The mod couldn't be removed: {0}	No se pudo quitar el mod: {0}
+Get RPCS3's list first: Add patches from RPCS3, then Get RPCS3's GT5 patches.	Primero consigue la lista de RPCS3: Añadir parches de RPCS3 y luego Obtener parches GT5 de RPCS3.
+Changing the mod...	Cambiando el mod...
+Done. It takes effect the next time you start the game.	Listo. Surte efecto la próxima vez que inicies el juego.
+The mod couldn't be changed: {0}	No se pudo cambiar el mod: {0}
+Adding a texture pack	Añadiendo un paquete de texturas
+The pack is used the next time you start the game.	El paquete se usará la próxima vez que inicies el juego.
+The pack wasn't added.	No se añadió el paquete.
+The pack is kept but not used.	El paquete se guarda pero no se usa.
+The pack couldn't be moved: {0}	No se pudo mover el paquete: {0}
+This zip has no texture files (.dds or .png) in it.	Este zip no tiene archivos de textura (.dds o .png).
+A pack with that name is already there. Remove it first.	Ya hay un paquete con ese nombre. Quítalo primero.
+Patches from RPCS3	Parches de RPCS3
+RPCS3's community patches for this copy of the game, made by the people named with each. Tick the ones you want and press Apply. Greyed ones can't work in this port (it says why). A patch that changes the game's code needs the game built again.	Los parches de la comunidad de RPCS3 para esta copia del juego, hechos por las personas que aparecen junto a cada uno. Marca los que quieras y pulsa Aplicar. Los grises no pueden funcionar en este port (se indica por qué). Un parche que cambia el código del juego requiere volver a compilarlo.
+Get RPCS3's GT5 patches	Obtener parches GT5 de RPCS3
+Press Get RPCS3's GT5 patches: it downloads the patch list RPCS3 itself uses (from rpcs3.net) and shows which patches fit your game. Nothing is downloaded until you press it.	Pulsa Obtener parches GT5 de RPCS3: descarga la lista de parches que usa el propio RPCS3 (desde rpcs3.net) y muestra qué parches encajan con tu juego. No se descarga nada hasta que lo pulses.
+Getting the list from rpcs3.net...	Obteniendo la lista de rpcs3.net...
+Reading the list...	Leyendo la lista...
+Applying...	Aplicando...
+{0} patches for this copy, {1} can be used. List from {2}.	{0} parches para esta copia, {1} se pueden usar. Lista del {2}.
+RPCS3's list has no patches for this copy of the game.	La lista de RPCS3 no tiene parches para esta copia del juego.
+Can't be used: {0}.	No se puede usar: {0}.
+Changes code (build again)	Cambia código (recompilar)
+Changes data	Cambia datos
+Building the game with your mods	Compilando el juego con tus mods
+Built with your mods	Compilado con tus mods
 Sound	Sonido
 Volume	Volumen
 Mute when in the background	Silenciar en segundo plano
+Speakers	Altavoces
+Stereo suits headphones and two speakers. 5.1 and 7.1 give the game's surround sound to a surround system set up in Windows; with fewer speakers it is mixed down.	Estéreo va bien con auriculares y dos altavoces. 5.1 y 7.1 envían el sonido envolvente del juego a un equipo envolvente configurado en Windows; con menos altavoces, se mezcla para los que haya.
+Stereo	Estéreo
+Play my own music in the game	Reproducir mi propia música en el juego
+Where the game offers music from the PS3's music library (its options call it your own or personal music), it gets the files in the music folder, in name order: MP3, M4A, FLAC, OGG, Opus, WAV, WMA and others. README: Your own music.	Donde el juego ofrece música de la biblioteca de música de la PS3 (sus opciones la llaman música propia o personal), recibe los archivos de la carpeta de música, por orden de nombre: MP3, M4A, FLAC, OGG, Opus, WAV, WMA y otros. README: Your own music.
+Music folder	Carpeta de música
+Empty: the folder named music beside the game. Folders inside it are played too.	Vacío: la carpeta llamada music junto al juego. Las carpetas que contiene también se reproducen.
+Menu music folder	Carpeta de música de los menús
+Race music folder	Carpeta de música de las carreras
+Slideshow music folder	Carpeta de música de las presentaciones
+Music before a race	Música antes de una carrera
+Music after a race	Música después de una carrera
+Music when a race is finished	Música al terminar una carrera
+Finish music at the line	Música de final ya en la línea de meta
+Starts your finish music as your car crosses the finish line, instead of at the results screen. Off (default): it starts at the results screen.	La música de final empieza cuando tu coche cruza la línea de meta, no en la pantalla de resultados. Desactivado (predeterminado): empieza en la pantalla de resultados.
+Empty: the music folder above. Plays where the game's own options use your own music for this. Europe 1.00 and 2.11.	Vacío: la carpeta de música de arriba. Suena donde las opciones del juego usan tu propia música para esto. Europa 1.00 y 2.11.
+The screens just before or after a race, where the game plays its menu music. Empty: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.	Las pantallas justo antes o después de una carrera, donde el juego pone su música de menús. Vacío: la carpeta de música de los menús. Necesita tu propia música para los menús en las opciones del juego. Europa 1.00 y 2.11.
+Once your car has crossed the finish line the race music fades out and this folder plays. Empty: the race music plays on. Needs your own music for races in the game's options. Europe 1.00 and 2.11.	Cuando tu coche cruza la meta, la música de carrera se desvanece y suena esta carpeta. Vacío: sigue la música de carrera. Necesita tu propia música para las carreras en las opciones del juego. Europa 1.00 y 2.11.
+New car dealership music	Música del concesionario de coches nuevos
+Used car dealership music	Música del concesionario de segunda mano
+GT Auto music	Música de GT Auto
+Tuning shop music	Música de la tienda de tuning
+Car reward screen music	Música de la entrega de coche
+Keep the music playing at the new car dealerships	Seguir con la música en el concesionario de coches nuevos
+Keep the music playing at the used car dealership	Seguir con la música en el concesionario de segunda mano
+Keep the music playing at GT Auto	Seguir con la música en GT Auto
+Keep the music playing at the tuning shop	Seguir con la música en la tienda de tuning
+Keep the music playing on the car reward screen	Seguir con la música en la entrega de coche
+Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.	Tu propia música para esta pantalla del modo GT en lugar de la del juego. La entrega de coche aparece al comprar un coche o abrir un vale de coche. Vacío: la música del propio juego, como antes. Una carpeta sin música: la carpeta de música de los menús. Necesita tu propia música para los menús en las opciones del juego. Europa 1.00 y 2.11.
+The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.	La música de menús que suena sigue aquí en lugar de la música propia de esta pantalla, y también después. Tiene prioridad sobre la carpeta de arriba. En GT Auto, y en la entrega de coche cuando vienes del menú del modo GT, sigue sonando mientras el juego carga esa pantalla; si la carga tarda más de lo normal, aún puede bajar y volver. Necesita tu propia música para los menús en las opciones del juego. Europa 1.00 y 2.11.
+Shuffle the music	Música en orden aleatorio
+In the game, F5 skips to the next song of your own music and Shift+F5 goes back to the previous one.	En el juego, F5 pasa a la siguiente canción de tu propia música y Mayús+F5 vuelve a la anterior.
+Open the music folder	Abrir la carpeta de música
+Photos folder	Carpeta de fotos
+Photo Mode's export saves a file here. Empty: the folder named photos beside the game.	La exportación del modo Foto guarda aquí un archivo. Vacío: la carpeta llamada photos junto al juego.
 Launcher	Launcher
 Launcher language	Idioma del launcher
 Minimize the launcher while playing	Minimizar el launcher al jugar
@@ -301,6 +1081,25 @@ Couldn't check for updates.	No se pudieron buscar actualizaciones.
 What's new	Novedades
 The game is running: close it before updating.	El juego se está ejecutando: ciérralo antes de actualizar.
 Updating needs an install made by the installer.	Para actualizar se necesita una instalación hecha con el instalador.
+Newest: every release as it comes out	Más reciente: cada versión en cuanto sale
+Weekly: a release players have tried for a few days	Semanal: una versión que los jugadores han probado unos días
+Stable: the release tried longest	Estable: la versión probada durante más tiempo
+Which release Update now gives. Newest gets every release on the day it comes out; Weekly and Stable wait until players have tried it for a while.	Qué versión da Actualizar ahora. Más reciente recibe cada versión el día que sale; Semanal y Estable esperan a que los jugadores la hayan probado un tiempo.
+Stable: {0}   Weekly: {1}   Newest: {2}	Estable: {0}   Semanal: {1}   Más reciente: {2}
+Release for your channel	Versión de tu canal
+{0} was taken back: Update now goes to {1}.	{0} se ha retirado: Actualizar ahora va a {1}.
+The choice couldn't be saved (is the install folder read-only?).	No se pudo guardar la elección (¿la carpeta de instalación es de solo lectura?).
+Go to {0} now?	¿Ir a {0} ahora?
+That channel is on {0}, older than {1} on this PC. Go there now (saves and settings stay), or keep {1} until the channel moves past it.	Ese canal está en {0}, más antigua que la {1} de este PC. Ve ahora (las partidas guardadas y los ajustes se conservan) o quédate con la {1} hasta que el canal la supere.
+Go now	Ir ahora
+Keep this version	Mantener esta versión
+Back to {0}	Volver a {0}
+The version you had before. Its build is kept on this PC, so going back takes a few seconds.	La versión que tenías antes. Su compilación se guarda en este PC, así que volver tarda unos segundos.
+The version you had before. It is built again for this PC, which takes as long as an update.	La versión que tenías antes. Se compila de nuevo para este PC, lo que tarda lo mismo que una actualización.
+Go back to {0}?	¿Volver a {0}?
+The game and the launcher go back to {0} in a few seconds. Saves and settings stay, and Update now brings the newer version back at any time.	El juego y el launcher vuelven a {0} en unos segundos. Las partidas guardadas y los ajustes se conservan, y Actualizar ahora trae de vuelta la versión más nueva en cualquier momento.
+{0} is built again for this PC, which takes as long as an update. Saves and settings stay, and Update now brings the newer version back at any time.	{0} se compila de nuevo para este PC, lo que tarda lo mismo que una actualización. Las partidas guardadas y los ajustes se conservan, y Actualizar ahora trae de vuelta la versión más nueva en cualquier momento.
+Go back	Volver
 Try test build {0}	Probar versión de prueba {0}
 Update to test build {0}	Actualizar a la versión de prueba {0}
 No test build now	No hay versión de prueba
@@ -311,6 +1110,10 @@ Test builds: none newer than the release right now. New ones are posted in #gt5-
 You're on test build {0}. Back to the release (or Update now) returns to the release; saves and settings stay.	Estás en la versión de prueba {0}. Volver a la versión estable (o Actualizar ahora) te devuelve a ella; las partidas guardadas y los ajustes se conservan.
 Release {0}	Versión {0}
 Test build {0}	Versión de prueba {0}
+Updated to {0}.	Actualizado a {0}.
+What changed	Qué ha cambiado
+What needs a tester	Qué falta por probar
+Not tried here yet. If your PC can try one of these, a short note on GitHub or Discord helps.	Aún no se ha probado aquí. Si tu PC puede probar algo de esto, una nota breve en GitHub o Discord ayuda.
 Try test build {0}?	¿Probar la versión de prueba {0}?
 A test build has changes still being tried out, so something may be wrong that the release gets right. Saves and settings stay, and Update now goes back to the release at any time.	Una versión de prueba tiene cambios que aún se están probando, así que algo puede fallar que en la versión estable funciona bien. Las partidas guardadas y los ajustes se conservan, y Actualizar ahora vuelve a la versión estable en cualquier momento.
 Try it	Probarla
@@ -320,6 +1123,14 @@ Starting the update	Iniciando la actualización
 Getting the new version	Obteniendo la nueva versión
 Getting the build ready	Preparando la compilación
 Translating the game's code again (about 10 minutes)	Traduciendo de nuevo el código del juego (unos 10 minutos)
+Translating the game's code again	Traduciendo de nuevo el código del juego
+About {0} minutes on this PC	Unos {0} minutos en este PC
+About a minute on this PC	Alrededor de un minuto en este PC
+The game's main code	El código principal del juego
+The game's co-processor code	El código de los coprocesadores del juego
+The PS3 system layer	La capa del sistema de PS3
+The PC parts	Las partes de PC
+Putting the game together	Uniendo las piezas del juego
 Building the game	Compilando el juego
 {0:N0} of {1:N0} steps	{0:N0} de {1:N0} pasos
 Finishing	Finalizando
@@ -331,6 +1142,8 @@ PLAY NOW	JUGAR YA
 Updated to {0}	Actualizado a {0}
 Update finished	Actualización terminada
 Already up to date	Ya está actualizado
+Putting back the build kept on this PC	Restaurando la compilación guardada en este PC
+Now on {0}	Ahora en {0}
 Opening the launcher...	Abriendo el launcher...
 The update stopped	La actualización se detuvo
 Close the game, then update again.	Cierra el juego y vuelve a actualizar.
@@ -377,6 +1190,15 @@ The updates' data is removed and the game is built again for the disc's version 
 Downloads {0} MB of official updates from Sony and installs them, then builds the game for that version (about 20 minutes once they're downloaded).	Descarga {0} MB de actualizaciones oficiales de Sony y las instala; luego compila el juego para esa versión (unos 20 minutos una vez descargadas).
 The updates it needs are already downloaded: installs them, then builds the game for that version (about 20 minutes).	Las actualizaciones necesarias ya están descargadas: las instala y luego compila el juego para esa versión (unos 20 minutos).
 Going back installs the updates from 1.05 on again.	Al volver atrás se instalan de nuevo las actualizaciones desde la 1.05.
+Updates come straight from Sony's servers, the same ones a PS3 gets, and each is checked against Sony's list before it's used. Your saves aren't touched.	Las actualizaciones vienen directamente de los servidores de Sony, los mismos que usa una PS3, y cada una se comprueba con la lista de Sony antes de usarla. Tus partidas guardadas no se tocan.
+DLC	DLC
+DLC is bought content, so it can't be downloaded here: install the packages you have. Each also needs its licence key (README, DLC).	El DLC es contenido de pago, así que no se puede descargar aquí: instala los paquetes que tengas. Cada uno también necesita su clave de licencia (README, DLC).
+Install DLC (.pkg)...	Instalar DLC (.pkg)...
+Change	Cambiar
+The game is at the version you chose.	El juego está en la versión que elegiste.
+The version wasn't changed; the game is as it was. The log says why.	No se cambió la versión; el juego quedó como estaba. El registro indica el motivo.
+There isn't enough free disk space for the updates (the log says how much is needed).	No hay suficiente espacio libre en disco para las actualizaciones (el registro indica cuánto se necesita).
+Downloading from Sony didn't work. Try again later: what's downloaded is kept.	La descarga desde Sony no funcionó. Inténtalo más tarde: lo ya descargado se conserva.
 Version {0} hasn't been tried with this port yet; 1.00, 2.01, 2.11 and 2.17 work. For 2.17, which DLC needs, use Help > Game version and DLC.	La versión {0} aún no se ha probado con este port; la 1.00, 2.01, 2.11 y 2.17 funcionan. Para la 2.17, que necesitan los DLC, usa Ayuda > Versión del juego y DLC.
 This version hasn't been tried with this port yet; 1.00, 2.01, 2.11 and 2.17 work.	Esta versión aún no se ha probado con este port; la 1.00, 2.01, 2.11 y 2.17 funcionan.
 Going back to the version before	Volviendo a la versión anterior
@@ -397,16 +1219,22 @@ Finish it	Terminarlo
 Go back to {0}	Volver a la {0}
 The change to another game version isn't finished: press Play to finish it or go back.	El cambio a otra versión del juego no ha terminado: presiona Jugar para terminarlo o volver.
 The game is at version {0}.	El juego está en la versión {0}.
-The launcher closes when this is done	El launcher se cierra cuando esto termine
-Updates come straight from Sony's servers, the same ones a PS3 gets, and each is checked against Sony's list before it's used. Your saves aren't touched.	Las actualizaciones vienen directamente de los servidores de Sony, los mismos que usa una PS3, y cada una se comprueba con la lista de Sony antes de usarla. Tus partidas guardadas no se tocan.
-DLC	DLC
-DLC is bought content, so it can't be downloaded here: install the packages you have. Each also needs its licence key (README, DLC).	El DLC es contenido de pago, así que no se puede descargar aquí: instala los paquetes que tengas. Cada uno también necesita su clave de licencia (README, DLC).
-Install DLC (.pkg)...	Instalar DLC (.pkg)...
-Change	Cambiar
-The game is at the version you chose.	El juego está en la versión que elegiste.
-The version wasn't changed; the game is as it was. The log says why.	No se cambió la versión; el juego quedó como estaba. El registro indica el motivo.
-There isn't enough free disk space for the updates (the log says how much is needed).	No hay suficiente espacio libre en disco para las actualizaciones (el registro indica cuánto se necesita).
-Downloading from Sony didn't work. Try again later: what's downloaded is kept.	La descarga desde Sony no funcionó. Inténtalo más tarde: lo ya descargado se conserva.
+What this version has...	Qué tiene esta versión...
+What this game version has	Qué tiene esta versión del juego
+Checked by the game at its last start ({0}).	Lo comprobó el juego en su último inicio ({0}).
+Your game: {0} ({1})	Tu juego: {0} ({1})
+works	funciona
+not on this version	no está en esta versión
+The game makes this list each time it starts: start it once, then look here again.	El juego hace esta lista cada vez que se inicia: inícialo una vez y vuelve a mirar aquí.
+The game has been built again since then: start it once to bring this list up to date.	Desde entonces el juego se ha vuelto a compilar: inícialo una vez para poner esta lista al día.
+A setting for something this version doesn't have is kept, but does nothing there.	El ajuste de algo que esta versión no tiene se conserva, pero en ella no hace nada.
+Ultrawide (wider than 16:9)	Ultrapanorámico (más ancho que 16:9)
+Cockpit view: field of view, seat, horizon, head	Vista de cabina: campo de visión, asiento, horizonte, cabeza
+Pedals and time difference on screen	Pedales y diferencia de tiempo en pantalla
+Mods for the game's files and events	Mods para los archivos del juego y los eventos
+Fix: the game's script arrays	Corrección: las tablas de los scripts del juego
+Fix: script errors (Time Trial)	Corrección: errores de script (Time Trial)
+Fix: one-make races	Corrección: carreras monomarca
 Install a game mod (.zip)	Instalar un mod del juego (.zip)
 Remove the game mod	Quitar el mod del juego
 Installing the game mod	Instalando el mod del juego
@@ -418,12 +1246,15 @@ The mod wasn't removed.	No se quitó el mod.
 This mod doesn't fit the game installed here. The Master Mod needs game update 2.11 exactly, and the zip made for your game's region.	Este mod no corresponde al juego instalado aquí. El Master Mod necesita exactamente la actualización 2.11 del juego y el zip hecho para la región de tu juego.
 Install the game update the mod needs first (the button above).	Primero instala la actualización del juego que necesita el mod (el botón de arriba).
 That zip isn't a mod this can install.	Ese zip no es un mod que se pueda instalar aquí.
+The GT5 Sound mod needs the GT5 Master Mod first. Install that, then choose this zip again.	El GT5 Sound mod necesita primero el GT5 Master Mod. Instálalo y vuelve a elegir este zip.
+This Sound mod was made for another version of the Master Mod than the one installed here.	Este Sound mod se hizo para otra versión del Master Mod, distinta de la instalada aquí.
+There isn't enough free disk space for the mod (the log says how much is needed).	No hay suficiente espacio libre en el disco para el mod (el registro dice cuánto hace falta).
+That is only one part of the Sound mod. Choose the whole zip as you downloaded it.	Eso es solo una parte del Sound mod. Elige el zip completo tal como lo descargaste.
 Remove the game mod?	¿Quitar el mod del juego?
 The game's own files come back. A save made with the mod may not load without it.	Vuelven los archivos originales del juego. Una partida guardada con el mod puede no cargar sin él.
 GT5 Master Mod	GT5 Master Mod
 Nenkai's and ddm's mod for update 2.11: restored debug features and PS2 tracks, new dealerships, Arcade's Master difficulty, custom events and more. It comes straight from the mod's own site, gt5mm.gt-mod.site.	El mod de Nenkai y ddm para la actualización 2.11: funciones de depuración y circuitos de PS2 recuperados, nuevos concesionarios, la dificultad Master de Arcade, eventos personalizados y más. Se descarga directamente del sitio del propio mod, gt5mm.gt-mod.site.
 Installed: Master Mod {0}	Instalado: Master Mod {0}
-Installed: {0}	Instalado: {0}
 Not installed	No instalado
 Newest on the mod's site: {0}	Más reciente en el sitio del mod: {0}
 The mod's site couldn't be reached just now.	No se pudo acceder al sitio del mod en este momento.
@@ -462,6 +1293,7 @@ Joining	Uniendo
 Removing	Quitando
 Working	Trabajando
 Stopping	Deteniendo
+The launcher closes when this is done	El launcher se cierra cuando esto termine
 Done.	Terminado.
 Didn't finish.	No terminó.
 Stopped.	Detenido.
@@ -471,6 +1303,26 @@ Open the log	Abrir el registro
 This isn't finished yet. Stop it and close the launcher?	Esto aún no ha terminado. ¿Detenerlo y cerrar el launcher?
 Stop and close	Detener y cerrar
 Keep going	Continuar
+Basics	Básico
+Advanced	Avanzado
+The main settings. The search box at the top finds every other one.	Los ajustes principales. El cuadro de búsqueda de arriba encuentra todos los demás.
+Show every page	Mostrar todas las páginas
+Big-screen layout	Diseño para pantalla grande
+For a TV or a handheld. Key: F11.	Para un televisor o una consola portátil. Tecla: F11.
+Use the big-screen layout?	¿Usar el diseño para pantalla grande?
+Larger text, filling the whole screen. F11 switches back at any time.	Texto más grande, en toda la pantalla. F11 vuelve atrás en cualquier momento.
+Use it	Usarlo
+Keep this layout	Mantener este diseño
+Search settings	Buscar ajustes
+Search	Buscar
+Nothing found.	No se encontró nada.
+Choose	Elegir
+Back	Atrás
+Page	Página
+Big screen	Pantalla grande
+Normal window	Ventana normal
+Close the launcher?	¿Cerrar el launcher?
+Keep it open	Dejarlo abierto
 The download didn't finish. Check the internet connection and try again.	La descarga no terminó. Comprueba la conexión a internet e inténtalo de nuevo.
 The game is running. Close it, then try again.	El juego se está ejecutando. Ciérralo e inténtalo de nuevo.
 This needs the newest version first: update on the Updates page.	Primero se necesita la versión más reciente: actualiza en la página Actualizaciones.
@@ -490,9 +1342,21 @@ Read the FAQ	Leer las preguntas frecuentes
 Changelog	Registro de cambios
 Discord	Discord
 An unofficial PC port of Gran Turismo 5 made by static recompilation. It needs your own copy of the game; nothing from the game is distributed.	Una adaptación no oficial de Gran Turismo 5 para PC, hecha mediante recompilación estática. Necesita tu propia copia del juego; no se distribuye nada del juego.
-Free camera	Cámara libre
 Race or replay: WASD and mouse, or the sticks.	Carrera o repetición: WASD y mouse, o los joysticks.
 Free camera key	Tecla de cámara libre
+The game's own AI drives your car in a race, until you switch this off. It takes over a moment after the start.	La IA del propio juego conduce tu coche en carrera hasta que lo apagues. Toma el control poco después de la salida.
+Autopilot key	Tecla del piloto automático
+For videos and screenshots: nothing is drawn over the 3D picture, the game's own menus in a race included. The F7 key switches it too. Shown again at the next start.	Para vídeos y capturas: no se dibuja nada sobre la imagen 3D, tampoco los menús del juego durante una carrera. La tecla F7 también lo cambia. Vuelve a mostrarse en el próximo inicio.
+For dashboards, rev lights and bass shakers: revs, speed, gear, pedals and lap times go out over UDP while you drive. To this PC unless GT5_TELEMETRY_ADDR in settings.bat names another address.	Para tableros, luces de revoluciones y vibradores: las revoluciones, la velocidad, la marcha, los pedales y los tiempos de vuelta salen por UDP mientras conduces. A este PC, salvo que GT5_TELEMETRY_ADDR en settings.bat indique otra dirección.
+20 m	20 m
+30 m	30 m
+50 m	50 m
+80 m	80 m
+Changes the colours of the whole picture, the game's own menus included. The four rows below work on top of it. Not with frame generation.	Cambia los colores de toda la imagen, incluidos los menús del propio juego. Las cuatro filas de abajo se aplican encima. No con generación de fotogramas.
+100 is the game's own. Lower is paler, 0 is black and white.	100 es lo del propio juego. Más bajo es más pálido, 0 es blanco y negro.
+100 is the game's own.	100 es lo del propio juego.
+0 is the game's own.	0 es lo del propio juego.
+0 is the game's own. Higher is warmer (more red), lower is cooler (more blue).	0 es lo del propio juego. Más alto es más cálido (más rojo), más bajo es más frío (más azul).
 10° narrower	10° más estrecho
 5° narrower	5° más estrecho
 5° wider	5° más amplio
@@ -504,23 +1368,29 @@ Free camera key	Tecla de cámara libre
 40° wider	40° más amplio
 Outside views: field of view	Vistas exteriores: campo de visión
 Bumper, roof and chase views. The cockpit view has its own row.	Vistas de parachoques, techo y persecución. La vista de cabina tiene su propia fila.
-200 % (more detail)	200 % (más detalle)
-50 % (faster)	50 % (más rápido)
-Car detail	Detalle de vehículos
-How far away cars switch to simpler models. Lower: simpler cars sooner, less work for the processor.	A qué distancia los vehículos pasan a modelos más simples. Más bajo: vehículos simples antes, menos trabajo para el procesador.
+Chase view: distance	Cámara de persecución: distancia
+How far behind the car the chase camera sits, against each car's own. Lower is closer.	A qué distancia detrás del coche va la cámara de persecución, respecto a la de cada coche. Menos es más cerca.
+Chase view: height	Cámara de persecución: altura
+How high above the car the chase camera sits, against each car's own. Lower is nearer the road.	A qué altura sobre el coche va la cámara de persecución, respecto a la de cada coche. Menos es más cerca del suelo.
+Push the controller's right stick left or right to look around: the chase camera swings around your car (all the way across shows its side), and the bumper, cockpit and roof views turn to that side. Let go and it swings back. In replays, or when GT5's own controller settings don't use up and down (by default they accelerate and brake), the stick points the camera: pull it back to look behind (in the chase view, at the car's front).	Empuja el joystick derecho a la izquierda o a la derecha para mirar alrededor: la cámara de persecución gira alrededor de tu coche (del todo a un lado muestra su costado) y las vistas de parachoques, cabina y techo giran hacia ese lado. Al soltarlo, vuelve. En las repeticiones, o cuando los ajustes de mando de GT5 no usan arriba y abajo (por defecto aceleran y frenan), el joystick apunta la cámara: tira hacia atrás para mirar detrás (en la vista de persecución, el frente del coche).
 Cockpit view: head movement	Vista de cabina: movimiento de cabeza
 Cockpit view: keep the horizon level	Vista de cabina: mantener el horizonte nivelado
 The view turns with the car but never tilts sideways.	La vista gira con el vehículo pero nunca se inclina hacia los lados.
 Cockpit view: look into turns	Vista de cabina: mirar hacia las curvas
 The view turns toward the steering, this far at full lock.	La vista gira hacia donde diriges; este es el giro con la dirección a tope.
+Cockpit view: head tracking	Vista de cabina: seguimiento de cabeza
+Your own head turns the driver's. Needs OpenTrack or a phone app sending "UDP over network" to this PC, port 4242.	Tu propia cabeza gira la del piloto. Necesita OpenTrack o una app de móvil que envíe "UDP over network" a este PC, puerto 4242.
 Performance	Rendimiento
 About	Acerca de
 Up and Down pick a page; Right, Enter or Cross goes into it.	Arriba y Abajo eligen una página; Derecha, Enter o Cruz entran en ella.
 Enter or Cross on a row, then press the key you want (Esc cancels). Insert or Square adds a second key; Delete or Triangle clears the row.	Enter o Cruz en una fila y luego presiona la tecla que quieras (Esc cancela). Insert o Cuadrado agrega una segunda tecla; Delete o Triángulo vacía la fila.
+Enter or Cross on a row, then press the wheel's button, put the shifter in the gear or push the pedal down (Esc cancels). Insert or Square: none (a pedal: reversed). Delete or Triangle: as the wheel has it.	Enter o Cruz en una fila y luego presiona el botón del volante, pon la palanca en la marcha o pisa el pedal a fondo (Esc cancela). Insert o Cuadrado: ninguno (en un pedal: invertido). Delete o Triángulo: según el volante.
 Opens the page in your web browser.	Abre la página en tu navegador web.
 The game's log files. Add them when you report a problem.	Los archivos de registro del juego. Adjúntalos cuando notifiques un problema.
 Not in this version yet.	Aún no está en esta versión.
 A change applies after the game restarts.	Los cambios se aplican al reiniciar el juego.
+not used while HDR is on	no se usa con HDR activado
+turn HDR on first	activa primero HDR
 pick DLAA or a DLSS mode above first	elige primero DLAA o un modo DLSS arriba
 pick an FSR mode above first	elige primero un modo FSR arriba
 only for "DLSS: custom scale" above	solo para "DLSS: escala personalizada" arriba
@@ -528,12 +1398,20 @@ turn frame generation on first	activa primero la generación de fotogramas
 2x with this generator	2x con este generador
 only in window mode	solo en modo ventana
 turn "Steer with the mouse" on first	activa primero "Conducir con el mouse"
-the steering wheel is switched off above	el volante está desactivado arriba
+turn "Steer with the stick, without delay" on first	activa primero "Conducir con el joystick, sin retraso"
 not used while the mouse steers	no se usa al conducir con el mouse
+turn "Steer by tilting the controller" on first	activa primero "Conducir inclinando el mando"
+the steering wheel is switched off above	el volante está desactivado arriba
+not used while the stick steers the wheel	no se usa mientras el joystick dirige el volante
+not in LAN play	no en partidas LAN
+only with a picture wider than 16:9	solo con una imagen más ancha que 16:9
+turn the radar on first	activa primero el radar
+only for "Own place" above	solo para "Lugar propio" arriba
+applies after a restart	se aplica al reiniciar
 add NVIDIA DLSS or AMD FSR in the launcher first	agrega primero NVIDIA DLSS o AMD FSR en el launcher
 not in this version yet	aún no está en esta versión
+frame generation (Display page) can show 60 again	la generación de fotogramas (página Pantalla) puede volver a mostrar 60
 restart the game to apply	reinicia el juego para aplicarlo
-applies after a restart	se aplica al reiniciar
 (not set)	(sin definir)
 Change...	Cambiar...
 Game %.0f fps	Juego %.0f fps
@@ -557,6 +1435,8 @@ The menu is drawn with	El menú se dibuja con
 The rows are GT5's own pad buttons: change a button's job in the game's options and its key follows. Left View, Right View and Flash Lights have no button at first: give them one in the game, then a key here.	Las filas son los botones de mando del propio GT5: si cambias la función de un botón en las opciones del juego, su tecla la sigue. Left View, Right View y Flash Lights no tienen botón al principio: asígnales uno en el juego y luego una tecla aquí.
 Pedals from	Pedales desde
 Buttons from	Botones desde
+Shifter from	Palanca desde
+Only for pedals, wheel buttons or a shifter that plug in with their own USB cable. Enter or Cross: the next device found. Delete or Triangle: the wheel's own. Then set the pedals and buttons below.	Solo para pedales, botones de volante o una palanca de cambios que se conectan con su propio cable USB. Enter o Cruz: el siguiente dispositivo encontrado. Delete o Triángulo: los del propio volante. Después configura los pedales y botones de abajo.
 The wheel	El volante
 %s (not connected)	%s (no conectado)
 Wheel buttons and pedals	Botones y pedales del volante
@@ -566,15 +1446,19 @@ No steering wheel found, so a button can't be picked by pressing it. Plug the wh
 Pedals:	Pedales:
  (not connected)	 (no conectado)
 Buttons:	Botones:
+Shifter:	Palanca:
+Profile:	Perfil:
 Changes here apply after a restart.	Los cambios aquí se aplican al reiniciar.
 Press a button on the wheel...	Presiona un botón del volante...
+Put the shifter in that gear...	Pon la palanca en esa marcha...
 As the wheel has it	Según el volante
 Axis	Eje
 , reversed	, invertido
+As the shifter has it	Según la palanca
+Shifter button %d	Botón %d de la palanca
 Button %d	Botón %d
 Pedals	Pedales
 Push the pedal down...	Pisa el pedal a fondo...
-Buttons	Botones
 %s  close	%s  cerrar
 Up / Down  move	Arriba / Abajo  mover
 Left / Right  change	Izquierda / Derecha  cambiar
@@ -588,17 +1472,30 @@ Xbox button	Botón Xbox
 %s / %s: settings	%s / %s: ajustes
 %s: settings	%s: ajustes
 Settings couldn't be saved	No se pudieron guardar los ajustes
-Saved	Guardado
 Settings	Ajustes
-Free camera: in a race or a replay	Cámara libre: en carrera o repetición
-Autopilot	Piloto automático
-The game's own AI drives your car in a race, until you switch this off. It takes over a moment after the start.	La IA del propio juego conduce tu coche en carrera hasta que lo apagues. Toma el control poco después de la salida.
-Autopilot key	Tecla del piloto automático
-not in LAN play	no en partidas LAN
-Autopilot: not in LAN play	Piloto automático: no en partidas LAN
+Trophy earned	Trofeo conseguido
+HUD hidden: its key brings it back	HUD oculto: su tecla lo devuelve
+HUD hidden: the menu's Game page brings it back	HUD oculto: la página Juego del menú lo devuelve
 Autopilot on: its key gives you the car back	Piloto automático activado: su tecla te devuelve el coche
 Autopilot on: the menu's Game page gives you the car back	Piloto automático activado: la página Juego del menú te devuelve el coche
+Screenshot saved	Captura guardada
+Screenshot not saved: its folder can't be written	Captura no guardada: no se puede escribir en su carpeta
+No screenshot: only with DirectX 12 and frame generation off	Sin captura: solo con DirectX 12 y la generación de fotogramas desactivada
+Recording video: press the key again to stop	Grabando vídeo: pulsa la tecla otra vez para parar
+Recording video	Grabando vídeo
+Recording stopped: encode_replays.ps1 in the scripts folder makes the video	Grabación detenida: encode_replays.ps1 de la carpeta scripts hace el vídeo
+Recording stopped: video saved	Grabación detenida: vídeo guardado
+Recording not started: its folder can't be written	Grabación no iniciada: no se puede escribir en su carpeta
+No video: only with DirectX 12 and frame generation off	Sin vídeo: solo con DirectX 12 y la generación de fotogramas desactivada
+Wheel not found	Volante no encontrado
+Wheel not responding	El volante no responde
+Turn the wheel a little	Gira un poco el volante
+Pedals not found	Pedales no encontrados
+Wheel buttons not found	Botones del volante no encontrados
+Shifter not found	Palanca no encontrada
+Autopilot: not in LAN play	Piloto automático: no en partidas LAN
 Autopilot off: you drive	Piloto automático desactivado: conduces tú
+Free camera: in a race or a replay	Cámara libre: en carrera o repetición
 (nothing by default: Left View?)	(nada por defecto: ¿Left View?)
 (nothing by default: Right View?)	(nada por defecto: ¿Right View?)
 R1 (right paddle: shift up)	R1 (leva derecha: subir marcha)
@@ -619,8 +1516,6 @@ PS button	Botón PS
 Throttle on a button	Acelerador en un botón
 Brake on a button	Freno en un botón
 Clutch on a button	Embrague en un botón
-Your music: next song	Tu música: canción siguiente
-Your music: previous song	Tu música: canción anterior
 Throttle	Acelerador
 Clutch	Embrague
 1080p (sharper)	1080p (más nítido)
@@ -629,6 +1524,7 @@ K (best picture)	K (mejor imagen)
 M (faster)	M (más rápido)
 J (less ghosting, more flicker)	J (menos estelas, más parpadeo)
 L (for Ultra Performance)	L (para Rendimiento ultra)
+As the screen reports	Según indica la pantalla
 1 frame in 2	1 de cada 2
 1 frame in 3 (laptops)	1 de cada 3 (portátiles)
 1 frame in 4 (weakest PCs)	1 de cada 4 (equipos más débiles)
@@ -637,8 +1533,11 @@ Spin (busy-wait)	Bucle (espera activa)
 Automatic (CPUs with 12 threads or fewer)	Automático (CPU de 12 hilos o menos)
 Always	Siempre
 Never	Nunca
+Logitech G27: clutch and H-shifter	Logitech G27: embrague y palanca en H
+Driving Force GT: +, -, dial, Enter and PS	Driving Force GT: +, -, dial, Enter y PS
 Select + Start, held	Select + Start, mantenidos
 L3 + R3 (both sticks pressed)	L3 + R3 (ambos joysticks presionados)
+Xbox button (PS button)	Botón Xbox (botón PS)
 None (keyboard only)	Ninguno (solo teclado)
 30 cm back	30 cm atrás
 20 cm back	20 cm atrás
@@ -657,16 +1556,20 @@ zh-t	zh-t
 zh-s	zh-s
 Same as the launcher	Igual que el launcher
 zh	zh
-Small	Pequeño
-Large	Grande
 Very large (TV)	Muy grande (TV)
 PS3 video mode	Modo de video de PS3
+FSR 4 needs a Radeon RX 6000 or newer and a current AMD driver. Other cards stay on FSR 3.1.	FSR 4 necesita una Radeon RX 6000 o más nueva y un controlador de AMD actual. Las demás tarjetas siguen con FSR 3.1.
 DLSS model	Modelo DLSS
 DLSS custom scale	Escala personalizada DLSS
 Extra frames for a smoother picture.	Fotogramas extra para una imagen más fluida.
 Auto picks the best one available.	Auto elige el mejor disponible.
 3x and 4x: built-in generator only.	3x y 4x: solo con el generador integrado.
 F11 switches full screen.	F11 alterna la pantalla completa.
+For a screen with Windows HDR switched on. Frame generation is not used while HDR is on.	Para una pantalla con el HDR de Windows activado. La generación de fotogramas no se usa con HDR activado.
+HDR white level	Nivel de blanco HDR
+How bright white is, menus and HUD included.	El brillo del blanco, incluidos los menús y el HUD.
+HDR peak brightness	Brillo máximo HDR
+How bright the sun, lights and reflections may get.	Cuánto pueden brillar el sol, las luces y los reflejos.
 Save textures (for texture packs)	Guardar texturas (para paquetes de texturas)
 For making texture packs.	Para crear paquetes de texturas.
 Show the frame rate on screen	Mostrar los fps en pantalla
@@ -680,13 +1583,15 @@ Short naps in wait loops	Pausas cortas en bucles de espera
 Set it to what your wheel is set to.	Pon el mismo valor que tiene configurado tu volante.
 Wheel the game sees	Volante que ve el juego
 GT5 reads some parts of a wheel only from the model that has them. As a G27 it uses the clutch and the H-shifter; as a Driving Force GT it uses +, -, the red dial, Enter and the PS button instead.	GT5 solo lee algunas partes de un volante en el modelo que las tiene. Como G27 usa el embrague y la palanca en H; como Driving Force GT usa en su lugar +, -, el dial rojo, Enter y el botón PS.
-Logitech G27: clutch and H-shifter	Logitech G27: embrague y palanca en H
-Driving Force GT: +, -, dial, Enter and PS	Driving Force GT: +, -, dial, Enter y PS
 Invert force feedback	Invertir force feedback
+Raise it if a pedal reads a little pressed with your foot off.	Súbela si un pedal aparece algo pisado sin el pie encima.
 Wheel pedals	Pedales del volante
 Throttle from	Acelerador desde
 Brake from	Freno desde
 Clutch from	Embrague desde
+In races the left stick turns an emulated wheel, which the game follows at once.	En las carreras, el joystick izquierdo gira un volante emulado, que el juego sigue al instante.
+How far the wheel turns with the stick pushed all the way. Lower is gentler.	Cuánto gira el volante con el joystick a fondo. Menos es más suave.
+How far to tilt the controller for full steering. Higher is gentler.	Cuánto hay que inclinar el mando para el giro máximo. Más alto es más suave.
 Menu key	Tecla del menú
 Menu buttons on a controller	Botones del menú en el mando
 Cockpit view: field of view	Vista de cabina: campo de visión
@@ -741,7 +1646,6 @@ Reading the list...	Leyendo la lista...
 Applying...	Aplicando...
 {0} patches for this copy, {1} can be used. List from {2}.	{0} parches para esta copia, {1} se pueden usar. Lista del {2}.
 RPCS3's list has no patches for this copy of the game.	La lista de RPCS3 no tiene parches para esta copia del juego.
-That didn't work: {0}	No funcionó: {0}
 Can't be used: {0}.	No se puede usar: {0}.
 Changes code (build again)	Cambia código (recompilar)
 Changes data	Cambia datos
@@ -918,6 +1822,41 @@ The save is restored. The save as it was is kept as {0}.	La partida está restau
 The save wasn't restored: {0}	La partida no se restauró: {0}
 That file isn't a save backup made here.	Ese archivo no es una copia de seguridad hecha aquí.
 That backup is from another release of the game.	Esa copia es de otra edición del juego.
+Save profiles...	Perfiles de partida...
+Save profiles	Perfiles de partida
+Keep several saves side by side, for example one to play with and one to try things in. One of them is in the game at a time: Switch puts the one you pick into the game and keeps the other one aside. Nothing is copied or lost when you switch. Close the game before you change anything here.	Ten varias partidas una al lado de otra, por ejemplo una para jugar y otra para probar cosas. Solo una está en el juego a la vez: Cambiar pone en el juego la que elijas y guarda la otra aparte. Al cambiar no se copia ni se pierde nada. Cierra el juego antes de cambiar algo aquí.
+Profile	Perfil
+Status	Estado
+in the game now	ahora en el juego
+no save yet	aún sin partida
+The name for a new profile, or the new name for the one picked in the list.	El nombre de un perfil nuevo, o el nuevo nombre del elegido en la lista.
+New empty profile	Perfil nuevo vacío
+Copy of the one in the game	Copia del que está en el juego
+Rename	Renombrar
+Switch to this one	Cambiar a este
+Delete...	Borrar...
+Delete the profile {0}? Its save is written to a backup in GT5\\save_backups first, so Restore a backup... on the Mods page can still bring it back.	¿Borrar el perfil {0}? Su partida se guarda antes como copia en GT5\\save_backups, así que Restaurar una copia... en la página Mods aún puede recuperarla.
+Working on it...	Trabajando en ello...
+{0} is made, a copy of the save in the game. Pick it and press Switch to this one to play with it.	{0} está creado, una copia de la partida del juego. Elígelo y pulsa Cambiar a este para jugar con él.
+{0} is made. Switch to it and the game starts a new save in it.	{0} está creado. Cambia a él y el juego empezará una partida nueva en él.
+Renamed to {0}.	Renombrado a {0}.
+{0} is deleted. Its save is kept as {1} in the backups folder.	{0} está borrado. Su partida se guarda como {1} en la carpeta de copias.
+{0} is deleted (it had no save).	{0} está borrado (no tenía partida).
+{0} is now the save in the game. {1} is kept aside.	{0} es ahora la partida del juego. {1} queda guardada aparte.
+{0} is already the one in the game.	{0} ya es el que está en el juego.
+Something was in the way and is kept in GT5\\save_profiles\\{0}.	Algo estaba en medio y se guarda en GT5\\save_profiles\\{0}.
+Pick a profile in the list first.	Elige primero un perfil de la lista.
+Type a name first.	Escribe primero un nombre.
+There is already a profile with that name.	Ya hay un perfil con ese nombre.
+That one is in the game now. Switch to another profile first.	Ese está ahora en el juego. Cambia primero a otro perfil.
+There isn't enough free space on the drive for a copy of the save.	No hay espacio libre suficiente en la unidad para una copia de la partida.
+The switch stopped half-way. Nothing is lost: the launcher finishes it the next time it starts.	El cambio se detuvo a medias. No se pierde nada: el launcher lo termina la próxima vez que se abra.
+Profile {0}	Perfil {0}
+Save profile: {0}	Perfil de partida: {0}
+A save profile switch that was cut short is now finished.	Un cambio de perfil de partida que se interrumpió ya está terminado.
+A save profile switch that was cut short couldn't be finished yet: {0}	Un cambio de perfil de partida interrumpido aún no se pudo terminar: {0}
+({0} set)	({0} activadas)
+A save profile switch was cut short. It is finished before the game starts: press Play again in a moment.	Un cambio de perfil de partida se interrumpió. Se termina antes de que empiece el juego: pulsa Jugar otra vez en un momento.
 No mods yet. Install one someone shared, add patches from RPCS3, or make your own (MODDING.md says how).	Aún no hay mods. Instala uno que alguien haya compartido, añade parches de RPCS3 o crea el tuyo (MODDING.md explica cómo).
 Head tracking	Seguimiento de cabeza
 Your own head turns the driver's in the cockpit view. Needs OpenTrack on this PC (or a phone app) with its output set to "UDP over network", address 127.0.0.1 (a phone: this PC's address), and the port below. README: Head tracking.	Tu propia cabeza gira la del piloto en la vista de cabina. Necesita OpenTrack en este PC (o una app de móvil) con la salida en "UDP over network", dirección 127.0.0.1 (un móvil: la dirección de este PC) y el puerto de abajo. README: Head tracking.
@@ -1003,6 +1942,8 @@ Change a car's numbers. A number sets the value, x1.5 multiplies it, +20 or -20 
 Replaces files of the game. In LAN play and online parties your name ends in -mod, so other players can see it.	Sustituye archivos del juego. En el juego en LAN y en las partidas en línea tu nombre termina en -mod, para que los demás jugadores lo vean.
 This mod comes with a files folder, which a zip doesn't carry. Copy the mod's folder into the mods folder by hand (Open the mods folder).	Este mod trae una carpeta files, que un zip no lleva. Copia la carpeta del mod a la carpeta de mods a mano (Abrir la carpeta de mods).
 Event changes	Cambios en los eventos
+Real-world car prices	Precios de coches reales
+Cars cost what they do in the real world, one credit to the US dollar: new cars their list price, older and collector cars what a good one sells for now. Cars it has no price for keep the game's. Every price, with notes: prices.txt in the mod's folder.	Los coches cuestan lo que cuestan en el mundo real, un crédito por dólar estadounidense: los nuevos, su precio de lista; los antiguos y de colección, lo que se paga hoy por uno en buen estado. Los coches sin precio mantienen el del juego. Todos los precios, con notas: prices.txt en la carpeta del mod.
 Events...	Eventos...
 Changes the game's events (prize money, experience, laps).	Cambia los eventos del juego (premios, experiencia, vueltas).
 Change every event of the game's career at once: A-Spec, B-Spec and the special events. A number sets the value, x2 multiplies it, +1 or -1 adds to it, and an empty box keeps the game's own. Prize money and experience are what each finishing place pays; laps are for races counted in laps. The changes take effect the next time you start the game, and with the tick off on the Mods page every event is as it always was. A single event, or other numbers of an event, can be changed by hand: MODDING.md says how.	Cambia de una vez todos los eventos de la carrera del juego: A-Spec, B-Spec y los eventos especiales. Un número fija el valor, x2 lo multiplica, +1 o -1 lo suma o resta, y una casilla vacía deja el valor del juego. Los premios y la experiencia son lo que paga cada puesto de llegada; las vueltas valen para las carreras que se cuentan por vueltas. Los cambios se aplican la próxima vez que inicies el juego, y con la casilla desmarcada en la página Mods cada evento queda como siempre. Un solo evento, u otros números de un evento, se pueden cambiar a mano: MODDING.md explica cómo.
@@ -1010,6 +1951,52 @@ Prize money	Premios
 Experience	Experiencia
 Laps	Vueltas
 Saved with no changes: every event is the game's own.	Guardado sin cambios: cada evento es el del juego.
+Start of A-Spec races	Salida de las carreras A-Spec
+As the game has it	Como la tiene el juego
+Grid start	Salida en parrilla
+Rolling start	Salida lanzada
+The start changes only A-Spec races that start on the grid or rolling; licences, special events and endurance races keep their own.	La salida solo cambia en carreras A-Spec que salen en parrilla o lanzadas; licencias, eventos especiales y carreras de resistencia mantienen la suya.
+Career...	Carrera...
+Career	Carrera
+The career, outside the game. A change backs the whole save up first and is made only with the game closed.	La carrera, fuera del juego. Cada cambio hace antes una copia de seguridad de toda la partida y solo se hace con el juego cerrado.
+Gifts	Regalos
+Paint items are not used up	Los objetos de pintura no se gastan
+A paint item stays in Gifts after you paint a car with it. This is kept in the save; untick it to have them used up again. While it is on, throwing a paint item away in the game does nothing either: take it out in Garage and gifts.	Un objeto de pintura sigue en Regalos después de pintar un coche con él. Se guarda en la partida; desmárcalo para que vuelvan a gastarse. Mientras está activo, tirar un objeto de pintura en el juego tampoco hace nada: quítalo en Garaje y regalos.
+Used car lot	Coches de ocasión
+The cars the used car lot has today and on the next days, worked out from your save. Look for: words of a car's name, with commas between.	Los coches que tiene hoy y los próximos días el concesionario de ocasión, calculados a partir de tu partida. Buscar: palabras del nombre de un coche, separadas por comas.
+Days	Días
+Look for	Buscar
+Show	Mostrar
+Move on one day...	Avanzar un día...
+Day	Día
+km	km
+Price	Precio
+Today	Hoy
+In {0} day(s)	Dentro de {0} día(s)
+Bought	Comprado
+None of those cars on these days.	Ninguno de esos coches en estos días.
+This save is of an updated game (2.xx): the list is worked out from the game's code and has not been checked against such a save yet.	Esta partida es de un juego actualizado (2.xx): la lista sale del código del juego y aún no se ha comprobado con una partida así.
+Move the game's day on by one? The used car lot changes 6 of its 30 cars, as after a race. Nothing else in the save changes.	¿Avanzar un día el calendario del juego? El concesionario de ocasión cambia 6 de sus 30 coches, como tras una carrera. No cambia nada más de la partida.
+Opponents' skill	Habilidad de los rivales
+Catch-up	Recuperación del grupo
+Opponents' skill: the computer drivers' skill in every event (most have 100; x0.8 is a fifth less). Catch-up: the game's own rubber band, which keeps the field together (0 = none, as some of its own events have). How much either changes a race has not been tried yet.	Habilidad de los rivales: la habilidad de los pilotos de la máquina en cada prueba (la mayoría tiene 100; x0.8 es una quinta parte menos). Recuperación del grupo: el efecto goma del propio juego, que mantiene el grupo junto (0 = ninguno, como en algunas de sus pruebas). Aún no se ha probado en carrera cuánto cambia cada uno.
+Shuffled career	Carrera mezclada
+The A-Spec and B-Spec events change places, among places with the same number of races and a required level at most a few levels apart. Every event keeps its own rules and is there once, so the career can still be finished. The same number gives the same career. Results stay with the places, so it suits a new career best.	Las pruebas A-Spec y B-Spec cambian de sitio, entre sitios con el mismo número de carreras y un nivel requerido parecido. Cada prueba conserva sus reglas y está una vez, así que la carrera se puede terminar. El mismo número da la misma carrera. Los resultados se quedan en su sitio, así que conviene empezarla con una carrera nueva.
+Number	Número
+Shuffle the prize cars too	Mezclar también los coches de premio
+Make the shuffled career	Crear la carrera mezclada
+Saved as the mod shuffled-career: it takes effect the next time you start the game. The Mods page turns it off.	Guardado como el mod shuffled-career: se aplica la próxima vez que inicies el juego. La página Mods lo desactiva.
+Saved as the mod shuffled-career, and the prize cars shuffled. The save as it was is in {0}.	Guardado como el mod shuffled-career, y los coches de premio mezclados. La partida tal como estaba está en {0}.
+New Game+	Nueva partida+
+A new career that keeps your garage, gifts and credits: every A-Spec, B-Spec and special event back to not done, and their prizes to be won again.	Una carrera nueva que conserva tu garaje, regalos y créditos: todas las pruebas A-Spec, B-Spec y especiales vuelven a sin hacer, y sus premios se pueden ganar otra vez.
+Licences too	También las licencias
+Levels back to 0	Niveles a 0
+Start a new career...	Empezar una carrera nueva...
+Start a new career? Every event goes back to not done. The garage, the gifts and the credits stay. The save is backed up first.	¿Empezar una carrera nueva? Todas las pruebas vuelven a sin hacer. El garaje, los regalos y los créditos se quedan. Antes se hace una copia de seguridad de la partida.
+Horn No.	Claxon n.º
+Put in Gifts	Poner en Regalos
+One of the game's own horns (1 to 278) as a horn item in Gifts. In GT Mode, with the car you want it on as your car, pick it in Gifts: the game plays it, then fits it.	Uno de los cláxones del propio juego (1 a 278) como objeto de claxon en Regalos. En el modo GT, con el coche en el que lo quieres como tu coche, elígelo en Regalos: el juego lo hace sonar y luego lo monta.
+The horn's number is a whole number from 1 to 278.	El número del claxon es un número entero de 1 a 278.
 Screenshot saved	Captura guardada
 Screenshot not saved: its folder can't be written	Captura no guardada: no se puede escribir en su carpeta
 No screenshot: only with DirectX 12 and frame generation off	Sin captura: solo con DirectX 12 y la generación de fotogramas desactivada
@@ -1055,6 +2042,14 @@ Texture filtering	Filtrado de texturas
 Sharp pixels: the textures on cars and tracks are not smoothed, as on a 1990s console. Only a look.	Píxeles nítidos: las texturas de coches y circuitos no se suavizan, como en una consola de los 90. Solo es un estilo.
 Smooth	Suave
 Sharp pixels	Píxeles nítidos
+Lighter detail on heavy tracks	Menos detalle en circuitos pesados
+On the city tracks (Rome, London, Madrid, Tokyo R246, Côte d'Azur, Special Stage Route 5) less is drawn while you drive there: simpler scenery and cars, shorter shadows, and with Much lighter no car shadows. On every other track, in replays and in the menus, your own detail.	En los circuitos urbanos (Roma, Londres, Madrid, Tokio R246, Côte d'Azur, Special Stage Route 5) se dibuja menos mientras conduces allí: escenario y coches más simples, sombras más cortas y, con Mucho más ligero, sin sombras de coches. En los demás circuitos, en las repeticiones y en los menús, tu propio detalle.
+A little lighter	Algo más ligero
+Much lighter	Mucho más ligero
+Draw distance	Distancia de dibujado
+On a track that sets its own far distance, only this much of it is drawn: less work for the processor and the graphics card. What lies beyond is cut off, which can look harsh. Most tracks set none, and there it changes nothing.	En un circuito que fija su propia distancia lejana, solo se dibuja esta parte: menos trabajo para el procesador y la tarjeta gráfica. Lo que queda más allá se corta, y puede verse brusco. La mayoría de los circuitos no fija ninguna, y ahí no cambia nada.
+Texture sharpness at an angle	Nitidez de texturas en ángulo
+How sharp the road, kerbs and markings stay as they run away from you. Lower helps only a weak graphics chip (most cards don't notice it); the road gets softer in the distance.	Cuán nítidos se mantienen el asfalto, los pianos y las marcas a medida que se alejan. Bajarlo solo ayuda a un chip gráfico débil (la mayoría de las tarjetas no lo notan); el asfalto se ve más suave a lo lejos.
 Original	Original
 Lighter	Más ligero
 Light	Ligero
@@ -1444,6 +2439,8 @@ Normal window	Ventana normal
 Close the launcher?	¿Cerrar el launcher?
 Keep it open	Dejarlo abierto
 Each part on its own	Cada parte por separado
+More speed options	Más opciones de velocidad
+Less common ways to take work off a slow PC, each with what it costs. They are not in the game's menu (F1). Original in the Detail list puts them back too.	Formas menos comunes de quitar trabajo a un PC lento, cada una con lo que cuesta. No están en el menú del juego (F1). Original en la lista de Detalle también las restablece.
 Updated to {0}.	Actualizado a {0}.
 What changed	Qué ha cambiado
 What needs a tester	Qué falta por probar
@@ -1512,3 +2509,445 @@ In the game, F5 skips to the next song of your own music and Shift+F5 goes back 
 Other keys	Otras teclas
 Settings in the game	Ajustes en el juego
 Screenshot	Captura de pantalla
+# [hudlay] the race display's pieces and themes, sector times, fuel per lap; [spotter]
+Race display theme	Tema de la información de carrera
+Where the race display's pieces are. Clean: fewer pieces. Corner meter: the round dials in the bottom right corner. Photo: nothing but the wrong-way sign. Wide centre: the pieces at the sides nearer the middle. Your own themes are text files in the hud folder. Single pieces are moved in the game: F1, Game page, Race display: your own places.	Dónde están las piezas de la información de carrera. Limpio: menos piezas. Relojes en la esquina: los relojes redondos en la esquina inferior derecha. Foto: solo el aviso de sentido contrario. Centro ancho: las piezas de los lados más cerca del centro. Tus propios temas son archivos de texto en la carpeta hud. Las piezas sueltas se mueven en el juego: F1, página Juego, Información de carrera: tus propios lugares.
+Clean	Limpio
+Corner meter	Relojes en la esquina
+Photo	Foto
+Wide centre	Centro ancho
+Open the themes folder	Abrir la carpeta de temas
+Back to the theme's places	Volver a los lugares del tema
+Show sector times	Mostrar tiempos por sector
+In a race, top left: this lap cut in three by distance, green when it is your best of this drive. They start after one whole lap.	En carrera, arriba a la izquierda: esta vuelta dividida en tres por distancia, en verde cuando es tu mejor marca de esta sesión. Empiezan tras una vuelta completa.
+Show fuel per lap	Mostrar combustible por vuelta
+In a race where the car uses fuel, bottom left: what is left, what a lap takes and about how many laps that is (from the second whole lap).	En una carrera en la que el coche gasta combustible, abajo a la izquierda: lo que queda, lo que gasta una vuelta y para unas cuántas vueltas da (desde la segunda vuelta completa).
+Spotter	Spotter
+In a race: "car left", "car right", "three wide" and "clear" when a car is beside you, from the radar's data. Spoken by Windows' own voice, or as beeps on the side the car is on.	En carrera: "car left", "car right", "three wide" y "clear" cuando hay un coche a tu lado, con los datos del radar. Lo dice la voz propia de Windows, o pitidos en el lado donde está el coche.
+Spoken	Hablado
+Beeps	Pitidos
+Spotter volume	Volumen del spotter
+Where the race display's pieces are. GT5: as the game has them. Clean: fewer pieces. Corner meter: the round dials in the bottom right corner. Photo: nothing but the wrong-way sign. Wide centre: the pieces at the sides nearer the middle. Your own themes are files in GT5\\hud.	Dónde están las piezas de la información de carrera. GT5: como las tiene el juego. Limpio: menos piezas. Relojes en la esquina: los relojes redondos en la esquina inferior derecha. Foto: solo el aviso de sentido contrario. Centro ancho: las piezas de los lados más cerca del centro. Tus propios temas son archivos en GT5\\hud.
+Race display: your own places	Información de carrera: tus propios lugares
+Move, size, fade or hide each piece of the race display, GT5's own and the port's (pedals, lap time difference, radar, sector times, fuel). Your changes go on top of the theme.	Mueve, cambia de tamaño, atenúa u oculta cada pieza de la información de carrera, las del propio GT5 y las del port (pedales, diferencia de tiempo por vuelta, radar, tiempos por sector, combustible). Tus cambios van encima del tema.
+Its own volume: the game's sound doesn't change it.	Tiene su propio volumen: el sonido del juego no lo cambia.
+turn the spotter on first	activa primero el spotter
+Fuel %.0f %%	Combustible %.0f %%
+%.1f %% a lap	%.1f %% por vuelta
+about %d laps	unas %d vueltas
+Change...   (%d pieces of your own)	Cambiar...   (%d piezas propias)
+Position and lap	Posición y vuelta
+Race and lap times	Tiempos de carrera y de vuelta
+List of drivers	Lista de pilotos
+Lap time in the middle	Tiempo de vuelta en el centro
+Course map	Mapa del circuito
+Digital row, all of it	Fila digital, completa
+Tyres	Neumáticos
+Fuel	Combustible
+Pedals in the row	Pedales en la fila
+Speed	Velocidad
+Gear and warning lights	Marcha y testigos
+Rev counter in the row	Cuentarrevoluciones en la fila
+Boost	Turbo
+G bar	Barra de G
+Wrong-way sign	Aviso de sentido contrario
+Pedals and steering	Pedales y dirección
+Lap time difference	Diferencia de tiempo por vuelta
+Sector times	Tiempos por sector
+Fuel per lap	Combustible por vuelta
+ (hidden)	 (oculta)
+Race display	Información de carrera
+GT5's own pieces can't be moved in this game version: only the port's.	Las piezas propias de GT5 no se pueden mover en esta versión del juego: solo las del port.
+GT5's own pieces can be moved in this game version, not sized, faded or hidden.	Las piezas propias de GT5 se pueden mover en esta versión del juego, pero no cambiar de tamaño, atenuar ni ocultar.
+The outlines show where each piece goes. GT5's own pieces change on the picture when the race goes on.	Los contornos muestran dónde va cada pieza. Las piezas propias de GT5 cambian en la imagen cuando sigue la carrera.
+Theme	Tema
+Piece	Pieza
+Place	Lugar
+Moving: arrows or d-pad; Enter or Cross stops	Moviendo: flechas o cruceta; Enter o Cruz para parar
+Move...   (%d, %d)	Mover...   (%d, %d)
+Opacity	Opacidad
+Shown	Visible
+Put this piece back	Devolver esta pieza a su sitio
+Put all back	Devolver todo a su sitio
+Every piece is where the theme has it.	Cada pieza está donde la pone el tema.
+Save as a theme	Guardar como tema
+Not saved	No guardado
+Saved as GT5\\hud\\%s.txt and picked. Rename the file there if you like.	Guardado como GT5\\hud\\%s.txt y elegido. Si quieres, cambia allí el nombre del archivo.
+L1/R1: next piece. Right stick or Move and the arrows: move it (L2/R2 or Shift: faster). Mouse: drag a piece, the wheel sizes it. Esc or Circle: back.	L1/R1: pieza siguiente. Stick derecho, o Mover y las flechas: moverla (L2/R2 o Mayús: más rápido). Ratón: arrastra una pieza, la rueda cambia su tamaño. Esc o Círculo: volver.
+Cars for friends	Coches para amigos
+Car sharing	Compartir coches
+Send a car from your garage to a friend with a 6-letter code or a small file, and put the cars friends send you into your garage.	Envía un coche de tu garaje a un amigo con un código de 6 letras o un archivo pequeño, y pon en tu garaje los coches que te envían tus amigos.
+Cars...	Coches...
+Pick a car from your garage and get a code. Your friend types the code in their launcher and the car arrives in their garage with its colour, parts, settings and mileage. Shared, you both have the car. Given away, it leaves your garage (a copy of its file stays in GT5\\cars\\given). Cars move only between saves of the same game version: 1.00 with 1.00, 2.xx with 2.xx. The whole save is backed up before every change. Sending a car sends only that car, nothing about you. Giving cars runs on trust between friends.	Elige un coche de tu garaje y obtén un código. Tu amigo escribe el código en su launcher y el coche llega a su garaje con su color, piezas, ajustes y kilometraje. Si lo compartes, los dos tenéis el coche. Si lo regalas, sale de tu garaje (una copia de su archivo queda en GT5\\cars\\given). Los coches solo pasan entre partidas guardadas de la misma versión del juego: 1.00 con 1.00, 2.xx con 2.xx. Antes de cada cambio se hace una copia de seguridad de toda la partida. Enviar un coche envía solo ese coche, nada sobre ti. Regalar coches se basa en la confianza entre amigos.
+No.	N.º
+Colour	Color
+PP	PP
+the car you drive	el coche que conduces
+lent to friends online	prestado a amigos en línea
+can't be sent: {0}	no se puede enviar: {0}
+This car can't be given away: it is the car you drive, the car you lend to friends online, or your last car. Pick another car in the game first, or untick Give it away to share it.	Este coche no se puede regalar: es el coche que conduces, el que prestas a amigos en línea o tu último coche. Elige antes otro coche en el juego, o desmarca Regalarlo para compartirlo.
+Give it away (the car leaves my garage)	Regalarlo (el coche sale de mi garaje)
+Get a code	Obtener un código
+GT5 car: {0}. Get it in the GT5 PC launcher (Mods > Cars for friends > Cars...) with the code {1}	Coche de GT5: {0}. Consíguelo en el launcher de GT5 PC (Mods > Coches para amigos > Coches...) con el código {1}
+Shared. The code works until {0}. Copy it and send it to your friend.	Compartido. El código funciona hasta el {0}. Cópialo y envíaselo a tu amigo.
+Given. The car has left your garage. The code works once, until {0}.	Regalado. El coche ha salido de tu garaje. El código funciona una vez, hasta el {0}.
+The code is made, but the car couldn't leave your garage, so you keep it too: {0}	El código está hecho, pero el coche no pudo salir de tu garaje, así que tú también lo conservas: {0}
+A friend's code (6 letters):	Código de un amigo (6 letras):
+Get the car	Recibir el coche
+A car code is 6 letters, such as KTRWXA.	Un código de coche tiene 6 letras, como KTRWXA.
+Getting the car...	Recibiendo el coche...
+{0} is in your garage now (car {1}).	{0} ya está en tu garaje (coche {1}).
+No cars in the garage yet.	Aún no hay coches en el garaje.
+Close the game first: it keeps the save in memory while it runs.	Cierra antes el juego: mientras se ejecuta guarda la partida en memoria.
+This needs the car tool that comes with the install (GT5\\scripts\\car_share.py). Update the install, then try again.	Esto necesita la herramienta de coches que viene con la instalación (GT5\\scripts\\car_share.py). Actualiza la instalación y vuelve a intentarlo.
+Give "{0}" away? It leaves your garage as soon as the code or the file is made. A copy of the file stays in GT5\\cars\\given, and the whole save is backed up first.	¿Regalar "{0}"? Sale de tu garaje en cuanto se crea el código o el archivo. Una copia del archivo queda en GT5\\cars\\given y antes se hace una copia de seguridad de toda la partida.
+Saved as {0}. Send the file to your friend.	Guardado como {0}. Envía el archivo a tu amigo.
+Saved as {0}. The car has left your garage.	Guardado como {0}. El coche ha salido de tu garaje.
+That car comes from a save of another game version. Cars move only between 1.00 and 1.00, or 2.xx and 2.xx.	Ese coche viene de una partida de otra versión del juego. Los coches solo pasan entre 1.00 y 1.00, o entre 2.xx y 2.xx.
+This PC took that given car already.	Este PC ya recibió ese coche regalado.
+Your garage is full (2000 cars, the most the game allows).	Tu garaje está lleno (2000 coches, el máximo que permite el juego).
+That code holds another car than the one that was put up, so nothing was added.	Ese código tiene otro coche distinto del que se apostó, así que no se añadió nada.
+Cruise (no race)	Paseo (sin carrera)
+Cruise: drive together, no race	Paseo: conducir juntos, sin carrera
+The party is listed as a cruise. When you open the room in the game, pick Free Run, so nobody races or counts laps.	El grupo aparece como paseo. Al abrir la sala en el juego, elige Free Run, así nadie corre ni cuenta vueltas.
+A cruise: when you open the room in the game, pick Free Run.	Un paseo: al abrir la sala en el juego, elige Free Run.
+Who should host?	¿Quién debería ser el anfitrión?
+Checks everyone's upload: each PC in turn sends a short burst to the others, about 4 seconds each. Best done before the room is opened in the game.	Comprueba la subida de cada uno: cada PC envía por turnos una ráfaga corta a los demás, unos 4 segundos cada uno. Mejor antes de abrir la sala en el juego.
+Host check running, about {0} s left: each PC sends a short burst in turn.	Comprobación de anfitrión en marcha, quedan unos {0} s: cada PC envía una ráfaga corta por turnos.
+Host check done {0} min ago: the advice counts each player's upload too.	Comprobación de anfitrión hecha hace {0} min: el consejo también tiene en cuenta la subida de cada jugador.
+A host check ran a moment ago: try again in a few seconds.	Hace un momento se hizo una comprobación de anfitrión: inténtalo de nuevo en unos segundos.
+{0} would be a better host: in the host check {1}'s upload reached the others up to {2} ms uneven.	{0} sería mejor anfitrión: en la comprobación, la subida de {1} llegó a los demás con hasta {2} ms de irregularidad.
+upload up to {0} ms uneven, {1} % lost	subida con hasta {0} ms de irregularidad, pérdida del {1} %
+Pink slips...	Apuesta de coches...
+Race a friend in this party for each other's car.	Corre contra un amigo del grupo y el ganador se queda el coche del otro.
+Tick Cars for friends on the Mods page first: pink slips move cars the same way.	Marca primero Coches para amigos en la página Mods: las apuestas mueven los coches de la misma forma.
+Pink slips	Apuesta de coches
+Race a friend in this party for each other's car. Both of you put up a car and click Agree, then race in the game, and afterwards both say who won. The one who lost clicks Give my car: the save is backed up, the car leaves that garage, and the winner clicks Take the car to put it in theirs. Nothing moves until both of you clicked, and either can call it off until the car is handed over. This runs on trust between friends: the launcher can't see the race, so only race people you trust. Close the game before a car moves.	Corre contra un amigo del grupo por el coche del otro. Los dos apostáis un coche y pulsáis Aceptar, corréis en el juego y después los dos decís quién ganó. Quien perdió pulsa Dar mi coche: se hace una copia de seguridad de la partida, el coche sale de ese garaje y el ganador pulsa Recibir el coche para ponerlo en el suyo. Nada se mueve hasta que los dos hayáis pulsado, y cualquiera puede cancelarlo hasta que se entregue el coche. Esto se basa en la confianza entre amigos: el launcher no ve la carrera, así que corre solo con gente de confianza. Cierra el juego antes de que se mueva un coche.
+Race against	Correr contra
+Your car	Tu coche
+Their car: {0}	Su coche: {0}
+Their car: not put up yet	Su coche: aún no apostado
+Offer a pink slip race	Proponer una apuesta
+Put up this car	Apostar este coche
+Agree	Aceptar
+I won	Gané yo
+{0} won	Ganó {0}
+Give my car	Dar mi coche
+Take the car	Recibir el coche
+Call it off	Cancelarlo
+Clear	Borrar
+No pink slip race in this party yet. Pick who to race and your car, then offer it.	Todavía no hay ninguna apuesta en este grupo. Elige contra quién correr y tu coche, y propónla.
+You offered {0} a pink slip race. Waiting for them to put up a car.	Le propusiste a {0} una apuesta. Esperando a que apueste un coche.
+{0} offers you a pink slip race. Put up one of your cars to go on, or call it off.	{0} te propone una apuesta. Apuesta uno de tus coches para seguir, o cancélala.
+{0} and {1} have a pink slip race on. One at a time per party.	{0} y {1} tienen una apuesta en marcha. Una a la vez por grupo.
+Both cars are up. Click Agree if you want to race for them ({0} of 2 agreed).	Los dos coches están apostados. Pulsa Aceptar si quieres correr por ellos ({0} de 2 aceptaron).
+Agreed. Race in the game now; afterwards both of you say who won.	Aceptado. Corred ahora en el juego; después los dos decid quién ganó.
+You said {0} won. Waiting for {1}.	Dijiste que ganó {0}. Esperando a {1}.
+Both of you said {0} won. Click Give my car to hand your car over.	Los dos dijisteis que ganó {0}. Pulsa Dar mi coche para entregar tu coche.
+Both of you said you won. Waiting for {0} to give their car.	Los dos dijisteis que ganaste tú. Esperando a que {0} dé su coche.
+{0} gave their car. Click Take the car to put it in your garage.	{0} dio su coche. Pulsa Recibir el coche para ponerlo en tu garaje.
+You gave your car. Waiting for {0} to take it.	Diste tu coche. Esperando a que {0} lo reciba.
+Done: the car is in {0}'s garage.	Hecho: el coche está en el garaje de {0}.
+Called off. Nothing moved.	Cancelado. No se movió nada.
+Called off: {0} left the party. Nothing moved.	Cancelado: {0} salió del grupo. No se movió nada.
+You two said different winners, so nothing moves. Talk it over and start again.	Dijisteis ganadores distintos, así que no se mueve nada. Habladlo y empezad de nuevo.
+Race for {0} with your {1}? If you lose and both of you say so, your car leaves your garage.	¿Correr por {0} con tu {1}? Si pierdes y los dos lo decís, tu coche sale de tu garaje.
+Say that {0} won? Once both of you said the same, it can't be changed.	¿Decir que ganó {0}? Cuando los dos digáis lo mismo, ya no se puede cambiar.
+Give your {0} to {1} now? It leaves your garage. The whole save is backed up first, and a copy of the car stays in GT5\\cars\\given.	¿Dar ahora tu {0} a {1}? Sale de tu garaje. Antes se hace una copia de seguridad de toda la partida, y una copia del coche queda en GT5\\cars\\given.
+Call off this pink slip race?	¿Cancelar esta apuesta?
+Pick who to race and one of your cars that can be given away.	Elige contra quién correr y uno de tus coches que se pueda regalar.
+You are not in an online party.	No estás en un grupo en línea.
+The party list doesn't take pink slips yet: it needs its next update.	La lista de grupos aún no admite apuestas de coches: necesita su próxima actualización.
+The party list said: {0}	La lista de grupos dijo: {0}
+The party list can't be reached right now. Trying again.	No se puede acceder a la lista de grupos en este momento. Se vuelve a intentar.
+The car you put up isn't in your garage any more. Call it off, or put up another car.	El coche que apostaste ya no está en tu garaje. Cancélalo o apuesta otro coche.
+Your car left as code {0}, but the party list didn't take the code. Tell {1} the code {0}: they can add it in Cars for friends.	Tu coche salió como código {0}, pero la lista de grupos no recibió el código. Dile a {1} el código {0}: puede añadirlo en Coches para amigos.
+# [wtex] HD packs made on this PC, liveries, theme packs
+Make an HD pack on this PC	Crear un paquete HD en este PC
+Makes the textures the game saved bigger and sharper, as a pack of its own. Tick Save the game's textures above, play the tracks and cars you want, then make the pack here. It is made from the game's own pictures, so it stays on this PC: never share it.	Hace más grandes y nítidas las texturas que guardó el juego, como un paquete propio. Marca Guardar las texturas del juego arriba, juega los circuitos y coches que quieras y crea el paquete aquí. Está hecho con las imágenes del propio juego, así que se queda en este PC: no lo compartas nunca.
+No textures saved yet.	Aún no hay texturas guardadas.
+Saved so far: {0} textures. An HD pack x2 of them takes about {1} on disk and at most {2} of video memory; x4 about {3} and {4}. {5} free on that drive.	Guardadas hasta ahora: {0} texturas. Un paquete HD x2 de ellas ocupa unos {1} en disco y como mucho {2} de memoria de vídeo; x4 unos {3} y {4}. {5} libres en esa unidad.
+Which textures	Qué texturas
+All of them	Todas
+Tracks and cars (not menus)	Circuitos y coches (no menús)
+Cars only	Solo coches
+Standard cars only	Solo coches estándar
+Standard cars are the ones from GT4 with the simpler models. To tell cars apart, the game notes which car a texture belongs to while it saves textures: look at cars one at a time in a dealer or your garage.	Los coches estándar son los de GT4, con modelos más sencillos. Para distinguir los coches, el juego anota a qué coche pertenece una textura mientras guarda texturas: mira los coches de uno en uno en un concesionario o en tu garaje.
+Upscaler	Escalador
+Built in (nothing to download)	Integrado (nada que descargar)
+Real-ESRGAN	Real-ESRGAN
+Real-ESRGAN is set up. Licences: BSD 3-Clause (Real-ESRGAN, its model, ncnn) and MIT (its Vulkan program).	Real-ESRGAN está listo. Licencias: BSD 3-Clause (Real-ESRGAN, su modelo, ncnn) y MIT (su programa Vulkan).
+Real-ESRGAN draws more detail into colour textures, on the graphics card. It is Xintao Wang and others' program, under the BSD 3-Clause and MIT licences: nothing to accept.	Real-ESRGAN añade más detalle a las texturas de color, en la tarjeta gráfica. Es un programa de Xintao Wang y otros, con licencias BSD 3-Clause y MIT: no hay nada que aceptar.
+Add Real-ESRGAN	Añadir Real-ESRGAN
+Use a copy I have...	Usar una copia que tengo...
+Remove Real-ESRGAN	Quitar Real-ESRGAN
+The folder of Real-ESRGAN ncnn Vulkan (the one with realesrgan-ncnn-vulkan.exe)	La carpeta de Real-ESRGAN ncnn Vulkan (la que tiene realesrgan-ncnn-vulkan.exe)
+Adding Real-ESRGAN	Añadiendo Real-ESRGAN
+Removing Real-ESRGAN	Quitando Real-ESRGAN
+The HD pack maker can use Real-ESRGAN now.	El creador de paquetes HD ya puede usar Real-ESRGAN.
+Real-ESRGAN is removed. The built-in upscaler is used.	Real-ESRGAN se ha quitado. Se usa el escalador integrado.
+Fetching Real-ESRGAN isn't switched on in this version yet. If you have Real-ESRGAN ncnn Vulkan, choose Use a copy I have.	Descargar Real-ESRGAN aún no está activado en esta versión. Si tienes Real-ESRGAN ncnn Vulkan, elige Usar una copia que tengo.
+That folder doesn't hold realesrgan-ncnn-vulkan.exe and its models folder.	Esa carpeta no contiene realesrgan-ncnn-vulkan.exe y su carpeta models.
+Make an HD pack x2	Crear un paquete HD x2
+Make an HD pack x4	Crear un paquete HD x4
+Remove the HD packs	Quitar los paquetes HD
+Making one can take a while; the bar shows how far it is. You can cancel any time: making it again carries on where it stopped. One HD pack is used at a time, and a texture another pack of yours has a picture for is left to that pack.	Crear uno puede tardar un rato; la barra muestra cuánto falta. Puedes cancelar cuando quieras: al crearlo de nuevo sigue donde se quedó. Se usa un paquete HD a la vez, y una textura para la que otro paquete tuyo tiene imagen se deja a ese paquete.
+Making an HD pack x2	Creando un paquete HD x2
+Making an HD pack x4	Creando un paquete HD x4
+Removing the HD packs	Quitando los paquetes HD
+The HD packs are removed.	Los paquetes HD se han quitado.
+{0} of {1} textures made	{0} de {1} texturas hechas
+No textures saved yet: tick Save the game's textures, play, then try again.	Aún no hay texturas guardadas: marca Guardar las texturas del juego, juega y vuelve a intentarlo.
+The saved textures don't say which car they belong to yet. Save textures again while you look at cars in a dealer or your garage, one car at a time.	Las texturas guardadas aún no dicen a qué coche pertenecen. Vuelve a guardar texturas mientras miras los coches en un concesionario o en tu garaje, de uno en uno.
+Load big pack textures a little at a time (smoother)	Cargar las texturas grandes de los paquetes poco a poco (más fluido)
+New pack textures go to the graphics card a few per frame instead of all at once, so a new part of a track doesn't stop the picture for a moment; they show a few frames later. DirectX 12 only.	Las texturas nuevas de los paquetes van a la tarjeta gráfica unas pocas por fotograma en vez de todas a la vez, así una parte nueva de un circuito no detiene la imagen un momento; aparecen unos fotogramas después. Solo con DirectX 12.
+Liveries	Decoraciones
+Paint your own stickers and colours over a car. New livery puts the textures saved in the last 15 minutes in a folder to paint on (show the car first with Save the game's textures ticked); the README there says the rest. Make liveries puts them in the game. Share a livery makes a zip of only your own pictures.	Pinta tus propias pegatinas y colores sobre un coche. Nueva decoración pone en una carpeta, para pintar encima, las texturas guardadas en los últimos 15 minutos (muestra antes el coche con Guardar las texturas del juego marcado); el README de allí explica el resto. Crear decoraciones las pone en el juego. Compartir una decoración hace un zip solo con tus propias imágenes.
+New livery	Nueva decoración
+Make liveries	Crear decoraciones
+Open the liveries folder	Abrir la carpeta de decoraciones
+Share a livery...	Compartir una decoración...
+Install a livery (.zip)...	Instalar una decoración (.zip)...
+The livery to share (a folder in GT5\\liveries)	La decoración que compartir (una carpeta en GT5\\liveries)
+Making a new livery	Creando una decoración nueva
+Making liveries	Creando las decoraciones
+Sharing a livery	Compartiendo una decoración
+Installing a livery	Instalando una decoración
+The templates are in the livery's folder.	Las plantillas están en la carpeta de la decoración.
+The liveries are used the next time you start the game.	Las decoraciones se usan la próxima vez que inicies el juego.
+The zip is saved. It holds only your own pictures.	El zip está guardado. Solo contiene tus propias imágenes.
+This livery has no pictures of its own yet: paint one over a template first.	Esta decoración aún no tiene imágenes propias: pinta primero una sobre una plantilla.
+A livery with that name is already there: delete its folder in the liveries folder first.	Ya hay una decoración con ese nombre: borra antes su carpeta en la carpeta de decoraciones.
+This zip has no livery pictures in it.	Este zip no contiene imágenes de decoración.
+Theme packs	Paquetes de tema
+A theme pack brings menu pictures, liveries and music in one zip. MODDING.md says how to make one.	Un paquete de tema trae imágenes de menú, decoraciones y música en un solo zip. MODDING.md explica cómo hacer uno.
+Install a theme pack (.zip)...	Instalar un paquete de tema (.zip)...
+Installing a theme pack	Instalando un paquete de tema
+Removing a theme pack	Quitando un paquete de tema
+The theme is used the next time you start the game.	El tema se usa la próxima vez que inicies el juego.
+The theme is removed.	El tema se ha quitado.
+Play this theme's music in the game? It takes the place of the music folders set for those situations.	¿Poner la música de este tema en el juego? Ocupa el lugar de las carpetas de música elegidas para esas situaciones.
+Play its music	Poner su música
+The theme's music plays from the next start, where the game's Options > Sound use your own music (once, as for your own music).	La música del tema suena desde el próximo inicio, donde Opciones > Sonido del juego use tu propia música (una vez, como con tu propia música).
+This zip has no theme.json: it isn't a theme pack.	Este zip no tiene theme.json: no es un paquete de tema.
+A theme with that name is already there. Remove it first.	Ya hay un tema con ese nombre. Quítalo primero.
+Nothing in this zip is something the game can use.	Nada de este zip es algo que el juego pueda usar.
+Note my laps for Discord	Anotar mis vueltas para Discord
+The game writes each whole lap you drive to GT5\\laps\\laps.txt. Nothing is sent: the Laps to Discord window posts one to the Workshop Discord's time trial only when you press Post it.	El juego escribe cada vuelta completa que das en GT5\\laps\\laps.txt. No se envía nada: la ventana Vueltas a Discord publica una en la contrarreloj del Discord de Workshop solo cuando presionas Publicar.
+Laps to Discord...	Vueltas a Discord...
+Laps to Discord	Vueltas a Discord
+Post a lap to the time trial in the Workshop Discord (#gt5-laps) without a screenshot. Type /link there to get a code and put it in below once; then pick a lap and press Post it. Sent: the lap time, the challenge's track and car, and the input and assists you pick. Nothing else. Laps posted from here are marked as sent from the game.	Publica una vuelta en la contrarreloj del Discord de Workshop (#gt5-laps) sin captura de pantalla. Escribe /link allí para obtener un código y ponlo abajo una vez; luego elige una vuelta y presiona Publicar. Se envía: el tiempo de vuelta, el circuito y el coche del desafío, y el control y las ayudas que elijas. Nada más. Las vueltas publicadas desde aquí se marcan como enviadas desde el juego.
+Code from /link in Discord:	Código de /link en Discord:
+Link	Vincular
+Unlink	Desvincular
+Linked as {0}	Vinculado como {0}
+Unlinked. This PC doesn't send laps any more.	Desvinculado. Este PC ya no envía vueltas.
+A code is 8 letters and numbers, like ABCD-EFGH. Type /link in Discord for a new one.	Un código tiene 8 letras y números, como ABCD-EFGH. Escribe /link en Discord para obtener uno nuevo.
+Lap	Vuelta
+Driven	Conducida
+No laps yet. Tick "Note my laps for Discord" on the Game page, drive in Arcade > Time Trial, and your whole laps show up here.	Aún no hay vueltas. Marca "Anotar mis vueltas para Discord" en la página Juego, conduce en Arcade > Time Trial y tus vueltas completas aparecerán aquí.
+Driven with:	Conducida con:
+Assists:	Ayudas:
+Don't say	No decir
+Pad	Mando
+Off (no ABS, TCS, ASM, line)	Desactivadas (sin ABS, TCS, ASM ni línea)
+I drove this lap in Arcade > Time Trial on {0} with {1}	Di esta vuelta en Arcade > Time Trial en {0} con {1}
+Post it	Publicar
+posted	publicada
+Asking the Discord bot...	Preguntando al bot de Discord...
+The Discord bot can't be reached right now. Try again in a minute.	Ahora no se puede contactar con el bot de Discord. Vuelve a intentarlo en un minuto.
+That didn't work. Try again in a minute.	No funcionó. Vuelve a intentarlo en un minuto.
+No time trial is running right now.	Ahora no hay ninguna contrarreloj en marcha.
+This week's time trial: {0} with {1}	Contrarreloj de esta semana: {0} con {1}
+Best on the board: {0}	Mejor del tablero: {0}
+{0} cars	{0} coches
+not the challenge track	no es el circuito del desafío
+# [wdrive] controls profiles, the wheel's keys, tyre grip
+Force feedback and vibration	Force feedback y vibración
+For this wheel only, in place of the force feedback and rotation rows at the top of this page. A change made in the game's F1 menu while playing still counts.	Solo para este volante, en lugar de las filas de force feedback y rotación de arriba en esta página. Un cambio hecho en el menú F1 del juego mientras juegas sigue contando.
+For this controller only, in place of the vibration strength row at the top of this page. A change made in the game's F1 menu while playing still counts.	Solo para este mando, en lugar de la fila de intensidad de la vibración de arriba en esta página. Un cambio hecho en el menú F1 del juego mientras juegas sigue contando.
+As set above	Como arriba
+Force feedback direction	Dirección del force feedback
+The rows below reach the game only while it sees a Driving Force GT (Wheel the game sees, on the Controls page). In a race the game uses +, -, the dial and Enter for the car's settings: traction control, ABS and the like.	Las filas de abajo llegan al juego solo mientras ve un Driving Force GT (Volante que ve el juego, en la página Controles). En carrera el juego usa +, -, el dial y Enter para los ajustes del coche: control de tracción, ABS y similares.
++	+
+-	-
+Dial, one step right	Dial, un paso a la derecha
+Dial, one step left	Dial, un paso a la izquierda
+Import...	Importar...
+Controls profile	Perfil de controles
+Export saves this profile and copies it to a file you can give to someone with the same wheel or controller. Import takes such a file in for the device it names: by its model, never a serial number.	Exportar guarda este perfil y lo copia a un archivo que puedes dar a alguien con el mismo volante o mando. Importar acepta un archivo así para el dispositivo que nombra: por su modelo, nunca por un número de serie.
+Saved and exported to {0}.	Guardado y exportado a {0}.
+Imported for {0} as {1}. The game reads it when it starts.	Importado para {0} como {1}. El juego lo lee al iniciarse.
+Imported for {0} as {1}; the one saved before is kept as {2}. The game reads it when it starts.	Importado para {0} como {1}; el guardado antes se conserva como {2}. El juego lo lee al iniciarse.
+That file isn't a controls profile: it needs a "device = wheel" or "device = pad" line.	Ese archivo no es un perfil de controles: necesita una línea "device = wheel" o "device = pad".
+A wheel's +, -, dial and Enter: these keys work only while the game sees a Driving Force GT (Wheel the game sees, on the Controls page), a real wheel or one steered by a controller or the mouse.	+, -, dial y Enter de un volante: estas teclas funcionan solo mientras el juego ve un Driving Force GT (Volante que ve el juego, en la página Controles), uno real o uno manejado con un mando o el ratón.
+In-race car settings: +	Ajustes del coche en carrera: +
+In-race car settings: -	Ajustes del coche en carrera: -
+In-race car settings: dial right	Ajustes del coche en carrera: dial a la derecha
+In-race car settings: dial left	Ajustes del coche en carrera: dial a la izquierda
+In-race car settings: Enter	Ajustes del coche en carrera: Enter
+Wheel +	Volante +
+Wheel -	Volante -
+Wheel dial right	Dial del volante a la derecha
+Wheel dial left	Dial del volante a la izquierda
+Wheel Enter	Enter del volante
+Tyre grip: Comfort tyres	Agarre: neumáticos Confort
+Tyre grip: Sports tyres	Agarre: neumáticos Deportivos
+Tyre grip: Racing tyres	Agarre: neumáticos de Carreras
+How much grip every car on those tyres has, AI cars too, in percent of the game's own, from the next start. Only in races on this PC: never in time or drift trials, LAN play, online parties or with ghost sharing on.	Cuánto agarre tiene cada coche con esos neumáticos, también los de la IA, en porcentaje del propio del juego, desde el próximo arranque. Solo en carreras en este PC: nunca en pruebas de tiempo o de derrape, juego en LAN, grupos en línea ni con Compartir fantasmas activado.
+Photos: crop	Fotos: recorte
+Photos from Photo Mode in the free camera (P) and F8 screenshots also get a framed copy beside them, with this crop, the border and the caption. The original file stays as it is.	Las fotos del modo foto de la cámara libre (P) y las capturas de F8 también reciben una copia enmarcada a su lado, con este recorte, el borde y el pie de foto. El archivo original queda como está.
+Whole picture	Imagen completa
+Photos: border	Fotos: borde
+White	Blanco
+Black	Negro
+Wide white margin	Margen blanco ancho
+Photos: caption	Fotos: pie de foto
+Written under the picture on the framed copy. date = the date and time; or your own words, with {date} where the date goes. Empty: none.	Se escribe bajo la imagen en la copia enmarcada. date = la fecha y la hora; o tus propias palabras, con {date} donde va la fecha. Vacío: ninguno.
+Camera path file	Archivo de ruta de cámara
+The free camera's camera path: K adds a point, L plays it (see the FAQ). Empty: camera\\path.txt beside the game. A name alone is looked for in that camera folder, so a path someone shared can be put there and named here.	La ruta de cámara de la cámara libre: K añade un punto, L la reproduce (ver las FAQ). Vacío: camera\\path.txt junto al juego. Un nombre solo se busca en esa carpeta camera, así que una ruta que alguien compartió puede ponerse allí y nombrarse aquí.
+Save music layout...	Guardar distribución de música...
+Load music layout...	Cargar distribución de música...
+A layout is a small text file saying which folder plays where, with the switches above. It holds folder names only, no songs and no paths of this PC, so it can be shared. Loading one sets the folders inside your music folder and makes any that are missing.	Una distribución es un pequeño archivo de texto que dice qué carpeta suena dónde, con los interruptores de arriba. Solo contiene nombres de carpetas, ni canciones ni rutas de este PC, así que se puede compartir. Al cargar una, las carpetas se ponen dentro de tu carpeta de música y se crean las que falten.
+Music layout	Distribución de música
+Folders outside the music folder are saved by their name only.	Las carpetas fuera de la carpeta de música se guardan solo por su nombre.
+The file could not be written or read.	No se pudo escribir o leer el archivo.
+That file is not a music layout: nothing was changed.	Ese archivo no es una distribución de música: no se cambió nada.
+Layout loaded. Folders made: {0}. Put your songs in them.	Distribución cargada. Carpetas creadas: {0}. Pon tus canciones en ellas.
+Show what's new while updating	Mostrar las novedades durante la actualización
+A small card in the update window goes through the new version's changes, one at a time. A click on it hides it.	Una pequeña tarjeta en la ventana de actualización muestra los cambios de la nueva versión, uno a uno. Un clic en ella la oculta.
+Use my own picture for a texture...	Usar una imagen propia para una textura...
+Own picture for a texture	Imagen propia para una textura
+For a menu background, say: tick Save the game's textures, go to that screen in the game, then pick its file in textures\\dump and a picture of your own. The picture is cut to the texture's shape and saved in the pack My pictures. Only the file's name is used: nothing of the game's is copied. Animated backgrounds are not saved, so they can't be changed this way.	Para un fondo de menú, por ejemplo: marca Guardar las texturas del juego, ve a esa pantalla en el juego y luego elige su archivo en textures\\dump y una imagen tuya. La imagen se recorta a la forma de la textura y se guarda en el paquete My pictures. Solo se usa el nombre del archivo: no se copia nada del juego. Los fondos animados no se guardan, así que no se pueden cambiar de esta forma.
+The game's texture (in textures\\dump)	La textura del juego (en textures\\dump)
+Saved textures	Texturas guardadas
+Your picture	Tu imagen
+That is not one of the files Save the game's textures makes. Their names start with 16 letters and numbers, then the size, for example 543D80602521D493_1024x512_dxt1.dds.	Ese no es uno de los archivos que crea Guardar las texturas del juego. Sus nombres empiezan por 16 letras y números y luego el tamaño, por ejemplo 543D80602521D493_1024x512_dxt1.dds.
+Is that texture upside down when you open it? Some of the game's are stored that way. If you can't tell, choose No; if your picture then shows upside down in the game, make it again with Yes.	¿Esa textura aparece al revés cuando la abres? Algunas del juego se guardan así. Si no lo sabes, elige No; si luego tu imagen aparece al revés en el juego, hazla de nuevo con Sí.
+The picture could not be made: {0}	No se pudo crear la imagen: {0}
+Saved as {0} in the pack My pictures. It shows from the next start of the game.	Guardada como {0} en el paquete My pictures. Se ve a partir del próximo inicio del juego.
+Photo saved	Foto guardada
+Off: all sharp	Desactivado: todo nítido
+Date and time	Fecha y hora
+Photo Mode: lens opening	Modo foto: apertura del objetivo
+In the free camera, P or Triangle opens Photo Mode. A wider opening (a smaller f-number) blurs what is nearer or farther than the focus, as a real lens does. Off: everything sharp, edges smoothed. Keys 3 and 4 change it there too.	En la cámara libre, P o Triángulo abre el modo foto. Una apertura mayor (un número f más pequeño) desenfoca lo que está más cerca o más lejos que el foco, como un objetivo real. Desactivado: todo nítido, bordes suavizados. Las teclas 3 y 4 también la cambian allí.
+Photo Mode: pictures per photo	Modo foto: imágenes por foto
+A photo is the average of this many pictures, each from another point of the lens. More gives a smoother blur and takes longer: 64 take about two seconds.	Una foto es la media de este número de imágenes, cada una desde otro punto del objetivo. Más da un desenfoque más suave y tarda más: 64 tardan unos dos segundos.
+Photos and F8 screenshots also get a framed copy beside them with this crop, the border and the caption. The original file stays as it is.	Las fotos y las capturas de F8 también reciben una copia enmarcada a su lado con este recorte, el borde y el pie de foto. El archivo original queda como está.
+Your own text can be set in the launcher (Photos) or as GT5_PHOTO_CAPTION in settings.bat; {date} in it becomes the date.	Puedes poner tu propio texto en el launcher (Fotos) o como GT5_PHOTO_CAPTION en settings.bat; {date} se convierte en la fecha.
+Photo not saved: the log says why	Foto no guardada: el registro dice por qué
+Photo Mode	Modo foto
+Focus	Foco
+no blur	sin desenfoque
+Photo Mode works with DirectX 12 and frame generation off.	El modo foto funciona con DirectX 12 y la generación de fotogramas desactivada.
+Saving...	Guardando...
+Saved when the photo is complete	Se guarda cuando la foto esté completa
+Pause the race first for a sharp photo	Pausa la carrera primero para una foto nítida
+Ready: Enter, F8 or Cross saves it	Lista: Intro, F8 o Cruz la guarda
+Hold the camera still	Mantén la cámara quieta
+1 2 focus   3 4 blur   Z C tilt   Enter save   P close	1 2 foco   3 4 desenfoque   Z C inclinar   Intro guardar   P cerrar
+Square Circle focus   Select blur   Left Right tilt   Cross save   Triangle close	Cuadrado Círculo foco   Select desenfoque   Izquierda Derecha inclinar   Cruz guardar   Triángulo cerrar
+Camera path: point added	Ruta de cámara: punto añadido
+Camera path: cut added	Ruta de cámara: corte añadido
+Camera path: last point taken away	Ruta de cámara: último punto quitado
+Camera path: new path	Ruta de cámara: ruta nueva
+Camera path: playing	Ruta de cámara: reproduciendo
+Camera path: playing and recording	Ruta de cámara: reproduciendo y grabando
+Camera path: stopped	Ruta de cámara: detenida
+Camera path: finished	Ruta de cámara: terminada
+Camera path: add two points or more with K	Ruta de cámara: añade dos puntos o más con K
+Camera path: loaded	Ruta de cámara: cargada
+Camera path: the file can't be written	Ruta de cámara: no se puede escribir el archivo
+2 s	2 s
+3 s	3 s
+4 s	4 s
+6 s	6 s
+8 s	8 s
+12 s	12 s
+Camera path: time to each new point	Ruta de cámara: tiempo hasta cada punto nuevo
+In the free camera: K adds the camera's place to the path, Shift+K a point it cuts to, Backspace takes the last one away, L plays the path, Shift+L plays it and records a video (F10). The path is kept in GT5\\camera\\path.txt: share that file.	En la cámara libre: K añade la posición de la cámara a la ruta, Mayús+K un punto al que corta, Retroceso quita el último, L reproduce la ruta, Mayús+L la reproduce y graba un vídeo (F10). La ruta se guarda en GT5\\camera\\path.txt: comparte ese archivo.
+Show drift angle and points	Mostrar ángulo de derrape y puntos
+In a race, top centre: the angle between where your car points and where it goes, the points of the drift going on and your best this session. The points are this display's own, not the game's drift trial score.	En carrera, arriba en el centro: el ángulo entre hacia dónde apunta tu coche y hacia dónde va, los puntos del derrape en curso y tu mejor marca de esta sesión. Los puntos son de esta pantalla, no la puntuación de las pruebas de derrape del juego.
+Best	Mejor
+Spun	Trompo
+All of it	Todo
+None: the rows above	Ninguno: las filas de arriba
+Film grain	Grano de película
+A fine noise over the picture, new each frame, as on film.	Un ruido fino sobre la imagen, nuevo en cada fotograma, como en el cine.
+Darker corners	Esquinas más oscuras
+The picture gets a little darker toward its corners (a vignette).	La imagen se oscurece un poco hacia las esquinas (una viñeta).
+Sharpen	Nitidez
+Edges and fine detail stand out more. It never goes past the colours around a pixel, so edges get no bright or dark rims.	Los bordes y los detalles finos destacan más. Nunca pasa de los colores que rodean a un píxel, así que los bordes no tienen halos claros ni oscuros.
+Colour table (.cube)	Tabla de color (.cube)
+A colour table as photo and video editors make them, from the looks folder (GT5\\looks). Put .cube files there and they show in this list.	Una tabla de color como las que crean los editores de foto y vídeo, de la carpeta looks (GT5\\looks). Pon allí archivos .cube y aparecerán en esta lista.
+Colour table strength	Intensidad de la tabla de color
+How much of the colour table is used: all of it, or part of it mixed with the picture as it was.	Cuánto se usa de la tabla de color: toda, o una parte mezclada con la imagen tal como era.
+Saved look	Estilo guardado
+A look saved in the launcher (Display, Colours, Save look) or one someone shared: a small file in GT5\\looks. While one is chosen it sets all the colour rows.	Un estilo guardado en el lanzador (Pantalla, Colores, Guardar estilo) o uno que alguien compartió: un archivo pequeño en GT5\\looks. Mientras esté elegido, decide todas las filas de color.
+Softer	Más suave
+Much softer	Mucho más suave
+Faint	Tenue
+Sun glare	Deslumbramiento del sol
+How strongly the sun and other bright lights glow and flare over the picture. Softer if the sun washes out the scenery. The game's brightness is not changed.	Con qué fuerza el sol y otras luces intensas brillan y deslumbran sobre la imagen. Más suave si el sol deja el paisaje desvaído. El brillo del juego no cambia.
+Sun shadow reach	Alcance de las sombras del sol
+Sharper close up	Más nítidas de cerca
+Longer	Más lejos
+Much longer	Mucho más lejos
+Longer: the sun's shadows reach further from the camera, the far ones softer. Sharper close up: the shadows near you finer, the far ones softer. Best with Shadows: Ultra. A shorter Shadow distance wins over Longer.	Más lejos: las sombras del sol llegan más lejos de la cámara, las lejanas más suaves. Más nítidas de cerca: las sombras cercanas más finas, las lejanas más suaves. Mejor con Sombras: Ultra. Una Distancia de las sombras más corta tiene prioridad sobre Más lejos.
+Car shadows come and go	Aparición de las sombras de los coches
+At once	De golpe
+Shrink away	Encogiéndose
+Fade lighter (DirectX 12)	Aclarándose (DirectX 12)
+With Car shadows or Car shadow distance set: how a car's shadow goes when the car moves out of the list, and comes back. Over half a second instead of at once.	Con Sombras de los coches o Distancia de las sombras de los coches ajustadas: cómo se va la sombra de un coche cuando sale de la lista, y cómo vuelve. En medio segundo en vez de al instante.
+With Car shadows or Car shadow distance set (Detail page): how a car's shadow goes when the car moves out of the list, and comes back. Over half a second instead of at once.	Con Sombras de los coches o Distancia de las sombras de los coches ajustadas (página Detalle): cómo se va la sombra de un coche cuando sale de la lista, y cómo vuelve. En medio segundo en vez de al instante.
+Film	Película
+Dramatic	Dramático
+Faded	Desvaído
+Vintage	Antiguo
+Bleach bypass	Blanqueo parcial
+Save this look as	Guardar este estilo como
+Save look	Guardar estilo
+A small text file in GT5\\looks: share it, and pick it under Saved look. A colour table it uses is named in it, not copied: share the .cube file with it.	Un archivo de texto pequeño en GT5\\looks: compártelo y elígelo en Estilo guardado. Una tabla de color que use queda nombrada, no copiada: comparte el archivo .cube con él.
+Saved: {0}	Guardado: {0}
+Use letters, numbers, spaces, - and _ only.	Usa solo letras, números, espacios, - y _.
+That couldn't be saved.	No se pudo guardar.
+Open the looks folder	Abrir la carpeta looks
+Add a .cube file...	Añadir un archivo .cube...
+Added: {0}	Añadidos: {0}
+# Engine swap window (Mods page)
+Engine swap...	Cambio de motor...
+Engine swaps	Cambios de motor
+Engine swap	Cambio de motor
+Give a car the engine of another car: its power and torque curve, its rev limit, the figures the game shows and its engine sound. The gearbox, the drivetrain and the weight stay the car's own; give a new weight below if you like. Every copy of the car changes: yours, the dealers' and the computer's. The figures here are the game's own, before any other mod. The swaps take effect the next time you start the game, and with the tick off on the Mods page every car is as it always was. Share them with the Share... button of the mod's row. While this is on, your name ends in -mod in LAN play and online parties. On Windows, with Europe 1.00 and 2.11 and the American 2.11.	Dale a un coche el motor de otro coche: su curva de potencia y par, su límite de revoluciones, las cifras que muestra el juego y su sonido de motor. La caja de cambios, la tracción y el peso siguen siendo los del coche; si quieres, indica abajo un peso nuevo. Cambian todas las copias del coche: la tuya, la de los concesionarios y la de los rivales del ordenador. Las cifras de aquí son las del juego, sin otros mods. Los cambios se aplican la próxima vez que inicies el juego, y sin la marca en la página Mods todos los coches son como siempre. Compártelos con el botón Compartir... de la fila del mod. Mientras esté activo, tu nombre termina en -mod en el juego LAN y en las fiestas en línea. En Windows, con Europa 1.00 y 2.11 y la 2.11 americana.
+Engine from	Motor de
+The list of cars and their figures show here after you save, start the game and reach a car screen once (GT Mode's cars, or a race), then quit and open this window again. Until then, type the cars' labels (for example _180sx_x_96).	La lista de coches y sus cifras aparecen aquí después de guardar, iniciar el juego y llegar una vez a una pantalla de coches (los coches del Modo GT o una carrera), y luego salir del juego y volver a abrir esta ventana. Hasta entonces, escribe las etiquetas de los coches (por ejemplo _180sx_x_96).
+Keep this car's own engine sound	Mantener el sonido de motor propio del coche
+New weight (kg)	Peso nuevo (kg)
+Empty keeps the car's own weight.	Vacío mantiene el peso del coche.
+This car	Este coche
+The engine's car	Coche del motor
+With the swap	Con el cambio
+Engine sound	Sonido de motor
+Its own	El suyo
+The engine's car's	El del coche del motor
+PS per tonne	PS por tonelada
+Drive	Tracción
+Engine sound number	Número de sonido de motor
+A car can't take its own engine: pick another car.	Un coche no puede recibir su propio motor: elige otro coche.
+"{0}" is not a weight in kg.	"{0}" no es un peso en kg.
+Pick the car the engine comes from, or give a weight.	Elige el coche del que viene el motor, o indica un peso.
+Saved with no swaps. Start the game once and the list of cars shows here.	Guardado sin cambios de motor. Inicia el juego una vez y la lista de coches aparecerá aquí.
+# Cockpit for standard cars (Game page)
+Cockpit for standard cars (experimental)	Cabina para coches estándar (experimental)
+Standard cars show a premium car's cockpit instead of the dark inside view: their own where the game has one, else the closest in size of the same maker's premium cars, else one common cockpit (the list: GT5\\mods\\std_cockpit.txt). From the next start. Not tried in a race yet: the cockpit may not show, and the seat, pillars and dials won't match the car's body. If the game misbehaves, turn it off. Windows; Europe 1.00 and 2.11, and the American 2.11.	Los coches estándar muestran la cabina de un coche premium en lugar de la vista interior oscura: la suya si el juego tiene una, si no la del coche premium del mismo fabricante más parecido en tamaño, y si no una cabina común (la lista: GT5\\mods\\std_cockpit.txt). Desde el próximo inicio. Aún no probado en una carrera: puede que la cabina no aparezca, y el asiento, los pilares y los indicadores no encajarán con la carrocería. Si el juego se comporta mal, desactívalo. Windows; Europa 1.00 y 2.11, y la 2.11 americana.
+# Original sounds (Mods page, GT5 Sound mod)
+Original sounds...	Sonidos originales...
+Original sounds	Sonidos originales
+Tick the cars that should keep the game's own engine sound while the GT5 Sound mod is on. The game keeps a copy of those sounds the next time it starts with the Sound mod off: after you save, untick the GT5 Sound mod on the Mods page, start the game once until its menu shows, close it and tick the Sound mod again. Cars that share an engine sound change together. Only engine sounds: the Sound mod's other sounds stay. This has not been tried in a game yet; if a car sounds wrong, untick it here.	Marca los coches que deben conservar el sonido de motor propio del juego mientras el GT5 Sound mod está activado. El juego guarda una copia de esos sonidos la próxima vez que se inicie con el Sound mod desactivado: después de guardar, desmarca el GT5 Sound mod en la página Mods, inicia el juego una vez hasta que aparezca su menú, ciérralo y vuelve a marcar el Sound mod. Los coches que comparten un sonido de motor cambian juntos. Solo sonidos de motor: los demás sonidos del Sound mod se quedan. Aún no se ha probado en el juego; si un coche suena mal, desmárcalo aquí.
+The list of cars shows here after the game has been started once and reached a car screen (GT Mode's cars, or a race). Close this window, do that, and open it again.	La lista de coches aparece aquí después de iniciar el juego una vez y llegar a una pantalla de coches (los coches del Modo GT o una carrera). Cierra esta ventana, hazlo y vuelve a abrirla.
+Find:	Buscar:
+Same sound	Mismo sonido
+Kept	Guardado
+{0} other car(s)	{0} coche(s) más
+Not yet	Aún no
+{0} car(s) ticked, {1} engine sound(s), {2} kept so far.	{0} coche(s) marcado(s), {1} sonido(s) de motor, {2} guardado(s) hasta ahora.

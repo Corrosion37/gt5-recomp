@@ -80,6 +80,8 @@ extern "C" int gt5_skip_found(void);
 extern "C" int gt5_carshadow_found(void);
 extern "C" int gt5_envshadow_found(void);
 extern "C" int gt5_governor_found(void);
+extern "C" int gt5_heavy_found(void);   // gt5_governor.cpp [heavy]
+extern "C" int gt5_bspeclight_found(void);   // [bspec-light]
 #endif
 
 namespace {
@@ -133,6 +135,12 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
     {"radar", "Radar", "player", "GT5_HUD_RADAR",
      [](const char** w) { return pull_found(gt5_radar_found(), w); }},
+    {"hud_layout", "Race display: GT5's own pieces moved, sized, faded or hidden", "player", "GT5_HUD_THEME,GT5_HUD_LAYOUT",
+     [](const char** w) { return pull_found((gt5_hud_found() & 4) ? 1 : 0, w); }},
+    {"lap_hud", "Sector times and fuel per lap", "player", "GT5_HUD_SECTORS,GT5_HUD_FUEL",
+     [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
+    {"spotter", "Spotter: car left, car right", "player", "GT5_SPOTTER",
+     [](const char** w) { return pull_found(gt5_radar_found(), w); }},
     {"telemetry", "Car data for other programs", "player", "GT5_TELEMETRY",
      [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
 #ifdef _WIN32
@@ -142,6 +150,8 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_world_detail_found(), w); }},
     {"shadows", "Shadow distance and layers", "player", "PS3_SHADOW_DIST,PS3_SHADOW_CASCADES,PS3_LIGHT_SHADOWS",
      [](const char** w) { return pull_found(gt5_world_shadow_found() & 1, w); }},
+    {"draw_distance", "Shorter draw distance", "player", "PS3_DRAW_DIST",
+     [](const char** w) { return pull_found((gt5_world_shadow_found() & 4) ? 1 : 0, w); }},
     {"shadow_rate", "Sun shadows redrawn less often", "player", "PS3_SHADOW_RATE",
      [](const char** w) { return pull_found(gt5_envshadow_found() & 1, w); }},
     {"shadow_far_rate", "Far shadows redrawn less often", "player", "PS3_SHADOW_FAR_RATE",
@@ -162,6 +172,10 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_car_shadow_rough_found(), w); }},
     {"auto_detail", "Automatic detail", "player", "GT5_AUTO_DETAIL",
      [](const char** w) { return pull_found(gt5_governor_found(), w); }},
+    {"heavy_tracks", "Lighter detail on heavy tracks", "player", "GT5_HEAVY_TRACKS,GT5_HEAVY_TRACK_LIST",
+     [](const char** w) { return pull_found(gt5_heavy_found(), w); }},
+    {"bspec_light", "Watching B-Spec", "player", "GT5_BSPEC_LIGHT",
+     [](const char** w) { return pull_found(gt5_bspeclight_found(), w); }},
 #endif
     {"no_mirror", "No rear-view mirror", "player", "PS3_NO_MIRROR",
      [](const char** w) { return pull_found(gt5_mirror_found(), w); }},

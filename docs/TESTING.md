@@ -23,6 +23,8 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 | Simplest cars in shadows | Detail > **Simplest cars in shadows** (`PS3_CAR_SHADOW_ROUGH=1`) | the `[carlod]` lines; whether the cars' shadows look wrong |
 | Far shadows redrawn | Detail > **Far shadows redrawn** (`PS3_SHADOW_FAR_RATE=2`, `3` or `4`) | the `[envshadow] far shadow layers` lines; whether far shadows trail |
 | Automatic detail | Detail > **Automatic detail** (`GT5_AUTO_DETAIL=1`) | the `[gov]` lines: one per step and one per race |
+| Watching B-Spec | Detail > **Watching B-Spec** (`GT5_BSPEC_LIGHT=1`), then a B-Spec race, and the lap after one of your own races | the `[bspec-light]` lines; whether it ever came on while you were driving |
+| Find my best settings | Detail > **Find my best settings**, before and after one race | what it suggested, and whether the next race ran better (the `tune:` lines in `GT5\logs\launcher.log`) |
 | Shadow layers: Off | Detail > **Shadow layers** > Off (`PS3_SHADOW_CASCADES=0`) | the `[envshadow] sun shadows off` line |
 | No rear-view mirror in the bumper view | Detail > **No rear-view mirror** (`PS3_NO_MIRROR=1`), then race in the bumper view | the `[mirror]` lines |
 

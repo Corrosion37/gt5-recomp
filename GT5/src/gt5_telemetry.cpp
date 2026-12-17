@@ -10,8 +10,13 @@
 //                     usual port (20777 for dirt, 4444 for outgauge)
 // GT5_HUD_INPUTS      1 = the menu draws the pedals and the steering in a race (gt5_menu_ui.cpp)
 // GT5_HUD_DELTA       1 = the menu draws the lap time difference to the best whole lap of this drive
+// GT5_HUD_SECTORS     1 = the menu draws this lap's three sector times ([hudlay], gt5_hud_edit_ui.h)
+// GT5_HUD_FUEL        1 = the menu draws the fuel left and what a lap takes (when the car uses fuel)
 // GT5_HUD_RADAR       1 / near = the menu draws the cars around the player's from above ([radar] below; the menu
 //                     reads GT5_HUD_RADAR_RANGE, _POS and _SIZE itself)
+// GT5_LAP_POST        1 = every whole lap the player drives is written to laps\laps.txt (in the game's folder) for the
+//                     launcher's Laps to Discord window, which sends one only when the player presses Post it.
+//                     Nothing is sent from the game ([lapfile] below)
 // GT5_TELEMETRY_DEBUG 1 = a line every five seconds with why updates were turned down
 // (GT5_DISCORD_APP, gt5_discord.cpp, and GT5_MUSIC_FINISH_DIR with GT5_MUSIC=1, gt5_music.cpp, read the car too.)
 //
@@ -49,16 +54,19 @@
 #include <stdlib.h>
 #include <string.h>
 #include <thread>
+#include <time.h>
 #include <vector>
 
 #ifdef _WIN32
 #include <winsock2.h>
+#include <direct.h>
 #include <ws2tcpip.h>
 typedef SOCKET tm_socket;
 #define TM_BAD INVALID_SOCKET
 #define tm_close closesocket
 #else
 #include <arpa/inet.h>
+#include <sys/stat.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -90,11 +98,15 @@ extern "C" void cellPad_drive_feel(int brake_slip, int wheelspin);   // [dstrig]
 extern "C" int gt5_discord_wanted(void);
 // gt5_music.cpp: 1 when your own music has a folder for the race finish, which wants the lap record's finished flag.
 extern "C" int gt5_music_wanted(void);
+// gt5_spotter.cpp: 1 while the spotter is on, which wants the radar's data; its start (after the radar was looked for). [spotter]
+extern "C" int gt5_spotter_wanted(void);
+extern "C" void gt5_spotter_start(void);
 #ifdef _WIN32
 // gt5_ticks.cpp: keep the Organizer's per-vblank update wrapped (it then calls gt5_telemetry_org_seen). [radar-org]
 extern "C" void gt5_ticks_wrap_for_telemetry(void);
 // gt5_governor.cpp: 1 when automatic detail is on, which wants to know when the player drives. [gov]
 extern "C" int gt5_governor_wanted(void);
+extern "C" int gt5_bspeclight_wanted(void);   // [bspec-light] gt5_bspeclight.cpp (Windows)
 // gt5_rigstate.cpp: 1 when the test rig's state feed is on (GT5_RIG=1), which wants the car and the radar. [rig]
 extern "C" int gt5_rig_wanted(void);
 #endif
@@ -349,9 +361,12 @@ std::atomic<uint32_t> s_org{0};     // the Organizer seen last
 
 bool s_wrapped;
 std::atomic<bool> s_trig_want{false};   // [dstrig] PAD_DS_TRIGGERS is on: the wheels' slip is read and handed to cellPad.c
+std::atomic<bool> s_wheels_want{false}; // [wheels] the DiRT output is on: the wheels' speeds go in its packet
 const float kSlipPulse = 0.11f;         // [dstrig] from here on a trigger pulses (read_wheels)
 std::atomic<bool> s_want{false};    // something asks for the data (an output or one of the menu's displays)
 std::atomic<uint32_t> s_lr_now{0};  // [finish5] the player's lap record as last found by read_race (0 = none)
+std::atomic<bool> s_lapf_want{false};   // [lapfile] GT5_LAP_POST is on (and the race data can be read)
+uint64_t s_course_now;              // [lapfile] the race's course code as read_race last found it (0 = none; under s_mx)
 
 // Snapshot (all under s_mx)
 std::mutex s_mx;
@@ -541,6 +556,7 @@ void read_wheels(uint32_t car, Gt5CarState* st)
         const float v = fabsf(road[i]), w = fabsf(rim[i]), d = fabsf(rim[i] - road[i]) / fmaxf(v, 15.0f);
         if (w < v && rim[i] * road[i] >= 0.0f) st->slip_brake = fmaxf(st->slip_brake, d);
         else st->slip_drive = fmaxf(st->slip_drive, d);
+        st->wheel_ms[i] = rim[i];   // [wheels]
     }
     st->valid |= GT5T_WHEELS;
 }
@@ -619,6 +635,78 @@ void read_race(uint32_t vehicle, Gt5CarState* st)
             st->valid |= GT5T_LAPS_TOTAL;
         }
     }
+    // [lapfile] The course code, a u64 at +0x28 of the race parameter data (gt5_racecars.cpp kCourseCode, same on all
+    // five releases), only for the lap file. Every code in a 1.00 save's t_course_data has 41 in its high word and a
+    // small number in its low word; anything else is taken as not a course code. [I: not seen in a race]
+    s_course_now = 0;
+    if (plausible(prm)) {
+        const uint32_t hi = rd32(prm + 0x28), lo = rd32(prm + 0x2C);
+        if (hi == 41 && lo > 0 && lo < 4096) s_course_now = ((uint64_t)hi << 32) | lo;
+    }
+}
+
+// ---- [lapfile] GT5_LAP_POST: whole laps for the launcher -----------------------------------------------------------
+// A lap followed from the line to the line (as the lap time difference's reference is) is appended to laps\laps.txt,
+// relative to the folder the game runs in (play.bat starts it in the GT5 folder):
+//   <UTC time>\t<lap ms>\tcourse=<code>\tcars=<cars in the race>\tlaps=<laps of the race>\tmetres=<driven>
+// (course, cars, laps only when known). The launcher's Laps to Discord window reads it; the game sends nothing.
+// A replay that shows a lap again writes it again (the car's data doesn't tell a replay apart): the launcher leaves
+// out a time it already lists. Written on a short thread of its own, so the game's update never waits for the disk.
+struct LapLine { uint32_t ms; int cars, laps, metres; uint64_t course; };
+
+void lap_write(LapLine l)
+{
+    static std::mutex mx;
+    std::lock_guard<std::mutex> lk(mx);
+#ifdef _WIN32
+    _mkdir("laps");
+#else
+    mkdir("laps", 0755);
+#endif
+    FILE* f = fopen("laps/laps.txt", "ab");
+    static bool said_ok, said_bad;
+    if (!f) {
+        if (!said_bad) { said_bad = true; fprintf(stderr, "[laps] laps\\laps.txt can't be written: the launcher won't see your laps\n"); }
+        return;
+    }
+    // A long file starts over (the launcher lists the newest 30).
+    if (fseek(f, 0, SEEK_END) == 0 && ftell(f) > 256 * 1024) {
+        fclose(f);
+        remove("laps/laps.old.txt");
+        rename("laps/laps.txt", "laps/laps.old.txt");
+        f = fopen("laps/laps.txt", "ab");
+        if (!f) return;
+    }
+    const time_t now = time(nullptr);
+    struct tm g;
+#ifdef _WIN32
+    gmtime_s(&g, &now);
+#else
+    gmtime_r(&now, &g);
+#endif
+    char line[200];
+    int n = snprintf(line, sizeof line, "%04d-%02d-%02dT%02d:%02d:%02dZ\t%u", g.tm_year + 1900, g.tm_mon + 1, g.tm_mday,
+                     g.tm_hour, g.tm_min, g.tm_sec, l.ms);
+    if (l.course) n += snprintf(line + n, sizeof line - n, "\tcourse=%llu", (unsigned long long)l.course);
+    if (l.cars > 0) n += snprintf(line + n, sizeof line - n, "\tcars=%d", l.cars);
+    if (l.laps > 0) n += snprintf(line + n, sizeof line - n, "\tlaps=%d", l.laps);
+    if (l.metres > 0) n += snprintf(line + n, sizeof line - n, "\tmetres=%d", l.metres);
+    snprintf(line + n, sizeof line - n, "\r\n");
+    fputs(line, f);
+    fclose(f);
+    if (!said_ok) { said_ok = true; fprintf(stderr, "[laps] whole laps go to laps\\laps.txt (GT5_LAP_POST)\n"); }
+}
+
+// Under s_mx, as the line is crossed: the values are copied and written elsewhere.
+void lap_note(uint32_t lap_ms, double metres, const Gt5CarState* st)
+{
+    LapLine l;
+    l.ms = lap_ms;
+    l.cars = (st->valid & GT5T_POSITION) ? st->cars : 0;
+    l.laps = (st->valid & GT5T_LAPS_TOTAL) ? st->laps_total : 0;
+    l.metres = metres > 0.0 && metres < 1e6 ? (int)(metres + 0.5) : 0;
+    l.course = s_course_now;
+    std::thread([l] { lap_write(l); }).detach();
 }
 
 // Steering as -1 left .. +1 right, forward acceleration, the distance driven and the lap time difference: what
@@ -675,6 +763,10 @@ void derive(uint32_t vehicle, double now, Gt5CarState* st)
         uint32_t lap_ms = t.prev_lap_time;      // the finished lap's clock as last seen (an update early at most)
         const uint32_t last = st->last_lap_ms;
         if (last && (last > lap_ms ? last - lap_ms : lap_ms - last) < 250) lap_ms = last;
+        // [lapfile] a whole lap (followed from its start) for the launcher
+        if (lap == t.lap + 1 && t.whole && lap_ms > 5000 && lap_ms < 30u * 60000u && t.dist > 300.0 &&
+            s_lapf_want.load(std::memory_order_relaxed))
+            lap_note(lap_ms, t.dist, st);
         if (lap == t.lap + 1 && t.whole && t.cur.size() >= 25 && lap_ms > 5000 && (t.ref.empty() || lap_ms < t.ref_ms)) {
             t.ref.swap(t.cur);
             t.ref_ms = lap_ms;
@@ -1018,10 +1110,12 @@ void snapshot(uint32_t driver)
         return;
     }
     read_race(vehicle, &st);
-    if (s_trig_want.load(std::memory_order_relaxed)) {   // [dstrig]
+    const bool trig = s_trig_want.load(std::memory_order_relaxed);
+    if (trig || s_wheels_want.load(std::memory_order_relaxed)) {   // [dstrig] [wheels]
         read_wheels(vehicle, &st);
         const bool w = (st.valid & GT5T_WHEELS) != 0;
-        cellPad_drive_feel(w && st.brake > 0.1f && st.slip_brake > kSlipPulse, w && st.throttle > 0.1f && st.slip_drive > kSlipPulse);
+        if (trig)
+            cellPad_drive_feel(w && st.brake > 0.1f && st.slip_brake > kSlipPulse, w && st.throttle > 0.1f && st.slip_drive > kSlipPulse);
     }
     s_driver_locked = driver;
     s_driver_seen = now;
@@ -1230,7 +1324,9 @@ void putf(unsigned char* p, float f)
 }
 
 // The DiRT Rally / DiRT Rally 2.0 "extradata 3" packet: 66 floats. What the game doesn't give stays zero (the
-// car's place on the track and which way it points, suspension, wheel speeds, tyres).
+// car's place on the track and which way it points, suspension, tyres). [wheels] The wheels' speeds (25..28: rear
+// left, rear right, front left, front right, m/s) once read_wheels has checked them against the car's speed on a
+// straight; zero before. As speeds, like f[7].
 int build_dirt(const Gt5CarState& st, double session_s, int top_gear, unsigned char* out)
 {
     float f[66];
@@ -1243,6 +1339,10 @@ int build_dirt(const Gt5CarState& st, double session_s, int top_gear, unsigned c
     if (st.valid & GT5T_VELOCITY) { f[8] = st.vel[0]; f[9] = st.vel[1]; f[10] = st.vel[2]; }
     f[11] = 1.0f;                           // "right" and "forward": a level car pointing along z, so that a
     f[16] = 1.0f;                           // program that divides by their length has something
+    if (st.valid & GT5T_WHEELS) {   // [wheels]
+        f[25] = fabsf(st.wheel_ms[2]); f[26] = fabsf(st.wheel_ms[3]);
+        f[27] = fabsf(st.wheel_ms[0]); f[28] = fabsf(st.wheel_ms[1]);
+    }
     f[29] = st.throttle;
     f[30] = st.steer;
     f[31] = st.brake;
@@ -1411,9 +1511,12 @@ void refresh()
         }
     }
     gt5_setting_str("GT5_TELEMETRY_ADDR", b, sizeof b);
-    const bool hud = gt5_setting_bool("GT5_HUD_INPUTS", 0) != 0 || gt5_setting_bool("GT5_HUD_DELTA", 0) != 0;
+    const bool hud = gt5_setting_bool("GT5_HUD_INPUTS", 0) != 0 || gt5_setting_bool("GT5_HUD_DELTA", 0) != 0 ||
+                     gt5_setting_bool("GT5_HUD_SECTORS", 0) != 0 || gt5_setting_bool("GT5_HUD_FUEL", 0) != 0;   // [hudlay]
     // [radar] the radar needs the player's car (and the race's car list, which comes with it)
     const bool radar = gt5_setting_bool("GT5_HUD_RADAR", 0) != 0;
+    const bool spot = gt5_spotter_wanted() != 0;   // [spotter] says car left / right from the same data
+    const bool drift = gt5_setting_bool("GT5_HUD_DRIFT", 0) != 0;   // [drift] the drift display: the car's heading from it
 #ifdef _WIN32
     const bool rig = gt5_rig_wanted() != 0;   // [rig] the test rig steers by the cars around (the menu draws nothing for it)
 #else
@@ -1427,8 +1530,18 @@ void refresh()
                             " no radar\n");
         }
     }
-    s_radar_want.store((radar || rig) && s_radar_ok);
+    s_radar_want.store((radar || rig || spot || drift) && s_radar_ok);
     // [/radar]
+    // [lapfile] the lap file needs the race data (Asia 2.01 has none: one line says so)
+    const bool lapf = gt5_setting_bool("GT5_LAP_POST", 0) != 0;
+    if (lapf && !s_race_ok) {
+        static bool said;
+        if (!said) {
+            said = true;
+            fprintf(stderr, "[laps] GT5_LAP_POST is set, but lap times can't be read in this executable: no lap file\n");
+        }
+    }
+    s_lapf_want.store(lapf && s_race_ok);
     bool trig = false;
 #ifdef _WIN32
     {   // [dstrig] only Windows reads a DualSense itself
@@ -1438,10 +1551,13 @@ void refresh()
     }
 #endif
     s_trig_want.store(trig);
-    const bool want = trig || fmt != FMT_OFF || hud || (radar && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] + radar
+    s_wheels_want.store(fmt == FMT_DIRT);   // [wheels]
+    const bool want = trig || fmt != FMT_OFF || hud || ((radar || spot || drift) && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] [spotter] [drift]
                       gt5_music_wanted() != 0
+                      || (lapf && s_race_ok)          // [lapfile]
 #ifdef _WIN32
                       || gt5_governor_wanted() != 0   // [gov]
+                      || gt5_bspeclight_wanted() != 0   // [bspec-light]
                       || rig                          // [rig]
 #endif
                       ;
@@ -1498,9 +1614,18 @@ extern "C" void gt5_telemetry_start(void)
     gt5_settings_on_change("GT5_TELEMETRY_ADDR", setting_changed, nullptr);
     gt5_settings_on_change("GT5_HUD_INPUTS", setting_changed, nullptr);
     gt5_settings_on_change("GT5_HUD_DELTA", setting_changed, nullptr);
+    gt5_settings_on_change("GT5_HUD_SECTORS", setting_changed, nullptr);   // [hudlay]
+    gt5_settings_on_change("GT5_HUD_FUEL", setting_changed, nullptr);
+    gt5_settings_on_change("GT5_LAP_POST", setting_changed, nullptr);   // [lapfile]
     gt5_settings_on_change("GT5_HUD_RADAR", setting_changed, nullptr);   // [radar]
+    gt5_settings_on_change("GT5_HUD_DRIFT", setting_changed, nullptr);   // [drift] (menu/gt5_drift_ui.cpp)
     gt5_settings_on_change("GT5_AUTO_DETAIL", setting_changed, nullptr); // [gov] (refresh asks only on Windows)
+    gt5_settings_on_change("GT5_BSPEC_LIGHT", setting_changed, nullptr); // [bspec-light] (the same)
+    gt5_spotter_start();                                                  // [spotter] (its changes call refresh)
 }
+
+// [spotter] gt5_spotter.cpp switched: whether the radar's data is read follows.
+extern "C" void gt5_telemetry_refresh_wants(void) { refresh(); }
 
 extern "C" int gt5_telemetry_found(void) { return s_L ? 1 : 0; }
 

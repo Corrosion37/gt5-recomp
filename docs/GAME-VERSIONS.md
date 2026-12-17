@@ -86,6 +86,15 @@ be on. A Sound mod fits one version of the Master Mod (2.0 goes with Master Mod 
 updating or removing the Master Mod takes the Sound mod out. Without the launcher:
 `GT5\scripts\install_mod.ps1 "<the zip>"`, then `-Addon GT5_Sound_mod -Off` and `-Addon GT5_Sound_mod`.
 
+**Original sound for some cars.** Under the Sound mod's tick, **Original sounds...** lists the cars with their engine
+sound numbers: tick the cars that should keep the game's own engine sound, save, then untick the Sound mod, start the
+game once until its menu shows, close it and tick the Sound mod again. That start keeps a copy of those cars' own
+sounds in `GT5\sounds_original`, and from then on they are used for those cars while the Sound mod is on. Cars that
+share an engine sound number change together; only engine sounds change, the Sound mod's other sounds stay. This has
+not been tried in a game yet: if a car sounds wrong, untick it there. (The Sound mod replaces one file of the game's
+data, the head of its file index, so the game's own sound files are still on disk but can only be read at a start
+with the Sound mod off.) The setting is `GT5_SOUND_ORIGINAL=<numbers>` (see [settings](SETTINGS.md)).
+
 <a id="dlc"></a>
 
 ### DLC

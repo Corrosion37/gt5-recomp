@@ -30,7 +30,14 @@ Commands:
               prize car. Open it in GT Mode (Gifts) and the game makes the car and puts it in the garage itself.
   remove-car  --id N: take car number N out of the garage (not the car you drive, not the last car).
   add-paint   --gift N [--count K]: K more copies (default 1) of paint item N that is already in Gifts.
-  remove-gift --id N: take a car coupon or a paint item out of Gifts; --ids 3,7-900 takes several out at once.
+  remove-gift --id N: take a car coupon, a paint item or a horn out of Gifts; --ids 3,7-900 takes several out at once.
+  keep-paint  --on: paint items are no longer used up when you paint a car in GT Auto (they stay in Gifts);
+              --off: used up again, as the game does. Without either: say which it is. It is a rule kept in the
+              save itself (an SQLite trigger), so it works on every release and goes with the save. While it is on,
+              throwing a paint item away in the game does nothing either: use remove-gift.
+  add-horn    --horn N [--count K]: put horn item No.N (1 to 278, the numbers the game's own horn prizes have) into
+              Gifts. In GT Mode, with the car you want it on as your car, pick it in Gifts: the game plays the horn
+              and fits it, as with a horn you won (cars that have no horn can't take one).
   Every change backs the whole save up first, like set.
 
 Options:
@@ -47,7 +54,9 @@ Options:
   --id N           remove-car: the car's number in `garage`; remove-gift: the gift's number.
   --ids LIST       remove-gift: several gifts' numbers, with commas and ranges (3,7-900).
   --gift N         add-paint: the number of a paint item in Gifts.
-  --count N        add-car: 1 to 10 coupons; add-paint: 1 to 20 copies.
+  --count N        add-car: 1 to 10 coupons; add-paint, add-horn: 1 to 20 copies.
+  --horn N         add-horn: the horn's number, 1 to 278.
+  --on, --off      keep-paint: on or off.
   --force          Change the save even though gt5.exe is running (the game writes its own copy back later).
   --json           One line of JSON instead of sentences (the launcher's window).
 
@@ -320,6 +329,17 @@ MAX_ADD_CARS, MAX_ADD_PAINT = 10, 20
 GIFTS_MAX = 7000                       # user_profile/itembox/max_itembox, when the save does not say
 RIDING, FRIEND = "user_profile/garage/riding_id", "user_profile/garage/friend_car_id"
 GAMEDAY, GIFTS_ROOM = "user_profile/gameday", "user_profile/itembox/max_itembox"
+# [keep-paint] A trigger in the save's own database: the game's SQLite (3.6.6.2 in 1.00, triggers built in, 2.11 the
+# same) then skips the DELETE with which GT Auto uses up a paint item (GameItemUtil::ItemBox::delete2, by itembox_id
+# or by gameitem_id and colour); status 1 is a gift of your own (5 = an online gift waiting, which is left to the game).
+KEEP_PAINT = "gt5recomp_keep_paint"
+KEEP_PAINT_SQL = ("CREATE TRIGGER %s BEFORE DELETE ON t_itembox_user WHEN OLD.type_id = %d AND OLD.category_id = %d "
+                  "AND OLD.status = 1 BEGIN SELECT RAISE(IGNORE); END" % (KEEP_PAINT, PAINT_GIFT[0], PAINT_GIFT[1]))
+# [horn] A horn item: TUNEPARTS / Horns, the game's item horn_01, argument1 the horn's number. The game's own horn prizes
+# take a number from 1 to 278 (pdistd::MRandom::GetValue(1, 279)); in Gifts, the game plays a horn before it is fitted.
+HORN_GIFT = (5, 596)
+HORN_ITEM = "horn_01"
+HORN_MAX, MAX_ADD_HORNS = 278, 20
 
 
 def db_block(raw):
@@ -496,13 +516,28 @@ def view(raw, spans, d):
     gifts = []
     for r in d.rows("SELECT * FROM t_itembox_user ORDER BY itembox_id"):
         kind = ("car" if (r.get("type_id"), r.get("category_id")) == CAR_GIFT else
-                "paint" if (r.get("type_id"), r.get("category_id")) == PAINT_GIFT else "other")
+                "paint" if (r.get("type_id"), r.get("category_id")) == PAINT_GIFT else
+                "horn" if (r.get("type_id"), r.get("category_id")) == HORN_GIFT else "other")
         gifts.append({"id": r["itembox_id"], "kind": kind, "type": r.get("type_id"), "category": r.get("category_id"),
                       "item": r.get("gameitem_id"), "name": r.get("item_name") or "", "code": r.get("code") or "",
-                      "paint": r.get("argument1") if kind == "paint" else None, "got": _day(r.get("create_date"))})
+                      "paint": r.get("argument1") if kind == "paint" else None,
+                      "horn": r.get("argument1") if kind == "horn" else None, "got": _day(r.get("create_date"))})
     return {"release": {0xF9: "1.00", 0xFA: "2.xx"}.get(struct.unpack_from(">I", raw, 0)[0], "other"),
-            "in_use": riding, "cars": cars, "gifts": gifts,
+            "in_use": riding, "cars": cars, "gifts": gifts, "keep_paint": keeps_paint(d),
             "max_gifts": _num(raw, spans, GIFTS_ROOM, GIFTS_MAX) or GIFTS_MAX}
+
+
+def keeps_paint(d):
+    return bool(d.con.execute("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name = ?",
+                              (KEEP_PAINT,)).fetchone()[0])
+
+
+def _keep_paint_off(d):
+    """Take the keep-paint trigger out for a change of this tool's own; True when it was there (put it back after)."""
+    had = keeps_paint(d)
+    if had:
+        d.con.execute("DROP TRIGGER %s" % KEEP_PAINT)
+    return had
 
 
 def open_copy(path):
@@ -789,18 +824,92 @@ def cmd_remove_gift(a):
             if g is None:
                 raise Fail("id", "There's no gift %d; nothing was changed" % gid)
             kind = (g.get("type_id"), g.get("category_id"))
-            if kind not in (CAR_GIFT, PAINT_GIFT):
-                raise Fail("kind", "Gift %d is not a car coupon or a paint item; it is left to the game" % gid)
+            if kind not in (CAR_GIFT, PAINT_GIFT, HORN_GIFT):
+                raise Fail("kind", "Gift %d is not a car coupon, a paint item or a horn; it is left to the game" % gid)
             if own:
                 first[gid] = g
             elif g != first[gid]:
                 raise Fail("id", "the second copy has another gift there")
             names.append(g.get("code") if kind == CAR_GIFT else g.get("item_name") or "")
+        had = _keep_paint_off(d)
         d.con.executemany("DELETE FROM t_itembox_user WHERE itembox_id = ?", [(gid,) for gid in ids])
+        if had:
+            d.con.execute(KEEP_PAINT_SQL)
         return {"removed": ids[0] if len(ids) == 1 else ids, "count": len(ids), "name": names[0] if len(ids) == 1 else ""}
 
     return edit(a, change, lambda i: "Saved: gift %d (%s) is no longer in Gifts." % (i["removed"], i["name"])
                 if i["count"] == 1 else "Saved: %d gifts are no longer in Gifts." % i["count"])
+
+
+def cmd_keep_paint(a):
+    """[keep-paint] --on / --off; neither: say whether it is on."""
+    if a.on and a.off:
+        raise Fail("nothing", "Pick one: --on or --off")
+    if not a.on and not a.off:
+        tid, game, _ = save_folders(a.gt5, a.title_id)
+        raw, spans, d = open_copy(game)
+        try:
+            on = keeps_paint(d)
+        finally:
+            d.close()
+        return ({"title_id": tid, "keep_paint": on},
+                "Paint items are %s." % ("kept when used" if on else "used up, as the game does"))
+    want = bool(a.on)
+
+    def change(d, raw, spans, own):
+        if keeps_paint(d) != want:
+            d.con.execute(KEEP_PAINT_SQL if want else "DROP TRIGGER %s" % KEEP_PAINT)
+        return {"keep_paint": want}
+
+    return edit(a, change, lambda i: "Saved: paint items are kept when used (they stay in Gifts)." if want else
+                "Saved: paint items are used up again, as the game does.")
+
+
+def game_horn(gt5, tid):
+    """The game's horn item (gameitem_id, type, category) from the save's db\\system.db (as game_cars reads it)."""
+    import course_tracks as ct
+    try:
+        sdb = ct.Save(os.path.join(str(gt5), "hdd0", "game"), title_id=tid).db()
+    except ct.Fail as e:
+        raise Fail("horn", "The game's list of items couldn't be read: %s" % e)
+    except (OSError, ValueError, struct.error) as e:
+        raise Fail("horn", "The game's list of items couldn't be read (%s)" % e)
+    d = Db(sdb.sqlite)
+    try:
+        return d.con.execute("SELECT gameitem_id, type_id, category_id FROM t_gameitem WHERE item_code = ?",
+                             (HORN_ITEM,)).fetchone()
+    except sqlite3.Error as e:
+        raise Fail("horn", "The game's list of items couldn't be read (%s)" % e)
+    finally:
+        d.close()
+
+
+def cmd_add_horn(a):
+    """[horn] --horn N [--count K]: horn item No.N in Gifts; the game fits it on the car you drive (Gifts > the item)."""
+    n = 1 if a.count is None else a.count
+    if a.horn is None or not 1 <= a.horn <= HORN_MAX:
+        raise Fail("range", "Name the horn with --horn, a number from 1 to %d" % HORN_MAX)
+    if not 1 <= n <= MAX_ADD_HORNS:
+        raise Fail("range", "count has to be between 1 and %d" % MAX_ADD_HORNS)
+    tid, _, _ = save_folders(a.gt5, a.title_id)
+    item = game_horn(a.gt5, tid)
+    if not item or tuple(item[1:]) != HORN_GIFT:
+        raise Fail("layout", "The game's horn item is not where it was expected; nothing was changed")
+
+    def change(d, raw, spans, own):
+        _gifts_room(d, raw, spans, n)
+        now = int(time.time()) + JD_1970
+        day = _num(raw, spans, GAMEDAY, 0) or 0
+        ids = []
+        for _ in range(n):
+            ids.append(_insert(d, {"create_date": now, "gameday": day, "status": 1, "type_id": HORN_GIFT[0],
+                                   "category_id": HORN_GIFT[1], "gameitem_id": item[0], "exp_threshold": 0,
+                                   "item_name": "Horn No.%03d" % a.horn, "argument1": a.horn, "argument2": 0,
+                                   "argument3": 0, "argument4": 0, "code": "", "blob": ""}))
+        return {"horn": a.horn, "count": n, "gifts": ids}
+
+    return edit(a, change, lambda i: "Saved: horn No.%03d in Gifts (%d). In GT Mode, open Gifts with the car you want it "
+                                     "on as your car, pick the horn (the game plays it) and fit it." % (i["horn"], i["count"]))
 
 
 # ---------------------------------------------------------------- the licences (the same database, t_license)
@@ -1022,7 +1131,8 @@ def cmd_name_drivers(a):
 
 
 COMMANDS = {"show": cmd_show, "set": cmd_set, "drivers": cmd_drivers, "name-drivers": cmd_name_drivers, "licences": cmd_licences, "set-licences": cmd_set_licences, "garage": cmd_garage, "cars": cmd_cars, "add-car": cmd_add_car,
-            "remove-car": cmd_remove_car, "add-paint": cmd_add_paint, "remove-gift": cmd_remove_gift}
+            "remove-car": cmd_remove_car, "add-paint": cmd_add_paint, "remove-gift": cmd_remove_gift,
+            "keep-paint": cmd_keep_paint, "add-horn": cmd_add_horn}
 
 
 def main():
@@ -1040,6 +1150,9 @@ def main():
     ap.add_argument("--ids", metavar="LIST")
     ap.add_argument("--gift", type=int)
     ap.add_argument("--count", type=int)
+    ap.add_argument("--horn", type=int)
+    ap.add_argument("--on", action="store_true")
+    ap.add_argument("--off", action="store_true")
     ap.add_argument("--gt5", default=str(ROOT))
     ap.add_argument("--title-id")
     ap.add_argument("--force", action="store_true")

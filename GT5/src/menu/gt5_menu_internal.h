@@ -21,13 +21,14 @@ struct gt5_lang_table;   // gt5_lang_data.h
 
 namespace gt5m {
 
-enum Sub { SUB_NONE = 0, SUB_KEYS = 1, SUB_WHEEL = 2 };
+enum Sub { SUB_NONE = 0, SUB_KEYS = 1, SUB_WHEEL = 2, SUB_HUD = 3 };   // SUB_HUD: [hudlay] the Race display screen
 enum BindKind { BIND_NONE = 0, BIND_KEY_ROW, BIND_MENU_KEY, BIND_WHEEL_BUTTON, BIND_WHEEL_PEDAL, BIND_FREECAM_KEY, BIND_AUTOPILOT_KEY };
 
 // What the pad did this frame, beyond what Dear ImGui's own navigation takes.
 struct PadEdges {
     bool square = false, triangle = false, start = false;
     float ry = 0.0f;          // right stick, -1 up .. +1 down, past its dead zone
+    float rx = 0.0f;          // right stick, -1 left .. +1 right ([hudlay] moves a piece on the Race display screen)
     bool fast = false;        // L2 or R2 held: bigger steps
 };
 
@@ -150,6 +151,7 @@ void         ui_build_quit();                // [win] "Quit the game?" alone (ov
 void         ui_build_hint(float alpha);     // [win] the first-start hint in the corner
 void         ui_build_notices();             // the notices (gt5_menu_notice), top right
 void         ui_build_car(bool inputs, bool delta);   // [carhud] the pedals and steering, the lap time difference
+void         ui_build_laps(bool sectors, bool fuel);  // [hudlay] sector times, fuel per lap (gt5_hud_edit_ui.h)
 // [radar] How the radar is drawn: the GT5_HUD_RADAR_* settings as gt5_menu.cpp reads them.
 struct RadarLook {
     float range_m = 30.0f;     // GT5_HUD_RADAR_RANGE, metres
@@ -160,6 +162,11 @@ struct RadarLook {
     bool  near_only = false;   // GT5_HUD_RADAR=near
 };
 void         ui_build_radar(const RadarLook& look);   // [radar] the cars around, from above
+bool         drift_hud_on();                 // [drift] GT5_HUD_DRIFT (gt5_drift_ui.cpp; reads it when the settings change)
+void         ui_build_drift();               // [drift] drift angle and points, top centre
+// [wlook] the F1 rows of job wlook's settings (gt5_menu_wlook.cpp): where 0 = under the colour look (Display), 1 = the
+// end of a page; row = gt5_menu_ui.cpp's row drawer
+void         wlook_rows(int page, int where, void (*row)(const gt5_setting_def*, const PadEdges&), const PadEdges& pad);
 void         ui_key_taken(const char* key_name);   // a key arrived for the row that waits (NULL = cancelled)
 void         ui_apply_style(float scale);
 void         ui_set_lang(const char* code);  // en, zh, es, pt-br, fr, it, de; "" = Windows' display language

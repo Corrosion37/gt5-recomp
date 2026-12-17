@@ -94,12 +94,27 @@ To play from Game Mode: Steam > *Add a Non-Steam Game* > `/usr/bin/distrobox-ent
 Expect about 25-30 fps in menus and 8-10 in races: the Deck's CPU is the limit. Watch mode
 (`export LD_WATCH=1`) suits B-Spec races and replays.
 
-**Steam Deck settings (optional):** add the word `deck` at the end of the launch options
-(`... GT5/play.sh deck`). The window opens at the Deck's 1280x800, the game runs at 30 frames a second at
-its normal speed (as Frame rate 30 on Windows), and the Detail settings are those of the Windows launcher's
-"Very light" step. Their car, track and shadow parts
-need the build from `GT5_LINUX_FULL=1 bash setup.sh`. Anything in `GT5/settings.sh` still wins. Untried on a
-Deck so far.
+**Steam Deck settings (optional):** inside the box, `bash setup.sh --deck` turns them on for every start
+(it puts `export GT5_PRESET=deck` in `GT5/settings.sh`; `bash setup.sh --deck off` takes it out again), or
+add the word `deck` at the end of the launch options (`... GT5/play.sh deck`). The window opens at the
+Deck's 1280x800, the game runs at 30 frames a second at its normal speed (as Frame rate 30 on Windows), and
+the Detail settings are those of the Windows launcher's "Very light" step. Their car, track and shadow parts
+need the build from `GT5_LINUX_FULL=1 bash setup.sh`. Anything else in `GT5/settings.sh` still wins. Untried
+on a Deck so far.
+
+- **Refresh rate:** in the Deck's Performance menu, leave the refresh rate at 60 Hz (on the OLED model 60 or
+  90 Hz) and the frame limit off. The game shows 30 or 60 pictures a second and nothing in between, so at
+  40 Hz some pictures would stay up longer than others.
+- **Controls:** Steam Input's gamepad layout hands the Deck's sticks, buttons and triggers to the game as a
+  controller, with the game's own buttons (CONTROLS.md). In the layout (Steam button > Controller settings)
+  you can also set:
+  - steering by tilting the Deck: the gyro "As Joystick", to the left joystick, on while you touch the right
+    trackpad or always (the game doesn't read the Deck's gyro itself; the DualSense tilt steering is
+    Windows only);
+  - the right trackpad as the right joystick, to look around in the cockpit;
+  - the back buttons (L4, R4, L5, R5) as R2 and L2, to shift with the game's own layout.
+  Throttle and brake on the triggers: `export PAD_TRIGGERS=drive` in `GT5/settings.sh` (the shoulder buttons
+  then shift), as **Triggers: Throttle and brake** does on Windows.
 
 **Thread priority inside the box (optional):** the game asks for a higher priority for its busiest threads
 (PPU, RSX) and a lower one for housekeeping threads, as it does on Windows. Inside an unprivileged distrobox

@@ -50,6 +50,12 @@ static const struct {
     { "rstick_down",  "", "Brake", "刹车", "Right stick down", "右摇杆下" },
     { "rstick_left",  "", "(nothing by default: Left View?)", "（默认无：左视角？）", "Right stick left", "右摇杆左" },
     { "rstick_right", "", "(nothing by default: Right View?)", "（默认无：右视角？）", "Right stick right", "右摇杆右" },
+    /* [rtakeys] the emulated wheel's own buttons (cellPad.c), for the game's in-race car settings */
+    { "wheel_plus",       "", "In-race car settings: +", "赛中车辆设定：+", "Wheel +", "方向盘 +" },
+    { "wheel_minus",      "", "In-race car settings: -", "赛中车辆设定：-", "Wheel -", "方向盘 -" },
+    { "wheel_dial_right", "", "In-race car settings: dial right", "赛中车辆设定：旋钮右转", "Wheel dial right", "方向盘旋钮右转" },
+    { "wheel_dial_left",  "", "In-race car settings: dial left", "赛中车辆设定：旋钮左转", "Wheel dial left", "方向盘旋钮左转" },
+    { "wheel_enter",      "", "In-race car settings: Enter", "赛中车辆设定：Enter", "Wheel Enter", "方向盘 Enter" },
 };
 
 /* Windows virtual-key code -> the name the game takes. Letters, digits, F-keys and Num0-9 are made. */

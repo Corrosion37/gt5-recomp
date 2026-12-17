@@ -1115,6 +1115,9 @@ DWORD WINAPI starter(LPVOID)
 // install, as above; buffers of 4 MB (the biggest file is under 1 MB); once a session.
 void (*s_db_got)(const char*, const unsigned char*, unsigned);
 HANDLE s_db_done;
+// [stdcockpit] GT5_STD_COCKPIT (gt5_carstats.cpp asks for it): also the database's string file (UnistrDB.sdb: the cars'
+// model codes) and the names in /car/interior and /car/meter, handed over as "/car/interior/<name>" with no bytes.
+bool s_db_more;
 
 bool db_load(const std::string& path, const Ent& e, uint32_t cap, uint32_t* data, uint32_t* size)
 {
@@ -1176,7 +1179,8 @@ void specdb_thread(ppu_context* ctx)
             if (list_dir(dir, es) != 0) continue;
             dirs++;
             for (const Ent& e : es) {
-                if (e.type != 1 || !(ends_with(e.name, ".idi") || ends_with(e.name, ".dbt"))) continue;
+                if (e.type != 1 || !(ends_with(e.name, ".idi") || ends_with(e.name, ".dbt") ||
+                                     (s_db_more && ends_with(e.name, ".sdb")))) continue;
                 const std::string p = dir + "/" + e.name;
                 uint32_t data = 0, size = 0;
                 if (!db_load(p, e, cap, &data, &size)) { failed++; continue; }
@@ -1186,6 +1190,13 @@ void specdb_thread(ppu_context* ctx)
             }
         }
     }
+    if (!why && s_db_more)
+        for (const char* dir : {"/car/interior", "/car/meter"}) {
+            std::vector<Ent> es;
+            if (list_dir(dir, es) != 0) continue;
+            for (const Ent& e : es)
+                if (e.type == 1) s_db_got((std::string(dir) + "/" + e.name).c_str(), (const unsigned char*)"", 0);
+        }
     if (why) fprintf(stderr, "[carstats] the car database was not read: %s\n", why);
     else
         fprintf(stderr, "[carstats] the car database: %d files read from %d folder(s) (%.0f KB), %d not read, %.0f ms\n",
@@ -1315,6 +1326,8 @@ const int s_registered = (ps3_on_loaded(volread_loaded), 0);
 }  // namespace
 
 // gt5_carstats.cpp: the car database's files (see specdb_read).
+extern "C" void gt5_volread_specdb_more(int on) { s_db_more = on != 0; }
+
 extern "C" int gt5_volread_specdb(void (*got)(const char*, const unsigned char*, unsigned), unsigned wait_ms)
 {
     return specdb_read(got, wait_ms);

@@ -22,10 +22,12 @@ extern "C" {
 
 /* ---- keyboard ---------------------------------------------------------------------------------------- */
 
-#define GT5_KB_BUTTONS 24   /* the launcher's order: cross square r2 l2 circle triangle l1 r1 l3 r3 select
-                               start up down left right, then the sticks' eight directions */
+#define GT5_KB_BUTTONS 29   /* the launcher's order: cross square r2 l2 circle triangle l1 r1 l3 r3 select
+                               start up down left right, then the sticks' eight directions, then [rtakeys] the
+                               wheel's +, -, dial right, dial left and Enter (no key by default) */
 #define GT5_KB_KEYS    4    /* keys per button, as in cellPad.c */
 #define GT5_KB_FIRST_STICK 16
+#define GT5_KB_FIRST_WHEEL 24   /* [rtakeys] cellPad.c: they reach the game only while it sees a Driving Force GT */
 
 typedef struct gt5_keymap {
     char key[GT5_KB_BUTTONS][GT5_KB_KEYS][16];   /* "" = empty slot; filled from slot 0 */

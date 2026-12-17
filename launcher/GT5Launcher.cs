@@ -1,4 +1,4 @@
-﻿// GT5 Launcher: settings, play, updates and help for the Gran Turismo 5 PC recompilation.
+// GT5 Launcher: settings, play, updates and help for the Gran Turismo 5 PC recompilation.
 // Built on your PC by launcher\build-launcher.ps1 with the C# compiler that comes with Windows
 // (.NET Framework 4), so nothing prebuilt is downloaded. C# 5 only: that is what that compiler takes.
 //
@@ -338,6 +338,9 @@ namespace Gt5Launcher
             { "detail.more", new[] { "Resolution (down to 240p), anti-aliasing, shadows and the 30 fps game are on the Display page; the old-console picture is under Colours there.",
                                      "分辨率（最低 240p）、抗锯齿、阴影和 30 帧模式在“画面”页；老主机画面在该页的“色彩”下。" } },
             { "detail.parts", new[] { "Each part on its own", "逐项调整" } },
+            { "morespeed", new[] { "More speed options", "更多提速选项" } },
+            { "morespeed.help", new[] { "Less common ways to take work off a slow PC, each with what it costs. They are not in the game's menu (F1). Original in the Detail list puts them back too.",
+                                        "较少用到的减轻慢速电脑负担的方法，每项都写明代价。它们不在游戏菜单（F1）中。细节列表中的“原始”也会把它们恢复。" } },
             { "detail", new[] { "Detail", "细节" } },
             { "detail.help", new[] { "How much of the picture to give up for speed, in one step. Lighter: simpler cars sooner, plain shadows. Light: also a simpler track, shorter shadows, no cars in reflections, no spectators. Very light: also no car shadows, fewer shadow layers, no rain on the glass, reflections redrawn less often, 720p, half-size textures, the 30 fps game. 1999: the lowest of everything, no mirror, 240p, big pixels. Each step sets the other rows; change one of them and this says Custom.",
                                      "一步决定为速度放弃多少画面。较轻：车辆更早简化，普通阴影。轻：赛道也简化，阴影更短，反射中不显示车辆，无观众。很轻：车辆不投射阴影，阴影层更少，车窗无雨滴，反射重绘更少，720p，贴图减半，30 帧模式。1999：一切最低，无后视镜，240p，大像素。每一档都会设置其他各项；改动其中任何一项后，这里显示“自定义”。" } },
@@ -349,6 +352,9 @@ namespace Gt5Launcher
             { "autodetail", new[] { "Automatic detail", "自动细节" } },
             { "autodetail.help", new[] { "While you drive, the game lowers the least noticeable detail for a while when your PC can't keep up, and brings it back when it can. Your own settings stay as they are.",
                                          "驾驶时，如果电脑跟不上，游戏会暂时降低最不显眼的细节，跟得上时再恢复。你自己的设置保持不变。" } },
+            { "bspeclight", new[] { "Watching B-Spec", "观看 B-Spec" } },
+            { "bspeclight.help", new[] { "While a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows, and lets other programs go first. Your own settings come back the moment you drive. Replays stay as they are.",
+                                         "当屏幕上是无人驾驶的比赛（B-Spec，或你冲线后的那一圈）时，游戏以 30 帧运行，车辆、赛道和阴影更简单，并让其他程序优先。你一开始驾驶，你自己的设置就立即恢复。回放保持原样。" } },
             { "racecars", new[] { "Cars in a race", "比赛车辆数" } },
             { "racecars.help", new[] { "The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.",
                                        "一场比赛起步时最多有多少辆车：车越少，对慢速处理器的帮助越大。从下一场比赛起生效。驾照考试、任务等自带车辆名单的赛事保持原样。局域网对战中无效。" } },
@@ -438,6 +444,18 @@ namespace Gt5Launcher
                                         "锐利像素：车辆和赛道的贴图不做平滑处理，如同 1990 年代的主机。仅是画面风格。" } },
             { "texfilter.smooth", new[] { "Smooth", "平滑" } },
             { "texfilter.sharp", new[] { "Sharp pixels", "锐利像素" } },
+            { "heavytracks", new[] { "Lighter detail on heavy tracks", "重负载赛道降低细节" } },
+            { "heavytracks.help", new[] { "On the city tracks (Rome, London, Madrid, Tokyo R246, Côte d'Azur, Special Stage Route 5) less is drawn while you drive there: simpler scenery and cars, shorter shadows, and with Much lighter no car shadows. On every other track, in replays and in the menus, your own detail.",
+                                          "在城市赛道（罗马、伦敦、马德里、东京 R246、蔚蓝海岸、特殊赛段 Route 5）上驾驶时少绘制一些：更简单的场景和车辆、更短的阴影，选“大幅减轻”时没有车辆阴影。在其他赛道、回放和菜单中，保持你自己的细节设置。" } },
+            { "heavytracks.1", new[] { "A little lighter", "稍微减轻" } },
+            { "heavytracks.2", new[] { "Lighter", "减轻" } },
+            { "heavytracks.3", new[] { "Much lighter", "大幅减轻" } },
+            { "drawdist", new[] { "Draw distance", "绘制距离" } },
+            { "drawdist.help", new[] { "On a track that sets its own far distance, only this much of it is drawn: less work for the processor and the graphics card. What lies beyond is cut off, which can look harsh. Most tracks set none, and there it changes nothing.",
+                                       "在自带远景距离的赛道上，只绘制这一比例：减轻处理器和显卡负担。更远处会被直接截掉，可能显得突兀。大多数赛道没有自带远景距离，在那里不会有任何变化。" } },
+            { "aniso", new[] { "Texture sharpness at an angle", "斜视角贴图清晰度" } },
+            { "aniso.help", new[] { "How sharp the road, kerbs and markings stay as they run away from you. Lower helps only a weak graphics chip (most cards don't notice it); the road gets softer in the distance.",
+                                    "路面、路肩和标线向远处延伸时保持多清晰。调低只对较弱的显卡有帮助（大多数显卡察觉不到差别）；远处路面会变得更模糊。" } },
             // </settings-gen launcher-texts detail>
             { "nav.game", new[] { "Game", "游戏" } },
             { "nav.updates", new[] { "Updates", "更新" } },
@@ -733,6 +751,65 @@ namespace Gt5Launcher
             { "uname", new[] { "Player name", "玩家名称" } },
             { "uname.help", new[] { "The name the game shows on GT Life and beside the other drivers in a race, up to 16 characters. Empty: User. Used from the next start of the game.",
                                     "游戏在 GT Life 和比赛中与其他车手并列显示的名字，最多 16 个字符。留空为 User。下次启动游戏时生效。" } },
+            // [tune] Find my best settings (the Detail page's button and its window).
+            { "tune.button", new[] { "Find my best settings", "找出最适合我的设置" } },
+            { "tune.button.help", new[] { "A starting point from this PC's parts and from how your last drive ran. You see every change before it is made.",
+                                          "根据这台电脑的配置和你上一次驾驶的运行情况给出起点。每项改动在生效前你都能看到。" } },
+            { "tune.title", new[] { "Find my best settings", "找出最适合我的设置" } },
+            { "tune.intro", new[] { "Suggestions from your PC's parts and from how your last drive ran. Nothing changes until you press Apply. Controls, sound, mods and the number of cars are never touched.",
+                                    "根据你的电脑配置和上一次驾驶的运行情况给出建议。在你按下“应用”之前不会有任何改变。操控、声音、模组和赛车数量永远不会被改动。" } },
+            { "tune.pc", new[] { "Your PC", "你的电脑" } },
+            { "tune.pc.cpu", new[] { "Processor: {0} ({1} cores, {2} threads)", "处理器：{0}（{1} 核，{2} 线程）" } },
+            { "tune.pc.cpu1", new[] { "Processor: {0} ({1} threads)", "处理器：{0}（{1} 线程）" } },
+            { "tune.pc.gpu", new[] { "Graphics card: {0}", "显卡：{0}" } },
+            { "tune.pc.gpumem", new[] { "Graphics card: {0}, {1} GB of its own memory", "显卡：{0}，自带显存 {1} GB" } },
+            { "tune.pc.screen", new[] { "Screen: {0} x {1} at {2} Hz", "屏幕：{0} x {1}，{2} Hz" } },
+            { "tune.drive", new[] { "Your last drive", "你上一次的驾驶" } },
+            { "tune.drive.none", new[] { "No drive to read yet. Drive any race for half a minute, close the game and open this again: the suggestions then also use how it ran.",
+                                         "还没有可读取的驾驶记录。随便跑一场比赛半分钟，关闭游戏后再打开这里：建议就会同时参考那次的运行情况。" } },
+            { "tune.drive.short", new[] { "The last session had less than half a minute of driving: drive a little longer for a reading.",
+                                          "上一次游戏中的驾驶不到半分钟：多开一会儿才能得到读数。" } },
+            { "tune.drive.fps", new[] { "While you drove: {0} frames a second on average, {1} at the slowest moments (the game aims for {2}).",
+                                        "驾驶时：平均每秒 {0} 帧，最慢时 {1} 帧（游戏的目标是 {2}）。" } },
+            { "tune.drive.changed", new[] { "Your settings changed after that drive, so the list below starts from your PC's parts. Drive once more for a reading of the new ones.",
+                                            "那次驾驶之后你的设置有变动，所以下面的列表以电脑配置为起点。再开一次就能读取新设置的情况。" } },
+            { "tune.limit.cpu", new[] { "What set the pace: the processor. The graphics card had time to spare.", "决定速度的是处理器。显卡还有余力。" } },
+            { "tune.limit.gpu", new[] { "What set the pace: the graphics card. The processor had time to spare.", "决定速度的是显卡。处理器还有余力。" } },
+            { "tune.limit.both", new[] { "Both the processor and the graphics card were busy.", "处理器和显卡都很忙。" } },
+            { "tune.limit.none", new[] { "Your PC kept up: the game held its frame rate the whole drive.", "你的电脑跟得上：整个驾驶过程中游戏都保持了帧率。" } },
+            { "tune.limit.fit", new[] { "These settings fit it well.", "这些设置很合适。" } },
+            { "tune.limit.unclear", new[] { "The numbers don't point at one part. In this game it is usually the processor.", "这些数字没有指向某一个部件。在这个游戏里通常是处理器。" } },
+            { "tune.from.drive", new[] { "From your last drive", "根据上一次驾驶" } },
+            { "tune.from.pc", new[] { "From your PC's parts", "根据电脑配置" } },
+            { "tune.changes.drive", new[] { "Suggested from your last drive", "根据上一次驾驶的建议" } },
+            { "tune.changes.pc", new[] { "Suggested from your PC's parts", "根据电脑配置的建议" } },
+            { "tune.nochange", new[] { "Nothing to change: your settings already fit.", "无需改动：你的设置已经合适。" } },
+            { "tune.apply", new[] { "Apply", "应用" } },
+            { "tune.keep", new[] { "Keep mine", "保留我的" } },
+            { "tune.undo", new[] { "Undo", "撤销" } },
+            { "tune.applied", new[] { "Done. Undo puts back what you had before.", "完成。“撤销”会恢复你之前的设置。" } },
+            { "tune.undone", new[] { "Your earlier settings are back.", "你之前的设置已恢复。" } },
+            { "tune.why.cpu", new[] { "Takes work off the processor, which sets the pace on most PCs in this game.", "减轻处理器的负担；在这个游戏里，大多数电脑的速度由处理器决定。" } },
+            { "tune.why.fast", new[] { "This PC can take the game's full detail.", "这台电脑能承受游戏的完整细节。" } },
+            { "tune.why.gpu", new[] { "Lighter work for the graphics card.", "减轻显卡的负担。" } },
+            { "tune.why.res", new[] { "Matches your screen and graphics card.", "与你的屏幕和显卡相配。" } },
+            { "tune.why.upscale", new[] { "Draws fewer pixels and sharpens them back up: 4K for less work.", "绘制更少的像素再锐化放大：用更少的负担得到 4K。" } },
+            { "tune.why.aa", new[] { "Smooths jagged edges for very little work.", "以很小的代价平滑锯齿。" } },
+            { "tune.why.aaoff", new[] { "Saves the graphics card some work.", "为显卡省下一些工作。" } },
+            { "tune.why.fg", new[] { "Makes a picture between each two, so the screen shows 60 again.", "在每两幅画面之间生成一幅，让屏幕重新显示 60 帧。" } },
+            { "tune.why.fgreplay", new[] { "Replays play smoother on your fast screen; races stay as they are.", "在你的高刷新率屏幕上回放更流畅；比赛保持原样。" } },
+            { "tune.why.fgoff", new[] { "Making extra pictures takes graphics card time that is better spent on the game.", "生成额外画面会占用显卡时间，不如留给游戏本身。" } },
+            { "tune.why.speed", new[] { "The game's own 30 fps: real speed, with a third less work for the processor.", "游戏自带的 30 帧：速度不变，处理器负担减少三分之一。" } },
+            { "tune.why.speed60", new[] { "This step runs at 60 fps.", "这一档以 60 帧运行。" } },
+            { "tune.why.auto", new[] { "Lowers the least noticeable detail only in the moments your PC can't keep up.", "只在电脑跟不上的时候降低最不显眼的细节。" } },
+            { "tune.why.more", new[] { "Your PC had time to spare: a little more detail.", "你的电脑还有余力：多加一点细节。" } },
+            { "tune.why.cpu.measured", new[] { "The processor set the pace on your last drive.", "上一次驾驶时决定速度的是处理器。" } },
+            { "tune.why.gpu.measured", new[] { "The graphics card set the pace on your last drive.", "上一次驾驶时决定速度的是显卡。" } },
+            { "tune.tip.cars", new[] { "Fewer cars in a race (on this page) saves the most work for the processor. That one is your choice, so it isn't changed here.",
+                                       "减少比赛中的车辆（本页）最能减轻处理器的负担。这一项由你决定，这里不会改动。" } },
+            { "tune.tip.res", new[] { "A lower resolution (Display page) gives the graphics card the most room.", "降低分辨率（“画面”页）最能给显卡腾出余力。" } },
+            { "tune.tip.gpu", new[] { "Last time the game ran on {0}. On a laptop, Windows can be told to use the faster graphics card for gt5.exe (Settings > System > Display > Graphics).",
+                                      "上次游戏使用的是 {0}。在笔记本电脑上，可以让 Windows 为 gt5.exe 使用更快的显卡（设置 > 系统 > 屏幕 > 显卡）。" } },
             { "speed.full", new[] { "60 fps", "60 fps" } },
             { "speed.30", new[] { "30 fps", "30 fps" } },
             { "speed.help", new[] { "For PCs that can't hold 60: the game draws 30 pictures a second and still runs at real speed, with less work for the processor.",
@@ -806,6 +883,10 @@ namespace Gt5Launcher
             { "clook", new[] { "Look into turns", "转弯时看向弯道" } },
             { "clook.help", new[] { "The cockpit view turns toward the steering (wheel, mouse steering or stick), this far at full lock.", "车内视角随转向（方向盘、鼠标转向或摇杆）转动，满舵时转到此角度。" } },
             { "clook.off", new[] { "Off", "关" } },
+            // [stdcockpit] GT5_STD_COCKPIT (gt5_carstats.cpp): standard cars with a premium car's cockpit.
+            { "stdcockpit", new[] { "Cockpit for standard cars (experimental)", "标准车使用高级车驾驶舱（实验性）" } },
+            { "stdcockpit.help", new[] { "Standard cars show a premium car's cockpit instead of the dark inside view: their own where the game has one, else the closest in size of the same maker's premium cars, else one common cockpit (the list: GT5\\mods\\std_cockpit.txt). From the next start. Not tried in a race yet: the cockpit may not show, and the seat, pillars and dials won't match the car's body. If the game misbehaves, turn it off. Windows; Europe 1.00 and 2.11, and the American 2.11.",
+                "标准车不再显示黑色的车内视角，而是使用高级车的驾驶舱：游戏自带的优先，否则用同一厂商尺寸最接近的高级车，再否则用一个通用驾驶舱（列表：GT5\\mods\\std_cockpit.txt）。下次启动起生效。尚未在比赛中试过：驾驶舱可能不显示，座椅、A柱和仪表也不会与车身吻合。如游戏出现异常，请关闭此项。Windows；欧版 1.00 和 2.11，以及美版 2.11。" } },
             // The game's trophies (TrophiesForm, the Play page's line).
             { "tro.title", new[] { "Trophies", "奖杯" } },
             { "tro.button", new[] { "Trophies...", "奖杯..." } },
@@ -873,6 +954,23 @@ namespace Gt5Launcher
             { "hradars.small", new[] { "Small", "小" } },
             { "hradars.normal", new[] { "Normal", "正常" } },
             { "hradars.large", new[] { "Large", "大" } },
+            { "hudt", new[] { "Race display theme", "比赛显示主题" } },
+            { "hudt.help", new[] { "Where the race display's pieces are. Clean: fewer pieces. Corner meter: the round dials in the bottom right corner. Photo: nothing but the wrong-way sign. Wide centre: the pieces at the sides nearer the middle. Your own themes are text files in the hud folder. Single pieces are moved in the game: F1, Game page, Race display: your own places.", "比赛显示各部件的位置。简洁：部件更少。仪表在角落：圆形仪表在右下角。拍照：只保留逆行提示。宽屏居中：两侧部件更靠近中间。你自己的主题是 hud 文件夹中的文本文件。单个部件在游戏中移动：F1，“游戏”页，“比赛显示：你自己的位置”。" } },
+            { "hudt.clean", new[] { "Clean", "简洁" } },
+            { "hudt.corner", new[] { "Corner meter", "仪表在角落" } },
+            { "hudt.photo", new[] { "Photo", "拍照" } },
+            { "hudt.wide", new[] { "Wide centre", "宽屏居中" } },
+            { "hudt.open", new[] { "Open the themes folder", "打开主题文件夹" } },
+            { "hudt.reset", new[] { "Back to the theme's places", "恢复为主题的位置" } },
+            { "hsect", new[] { "Show sector times", "显示分段时间" } },
+            { "hsect.help", new[] { "In a race, top left: this lap cut in three by distance, green when it is your best of this drive. They start after one whole lap.", "比赛中显示在左上角：按距离把本圈分成三段，是本次驾驶中最快时显示为绿色。跑完一整圈后开始显示。" } },
+            { "hfuel", new[] { "Show fuel per lap", "显示每圈油耗" } },
+            { "hfuel.help", new[] { "In a race where the car uses fuel, bottom left: what is left, what a lap takes and about how many laps that is (from the second whole lap).", "在会消耗燃油的比赛中显示在左下角：剩余燃油、每圈消耗以及大约还能跑几圈（从第二个完整圈开始）。" } },
+            { "spot", new[] { "Spotter", "语音提示" } },
+            { "spot.help", new[] { "In a race: \"car left\", \"car right\", \"three wide\" and \"clear\" when a car is beside you, from the radar's data. Spoken by Windows' own voice, or as beeps on the side the car is on.", "比赛中有车在你旁边时提示“左侧有车”、“右侧有车”、“三车并排”和“安全”，数据来自雷达。由 Windows 自带的语音朗读，或在车所在一侧发出提示音。" } },
+            { "spot.voice", new[] { "Spoken", "语音" } },
+            { "spot.beep", new[] { "Beeps", "提示音" } },
+            { "spotvol", new[] { "Spotter volume", "语音提示音量" } },
             { "hradarl", new[] { "Radar style", "雷达样式" } },
             { "hradarl.help", new[] { "Standard: rings, the other cars blue (amber beside you). Crosshair: lines through your car, faint rings, light grey cars, and an orange cone toward any car close beside, behind or ahead of you. Minimal: no background, only the cars and a red cone.", "标准：带圆环，其他车为蓝色（在你旁边时为琥珀色）。十字线：穿过你的车的直线、淡淡的圆环、浅灰色的车，并有一个橙色扇形指向紧挨在你旁边、后方或前方的车。极简：没有背景，只有车和红色扇形。" } },
             { "hradarl.std", new[] { "Standard", "标准" } },
@@ -904,6 +1002,41 @@ namespace Gt5Launcher
                                       "游玩时把游戏显示在你的 Discord 个人资料上：已玩时间，在赛道上还有圈数和名次。在 discord.com/developers/applications 创建一个应用（它的名称就是 Discord 显示的名称），然后把它的 Application ID 粘贴到这里。留空：关闭。下次启动游戏时生效。详见 README：Discord。" } },
             { "teleaddr", new[] { "Send it to", "发送到" } },
             { "teleaddr.help", new[] { "Empty: this PC. Another PC or a phone on your network: its address, such as 192.168.1.20. A port can follow: 192.168.1.20:20777.", "留空：本机。网络中的另一台电脑或手机：填其地址，例如 192.168.1.20。可以加端口：192.168.1.20:20777。" } },
+            // [lapfile] Laps to Discord (LapsForm)
+            { "lappost", new[] { "Note my laps for Discord", "为 Discord 记录我的圈速" } },
+            { "lappost.help", new[] { "The game writes each whole lap you drive to GT5\\laps\\laps.txt. Nothing is sent: the Laps to Discord window posts one to the Workshop Discord's time trial only when you press Post it.", "游戏会把你跑完的每个完整圈写入 GT5\\laps\\laps.txt。不会发送任何内容：只有在“圈速发到 Discord”窗口中按下“发布”时，才会把一圈发到 Workshop Discord 的计时赛。" } },
+            { "lapopen", new[] { "Laps to Discord...", "圈速发到 Discord..." } },
+            { "lp.title", new[] { "Laps to Discord", "圈速发到 Discord" } },
+            { "lp.intro", new[] { "Post a lap to the time trial in the Workshop Discord (#gt5-laps) without a screenshot. Type /link there to get a code and put it in below once; then pick a lap and press Post it. Sent: the lap time, the challenge's track and car, and the input and assists you pick. Nothing else. Laps posted from here are marked as sent from the game.", "无需截图即可把一圈发到 Workshop Discord 的计时赛（#gt5-laps）。在那里输入 /link 获取代码，在下面输入一次；然后选一圈并按“发布”。发送内容：圈速、挑战的赛道和车辆，以及你选择的操控方式和辅助。仅此而已。从这里发布的圈速会标记为由游戏发送。" } },
+            { "lp.code", new[] { "Code from /link in Discord:", "Discord 中 /link 给出的代码：" } },
+            { "lp.link", new[] { "Link", "关联" } },
+            { "lp.unlink", new[] { "Unlink", "取消关联" } },
+            { "lp.linked", new[] { "Linked as {0}", "已关联为 {0}" } },
+            { "lp.unlinked", new[] { "Unlinked. This PC doesn't send laps any more.", "已取消关联。这台电脑不再发送圈速。" } },
+            { "lp.code.bad", new[] { "A code is 8 letters and numbers, like ABCD-EFGH. Type /link in Discord for a new one.", "代码由 8 个字母和数字组成，例如 ABCD-EFGH。在 Discord 中输入 /link 获取新代码。" } },
+            { "lp.col.time", new[] { "Lap", "圈速" } },
+            { "lp.col.when", new[] { "Driven", "时间" } },
+            { "lp.col.track", new[] { "Track", "赛道" } },
+            { "lp.none", new[] { "No laps yet. Tick \"Note my laps for Discord\" on the Game page, drive in Arcade > Time Trial, and your whole laps show up here.", "还没有圈速。在“游戏”页面勾选“为 Discord 记录我的圈速”，在 Arcade > Time Trial 中驾驶，完整的圈就会显示在这里。" } },
+            { "lp.input", new[] { "Driven with:", "操控方式：" } },
+            { "lp.assists", new[] { "Assists:", "辅助：" } },
+            { "lp.unsaid", new[] { "Don't say", "不说明" } },
+            { "lp.pad", new[] { "Pad", "手柄" } },
+            { "lp.wheel", new[] { "Wheel", "方向盘" } },
+            { "lp.keyboard", new[] { "Keyboard", "键盘" } },
+            { "lp.off", new[] { "Off (no ABS, TCS, ASM, line)", "关闭（无 ABS、TCS、ASM、行车线）" } },
+            { "lp.on", new[] { "On", "开启" } },
+            { "lp.sure", new[] { "I drove this lap in Arcade > Time Trial on {0} with {1}", "这一圈是我在 Arcade > Time Trial 中用 {1} 在 {0} 跑的" } },
+            { "lp.post", new[] { "Post it", "发布" } },
+            { "lp.posted", new[] { "posted", "已发布" } },
+            { "lp.asking", new[] { "Asking the Discord bot...", "正在询问 Discord 机器人..." } },
+            { "lp.offline", new[] { "The Discord bot can't be reached right now. Try again in a minute.", "现在无法连接 Discord 机器人。请一分钟后再试。" } },
+            { "lp.failed", new[] { "That didn't work. Try again in a minute.", "没有成功。请一分钟后再试。" } },
+            { "lp.nochal", new[] { "No time trial is running right now.", "现在没有进行中的计时赛。" } },
+            { "lp.chal", new[] { "This week's time trial: {0} with {1}", "本周计时赛：{0}，车辆 {1}" } },
+            { "lp.best", new[] { "Best on the board: {0}", "排行榜最佳：{0}" } },
+            { "lp.cars", new[] { "{0} cars", "{0} 辆车" } },
+            { "lp.other", new[] { "not the challenge track", "不是挑战赛道" } },
             // Controls
             { "triggers", new[] { "Triggers", "扳机键" } },
             { "triggers.drive", new[] { "Throttle and brake", "油门和刹车" } },
@@ -1065,6 +1198,56 @@ namespace Gt5Launcher
             { "kb.b.lstick_left", new[] { "Left stick left", "左摇杆左" } }, { "kb.b.lstick_right", new[] { "Left stick right", "左摇杆右" } },
             { "kb.b.rstick_up", new[] { "Right stick up", "右摇杆上" } }, { "kb.b.rstick_down", new[] { "Right stick down", "右摇杆下" } },
             { "kb.b.rstick_left", new[] { "Right stick left", "右摇杆左" } }, { "kb.b.rstick_right", new[] { "Right stick right", "右摇杆右" } },
+            // [wdrive] profiles: feel rows, a Driving Force GT's buttons, export / import; keys for the wheel's buttons
+            { "prof.feel", new[] { "Force feedback and vibration", "力反馈和振动" } },
+            { "prof.feel.whelp", new[] { "For this wheel only, in place of the force feedback and rotation rows at the top of this page. A change made in the game's F1 menu while playing still counts.",
+                                         "仅对此方向盘，代替本页上方的力反馈和转角设置。游戏中在 F1 菜单里所做的更改仍然有效。" } },
+            { "prof.feel.phelp", new[] { "For this controller only, in place of the vibration strength row at the top of this page. A change made in the game's F1 menu while playing still counts.",
+                                         "仅对此手柄，代替本页上方的振动强度设置。游戏中在 F1 菜单里所做的更改仍然有效。" } },
+            { "prof.feel.page", new[] { "As set above", "按上方设置" } },
+            { "prof.ffb", new[] { "Force feedback strength", "力反馈强度" } },
+            { "prof.ffbdir", new[] { "Force feedback direction", "力反馈方向" } },
+            { "prof.ffbdir.normal", new[] { "Normal", "正常" } },
+            { "prof.ffbdir.inv", new[] { "Reversed", "反向" } },
+            { "prof.range", new[] { "Wheel rotation", "方向盘转角" } },
+            { "prof.rumble", new[] { "Vibration strength", "振动强度" } },
+            { "prof.dfgt.help", new[] { "The rows below reach the game only while it sees a Driving Force GT (Wheel the game sees, on the Controls page). In a race the game uses +, -, the dial and Enter for the car's settings: traction control, ABS and the like.",
+                                        "以下各行仅在游戏识别为 Driving Force GT 时有效（见“控制”页的“游戏识别的方向盘”）。比赛中游戏用 +、-、旋钮和 Enter 调整车辆设定：牵引力控制、ABS 等。" } },
+            { "kb.b.plus", new[] { "+", "+" } }, { "kb.b.minus", new[] { "-", "-" } },
+            { "kb.b.dialcw", new[] { "Dial, one step right", "旋钮右转一格" } }, { "kb.b.dialccw", new[] { "Dial, one step left", "旋钮左转一格" } },
+            { "kb.b.enter", new[] { "Enter (middle of the dial)", "Enter（旋钮中间）" } }, { "kb.b.ps", new[] { "PS button", "PS 键" } },
+            { "prof.export", new[] { "Export...", "导出..." } },
+            { "prof.import", new[] { "Import...", "导入..." } },
+            { "prof.filter", new[] { "Controls profile", "控制配置文件" } },
+            { "prof.share.help", new[] { "Export saves this profile and copies it to a file you can give to someone with the same wheel or controller. Import takes such a file in for the device it names: by its model, never a serial number.",
+                                         "“导出”会保存此配置文件，并复制为一个文件，可以给使用相同方向盘或手柄的人。“导入”会把这样的文件用于其中写明的设备：按型号，从不按序列号。" } },
+            { "prof.state.exported", new[] { "Saved and exported to {0}.", "已保存并导出到 {0}。" } },
+            { "prof.state.imported", new[] { "Imported for {0} as {1}. The game reads it when it starts.", "已为 {0} 导入为 {1}。游戏启动时读取。" } },
+            { "prof.state.imported.bak", new[] { "Imported for {0} as {1}; the one saved before is kept as {2}. The game reads it when it starts.",
+                                                 "已为 {0} 导入为 {1}；之前保存的保留为 {2}。游戏启动时读取。" } },
+            { "prof.state.notprof", new[] { "That file isn't a controls profile: it needs a \"device = wheel\" or \"device = pad\" line.",
+                                            "该文件不是控制配置文件：需要一行 “device = wheel” 或 “device = pad”。" } },
+            { "kb.wheel", new[] { "A wheel's +, -, dial and Enter: these keys work only while the game sees a Driving Force GT (Wheel the game sees, on the Controls page), a real wheel or one steered by a controller or the mouse.",
+                                  "方向盘的 +、-、旋钮和 Enter：这些按键仅在游戏识别为 Driving Force GT 时有效（见“控制”页的“游戏识别的方向盘”），可以是真实方向盘，也可以是用手柄或鼠标操控的方向盘。" } },
+            { "kb.a.wheel_plus", new[] { "In-race car settings: +", "赛中车辆设定：+" } },
+            { "kb.a.wheel_minus", new[] { "In-race car settings: -", "赛中车辆设定：-" } },
+            { "kb.a.wheel_dial_right", new[] { "In-race car settings: dial right", "赛中车辆设定：旋钮右转" } },
+            { "kb.a.wheel_dial_left", new[] { "In-race car settings: dial left", "赛中车辆设定：旋钮左转" } },
+            { "kb.a.wheel_enter", new[] { "In-race car settings: Enter", "赛中车辆设定：Enter" } },
+            { "kb.b.wheel_plus", new[] { "Wheel +", "方向盘 +" } }, { "kb.b.wheel_minus", new[] { "Wheel -", "方向盘 -" } },
+            { "kb.b.wheel_dial_right", new[] { "Wheel dial right", "方向盘旋钮右转" } }, { "kb.b.wheel_dial_left", new[] { "Wheel dial left", "方向盘旋钮左转" } },
+            { "kb.b.wheel_enter", new[] { "Wheel Enter", "方向盘 Enter" } },
+            { "wmodel", new[] { "Wheel the game sees", "游戏识别的方向盘" } },
+            { "wmodel.help", new[] { "GT5 reads some parts of a wheel only from the model that has them. As a G27 it uses the clutch and the H-shifter; as a Driving Force GT it uses +, -, the red dial, Enter and the PS button instead.",
+                                     "GT5 只从具备这些部件的型号读取它们。识别为 G27 时可用离合和 H 档；识别为 Driving Force GT 时改为可用 +、-、红色旋钮、Enter 和 PS 键。" } },
+            { "wmodel.g27", new[] { "Logitech G27: clutch and H-shifter", "罗技 G27：离合和 H 档" } },
+            { "wmodel.dfgt", new[] { "Driving Force GT: +, -, dial, Enter and PS", "Driving Force GT：+、-、旋钮、Enter 和 PS" } },
+            // [grip] tyre grip in local races
+            { "gripc", new[] { "Tyre grip: Comfort tyres", "轮胎抓地力：舒适胎" } },
+            { "grips", new[] { "Tyre grip: Sports tyres", "轮胎抓地力：运动胎" } },
+            { "gripr", new[] { "Tyre grip: Racing tyres", "轮胎抓地力：赛车胎" } },
+            { "grip.help", new[] { "How much grip every car on those tyres has, AI cars too, in percent of the game's own, from the next start. Only in races on this PC: never in time or drift trials, LAN play, online parties or with ghost sharing on.",
+                                   "使用这类轮胎的每辆车（包括 AI 车）的抓地力，以游戏原有的百分比表示，下次启动时生效。仅用于本机上的比赛：计时赛、漂移赛、局域网游戏、在线组队或开启幽灵分享时都不生效。" } },
             // Game
             { "lang", new[] { "Game language", "游戏语言" } },
             { "lang.help", new[] { "Only languages your disc has.", "仅限光盘包含的语言。" } },
@@ -1159,6 +1342,76 @@ namespace Gt5Launcher
             { "mb.bad", new[] { "The file that arrived is not the one the list names, so it was not installed.", "下载到的文件不是列表中指定的文件，因此未安装。" } },
             { "mb.dlfail", new[] { "The download did not finish: {0}", "下载未完成：{0}" } },
             { "mb.https", new[] { "This mod's address is not an https address, so it is not downloaded.", "这个模组的地址不是 https 地址，因此不会下载。" } },
+            // Find mods: what is here (Installed, Update), Remove, and how a mod gets into the list.
+            { "mb.listed", new[] { "How a mod of yours gets into this list: MODDING.md, The shared list (a pull request on GitHub).", "如何让你的模组进入这个列表：见 MODDING.md 的“共享列表”（在 GitHub 上提交拉取请求）。" } },
+            { "mb.col.size", new[] { "Size", "大小" } },
+            { "mb.col.here", new[] { "Here", "本机" } },
+            { "mb.here.yes", new[] { "Installed", "已安装" } },
+            { "mb.here.up", new[] { "Update: {0}", "可更新：{0}" } },
+            { "mb.update", new[] { "Update", "更新" } },
+            { "mb.d.here", new[] { "Installed here: version {0}, in GT5\\mods\\{1}.", "已安装在本机：版本 {0}，位于 GT5\\mods\\{1}。" } },
+            { "mb.d.update", new[] { "Installed here: version {0}, in GT5\\mods\\{1}. The list has another copy of it: Update puts that one in its place.",
+                                     "已安装在本机：版本 {0}，位于 GT5\\mods\\{1}。列表中有它的另一个版本：“更新”会用那个版本替换它。" } },
+            { "mb.wait.close", new[] { "Wait until this finishes, then close the window.", "请等这一步完成后再关闭窗口。" } },
+            { "mb.in.done", new[] { "{0} is installed. It takes effect the next time you start the game.", "{0} 已安装。下次启动游戏时生效。" } },
+            { "mb.up.done", new[] { "{0} is updated. It takes effect the next time you start the game.", "{0} 已更新。下次启动游戏时生效。" } },
+            { "mb.in.code", new[] { "{0} is installed. It changes the game's code: when you close this window, the launcher offers to build the game again.",
+                                    "{0} 已安装。它修改游戏代码：关闭此窗口后，启动器会提示重新构建游戏。" } },
+            { "mb.there", new[] { "A mod named {0} is already here, and it didn't come from this list. Remove it on the Mods page first to install this one.",
+                                  "本机已有一个名为 {0} 的模组，且它不是从这个列表安装的。请先在模组页面移除它，再安装这个。" } },
+            { "mb.rm.ask", new[] { "Remove {0}?\n\nIts folder GT5\\mods\\{1} is deleted.", "移除 {0}？\n\n它的文件夹 GT5\\mods\\{1} 将被删除。" } },
+            { "mb.rm.done", new[] { "{0} was removed.", "{0} 已移除。" } },
+            // Mod profiles (scripts\mod_profile.py): named sets of mods, and the race code players compare before a LAN race.
+            { "mods.profiles", new[] { "Mod profiles...", "模组配置..." } },
+            { "mp.title", new[] { "Mod profiles", "模组配置" } },
+            { "mp.intro", new[] { "A profile keeps which mods are on, under a name of your choice: Use turns those mods on and every other mod off. The race code sums up the mods that are on and change a race: car values, the game's code and data, and game files. Before a LAN race, compare it with the other players': the same code means the same cars and the same rules.",
+                                  "配置会以你起的名字保存哪些模组处于开启状态：“使用”会开启这些模组并关闭其他所有模组。比赛代码概括了已开启且会影响比赛的模组：车辆数值、游戏代码和数据，以及游戏文件。局域网比赛前，请和其他玩家对比：代码相同就表示车辆和规则相同。" } },
+            { "mp.code", new[] { "Your race code", "你的比赛代码" } },
+            { "mp.copy", new[] { "Copy my list", "复制我的列表" } },
+            { "mp.working", new[] { "Working it out...", "正在计算..." } },
+            { "mp.none", new[] { "No mod that changes a race is on.", "没有开启会影响比赛的模组。" } },
+            { "mp.counts", new[] { "Mods that count: {0}.", "计入的模组：{0}。" } },
+            { "mp.fail", new[] { "That didn't work: {0}", "操作失败：{0}" } },
+            { "mp.friend", new[] { "A friend's code or list:", "好友的代码或列表：" } },
+            { "mp.compare", new[] { "Compare", "对比" } },
+            { "mp.c.empty", new[] { "Paste a friend's race code or list first.", "请先粘贴好友的比赛代码或列表。" } },
+            { "mp.c.same", new[] { "The same mods for racing ({0}).", "比赛用的模组相同（{0}）。" } },
+            { "mp.c.not", new[] { "Not the same mods for racing: yours is {0}, theirs {1}.", "比赛用的模组不同：你的是 {0}，对方的是 {1}。" } },
+            { "mp.c.only_mine", new[] { "Only you have: {0}.", "只有你有：{0}。" } },
+            { "mp.c.only_theirs", new[] { "Only they have: {0}.", "只有对方有：{0}。" } },
+            { "mp.c.differ", new[] { "Both have, but not the same copy of: {0}.", "双方都有但版本不同：{0}。" } },
+            { "mp.c.order", new[] { "The same mods, but where two change the same thing another one wins: put them in the same order on the Mods page.",
+                                    "模组相同，但在两个模组修改同一内容时生效的是另一个：请在模组页面把它们排成相同的顺序。" } },
+            { "mp.c.codeonly", new[] { "With their whole list instead of only the code, this says which mods differ (Copy my list makes one).",
+                                       "如果对方发来完整列表而不只是代码，这里会说明哪些模组不同（“复制我的列表”可以生成列表）。" } },
+            { "mp.list", new[] { "Profiles", "配置" } },
+            { "mp.use", new[] { "Use", "使用" } },
+            { "mp.delete", new[] { "Delete", "删除" } },
+            { "mp.name", new[] { "Name:", "名称：" } },
+            { "mp.save", new[] { "Save the mods that are on now", "保存当前开启的模组" } },
+            { "mp.help", new[] { "Use sets which mods are on from the next start of the game. Mods a profile names that aren't here are listed: Find mods may have them. The frame-rate mods belong to the Display page and stay as they are.",
+                                 "“使用”会从下次启动游戏起设定开启哪些模组。配置中列出但本机没有的模组会被列出：“查找模组”中可能有它们。帧率模组属于显示页面，保持不变。" } },
+            { "mp.n", new[] { "{0} mod(s)", "{0} 个模组" } },
+            { "mp.missing", new[] { "{0} not here", "{0} 个不在本机" } },
+            { "mp.now", new[] { "(on now)", "（当前）" } },
+            { "mp.empty", new[] { "No profiles yet: give the mods that are on now a name and save them.", "还没有配置：给当前开启的模组起个名字并保存。" } },
+            { "mp.pnone", new[] { "This profile has no mods on.", "这个配置没有开启任何模组。" } },
+            { "mp.pmods", new[] { "On in this profile: {0}.", "此配置开启：{0}。" } },
+            { "mp.copied", new[] { "Your list is on the clipboard: paste it to the other players.", "你的列表已复制到剪贴板：粘贴给其他玩家即可。" } },
+            { "mp.noname", new[] { "Give the profile a name first.", "请先给配置起个名字。" } },
+            { "mp.saved", new[] { "Saved the profile {0}.", "已保存配置 {0}。" } },
+            { "mp.saved.again", new[] { "Saved the profile {0} again, with the mods that are on now.", "已用当前开启的模组重新保存配置 {0}。" } },
+            { "mp.used", new[] { "The profile {0} is on. It takes effect the next time you start the game.", "配置 {0} 已启用。下次启动游戏时生效。" } },
+            { "mp.used.missing", new[] { "Not here: {0}.", "本机没有：{0}。" } },
+            { "mp.del.ask", new[] { "Delete the profile {0}? The mods themselves stay.", "删除配置 {0}？模组本身会保留。" } },
+            { "mp.deleted", new[] { "Deleted the profile {0}.", "已删除配置 {0}。" } },
+            // The race code on the LAN page.
+            { "rc.working", new[] { "Your race code: working it out...", "你的比赛代码：正在计算..." } },
+            { "rc.line", new[] { "Your race code: {0} ({1} mod(s) that change a race are on).", "你的比赛代码：{0}（开启了 {1} 个会影响比赛的模组）。" } },
+            { "rc.line0", new[] { "Your race code: {0} (no mod that changes a race is on).", "你的比赛代码：{0}（没有开启会影响比赛的模组）。" } },
+            { "rc.tool", new[] { "Your race code can't be worked out here: update first (Updates page).", "这里无法计算你的比赛代码：请先更新（更新页面）。" } },
+            { "rc.help", new[] { "Before a race, check that everyone in the room has the same race code: the same code means the same cars and the same rules. Mod profiles compares two lists and says which mods differ.",
+                                 "比赛前，请确认房间里每个人的比赛代码相同：代码相同就表示车辆和规则相同。“模组配置”可以对比两份列表并说明哪些模组不同。" } },
             // Save backups (scripts\save_backup.py): the whole save as a zip in GT5\save_backups.
             { "mods.saves", new[] { "Save backups", "存档备份" } },
             { "mods.saves.help", new[] { "A backup holds your whole save: progress, garage, replays, ghosts and tracks. One is made by itself before a mod for the game's files goes on or comes off.",
@@ -1260,9 +1513,53 @@ namespace Gt5Launcher
             { "save.r.fail", new[] { "The save wasn't restored: {0}", "存档未恢复：{0}" } },
             { "save.r.notbackup", new[] { "That file isn't a save backup made here.", "这个文件不是这里生成的存档备份。" } },
             { "save.r.other", new[] { "That backup is from another release of the game.", "这个备份来自其他发行版本的游戏。" } },
+            // Save profiles (scripts\save_profiles.py): several saves side by side, one in the game at a time (class SaveProfilesForm).
+            { "sp.button", new[] { "Save profiles...", "存档档案..." } },
+            { "sp.title", new[] { "Save profiles", "存档档案" } },
+            { "sp.intro", new[] { "Keep several saves side by side, for example one to play with and one to try things in. One of them is in the game at a time: Switch puts the one you pick into the game and keeps the other one aside. Nothing is copied or lost when you switch. Close the game before you change anything here.",
+                                  "并排保存多个存档，例如一个用来正常游玩，一个用来尝试各种东西。同一时间只有一个在游戏中：“切换”会把你选中的那个放进游戏，并把另一个放到一边。切换时不会复制或丢失任何内容。在这里做任何更改之前请先关闭游戏。" } },
+            { "sp.col.name", new[] { "Profile", "档案" } },
+            { "sp.col.size", new[] { "Size", "大小" } },
+            { "sp.col.state", new[] { "Status", "状态" } },
+            { "sp.ingame", new[] { "in the game now", "当前在游戏中" } },
+            { "sp.nosave", new[] { "no save yet", "还没有存档" } },
+            { "sp.name", new[] { "Name:", "名称：" } },
+            { "sp.namehelp", new[] { "The name for a new profile, or the new name for the one picked in the list.", "新档案的名称，或列表中所选档案的新名称。" } },
+            { "sp.new", new[] { "New empty profile", "新建空档案" } },
+            { "sp.copy", new[] { "Copy of the one in the game", "复制游戏中的档案" } },
+            { "sp.rename", new[] { "Rename", "重命名" } },
+            { "sp.switch", new[] { "Switch to this one", "切换到这个" } },
+            { "sp.delete", new[] { "Delete...", "删除..." } },
+            { "sp.del.ask", new[] { "Delete the profile {0}? Its save is written to a backup in GT5\\save_backups first, so Restore a backup... on the Mods page can still bring it back.",
+                                    "删除档案 {0}？它的存档会先写入 GT5\\save_backups 中的备份，所以仍可用模组页面的“恢复备份...”找回。" } },
+            { "sp.working", new[] { "Working on it...", "正在处理..." } },
+            { "sp.made", new[] { "{0} is made, a copy of the save in the game. Pick it and press Switch to this one to play with it.", "已创建 {0}，它是游戏中存档的副本。选中它并点“切换到这个”即可用它游玩。" } },
+            { "sp.made.empty", new[] { "{0} is made. Switch to it and the game starts a new save in it.", "已创建 {0}。切换到它后，游戏会在其中开始一个新存档。" } },
+            { "sp.renamed", new[] { "Renamed to {0}.", "已重命名为 {0}。" } },
+            { "sp.deleted", new[] { "{0} is deleted. Its save is kept as {1} in the backups folder.", "{0} 已删除。它的存档保留为备份文件夹中的 {1}。" } },
+            { "sp.deleted0", new[] { "{0} is deleted (it had no save).", "{0} 已删除（它没有存档）。" } },
+            { "sp.switched", new[] { "{0} is now the save in the game. {1} is kept aside.", "{0} 现在是游戏中的存档。{1} 已放到一边保存。" } },
+            { "sp.same", new[] { "{0} is already the one in the game.", "{0} 已经是游戏中的档案。" } },
+            { "sp.kept", new[] { "Something was in the way and is kept in GT5\\save_profiles\\{0}.", "有东西挡在原位，已保留在 GT5\\save_profiles\\{0}。" } },
+            { "sp.pick", new[] { "Pick a profile in the list first.", "请先在列表中选择一个档案。" } },
+            { "sp.typename", new[] { "Type a name first.", "请先输入名称。" } },
+            { "sp.taken", new[] { "There is already a profile with that name.", "已有同名的档案。" } },
+            { "sp.active", new[] { "That one is in the game now. Switch to another profile first.", "这个档案当前在游戏中。请先切换到其他档案。" } },
+            { "sp.space", new[] { "There isn't enough free space on the drive for a copy of the save.", "磁盘上没有足够的空间来复制存档。" } },
+            { "sp.half", new[] { "The switch stopped half-way. Nothing is lost: the launcher finishes it the next time it starts.", "切换在中途停止。没有任何丢失：启动器下次启动时会完成它。" } },
+            { "sp.fail", new[] { "That didn't work: {0}", "操作失败：{0}" } },
+            { "sp.defname", new[] { "Profile {0}", "档案 {0}" } },
+            { "sp.play", new[] { "Save profile: {0}", "存档档案：{0}" } },
+            { "sp.repaired", new[] { "A save profile switch that was cut short is now finished.", "一次被中断的存档档案切换现已完成。" } },
+            { "sp.repair.fail", new[] { "A save profile switch that was cut short couldn't be finished yet: {0}", "一次被中断的存档档案切换暂时无法完成：{0}" } },
+            { "fold.inuse", new[] { "({0} set)", "（已设置 {0} 项）" } },
+            { "sp.unfinished", new[] { "A save profile switch was cut short. It is finished before the game starts: press Play again in a moment.", "一次存档档案切换被中断。它会在游戏启动前完成：请稍后再按“开始”。" } },
             { "mods.carstats", new[] { "Car stats...", "车辆参数..." } },
             { "mod.car-stats", new[] { "Car stats", "车辆参数" } },
             { "mod.event-changes", new[] { "Event changes", "赛事修改" } },
+            // The real-prices mod the port ships (GT5\mods\real-prices): its name, and a line of its own (".about").
+            { "mod.real-prices", new[] { "Real-world car prices", "真实世界的车价" } },
+            { "mod.real-prices.about", new[] { "Cars cost what they do in the real world, one credit to the US dollar: new cars their list price, older and collector cars what a good one sells for now. Cars it has no price for keep the game's. Every price, with notes: prices.txt in the mod's folder.", "车价与真实世界一致，1 点数等于 1 美元：新车按官方售价，老车和收藏车按如今一辆好车的成交价。没有价格的车保持游戏原价。所有价格及说明见模组文件夹中的 prices.txt。" } },
             { "mods.events", new[] { "Events...", "赛事..." } },
             { "mods.evpart", new[] { "Changes the game's events (prize money, experience, laps).", "修改游戏的赛事（奖金、经验、圈数）。" } },
             { "ev.title", new[] { "Event changes", "赛事修改" } },
@@ -1272,6 +1569,53 @@ namespace Gt5Launcher
             { "ev.exp", new[] { "Experience", "经验" } },
             { "ev.laps", new[] { "Laps", "圈数" } },
             { "ev.saved.none", new[] { "Saved with no changes: every event is the game's own.", "已保存，没有任何修改：所有赛事保持游戏原样。" } },
+            { "ev.start", new[] { "Start of A-Spec races", "A-Spec 比赛的起步" } },
+            { "ev.start.game", new[] { "As the game has it", "保持游戏原样" } },
+            { "ev.start.grid", new[] { "Grid start", "发车格起步" } },
+            { "ev.start.rolling", new[] { "Rolling start", "滚动起步" } },
+            { "ev.start.help", new[] { "The start changes only A-Spec races that start on the grid or rolling; licences, special events and endurance races keep their own.", "起步方式只改变原本为发车格或滚动起步的 A-Spec 比赛；驾照、特殊赛事和耐力赛保持原样。" } },
+            { "car.open", new[] { "Career...", "生涯..." } },
+            { "car.title", new[] { "Career", "生涯" } },
+            { "car.intro", new[] { "The career, outside the game. A change backs the whole save up first and is made only with the game closed.", "在游戏之外处理生涯。每次修改前都会先备份整个存档，并且只在游戏关闭时进行。" } },
+            { "car.gifts", new[] { "Gifts", "礼物" } },
+            { "car.paint", new[] { "Paint items are not used up", "涂装道具不会用完" } },
+            { "car.paint.help", new[] { "A paint item stays in Gifts after you paint a car with it. This is kept in the save; untick it to have them used up again. While it is on, throwing a paint item away in the game does nothing either: take it out in Garage and gifts.", "用涂装道具给车上漆后，道具仍留在礼物中。此设置保存在存档里；取消勾选即可恢复为用完即消失。开启期间，在游戏中丢弃涂装道具也不会生效：请在“车库与礼物”中移除。" } },
+            { "car.lot", new[] { "Used car lot", "二手车行" } },
+            { "car.lot.help", new[] { "The cars the used car lot has today and on the next days, worked out from your save. Look for: words of a car's name, with commas between.", "根据你的存档推算出二手车行今天和之后几天的车辆。查找：车名中的词，用逗号分隔。" } },
+            { "car.days", new[] { "Days", "天数" } },
+            { "car.look", new[] { "Look for", "查找" } },
+            { "car.show", new[] { "Show", "显示" } },
+            { "car.next", new[] { "Move on one day...", "前进一天..." } },
+            { "car.col.day", new[] { "Day", "日期" } },
+            { "car.col.car", new[] { "Car", "车辆" } },
+            { "car.col.km", new[] { "km", "公里" } },
+            { "car.col.price", new[] { "Price", "价格" } },
+            { "car.today", new[] { "Today", "今天" } },
+            { "car.inday", new[] { "In {0} day(s)", "{0} 天后" } },
+            { "car.sold", new[] { "Bought", "已购买" } },
+            { "car.none", new[] { "None of those cars on these days.", "这些天里没有这些车。" } },
+            { "car.lot.2xx", new[] { "This save is of an updated game (2.xx): the list is worked out from the game's code and has not been checked against such a save yet.", "此存档来自更新后的游戏（2.xx）：列表根据游戏代码推算，尚未用这类存档核对过。" } },
+            { "car.next.ask", new[] { "Move the game's day on by one? The used car lot changes 6 of its 30 cars, as after a race. Nothing else in the save changes.", "将游戏日期前进一天？二手车行的 30 辆车中有 6 辆会更换，就像一场比赛之后那样。存档中的其他内容不变。" } },
+            { "ev.opp", new[] { "Opponents' skill", "对手水平" } },
+            { "ev.catch", new[] { "Catch-up", "追赶" } },
+            { "ev.opp.help", new[] { "Opponents' skill: the computer drivers' skill in every event (most have 100; x0.8 is a fifth less). Catch-up: the game's own rubber band, which keeps the field together (0 = none, as some of its own events have). How much either changes a race has not been tried yet.", "对手水平：每项赛事中电脑车手的水平（大多数为 100；x0.8 即减少五分之一）。追赶：游戏自带的“橡皮筋”机制，让车队保持接近（0 = 不使用，游戏自己的部分赛事就是如此）。两者在比赛中的实际效果尚未测试。" } },
+            { "car.shuf", new[] { "Shuffled career", "随机生涯" } },
+            { "car.shuf.help", new[] { "The A-Spec and B-Spec events change places, among places with the same number of races and a required level at most a few levels apart. Every event keeps its own rules and is there once, so the career can still be finished. The same number gives the same career. Results stay with the places, so it suits a new career best.", "A-Spec 与 B-Spec 赛事互换位置，只在比赛场数相同、要求等级相近的位置之间互换。每项赛事保留自己的规则且只出现一次，因此生涯仍可完成。相同的数字得到相同的生涯。成绩留在原来的位置上，因此最适合在新生涯中使用。" } },
+            { "car.seed", new[] { "Number", "数字" } },
+            { "car.shuf.cars", new[] { "Shuffle the prize cars too", "奖励车辆也随机" } },
+            { "car.shuf.go", new[] { "Make the shuffled career", "生成随机生涯" } },
+            { "car.shuf.done", new[] { "Saved as the mod shuffled-career: it takes effect the next time you start the game. The Mods page turns it off.", "已保存为模组 shuffled-career：下次启动游戏时生效。可在模组页面关闭。" } },
+            { "car.shuf.done.cars", new[] { "Saved as the mod shuffled-career, and the prize cars shuffled. The save as it was is in {0}.", "已保存为模组 shuffled-career，奖励车辆也已随机。原存档保存在 {0}。" } },
+            { "car.ngp", new[] { "New Game+", "新游戏+" } },
+            { "car.ngp.help", new[] { "A new career that keeps your garage, gifts and credits: every A-Spec, B-Spec and special event back to not done, and their prizes to be won again.", "保留车库、礼物和积分的新生涯：所有 A-Spec、B-Spec 和特殊赛事恢复为未完成，奖品可以再次赢取。" } },
+            { "car.ngp.lic", new[] { "Licences too", "驾照也重置" } },
+            { "car.ngp.lv", new[] { "Levels back to 0", "等级归零" } },
+            { "car.ngp.go", new[] { "Start a new career...", "开始新生涯..." } },
+            { "car.ngp.ask", new[] { "Start a new career? Every event goes back to not done. The garage, the gifts and the credits stay. The save is backed up first.", "开始新生涯？所有赛事都将恢复为未完成。车库、礼物和积分保持不变。会先备份存档。" } },
+            { "car.horn", new[] { "Horn No.", "喇叭编号" } },
+            { "car.horn.go", new[] { "Put in Gifts", "放入礼物" } },
+            { "car.horn.help", new[] { "One of the game's own horns (1 to 278) as a horn item in Gifts. In GT Mode, with the car you want it on as your car, pick it in Gifts: the game plays it, then fits it.", "将游戏自带的一种喇叭（1 至 278）作为喇叭道具放入礼物。在 GT 模式中，把想装喇叭的车设为当前车辆，然后在礼物中选择它：游戏会先播放，再安装。" } },
+            { "car.horn.bad", new[] { "The horn's number is a whole number from 1 to 278.", "喇叭编号必须是 1 至 278 之间的整数。" } },
             { "cs.title", new[] { "Car stats", "车辆参数" } },
             { "cs.intro", new[] { "Change a car's numbers. A number sets the value, x1.5 multiplies it, +20 or -20 adds to it, and an empty box keeps the game's value. Weight is in kg, power in PS (1 PS is 0.986 hp), torque in kgfm, the rev limit in rpm, drag as the Cd figure (for example 0.30), front weight as the share of the weight on the front wheels, and the price in credits. The car * is every car that has no line of its own. The changes take effect the next time you start the game. While this is on, your name ends in -mod in LAN play and online parties.",
                                   "修改车辆的数值。填数字即设为该值，x1.5 表示乘以 1.5，+20 或 -20 表示加减，留空则保持游戏原值。重量单位为 kg，马力为 PS（1 PS 约等于 0.986 hp），扭矩为 kgfm，转速上限为 rpm，风阻填 Cd 值（例如 0.30），前轴配重为前轮承担的重量比例，价格为游戏内的 Cr.。车辆 * 代表所有没有单独一行的车辆。更改在下次启动游戏时生效。开启期间，你在局域网对战和在线派对中的名字会以 -mod 结尾。" } },
@@ -1295,6 +1639,32 @@ namespace Gt5Launcher
             { "cs.added", new[] { "{0} is in the list. Save to keep it.", "{0} 已加入列表。点保存以保留。" } },
             { "cs.saved", new[] { "Saved. The changes take effect the next time you start the game.", "已保存。更改在下次启动游戏时生效。" } },
             { "cs.saved.none", new[] { "Saved with no cars. Start the game once and the list of cars shows here.", "已保存（没有车辆）。启动一次游戏后，这里会显示车辆列表。" } },
+            // Engine swap (Mods page): EngineSwapForm, GT5\mods\engine-swap
+            { "mods.engineswap", new[] { "Engine swap...", "引擎换装..." } },
+            { "mod.engine-swap", new[] { "Engine swaps", "引擎换装" } },
+            { "es.title", new[] { "Engine swap", "引擎换装" } },
+            { "es.intro", new[] { "Give a car the engine of another car: its power and torque curve, its rev limit, the figures the game shows and its engine sound. The gearbox, the drivetrain and the weight stay the car's own; give a new weight below if you like. Every copy of the car changes: yours, the dealers' and the computer's. The figures here are the game's own, before any other mod. The swaps take effect the next time you start the game, and with the tick off on the Mods page every car is as it always was. Share them with the Share... button of the mod's row. While this is on, your name ends in -mod in LAN play and online parties. On Windows, with Europe 1.00 and 2.11 and the American 2.11.",
+                                  "把另一辆车的引擎装到这辆车上：包括它的马力和扭矩曲线、转速上限、游戏中显示的数据以及引擎声音。变速箱、驱动方式和重量保持这辆车原有的；如有需要，可在下面填写新的重量。这辆车的所有副本都会改变：你的、车行的和电脑对手的。这里的数据是游戏原值，不含其他模组的修改。更改在下次启动游戏时生效；在模组页面取消勾选后，所有车辆恢复原样。可以用该模组一行的“分享...”按钮分享。开启期间，你在局域网对战和在线派对中的名字会以 -mod 结尾。适用于 Windows 上的欧版 1.00 和 2.11 以及美版 2.11。" } },
+            { "es.car", new[] { "Car", "车辆" } },
+            { "es.donor", new[] { "Engine from", "引擎来自" } },
+            { "es.nolist", new[] { "The list of cars and their figures show here after you save, start the game and reach a car screen once (GT Mode's cars, or a race), then quit and open this window again. Until then, type the cars' labels (for example _180sx_x_96).",
+                                   "保存设置、启动游戏并进入一次车辆画面（GT 模式的车辆或一场比赛），然后退出游戏并重新打开此窗口，这里就会显示车辆列表和数据。在此之前，请输入车辆的标签（例如 _180sx_x_96）。" } },
+            { "es.ownsound", new[] { "Keep this car's own engine sound", "保留这辆车原有的引擎声音" } },
+            { "es.weight", new[] { "New weight (kg)", "新重量 (kg)" } },
+            { "es.weight.help", new[] { "Empty keeps the car's own weight.", "留空则保持这辆车原有的重量。" } },
+            { "es.col.car", new[] { "This car", "这辆车" } },
+            { "es.col.donor", new[] { "The engine's car", "引擎来源车辆" } },
+            { "es.col.after", new[] { "With the swap", "换装之后" } },
+            { "es.sound", new[] { "Engine sound", "引擎声音" } },
+            { "es.sound.own", new[] { "Its own", "原有的" } },
+            { "es.sound.donor", new[] { "The engine's car's", "引擎来源车辆的" } },
+            { "es.ppt", new[] { "PS per tonne", "每吨马力 (PS)" } },
+            { "es.drive", new[] { "Drive", "驱动方式" } },
+            { "es.soundno", new[] { "Engine sound number", "引擎声音编号" } },
+            { "es.same", new[] { "A car can't take its own engine: pick another car.", "车辆不能换装自己的引擎：请选择另一辆车。" } },
+            { "es.badweight", new[] { "\"{0}\" is not a weight in kg.", "“{0}”不是以 kg 为单位的重量。" } },
+            { "es.empty", new[] { "Pick the car the engine comes from, or give a weight.", "请选择引擎来源车辆，或填写重量。" } },
+            { "es.saved.none", new[] { "Saved with no swaps. Start the game once and the list of cars shows here.", "已保存（没有换装）。启动一次游戏后，这里会显示车辆列表。" } },
             { "mods.rpcs3", new[] { "Add patches from RPCS3...", "从 RPCS3 添加补丁..." } },
             { "mods.rebuild", new[] { "Build the game again", "重新构建游戏" } },
             { "mods.rpcs3.help", new[] { "RPCS3's community patches for this copy of the game, the ones that can work in this port. The list comes from rpcs3.net when you ask for it.", "RPCS3 社区为这份游戏制作的补丁中，能在本移植版中使用的那些。列表在你请求时从 rpcs3.net 获取。" } },
@@ -1321,6 +1691,20 @@ namespace Gt5Launcher
             { "mods.gsm.zip", new[] { "Install the Sound mod's zip...", "安装 Sound mod 的 zip..." } },
             { "mods.gsm.none", new[] { "The GT5 Sound mod by Lunard goes on top of the Master Mod: new engine sounds for most cars, and other music in some shops and menus. Download its zip from GTPlanet (3.1 GB), then choose it here as it is, without unpacking it.",
                                        "Lunard 的 GT5 Sound mod 安装在 Master Mod 之上：为大多数车辆提供新的引擎声，并在部分商店和菜单中使用不同的音乐。从 GTPlanet 下载它的 zip（3.1 GB），然后直接在这里选择，无需解压。" } },
+            // [sndorig] Original sounds (OriginalSoundsForm): cars that keep the game's own engine sound with the Sound mod on.
+            { "os.button", new[] { "Original sounds...", "原版声音..." } },
+            { "os.title", new[] { "Original sounds", "原版声音" } },
+            { "os.intro", new[] { "Tick the cars that should keep the game's own engine sound while the GT5 Sound mod is on. The game keeps a copy of those sounds the next time it starts with the Sound mod off: after you save, untick the GT5 Sound mod on the Mods page, start the game once until its menu shows, close it and tick the Sound mod again. Cars that share an engine sound change together. Only engine sounds: the Sound mod's other sounds stay. This has not been tried in a game yet; if a car sounds wrong, untick it here.",
+                                     "勾选在开启 GT5 Sound mod 时仍使用游戏原版引擎声的车辆。游戏会在下一次关闭 Sound mod 启动时保存这些声音的副本：保存后，在模组页面取消勾选 GT5 Sound mod，启动一次游戏直到出现菜单，关闭游戏，然后重新勾选 Sound mod。共用同一引擎声的车辆会一起改变。仅限引擎声：Sound mod 的其他声音保持不变。此功能尚未在游戏中试过；如果某辆车声音不对，请在这里取消勾选。" } },
+            { "os.nolist", new[] { "The list of cars shows here after the game has been started once and reached a car screen (GT Mode's cars, or a race). Close this window, do that, and open it again.",
+                                      "启动一次游戏并进入过车辆画面（GT 模式的车辆或一场比赛）后，这里才会显示车辆列表。请关闭此窗口，完成上述操作后再打开。" } },
+            { "os.find", new[] { "Find:", "查找：" } },
+            { "os.col.shared", new[] { "Same sound", "相同声音" } },
+            { "os.col.kept", new[] { "Kept", "已保存" } },
+            { "os.shared", new[] { "{0} other car(s)", "另有 {0} 辆" } },
+            { "os.kept.yes", new[] { "Kept", "已保存" } },
+            { "os.kept.no", new[] { "Not yet", "尚未" } },
+            { "os.state", new[] { "{0} car(s) ticked, {1} engine sound(s), {2} kept so far.", "已勾选 {0} 辆车，{1} 个引擎声，已保存 {2} 个。" } },
             { "gsm.title", new[] { "Turning on the GT5 Sound mod", "正在开启 GT5 Sound mod" } },
             { "gsm.rtitle", new[] { "Turning off the GT5 Sound mod", "正在关闭 GT5 Sound mod" } },
             { "gsm.on", new[] { "The GT5 Sound mod is on from the next start of the game.", "GT5 Sound mod 将在下次启动游戏时开启。" } },
@@ -1396,6 +1780,117 @@ namespace Gt5Launcher
             { "gh.remove.ask", new[] { "Take the ghost \"{0}\" out of the game? A copy of its lap and of the replay list is kept.",
                                        "要把幽灵“{0}”从游戏中移除吗？会保留这一圈和回放列表的副本。" } },
             { "gh.removed", new[] { "Removed. Time Trial no longer offers it.", "已移除。计时赛中将不再提供它。" } },
+            { "mods.friendcars", new[] { "Cars for friends", "送车给朋友" } },
+            { "cars.share", new[] { "Car sharing", "车辆分享" } },
+            { "cars.share.help", new[] { "Send a car from your garage to a friend with a 6-letter code or a small file, and put the cars friends send you into your garage.",
+                                         "用一个 6 个字母的代码或一个小文件把车库里的车送给朋友，也可以把朋友送来的车放进你的车库。" } },
+            { "cars.open", new[] { "Cars...", "车辆..." } },
+            { "fc.title", new[] { "Cars for friends", "送车给朋友" } },
+            { "fc.intro", new[] { "Pick a car from your garage and get a code. Your friend types the code in their launcher and the car arrives in their garage with its colour, parts, settings and mileage. Shared, you both have the car. Given away, it leaves your garage (a copy of its file stays in GT5\\cars\\given). Cars move only between saves of the same game version: 1.00 with 1.00, 2.xx with 2.xx. The whole save is backed up before every change. Sending a car sends only that car, nothing about you. Giving cars runs on trust between friends.",
+                                  "从车库里选一辆车并生成一个代码。朋友在他们的启动器中输入这个代码，这辆车就会连同颜色、零件、设定和里程一起出现在他们的车库里。分享时你们都拥有这辆车；赠送时它会离开你的车库（它的文件副本会保留在 GT5\\cars\\given 中）。车辆只能在同一游戏版本的存档之间移动：1.00 对 1.00，2.xx 对 2.xx。每次更改前都会备份整个存档。发送车辆只会发送这辆车，不会发送任何关于你的信息。赠送车辆靠的是朋友之间的信任。" } },
+            { "fc.col.no", new[] { "No.", "编号" } },
+            { "fc.col.car", new[] { "Car", "车辆" } },
+            { "fc.col.colour", new[] { "Colour", "颜色" } },
+            { "fc.col.pp", new[] { "PP", "PP" } },
+            { "fc.col.note", new[] { "Note", "备注" } },
+            { "fc.drive", new[] { "the car you drive", "你正在驾驶的车" } },
+            { "fc.friend", new[] { "lent to friends online", "借给在线好友的车" } },
+            { "fc.cant", new[] { "can't be sent: {0}", "无法发送：{0}" } },
+            { "fc.cantgive", new[] { "This car can't be given away: it is the car you drive, the car you lend to friends online, or your last car. Pick another car in the game first, or untick Give it away to share it.",
+                                     "这辆车无法赠送：它是你正在驾驶的车、借给在线好友的车，或你的最后一辆车。请先在游戏中换一辆车，或取消勾选“赠送”来分享它。" } },
+            { "fc.give", new[] { "Give it away (the car leaves my garage)", "赠送（这辆车会离开我的车库）" } },
+            { "fc.code", new[] { "Get a code", "生成代码" } },
+            { "fc.line", new[] { "GT5 car: {0}. Get it in the GT5 PC launcher (Mods > Cars for friends > Cars...) with the code {1}",
+                                 "GT5 车辆：{0}。在 GT5 PC 启动器中（模组 > 送车给朋友 > 车辆...）用代码 {1} 领取" } },
+            { "fc.shared", new[] { "Shared. The code works until {0}. Copy it and send it to your friend.", "已分享。代码有效期至 {0}。复制后发给你的朋友即可。" } },
+            { "fc.given", new[] { "Given. The car has left your garage. The code works once, until {0}.", "已赠送。这辆车已离开你的车库。代码只能使用一次，有效期至 {0}。" } },
+            { "fc.given.kept", new[] { "The code is made, but the car couldn't leave your garage, so you keep it too: {0}", "代码已生成，但这辆车无法离开你的车库，所以你也保留着它：{0}" } },
+            { "fc.add.label", new[] { "A friend's code (6 letters):", "朋友的代码（6 个字母）：" } },
+            { "fc.add", new[] { "Get the car", "领取车辆" } },
+            { "fc.badcode", new[] { "A car code is 6 letters, such as KTRWXA.", "车辆代码是 6 个字母，例如 KTRWXA。" } },
+            { "fc.fetching", new[] { "Getting the car...", "正在获取车辆..." } },
+            { "fc.added", new[] { "{0} is in your garage now (car {1}).", "{0} 已在你的车库中（第 {1} 号车）。" } },
+            { "fc.pick", new[] { "Pick a car first.", "请先选择一辆车。" } },
+            { "fc.none", new[] { "No cars in the garage yet.", "车库里还没有车。" } },
+            { "fc.game", new[] { "Close the game first: it keeps the save in memory while it runs.", "请先关闭游戏：游戏运行时会把存档保存在内存中。" } },
+            { "fc.noscript", new[] { "This needs the car tool that comes with the install (GT5\\scripts\\car_share.py). Update the install, then try again.",
+                                     "这需要安装附带的车辆工具（GT5\\scripts\\car_share.py）。请更新安装后再试。" } },
+            { "fc.export", new[] { "Save as a file...", "存为文件..." } },
+            { "fc.import", new[] { "Add from a file...", "从文件加入..." } },
+            { "fc.give.ask", new[] { "Give \"{0}\" away? It leaves your garage as soon as the code or the file is made. A copy of the file stays in GT5\\cars\\given, and the whole save is backed up first.",
+                                     "要赠送“{0}”吗？代码或文件一生成，它就会离开你的车库。文件副本会保留在 GT5\\cars\\given 中，并且会先备份整个存档。" } },
+            { "fc.saved", new[] { "Saved as {0}. Send the file to your friend.", "已存为 {0}。把文件发给你的朋友即可。" } },
+            { "fc.saved.given", new[] { "Saved as {0}. The car has left your garage.", "已存为 {0}。这辆车已离开你的车库。" } },
+            { "fc.why.release", new[] { "That car comes from a save of another game version. Cars move only between 1.00 and 1.00, or 2.xx and 2.xx.",
+                                        "这辆车来自另一个游戏版本的存档。车辆只能在 1.00 与 1.00、或 2.xx 与 2.xx 之间移动。" } },
+            { "fc.why.again", new[] { "This PC took that given car already.", "这台电脑已经领取过这辆赠送的车。" } },
+            { "fc.why.full", new[] { "Your garage is full (2000 cars, the most the game allows).", "你的车库已满（2000 辆，游戏允许的最大数量）。" } },
+            { "fc.why.game", new[] { "Close the game first: it keeps the save in memory while it runs.", "请先关闭游戏：游戏运行时会把存档保存在内存中。" } },
+            { "fc.why.other_car", new[] { "That code holds another car than the one that was put up, so nothing was added.", "这个代码里的车不是押上的那辆，所以没有加入任何车辆。" } },
+            // Online parties, 65 wants: cruise parties and the host check.
+            { "party.cruise", new[] { "Cruise (no race)", "巡游（不比赛）" } },
+            { "party.cruise.box", new[] { "Cruise: drive together, no race", "巡游：一起开车，不比赛" } },
+            { "party.tip.cruise", new[] { "The party is listed as a cruise. When you open the room in the game, pick Free Run, so nobody races or counts laps.",
+                                          "派对会标为巡游。在游戏中开房间时选择 Free Run（自由行驶），这样没人比赛，也不计圈数。" } },
+            { "party.cruise.host", new[] { "A cruise: when you open the room in the game, pick Free Run.", "巡游：在游戏中开房间时选择 Free Run（自由行驶）。" } },
+            { "party.hc", new[] { "Who should host?", "谁做主机更好？" } },
+            { "party.tip.hc", new[] { "Checks everyone's upload: each PC in turn sends a short burst to the others, about 4 seconds each. Best done before the room is opened in the game.",
+                                      "检查每个人的上传：每台电脑轮流向其他人发送一小段数据，每台约 4 秒。最好在游戏里开房间之前进行。" } },
+            { "party.hc.running", new[] { "Host check running, about {0} s left: each PC sends a short burst in turn.", "主机检查进行中，还剩约 {0} 秒：每台电脑轮流发送一小段数据。" } },
+            { "party.hc.done", new[] { "Host check done {0} min ago: the advice counts each player's upload too.", "主机检查已在 {0} 分钟前完成：建议也计入了每位玩家的上传。" } },
+            { "party.hc.wait", new[] { "A host check ran a moment ago: try again in a few seconds.", "刚刚进行过主机检查：请过几秒再试。" } },
+            { "party.better.up", new[] { "{0} would be a better host: in the host check {1}'s upload reached the others up to {2} ms uneven.",
+                                         "{0} 做主机会更好：在主机检查中，{1} 的上传到达其他人时最多相差 {2} 毫秒。" } },
+            { "party.opt.up", new[] { "upload up to {0} ms uneven, {1} % lost", "上传最多相差 {0} 毫秒，丢失 {1}%" } },
+            // Pink slips (65 wants): a race for each other's car between two members of a party.
+            { "slip.open", new[] { "Pink slips...", "赌车比赛..." } },
+            { "slip.tip.open", new[] { "Race a friend in this party for each other's car.", "与派对中的朋友比赛，赢的人得到对方的车。" } },
+            { "slip.tip.cars", new[] { "Tick Cars for friends on the Mods page first: pink slips move cars the same way.", "请先在模组页面勾选“送车给朋友”：赌车比赛用同样的方式转移车辆。" } },
+            { "slip.title", new[] { "Pink slips", "赌车比赛" } },
+            { "slip.intro", new[] { "Race a friend in this party for each other's car. Both of you put up a car and click Agree, then race in the game, and afterwards both say who won. The one who lost clicks Give my car: the save is backed up, the car leaves that garage, and the winner clicks Take the car to put it in theirs. Nothing moves until both of you clicked, and either can call it off until the car is handed over. This runs on trust between friends: the launcher can't see the race, so only race people you trust. Close the game before a car moves.",
+                                    "与派对中的朋友比赛，赢的人得到对方的车。双方各押上一辆车并点击“同意”，然后在游戏中比赛，赛后双方都说出谁赢了。输的一方点击“交出我的车”：存档会先备份，这辆车离开那个车库，赢的一方点击“领取车辆”把它放进自己的车库。双方都点击之前什么都不会移动，在车交出之前任何一方都可以取消。这靠的是朋友之间的信任：启动器看不到比赛，所以只和你信任的人比。移动车辆前请先关闭游戏。" } },
+            { "slip.who", new[] { "Race against", "对手" } },
+            { "slip.mine", new[] { "Your car", "你的车" } },
+            { "slip.theirs", new[] { "Their car: {0}", "对方的车：{0}" } },
+            { "slip.theirs.none", new[] { "Their car: not put up yet", "对方的车：尚未押上" } },
+            { "slip.offer", new[] { "Offer a pink slip race", "发起赌车比赛" } },
+            { "slip.put", new[] { "Put up this car", "押上这辆车" } },
+            { "slip.agree", new[] { "Agree", "同意" } },
+            { "slip.iwon", new[] { "I won", "我赢了" } },
+            { "slip.theywon", new[] { "{0} won", "{0} 赢了" } },
+            { "slip.give", new[] { "Give my car", "交出我的车" } },
+            { "slip.take", new[] { "Take the car", "领取车辆" } },
+            { "slip.off", new[] { "Call it off", "取消" } },
+            { "slip.clear", new[] { "Clear", "清除" } },
+            { "slip.st.none", new[] { "No pink slip race in this party yet. Pick who to race and your car, then offer it.", "这个派对里还没有赌车比赛。选择对手和你的车，然后发起比赛。" } },
+            { "slip.st.offered", new[] { "You offered {0} a pink slip race. Waiting for them to put up a car.", "你向 {0} 发起了赌车比赛。正在等待对方押上一辆车。" } },
+            { "slip.st.asked", new[] { "{0} offers you a pink slip race. Put up one of your cars to go on, or call it off.", "{0} 向你发起了赌车比赛。押上你的一辆车继续，或者取消。" } },
+            { "slip.st.others", new[] { "{0} and {1} have a pink slip race on. One at a time per party.", "{0} 和 {1} 正在进行赌车比赛。每个派对一次只能有一场。" } },
+            { "slip.st.set", new[] { "Both cars are up. Click Agree if you want to race for them ({0} of 2 agreed).", "双方的车都已押上。如果你想为它们比赛，请点击“同意”（已有 {0}/2 人同意）。" } },
+            { "slip.st.racing", new[] { "Agreed. Race in the game now; afterwards both of you say who won.", "已同意。现在去游戏里比赛；赛后双方都说出谁赢了。" } },
+            { "slip.st.said", new[] { "You said {0} won. Waiting for {1}.", "你说 {0} 赢了。正在等待 {1}。" } },
+            { "slip.st.lost", new[] { "Both of you said {0} won. Click Give my car to hand your car over.", "双方都说 {0} 赢了。点击“交出我的车”把你的车交出去。" } },
+            { "slip.st.won", new[] { "Both of you said you won. Waiting for {0} to give their car.", "双方都说你赢了。正在等待 {0} 交出他们的车。" } },
+            { "slip.st.handed", new[] { "{0} gave their car. Click Take the car to put it in your garage.", "{0} 已交出他们的车。点击“领取车辆”把它放进你的车库。" } },
+            { "slip.st.gave", new[] { "You gave your car. Waiting for {0} to take it.", "你已交出你的车。正在等待 {0} 领取。" } },
+            { "slip.st.done", new[] { "Done: the car is in {0}'s garage.", "完成：这辆车已在 {0} 的车库中。" } },
+            { "slip.st.off", new[] { "Called off. Nothing moved.", "已取消。什么都没有移动。" } },
+            { "slip.st.left", new[] { "Called off: {0} left the party. Nothing moved.", "已取消：{0} 离开了派对。什么都没有移动。" } },
+            { "slip.st.disputed", new[] { "You two said different winners, so nothing moves. Talk it over and start again.", "你们说的赢家不一样，所以什么都不会移动。商量一下再重新开始。" } },
+            { "slip.ask.agree", new[] { "Race for {0} with your {1}? If you lose and both of you say so, your car leaves your garage.", "用你的 {1} 赌 {0} 吗？如果你输了并且双方都这么说，你的车会离开你的车库。" } },
+            { "slip.ask.result", new[] { "Say that {0} won? Once both of you said the same, it can't be changed.", "确定 {0} 赢了吗？双方说法一致后就无法更改。" } },
+            { "slip.ask.give", new[] { "Give your {0} to {1} now? It leaves your garage. The whole save is backed up first, and a copy of the car stays in GT5\\cars\\given.",
+                                       "现在把你的 {0} 交给 {1} 吗？它会离开你的车库。会先备份整个存档，并在 GT5\\cars\\given 中保留这辆车的副本。" } },
+            { "slip.ask.off", new[] { "Call off this pink slip race?", "要取消这场赌车比赛吗？" } },
+            { "slip.pick", new[] { "Pick who to race and one of your cars that can be given away.", "请选择对手，以及一辆可以赠送的车。" } },
+            { "slip.noparty", new[] { "You are not in an online party.", "你不在在线派对中。" } },
+            { "slip.oldlobby", new[] { "The party list doesn't take pink slips yet: it needs its next update.", "派对列表还不支持赌车比赛：需要等它下一次更新。" } },
+            { "slip.lobby", new[] { "The party list said: {0}", "派对列表回复：{0}" } },
+            { "slip.offline", new[] { "The party list can't be reached right now. Trying again.", "现在无法连接派对列表。正在重试。" } },
+            { "slip.notmine", new[] { "The car you put up isn't in your garage any more. Call it off, or put up another car.", "你押上的车已经不在你的车库里了。请取消，或押上另一辆车。" } },
+            { "slip.nopost", new[] { "Your car left as code {0}, but the party list didn't take the code. Tell {1} the code {0}: they can add it in Cars for friends.",
+                                     "你的车已经以代码 {0} 交出，但派对列表没有收到这个代码。请把代码 {0} 告诉 {1}：对方可以在“送车给朋友”中领取。" } },
+            { "slip.took", new[] { "{0} is in your garage now (car {1}).", "{0} 已在你的车库中（第 {1} 号车）。" } },
             { "mods.tex", new[] { "Texture packs", "纹理包" } },
             { "mods.tex.none", new[] { "No texture packs yet. A pack is a folder of pictures in GT5\\textures\\replace.", "还没有纹理包。纹理包是 GT5\\textures\\replace 中的一个图片文件夹。" } },
             { "mods.tex.add", new[] { "Install a texture pack (.zip)...", "安装纹理包（.zip）..." } },
@@ -1422,6 +1917,77 @@ namespace Gt5Launcher
             { "tex.fail", new[] { "The pack couldn't be moved: {0}", "无法移动纹理包：{0}" } },
             { "tex.f.none", new[] { "This zip has no texture files (.dds or .png) in it.", "此 zip 中没有纹理文件（.dds 或 .png）。" } },
             { "tex.f.there", new[] { "A pack with that name is already there. Remove it first.", "已有同名的纹理包。请先移除它。" } },
+            // [wtex] HD packs made on this PC, liveries, theme packs (the Mods page, AddHdPackRows)
+            { "hdp.head", new[] { "Make an HD pack on this PC", "在本机制作高清纹理包" } },
+            { "hdp.help", new[] { "Makes the textures the game saved bigger and sharper, as a pack of its own. Tick Save the game's textures above, play the tracks and cars you want, then make the pack here. It is made from the game's own pictures, so it stays on this PC: never share it.", "把游戏保存下来的纹理放大并变清晰，做成一个单独的纹理包。先勾选上方的“保存游戏的纹理”，玩一玩你想要的赛道和车辆，然后在这里制作。它由游戏自己的图片做成，所以只留在本机：请勿分享。" } },
+            { "hdp.est.none", new[] { "No textures saved yet.", "还没有保存的纹理。" } },
+            { "hdp.est", new[] { "Saved so far: {0} textures. An HD pack x2 of them takes about {1} on disk and at most {2} of video memory; x4 about {3} and {4}. {5} free on that drive.", "目前已保存：{0} 个纹理。做成高清纹理包 x2 约占磁盘 {1}，最多占显存 {2}；x4 约 {3} 和 {4}。该磁盘剩余 {5}。" } },
+            { "hdp.only", new[] { "Which textures", "哪些纹理" } },
+            { "hdp.only.all", new[] { "All of them", "全部" } },
+            { "hdp.only.world", new[] { "Tracks and cars (not menus)", "赛道和车辆（不含菜单）" } },
+            { "hdp.only.cars", new[] { "Cars only", "仅车辆" } },
+            { "hdp.only.std", new[] { "Standard cars only", "仅标准车" } },
+            { "hdp.only.help", new[] { "Standard cars are the ones from GT4 with the simpler models. To tell cars apart, the game notes which car a texture belongs to while it saves textures: look at cars one at a time in a dealer or your garage.", "标准车是来自 GT4、模型较简单的车辆。为了区分车辆，游戏在保存纹理时会记录纹理属于哪辆车：请在车行或车库里一次看一辆车。" } },
+            { "hdp.up", new[] { "Upscaler", "放大方式" } },
+            { "hdp.up.builtin", new[] { "Built in (nothing to download)", "内置（无需下载）" } },
+            { "hdp.up.esrgan", new[] { "Real-ESRGAN", "Real-ESRGAN" } },
+            { "hdp.esr.there", new[] { "Real-ESRGAN is set up. Licences: BSD 3-Clause (Real-ESRGAN, its model, ncnn) and MIT (its Vulkan program).", "Real-ESRGAN 已就绪。许可证：BSD 3-Clause（Real-ESRGAN、其模型、ncnn）和 MIT（其 Vulkan 程序）。" } },
+            { "hdp.esr.none", new[] { "Real-ESRGAN draws more detail into colour textures, on the graphics card. It is Xintao Wang and others' program, under the BSD 3-Clause and MIT licences: nothing to accept.", "Real-ESRGAN 会在显卡上为彩色纹理补出更多细节。它是 Xintao Wang 等人的程序，采用 BSD 3-Clause 和 MIT 许可证：无需同意任何条款。" } },
+            { "hdp.esr.add", new[] { "Add Real-ESRGAN", "添加 Real-ESRGAN" } },
+            { "hdp.esr.path", new[] { "Use a copy I have...", "使用我已有的副本..." } },
+            { "hdp.esr.remove", new[] { "Remove Real-ESRGAN", "移除 Real-ESRGAN" } },
+            { "hdp.esr.pick", new[] { "The folder of Real-ESRGAN ncnn Vulkan (the one with realesrgan-ncnn-vulkan.exe)", "Real-ESRGAN ncnn Vulkan 所在的文件夹（包含 realesrgan-ncnn-vulkan.exe 的那个）" } },
+            { "hdp.esr.title", new[] { "Adding Real-ESRGAN", "正在添加 Real-ESRGAN" } },
+            { "hdp.esr.rtitle", new[] { "Removing Real-ESRGAN", "正在移除 Real-ESRGAN" } },
+            { "hdp.esr.done", new[] { "The HD pack maker can use Real-ESRGAN now.", "高清纹理包制作器现在可以使用 Real-ESRGAN 了。" } },
+            { "hdp.esr.removed", new[] { "Real-ESRGAN is removed. The built-in upscaler is used.", "Real-ESRGAN 已移除。将使用内置放大方式。" } },
+            { "hdp.esr.unpinned", new[] { "Fetching Real-ESRGAN isn't switched on in this version yet. If you have Real-ESRGAN ncnn Vulkan, choose Use a copy I have.", "此版本尚未开放下载 Real-ESRGAN。如果你已有 Real-ESRGAN ncnn Vulkan，请选择“使用我已有的副本”。" } },
+            { "hdp.esr.notit", new[] { "That folder doesn't hold realesrgan-ncnn-vulkan.exe and its models folder.", "该文件夹中没有 realesrgan-ncnn-vulkan.exe 及其 models 文件夹。" } },
+            { "hdp.make2", new[] { "Make an HD pack x2", "制作高清纹理包 x2" } },
+            { "hdp.make4", new[] { "Make an HD pack x4", "制作高清纹理包 x4" } },
+            { "hdp.remove", new[] { "Remove the HD packs", "移除高清纹理包" } },
+            { "hdp.make.help", new[] { "Making one can take a while; the bar shows how far it is. You can cancel any time: making it again carries on where it stopped. One HD pack is used at a time, and a texture another pack of yours has a picture for is left to that pack.", "制作可能需要一段时间，进度条会显示进度。随时可以取消：再次制作会从中断处继续。一次只使用一个高清纹理包；如果你的其他纹理包已有某个纹理的图片，就交给那个包。" } },
+            { "hdp.title2", new[] { "Making an HD pack x2", "正在制作高清纹理包 x2" } },
+            { "hdp.title4", new[] { "Making an HD pack x4", "正在制作高清纹理包 x4" } },
+            { "hdp.rtitle", new[] { "Removing the HD packs", "正在移除高清纹理包" } },
+            { "hdp.removed", new[] { "The HD packs are removed.", "高清纹理包已移除。" } },
+            { "hdp.hint", new[] { "{0} of {1} textures made", "已完成 {0}/{1} 个纹理" } },
+            { "hdp.f.nodump", new[] { "No textures saved yet: tick Save the game's textures, play, then try again.", "还没有保存的纹理：请勾选“保存游戏的纹理”，玩一会儿，然后再试。" } },
+            { "hdp.f.nocars", new[] { "The saved textures don't say which car they belong to yet. Save textures again while you look at cars in a dealer or your garage, one car at a time.", "保存的纹理还不知道属于哪辆车。请在车行或车库里一次看一辆车，同时再次保存纹理。" } },
+            { "hdp.smooth", new[] { "Load big pack textures a little at a time (smoother)", "分批加载大型纹理包图片（更流畅）" } },
+            { "hdp.smooth.help", new[] { "New pack textures go to the graphics card a few per frame instead of all at once, so a new part of a track doesn't stop the picture for a moment; they show a few frames later. DirectX 12 only.", "新的纹理包图片每帧只送几张到显卡，而不是一次全部送出，这样进入赛道新区段时画面不会顿一下；它们会晚几帧显示。仅限 DirectX 12。" } },
+            { "hdp.liv.head", new[] { "Liveries", "涂装" } },
+            { "hdp.liv.help", new[] { "Paint your own stickers and colours over a car. New livery puts the textures saved in the last 15 minutes in a folder to paint on (show the car first with Save the game's textures ticked); the README there says the rest. Make liveries puts them in the game. Share a livery makes a zip of only your own pictures.", "在车上绘制你自己的贴纸和颜色。“新建涂装”会把最近 15 分钟保存的纹理放进一个文件夹供你绘制（请先在勾选“保存游戏的纹理”时展示这辆车）；其余说明见该文件夹中的 README。“生成涂装”会把它们放进游戏。“分享涂装”只会把你自己的图片打包成 zip。" } },
+            { "hdp.liv.new", new[] { "New livery", "新建涂装" } },
+            { "hdp.liv.make", new[] { "Make liveries", "生成涂装" } },
+            { "hdp.liv.folder", new[] { "Open the liveries folder", "打开涂装文件夹" } },
+            { "hdp.liv.share", new[] { "Share a livery...", "分享涂装..." } },
+            { "hdp.liv.install", new[] { "Install a livery (.zip)...", "安装涂装（.zip）..." } },
+            { "hdp.liv.pick", new[] { "The livery to share (a folder in GT5\\liveries)", "要分享的涂装（GT5\\liveries 中的一个文件夹）" } },
+            { "hdp.liv.title.new", new[] { "Making a new livery", "正在新建涂装" } },
+            { "hdp.liv.title.make", new[] { "Making liveries", "正在生成涂装" } },
+            { "hdp.liv.title.share", new[] { "Sharing a livery", "正在分享涂装" } },
+            { "hdp.liv.title.install", new[] { "Installing a livery", "正在安装涂装" } },
+            { "hdp.liv.newdone", new[] { "The templates are in the livery's folder.", "模板已放在涂装文件夹中。" } },
+            { "hdp.liv.made", new[] { "The liveries are used the next time you start the game.", "涂装会在下次启动游戏时使用。" } },
+            { "hdp.liv.shared", new[] { "The zip is saved. It holds only your own pictures.", "zip 已保存，其中只有你自己的图片。" } },
+            { "hdp.f.nopics", new[] { "This livery has no pictures of its own yet: paint one over a template first.", "这个涂装还没有你自己的图片：请先在模板上绘制一张。" } },
+            { "hdp.f.livthere", new[] { "A livery with that name is already there: delete its folder in the liveries folder first.", "已有同名的涂装：请先在涂装文件夹中删除它的文件夹。" } },
+            { "hdp.f.notlivery", new[] { "This zip has no livery pictures in it.", "此 zip 中没有涂装图片。" } },
+            { "hdp.th.head", new[] { "Theme packs", "主题包" } },
+            { "hdp.th.help", new[] { "A theme pack brings menu pictures, liveries and music in one zip. MODDING.md says how to make one.", "主题包把菜单图片、涂装和音乐放在一个 zip 中。制作方法见 MODDING.md。" } },
+            { "hdp.th.install", new[] { "Install a theme pack (.zip)...", "安装主题包（.zip）..." } },
+            { "hdp.th.title", new[] { "Installing a theme pack", "正在安装主题包" } },
+            { "hdp.th.rtitle", new[] { "Removing a theme pack", "正在移除主题包" } },
+            { "hdp.th.done", new[] { "The theme is used the next time you start the game.", "主题会在下次启动游戏时使用。" } },
+            { "hdp.th.removed", new[] { "The theme is removed.", "主题已移除。" } },
+            { "hdp.th.music", new[] { "Play this theme's music in the game? It takes the place of the music folders set for those situations.", "要在游戏中播放这个主题的音乐吗？它会取代这些场合已设置的音乐文件夹。" } },
+            { "hdp.th.yes", new[] { "Play its music", "播放其音乐" } },
+            { "hdp.th.no", new[] { "Not now", "暂不" } },
+            { "hdp.th.musicon", new[] { "The theme's music plays from the next start, where the game's Options > Sound use your own music (once, as for your own music).", "主题音乐将从下次启动开始播放，前提是游戏的“选项 > 声音”已设为使用你自己的音乐（只需设置一次，和你自己的音乐一样）。" } },
+            { "hdp.f.nottheme", new[] { "This zip has no theme.json: it isn't a theme pack.", "此 zip 中没有 theme.json：它不是主题包。" } },
+            { "hdp.f.themethere", new[] { "A theme with that name is already there. Remove it first.", "已有同名的主题。请先移除它。" } },
+            { "hdp.f.themeempty", new[] { "Nothing in this zip is something the game can use.", "此 zip 中没有游戏能用的内容。" } },
             { "r3.title", new[] { "Patches from RPCS3", "来自 RPCS3 的补丁" } },
             { "r3.intro", new[] { "RPCS3's community patches for this copy of the game, made by the people named with each. Tick the ones you want and press Apply. Greyed ones can't work in this port (it says why). A patch that changes the game's code needs the game built again.", "RPCS3 社区为这份游戏制作的补丁，作者列在每一项旁边。勾选想要的补丁后点“应用”。灰色的无法在本移植版中使用（会说明原因）。修改游戏代码的补丁需要重新构建游戏。" } },
             { "r3.get", new[] { "Get RPCS3's GT5 patches", "获取 RPCS3 的 GT5 补丁" } },
@@ -1479,6 +2045,42 @@ namespace Gt5Launcher
             { "musicopen", new[] { "Open the music folder", "打开音乐文件夹" } },
             { "photodir", new[] { "Photos folder", "照片文件夹" } },
             { "photodir.help", new[] { "Photo Mode's export saves a file here. Empty: the folder named photos beside the game.", "照片模式的导出会在此保存文件。留空：游戏旁名为 photos 的文件夹。" } },
+            // [photo] [campath] [musiclayout] [news] [texpic]
+            { "pcrop", new[] { "Photos: crop", "照片：裁切" } },
+            { "pcrop.help", new[] { "Photos from Photo Mode in the free camera (P) and F8 screenshots also get a framed copy beside them, with this crop, the border and the caption. The original file stays as it is.", "自由镜头照片模式（P）拍的照片和 F8 截图会在旁边另存一份带框的副本，使用这里的裁切、边框和说明文字。原文件保持不变。" } },
+            { "pcrop.whole", new[] { "Whole picture", "整张画面" } },
+            { "pborder", new[] { "Photos: border", "照片：边框" } },
+            { "pborder.none", new[] { "None", "无" } },
+            { "pborder.white", new[] { "White", "白色" } },
+            { "pborder.black", new[] { "Black", "黑色" } },
+            { "pborder.gallery", new[] { "Wide white margin", "宽白边" } },
+            { "pcaption", new[] { "Photos: caption", "照片：说明文字" } },
+            { "pcaption.help", new[] { "Written under the picture on the framed copy. date = the date and time; or your own words, with {date} where the date goes. Empty: none.", "写在带框副本的画面下方。date = 日期和时间；也可以写自己的文字，{date} 处会换成日期。留空：不写。" } },
+            { "campathfile", new[] { "Camera path file", "镜头路径文件" } },
+            { "campathfile.help", new[] { "The free camera's camera path: K adds a point, L plays it (see the FAQ). Empty: camera\\path.txt beside the game. A name alone is looked for in that camera folder, so a path someone shared can be put there and named here.", "自由镜头的镜头路径：K 添加一个点，L 播放（见 FAQ）。留空：游戏旁的 camera\\path.txt。只写文件名时会在该 camera 文件夹中查找，所以别人分享的路径文件可以放在那里并在此填写其名称。" } },
+            { "mlayout.save", new[] { "Save music layout...", "保存音乐布局..." } },
+            { "mlayout.load", new[] { "Load music layout...", "载入音乐布局..." } },
+            { "mlayout.help", new[] { "A layout is a small text file saying which folder plays where, with the switches above. It holds folder names only, no songs and no paths of this PC, so it can be shared. Loading one sets the folders inside your music folder and makes any that are missing.", "布局是一个小文本文件，记录哪个文件夹在哪里播放，以及上面的开关。它只包含文件夹名称，没有歌曲，也没有这台电脑的路径，所以可以分享。载入后会把这些文件夹设在你的音乐文件夹内，并新建缺少的文件夹。" } },
+            { "mlayout.filter", new[] { "Music layout", "音乐布局" } },
+            { "mlayout.saved", new[] { "Saved as {0}.", "已保存为 {0}。" } },
+            { "mlayout.outside", new[] { "Folders outside the music folder are saved by their name only.", "音乐文件夹以外的文件夹只保存其名称。" } },
+            { "mlayout.fail", new[] { "The file could not be written or read.", "无法写入或读取该文件。" } },
+            { "mlayout.not", new[] { "That file is not a music layout: nothing was changed.", "该文件不是音乐布局：没有任何更改。" } },
+            { "mlayout.loaded", new[] { "Layout loaded. Folders made: {0}. Put your songs in them.", "布局已载入。新建文件夹：{0}。请把歌曲放进去。" } },
+            { "updnews", new[] { "Show what's new while updating", "更新时显示新内容" } },
+            { "updnews.help", new[] { "A small card in the update window goes through the new version's changes, one at a time. A click on it hides it.", "更新窗口中的小卡片会逐条显示新版本的更改。点击即可隐藏。" } },
+            { "news.head", new[] { "What's new", "新内容" } },
+            { "texpic.btn", new[] { "Use my own picture for a texture...", "用自己的图片替换纹理..." } },
+            { "texpic", new[] { "Own picture for a texture", "自己的纹理图片" } },
+            { "texpic.help", new[] { "For a menu background, say: tick Save the game's textures, go to that screen in the game, then pick its file in textures\\dump and a picture of your own. The picture is cut to the texture's shape and saved in the pack My pictures. Only the file's name is used: nothing of the game's is copied. Animated backgrounds are not saved, so they can't be changed this way.", "例如菜单背景：勾选“保存游戏的纹理”，在游戏中进入该画面，然后选择 textures\\dump 中对应的文件和你自己的图片。图片会裁切成纹理的形状，保存在“My pictures”纹理包中。只使用文件名，不复制游戏的任何内容。动态背景不会被保存，因此无法这样更换。" } },
+            { "texpic.pick1", new[] { "The game's texture (in textures\\dump)", "游戏的纹理（在 textures\\dump 中）" } },
+            { "texpic.filter1", new[] { "Saved textures", "已保存的纹理" } },
+            { "texpic.pick2", new[] { "Your picture", "你的图片" } },
+            { "texpic.filter2", new[] { "Pictures", "图片" } },
+            { "texpic.notdump", new[] { "That is not one of the files Save the game's textures makes. Their names start with 16 letters and numbers, then the size, for example 543D80602521D493_1024x512_dxt1.dds.", "这不是“保存游戏的纹理”生成的文件。这些文件的名称以 16 个字母和数字开头，然后是尺寸，例如 543D80602521D493_1024x512_dxt1.dds。" } },
+            { "texpic.flip", new[] { "Is that texture upside down when you open it? Some of the game's are stored that way. If you can't tell, choose No; if your picture then shows upside down in the game, make it again with Yes.", "打开该纹理时它是上下颠倒的吗？游戏中有些纹理是这样存储的。如果看不出来，请选“否”；如果之后你的图片在游戏中显示为颠倒，请再做一次并选“是”。" } },
+            { "texpic.fail", new[] { "The picture could not be made: {0}", "无法生成图片：{0}" } },
+            { "texpic.done", new[] { "Saved as {0} in the pack My pictures. It shows from the next start of the game.", "已保存为 {0}，位于“My pictures”纹理包中。下次启动游戏时生效。" } },
             { "launcher", new[] { "Launcher", "启动器" } },
             { "ui", new[] { "Launcher language", "启动器语言" } },
             { "hide", new[] { "Minimize the launcher while playing", "游戏时最小化启动器" } },
@@ -1791,6 +2393,65 @@ namespace Gt5Launcher
             { "help.discord", new[] { "Discord", "Discord" } },
             { "help.about", new[] { "An unofficial PC port of Gran Turismo 5 made by static recompilation. It needs your own copy of the game; nothing from the game is distributed.", "通过静态重编译制作的非官方《GT赛车5》PC 移植版。需要你自己拥有的游戏副本；不分发任何游戏内容。" } },
             { "on", new[] { "On", "开" } },
+            // [wlook] job wlook's rows (17 Dec): LauncherForm's Wlook* methods at the end of this file.
+            { "shadowreach", new[] { "Sun shadow reach", "阳光阴影范围" } },
+            { "shadowreach.help", new[] { "Longer: the sun's shadows reach further from the camera, the far ones softer. Sharper close up: the shadows near you finer, the far ones softer. Best with Shadows: Ultra. A shorter Shadow distance wins over Longer.",
+                                          "更远：阳光阴影延伸到离镜头更远的地方，远处的更柔和。近处更清晰：你附近的阴影更精细，远处的更柔和。配合“阴影：极高”效果最好。较短的“阴影距离”优先于“更远”。" } },
+            { "reach.sharp", new[] { "Sharper close up", "近处更清晰" } },
+            { "reach.long", new[] { "Longer", "更远" } },
+            { "reach.longer2", new[] { "Much longer", "远得多" } },
+            { "sunglare", new[] { "Sun glare", "阳光眩光" } },
+            { "sunglare.help", new[] { "How strongly the sun and other bright lights glow and flare over the picture. Softer if the sun washes out the scenery. The game's brightness is not changed.",
+                                       "阳光和其他强光在画面上的光晕和光斑强度。如果阳光让景物发白，可以调柔和些。游戏的亮度不变。" } },
+            { "glare.75", new[] { "Softer", "柔和" } },
+            { "glare.50", new[] { "Much softer", "更柔和" } },
+            { "glare.25", new[] { "Faint", "微弱" } },
+            { "shadowfade", new[] { "Car shadows come and go", "车辆阴影出现和消失" } },
+            { "shadowfade.help", new[] { "With Car shadows or Car shadow distance set (Detail page): how a car's shadow goes when the car moves out of the list, and comes back. Over half a second instead of at once.",
+                                         "设置了“车辆阴影”或“车辆阴影距离”（细节页）时：车辆移出名单时阴影如何消失、回来时如何出现。在半秒内完成，而不是立即。" } },
+            { "fade.once", new[] { "At once", "立即" } },
+            { "fade.shrink", new[] { "Shrink away", "缩小消失" } },
+            { "fade.lighter", new[] { "Fade lighter (DirectX 12)", "逐渐变淡（DirectX 12）" } },
+            { "collook.film", new[] { "Film", "胶片" } },
+            { "collook.dramatic", new[] { "Dramatic", "浓烈" } },
+            { "collook.faded", new[] { "Faded", "褪色" } },
+            { "collook.vintage", new[] { "Vintage", "复古" } },
+            { "collook.bleach", new[] { "Bleach bypass", "漂白效果" } },
+            { "lgrain", new[] { "Film grain", "胶片颗粒" } },
+            { "lgrain.help", new[] { "A fine noise over the picture, new each frame, as on film.", "画面上覆盖一层细小的噪点，每帧都不同，如同胶片。" } },
+            { "lvignette", new[] { "Darker corners", "暗角" } },
+            { "lvignette.help", new[] { "The picture gets a little darker toward its corners (a vignette).", "画面越靠近四角越暗（暗角效果）。" } },
+            { "lsharpen", new[] { "Sharpen", "锐化" } },
+            { "lsharpen.help", new[] { "Edges and fine detail stand out more. It never goes past the colours around a pixel, so edges get no bright or dark rims.",
+                                       "边缘和细节更加清晰。不会超出像素周围的颜色，因此边缘不会出现亮边或暗边。" } },
+            { "lvl.light", new[] { "Light", "轻" } },
+            { "lvl.medium", new[] { "Medium", "中" } },
+            { "lvl.strong", new[] { "Strong", "强" } },
+            { "llut", new[] { "Colour table (.cube)", "颜色表（.cube）" } },
+            { "llut.help", new[] { "A colour table as photo and video editors make them, from the looks folder (GT5\\looks). Put .cube files there and they show in this list.",
+                                   "照片和视频编辑软件制作的颜色表，来自 looks 文件夹（GT5\\looks）。把 .cube 文件放进去，它们就会出现在此列表中。" } },
+            { "llut.none", new[] { "None", "无" } },
+            { "llutmix", new[] { "Colour table strength", "颜色表强度" } },
+            { "llutmix.all", new[] { "All of it", "全部" } },
+            { "llutmix.half", new[] { "Half", "一半" } },
+            { "lfile", new[] { "Saved look", "已保存的风格" } },
+            { "lfile.help", new[] { "A look saved in the launcher (Display, Colours, Save look) or one someone shared: a small file in GT5\\looks. While one is chosen it sets all the colour rows.",
+                                    "在启动器中保存的风格（画面 > 色彩 > 保存风格），或别人分享的风格：GT5\\looks 中的一个小文件。选中后，它决定所有色彩设置。" } },
+            { "lfile.none", new[] { "None: the rows above", "无：使用上面的设置" } },
+            { "looksave", new[] { "Save this look as", "将此风格保存为" } },
+            { "looksave.btn", new[] { "Save look", "保存风格" } },
+            { "looksave.help", new[] { "A small text file in GT5\\looks: share it, and pick it under Saved look. A colour table it uses is named in it, not copied: share the .cube file with it.",
+                                       "GT5\\looks 中的一个小文本文件：可以分享，并在“已保存的风格”中选择。它用到的颜色表只记下名字而不复制：请把 .cube 文件一起分享。" } },
+            { "looksave.done", new[] { "Saved: {0}", "已保存：{0}" } },
+            { "looksave.bad", new[] { "Use letters, numbers, spaces, - and _ only.", "只能使用字母、数字、空格、- 和 _。" } },
+            { "looksave.fail", new[] { "That couldn't be saved.", "无法保存。" } },
+            { "looks.folder", new[] { "Open the looks folder", "打开 looks 文件夹" } },
+            { "looks.addcube", new[] { "Add a .cube file...", "添加 .cube 文件..." } },
+            { "looks.added", new[] { "Added: {0}", "已添加：{0}" } },
+            { "hdrift", new[] { "Show drift angle and points", "显示漂移角度和得分" } },
+            { "hdrift.help", new[] { "In a race, top centre: the angle between where your car points and where it goes, the points of the drift going on and your best this session. The points are this display's own, not the game's drift trial score.",
+                                     "比赛中显示在顶部中间：车头朝向与行驶方向之间的角度、当前漂移的得分以及本次游戏的最佳得分。得分由此显示自行计算，不是游戏漂移挑战的分数。" } },
+            // [/wlook]
             { "off", new[] { "Off", "关" } },
         };
         public static string Get(string key)
@@ -1903,7 +2564,7 @@ namespace Gt5Launcher
             new[] { "PS3_VIDEO_MODE", "1080" }, new[] { "PS3_ASPECT", "auto" }, new[] { "PS3_WINDOW_SIZE", "" }, new[] { "PS3_MONITOR", "" },
             new[] { "LD_WATCH", "" }, new[] { "SPURS_EXTRA_SPUS", "2" }, new[] { "PAD_BACKGROUND", "1" },
             new[] { "PAD_CURSOR_CLIP", "" }, new[] { "PS3_WHEEL", "" }, new[] { "PS3_WHEEL_RANGE", "" },
-            new[] { "PS3_WHEEL_FFB", "" }, new[] { "PS3_WHEEL_FFB_INVERT", "" }, new[] { "PS3_WHEEL_PEDAL_DEADZONE", "" }, new[] { "PS3_LANG", "" },
+            new[] { "PS3_WHEEL_FFB", "" }, new[] { "PS3_WHEEL_FFB_INVERT", "" }, new[] { "PS3_WHEEL_PEDAL_DEADZONE", "" }, new[] { "PS3_WHEEL_MODEL", "" }, new[] { "GT5_GRIP_COMFORT", "" }, new[] { "GT5_GRIP_SPORTS", "" }, new[] { "GT5_GRIP_RACING", "" }, new[] { "PS3_LANG", "" },
             new[] { "GT5_LAUNCH_WINDOW", "borderless" }, new[] { "GT5_LAUNCHER_LANG", "" },
             new[] { "GT5_LAUNCHER_HIDE", "1" }, new[] { "GT5_LAUNCHER_AUTOCHECK", "1" },
             new[] { "GT5_SPEED", "" }, new[] { "PS3_SKIP_INTRO", "1" }, new[] { "LD_WATCH_DRAW", "" },
@@ -1913,18 +2574,22 @@ namespace Gt5Launcher
             new[] { "PS3_KEYS", "" },
             new[] { "GT5_MENU_KEY", "" }, new[] { "GT5_FREECAM_KEY", "" }, new[] { "GT5_AUTOPILOT_KEY", "" }, new[] { "GT5_HUD_KEY", "" }, new[] { "GT5_SHOT_KEY", "" }, new[] { "GT5_MUSIC_NEXT_KEY", "" }, new[] { "GT5_MUSIC_PREV_KEY", "" },
             new[] { "PS3_COCKPIT_FOV", "" }, new[] { "PS3_COCKPIT_SEAT", "" }, new[] { "PS3_COCKPIT_HEIGHT", "" },
-            new[] { "PS3_COCKPIT_HEAD", "" }, new[] { "PS3_COCKPIT_LEVEL", "" }, new[] { "PS3_COCKPIT_LOOK", "" },
+            new[] { "PS3_COCKPIT_HEAD", "" }, new[] { "PS3_COCKPIT_LEVEL", "" }, new[] { "PS3_COCKPIT_LOOK", "" }, new[] { "GT5_STD_COCKPIT", "" }, new[] { "GT5_SOUND_ORIGINAL", "" },
             new[] { "PS3_HEADTRACK", "" }, new[] { "PS3_HEADTRACK_PORT", "" },
             new[] { "GT5_LOOK", "" }, new[] { "GT5_LOOK_COLOUR", "" }, new[] { "GT5_LOOK_CONTRAST", "" }, new[] { "GT5_LOOK_BRIGHT", "" }, new[] { "GT5_LOOK_WARM", "" }, new[] { "GT5_LOOK_PIXELS", "" },
-            new[] { "GT5_MUSIC", "" }, new[] { "GT5_MUSIC_DIR", "" }, new[] { "GT5_MUSIC_SHUFFLE", "" }, new[] { "GT5_MUSIC_MENU_DIR", "" }, new[] { "GT5_MUSIC_RACE_DIR", "" }, new[] { "GT5_MUSIC_SLIDESHOW_DIR", "" }, new[] { "GT5_MUSIC_PRERACE_DIR", "" }, new[] { "GT5_MUSIC_POSTRACE_DIR", "" }, new[] { "GT5_MUSIC_FINISH_DIR", "" }, new[] { "GT5_MUSIC_DEALER_DIR", "" }, new[] { "GT5_MUSIC_DEALER_KEEP", "" }, new[] { "GT5_MUSIC_USEDCAR_DIR", "" }, new[] { "GT5_MUSIC_USEDCAR_KEEP", "" }, new[] { "GT5_MUSIC_GTAUTO_DIR", "" }, new[] { "GT5_MUSIC_GTAUTO_KEEP", "" }, new[] { "GT5_MUSIC_TUNING_DIR", "" }, new[] { "GT5_MUSIC_TUNING_KEEP", "" }, new[] { "GT5_MUSIC_REWARD_DIR", "" }, new[] { "GT5_MUSIC_REWARD_KEEP", "" }, new[] { "GT5_PHOTO_DIR", "" },
-            new[] { "GT5_UNIT_POWER", "" }, new[] { "GT5_UNIT_TORQUE", "" }, new[] { "GT5_HUD_METER", "" }, new[] { "GT5_HUD_WIDE", "" }, new[] { "GT5_HUD_INPUTS", "" }, new[] { "GT5_HUD_DELTA", "" }, new[] { "GT5_HUD_RADAR", "" }, new[] { "GT5_HUD_RADAR_RANGE", "" }, new[] { "GT5_HUD_RADAR_POS", "" }, new[] { "GT5_HUD_RADAR_SIZE", "" }, new[] { "GT5_HUD_RADAR_STYLE", "" }, new[] { "GT5_HUD_RADAR_X", "" }, new[] { "GT5_HUD_RADAR_Y", "" }, new[] { "GT5_TELEMETRY", "" }, new[] { "GT5_TELEMETRY_ADDR", "" },
+            new[] { "GT5_MUSIC", "" }, new[] { "GT5_MUSIC_DIR", "" }, new[] { "GT5_MUSIC_SHUFFLE", "" }, new[] { "GT5_MUSIC_MENU_DIR", "" }, new[] { "GT5_MUSIC_RACE_DIR", "" }, new[] { "GT5_MUSIC_SLIDESHOW_DIR", "" }, new[] { "GT5_MUSIC_PRERACE_DIR", "" }, new[] { "GT5_MUSIC_POSTRACE_DIR", "" }, new[] { "GT5_MUSIC_FINISH_DIR", "" }, new[] { "GT5_MUSIC_DEALER_DIR", "" }, new[] { "GT5_MUSIC_DEALER_KEEP", "" }, new[] { "GT5_MUSIC_USEDCAR_DIR", "" }, new[] { "GT5_MUSIC_USEDCAR_KEEP", "" }, new[] { "GT5_MUSIC_GTAUTO_DIR", "" }, new[] { "GT5_MUSIC_GTAUTO_KEEP", "" }, new[] { "GT5_MUSIC_TUNING_DIR", "" }, new[] { "GT5_MUSIC_TUNING_KEEP", "" }, new[] { "GT5_MUSIC_REWARD_DIR", "" }, new[] { "GT5_MUSIC_REWARD_KEEP", "" }, new[] { "GT5_PHOTO_DIR", "" }, new[] { "GT5_PHOTO_CROP", "" }, new[] { "GT5_PHOTO_BORDER", "" }, new[] { "GT5_PHOTO_CAPTION", "" }, new[] { "GT5_CAMERA_PATH", "" }, new[] { "GT5_UPDATE_NEWS", "" },
+            new[] { "GT5_UNIT_POWER", "" }, new[] { "GT5_UNIT_TORQUE", "" }, new[] { "GT5_HUD_METER", "" }, new[] { "GT5_HUD_WIDE", "" }, new[] { "GT5_HUD_INPUTS", "" }, new[] { "GT5_HUD_DELTA", "" }, new[] { "GT5_HUD_RADAR", "" }, new[] { "GT5_HUD_RADAR_RANGE", "" }, new[] { "GT5_HUD_RADAR_POS", "" }, new[] { "GT5_HUD_RADAR_SIZE", "" }, new[] { "GT5_HUD_RADAR_STYLE", "" }, new[] { "GT5_HUD_RADAR_X", "" }, new[] { "GT5_HUD_RADAR_Y", "" }, new[] { "GT5_TELEMETRY", "" }, new[] { "GT5_TELEMETRY_ADDR", "" }, new[] { "GT5_LAP_POST", "" },
+            // [wlook] the look's new parts, sun glare and shadow reach, the car shadows' fade, the drift display
+            new[] { "GT5_LOOK_GRAIN", "" }, new[] { "GT5_LOOK_VIGNETTE", "" }, new[] { "GT5_LOOK_SHARPEN", "" }, new[] { "GT5_LOOK_LUT", "" }, new[] { "GT5_LOOK_LUT_MIX", "" }, new[] { "GT5_LOOK_FILE", "" },
+            new[] { "PS3_SUN_GLARE", "" }, new[] { "PS3_SHADOW_REACH", "" }, new[] { "PS3_CAR_SHADOW_FADE", "" }, new[] { "GT5_HUD_DRIFT", "" },
             new[] { "PS3_OUTSIDE_FOV", "" }, new[] { "PS3_CHASE_DIST", "" }, new[] { "PS3_CHASE_HEIGHT", "" }, new[] { "GT5_ORBIT_CAM", "" }, new[] { "PS3_USER_NAME", "" }, new[] { "GT5_DISCORD_APP", "" },
             // The Detail page (BuildDetailPage): for slow PCs. "" = the game's own.
             // <settings-gen launcher-keys detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
-            new[] { "GT5_DETAIL", "" }, new[] { "GT5_AUTO_DETAIL", "" }, new[] { "PS3_RACE_CARS", "" }, new[] { "PS3_CAR_DETAIL", "" }, new[] { "PS3_WORLD_DETAIL", "" }, new[] { "PS3_DETAIL_DIST", "" },
-            new[] { "PS3_SHADOW_DIST", "" }, new[] { "PS3_SHADOW_CASCADES", "" }, new[] { "PS3_LIGHT_SHADOWS", "" }, new[] { "PS3_SHADOW_RATE", "" }, new[] { "PS3_SHADOW_FAR_RATE", "" }, new[] { "PS3_ENVMAP_RATE", "" },
-            new[] { "PS3_WORLD_ROUGHEST", "" }, new[] { "PS3_NO_MIRROR", "" }, new[] { "PS3_NO_CROWD", "" }, new[] { "PS3_NO_WINDOW_FX", "" }, new[] { "PS3_NO_INTERIOR", "" }, new[] { "PS3_CAR_NO_SHADOW", "" },
-            new[] { "PS3_CAR_SHADOW_NEAR", "" }, new[] { "PS3_CAR_SHADOW_DIST", "" }, new[] { "PS3_CAR_SHADOW_ROUGH", "" }, new[] { "PS3_CAR_NO_REFLECT", "" }, new[] { "LD_TEX_DETAIL", "" }, new[] { "LD_TEX_FILTER", "" },
+            new[] { "GT5_DETAIL", "" }, new[] { "GT5_AUTO_DETAIL", "" }, new[] { "GT5_BSPEC_LIGHT", "" }, new[] { "PS3_RACE_CARS", "" }, new[] { "PS3_CAR_DETAIL", "" }, new[] { "PS3_WORLD_DETAIL", "" },
+            new[] { "PS3_DETAIL_DIST", "" }, new[] { "PS3_SHADOW_DIST", "" }, new[] { "PS3_SHADOW_CASCADES", "" }, new[] { "PS3_LIGHT_SHADOWS", "" }, new[] { "PS3_SHADOW_RATE", "" }, new[] { "PS3_SHADOW_FAR_RATE", "" },
+            new[] { "PS3_ENVMAP_RATE", "" }, new[] { "PS3_WORLD_ROUGHEST", "" }, new[] { "PS3_NO_MIRROR", "" }, new[] { "PS3_NO_CROWD", "" }, new[] { "PS3_NO_WINDOW_FX", "" }, new[] { "PS3_NO_INTERIOR", "" },
+            new[] { "PS3_CAR_NO_SHADOW", "" }, new[] { "PS3_CAR_SHADOW_NEAR", "" }, new[] { "PS3_CAR_SHADOW_DIST", "" }, new[] { "PS3_CAR_SHADOW_ROUGH", "" }, new[] { "PS3_CAR_NO_REFLECT", "" }, new[] { "LD_TEX_DETAIL", "" },
+            new[] { "LD_TEX_FILTER", "" }, new[] { "GT5_HEAVY_TRACKS", "" }, new[] { "PS3_DRAW_DIST", "" }, new[] { "LD_ANISO", "" },
             // </settings-gen launcher-keys detail>
             // LAN play (BuildLanPage; play.bat turns them into the game's network settings).
             new[] { "GT5_LAN", "" }, new[] { "GT5_LAN_IP", "" }, new[] { "GT5_LAN_PEERS", "" }, new[] { "GT5_LAN_ID", "" }, new[] { "GT5_LAN_PASSWORD", "" },
@@ -2848,6 +3513,477 @@ namespace Gt5Launcher
         }
     }
 
+    // ---- Original sounds (Mods page, with the GT5 Sound mod): GT5_SOUND_ORIGINAL, src\gt5_modfiles.cpp [sndorig] ----
+    // The cars whose engine sound stays the game's own while the Sound mod is on. A car's engine sound is a number
+    // (mods\car_specs.txt, which the game writes); the setting holds the numbers, so cars sharing one change together.
+    // The game keeps its own files of those numbers at a start with the Sound mod off (GT5\sounds_original) and hands
+    // them over at the starts with it on.
+    class OriginalSoundsForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        static readonly string[] Folders = { "engine", "normal0", "normal1", "normal2", "normal3", "turbo0", "turbo1", "turbo2", "turbo3" };
+        readonly Paths P;
+        readonly TextBox find;
+        readonly ListView list;
+        readonly Label state;
+        readonly List<KeyValuePair<string, int>> cars = new List<KeyValuePair<string, int>>();   // label, sound number
+        readonly Dictionary<int, int> users = new Dictionary<int, int>();                        // sound number -> cars
+        readonly HashSet<int> chosen = new HashSet<int>();
+        bool filling;
+        public bool Saved;
+        public string Value = "";
+
+        public OriginalSoundsForm(Paths p, string now)
+        {
+            P = p;
+            foreach (string part in (now ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                int n;
+                if (int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 1 && n <= 99999) chosen.Add(n);
+            }
+            Text = T.Get("os.title");
+            ClientSize = new Size(820, 640);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int x = 20, y = 16;
+            Controls.Add(new Label { Text = T.Get("os.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            var intro = new Label { Text = T.Get("os.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(780, 0), AutoSize = true };
+            Controls.Add(intro);
+            y += intro.PreferredHeight + 10;
+            LoadCars();
+            if (cars.Count == 0)
+            {
+                var nl = new Label { Text = T.Get("os.nolist"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                     MaximumSize = new Size(780, 0), AutoSize = true };
+                Controls.Add(nl);
+                y += nl.PreferredHeight + 6;
+            }
+            Controls.Add(new Label { Text = T.Get("os.find"), AutoSize = true, Location = new Point(x, y + 4) });
+            find = new TextBox { Location = new Point(x + 120, y), Width = 300, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle };
+            find.TextChanged += delegate { Fill(); };
+            Controls.Add(find);
+            y += 36;
+            list = new ListView { View = View.Details, FullRowSelect = true, CheckBoxes = true, HideSelection = false, MultiSelect = false,
+                                  BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None,
+                                  Location = new Point(x, y), Size = new Size(780, 576 - y) };
+            list.Columns.Add(T.Get("es.car"), 330);
+            list.Columns.Add(T.Get("es.soundno"), 170);
+            list.Columns.Add(T.Get("os.col.shared"), 130);
+            list.Columns.Add(T.Get("os.col.kept"), 130);
+            list.ItemChecked += delegate (object o, ItemCheckedEventArgs e)
+            {
+                if (filling || !(e.Item.Tag is int)) return;
+                int n = (int)e.Item.Tag;
+                if (e.Item.Checked == chosen.Contains(n)) return;   // the list setting its own state (made, refilled)
+                if (e.Item.Checked) chosen.Add(n); else chosen.Remove(n);
+                BeginInvoke((MethodInvoker)ShowChosen);   // every car with that sound, once this event is over
+            };
+            Controls.Add(list);
+            state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, 584), Size = new Size(520, 44),
+                                TextAlign = ContentAlignment.MiddleLeft };
+            Controls.Add(state);
+            var save = new FlatButton(T.Get("cs.save"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(540, 592), Size = new Size(120, 34) };
+            save.Click += delegate
+            {
+                var nums = new List<int>(chosen);
+                nums.Sort();
+                Value = string.Join(",", nums.ConvertAll(n => n.ToString(CultureInfo.InvariantCulture)).ToArray());
+                Saved = true;
+                Close();
+            };
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(680, 592), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(save); Controls.Add(close);
+            Fill();
+            Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } };
+        }
+
+        // mods\car_specs.txt: the label first, the engine sound number sixth.
+        void LoadCars()
+        {
+            try
+            {
+                string f = Path.Combine(P.Mods, "car_specs.txt");
+                if (!File.Exists(f)) return;
+                foreach (string line in File.ReadAllLines(f))
+                {
+                    if (line.Trim() == "" || line.StartsWith("#")) continue;
+                    var c = line.Split('\t');
+                    int n;
+                    if (c.Length < 6 || !int.TryParse(c[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > 99999) continue;
+                    cars.Add(new KeyValuePair<string, int>(c[0], n));
+                    int u; users.TryGetValue(n, out u); users[n] = u + 1;
+                }
+                cars.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+            }
+            catch { }
+        }
+
+        // Kept: the game has written one of the number's files to GT5\sounds_original (at a start with the Sound mod off).
+        bool Kept(int n)
+        {
+            try
+            {
+                string name = n.ToString("00000", CultureInfo.InvariantCulture) + ".esgx";
+                foreach (string f in Folders)
+                    if (File.Exists(Path.Combine(P.Gt5, "sounds_original", "carsound", f, name))) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        // The ticks, kept column and count as chosen says, in place.
+        void ShowChosen()
+        {
+            filling = true;
+            try
+            {
+                foreach (ListViewItem it in list.Items)
+                {
+                    int n = (int)it.Tag;
+                    bool on = chosen.Contains(n);
+                    if (it.Checked != on) it.Checked = on;
+                    it.SubItems[3].Text = on ? T.Get(Kept(n) ? "os.kept.yes" : "os.kept.no") : "";
+                }
+                ShowState();
+            }
+            finally { filling = false; }
+        }
+
+        void ShowState()
+        {
+            int carsOn = 0, keptN = 0;
+            foreach (var c in cars) if (chosen.Contains(c.Value)) carsOn++;
+            foreach (int n in chosen) if (Kept(n)) keptN++;
+            state.Text = string.Format(T.Get("os.state"), carsOn, chosen.Count, keptN);
+        }
+
+        void Fill()
+        {
+            filling = true;
+            string q = find.Text.Trim();
+            var kept = new Dictionary<int, bool>();
+            Func<int, bool> isKept = delegate (int n) { bool k; if (!kept.TryGetValue(n, out k)) kept[n] = k = Kept(n); return k; };
+            int top = 0;
+            try { if (list.TopItem != null) top = list.TopItem.Index; } catch { }
+            list.BeginUpdate();
+            list.Items.Clear();
+            foreach (var c in cars)
+            {
+                string num = c.Value.ToString(CultureInfo.InvariantCulture);
+                if (q != "" && c.Key.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && num != q) continue;
+                bool on = chosen.Contains(c.Value);
+                int u; users.TryGetValue(c.Value, out u);
+                var it = new ListViewItem(new[] { c.Key, num, u > 1 ? string.Format(T.Get("os.shared"), u - 1) : "-",
+                                                  on ? T.Get(isKept(c.Value) ? "os.kept.yes" : "os.kept.no") : "" }) { Tag = c.Value, Checked = on };
+                list.Items.Add(it);
+            }
+            list.EndUpdate();
+            if (top > 0 && top < list.Items.Count) try { list.TopItem = list.Items[top]; } catch { }
+            ShowState();
+            filling = false;
+        }
+    }
+
+    // ---- Engine swap (Mods page): the player's own engine-swap mod, GT5\mods\engine-swap\mod.json ------------------
+    // A car and the car whose engine it gets ("engine": the donor's whole ENGINE row: torque curve, rev limit, figures,
+    // engine sound), the car's own engine sound kept if ticked ("engine_sound": the car's own label) and a new weight
+    // if given. Before / after from mods\car_specs.txt, which the game writes with car_labels.txt once it has read its
+    // car database (src\gt5_carstats.cpp): the stock figures, before any other mod. A mod like any other: the Mods
+    // page's Share... makes a zip of it. Fields this window does not show are kept as they are when it saves.
+    class EngineSwapForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        public const string ModName = "engine-swap";
+        class Spec { public double Ps, Kgfm, Rpm, Kg; public string Sound = "", Drive = ""; }
+        class Swap { public string Engine = "", Weight = ""; public bool OwnSound; }
+        readonly Paths P;
+        readonly ComboBox car, donor;
+        readonly CheckBox ownSound;
+        readonly TextBox weight;
+        readonly ListView compare, list;
+        readonly Label state;
+        readonly SortedDictionary<string, Spec> specs = new SortedDictionary<string, Spec>(StringComparer.Ordinal);
+        readonly SortedDictionary<string, Swap> swaps = new SortedDictionary<string, Swap>(StringComparer.Ordinal);
+        readonly Dictionary<string, List<string>> others = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        public bool Saved;
+
+        public static string Dir(Paths p) { return Path.Combine(p.Mods, ModName); }
+
+        public EngineSwapForm(Paths p)
+        {
+            P = p;
+            Text = T.Get("es.title");
+            ClientSize = new Size(920, 700);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int x = 20, y = 16;
+            Controls.Add(new Label { Text = T.Get("es.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            var intro = new Label { Text = T.Get("es.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(880, 0), AutoSize = true };
+            Controls.Add(intro);
+            y += intro.PreferredHeight + 10;
+
+            var labels = LoadCars();
+            Func<int, ComboBox> combo = delegate (int cy)
+            {
+                var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Location = new Point(x + 170, cy), Width = 300, BackColor = Look.Panel, ForeColor = Look.Text,
+                                       FlatStyle = FlatStyle.Flat, AutoCompleteMode = AutoCompleteMode.SuggestAppend, AutoCompleteSource = AutoCompleteSource.ListItems,
+                                       MaxDropDownItems = 20 };
+                c.Items.AddRange(labels.ToArray());
+                c.TextChanged += delegate { ShowCompare(); };
+                Controls.Add(c);
+                return c;
+            };
+            Controls.Add(new Label { Text = T.Get("es.car"), AutoSize = true, Location = new Point(x, y + 4) });
+            car = combo(y);
+            y += 32;
+            Controls.Add(new Label { Text = T.Get("es.donor"), AutoSize = true, Location = new Point(x, y + 4) });
+            donor = combo(y);
+            y += 32;
+            if (labels.Count == 0)
+            {
+                var nl = new Label { Text = T.Get("es.nolist"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x + 170, y),
+                                     MaximumSize = new Size(700, 0), AutoSize = true };
+                Controls.Add(nl);
+                y += nl.PreferredHeight + 6;
+            }
+            ownSound = new CheckBox { Text = T.Get("es.ownsound"), AutoSize = true, Location = new Point(x + 170, y), ForeColor = Look.Text };
+            ownSound.CheckedChanged += delegate { ShowCompare(); };
+            Controls.Add(ownSound);
+            y += 30;
+            Controls.Add(new Label { Text = T.Get("es.weight"), AutoSize = true, Location = new Point(x, y + 4) });
+            weight = new TextBox { Location = new Point(x + 170, y), Width = 120, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle };
+            weight.TextChanged += delegate { ShowCompare(); };
+            Controls.Add(weight);
+            Controls.Add(new Label { Text = T.Get("es.weight.help"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = true, Location = new Point(x + 300, y + 4) });
+            y += 36;
+            var add = new FlatButton(T.Get("cs.add"), Look.Panel, Look.NavHot) { Location = new Point(x + 170, y), Size = new Size(180, 32) };
+            add.Click += delegate { AddSwap(); };
+            var del = new FlatButton(T.Get("cs.remove"), Look.Panel, Look.NavHot) { Location = new Point(x + 360, y), Size = new Size(180, 32) };
+            del.Click += delegate { RemoveSwap(); };
+            Controls.Add(add); Controls.Add(del);
+            y += 42;
+            // before / after: what the car has, the engine car's, and the car with the swap
+            compare = new ListView { View = View.Details, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, BackColor = Look.Panel,
+                                     ForeColor = Look.Text, BorderStyle = BorderStyle.None, Location = new Point(x, y), Size = new Size(880, 186) };
+            compare.Columns.Add("", 220);
+            compare.Columns.Add(T.Get("es.col.car"), 210);
+            compare.Columns.Add(T.Get("es.col.donor"), 210);
+            compare.Columns.Add(T.Get("es.col.after"), 220);
+            Controls.Add(compare);
+            y += 194;
+            list = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false,
+                                  BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None,
+                                  Location = new Point(x, y), Size = new Size(880, 636 - y) };
+            list.Columns.Add(T.Get("es.car"), 260);
+            list.Columns.Add(T.Get("es.donor"), 260);
+            list.Columns.Add(T.Get("es.sound"), 200);
+            list.Columns.Add(T.Get("es.weight"), 140);
+            list.SelectedIndexChanged += delegate { ShowSelected(); };
+            Controls.Add(list);
+            state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, 644), Size = new Size(600, 44),
+                                TextAlign = ContentAlignment.MiddleLeft };
+            Controls.Add(state);
+            var save = new FlatButton(T.Get("cs.save"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(640, 652), Size = new Size(120, 34) };
+            save.Click += delegate { Save(); };
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(780, 652), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(save); Controls.Add(close);
+            LoadMod();
+            Fill();
+            if (list.Items.Count > 0) list.Items[0].Selected = true;   // its figures show at once
+            ShowCompare();
+            Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } };
+        }
+
+        // The cars: mods\car_specs.txt (labels and figures), else mods\car_labels.txt (labels only).
+        List<string> LoadCars()
+        {
+            var l = new List<string>();
+            try
+            {
+                string f = Path.Combine(P.Mods, "car_specs.txt");
+                if (File.Exists(f))
+                    foreach (string line in File.ReadAllLines(f))
+                    {
+                        if (line.Trim() == "" || line.StartsWith("#")) continue;
+                        var c = line.Split('\t');
+                        if (c.Length < 7) continue;
+                        var s = new Spec { Sound = c[5], Drive = c[6] };
+                        double.TryParse(c[1], NumberStyles.Float, CultureInfo.InvariantCulture, out s.Ps);
+                        double.TryParse(c[2], NumberStyles.Float, CultureInfo.InvariantCulture, out s.Kgfm);
+                        double.TryParse(c[3], NumberStyles.Float, CultureInfo.InvariantCulture, out s.Rpm);
+                        double.TryParse(c[4], NumberStyles.Float, CultureInfo.InvariantCulture, out s.Kg);
+                        specs[c[0]] = s;
+                    }
+                if (specs.Count > 0) { l.AddRange(specs.Keys); return l; }
+                f = Path.Combine(P.Mods, "car_labels.txt");
+                if (File.Exists(f))
+                    foreach (string line in File.ReadAllLines(f))
+                        if (line.Trim() != "" && !line.StartsWith("#")) l.Add(line.Trim());
+            }
+            catch { }
+            return l;
+        }
+
+        void LoadMod()
+        {
+            try
+            {
+                string f = Path.Combine(Dir(P), "mod.json");
+                if (!File.Exists(f)) return;
+                var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(f));
+                object o;
+                var c = d != null && d.TryGetValue("cars", out o) ? o as Dictionary<string, object> : null;
+                if (c == null) return;
+                foreach (var kv in c)
+                {
+                    var f3 = kv.Value as Dictionary<string, object>;
+                    if (f3 == null) continue;
+                    var s = new Swap();
+                    if (f3.TryGetValue("engine", out o) && o is string) s.Engine = (string)o;
+                    if (f3.TryGetValue("engine_sound", out o) && o is string) s.OwnSound = (string)o == kv.Key;
+                    if (f3.TryGetValue("weight", out o) && o != null) s.Weight = Convert.ToString(o, CultureInfo.InvariantCulture);
+                    var rest = new List<string>();
+                    foreach (var fv in f3)
+                    {
+                        bool shown = fv.Key == "engine" && s.Engine != "" || fv.Key == "weight" || fv.Key == "engine_sound" && s.OwnSound;
+                        if (!shown && fv.Value != null)
+                            rest.Add(Quote(fv.Key) + ": " + (fv.Value is string ? Quote((string)fv.Value) : Convert.ToString(fv.Value, CultureInfo.InvariantCulture)));
+                    }
+                    if (rest.Count > 0) others[kv.Key] = rest;
+                    if (s.Engine != "" || s.Weight != "" || rest.Count > 0) swaps[kv.Key] = s;
+                }
+            }
+            catch (Exception e) { state.Text = e.Message; }
+        }
+
+        static string Quote(string v) { return "\"" + v.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\""; }
+        static string N(double v, string fmt) { return v > 0 ? v.ToString(fmt, CultureInfo.InvariantCulture) : "?"; }
+
+        void Fill()
+        {
+            list.BeginUpdate();
+            list.Items.Clear();
+            foreach (var kv in swaps)
+            {
+                var s = kv.Value;
+                list.Items.Add(new ListViewItem(new[] { kv.Key, s.Engine == "" ? "-" : s.Engine,
+                                                        s.Engine == "" ? "-" : T.Get(s.OwnSound ? "es.sound.own" : "es.sound.donor"),
+                                                        s.Weight == "" ? "-" : s.Weight }) { Tag = kv.Key });
+            }
+            list.EndUpdate();
+        }
+
+        // The figures of the car, of the engine's car, and of the car with that engine (and the new weight).
+        void ShowCompare()
+        {
+            Spec a, b;
+            specs.TryGetValue(car.Text.Trim(), out a);
+            specs.TryGetValue(donor.Text.Trim(), out b);
+            double w;
+            bool wSet = double.TryParse(weight.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out w) && w > 0;
+            var after = a == null ? null : new Spec { Ps = b != null ? b.Ps : a.Ps, Kgfm = b != null ? b.Kgfm : a.Kgfm, Rpm = b != null ? b.Rpm : a.Rpm,
+                                                      Kg = wSet ? w : a.Kg, Drive = a.Drive,
+                                                      Sound = b != null && !ownSound.Checked ? b.Sound : a.Sound };
+            Func<Spec, double> ppt = delegate (Spec s) { return s != null && s.Kg > 0 ? s.Ps * 1000.0 / s.Kg : 0; };
+            var rows = new[] {
+                new[] { T.Get("cs.power"), a == null ? "" : N(a.Ps, "0"), b == null ? "" : N(b.Ps, "0"), after == null ? "" : N(after.Ps, "0") },
+                new[] { T.Get("cs.torque"), a == null ? "" : N(a.Kgfm, "0.0"), b == null ? "" : N(b.Kgfm, "0.0"), after == null ? "" : N(after.Kgfm, "0.0") },
+                new[] { T.Get("cs.revlimit"), a == null ? "" : N(a.Rpm, "0"), b == null ? "" : N(b.Rpm, "0"), after == null ? "" : N(after.Rpm, "0") },
+                new[] { T.Get("cs.weight"), a == null ? "" : N(a.Kg, "0"), b == null ? "" : N(b.Kg, "0"), after == null ? "" : N(after.Kg, "0") },
+                new[] { T.Get("es.ppt"), a == null ? "" : N(ppt(a), "0"), b == null ? "" : N(ppt(b), "0"), after == null ? "" : N(ppt(after), "0") },
+                new[] { T.Get("es.drive"), a == null ? "" : a.Drive, b == null ? "" : b.Drive, after == null ? "" : after.Drive },
+                new[] { T.Get("es.soundno"), a == null ? "" : a.Sound, b == null ? "" : b.Sound, after == null ? "" : after.Sound },
+            };
+            compare.BeginUpdate();
+            compare.Items.Clear();
+            foreach (var r in rows) compare.Items.Add(new ListViewItem(r));
+            compare.EndUpdate();
+        }
+
+        void ShowSelected()
+        {
+            if (list.SelectedItems.Count == 0) return;
+            string k = (string)list.SelectedItems[0].Tag;
+            Swap s;
+            if (!swaps.TryGetValue(k, out s)) return;
+            car.Text = k;
+            donor.Text = s.Engine;
+            ownSound.Checked = s.OwnSound;
+            weight.Text = s.Weight;
+            ShowCompare();
+        }
+
+        bool Known(string k) { return car.Items.Count == 0 || car.Items.Contains(k); }
+
+        void AddSwap()
+        {
+            string k = car.Text.Trim(), e = donor.Text.Trim(), w = weight.Text.Trim().Replace(',', '.');
+            if (k == "" || k == "*") { state.Text = T.Get("cs.pick"); return; }
+            if (!Known(k)) { state.Text = string.Format(T.Get("cs.unknown"), k); return; }
+            if (e != "" && !Known(e)) { state.Text = string.Format(T.Get("cs.unknown"), e); return; }
+            if (e == k) { state.Text = T.Get("es.same"); return; }
+            double wd;
+            if (w != "" && !(double.TryParse(w, NumberStyles.Float, CultureInfo.InvariantCulture, out wd) && wd >= 1 && wd <= 65535))
+            { state.Text = string.Format(T.Get("es.badweight"), weight.Text); return; }
+            if (e == "" && w == "" && !others.ContainsKey(k)) { state.Text = T.Get("es.empty"); return; }
+            swaps[k] = new Swap { Engine = e, Weight = w, OwnSound = e != "" && ownSound.Checked };
+            Fill();
+            state.Text = string.Format(T.Get("cs.added"), k);
+        }
+
+        void RemoveSwap()
+        {
+            if (list.SelectedItems.Count == 0) { state.Text = T.Get("cs.pick"); return; }
+            swaps.Remove((string)list.SelectedItems[0].Tag);
+            others.Remove((string)list.SelectedItems[0].Tag);
+            Fill();
+        }
+
+        void Save()
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                sb.Append("{\n  \"name\": \"" + ModName + "\",\n");
+                sb.Append("  \"description\": \"Engine swaps set in the launcher (Mods > Engine swap).\",\n");
+                sb.Append("  \"default\": true,\n");
+                sb.Append("  \"cars\": {");
+                bool first = true;
+                foreach (var kv in swaps)
+                {
+                    var parts = new List<string>();
+                    if (kv.Value.Engine != "") parts.Add("\"engine\": " + Quote(kv.Value.Engine));
+                    if (kv.Value.Engine != "" && kv.Value.OwnSound) parts.Add("\"engine_sound\": " + Quote(kv.Key));
+                    double wd;
+                    if (kv.Value.Weight != "" && double.TryParse(kv.Value.Weight, NumberStyles.Float, CultureInfo.InvariantCulture, out wd))
+                        parts.Add("\"weight\": " + Math.Round(wd).ToString(CultureInfo.InvariantCulture));
+                    List<string> rest;
+                    if (others.TryGetValue(kv.Key, out rest)) parts.AddRange(rest);
+                    if (parts.Count == 0) continue;
+                    sb.Append(first ? "\n" : ",\n");
+                    sb.Append("    " + Quote(kv.Key) + ": {" + string.Join(", ", parts) + "}");
+                    first = false;
+                }
+                sb.Append(!first ? "\n  }\n}\n" : "}\n}\n");
+                Directory.CreateDirectory(Dir(P));
+                File.WriteAllText(Path.Combine(Dir(P), "mod.json"), sb.ToString(), new UTF8Encoding(false));
+                Saved = true;
+                state.Text = T.Get(!first ? "cs.saved" : "es.saved.none");
+            }
+            catch (Exception e) { state.Text = e.Message; }
+        }
+    }
+
     // ---- Event changes (Mods page): the player's own events mod, GT5\mods\event-changes\mod.json -------------------
     // Three numbers for every event of the game at once (src\gt5_modevents.cpp: the "*" entry of a mod's "events"
     // part): prize money, experience, laps. Whatever else the mod's "events" part holds (other fields of "*" and
@@ -2865,6 +4001,7 @@ namespace Gt5Launcher
         readonly Label state;
         readonly List<string> rest = new List<string>();    // "*": the fields this window does not show, as "\"field\": value"
         readonly List<string> files = new List<string>();   // the entries for single event files, as "\"file\": {...}"
+        readonly EventExtras more = new EventExtras();       // [start] the rows of class EventExtras
         public bool Saved;
 
         public static string Dir(Paths p) { return Path.Combine(p.Mods, ModName); }
@@ -2873,7 +4010,7 @@ namespace Gt5Launcher
         {
             P = p;
             Text = T.Get("ev.title");
-            ClientSize = new Size(660, 360);
+            ClientSize = new Size(660, 360 + EventExtras.Height);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
             BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
@@ -2893,6 +4030,7 @@ namespace Gt5Launcher
                 Controls.Add(boxes[i]);
                 y += 32;
             }
+            y = more.Add(this, x, y, 10 + N);
             state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, ClientSize.Height - 52), Size = new Size(350, 40),
                                 TextAlign = ContentAlignment.MiddleLeft };
             Controls.Add(state);
@@ -2924,13 +4062,17 @@ namespace Gt5Launcher
                 {
                     var fields = kv.Value as Dictionary<string, object>;
                     if (fields == null) continue;
-                    if (kv.Key != "*") { files.Add(Quote(kv.Key) + ": " + js.Serialize(fields)); continue; }
+                    if (kv.Key != "*")
+                    {
+                        if (!more.TakeFile(kv.Key, fields, js.Serialize)) files.Add(Quote(kv.Key) + ": " + js.Serialize(fields));
+                        continue;
+                    }
                     foreach (var fv in fields)
                     {
                         if (fv.Value == null) continue;
                         int i = Array.IndexOf(Fields, fv.Key);
                         if (i >= 0) boxes[i].Text = Convert.ToString(fv.Value, CultureInfo.InvariantCulture);
-                        else rest.Add(Quote(fv.Key) + ": " + Lit(fv.Value));
+                        else if (!more.TakeStar(fv.Key, fv.Value)) rest.Add(Quote(fv.Key) + ": " + Lit(fv.Value));
                     }
                 }
             }
@@ -2959,10 +4101,16 @@ namespace Gt5Launcher
                     if (v.StartsWith("X") || v.StartsWith("*")) v = "x" + v.Substring(1);
                     parts.Add("\"" + Fields[i] + "\": " + Num(v));
                 }
-                bool shown = parts.Count > 0;
+                TextBox bad;
+                var mine = more.Star(Value, Num, out bad);
+                if (bad != null) { state.Text = string.Format(T.Get("cs.bad"), bad.Text); return; }
+                parts.AddRange(mine);
+                bool shown = parts.Count > 0 || more.Shown;
                 parts.AddRange(rest);
                 var entries = new List<string>();
                 if (parts.Count > 0) entries.Add("    \"*\": {" + string.Join(", ", parts) + "}");
+                string folder = more.File();
+                if (folder != null) entries.Add("    " + folder);
                 foreach (string e in files) entries.Add("    " + e);
                 var sb = new StringBuilder();
                 sb.Append("{\n  \"name\": \"" + ModName + "\",\n");
@@ -2975,6 +4123,399 @@ namespace Gt5Launcher
                 state.Text = T.Get(shown ? "cs.saved" : "ev.saved.none");
             }
             catch (Exception e) { state.Text = e.Message; }
+        }
+    }
+
+
+    // ---- Event changes, more rows (Events window): the opponents' skill, catch-up and the start of A-Spec races -------
+    // "*": "opponents" and "catch_up" like the window's other numbers; [start] "aspec_race/*": {"start": "grid" |
+    // "rolling"} (src\gt5_modevents.cpp: only the career's races that start on the grid or rolling, never an endurance
+    // race, a licence or a special event). EventChangesForm hands this class the entries it shows when it reads the
+    // mod, and asks it for them when it saves; the other fields of the "aspec_race/*" entry (written by hand) are kept
+    // as they are.
+    class EventExtras
+    {
+        public const string StartKey = "aspec_race/*";
+        public const int Height = 190;   // what the rows add to the window
+        static readonly string[] StartVals = { "", "grid", "rolling" };
+        static readonly string[] StartNames = { "ev.start.game", "ev.start.grid", "ev.start.rolling" };
+        static readonly string[] StarFields = { "opponents", "catch_up" };
+        static readonly string[] StarNames = { "ev.opp", "ev.catch" };
+        ComboBox start;
+        readonly TextBox[] boxes = new TextBox[2];
+        readonly List<string> startRest = new List<string>();   // other fields of "aspec_race/*", kept as they are
+
+        // The rows, from y on; the y after them.
+        public int Add(Control parent, int x, int y, int tab)
+        {
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                parent.Controls.Add(new Label { Text = T.Get(StarNames[i]), AutoSize = true, Location = new Point(x, y + 4) });
+                boxes[i] = new TextBox { Location = new Point(x + 170, y), Width = 120, BackColor = Look.Panel, ForeColor = Look.Text,
+                                         BorderStyle = BorderStyle.FixedSingle, TabIndex = tab + i };
+                parent.Controls.Add(boxes[i]);
+                y += 32;
+            }
+            var oppHelp = new Label { Text = T.Get("ev.opp.help"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                      MaximumSize = new Size(620, 0), AutoSize = true };
+            parent.Controls.Add(oppHelp);
+            y += oppHelp.PreferredHeight + 10;
+            parent.Controls.Add(new Label { Text = T.Get("ev.start"), AutoSize = true, Location = new Point(x, y + 4) });
+            start = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Look.Panel, ForeColor = Look.Text,
+                                   Location = new Point(x + 170, y), Width = 240, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22, TabIndex = tab + 2 };
+            start.DrawItem += LauncherForm.DrawDarkItem;
+            foreach (string n in StartNames) start.Items.Add(T.Get(n));
+            start.SelectedIndex = 0;
+            parent.Controls.Add(start);
+            y += 34;
+            var help = new Label { Text = T.Get("ev.start.help"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                   MaximumSize = new Size(620, 0), AutoSize = true };
+            parent.Controls.Add(help);
+            return y + help.PreferredHeight + 8;
+        }
+
+        // A field of "*" this class shows: taken (true), else left to the window.
+        public bool TakeStar(string field, object value)
+        {
+            int i = Array.IndexOf(StarFields, field);
+            if (i < 0 || value == null) return false;
+            boxes[i].Text = Convert.ToString(value, CultureInfo.InvariantCulture);
+            return true;
+        }
+
+        // The "aspec_race/*" entry: taken (true), else left to the window.
+        public bool TakeFile(string key, Dictionary<string, object> fields, Func<object, string> json)
+        {
+            if (key != StartKey) return false;
+            foreach (var fv in fields)
+            {
+                if (fv.Value == null) continue;
+                if (fv.Key == "start" || fv.Key == "start_type")
+                {
+                    string v = Convert.ToString(fv.Value, CultureInfo.InvariantCulture).ToLowerInvariant();
+                    int i = v == "rolling_dl" ? 2 : Array.IndexOf(StartVals, v);
+                    if (i > 0) { start.SelectedIndex = i; continue; }
+                }
+                startRest.Add("\"" + fv.Key.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\": " + json(fv.Value));
+            }
+            return true;
+        }
+
+        // The fields of "*" to save; null with the box that is not a value (bad).
+        public List<string> Star(Regex value, Func<string, string> num, out TextBox bad)
+        {
+            bad = null;
+            var parts = new List<string>();
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                string v = boxes[i].Text.Trim().Replace(',', '.');
+                if (v == "") continue;
+                if (!value.IsMatch(v)) { bad = boxes[i]; return null; }
+                if (v.StartsWith("X") || v.StartsWith("*")) v = "x" + v.Substring(1);
+                parts.Add("\"" + StarFields[i] + "\": " + num(v));
+            }
+            return parts;
+        }
+
+        // The "aspec_race/*" entry to save, or null when there is nothing in it.
+        public string File()
+        {
+            var parts = new List<string>();
+            if (start.SelectedIndex > 0) parts.Add("\"start\": \"" + StartVals[start.SelectedIndex] + "\"");
+            parts.AddRange(startRest);
+            return parts.Count == 0 ? null : "\"" + StartKey + "\": {" + string.Join(", ", parts) + "}";
+        }
+
+        public bool Shown { get { return start.SelectedIndex > 0 || boxes[0].Text.Trim() != "" || boxes[1].Text.Trim() != ""; } }
+    }
+
+    // ---- Career (Mods page, under Save backups): the career outside the game, with scripts\career_tool.py and
+    // scripts\save_edit.py. Each part of the window is one Add... method with what belongs to it below it. The tools
+    // back the whole save up before every change and refuse while the game runs.
+    class CareerForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        const int W = 900;
+        readonly Paths P;
+        readonly Func<bool> gameRunning;
+        readonly Label state;
+        bool busy, quiet;
+
+        public static string Tool(Paths p) { return Path.Combine(p.Gt5, "scripts", "career_tool.py"); }
+
+        public CareerForm(Paths p, Func<bool> running)
+        {
+            P = p; gameRunning = running;
+            Text = T.Get("car.title");
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            ClientSize = new Size(W, 700);   // the parts below are laid out in this width; the height follows them
+            int x = 20, y = 16;
+            Controls.Add(new Label { Text = T.Get("car.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            y = Help(T.Get("car.intro"), x, y) + 6;
+            y = AddLot(x, y);
+            y = AddGifts(x, y);
+            y = AddNewGamePlus(x, y);
+            y = AddShuffle(x, y);
+            // On a short screen the window scrolls instead of running off it.
+            AutoScroll = true;
+            ClientSize = new Size(W, Math.Min(y + 70, Math.Max(400, Screen.FromPoint(Cursor.Position).WorkingArea.Height - 80)));
+            state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, y + 18), Size = new Size(720, 40),
+                                TextAlign = ContentAlignment.MiddleLeft };
+            Controls.Add(state);
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(W - 140, y + 22), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(close);
+            CancelButton = close;
+            Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } };
+        }
+
+        int Heading(string text, int x, int y)
+        {
+            Controls.Add(new Label { Text = text, Font = Look.F(11f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            return y + 28;
+        }
+
+        int Help(string text, int x, int y)
+        {
+            var l = new Label { Text = text, ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y), MaximumSize = new Size(W - 20 - x, 0), AutoSize = true };
+            Controls.Add(l);
+            return y + l.PreferredHeight + 8;
+        }
+
+        TextBox Box(int x, int y, int w, string text)
+        {
+            var b = new TextBox { Location = new Point(x, y), Width = w, Text = text, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle };
+            Controls.Add(b);
+            return b;
+        }
+
+        FlatButton Button(string text, int x, int y, int w, Action click)
+        {
+            var b = new FlatButton(text, Look.Panel, Look.NavHot) { Location = new Point(x, y), Size = new Size(w, 32) };
+            b.Click += delegate { click(); };
+            Controls.Add(b);
+            return b;
+        }
+
+        string Why(Dictionary<string, object> r, string o, string e)
+        {
+            string why = ModTools.Str(r, "why");
+            if (why == "nosave") return T.Get("save.nosave");
+            if (why == "game") return T.Get("fail.game");
+            if (why == "layout" || why == "many") return T.Get("se.layout");
+            return string.Format(T.Get("se.fail"), r != null ? ModTools.Str(r, "text") : ModTools.LastLine(o, e));
+        }
+
+        // Runs a tool; done gets its answer when it says ok, else the window says why. False: not started.
+        bool Run(List<string> args, bool change, Action<Dictionary<string, object>> done)
+        {
+            if (busy) return false;
+            if (change && gameRunning != null && gameRunning()) { state.Text = T.Get("fail.game"); return false; }
+            if (!ModTools.Ready(P, args[0])) { state.Text = T.Get("fail.update"); return false; }
+            busy = true;
+            state.Text = T.Get("se.wait");
+            args.Add("--json");
+            ModTools.Run(this, P, args, delegate (int code, string o, string e)
+            {
+                busy = false;
+                var r = ModTools.Json(o);
+                if (code != 0 || r == null || !ModTools.True(r, "ok")) { state.Text = Why(r, o, e); return; }
+                state.Text = "";
+                done(r);
+            });
+            return true;
+        }
+
+        void Saved(Dictionary<string, object> r)
+        {
+            string zip = ModTools.Str(r, "backup");
+            state.Text = zip == "" ? T.Get("se.same") : string.Format(T.Get("se.saved"), zip);
+        }
+
+        // -- The used car lot: career_tool.py used-cars and next-day -------------------------------------------------------
+        TextBox days, look;
+        ListView lot;
+
+        int AddLot(int x, int y)
+        {
+            y = Heading(T.Get("car.lot"), x, y);
+            y = Help(T.Get("car.lot.help"), x, y);
+            Controls.Add(new Label { Text = T.Get("car.days"), AutoSize = true, Location = new Point(x, y + 4) });
+            days = Box(x + 120, y, 60, "6");
+            Controls.Add(new Label { Text = T.Get("car.look"), AutoSize = true, Location = new Point(x + 200, y + 4) });
+            look = Box(x + 290, y, 250, "");
+            var show = new FlatButton(T.Get("car.show"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x + 560, y - 2), Size = new Size(120, 32) };
+            show.Click += delegate { ShowLot(); };
+            Controls.Add(show);
+            Button(T.Get("car.next"), x + 690, y - 2, 170, NextDay);
+            AcceptButton = show;
+            y += 40;
+            lot = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false,
+                                 BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None,
+                                 Location = new Point(x, y), Size = new Size(W - 40, 170) };
+            lot.Columns.Add(T.Get("car.col.day"), 130);
+            lot.Columns.Add(T.Get("car.col.car"), 380);
+            lot.Columns.Add(T.Get("car.col.km"), 110, HorizontalAlignment.Right);
+            lot.Columns.Add(T.Get("car.col.price"), 130, HorizontalAlignment.Right);
+            lot.Columns.Add("", 80);
+            Controls.Add(lot);
+            Shown += delegate { ShowLot(); };
+            return y + 184;
+        }
+
+        // after: what the window says once the list is there (the day moved on), else "".
+        void ShowLot(string after = "")
+        {
+            int n;
+            if (!int.TryParse(days.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out n) || n > 365) { state.Text = string.Format(T.Get("se.bad"), days.Text, "365"); return; }
+            var a = new List<string> { Tool(P), "used-cars", "--days", n.ToString(CultureInfo.InvariantCulture) };
+            if (look.Text.Trim() != "") { a.Add("--look-for"); a.Add(look.Text.Trim()); }
+            Run(a, false, delegate (Dictionary<string, object> r)
+            {
+                lot.BeginUpdate();
+                lot.Items.Clear();
+                var list = r.ContainsKey("days") ? r["days"] as System.Collections.ArrayList : null;
+                if (list != null)
+                    foreach (var dv in list)
+                    {
+                        var d = dv as Dictionary<string, object>;
+                        if (d == null) continue;
+                        int inDays = 0;
+                        int.TryParse(ModTools.Str(d, "in"), out inDays);
+                        string when = inDays == 0 ? T.Get("car.today") : string.Format(T.Get("car.inday"), inDays);
+                        var cars = d.ContainsKey("cars") ? d["cars"] as System.Collections.ArrayList : null;
+                        if (cars == null) continue;
+                        foreach (var cv in cars)
+                        {
+                            var c = cv as Dictionary<string, object>;
+                            if (c == null) continue;
+                            long km = 0, price = 0;
+                            long.TryParse(ModTools.Str(c, "km"), out km);
+                            long.TryParse(ModTools.Str(c, "price"), out price);
+                            lot.Items.Add(new ListViewItem(new[] { when, ModTools.Str(c, "name"), km.ToString("N0", CultureInfo.CurrentCulture),
+                                                                   price.ToString("N0", CultureInfo.CurrentCulture), ModTools.True(c, "sold") ? T.Get("car.sold") : "" }));
+                            when = "";
+                        }
+                    }
+                lot.EndUpdate();
+                if (lot.Items.Count == 0) state.Text = T.Get("car.none");
+                else if (after != "") state.Text = after;
+                else if (ModTools.Str(r, "release") != "1.00") state.Text = T.Get("car.lot.2xx");
+            });
+        }
+
+        void NextDay()
+        {
+            if (MessageBox.Show(this, T.Get("car.next.ask"), T.Get("car.lot"), MessageBoxButtons.YesNo, MessageBoxIcon.None) != DialogResult.Yes) return;
+            Run(new List<string> { Tool(P), "next-day", "--days", "1" }, true, delegate (Dictionary<string, object> r)
+            {
+                Saved(r);
+                string said = state.Text;
+                BeginInvoke((MethodInvoker)delegate { ShowLot(said); });
+            });
+        }
+
+        // -- Gifts: paint items that are not used up (save_edit.py keep-paint), horns (save_edit.py add-horn) ------------
+        CheckBox paint;
+        TextBox horn;
+
+        int AddGifts(int x, int y)
+        {
+            y = Heading(T.Get("car.gifts"), x, y);
+            paint = new CheckBox { Text = T.Get("car.paint"), AutoSize = true, Location = new Point(x, y), ForeColor = Look.Text, Enabled = false };
+            paint.CheckedChanged += delegate { if (!quiet) KeepPaint(paint.Checked); };
+            Controls.Add(paint);
+            Shown += delegate { ReadPaint(); };
+            y = Help(T.Get("car.paint.help"), x + 22, y + 26) + 4;
+            Controls.Add(new Label { Text = T.Get("car.horn"), AutoSize = true, Location = new Point(x, y + 4) });
+            horn = Box(x + 120, y, 60, "1");
+            Button(T.Get("car.horn.go"), x + 200, y - 2, 180, AddHorn);
+            return Math.Max(y + 40, Help(T.Get("car.horn.help"), x + 400, y - 2)) + 6;
+        }
+
+        void ReadPaint()
+        {
+            if (!ModTools.Ready(P, ModTools.SaveEditTool(P))) return;
+            ModTools.Run(this, P, new List<string> { ModTools.SaveEditTool(P), "keep-paint", "--json" }, delegate (int code, string o, string e)
+            {
+                var r = ModTools.Json(o);
+                if (code != 0 || r == null || !ModTools.True(r, "ok")) return;
+                quiet = true; paint.Checked = ModTools.True(r, "keep_paint"); quiet = false;
+                paint.Enabled = true;
+            });
+        }
+
+        void KeepPaint(bool on)
+        {
+            bool started = Run(new List<string> { ModTools.SaveEditTool(P), "keep-paint", on ? "--on" : "--off" }, true, delegate (Dictionary<string, object> r)
+            {
+                Saved(r);
+                quiet = true; paint.Checked = ModTools.True(r, "keep_paint"); quiet = false;
+            });
+            if (!started) { quiet = true; paint.Checked = !on; quiet = false; }   // refused before it ran
+        }
+
+        void AddHorn()
+        {
+            int n;
+            if (!int.TryParse(horn.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out n) || n < 1 || n > 278) { state.Text = T.Get("car.horn.bad"); return; }
+            Run(new List<string> { ModTools.SaveEditTool(P), "add-horn", "--horn", n.ToString(CultureInfo.InvariantCulture) }, true, Saved);
+        }
+
+        // -- New Game+: career_tool.py new-game-plus ------------------------------------------------------------------------
+        CheckBox ngpLic, ngpLv;
+
+        int AddNewGamePlus(int x, int y)
+        {
+            y = Heading(T.Get("car.ngp"), x, y);
+            y = Help(T.Get("car.ngp.help"), x, y);
+            ngpLic = new CheckBox { Text = T.Get("car.ngp.lic"), AutoSize = true, Location = new Point(x, y), ForeColor = Look.Text };
+            ngpLv = new CheckBox { Text = T.Get("car.ngp.lv"), AutoSize = true, Location = new Point(x + 220, y), ForeColor = Look.Text };
+            Controls.Add(ngpLic); Controls.Add(ngpLv);
+            Button(T.Get("car.ngp.go"), x + 560, y - 4, 300, NewGamePlus);
+            return y + 40;
+        }
+
+        void NewGamePlus()
+        {
+            if (MessageBox.Show(this, T.Get("car.ngp.ask"), T.Get("car.ngp"), MessageBoxButtons.YesNo, MessageBoxIcon.None) != DialogResult.Yes) return;
+            var a = new List<string> { Tool(P), "new-game-plus" };
+            if (ngpLic.Checked) a.Add("--licences");
+            if (ngpLv.Checked) a.Add("--levels");
+            Run(a, true, Saved);
+        }
+
+        // -- The shuffled career: career_tool.py shuffle (the events mod shuffled-career) ----------------------------------
+        TextBox seed;
+        CheckBox shufCars;
+
+        int AddShuffle(int x, int y)
+        {
+            y = Heading(T.Get("car.shuf"), x, y);
+            y = Help(T.Get("car.shuf.help"), x, y);
+            Controls.Add(new Label { Text = T.Get("car.seed"), AutoSize = true, Location = new Point(x, y + 4) });
+            seed = Box(x + 120, y, 120, new Random().Next(1, 99999).ToString(CultureInfo.InvariantCulture));
+            shufCars = new CheckBox { Text = T.Get("car.shuf.cars"), AutoSize = true, Location = new Point(x + 260, y + 2), ForeColor = Look.Text };
+            Controls.Add(shufCars);
+            Button(T.Get("car.shuf.go"), x + 560, y - 4, 300, Shuffle);
+            return y + 40;
+        }
+
+        void Shuffle()
+        {
+            int n;
+            if (!int.TryParse(seed.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out n)) { state.Text = string.Format(T.Get("se.bad"), seed.Text, "2,147,483,647"); return; }
+            var a = new List<string> { Tool(P), "shuffle", "--seed", n.ToString(CultureInfo.InvariantCulture) };
+            if (shufCars.Checked) a.Add("--prize-cars");
+            Run(a, shufCars.Checked, delegate (Dictionary<string, object> r)
+            {
+                string zip = ModTools.Str(r, "backup");
+                state.Text = zip == "" ? T.Get("car.shuf.done") : string.Format(T.Get("car.shuf.done.cars"), zip);
+            });
         }
     }
 
@@ -3722,13 +5263,437 @@ namespace Gt5Launcher
         }
     }
 
+    // ---- Save profiles (Mods page, Save backups; a line on the Play page): GT5\scripts\save_profiles.py ---------------
+    // Several saves side by side ("Main", "Testing"), one in the game at a time. The script makes every change: a switch
+    // only renames folders on the same drive, with a journal (save_profiles\switch.json) so that a switch a crash or a
+    // power cut stopped is finished at the launcher's next start or before Play. The launcher itself only reads
+    // save_profiles\profiles.json, for the Play page's line (shown when there is more than one profile).
+    static class SaveProfiles
+    {
+        public static string Script(Paths P) { return Path.Combine(P.Gt5, "scripts", "save_profiles.py"); }
+        public static string Folder(Paths P) { return Path.Combine(P.Gt5, "save_profiles"); }
+        public static bool Unfinished(Paths P)
+        {
+            try { return File.Exists(Path.Combine(Folder(P), "switch.json")); } catch { return false; }
+        }
+        // How many profiles there are, and the name of the one in the game (0 and "" before the first one is made).
+        public static int Read(Paths P, out string active)
+        {
+            active = "";
+            try
+            {
+                string f = Path.Combine(Folder(P), "profiles.json");
+                if (!File.Exists(f)) return 0;
+                var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(f, Encoding.UTF8));
+                object o;
+                var names = d != null && d.TryGetValue("names", out o) ? o as Dictionary<string, object> : null;
+                if (names == null) return 0;
+                object n;
+                if (names.TryGetValue(ModTools.Str(d, "active"), out n) && n != null) active = Convert.ToString(n, CultureInfo.InvariantCulture);
+                return names.Count;
+            }
+            catch { return 0; }
+        }
+        // The words for what the script said went wrong.
+        public static string Why(Dictionary<string, object> r, string o, string e)
+        {
+            switch (ModTools.Str(r, "why"))
+            {
+                case "game": return T.Get("fail.game");
+                case "nosave": return T.Get("save.nosave");
+                case "taken": return T.Get("sp.taken");
+                case "name": return T.Get("sp.typename");
+                case "active": return T.Get("sp.active");
+                case "space": return T.Get("sp.space");
+                case "half": return T.Get("sp.half");
+            }
+            return string.Format(T.Get("sp.fail"), r != null ? ModTools.Str(r, "text") : ModTools.LastLine(o, e));
+        }
+    }
+
+    class SaveProfilesForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        readonly Paths P;
+        readonly Func<bool> gameRunning;
+        readonly ListView list;
+        readonly TextBox name;
+        readonly Label state;
+        readonly FlatButton bNew, bCopy, bRename, bSwitch, bDelete;
+        bool busy;
+        public bool Changed;                 // something was made, renamed, deleted or switched: the pages are drawn again
+        public bool Ready { get { return !busy; } }
+
+        public SaveProfilesForm(Paths p, Func<bool> running)
+        {
+            P = p; gameRunning = running;
+            Text = T.Get("sp.title");
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int x = 20, y = 16;
+            Controls.Add(new Label { Text = T.Get("sp.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            var intro = new Label { Text = T.Get("sp.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(620, 0), AutoSize = true };
+            Controls.Add(intro);
+            y += intro.PreferredHeight + 12;
+            list = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false,
+                                  BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None,
+                                  Location = new Point(x, y), Size = new Size(620, 170) };
+            list.Columns.Add(T.Get("sp.col.name"), 300); list.Columns.Add(T.Get("sp.col.size"), 110); list.Columns.Add(T.Get("sp.col.state"), 190);
+            list.SelectedIndexChanged += delegate { Draw(); };
+            list.DoubleClick += delegate { Switch(); };
+            Controls.Add(list);
+            y += 182;
+            var nl = new Label { Text = T.Get("sp.name"), AutoSize = true, Location = new Point(x, y + 4) };
+            Controls.Add(nl);
+            name = new TextBox { Location = new Point(x + Math.Max(70, nl.PreferredWidth + 10), y), Width = 300, MaxLength = 32, BackColor = Look.Panel, ForeColor = Look.Text,
+                                 BorderStyle = BorderStyle.FixedSingle };
+            Controls.Add(name);
+            y += 30;
+            var nh = new Label { Text = T.Get("sp.namehelp"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                 MaximumSize = new Size(620, 0), AutoSize = true };
+            Controls.Add(nh);
+            y += nh.PreferredHeight + 10;
+            bNew = new FlatButton(T.Get("sp.new"), Look.Panel, Look.NavHot) { Location = new Point(x, y), Size = new Size(200, 34) };
+            bNew.Click += delegate { Make(false); };
+            bCopy = new FlatButton(T.Get("sp.copy"), Look.Panel, Look.NavHot) { Location = new Point(x + 210, y), Size = new Size(260, 34) };
+            bCopy.Click += delegate { Make(true); };
+            bRename = new FlatButton(T.Get("sp.rename"), Look.Panel, Look.NavHot) { Location = new Point(x + 480, y), Size = new Size(140, 34) };
+            bRename.Click += delegate { Rename(); };
+            Controls.Add(bNew); Controls.Add(bCopy); Controls.Add(bRename);
+            y += 44;
+            state = new Label { ForeColor = Look.Text, Font = Look.F(9.5f, FontStyle.Regular), AutoSize = false, Location = new Point(x, y), Size = new Size(620, 44),
+                                TextAlign = ContentAlignment.MiddleLeft };
+            Controls.Add(state);
+            y += 52;
+            bSwitch = new FlatButton(T.Get("sp.switch"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x, y), Size = new Size(200, 34) };
+            bSwitch.Click += delegate { Switch(); };
+            bDelete = new FlatButton(T.Get("sp.delete"), Look.Panel, Look.NavHot) { Location = new Point(x + 210, y), Size = new Size(140, 34) };
+            bDelete.Click += delegate { Delete(); };
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(x + 500, y), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(bSwitch); Controls.Add(bDelete); Controls.Add(close);
+            ClientSize = new Size(660, y + 50);
+            // A change still running finishes first (the script holds the save; closing changes nothing, but the pages
+            // would be drawn before it is done).
+            FormClosing += delegate (object s, FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; };
+            Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } Fill(null); };
+        }
+
+        Dictionary<string, object> Picked()
+        {
+            return list.SelectedItems.Count == 1 ? list.SelectedItems[0].Tag as Dictionary<string, object> : null;
+        }
+
+        void Draw()
+        {
+            var sel = Picked();
+            bool inGame = sel != null && ModTools.True(sel, "active");
+            bNew.Enabled = bCopy.Enabled = !busy;
+            bRename.Enabled = !busy && sel != null;
+            bSwitch.Enabled = bDelete.Enabled = !busy && sel != null && !inGame;
+            name.Enabled = !busy;
+        }
+
+        // The list, from the script; "said" stays in the line under the buttons (null: the line is cleared).
+        void Fill(string said)
+        {
+            busy = true; Draw();
+            string keep = "";
+            var sel = Picked();
+            if (sel != null) keep = ModTools.Str(sel, "id");
+            ModTools.Run(this, P, new List<string> { SaveProfiles.Script(P), "list", "--json" }, delegate (int code, string o, string e)
+            {
+                busy = false;
+                var r = ModTools.Json(o);
+                if (code != 0 || r == null || !ModTools.True(r, "ok")) { state.Text = SaveProfiles.Why(r, o, e); Draw(); return; }
+                list.BeginUpdate();
+                list.Items.Clear();
+                foreach (var row in ModTools.Rows(r, "profiles"))
+                {
+                    double mb = 0;
+                    double.TryParse(ModTools.Str(row, "size"), NumberStyles.Float, CultureInfo.InvariantCulture, out mb);
+                    mb /= 1048576.0;
+                    bool active = ModTools.True(row, "active"), has = ModTools.True(row, "has_save");
+                    var it = new ListViewItem(ModTools.Str(row, "name")) { Tag = row };
+                    it.SubItems.Add(has ? string.Format(CultureInfo.InvariantCulture, "{0:0.0} MB", mb) : "");
+                    it.SubItems.Add(active ? T.Get("sp.ingame") : has ? "" : T.Get("sp.nosave"));
+                    if (active) it.Font = Look.F(10f, FontStyle.Bold);
+                    list.Items.Add(it);
+                    if (ModTools.Str(row, "id") == keep) it.Selected = true;
+                }
+                list.EndUpdate();
+                state.Text = said ?? (ModTools.True(r, "unfinished") ? T.Get("sp.unfinished") : "");
+                Draw();
+            });
+        }
+
+        // The script, then the list again with what it said.
+        void Do(List<string> args, Func<Dictionary<string, object>, string> done)
+        {
+            if (busy) return;
+            if (gameRunning != null && gameRunning()) { state.Text = T.Get("fail.game"); return; }
+            busy = true; Draw();
+            state.Text = T.Get("sp.working");
+            args.Insert(0, SaveProfiles.Script(P));
+            args.Add("--json");
+            ModTools.Run(this, P, args, delegate (int code, string o, string e)
+            {
+                busy = false;
+                var r = ModTools.Json(o);
+                if (code != 0 || r == null || !ModTools.True(r, "ok")) { Fill(SaveProfiles.Why(r, o, e)); return; }
+                Changed = true;
+                string said = done(r);
+                string kept = ModTools.Str(r, "kept");
+                if (kept != "") said += " " + string.Format(T.Get("sp.kept"), kept);
+                Fill(said);
+            });
+        }
+
+        // A name nobody has yet ("Profile 2", "Profile 3"...) when the box is empty.
+        string NewName()
+        {
+            string n = name.Text.Trim();
+            if (n != "") return n;
+            var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (ListViewItem it in list.Items) taken.Add(it.Text);
+            for (int i = 2; ; i++)
+            {
+                string t = string.Format(T.Get("sp.defname"), i);
+                if (!taken.Contains(t)) return t;
+            }
+        }
+
+        void Make(bool copy)
+        {
+            string n = NewName();
+            Do(new List<string> { copy ? "copy" : "new", n }, delegate (Dictionary<string, object> r)
+            {
+                name.Text = "";
+                return string.Format(T.Get(copy ? "sp.made" : "sp.made.empty"), ModTools.Str(r, "name"));
+            });
+        }
+
+        void Rename()
+        {
+            var sel = Picked();
+            if (sel == null) { state.Text = T.Get("sp.pick"); return; }
+            if (name.Text.Trim() == "") { state.Text = T.Get("sp.typename"); name.Focus(); return; }
+            Do(new List<string> { "rename", ModTools.Str(sel, "id"), name.Text.Trim() }, delegate (Dictionary<string, object> r)
+            {
+                name.Text = "";
+                return string.Format(T.Get("sp.renamed"), ModTools.Str(r, "name"));
+            });
+        }
+
+        void Switch()
+        {
+            var sel = Picked();
+            if (sel == null) { state.Text = T.Get("sp.pick"); return; }
+            if (ModTools.True(sel, "active")) { state.Text = string.Format(T.Get("sp.same"), ModTools.Str(sel, "name")); return; }
+            Do(new List<string> { "switch", ModTools.Str(sel, "id") }, delegate (Dictionary<string, object> r)
+            {
+                return ModTools.True(r, "same") ? string.Format(T.Get("sp.same"), ModTools.Str(r, "name"))
+                                                : string.Format(T.Get("sp.switched"), ModTools.Str(r, "name"), ModTools.Str(r, "from"));
+            });
+        }
+
+        void Delete()
+        {
+            var sel = Picked();
+            if (sel == null) { state.Text = T.Get("sp.pick"); return; }
+            if (ModTools.True(sel, "active")) { state.Text = T.Get("sp.active"); return; }
+            if (MessageBox.Show(this, string.Format(T.Get("sp.del.ask"), ModTools.Str(sel, "name")), T.Get("sp.title"),
+                                MessageBoxButtons.YesNo, MessageBoxIcon.None) != DialogResult.Yes) return;
+            Do(new List<string> { "delete", ModTools.Str(sel, "id") }, delegate (Dictionary<string, object> r)
+            {
+                string z = ModTools.Str(r, "backup");
+                return z != "" ? string.Format(T.Get("sp.deleted"), ModTools.Str(r, "name"), z) : string.Format(T.Get("sp.deleted0"), ModTools.Str(r, "name"));
+            });
+        }
+    }
+
+    partial class LauncherForm
+    {
+        // Mods > Save profiles... and the Play page's button. The window lists while the game runs; it changes nothing then.
+        void OpenSaveProfiles()
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            if (!ModTools.Ready(P, SaveProfiles.Script(P))) { strip.Note("mods.saves", "fail.update"); return; }
+            bool changed;
+            using (var f = new SaveProfilesForm(P, delegate { return GameRunning() || running; })) { f.ShowDialog(this); changed = f.Changed; }
+            if (!changed) return;
+            RebuildModsPage();
+            if (playRefresh != null) playRefresh();
+        }
+
+        // The Play page: which save profile is in the game, only when there is more than one, with the window's button.
+        Action AddSaveProfileLine(Panel p, int x, int y)
+        {
+            var line = new Label { ForeColor = Look.Dim, AutoSize = true, Location = new Point(x, y), MaximumSize = new Size(700 - x, 0),
+                                   Font = Look.F(10f, FontStyle.Regular), Visible = false };
+            var open = new FlatButton(T.Get("sp.button"), Look.Panel, Look.NavHot) { Location = new Point(x, y + 26), Size = new Size(170, 32), Visible = false };
+            open.Click += delegate { OpenSaveProfiles(); };
+            p.Controls.Add(line); p.Controls.Add(open);
+            return delegate
+            {
+                string active;
+                bool show = SaveProfiles.Read(P, out active) > 1;
+                if (show) line.Text = string.Format(T.Get("sp.play"), active);
+                line.Visible = open.Visible = show;
+            };
+        }
+
+        // A switch a crash or a power cut stopped half-way (save_profiles\switch.json): finished by the script, at the
+        // launcher's start and before Play (then: what to do once it is done). Never while the game runs on it.
+        void FinishProfileSwitch(Action then)
+        {
+            if (!SaveProfiles.Unfinished(P)) { if (then != null) then(); return; }
+            if (GameRunning() || running || !ModTools.Ready(P, SaveProfiles.Script(P))) { status.Text = T.Get("sp.unfinished"); return; }
+            status.Text = T.Get("sp.working");
+            ModTools.Run(this, P, new List<string> { SaveProfiles.Script(P), "repair", "--json" }, delegate (int code, string o, string e)
+            {
+                var r = ModTools.Json(o);
+                if (code != 0 || r == null || !ModTools.True(r, "ok"))
+                {
+                    string why = ModTools.Str(r, "why");
+                    status.Text = why == "game" ? T.Get("sp.unfinished")
+                                : string.Format(T.Get("sp.repair.fail"), r != null ? ModTools.Str(r, "text") : ModTools.LastLine(o, e));
+                    return;
+                }
+                string kept = ModTools.Str(r, "kept");
+                status.Text = T.Get("sp.repaired") + (kept != "" ? " " + string.Format(T.Get("sp.kept"), kept) : "");
+                ProblemReport.Log(P, "save profiles: a switch that was cut short was finished" + (kept != "" ? " (something in the way kept in " + kept + ")" : ""));
+                if (playRefresh != null) playRefresh();
+                if (then != null) then();
+            });
+        }
+
+        // --screenshot: the Save profiles window as launcher_saveprofiles.png (with this install's profiles).
+        void SaveProfilesShot(string dir)
+        {
+            if (!ModTools.Ready(P, SaveProfiles.Script(P))) return;
+            using (var f = new SaveProfilesForm(P, null))
+            {
+                f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+                f.Show();
+                var until = DateTime.Now.AddSeconds(30);
+                do { Application.DoEvents(); Thread.Sleep(50); } while (!f.Ready && DateTime.Now < until);
+                Application.DoEvents();
+                using (var bmp = new Bitmap(f.Width, f.Height))
+                {
+                    f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                    bmp.Save(Path.Combine(dir, "launcher_saveprofiles.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+            }
+        }
+    }
+
+    // ---- [fold] A box of rows the player opens and closes (Detail page: More speed options) ----------------------------
+    // GT5/config/settings.toml: a page group with fold = true; settings_gen.py writes BeginFold before its first row and
+    // EndFold after its last. Closed, its rows are idle (RowIdle: hidden, and the rows below move up); its title is the
+    // button that opens it and says how many of its rows are set, so nothing set is out of sight unnoticed. Every start
+    // of the launcher has it closed. A help line under the title shows either way.
+    partial class LauncherForm
+    {
+        class Fold
+        {
+            public string Title; public bool Open; public FlatButton Head; public int From;
+            public readonly HashSet<string> Keys = new HashSet<string>();
+            public readonly List<Control> Ctl = new List<Control>();
+        }
+        readonly Dictionary<string, Fold> folds = new Dictionary<string, Fold>();
+        Fold foldBuilding;
+
+        int BeginFold(Panel p, string title, string help, string id, int y)
+        {
+            var f = new Fold { Title = title };
+            folds[id] = f;
+            int c0 = p.Controls.Count, y0 = y;
+            f.Head = new FlatButton("", Look.Bg, Look.NavHot) { Location = new Point(0, y + 8), Size = new Size(560, 32), TextAlign = ContentAlignment.MiddleLeft,
+                                                                Font = Look.F(10.5f, FontStyle.Bold) };
+            f.Head.Click += delegate { f.Open = !f.Open; FoldText(f); ApplyRows(); p.Invalidate(); };
+            p.Controls.Add(f.Head);
+            y += 44;
+            if (!string.IsNullOrEmpty(help)) y = AddHelp(p, help, y - 2, 0);
+            Own("fold." + id, p, c0, y0, y);
+            f.From = c0;
+            foldBuilding = f;
+            refreshers.Add(delegate { FoldText(f); });
+            return y;
+        }
+        int EndFold(Panel p, int y)
+        {
+            var f = foldBuilding; foldBuilding = null;
+            if (f == null) return y;
+            for (int i = f.From; i < p.Controls.Count; i++) f.Ctl.Add(p.Controls[i]);
+            foreach (var r in rows.Values)
+                if (r.Page == p && !r.Key.StartsWith("fold.", StringComparison.Ordinal))
+                    foreach (Control c in r.Ctl) if (f.Ctl.Contains(c)) { f.Keys.Add(r.Key); break; }
+            FoldText(f);
+            // A thin frame around what of it is shown, as a box has ([box] EndBox).
+            foreach (Control c in f.Ctl) if (c != f.Head) c.Left += BoxIndent;
+            p.Paint += delegate(object s, PaintEventArgs e)
+            {
+                int top = int.MaxValue, bottom = int.MinValue, right = 0;
+                foreach (Control c in f.Ctl)
+                    if (c.Visible) { top = Math.Min(top, c.Top); bottom = Math.Max(bottom, c.Bottom); right = Math.Max(right, c.Right); }
+                if (top == int.MaxValue) return;
+                int w = Math.Min(p.ClientSize.Width - 3, right + 12);
+                using (var pen = new Pen(Look.Line)) e.Graphics.DrawRectangle(pen, 1, top - 4, w - 1, bottom - top + 14);
+            };
+            return y + 8;
+        }
+        // RowIdle: a row in a closed box is not shown.
+        bool FoldHides(string key)
+        {
+            foreach (var f in folds.Values) if (!f.Open && f.Keys.Contains(key)) return true;
+            return false;
+        }
+        void FoldText(Fold f)
+        {
+            if (f.Head == null || f.Head.IsDisposed) return;
+            int n = 0;
+            foreach (string k in f.Keys) if ((S.Get(k) ?? "").Trim() != "") n++;
+            f.Head.Text = (f.Open ? "▾  " : "▸  ") + f.Title + (n > 0 ? "    " + string.Format(T.Get("fold.inuse"), n) : "");
+        }
+        // --screenshot: each such box open, as launcher_<page>_<box>.png, scrolled to it; then closed again.
+        void FoldShots(string dir)
+        {
+            foreach (var kv in folds)
+            {
+                Panel pg = kv.Value.Head.Parent as Panel;
+                string page = null;
+                foreach (var pk in pages) if (pk.Value == pg) page = pk.Key;
+                if (page == null) continue;
+                kv.Value.Open = true; FoldText(kv.Value); ApplyRows();
+                ShowPage(page); Application.DoEvents();
+                pg.AutoScrollPosition = new Point(0, Math.Max(0, kv.Value.Head.Top - pg.AutoScrollPosition.Y - 40)); Application.DoEvents();
+                pg.Invalidate(); Application.DoEvents();
+                using (var bmp = new Bitmap(Width, Height))
+                {
+                    DrawToBitmap(bmp, new Rectangle(0, 0, Width, Height));
+                    bmp.Save(Path.Combine(dir, "launcher_" + page.Substring(4) + "_" + kv.Key + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                pg.AutoScrollPosition = new Point(0, 0);
+                kv.Value.Open = false; FoldText(kv.Value); ApplyRows();
+            }
+        }
+    }
+
     // ---- Find mods (Mods page): the list of mods players have shared, mods-index.json in the published repository ----
     // Nothing is downloaded until the player presses Get the list (the list, a few KB, from the address the window
-    // names) or Install (that one mod's zip, from the address shown under the list: https only, no more than the size
-    // the list gives). The zip is checked here against the list's size and SHA-256, kept in downloads\mods, and
-    // installed by the main window as Install a mod (.zip) does, with --sha256 (mod_tool.py checks it once more before
-    // it reads it). A mod with a files folder is not in the list (a zip doesn't carry one). GT5_LAUNCHER_MODS_INDEX
-    // (tests): the list from that file, or from that https address, instead.
+    // names) or Install / Update (that one mod's zip, from the address shown under the list: https only, no more than
+    // the size the list gives). The zip is checked here against the list's size and SHA-256, kept in downloads\mods, and
+    // installed in this window with mod_tool.py install --sha256 (which checks it once more before it reads it); Update
+    // puts the list's newer copy over the one here (--replace). Remove deletes a mod of the list that is here, as the
+    // Mods page's own Remove does. Which mods are here, and which zip each one came from (GT5\mods\.from-list.json, kept
+    // by the launcher), tell Installed from Update. A mod with a files folder is not in the list (a zip doesn't carry
+    // one). GT5_LAUNCHER_MODS_INDEX (tests): the list from that file, or from that https address, instead.
     class ModBrowserForm : Form
     {
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
@@ -3736,15 +5701,20 @@ namespace Gt5Launcher
         const long MaxZip = 64L << 20;
         readonly Paths P;
         readonly string eboot;
+        readonly LauncherForm host;
         readonly ListView list;
         readonly Label detail, state;
-        readonly FlatButton get, install, page;
+        readonly FlatButton get, install, remove, page;
         bool busy;
-        public string Zip, Sha256;   // the mod the player installed: its zip, checked, and its SHA-256
+        Dictionary<string, LauncherForm.ModHere> here = new Dictionary<string, LauncherForm.ModHere>(StringComparer.OrdinalIgnoreCase);
+        // A mod came, went or changed while the window was open: the Mods page is made again, and for a mod that changes
+        // the game's code the launcher offers to build the game again.
+        public bool Changed, CodeChanged;
+        public bool Ready;   // the list is shown (or could not be read): for the screenshot run
 
-        public ModBrowserForm(Paths p, string ourEboot)
+        public ModBrowserForm(Paths p, string ourEboot, LauncherForm owner)
         {
-            P = p; eboot = ourEboot ?? "";
+            P = p; eboot = ourEboot ?? ""; host = owner;
             Text = T.Get("mb.title");
             ClientSize = new Size(820, 660);
             StartPosition = FormStartPosition.CenterParent;
@@ -3761,27 +5731,34 @@ namespace Gt5Launcher
             get = new FlatButton(T.Get("mb.get"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x, y), Size = new Size(200, 34) };
             get.Click += delegate { GetList(); };
             Controls.Add(get);
+            var listed = new Label { Text = T.Get("mb.listed"), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular), AutoSize = false,
+                                     Location = new Point(x + 214, y), Size = new Size(566, 34), TextAlign = ContentAlignment.MiddleLeft };
+            Controls.Add(listed);
             y += 44;
             list = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, BackColor = Look.Panel, ForeColor = Look.Text,
                                   BorderStyle = BorderStyle.None, Location = new Point(x, y), Size = new Size(780, 250), HeaderStyle = ColumnHeaderStyle.Nonclickable };
-            list.Columns.Add(T.Get("mb.col.name"), 220); list.Columns.Add(T.Get("mb.col.by"), 120); list.Columns.Add(T.Get("mb.col.ver"), 70);
-            list.Columns.Add(T.Get("mb.col.what"), 180); list.Columns.Add(T.Get("mb.col.for"), 170);
+            list.Columns.Add(T.Get("mb.col.name"), 180); list.Columns.Add(T.Get("mb.col.by"), 100); list.Columns.Add(T.Get("mb.col.ver"), 62);
+            list.Columns.Add(T.Get("mb.col.what"), 140); list.Columns.Add(T.Get("mb.col.size"), 62, HorizontalAlignment.Right);
+            list.Columns.Add(T.Get("mb.col.for"), 130); list.Columns.Add(T.Get("mb.col.here"), 100);
             list.SelectedIndexChanged += delegate { ShowPicked(); };
             Controls.Add(list);
             y += 258;
             detail = new Label { ForeColor = Look.Text, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y), Size = new Size(780, ClientSize.Height - 64 - y) };
             Controls.Add(detail);
-            state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, ClientSize.Height - 52), Size = new Size(390, 42),
+            state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, ClientSize.Height - 52), Size = new Size(300, 42),
                                 TextAlign = ContentAlignment.MiddleLeft };
             Controls.Add(state);
-            install = new FlatButton(T.Get("mb.install"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(420, ClientSize.Height - 48), Size = new Size(120, 34), Enabled = false };
+            install = new FlatButton(T.Get("mb.install"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(330, ClientSize.Height - 48), Size = new Size(110, 34), Enabled = false };
             install.Click += delegate { Install(); };
-            page = new FlatButton(T.Get("mb.page"), Look.Panel, Look.NavHot) { Location = new Point(550, ClientSize.Height - 48), Size = new Size(140, 34), Enabled = false };
+            remove = new FlatButton(T.Get("addon.remove"), Look.Panel, Look.NavHot) { Location = new Point(450, ClientSize.Height - 48), Size = new Size(100, 34), Enabled = false };
+            remove.Click += delegate { Remove(); };
+            page = new FlatButton(T.Get("mb.page"), Look.Panel, Look.NavHot) { Location = new Point(560, ClientSize.Height - 48), Size = new Size(130, 34), Enabled = false };
             page.Click += delegate { OpenPage(); };
             var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(700, ClientSize.Height - 48), Size = new Size(100, 34) };
             close.Click += delegate { Close(); };
-            Controls.Add(install); Controls.Add(page); Controls.Add(close);
+            Controls.Add(install); Controls.Add(remove); Controls.Add(page); Controls.Add(close);
             Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } };
+            FormClosing += delegate (object s, FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; state.Text = T.Get("mb.wait.close"); } };
         }
 
         static string Source()
@@ -3825,6 +5802,14 @@ namespace Gt5Launcher
             return string.Join(", ", l.ToArray());
         }
 
+        static long ZipSize(Dictionary<string, object> d)
+        {
+            long size;
+            return long.TryParse(ModTools.Str(d, "size"), NumberStyles.None, CultureInfo.InvariantCulture, out size) ? size : 0;
+        }
+
+        static string Kb(long bytes) { return Math.Max(1, (bytes + 1023) / 1024).ToString("N0", CultureInfo.InvariantCulture) + " KB"; }
+
         // Whether it is for this copy of the game (its lists name this EBOOT), any copy, or another; with its maker's words.
         string ForWhat(Dictionary<string, object> d)
         {
@@ -3838,12 +5823,36 @@ namespace Gt5Launcher
             return fits == "" ? words : words == "" ? fits : fits + " (" + words + ")";
         }
 
+        // The entry's mod here: null when it isn't. update: the list has another copy of it (its zip's SHA-256 differs
+        // from the one it was installed from, or, for a mod that came some other way, its version does).
+        LauncherForm.ModHere Here(Dictionary<string, object> e, out bool update)
+        {
+            update = false;
+            LauncherForm.ModHere h;
+            if (e == null || !here.TryGetValue(Txt(e, "name", 48), out h)) return null;
+            string sha = ModTools.Str(e, "sha256").ToLowerInvariant(), ver = Txt(e, "version", 20);
+            update = h.Sha != "" ? h.Sha != sha : ver != "" && ver != h.Version;
+            return h;
+        }
+
+        string HereText(Dictionary<string, object> e)
+        {
+            bool update;
+            var h = Here(e, out update);
+            if (h == null) return "";
+            if (!update) return T.Get("mb.here.yes");
+            string ver = Txt(e, "version", 20);
+            return ver != "" ? string.Format(T.Get("mb.here.up"), ver) : T.Get("mb.update");
+        }
+
         Dictionary<string, object> Picked() { return list.SelectedItems.Count == 1 ? list.SelectedItems[0].Tag as Dictionary<string, object> : null; }
 
-        void GetList()
+        internal void PickFirst() { if (list.Items.Count > 0) list.Items[0].Selected = true; }
+
+        internal void GetList()
         {
             if (busy) return;
-            busy = true; get.Enabled = false; install.Enabled = false;
+            busy = true; get.Enabled = false; install.Enabled = false; remove.Enabled = false;
             state.Text = T.Get("mb.wait");
             string src = Source();
             var th = new Thread(delegate ()
@@ -3865,7 +5874,7 @@ namespace Gt5Launcher
                     }
                 }
                 catch (Exception e) { err = e.Message; }
-                try { BeginInvoke((MethodInvoker)delegate { busy = false; get.Enabled = true; Fill(json, err); }); } catch { }
+                try { BeginInvoke((MethodInvoker)delegate { busy = false; get.Enabled = true; Fill(json, err); Ready = true; }); } catch { }
             });
             th.IsBackground = true;
             th.Start();
@@ -3873,7 +5882,7 @@ namespace Gt5Launcher
 
         void Fill(string json, string err)
         {
-            list.Items.Clear(); detail.Text = ""; install.Enabled = false; page.Enabled = false;
+            list.Items.Clear(); detail.Text = ""; install.Enabled = false; remove.Enabled = false; page.Enabled = false;
             if (err != null) { state.Text = string.Format(T.Get("mb.fail"), err); return; }
             Dictionary<string, object> d = null;
             try { d = new JavaScriptSerializer { MaxJsonLength = 8 << 20 }.Deserialize<Dictionary<string, object>>(json); }
@@ -3884,6 +5893,7 @@ namespace Gt5Launcher
                 state.Text = string.Format(T.Get("mb.fail"), "{\"format\": 1, \"mods\": [...]}");
                 return;
             }
+            here = host.ModsHere();
             list.BeginUpdate();
             foreach (object x in (System.Collections.IEnumerable)o)
             {
@@ -3895,7 +5905,9 @@ namespace Gt5Launcher
                 it.SubItems.Add(Txt(e, "author", 60));
                 it.SubItems.Add(Txt(e, "version", 20));
                 it.SubItems.Add(Changes(e));
+                it.SubItems.Add(ZipSize(e) > 0 ? Kb(ZipSize(e)) : "");
                 it.SubItems.Add(ForWhat(e));
+                it.SubItems.Add(HereText(e));
                 it.Tag = e;
                 list.Items.Add(it);
             }
@@ -3903,18 +5915,35 @@ namespace Gt5Launcher
             state.Text = list.Items.Count == 0 ? T.Get("mb.none") : string.Format(T.Get("mb.count"), list.Items.Count);
         }
 
+        // The Here column again, after a mod came or went.
+        void Refresh(string keepState)
+        {
+            here = host.ModsHere();
+            foreach (ListViewItem it in list.Items)
+            {
+                var e = it.Tag as Dictionary<string, object>;
+                if (e != null) it.SubItems[6].Text = HereText(e);
+            }
+            ShowPicked();
+            if (keepState != null) state.Text = keepState;
+        }
+
         void ShowPicked()
         {
             var e = Picked();
-            install.Enabled = e != null && !busy;
+            bool update;
+            var h = Here(e, out update);
+            install.Text = T.Get(h != null && update ? "mb.update" : "mb.install");
+            install.Enabled = e != null && !busy && (h == null || update);
+            remove.Enabled = e != null && !busy && h != null;
             page.Enabled = e != null && Https(Txt(e, "page", 300));
             if (e == null) { detail.Text = ""; return; }
             string zip = Txt(e, "zip", 400), desc = Txt(e, "description", 300);
-            long size;
-            long.TryParse(ModTools.Str(e, "size"), NumberStyles.None, CultureInfo.InvariantCulture, out size);
             var sb = new StringBuilder();
             if (desc != "") sb.Append(desc).Append(Environment.NewLine).Append(Environment.NewLine);
-            sb.Append(Https(zip) ? string.Format(T.Get("mb.from"), Math.Max(1, (size + 1023) / 1024).ToString("N0", CultureInfo.InvariantCulture), Host(zip)) : T.Get("mb.https"));
+            if (h != null)
+                sb.Append(string.Format(T.Get(update ? "mb.d.update" : "mb.d.here"), h.Version != "" ? h.Version : "-", h.Folder)).Append(Environment.NewLine);
+            sb.Append(Https(zip) ? string.Format(T.Get("mb.from"), Math.Max(1, (ZipSize(e) + 1023) / 1024).ToString("N0", CultureInfo.InvariantCulture), Host(zip)) : T.Get("mb.https"));
             sb.Append(Environment.NewLine).Append(zip);
             detail.Text = sb.ToString();
         }
@@ -3927,21 +5956,35 @@ namespace Gt5Launcher
             try { Process.Start(u); } catch { }
         }
 
-        // That one mod's zip: https only, no larger than the list says, then its size and SHA-256 against the list's.
+        void Busy(bool on)
+        {
+            busy = on; get.Enabled = !on;
+            if (on) { install.Enabled = false; remove.Enabled = false; }
+            else ShowPicked();
+        }
+
+        // That one mod's zip: https only, no larger than the list says, then its size and SHA-256 against the list's;
+        // then mod_tool.py installs it (over the copy here for an update).
         void Install()
         {
             var e = Picked();
             if (e == null || busy) return;
+            bool update;
+            var h = Here(e, out update);
+            if (h != null && !update) return;
             string url = Txt(e, "zip", 400), name = Txt(e, "name", 48), want = ModTools.Str(e, "sha256").ToLowerInvariant();
-            long size;
+            string title = Txt(e, "title", 80) != "" ? Txt(e, "title", 80) : name, ver = Txt(e, "version", 20);
+            long size = ZipSize(e);
             if (!Https(url)) { state.Text = T.Get("mb.https"); return; }
-            if (!Regex.IsMatch(name, "^[a-z0-9][a-z0-9-]{0,47}$") || !Regex.IsMatch(want, "^[0-9a-f]{64}$")
-                || !long.TryParse(ModTools.Str(e, "size"), NumberStyles.None, CultureInfo.InvariantCulture, out size) || size <= 0 || size > MaxZip)
+            if (!Regex.IsMatch(name, "^[a-z0-9][a-z0-9-]{0,47}$") || !Regex.IsMatch(want, "^[0-9a-f]{64}$") || size <= 0 || size > MaxZip)
             {
                 state.Text = T.Get("mb.bad");
                 return;
             }
-            busy = true; install.Enabled = false; get.Enabled = false;
+            // A mod of that name in a folder of another name came some other way: Update would put a second copy beside it.
+            if (h != null && !h.Folder.Equals(name, StringComparison.OrdinalIgnoreCase)) { state.Text = string.Format(T.Get("mb.there"), name); return; }
+            if (h != null && host.GameIsRunning()) { state.Text = T.Get("fail.game"); return; }
+            Busy(true);
             state.Text = string.Format(T.Get("mb.dl"), Host(url));
             string dir = Path.Combine(P.Root, "downloads", "mods"), file = Path.Combine(dir, name + ".zip"), part = file + ".part";
             var th = new Thread(delegate ()
@@ -3992,17 +6035,317 @@ namespace Gt5Launcher
                 {
                     BeginInvoke((MethodInvoker)delegate
                     {
-                        busy = false; get.Enabled = true; ShowPicked();
-                        if (err != null) { state.Text = string.Format(T.Get("mb.dlfail"), err); return; }
-                        if (bad) { state.Text = T.Get("mb.bad"); return; }
-                        Zip = file; Sha256 = want;
-                        Close();
+                        if (err != null) { Busy(false); state.Text = string.Format(T.Get("mb.dlfail"), err); return; }
+                        if (bad) { Busy(false); state.Text = T.Get("mb.bad"); return; }
+                        Put(file, want, name, title, ver, url, h != null);
                     });
                 }
                 catch { }
             });
             th.IsBackground = true;
             th.Start();
+        }
+
+        // The zip checked and in downloads\mods: mod_tool.py checks it against the list's SHA-256 and this copy of the
+        // game and puts it in GT5\mods (over the mod here when it is an update).
+        void Put(string zip, string sha, string name, string title, string ver, string url, bool replace)
+        {
+            state.Text = T.Get("mods.in.wait");
+            var args = new List<string> { ModTools.Tool(P), "install", zip, "--json", "--sha256", sha };
+            if (replace) args.Add("--replace");
+            ModTools.Run(this, P, args, delegate (int code, string o, string err)
+            {
+                Busy(false);
+                var r = ModTools.Json(o);
+                if (code != 0 || r == null || !ModTools.True(r, "ok"))
+                {
+                    string why = ModTools.Str(r, "why");
+                    state.Text = why == "hash" ? T.Get("mb.bad") : why == "there" ? string.Format(T.Get("mb.there"), name)
+                               : ModTools.Why(r, "mods.in.f.", "mods.in.f.other", o, err);
+                    return;
+                }
+                host.RecordListed(ModTools.Str(r, "name") != "" ? ModTools.Str(r, "name") : name, sha, ver, url);
+                Changed = true;
+                object fits;
+                bool other = r.TryGetValue("fits", out fits) && fits is bool && !(bool)fits;
+                if (ModTools.True(r, "code") && !other) CodeChanged = true;
+                Refresh(other ? T.Get("mods.in.other")
+                        : string.Format(T.Get(ModTools.True(r, "code") ? "mb.in.code" : replace ? "mb.up.done" : "mb.in.done"), title));
+            });
+        }
+
+        void Remove()
+        {
+            var e = Picked();
+            if (e == null || busy) return;
+            bool update;
+            var h = Here(e, out update);
+            if (h == null) return;
+            string title = Txt(e, "title", 80) != "" ? Txt(e, "title", 80) : h.Folder;
+            if (MessageBox.Show(this, string.Format(T.Get("mb.rm.ask"), title, h.Folder), T.Get("mods.rm.title"), MessageBoxButtons.YesNo, MessageBoxIcon.None,
+                                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            string err = host.RemoveListed(h);
+            if (err != null) { state.Text = err; return; }
+            Changed = true;
+            if (h.Code) CodeChanged = true;
+            Refresh(string.Format(T.Get("mb.rm.done"), title));
+        }
+    }
+
+    // ---- Mod profiles (Mods page): named sets of mods, and the race code (scripts\mod_profile.py) ----------------------
+    // The race code is made from what the mods that are on change in a race (car values, the game's code and data, game
+    // files, and which of two wins where they overlap): players compare it before a LAN race. Copy puts this PC's whole
+    // list on the clipboard ("GT5 mods for racing 7F3K-QX2M: light-fiat:1a2b3c ..."), and Compare takes a friend's code
+    // or list and says what differs. A profile keeps which mods are on under a name (GT5\mods\profiles.json); Use turns
+    // those on and every other mod off (the switches are the launcher's settings: mod_profile.py answers which, with
+    // --no-settings, and the launcher sets them) and puts their order first.
+    class ModProfilesForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        readonly Paths P;
+        readonly LauncherForm host;
+        readonly Label code, codeMods, result, state;
+        readonly TextBox friend, name;
+        readonly ListBox profiles;
+        readonly FlatButton copy, compare, use, del, save;
+        readonly List<Dictionary<string, object>> rows = new List<Dictionary<string, object>>();
+        string text = "";
+        int working;
+        public bool Changed;      // the switches or the order changed: the Mods page is made again
+        public bool Ready;        // the code and the list are shown: for the screenshot run
+
+        public ModProfilesForm(Paths p, LauncherForm owner)
+        {
+            P = p; host = owner;
+            Text = T.Get("mp.title");
+            ClientSize = new Size(760, 650);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int x = 20, y = 16, w = 720;
+            Controls.Add(new Label { Text = T.Get("mp.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            var intro = new Label { Text = T.Get("mp.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(w, 0), AutoSize = true };
+            Controls.Add(intro);
+            y += intro.PreferredHeight + 12;
+            Controls.Add(new Label { Text = T.Get("mp.code"), Font = Look.F(11f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 28;
+            code = new Label { Text = "", Font = new Font("Consolas", 18f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(x, y) };
+            Controls.Add(code);
+            copy = new FlatButton(T.Get("mp.copy"), Look.Panel, Look.NavHot) { Location = new Point(x + 200, y + 2), Size = new Size(200, 32), Enabled = false };
+            copy.Click += delegate { Copy(); };
+            Controls.Add(copy);
+            y += 42;
+            codeMods = new Label { Text = T.Get("mp.working"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                   MaximumSize = new Size(w, 0), AutoSize = true };
+            Controls.Add(codeMods);
+            y += 44;
+            Controls.Add(new Label { Text = T.Get("mp.friend"), AutoSize = true, ForeColor = Look.Text, Location = new Point(x, y + 4) });
+            friend = new TextBox { MaxLength = 4000, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle,
+                                   Location = new Point(x + 200, y), Width = 390 };
+            Controls.Add(friend);
+            compare = new FlatButton(T.Get("mp.compare"), Look.Panel, Look.NavHot) { Location = new Point(x + 600, y - 2), Size = new Size(120, 30) };
+            compare.Click += delegate { Compare(); };
+            friend.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Compare(); } };
+            Controls.Add(compare);
+            y += 36;
+            result = new Label { Text = "", ForeColor = Look.Text, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y), Size = new Size(w, 58) };
+            Controls.Add(result);
+            y += 62;
+            Controls.Add(new Label { Text = T.Get("mp.list"), Font = Look.F(11f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 28;
+            profiles = new ListBox { BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None, Location = new Point(x, y),
+                                     Size = new Size(w - 130, 120), IntegralHeight = false };
+            profiles.SelectedIndexChanged += delegate { Picked(); };
+            profiles.DoubleClick += delegate { Use(); };
+            Controls.Add(profiles);
+            use = new FlatButton(T.Get("mp.use"), Look.Panel, Look.NavHot) { Location = new Point(x + w - 120, y), Size = new Size(120, 34), Enabled = false };
+            use.Click += delegate { Use(); };
+            del = new FlatButton(T.Get("mp.delete"), Look.Panel, Look.NavHot) { Location = new Point(x + w - 120, y + 42), Size = new Size(120, 34), Enabled = false };
+            del.Click += delegate { Delete(); };
+            Controls.Add(use); Controls.Add(del);
+            y += 128;
+            Controls.Add(new Label { Text = T.Get("mp.name"), AutoSize = true, ForeColor = Look.Text, Location = new Point(x, y + 4) });
+            name = new TextBox { MaxLength = 40, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle,
+                                 Location = new Point(x + 200, y), Width = 260 };
+            name.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Save(); } };
+            Controls.Add(name);
+            save = new FlatButton(T.Get("mp.save"), Look.Panel, Look.NavHot) { Location = new Point(x + 470, y - 2), Size = new Size(250, 30) };
+            save.Click += delegate { Save(); };
+            Controls.Add(save);
+            y += 36;
+            var help = new Label { Text = T.Get("mp.help"), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular), Location = new Point(x, y),
+                                   MaximumSize = new Size(w, 0), AutoSize = true };
+            Controls.Add(help);
+            state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, ClientSize.Height - 52),
+                                Size = new Size(w - 140, 42), TextAlign = ContentAlignment.MiddleLeft };
+            Controls.Add(state);
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(x + w - 120, ClientSize.Height - 48), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(close);
+            Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } };
+            Load += delegate { Again(); };
+        }
+
+        string Script() { return Path.Combine(P.Gt5, "scripts", "mod_profile.py"); }
+
+        // mod_profile.py with the mods that are on now as the launcher has them (--on, one each; --on "" for none).
+        void Run(List<string> args, Action<Dictionary<string, object>, string> done)
+        {
+            var a = new List<string> { Script() };
+            a.AddRange(args);
+            a.Add("--json");
+            var on = host.ModsOn();
+            if (on.Count == 0) { a.Add("--on"); a.Add(""); }
+            foreach (string f in on) { a.Add("--on"); a.Add(f); }
+            working++;
+            Action<int, string, string> cb = delegate (int c, string o, string e)
+            {
+                working--;
+                var r = ModTools.Json(o);
+                if (c != 0 || r == null || !ModTools.True(r, "ok")) done(null, r != null && ModTools.Str(r, "text") != "" ? ModTools.Str(r, "text") : ModTools.LastLine(o, e));
+                else done(r, null);
+            };
+            if (Program.Screenshot) { int c; string o, e; ModTools.Exec(P, a, out c, out o, out e); cb(c, o, e); }
+            else ModTools.Run(this, P, a, cb);
+        }
+
+        // The code and the list again.
+        void Again()
+        {
+            Run(new List<string> { "code" }, delegate (Dictionary<string, object> r, string err)
+            {
+                if (r == null) { code.Text = "?"; codeMods.Text = string.Format(T.Get("mp.fail"), err); copy.Enabled = false; Done(); return; }
+                code.Text = ModTools.Str(r, "code");
+                text = ModTools.Str(r, "text");
+                copy.Enabled = text != "";
+                var names = new List<string>();
+                foreach (var m in ModTools.Rows(r, "mods"))
+                    names.Add(ModTools.Str(m, "name") + (ModTools.Str(m, "version") != "" ? " " + ModTools.Str(m, "version") : ""));
+                codeMods.Text = names.Count == 0 ? T.Get("mp.none") : string.Format(T.Get("mp.counts"), string.Join(", ", names.ToArray()));
+                Done();
+            });
+            Run(new List<string> { "list" }, delegate (Dictionary<string, object> r, string err)
+            {
+                string keep = profiles.SelectedIndex >= 0 && profiles.SelectedIndex < rows.Count ? ModTools.Str(rows[profiles.SelectedIndex], "name") : "";
+                rows.Clear(); profiles.Items.Clear();
+                if (r == null) { state.Text = string.Format(T.Get("mp.fail"), err); Done(); return; }
+                foreach (var pr in ModTools.Rows(r, "profiles"))
+                {
+                    rows.Add(pr);
+                    object on;
+                    int n = pr.TryGetValue("on", out on) && on is System.Collections.ICollection ? ((System.Collections.ICollection)on).Count : 0;
+                    object miss;
+                    int m = pr.TryGetValue("missing", out miss) && miss is System.Collections.ICollection ? ((System.Collections.ICollection)miss).Count : 0;
+                    string line = ModTools.Str(pr, "name") + "   -   " + string.Format(T.Get("mp.n"), n);
+                    if (ModTools.Str(pr, "code") != "") line += "   -   " + ModTools.Str(pr, "code");
+                    if (m > 0) line += "   -   " + string.Format(T.Get("mp.missing"), m);
+                    if (ModTools.True(pr, "now")) line += "   " + T.Get("mp.now");
+                    profiles.Items.Add(line);
+                }
+                int i = rows.FindIndex(d => ModTools.Str(d, "name") == keep && keep != "");
+                if (i >= 0) profiles.SelectedIndex = i;
+                if (rows.Count == 0) state.Text = T.Get("mp.empty");
+                Picked();
+                Done();
+            });
+        }
+
+        void Done() { if (working == 0) Ready = true; }
+
+        void Picked()
+        {
+            bool one = profiles.SelectedIndex >= 0 && profiles.SelectedIndex < rows.Count;
+            use.Enabled = one; del.Enabled = one;
+            if (!one) return;
+            var pr = rows[profiles.SelectedIndex];
+            var on = new List<string>();
+            object o;
+            if (pr.TryGetValue("on", out o) && o is System.Collections.IEnumerable && !(o is string))
+                foreach (object x in (System.Collections.IEnumerable)o) on.Add(Convert.ToString(x, CultureInfo.InvariantCulture));
+            name.Text = ModTools.Str(pr, "name");
+            state.Text = on.Count == 0 ? T.Get("mp.pnone") : string.Format(T.Get("mp.pmods"), string.Join(", ", on.ToArray()));
+        }
+
+        void Copy()
+        {
+            if (text == "") return;
+            try { Clipboard.SetText(text); state.Text = T.Get("mp.copied"); } catch (Exception e) { state.Text = e.Message; }
+        }
+
+        void Compare()
+        {
+            string t = friend.Text.Trim();
+            if (t == "") { result.Text = T.Get("mp.c.empty"); return; }
+            result.Text = T.Get("mp.working");
+            Run(new List<string> { "compare", t }, delegate (Dictionary<string, object> r, string err)
+            {
+                if (r == null) { result.Text = err; return; }
+                if (ModTools.True(r, "same")) { result.Text = string.Format(T.Get("mp.c.same"), ModTools.Str(r, "mine")); return; }
+                var sb = new StringBuilder(string.Format(T.Get("mp.c.not"), ModTools.Str(r, "mine"), ModTools.Str(r, "theirs") != "" ? ModTools.Str(r, "theirs") : "?"));
+                foreach (var k in new[] { "only_mine", "only_theirs", "differ" })
+                {
+                    var l = new List<string>();
+                    object o;
+                    if (r.TryGetValue(k, out o) && o is System.Collections.IEnumerable && !(o is string))
+                        foreach (object x in (System.Collections.IEnumerable)o) l.Add(Convert.ToString(x, CultureInfo.InvariantCulture));
+                    if (l.Count > 0) sb.Append(" ").Append(string.Format(T.Get("mp.c." + k), string.Join(", ", l.ToArray())));
+                }
+                if (ModTools.True(r, "order")) sb.Append(" ").Append(T.Get("mp.c.order"));
+                if (!ModTools.True(r, "list")) sb.Append(" ").Append(T.Get("mp.c.codeonly"));
+                result.Text = sb.ToString();
+            });
+        }
+
+        void Save()
+        {
+            string n = name.Text.Trim();
+            if (n == "") { state.Text = T.Get("mp.noname"); name.Focus(); return; }
+            Run(new List<string> { "save", n }, delegate (Dictionary<string, object> r, string err)
+            {
+                if (r == null) { state.Text = string.Format(T.Get("mp.fail"), err); return; }
+                Again();
+                state.Text = string.Format(T.Get(ModTools.True(r, "replaced") ? "mp.saved.again" : "mp.saved"), n);
+            });
+        }
+
+        void Use()
+        {
+            if (profiles.SelectedIndex < 0 || profiles.SelectedIndex >= rows.Count) return;
+            string n = ModTools.Str(rows[profiles.SelectedIndex], "name");
+            Run(new List<string> { "use", n, "--no-settings" }, delegate (Dictionary<string, object> r, string err)
+            {
+                if (r == null) { state.Text = string.Format(T.Get("mp.fail"), err); return; }
+                object sw;
+                var set = new Dictionary<string, string>();
+                if (r.TryGetValue("switches", out sw) && sw is Dictionary<string, object>)
+                    foreach (var kv in (Dictionary<string, object>)sw) set[kv.Key] = Convert.ToString(kv.Value, CultureInfo.InvariantCulture);
+                host.SetModSwitches(set);
+                Changed = true;
+                var missing = new List<string>();
+                object o;
+                if (r.TryGetValue("missing", out o) && o is System.Collections.IEnumerable && !(o is string))
+                    foreach (object x in (System.Collections.IEnumerable)o) missing.Add(Convert.ToString(x, CultureInfo.InvariantCulture));
+                Again();
+                state.Text = string.Format(T.Get("mp.used"), n) + (missing.Count > 0 ? " " + string.Format(T.Get("mp.used.missing"), string.Join(", ", missing.ToArray())) : "");
+            });
+        }
+
+        void Delete()
+        {
+            if (profiles.SelectedIndex < 0 || profiles.SelectedIndex >= rows.Count) return;
+            string n = ModTools.Str(rows[profiles.SelectedIndex], "name");
+            if (MessageBox.Show(this, string.Format(T.Get("mp.del.ask"), n), T.Get("mp.delete"), MessageBoxButtons.YesNo, MessageBoxIcon.None,
+                                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            Run(new List<string> { "delete", n }, delegate (Dictionary<string, object> r, string err)
+            {
+                if (r == null) { state.Text = string.Format(T.Get("mp.fail"), err); return; }
+                profiles.SelectedIndex = -1;
+                Again();
+                state.Text = string.Format(T.Get("mp.deleted"), n);
+            });
         }
     }
 
@@ -4583,6 +6926,416 @@ namespace Gt5Launcher
         }
     }
 
+    // ---- [lapfile] Laps to Discord (Game page; the game writes the laps with "Note my laps for Discord", GT5_LAP_POST) ---
+    // The game (GT5\src\gt5_telemetry.cpp [lapfile]) appends every whole lap the player drives to GT5\laps\laps.txt:
+    // "<UTC time>\t<lap ms>\tcourse=<code>\tcars=<n>\tlaps=<n>\tmetres=<m>" (all but the first two only when known).
+    // This window lists them and, on the player's click, sends one to the Workshop Discord bot (a free Cloudflare
+    // Worker; its code is not in this repository):
+    //   GET  /api/challenge                      the running time trial: track, course label, car, best
+    //   POST /api/link {"code"}                  the code /link gave in Discord -> {"token", "name"} (kept in .gt5\laps)
+    //   POST /api/lap  {"ms","track","course","car","input","assists"} with the token -> {"posted","message"}
+    //   POST /api/unlink                         the token stops working
+    // Sent: the lap time, the challenge's track and car (the player ticks that the lap was driven there; when the lap
+    // file names the course, a lap on another one can't be sent), and the input and assists they pick. Nothing else:
+    // no name, no file, nothing about the PC. The bot marks these laps as sent from the game (no screenshot), keeps
+    // one link per Discord user, and limits how often laps come.
+    // Course names come from the save's own course table through ghosts.py ("courses"), as the Ghost laps window does.
+    class LapsForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        const string BotDefault = "https://workshop-roles.lack-age-im.workers.dev";
+        // GT5_LAPS_URL: another bot address, for testing against a stand-in.
+        static string BotUrl { get { string u = Environment.GetEnvironmentVariable("GT5_LAPS_URL"); return string.IsNullOrEmpty(u) ? BotDefault : u.TrimEnd('/'); } }
+        public static string LapFile(Paths p) { return Path.Combine(p.Gt5, "laps", "laps.txt"); }
+        static string Dir(Paths p) { return Path.Combine(p.Root ?? p.Gt5, ".gt5", "laps"); }
+
+        public class Lap { public DateTime When; public int Ms, Cars; public string Course = "", Line = ""; }
+        class Course { public string Label = "", Name = ""; public bool Reverse; }
+
+        readonly Paths P;
+        readonly Label linkState, chal, state, empty;
+        readonly TextBox codeBox;
+        readonly FlatButton linkBtn, unlinkBtn, post;
+        readonly ListView list;
+        readonly ComboBox input, assists;
+        readonly CheckBox sure;
+        readonly List<Lap> laps = new List<Lap>();
+        readonly HashSet<string> posted = new HashSet<string>();
+        readonly Dictionary<string, Course> courses = new Dictionary<string, Course>();
+        Dictionary<string, object> challenge;
+        string token = "", linkedAs = "";
+        int busy;
+
+        public LapsForm(Paths p)
+        {
+            P = p;
+            Text = T.Get("lp.title");
+            ClientSize = new Size(760, 616);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int x = 20, y = 16;
+            Controls.Add(new Label { Text = T.Get("lp.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            var intro = new Label { Text = T.Get("lp.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(720, 0), AutoSize = true };
+            Controls.Add(intro);
+            y += intro.PreferredHeight + 12;
+
+            // The link: a code from /link once, then "Linked as ..." with Unlink.
+            linkState = new Label { AutoSize = false, Size = new Size(330, 26), Location = new Point(x, y + 4), TextAlign = ContentAlignment.MiddleLeft };
+            codeBox = new TextBox { Location = new Point(x + 340, y + 2), Size = new Size(140, 28), CharacterCasing = CharacterCasing.Upper, MaxLength = 12,
+                                    BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle, Font = Look.F(11f, FontStyle.Bold) };
+            codeBox.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Link(); } };
+            linkBtn = new FlatButton(T.Get("lp.link"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x + 490, y), Size = new Size(110, 32) };
+            linkBtn.Click += delegate { Link(); };
+            unlinkBtn = new FlatButton(T.Get("lp.unlink"), Look.Panel, Look.NavHot) { Location = new Point(x + 340, y), Size = new Size(140, 32), Visible = false };
+            unlinkBtn.Click += delegate { Unlink(); };
+            Controls.Add(linkState); Controls.Add(codeBox); Controls.Add(linkBtn); Controls.Add(unlinkBtn);
+            y += 44;
+
+            // The running time trial, as the bot's board has it.
+            chal = new Label { AutoSize = false, Size = new Size(720, 44), Location = new Point(x, y), Font = Look.F(10f, FontStyle.Bold) };
+            Controls.Add(chal);
+            y += 50;
+
+            list = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false,
+                                  BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None,
+                                  Location = new Point(x, y), Size = new Size(720, 200) };
+            list.Columns.Add(T.Get("lp.col.time"), 120); list.Columns.Add(T.Get("lp.col.when"), 170);
+            list.Columns.Add(T.Get("lp.col.track"), 300); list.Columns.Add("", 110);
+            empty = new Label { ForeColor = Look.Dim, AutoSize = false, Size = new Size(680, 66), Location = new Point(14, 40), BackColor = Look.Panel, Visible = false,
+                                Text = T.Get("lp.none") };
+            list.Controls.Add(empty);
+            list.SelectedIndexChanged += delegate { Enable(); };
+            Controls.Add(list);
+            y += 212;
+
+            Controls.Add(new Label { Text = T.Get("lp.input"), AutoSize = true, Location = new Point(x, y + 5) });
+            input = Combo(x + 130, y, new[] { new Choice("", T.Get("lp.unsaid")), new Choice("pad", T.Get("lp.pad")),
+                                              new Choice("wheel", T.Get("lp.wheel")), new Choice("keyboard", T.Get("lp.keyboard")) });
+            Controls.Add(new Label { Text = T.Get("lp.assists"), AutoSize = true, Location = new Point(x + 360, y + 5) });
+            assists = Combo(x + 470, y, new[] { new Choice("", T.Get("lp.unsaid")), new Choice("off", T.Get("lp.off")), new Choice("on", T.Get("lp.on")) });
+            y += 40;
+            sure = new CheckBox { AutoSize = false, Size = new Size(720, 26), Location = new Point(x, y), ForeColor = Look.Text, Visible = false };
+            sure.CheckedChanged += delegate { Enable(); };
+            Controls.Add(sure);
+            y += 34;
+            post = new FlatButton(T.Get("lp.post"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x, y), Size = new Size(160, 34), Enabled = false };
+            post.Click += delegate { Post(); };
+            state = new Label { ForeColor = Look.Text, Font = Look.F(9.5f, FontStyle.Regular), AutoSize = false, Location = new Point(x + 172, y - 6), Size = new Size(548, 46),
+                                TextAlign = ContentAlignment.MiddleLeft };
+            Controls.Add(post); Controls.Add(state);
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(620, 568), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(close);
+
+            LoadLink();
+            ShowLink();
+            if (Program.Screenshot) Example();
+            Fill();
+            Shown += delegate
+            {
+                try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { }
+                if (Program.Screenshot) return;
+                Fetch();
+                Names();
+            };
+        }
+
+        ComboBox Combo(int x, int y, Choice[] items)
+        {
+            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(x, y), Width = 220, BackColor = Look.Panel, ForeColor = Look.Text,
+                                    FlatStyle = FlatStyle.Flat, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22 };
+            cb.DrawItem += LauncherForm.DrawDarkItem;   // dark, as the pages' lists
+            cb.Items.AddRange(items);
+            cb.SelectedIndex = 0;
+            Controls.Add(cb);
+            return cb;
+        }
+
+        // ---- the lap file and the link, on this PC ----
+        // The newest laps first. A time already listed is left out: a replay shows a lap again and the game can't tell.
+        public static List<Lap> ReadLaps(Paths p, int max)
+        {
+            var o = new List<Lap>();
+            var seen = new HashSet<int>();
+            try
+            {
+                string f = LapFile(p);
+                if (!File.Exists(f)) return o;
+                string[] lines = File.ReadAllLines(f, Encoding.UTF8);
+                for (int i = lines.Length - 1; i >= 0 && o.Count < max; i--)
+                {
+                    string[] c = lines[i].Trim().Split('\t');
+                    DateTime when; int ms;
+                    if (c.Length < 2 || !DateTime.TryParse(c[0], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out when) ||
+                        !int.TryParse(c[1], NumberStyles.None, CultureInfo.InvariantCulture, out ms) || ms < 5000 || ms > 30 * 60000 || !seen.Add(ms)) continue;
+                    var l = new Lap { When = when, Ms = ms, Line = lines[i].Trim() };
+                    for (int k = 2; k < c.Length; k++)
+                    {
+                        if (c[k].StartsWith("course=", StringComparison.Ordinal)) l.Course = c[k].Substring(7);
+                        else if (c[k].StartsWith("cars=", StringComparison.Ordinal)) int.TryParse(c[k].Substring(5), out l.Cars);
+                    }
+                    o.Add(l);
+                }
+            }
+            catch { }
+            return o;
+        }
+
+        public static string LapText(int ms) { return string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}.{2:000}", ms / 60000, ms / 1000 % 60, ms % 1000); }
+
+        void LoadLink()
+        {
+            token = ""; linkedAs = "";
+            if (Program.Screenshot) { token = "-"; linkedAs = "Driver"; return; }
+            try
+            {
+                string f = Path.Combine(Dir(P), "link.txt");
+                if (File.Exists(f))
+                {
+                    string[] l = File.ReadAllLines(f, Encoding.UTF8);
+                    if (l.Length >= 1) token = l[0].Trim();
+                    if (l.Length >= 2) linkedAs = l[1].Trim();
+                }
+                string pf = Path.Combine(Dir(P), "posted.txt");
+                if (File.Exists(pf)) foreach (string s in File.ReadAllLines(pf, Encoding.UTF8)) posted.Add(s.Trim());
+            }
+            catch { }
+        }
+
+        void SaveLink()
+        {
+            try
+            {
+                Directory.CreateDirectory(Dir(P));
+                string f = Path.Combine(Dir(P), "link.txt");
+                if (token == "") { if (File.Exists(f)) File.Delete(f); }
+                else File.WriteAllLines(f, new[] { token, linkedAs }, new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        void ShowLink()
+        {
+            bool on = token != "";
+            linkState.Text = on ? string.Format(T.Get("lp.linked"), linkedAs == "" ? "?" : linkedAs) : T.Get("lp.code");
+            codeBox.Visible = !on; linkBtn.Visible = !on; unlinkBtn.Visible = on;
+            Enable();
+        }
+
+        // The screenshot's example: three laps and a challenge (nothing of this PC, nothing fetched).
+        void Example()
+        {
+            challenge = new Dictionary<string, object> { { "track", "Tsukuba Circuit" }, { "course", "tsukuba" }, { "car", "Honda CR-Z α '10" }, { "best_ms", 64012 } };
+            courses["176093659215"] = new Course { Label = "tsukuba", Name = "Tsukuba Circuit" };
+            ShowChallenge();
+        }
+
+        void Fill()
+        {
+            laps.Clear();
+            if (Program.Screenshot)
+            {
+                var now = DateTime.UtcNow;
+                laps.Add(new Lap { When = now.AddMinutes(-2), Ms = 64512, Cars = 1, Course = "176093659215", Line = "a" });
+                laps.Add(new Lap { When = now.AddMinutes(-4), Ms = 65230, Cars = 1, Course = "176093659215", Line = "b" });
+                laps.Add(new Lap { When = now.AddMinutes(-6), Ms = 66004, Cars = 1, Course = "176093659215", Line = "c" });
+            }
+            else laps.AddRange(ReadLaps(P, 30));
+            list.BeginUpdate();
+            list.Items.Clear();
+            foreach (var l in laps)
+            {
+                var it = new ListViewItem(LapText(l.Ms));
+                it.SubItems.Add(l.When.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+                Course c;
+                string where = l.Course != "" && courses.TryGetValue(l.Course, out c) ? c.Name : "";
+                if (OtherTrack(l)) where += (where == "" ? "" : " · ") + T.Get("lp.other");
+                if (l.Cars > 1) where += (where == "" ? "" : " · ") + string.Format(T.Get("lp.cars"), l.Cars);
+                it.SubItems.Add(where);
+                it.SubItems.Add(posted.Contains(l.Line) ? T.Get("lp.posted") : "");
+                if (OtherTrack(l)) it.ForeColor = Look.Dim;
+                list.Items.Add(it);
+            }
+            if (list.Items.Count > 0) list.Items[0].Selected = true;
+            list.EndUpdate();
+            empty.Visible = laps.Count == 0;
+            Enable();
+        }
+
+        // The lap file named the course and it isn't the challenge's: that lap can't be sent.
+        bool OtherTrack(Lap l)
+        {
+            Course c;
+            if (challenge == null || l.Course == "" || !courses.TryGetValue(l.Course, out c)) return false;
+            string want = PS(challenge, "course");
+            if (want == "") return false;
+            return c.Label != want || c.Reverse != PB(challenge, "reverse");
+        }
+
+        Lap Selected() { return list.SelectedIndices.Count == 1 && list.SelectedIndices[0] < laps.Count ? laps[list.SelectedIndices[0]] : null; }
+
+        void Enable()
+        {
+            var l = Selected();
+            post.Enabled = busy == 0 && token != "" && l != null && challenge != null && sure.Checked && !OtherTrack(l);
+            linkBtn.Enabled = unlinkBtn.Enabled = busy == 0;
+        }
+
+        // Course names from the save (ghosts.py courses), when the lap file has course codes and the tool is there.
+        void Names()
+        {
+            bool any = false;
+            foreach (var l in laps) if (l.Course != "") any = true;
+            string script = Path.Combine(P.Gt5, "scripts", "ghosts.py");
+            if (!any || !File.Exists(script) || !File.Exists(ModTools.Py(P))) return;
+            string usr;
+            string title = TracksForm.GameId(P, out usr);
+            var a = new List<string> { script, "--save", Path.Combine(P.Gt5, "hdd0", "game") };
+            if (title != "") { a.Add("--title-id"); a.Add(title); }
+            a.Add("courses");
+            ModTools.Run(this, P, a, delegate (int code, string o, string e)
+            {
+                if (IsDisposed || code != 0) return;
+                try
+                {
+                    var d = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(o) as Dictionary<string, object>;
+                    if (d == null) return;
+                    foreach (var kv in d)
+                    {
+                        var c = kv.Value as Dictionary<string, object>;
+                        if (c != null) courses[kv.Key] = new Course { Label = PS(c, "label"), Name = PS(c, "name"), Reverse = PB(c, "reverse") };
+                    }
+                }
+                catch { }
+                Fill();
+            });
+        }
+
+        // ---- the bot ----
+        // One request on a worker thread; done gets (HTTP status or 0, the JSON answer or null) on this window's thread.
+        void Call(string method, string path, Dictionary<string, object> body, string auth, Action<int, Dictionary<string, object>> done)
+        {
+            busy++; Enable();
+            string url = BotUrl + path;
+            string json = body == null ? null : new JavaScriptSerializer().Serialize(body);
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                int status = 0; string text = null;
+                try
+                {
+                    ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;   // TLS 1.2
+                    var req = (HttpWebRequest)WebRequest.Create(url);
+                    req.Method = method; req.Timeout = 10000; req.ReadWriteTimeout = 10000; req.UserAgent = "GT5Launcher";
+                    if (auth != "") req.Headers["Authorization"] = "Bearer " + auth;
+                    if (json != null)
+                    {
+                        byte[] b = Encoding.UTF8.GetBytes(json);
+                        req.ContentType = "application/json"; req.ContentLength = b.Length;
+                        using (var s = req.GetRequestStream()) s.Write(b, 0, b.Length);
+                    }
+                    else if (method == "POST") req.ContentLength = 0;
+                    try
+                    {
+                        using (var resp = (HttpWebResponse)req.GetResponse())
+                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) { status = (int)resp.StatusCode; text = sr.ReadToEnd(); }
+                    }
+                    catch (WebException we)
+                    {   // 4xx and 5xx answers still say why: {"error": "..."}
+                        var r = we.Response as HttpWebResponse;
+                        if (r == null) throw;
+                        using (r) using (var sr = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { status = (int)r.StatusCode; text = sr.ReadToEnd(); }
+                    }
+                }
+                catch { status = 0; text = null; }
+                Dictionary<string, object> d = null;
+                try { if (text != null) d = new JavaScriptSerializer().DeserializeObject(text) as Dictionary<string, object>; } catch { }
+                try { BeginInvoke((MethodInvoker)delegate { busy--; if (!IsDisposed) { done(status, d); Enable(); } }); } catch { }
+            });
+        }
+
+        static string Said(int status, Dictionary<string, object> d)
+        {
+            if (status == 0 || d == null) return T.Get("lp.offline");
+            string e = PS(d, "error");
+            if (e == "") e = PS(d, "message");
+            return e != "" ? e : T.Get("lp.failed");
+        }
+        static string PS(Dictionary<string, object> d, string k) { object o; return d != null && d.TryGetValue(k, out o) && o != null ? Convert.ToString(o, CultureInfo.InvariantCulture) : ""; }
+        static bool PB(Dictionary<string, object> d, string k) { object o; return d != null && d.TryGetValue(k, out o) && o is bool && (bool)o; }
+
+        void ShowChallenge()
+        {
+            int bm;
+            chal.Text = string.Format(T.Get("lp.chal"), PS(challenge, "track"), PS(challenge, "car")) +
+                        (int.TryParse(PS(challenge, "best_ms"), out bm) && bm > 0 ? "\n" + string.Format(T.Get("lp.best"), LapText(bm)) : "");
+            sure.Text = string.Format(T.Get("lp.sure"), PS(challenge, "track"), PS(challenge, "car"));
+            sure.Visible = true;
+        }
+
+        void Fetch()
+        {
+            chal.Text = T.Get("lp.asking");
+            Call("GET", "/api/challenge", null, "", delegate (int status, Dictionary<string, object> d)
+            {
+                challenge = null; sure.Visible = false; sure.Checked = false;
+                if (status != 200 || d == null) chal.Text = T.Get("lp.offline");
+                else if (PS(d, "track") == "") chal.Text = T.Get("lp.nochal");
+                else { challenge = d; ShowChallenge(); }
+                Fill();
+            });
+        }
+
+        void Link()
+        {
+            string code = Regex.Replace(codeBox.Text ?? "", "[^A-Za-z0-9]", "").ToUpperInvariant();
+            if (code.Length != 8) { state.Text = T.Get("lp.code.bad"); return; }
+            state.Text = T.Get("lp.asking");
+            Call("POST", "/api/link", new Dictionary<string, object> { { "code", code } }, "", delegate (int status, Dictionary<string, object> d)
+            {
+                if (status != 200 || PS(d, "token") == "") { state.Text = Said(status, d); return; }
+                token = PS(d, "token"); linkedAs = PS(d, "name");
+                SaveLink(); ShowLink(); codeBox.Text = "";
+                state.Text = string.Format(T.Get("lp.linked"), linkedAs);
+            });
+        }
+
+        void Unlink()
+        {
+            string old = token;
+            token = ""; linkedAs = ""; SaveLink(); ShowLink();
+            state.Text = T.Get("lp.unlinked");
+            if (old != "") Call("POST", "/api/unlink", null, old, delegate (int status, Dictionary<string, object> d) { });
+        }
+
+        void Post()
+        {
+            var l = Selected();
+            if (l == null || challenge == null || OtherTrack(l)) return;
+            var body = new Dictionary<string, object> { { "ms", l.Ms }, { "track", PS(challenge, "track") }, { "car", PS(challenge, "car") } };
+            Course c;
+            if (l.Course != "" && courses.TryGetValue(l.Course, out c) && c.Label != "") body["course"] = c.Label;
+            string inp = ((Choice)input.SelectedItem).Value, ast = ((Choice)assists.SelectedItem).Value;
+            if (inp != "") body["input"] = inp;
+            if (ast != "") body["assists"] = ast;
+            state.Text = T.Get("lp.asking");
+            Call("POST", "/api/lap", body, token, delegate (int status, Dictionary<string, object> d)
+            {
+                if (status == 401) { token = ""; linkedAs = ""; SaveLink(); ShowLink(); }
+                state.Text = Said(status, d);
+                if (status == 200 && PB(d, "posted"))
+                {
+                    posted.Add(l.Line);
+                    try { Directory.CreateDirectory(Dir(P)); File.AppendAllText(Path.Combine(Dir(P), "posted.txt"), l.Line + "\r\n", new UTF8Encoding(false)); } catch { }
+                    Fetch();
+                }
+            });
+        }
+    }
+
     // ---- Ghost laps (Mods page, when "Ghost sharing" is ticked): GT5\scripts\ghosts.py ---------------------------------
     // A ghost is a one-lap replay Time Trial saved (USRDIR\replay\replayNNNN.dat) with its row in the game's replay list
     // (system.db, t_replay_files, onelap = 1). The script does the work through the install's Python: "list" (JSON),
@@ -4894,6 +7647,729 @@ namespace Gt5Launcher
     }
 
 
+    // ---- Cars for friends (Mods page, when "Car sharing" is ticked): GT5\scripts\car_share.py ------------------------
+    // A garage car becomes a small .gt5car file (its row of the save's garage, byte for byte) or a 6-letter code (the
+    // file kept by the ghost code service); the friend's launcher puts it into their garage under a new number. The
+    // script does the save work and the backups: "list" (JSON), "upload <id> [--give]", "download <code>",
+    // "export <id> <file> [--give]", "import <file>". Given: the car leaves this garage, and a copy of the file stays
+    // in GT5\cars\given. The same game version only (1.00 or 2.xx), which the script checks.
+    class CarShareForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        readonly Paths P;
+        readonly Func<bool> gameRunning;
+        readonly ListView list;
+        readonly Label state, empty;
+        readonly TextBox codeBox, addBox;
+        readonly CheckBox give;
+        readonly FlatButton copy;
+        readonly List<Control> acts = new List<Control>();
+        string line = "";
+        bool haveSave;
+        int pending, writing;
+        public int Added;
+        public bool Ready { get { return pending == 0; } }
+        public string Said { get { return state.Text; } }
+        public string Script { get { return Path.Combine(P.Gt5, "scripts", "car_share.py"); } }
+
+        public CarShareForm(Paths p, Func<bool> running)
+        {
+            P = p; gameRunning = running;
+            Text = T.Get("fc.title");
+            ClientSize = new Size(760, 640);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int x = 20, y = 16;
+            Controls.Add(new Label { Text = T.Get("fc.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            var intro = new Label { Text = T.Get("fc.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(720, 0), AutoSize = true, UseMnemonic = false };
+            Controls.Add(intro);
+            y += intro.PreferredHeight + 12;
+            list = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false,
+                                  BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None,
+                                  Location = new Point(x, y), Size = new Size(720, Math.Max(120, 380 - y)) };
+            list.Columns.Add(T.Get("fc.col.no"), 60); list.Columns.Add(T.Get("fc.col.car"), 330);
+            list.Columns.Add(T.Get("fc.col.colour"), 70); list.Columns.Add(T.Get("fc.col.pp"), 60); list.Columns.Add(T.Get("fc.col.note"), 190);
+            empty = new Label { ForeColor = Look.Dim, AutoSize = false, Size = new Size(680, 60), Location = new Point(14, 40), BackColor = Look.Panel, Visible = false };
+            list.Controls.Add(empty);
+            Controls.Add(list);
+
+            // Send: share (a copy) or give (the car leaves), as a code or as a file.
+            give = new CheckBox { Text = T.Get("fc.give"), AutoSize = true, Location = new Point(x, 392), ForeColor = Look.Text };
+            Controls.Add(give);
+            var send = new FlatButton(T.Get("fc.code"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x, 422), Size = new Size(200, 34) };
+            send.Click += delegate { Send(); };
+            codeBox = new TextBox { ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Look.Bg, ForeColor = Look.Text, Font = Look.F(16f, FontStyle.Bold),
+                                    Location = new Point(x + 216, 425), Size = new Size(120, 30), TabStop = false };
+            copy = new FlatButton(T.Get("gh.copy"), Look.Panel, Look.NavHot) { Location = new Point(x + 346, 422), Size = new Size(200, 34), Enabled = false };
+            copy.Click += delegate { Copy(); };
+            var save = new FlatButton(T.Get("fc.export"), Look.Panel, Look.NavHot) { Location = new Point(x + 556, 422), Size = new Size(164, 34) };
+            save.Click += delegate { Export(); };
+            Controls.Add(send); Controls.Add(codeBox); Controls.Add(copy); Controls.Add(save);
+
+            // Get: a friend's code or file.
+            var addLabel = new Label { Text = T.Get("fc.add.label"), AutoSize = true, Location = new Point(x, 480) };
+            Controls.Add(addLabel);
+            int ax = x + Math.Max(200, addLabel.PreferredWidth + 10);
+            addBox = new TextBox { Location = new Point(ax, 476), Size = new Size(120, 28), CharacterCasing = CharacterCasing.Upper, MaxLength = 2000,
+                                   BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle, Font = Look.F(12f, FontStyle.Bold) };
+            addBox.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCode(addBox.Text, null); } };
+            var add = new FlatButton(T.Get("fc.add"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(ax + 130, 472), Size = new Size(170, 34) };
+            add.Click += delegate { AddCode(addBox.Text, null); };
+            var load = new FlatButton(T.Get("fc.import"), Look.Panel, Look.NavHot) { Location = new Point(x + 556, 472), Size = new Size(164, 34) };
+            load.Click += delegate { Import(); };
+            Controls.Add(addBox); Controls.Add(add); Controls.Add(load);
+
+            state = new Label { ForeColor = Look.Text, Font = Look.F(9.5f, FontStyle.Regular), AutoSize = false, Location = new Point(x, 520), Size = new Size(720, 58),
+                                TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+            Controls.Add(state);
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(620, 590), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(close);
+            acts.Add(send); acts.Add(save); acts.Add(add); acts.Add(load); acts.Add(give);
+            Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } Fill(); };
+            FormClosing += delegate (object s, FormClosingEventArgs e)
+            {
+                if (writing > 0 && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; state.Text = T.Get("trk.busy"); }
+            };
+        }
+
+        bool Tool()
+        {
+            if (ModTools.Ready(P, Script)) return true;
+            state.Text = T.Get("fc.noscript");
+            return false;
+        }
+
+        // car_share.py with these arguments (--json added); done gets (exit code, its answer, output, errors).
+        void Run(List<string> args, bool writes, Action<int, Dictionary<string, object>, string, string> done)
+        {
+            pending++;
+            if (writes) writing++;
+            foreach (var c in acts) c.Enabled = false;
+            var a = new List<string> { Script };
+            a.AddRange(args);
+            a.Add("--json");
+            ModTools.Run(this, P, a, delegate (int code, string o, string e)
+            {
+                pending--;
+                if (writes) writing--;
+                if (pending == 0) foreach (var c in acts) c.Enabled = true;
+                if (!IsDisposed) done(code, ModTools.Json(o), o, e);
+            });
+        }
+
+        static bool Ok(int code, Dictionary<string, object> r) { return code == 0 && r != null && ModTools.True(r, "ok"); }
+        static string Why(Dictionary<string, object> r, string o, string e) { return ModTools.Why(r, "fc.why.", "trk.fail", o, e); }
+
+        public void Fill()
+        {
+            if (!Tool()) { Put(new List<Dictionary<string, object>>()); return; }
+            state.Text = T.Get("trk.working");
+            Run(new List<string> { "list" }, false, delegate (int code, Dictionary<string, object> r, string o, string e)
+            {
+                haveSave = Ok(code, r);
+                if (!haveSave) { state.Text = Why(r, o, e); Put(new List<Dictionary<string, object>>()); return; }
+                if (state.Text == T.Get("trk.working")) state.Text = "";
+                Put(ModTools.Rows(r, "cars"));
+            });
+        }
+
+        void Put(List<Dictionary<string, object>> rows)
+        {
+            string keep = list.SelectedItems.Count > 0 ? (string)list.SelectedItems[0].Tag : null;
+            list.BeginUpdate();
+            list.Items.Clear();
+            foreach (var r in rows)
+            {
+                string id = ModTools.Str(r, "id");
+                if (id == "") continue;
+                var it = new ListViewItem(id) { Tag = id };
+                it.SubItems.Add(ModTools.Str(r, "name"));
+                it.SubItems.Add(ModTools.Str(r, "colour"));
+                it.SubItems.Add(ModTools.Str(r, "pp"));
+                string note = !ModTools.True(r, "can_share") ? string.Format(T.Get("fc.cant"), ModTools.Str(r, "why"))
+                            : ModTools.True(r, "in_use") ? T.Get("fc.drive") : ModTools.True(r, "friend") ? T.Get("fc.friend") : "";
+                it.SubItems.Add(note);
+                if (!ModTools.True(r, "can_share")) it.ForeColor = Look.Dim;
+                it.SubItems[0].Tag = ModTools.True(r, "can_give") ? "give" : ModTools.True(r, "can_share") ? "share" : "";
+                list.Items.Add(it);
+                if (id == keep) it.Selected = true;
+            }
+            list.EndUpdate();
+            empty.Text = T.Get(haveSave ? "fc.none" : "trk.nodata");
+            empty.Visible = list.Items.Count == 0 && state.Text != T.Get("trk.working");
+            if (list.Items.Count > 0 && list.SelectedItems.Count == 0) list.Items[0].Selected = true;
+        }
+
+        // The picked car's number, or null (and says why not).
+        string Picked(bool giving)
+        {
+            if (list.SelectedItems.Count == 0) { state.Text = T.Get("fc.pick"); return null; }
+            var it = list.SelectedItems[0];
+            string can = it.SubItems[0].Tag as string ?? "";
+            if (can == "") { state.Text = it.SubItems[4].Text; return null; }
+            if (giving && can != "give") { state.Text = T.Get("fc.cantgive"); return null; }
+            if (giving && gameRunning != null && gameRunning()) { state.Text = T.Get("fc.game"); return null; }
+            if (giving && MessageBox.Show(this, string.Format(T.Get("fc.give.ask"), it.SubItems[1].Text), T.Get("fc.title"),
+                                          MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return null;
+            return (string)it.Tag;
+        }
+
+        void Send()
+        {
+            if (!Tool()) return;
+            bool giving = give.Checked;
+            string id = Picked(giving);
+            if (id != null) SendCar(id, giving, null);
+        }
+
+        // done (tests): the sentence the window shows.
+        public void SendCar(string id, bool giving, Action<string> done)
+        {
+            state.Text = T.Get("gh.sending");
+            var args = new List<string> { "upload", id };
+            if (giving) args.Add("--give");
+            Run(args, giving, delegate (int code, Dictionary<string, object> r, string o, string e)
+            {
+                string c = Ok(code, r) ? ModTools.Str(r, "code") : "";
+                if (c.Length != 6) state.Text = Why(r, o, e);
+                else
+                {
+                    var car = r.ContainsKey("car") ? r["car"] as Dictionary<string, object> : null;
+                    codeBox.Text = c; copy.Enabled = true;
+                    line = string.Format(T.Get("fc.line"), ModTools.Str(car, "name"), c);
+                    string until = ModTools.Str(r, "expires");
+                    if (!giving) state.Text = string.Format(T.Get("fc.shared"), until);
+                    else if (ModTools.True(r, "given")) state.Text = string.Format(T.Get("fc.given"), until);
+                    else state.Text = string.Format(T.Get("fc.given.kept"), ModTools.Str(r, "not_removed"));
+                    if (giving) { string said = state.Text; Fill(); state.Text = said; }
+                }
+                if (done != null) done(state.Text);
+            });
+        }
+
+        void Copy()
+        {
+            if (line == "") return;
+            try { Clipboard.SetText(line); state.Text = T.Get("gh.copied"); }
+            catch (Exception e) { state.Text = e.Message; }
+        }
+
+        // done (tests): the sentence the window shows.
+        public void AddCode(string typed, Action<string> done)
+        {
+            string c = GhostsForm.CodeOf(typed);
+            string no = c == null ? T.Get("fc.badcode") : gameRunning != null && gameRunning() ? T.Get("fc.game") : null;
+            if (no == null && !Tool()) no = state.Text;
+            if (no != null) { state.Text = no; if (done != null) done(no); return; }
+            addBox.Text = c;
+            state.Text = T.Get("fc.fetching");
+            Run(new List<string> { "download", c }, true, delegate (int code, Dictionary<string, object> r, string o, string e) { AfterAdd(code, r, o, e, done); });
+        }
+
+        void AfterAdd(int code, Dictionary<string, object> r, string o, string e, Action<string> done)
+        {
+            bool ok = Ok(code, r);
+            if (ok) { Added++; addBox.Text = ""; }
+            var car = r != null && r.ContainsKey("car") ? r["car"] as Dictionary<string, object> : null;
+            state.Text = ok ? string.Format(T.Get("fc.added"), ModTools.Str(car, "name"), ModTools.Str(r, "id")) : Why(r, o, e);
+            if (done != null) done(state.Text);
+            if (ok) { string said = state.Text; Fill(); state.Text = said; }
+        }
+
+        void Export()
+        {
+            if (!Tool()) return;
+            bool giving = give.Checked;
+            string id = Picked(giving);
+            if (id == null) return;
+            string safe = Regex.Replace(list.SelectedItems[0].SubItems[1].Text, "[\\\\/:*?\"<>|]", "").Trim();
+            var dlg = new SaveFileDialog { Filter = "GT5 car (*.gt5car)|*.gt5car", FileName = "GT5 car " + safe + ".gt5car", Title = T.Get("fc.export"), OverwritePrompt = true };
+            if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dlg.FileName)) return;
+            string file = dlg.FileName;
+            state.Text = T.Get("trk.working");
+            var args = new List<string> { "export", id, file };
+            if (giving) args.Add("--give");
+            Run(args, giving, delegate (int code, Dictionary<string, object> r, string o, string e)
+            {
+                if (!Ok(code, r)) { state.Text = Why(r, o, e); return; }
+                state.Text = string.Format(T.Get(giving ? "fc.saved.given" : "fc.saved"), Path.GetFileName(file));
+                if (giving) { string said = state.Text; Fill(); state.Text = said; }
+            });
+        }
+
+        void Import()
+        {
+            if (gameRunning != null && gameRunning()) { state.Text = T.Get("fc.game"); return; }
+            if (!Tool()) return;
+            var dlg = new OpenFileDialog { Filter = "GT5 car (*.gt5car)|*.gt5car", Title = T.Get("fc.import") };
+            if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dlg.FileName)) return;
+            state.Text = T.Get("trk.working");
+            Run(new List<string> { "import", dlg.FileName }, true, delegate (int code, Dictionary<string, object> r, string o, string e) { AfterAdd(code, r, o, e, null); });
+        }
+
+        // The launcher's --screenshot: this window off-screen, as launcher_cars.png.
+        public static void Screenshot(Paths p, string dir)
+        {
+            using (var f = new CarShareForm(p, null))
+            {
+                f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+                f.Show();
+                var until = DateTime.Now.AddSeconds(60);   // the list comes from car_share.py
+                do { Application.DoEvents(); Thread.Sleep(50); } while (!f.Ready && DateTime.Now < until);
+                Application.DoEvents();
+                using (var bmp = new Bitmap(f.Width, f.Height))
+                {
+                    f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                    bmp.Save(Path.Combine(dir, "launcher_cars.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+            }
+        }
+    }
+
+    // ---- Pink slips (65 wants): a race for each other's car between two members of an online party --------------
+    // The party lobby keeps the agreement (/api/slip): who races whom, the two cars (name, PP, colour, game version),
+    // both "agree", both say who won. Then the loser's launcher gives its car away as a car code (car_share.py upload
+    // --give: the save is backed up, a copy of the car stays in GT5\cars\given) and posts the code, which only the
+    // winner is shown; the winner's launcher takes it (car_share.py download --expect: only the car that was put up).
+    // Nothing moves before both clicked; either can call it off until the car is handed over. It runs on trust: nothing
+    // here sees the race. A lobby without pink slips answers "unknown call": the window says so and does nothing.
+    class PinkSlipForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        readonly Paths P;
+        readonly Func<bool> gameRunning;
+        readonly string mineFile;
+        string lobby = "", code = "", token = "";
+        readonly ComboBox who, mine;
+        readonly Label theirs, said, state;
+        readonly FlatButton offer, put, agree, iWon, theyWon, give, take, off, clear;
+        readonly System.Windows.Forms.Timer timer;
+        readonly List<Dictionary<string, object>> cars = new List<Dictionary<string, object>>();
+        List<Dictionary<string, object>> members = new List<Dictionary<string, object>>();
+        Dictionary<string, object> slip;
+        string release = "", shown = "";
+        int me, pending;
+        bool asking, oldLobby, haveSave, lobbySaid;
+        public bool Ready { get { return pending == 0 && !asking; } }
+        string Script { get { return Path.Combine(P.Gt5, "scripts", "car_share.py"); } }
+
+        public PinkSlipForm(Paths p, Func<bool> running, string sessionFile, string lobbyUrl, bool offline)
+        {
+            P = p; gameRunning = running;
+            mineFile = Path.Combine(Path.GetDirectoryName(sessionFile), "pinkslip.json");
+            try
+            {   // GT5Link's session file: this player's party code and token (the launcher's own folder, never shown)
+                var s = new JavaScriptSerializer().DeserializeObject(File.ReadAllText(sessionFile)) as Dictionary<string, object>;
+                code = ModTools.Str(s, "code"); token = ModTools.Str(s, "token");
+                lobby = ModTools.Str(s, "lobby") != "" ? ModTools.Str(s, "lobby").TrimEnd('/') : lobbyUrl;
+                int.TryParse(ModTools.Str(s, "slot"), out me);
+            }
+            catch { }
+            Text = T.Get("slip.title");
+            ClientSize = new Size(760, 640);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int x = 20, y = 16;
+            Controls.Add(new Label { Text = T.Get("slip.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
+            y += 40;
+            var intro = new Label { Text = T.Get("slip.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(720, 0), AutoSize = true, UseMnemonic = false };
+            Controls.Add(intro);
+            y += intro.PreferredHeight + 14;
+            Controls.Add(new Label { Text = T.Get("slip.who"), AutoSize = true, Location = new Point(x, y + 4) });
+            who = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Look.Panel, ForeColor = Look.Text,
+                                 Location = new Point(x + 160, y), Width = 300 };
+            Controls.Add(who);
+            y += 38;
+            Controls.Add(new Label { Text = T.Get("slip.mine"), AutoSize = true, Location = new Point(x, y + 4) });
+            mine = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Look.Panel, ForeColor = Look.Text,
+                                  Location = new Point(x + 160, y), Width = 560 };
+            Controls.Add(mine);
+            y += 40;
+            theirs = new Label { AutoSize = false, Size = new Size(720, 24), Location = new Point(x, y), UseMnemonic = false };
+            Controls.Add(theirs);
+            y += 30;
+            said = new Label { AutoSize = false, Size = new Size(720, 46), Location = new Point(x, y), Font = Look.F(10.5f, FontStyle.Bold), UseMnemonic = false };
+            Controls.Add(said);
+            y += 54;
+            Func<string, Color, Color, int, int, int, FlatButton> btn = (k, c, h, bx, by, w) =>
+            {
+                var b = new FlatButton(T.Get(k), c, h) { Location = new Point(bx, by), Size = new Size(w, 34) };
+                Controls.Add(b);
+                return b;
+            };
+            offer = btn("slip.offer", Look.Accent, Look.AccentHot, x, y, 230);
+            put = btn("slip.put", Look.Blue, Color.FromArgb(90, 160, 240), x + 240, y, 190);
+            agree = btn("slip.agree", Look.Accent, Look.AccentHot, x + 440, y, 140);
+            iWon = btn("slip.iwon", Look.Blue, Color.FromArgb(90, 160, 240), x, y + 44, 160);
+            theyWon = btn("slip.theywon", Look.Blue, Color.FromArgb(90, 160, 240), x + 170, y + 44, 260);
+            give = btn("slip.give", Look.Accent, Look.AccentHot, x, y + 88, 190);
+            take = btn("slip.take", Look.Accent, Look.AccentHot, x + 200, y + 88, 190);
+            off = btn("slip.off", Look.Panel, Look.NavHot, x + 400, y + 88, 160);
+            clear = btn("slip.clear", Look.Panel, Look.NavHot, x + 570, y + 88, 150);
+            state = new Label { ForeColor = Look.Text, Font = Look.F(9.5f, FontStyle.Regular), AutoSize = false, Location = new Point(x, y + 132), Size = new Size(720, 50),
+                                TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+            Controls.Add(state);
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(620, 592), Size = new Size(120, 34) };
+            close.Click += delegate { Close(); };
+            Controls.Add(close);
+            offer.Click += delegate { Offer(); };
+            put.Click += delegate { PutUp(); };
+            agree.Click += delegate { Agree(); };
+            iWon.Click += delegate { Result(me); };
+            theyWon.Click += delegate { Result(Other()); };
+            give.Click += delegate { Give(); };
+            take.Click += delegate { Take(); };
+            off.Click += delegate { if (Sure(T.Get("slip.ask.off"))) Lobby("off", null, null); };
+            clear.Click += delegate { Lobby("clear", null, null); };
+            timer = new System.Windows.Forms.Timer { Interval = 2000 };
+            timer.Tick += delegate { if (!asking && pending == 0) Lobby("get", null, null); };
+            Shown += delegate
+            {
+                try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { }
+                Fill();
+                if (offline) return;
+                if (code == "" || token == "") { said.Text = T.Get("slip.noparty"); Draw(); return; }
+                Lobby("get", null, null);
+                timer.Start();
+            };
+            FormClosing += delegate (object s, FormClosingEventArgs e)
+            {
+                if (pending > 0 && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; state.Text = T.Get("trk.busy"); return; }
+                timer.Stop();
+            };
+            Draw();
+        }
+
+        bool Sure(string text) { return MessageBox.Show(this, text, T.Get("slip.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes; }
+        string NameOf(int slot)
+        {
+            foreach (var m in members) if (ModTools.Str(m, "slot") == slot.ToString(CultureInfo.InvariantCulture)) return ModTools.Str(m, "name");
+            return "#" + slot;
+        }
+        int SlotOf(string k) { int v; return int.TryParse(ModTools.Str(slip, k), out v) ? v : 0; }
+        bool Mine { get { return slip != null && (SlotOf("a") == me || SlotOf("b") == me); } }
+        int Other() { return slip == null ? 0 : SlotOf("a") == me ? SlotOf("b") : SlotOf("a"); }
+        string St { get { return ModTools.Str(slip, "state"); } }
+        bool Finished { get { return slip == null || St == "done" || St == "off" || St == "disputed"; } }
+        Dictionary<string, object> Sub(string k, int slot)
+        {
+            var d = slip != null && slip.ContainsKey(k) ? slip[k] as Dictionary<string, object> : null;
+            object v;
+            return d != null && d.TryGetValue(slot.ToString(CultureInfo.InvariantCulture), out v) ? v as Dictionary<string, object> : null;
+        }
+        bool Flag(string k, int slot)
+        {
+            var d = slip != null && slip.ContainsKey(k) ? slip[k] as Dictionary<string, object> : null;
+            object v;
+            return d != null && d.TryGetValue(slot.ToString(CultureInfo.InvariantCulture), out v) && v != null && !(v is bool && !(bool)v);
+        }
+        static string CarText(Dictionary<string, object> c) { return c == null ? "" : ModTools.Str(c, "name") + ", " + ModTools.Str(c, "pp") + " PP"; }
+
+        // ---- The garage (car_share.py list): only cars that can be given away can be put up.
+        void Run(List<string> args, Action<int, Dictionary<string, object>, string, string> done)
+        {
+            pending++;
+            Draw();
+            var a = new List<string> { Script };
+            a.AddRange(args);
+            a.Add("--json");
+            ModTools.Run(this, P, a, delegate (int c, string o, string e)
+            {
+                pending--;
+                if (!IsDisposed) { done(c, ModTools.Json(o), o, e); Draw(); }
+            });
+        }
+        static bool Ok(int c, Dictionary<string, object> r) { return c == 0 && r != null && ModTools.True(r, "ok"); }
+        static string Why(Dictionary<string, object> r, string o, string e) { return ModTools.Why(r, "fc.why.", "trk.fail", o, e); }
+
+        void Fill()
+        {
+            if (!ModTools.Ready(P, Script)) { state.Text = T.Get("fc.noscript"); return; }
+            Run(new List<string> { "list" }, delegate (int c, Dictionary<string, object> r, string o, string e)
+            {
+                haveSave = Ok(c, r);
+                cars.Clear();
+                if (!haveSave) { state.Text = Why(r, o, e); }
+                else
+                {
+                    release = ModTools.Str(r, "release");
+                    foreach (var car in ModTools.Rows(r, "cars")) if (ModTools.True(car, "can_give")) cars.Add(car);
+                }
+                string keep = mine.SelectedItem is KeyValuePair<string, string> ? ((KeyValuePair<string, string>)mine.SelectedItem).Key : MyCar();
+                mine.BeginUpdate();
+                mine.Items.Clear();
+                foreach (var car in cars)
+                {
+                    var it = new KeyValuePair<string, string>(ModTools.Str(car, "id"), ModTools.Str(car, "name") + "   (" + ModTools.Str(car, "pp") + " PP)");
+                    mine.Items.Add(it);
+                    if (it.Key == keep) mine.SelectedItem = it;
+                }
+                mine.DisplayMember = "Value";
+                if (mine.SelectedIndex < 0 && mine.Items.Count > 0) mine.SelectedIndex = 0;
+                mine.EndUpdate();
+            });
+        }
+        Dictionary<string, object> Picked()
+        {
+            if (!(mine.SelectedItem is KeyValuePair<string, string>)) return null;
+            string id = ((KeyValuePair<string, string>)mine.SelectedItem).Key;
+            return cars.Find(c => ModTools.Str(c, "id") == id);
+        }
+        Dictionary<string, object> SlipCar(Dictionary<string, object> car)
+        {
+            int pp, col;
+            int.TryParse(ModTools.Str(car, "pp"), out pp); int.TryParse(ModTools.Str(car, "colour"), out col);
+            return new Dictionary<string, object> { { "name", ModTools.Str(car, "name") }, { "release", release }, { "pp", pp }, { "colour", col } };
+        }
+        // Which garage car this PC put up (kept next to the session; the lobby keeps only its name).
+        string MyCar()
+        {
+            try
+            {
+                var d = new JavaScriptSerializer().DeserializeObject(File.ReadAllText(mineFile)) as Dictionary<string, object>;
+                if (slip == null || ModTools.Str(d, "slip") == "" || ModTools.Str(d, "slip") == ModTools.Str(slip, "id")) return ModTools.Str(d, "car");
+            }
+            catch { }
+            return "";
+        }
+        void KeepMyCar(string id, string name)
+        {
+            try { File.WriteAllText(mineFile, new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "slip", ModTools.Str(slip, "id") }, { "car", id }, { "name", name } })); }
+            catch { }
+        }
+
+        // ---- The lobby: /api/slip with this player's code and token; the answer is the slip as it is now.
+        void Lobby(string op, Dictionary<string, object> extra, Action<bool> after)
+        {
+            if (code == "" || token == "" || oldLobby) { if (after != null) after(false); return; }
+            asking = true;
+            Draw();
+            var body = new Dictionary<string, object> { { "code", code }, { "token", token }, { "op", op } };
+            if (extra != null) foreach (var kv in extra) body[kv.Key] = kv.Value;
+            string json = new JavaScriptSerializer().Serialize(body), url = lobby + "/api/slip";
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                int status = 0; string text = null;
+                try
+                {
+                    ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;   // TLS 1.2
+                    var req = (HttpWebRequest)WebRequest.Create(url);
+                    req.Method = "POST"; req.ContentType = "application/json"; req.UserAgent = "GT5Launcher";
+                    req.Timeout = 8000; req.ReadWriteTimeout = 8000;
+                    byte[] b = Encoding.UTF8.GetBytes(json);
+                    using (var s = req.GetRequestStream()) s.Write(b, 0, b.Length);
+                    using (var resp = (HttpWebResponse)req.GetResponse())
+                    using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) { status = (int)resp.StatusCode; text = sr.ReadToEnd(); }
+                }
+                catch (WebException we)
+                {
+                    var resp = we.Response as HttpWebResponse;
+                    if (resp != null)
+                        try { status = (int)resp.StatusCode; using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) text = sr.ReadToEnd(); } catch { }
+                }
+                catch { }
+                try { BeginInvoke((MethodInvoker)delegate { asking = false; bool ok = Answer(op, status, text); Draw(); if (after != null) after(ok); }); }
+                catch { asking = false; }
+            });
+        }
+        bool Answer(string op, int status, string text)
+        {
+            Dictionary<string, object> r = null;
+            try { r = new JavaScriptSerializer().DeserializeObject(text ?? "") as Dictionary<string, object>; } catch { }
+            if (status == 200 && r != null)
+            {
+                slip = r.ContainsKey("slip") ? r["slip"] as Dictionary<string, object> : null;
+                members = ModTools.Rows(r, "members");
+                int s; if (int.TryParse(ModTools.Str(r, "slot"), out s)) me = s;
+                if (lobbySaid) { state.Text = ""; lobbySaid = false; }   // only the lobby's own last word goes
+                return true;
+            }
+            if (status == 404 && ModTools.Str(r, "error") == "unknown call") { oldLobby = true; timer.Stop(); said.Text = T.Get("slip.oldlobby"); return false; }
+            lobbySaid = true;
+            if (status == 0 || r == null) { state.Text = T.Get("slip.offline"); return false; }
+            state.Text = string.Format(T.Get("slip.lobby"), ModTools.Str(r, "error"));
+            if (status == 404) timer.Stop();   // out of the party
+            return false;
+        }
+
+        // ---- The steps
+        void Offer()
+        {
+            var car = Picked();
+            int to = who.SelectedItem is KeyValuePair<int, string> ? ((KeyValuePair<int, string>)who.SelectedItem).Key : 0;
+            if (car == null || to == 0) { state.Text = T.Get("slip.pick"); return; }
+            Lobby("offer", new Dictionary<string, object> { { "to", to }, { "car", SlipCar(car) } },
+                  ok => { if (ok) KeepMyCar(ModTools.Str(car, "id"), ModTools.Str(car, "name")); });
+        }
+        void PutUp()
+        {
+            var car = Picked();
+            if (car == null) { state.Text = T.Get("slip.pick"); return; }
+            Lobby("put", new Dictionary<string, object> { { "car", SlipCar(car) } },
+                  ok => { if (ok) KeepMyCar(ModTools.Str(car, "id"), ModTools.Str(car, "name")); });
+        }
+        void Agree()
+        {
+            var my = Sub("cars", me); var their = Sub("cars", Other());
+            if (my == null || their == null) return;
+            if (!Sure(string.Format(T.Get("slip.ask.agree"), ModTools.Str(their, "name"), ModTools.Str(my, "name")))) return;
+            Lobby("agree", null, null);
+        }
+        void Result(int winner)
+        {
+            if (winner == 0 || !Sure(string.Format(T.Get("slip.ask.result"), winner == me ? NameOf(me) : NameOf(winner)))) return;
+            Lobby("result", new Dictionary<string, object> { { "winner", winner } }, null);
+        }
+        // The loser: the car put up leaves as a car code (backup first), then the code goes to the lobby.
+        void Give()
+        {
+            var my = Sub("cars", me);
+            string id = MyCar(), name = ModTools.Str(my, "name");
+            var car = cars.Find(c => ModTools.Str(c, "id") == id && ModTools.Str(c, "name") == name) ?? cars.Find(c => ModTools.Str(c, "name") == name);
+            if (my == null || car == null) { state.Text = T.Get("slip.notmine"); return; }
+            if (gameRunning != null && gameRunning()) { state.Text = T.Get("fc.game"); return; }
+            string winner = NameOf(SlotOf("winner"));
+            if (!Sure(string.Format(T.Get("slip.ask.give"), name, winner))) return;
+            state.Text = T.Get("gh.sending");
+            Run(new List<string> { "upload", ModTools.Str(car, "id"), "--give" }, delegate (int c, Dictionary<string, object> r, string o, string e)
+            {
+                string carCode = Ok(c, r) ? ModTools.Str(r, "code") : "";
+                if (carCode.Length != 6) { state.Text = Why(r, o, e); return; }
+                state.Text = "";
+                Lobby("handover", new Dictionary<string, object> { { "car_code", carCode } },
+                      ok => { if (!ok) state.Text = string.Format(T.Get("slip.nopost"), carCode, winner); });
+                Fill();
+            });
+        }
+        // The winner: the code only the winner sees, and only the car that was put up.
+        void Take()
+        {
+            var their = Sub("cars", Other());
+            string carCode = ModTools.Str(slip, "code");
+            if (their == null || carCode.Length != 6) return;
+            if (gameRunning != null && gameRunning()) { state.Text = T.Get("fc.game"); return; }
+            state.Text = T.Get("fc.fetching");
+            Run(new List<string> { "download", carCode, "--expect", ModTools.Str(their, "name") }, delegate (int c, Dictionary<string, object> r, string o, string e)
+            {
+                if (!Ok(c, r)) { state.Text = Why(r, o, e); return; }
+                var car = r.ContainsKey("car") ? r["car"] as Dictionary<string, object> : null;
+                state.Text = string.Format(T.Get("slip.took"), ModTools.Str(car, "name"), ModTools.Str(r, "id"));
+                Lobby("got", null, null);
+                Fill();
+            });
+        }
+
+        // ---- What shows: the state in one sentence, and only the buttons that fit it.
+        void Draw()
+        {
+            int other = Other();
+            // Who to race: the others in the party (while a slip of ours is on: that member, fixed).
+            string sig = new JavaScriptSerializer().Serialize(members) + me;
+            if (sig != shown)
+            {
+                shown = sig;
+                int keep = who.SelectedItem is KeyValuePair<int, string> ? ((KeyValuePair<int, string>)who.SelectedItem).Key : 0;
+                who.BeginUpdate();
+                who.Items.Clear();
+                foreach (var m in members)
+                {
+                    int s; if (!int.TryParse(ModTools.Str(m, "slot"), out s) || s == me) continue;
+                    var it = new KeyValuePair<int, string>(s, ModTools.Str(m, "name"));
+                    who.Items.Add(it);
+                    if (s == keep) who.SelectedItem = it;
+                }
+                who.DisplayMember = "Value";
+                if (who.SelectedIndex < 0 && who.Items.Count > 0) who.SelectedIndex = 0;
+                who.EndUpdate();
+            }
+            if (Mine && !Finished)
+                foreach (object o in who.Items) if (((KeyValuePair<int, string>)o).Key == other) { who.SelectedItem = o; break; }
+            var their = Mine ? Sub("cars", other) : null;
+            theirs.Text = !Mine || Finished ? "" : their == null ? T.Get("slip.theirs.none") : string.Format(T.Get("slip.theirs"), CarText(their));
+            theyWon.Text = string.Format(T.Get("slip.theywon"), other != 0 ? NameOf(other) : "?");
+            bool busy = pending > 0 || asking, live = !oldLobby && code != "" && token != "";
+            string st = St; int winner = SlotOf("winner");
+            if (oldLobby) said.Text = T.Get("slip.oldlobby");
+            else if (code == "" || token == "") said.Text = T.Get("slip.noparty");
+            else if (slip == null) said.Text = T.Get("slip.st.none");
+            else if (!Mine && !Finished) said.Text = string.Format(T.Get("slip.st.others"), NameOf(SlotOf("a")), NameOf(SlotOf("b")));
+            else if (st == "offered") said.Text = SlotOf("a") == me ? string.Format(T.Get("slip.st.offered"), NameOf(other)) : string.Format(T.Get("slip.st.asked"), NameOf(other));
+            else if (st == "set") said.Text = string.Format(T.Get("slip.st.set"), (Flag("agree", SlotOf("a")) ? 1 : 0) + (Flag("agree", SlotOf("b")) ? 1 : 0));
+            else if (st == "racing")
+            {
+                int s; bool saidIt = int.TryParse(ModTools.Str(Sub2("said"), me.ToString(CultureInfo.InvariantCulture)), out s);
+                said.Text = saidIt ? string.Format(T.Get("slip.st.said"), NameOf(s), NameOf(other)) : T.Get("slip.st.racing");
+            }
+            else if (st == "decided") said.Text = winner == me ? string.Format(T.Get("slip.st.won"), NameOf(other)) : string.Format(T.Get("slip.st.lost"), NameOf(winner));
+            else if (st == "handed") said.Text = winner == me ? string.Format(T.Get("slip.st.handed"), NameOf(other)) : string.Format(T.Get("slip.st.gave"), NameOf(winner));
+            else if (st == "done") said.Text = string.Format(T.Get("slip.st.done"), NameOf(winner));
+            else if (st == "off") said.Text = ModTools.Str(slip, "why") == "left" ? string.Format(T.Get("slip.st.left"), NameOf(SlotOf("by"))) : T.Get("slip.st.off");
+            else if (st == "disputed") said.Text = T.Get("slip.st.disputed");
+            bool racingSaid = st == "racing" && Sub2("said") != null && Sub2("said").ContainsKey(me.ToString(CultureInfo.InvariantCulture));
+            Vis(offer, live && Finished, !busy && haveSave);
+            Vis(put, live && Mine && (st == "offered" || st == "set"), !busy && haveSave);
+            Vis(agree, live && Mine && st == "set" && !Flag("agree", me) && Sub("cars", me) != null && their != null, !busy);
+            Vis(iWon, live && Mine && st == "racing", !busy && !racingSaid);
+            Vis(theyWon, live && Mine && st == "racing", !busy && !racingSaid);
+            Vis(give, live && Mine && st == "decided" && winner != me, !busy);
+            Vis(take, live && Mine && st == "handed" && winner == me, !busy);
+            Vis(off, live && Mine && !Finished && st != "handed", !busy);
+            Vis(clear, live && slip != null && Finished && Mine, !busy);
+            who.Enabled = live && Finished && !busy;
+            mine.Enabled = live && (Finished || (Mine && (st == "offered" || st == "set"))) && !busy;
+            // The buttons that show, from the left, row by row; the line for errors right under them.
+            int by = said.Bottom + 8;
+            foreach (var row in new[] { new[] { offer, put, agree }, new[] { iWon, theyWon }, new[] { give, take, off, clear } })
+            {
+                int bx = 20; bool any = false;
+                foreach (var b in row) if (b.Visible) { b.Location = new Point(bx, by); bx += b.Width + 10; any = true; }
+                if (any) by += 44;
+            }
+            state.Location = new Point(20, by + 4);
+        }
+        Dictionary<string, object> Sub2(string k) { return slip != null && slip.ContainsKey(k) ? slip[k] as Dictionary<string, object> : null; }
+        static void Vis(Control c, bool visible, bool enabled) { c.Visible = visible; c.Enabled = enabled; }
+
+        // The launcher's --screenshot: this window off-screen with a made-up slip (no lobby), as launcher_pinkslips.png.
+        public static void Screenshot(Paths p, string dir)
+        {
+            using (var f = new PinkSlipForm(p, null, Path.Combine(dir, "no_session.json"), "", true))
+            {
+                f.members = new List<Dictionary<string, object>> {
+                    new Dictionary<string, object> { { "slot", 1 }, { "name", "Alpha" } }, new Dictionary<string, object> { { "slot", 2 }, { "name", "Bravo" } } };
+                f.me = 1;
+                f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+                f.Show();
+                var until = DateTime.Now.AddSeconds(60);   // the garage comes from car_share.py
+                do { Application.DoEvents(); Thread.Sleep(50); } while (!f.Ready && DateTime.Now < until);
+                var mineCar = f.Picked();
+                f.slip = new Dictionary<string, object> { { "id", "test" }, { "a", 1 }, { "b", 2 }, { "state", "set" },
+                    { "cars", new Dictionary<string, object> { { "1", mineCar != null ? f.SlipCar(mineCar) : new Dictionary<string, object> { { "name", "Car" }, { "pp", 400 } } },
+                                                               { "2", new Dictionary<string, object> { { "name", "Kart 100" }, { "pp", 465 } } } } },
+                    { "agree", new Dictionary<string, object> { { "2", true } } } };
+                f.code = "SCREEN"; f.token = "shot";
+                f.Draw();
+                Application.DoEvents();
+                using (var bmp = new Bitmap(f.Width, f.Height))
+                {
+                    f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                    bmp.Save(Path.Combine(dir, "launcher_pinkslips.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+            }
+        }
+    }
+
+
     // ---- Keyboard keys: PS3_KEYS, as the game reads it (ps3recomp libs\input\cellPad.c, kb_init) -------
     // "button:key[/key...]" pairs split by commas. A bound button takes only its keys; the others keep
     // their default key unless a binding took it. The launcher writes only the buttons that differ from
@@ -4902,7 +8378,8 @@ namespace Gt5Launcher
     {
         public static readonly string[] Order = { "cross", "square", "r2", "l2", "circle", "triangle", "l1", "r1", "l3", "r3",
             "select", "start", "up", "down", "left", "right",
-            "lstick_up", "lstick_down", "lstick_left", "lstick_right", "rstick_up", "rstick_down", "rstick_left", "rstick_right" };
+            "lstick_up", "lstick_down", "lstick_left", "lstick_right", "rstick_up", "rstick_down", "rstick_left", "rstick_right",
+            "wheel_plus", "wheel_minus", "wheel_dial_right", "wheel_dial_left", "wheel_enter" };   // [rtakeys] no key by default
         static readonly Dictionary<string, string> Def = new Dictionary<string, string>
         {
             { "up", "Up" }, { "down", "Down" }, { "left", "Left" }, { "right", "Right" }, { "cross", "Z" }, { "circle", "X" },
@@ -5513,11 +8990,12 @@ namespace Gt5Launcher
             { "ultrawide", "feat.ultrawide" }, { "cockpit_view", "feat.cockpit" }, { "outside_fov", "ofov" },
             { "chase_view", "chdist" }, { "orbit_camera", "orbit" }, { "free_camera", "feat.freecam" }, { "autopilot", "feat.autopilot" },
             { "speedometer", "hmeter" }, { "hud_wide", "hwide" }, { "units", "feat.units" }, { "car_hud", "feat.hud" }, { "radar", "hradar" }, { "telemetry", "tele" },
-            { "car_detail", "cardetail" }, { "world_detail", "worlddetail" }, { "shadows", "shadowdist" },
+            { "hud_layout", "hudt" }, { "lap_hud", "hsect" }, { "spotter", "spot" },
+            { "car_detail", "cardetail" }, { "world_detail", "worlddetail" }, { "shadows", "shadowdist" }, { "draw_distance", "drawdist" }, { "heavy_tracks", "heavytracks" },
             { "shadow_rate", "shadowrate" }, { "shadow_far_rate", "farshadowrate" }, { "reflection_rate", "envrate" },
             { "no_crowd", "nocrowd" }, { "no_window_fx", "noglassfx" }, { "car_no_shadow", "carnoshadow" },
             { "car_no_reflect", "carnoreflect" }, { "car_shadow_near", "carshadownear" }, { "car_shadow_rough", "carshadowrough" },
-            { "auto_detail", "autodetail" }, { "no_mirror", "nomirror" }, { "no_interior", "nointerior" },
+            { "auto_detail", "autodetail" }, { "bspec_light", "bspeclight" }, { "no_mirror", "nomirror" }, { "no_interior", "nointerior" },
             { "race_size", "racecars" }, { "mod_files", "feat.modfiles" }, { "mod_car_stats", "mod.car-stats" },
             { "music", "mymusic" }, { "finish_music", "musicfinishline" }, { "fix_script_arrays", "feat.fixarrays" },
             { "fix_script_errors", "feat.fixerrors" }, { "fix_one_make", "feat.fixonemake" },
@@ -5722,6 +9200,477 @@ namespace Gt5Launcher
     // the player's own Photo Mode pictures behind it (the GT logo when there are none), a car that drives
     // along one bar following the real steps (the build's own [n/total] count), the full text one click
     // away and in GT5\logs\update.log, and the new launcher opened at the end.
+    // [musiclayout] A music layout: which folder plays where (the GT5_MUSIC_*_DIR folders and their switches), as a small
+    // text file players share WITHOUT any songs. Saving writes each folder relative to the music folder (a folder
+    // outside it keeps only its own name, so no path of this PC goes into the file); loading points the settings at
+    // those folders inside this PC's music folder, makes them (empty) and turns own music on. Lines:
+    //   # GT5 Recomp music layout 1
+    //   GT5_MUSIC_RACE_DIR=races
+    //   GT5_MUSIC_DEALER_KEEP=1
+    // Keys it doesn't know, and values it doesn't take, are left out (counted in the result).
+    static class MusicLayout
+    {
+        public const string Header = "# GT5 Recomp music layout 1";
+        public static readonly string[] Folders = {
+            "GT5_MUSIC_MENU_DIR", "GT5_MUSIC_RACE_DIR", "GT5_MUSIC_SLIDESHOW_DIR", "GT5_MUSIC_PRERACE_DIR", "GT5_MUSIC_POSTRACE_DIR",
+            "GT5_MUSIC_FINISH_DIR", "GT5_MUSIC_DEALER_DIR", "GT5_MUSIC_USEDCAR_DIR", "GT5_MUSIC_GTAUTO_DIR", "GT5_MUSIC_TUNING_DIR",
+            "GT5_MUSIC_REWARD_DIR" };
+        // switch, the one value it takes ("" = off)
+        public static readonly string[][] Switches = {
+            new[] { "GT5_MUSIC_SHUFFLE", "1" }, new[] { "GT5_MUSIC_FINISH_AT", "line" },
+            new[] { "GT5_MUSIC_DEALER_KEEP", "1" }, new[] { "GT5_MUSIC_USEDCAR_KEEP", "1" }, new[] { "GT5_MUSIC_GTAUTO_KEEP", "1" },
+            new[] { "GT5_MUSIC_TUNING_KEEP", "1" }, new[] { "GT5_MUSIC_REWARD_KEEP", "1" } };
+
+        // The music folder as the game finds it: GT5_MUSIC_DIR, or "music"; relative to the GT5 folder.
+        public static string Base(string gt5, string musicDir)
+        {
+            string d = (musicDir ?? "").Trim();
+            if (d == "") d = "music";
+            try { return Path.GetFullPath(Path.IsPathRooted(d) ? d : Path.Combine(gt5, d)); } catch { return Path.Combine(gt5, "music"); }
+        }
+
+        // A folder setting as the layout writes it: relative to the music folder, else its own name only.
+        public static string Relative(string gt5, string musicBase, string value, out bool outside)
+        {
+            outside = false;
+            string v = (value ?? "").Trim();
+            if (v == "") return "";
+            string full;
+            try { full = Path.GetFullPath(Path.IsPathRooted(v) ? v : Path.Combine(gt5, v)).TrimEnd('\\'); } catch { full = v; }
+            string b = musicBase.TrimEnd('\\') + "\\";
+            if (full.StartsWith(b, StringComparison.OrdinalIgnoreCase)) return full.Substring(b.Length);
+            if (string.Equals(full, musicBase.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return "";
+            outside = true;
+            return Path.GetFileName(full);
+        }
+
+        // A folder name from a layout made safe: its parts below the music folder only (no drive, no "..", no characters
+        // Windows doesn't take in a name). "" = none.
+        public static string Clean(string v)
+        {
+            var parts = new List<string>();
+            foreach (string raw in (v ?? "").Replace('/', '\\').Split('\\'))
+            {
+                string s = raw.Trim().TrimEnd('.');
+                if (s == "" || s == "." || s == ".." || s.Contains(":")) continue;
+                if (s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) continue;
+                parts.Add(s);
+            }
+            return parts.Count > 4 ? string.Join("\\", parts.GetRange(parts.Count - 4, 4).ToArray()) : string.Join("\\", parts.ToArray());
+        }
+
+        public static string Text(Func<string, string> get, string gt5, out int outsideCount)
+        {
+            outsideCount = 0;
+            string musicBase = Base(gt5, get("GT5_MUSIC_DIR"));
+            var sb = new StringBuilder();
+            sb.Append(Header).Append("\r\n");
+            sb.Append("# Which folder of your own music plays where in GT5 Recomp. No songs are in this file:\r\n");
+            sb.Append("# load it in the launcher (Game > Load a music layout) and put your music in the folders it makes.\r\n");
+            foreach (string k in Folders)
+            {
+                bool outside;
+                string r = Relative(gt5, musicBase, get(k), out outside);
+                if (outside) outsideCount++;
+                sb.Append(k).Append('=').Append(r).Append("\r\n");
+            }
+            foreach (var s in Switches) sb.Append(s[0]).Append('=').Append(get(s[0]) == s[1] ? s[1] : "").Append("\r\n");
+            return sb.ToString();
+        }
+
+        public class Loaded { public int Folders, Switches, Skipped; public List<string> Made = new List<string>(); public bool Ok; }
+
+        // Reads a layout into the settings (set), relative to the music folder as GT5_MUSIC_DIR names it (kept as the
+        // player wrote it: relative stays relative). Makes the folders. Not a layout (no header line): nothing changes.
+        public static Loaded Apply(string text, Func<string, string> get, Action<string, string> set, string gt5)
+        {
+            var res = new Loaded();
+            var lines = (text ?? "").Replace("\r\n", "\n").Split('\n');
+            bool header = false;
+            foreach (string l in lines) if (l.Trim().StartsWith("# GT5 Recomp music layout", StringComparison.OrdinalIgnoreCase)) { header = true; break; }
+            if (!header) return res;
+            var want = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string raw in lines)
+            {
+                string l = raw.Trim();
+                if (l == "" || l.StartsWith("#")) continue;
+                int eq = l.IndexOf('=');
+                if (eq <= 0) { res.Skipped++; continue; }
+                want[l.Substring(0, eq).Trim()] = l.Substring(eq + 1).Trim().Trim('"');
+            }
+            string dirSetting = (get("GT5_MUSIC_DIR") ?? "").Trim();
+            string settingBase = dirSetting == "" ? "music" : dirSetting.TrimEnd('\\', '/');
+            string musicBase = Base(gt5, dirSetting);
+            foreach (var kv in want)
+            {
+                if (Array.IndexOf(Folders, kv.Key.ToUpperInvariant()) >= 0)
+                {
+                    string name = Clean(kv.Value);
+                    set(kv.Key.ToUpperInvariant(), name == "" ? "" : settingBase + "\\" + name);
+                    res.Folders++;
+                    if (name != "")
+                    {
+                        try { Directory.CreateDirectory(Path.Combine(musicBase, name)); if (!res.Made.Contains(name)) res.Made.Add(name); } catch { }
+                    }
+                    continue;
+                }
+                string[] sw = null;
+                foreach (var s in Switches) if (string.Equals(s[0], kv.Key, StringComparison.OrdinalIgnoreCase)) sw = s;
+                if (sw != null && (kv.Value == "" || kv.Value == sw[1])) { set(sw[0], kv.Value); res.Switches++; continue; }
+                res.Skipped++;
+            }
+            if (res.Folders + res.Switches > 0)
+            {
+                set("GT5_MUSIC", "1");
+                try { Directory.CreateDirectory(musicBase); } catch { }
+                res.Ok = true;
+            }
+            return res;
+        }
+    }
+
+    // [news] "What's new" while updating (asked for as an intro montage while the game updates): a small card in the update
+    // window's top right that goes through what the new version brings, one point at a time, drawn here (no pictures
+    // or footage of the game). Its points are the CHANGELOG.md headings the update just brought: from the top down to
+    // "Released as" of the version this PC had (the newest release's only, when that version isn't known). Off unless
+    // GT5_UPDATE_NEWS=1 (launcher, Updates page); a click on the card hides it for this update. The window itself is
+    // the one the update always opens: nothing new comes in front of anything.
+    class NewsStrip
+    {
+        public class Item { public string Icon = "", Title = "", Line = ""; }
+        public readonly List<Item> Items = new List<Item>();
+        public string From = "";            // the version this PC had ("v0.1.245"), "" = not known
+        public bool Hidden;
+        bool known;                         // the update said it switches versions (not a rebuild, not "already on")
+        DateTime atSwitch = DateTime.MinValue;   // the file's time then: with the version not known, only a newer file
+        readonly string file;
+        DateTime seen = DateTime.MinValue, nextLook = DateTime.MinValue;
+        DateTime t0 = DateTime.Now;
+        RectangleF card = RectangleF.Empty;
+        static readonly Regex Released = new Regex(@"Released as \*\*(v\d+\.\d+\.\d+)\*\*");
+        static readonly Regex Heading = new Regex(@"^(\S+)\s+\*\*(.+?)\*\*");
+        static readonly Regex Version = new Regex(@"v\d+\.\d+\.\d+");
+        const double Each = 7.0, Slide = 0.45;   // seconds a point shows, seconds its change takes
+
+        public NewsStrip(string root) { file = Path.Combine(root, "CHANGELOG.md"); }
+
+        // update.ps1's "Switching from <version> to <label>".
+        public void SetFrom(string from)
+        {
+            Match m = Version.Match(from ?? "");
+            From = m.Success ? m.Value : "";
+            seen = DateTime.MinValue; nextLook = DateTime.MinValue; known = true;
+            try { atSwitch = File.Exists(file) ? File.GetLastWriteTimeUtc(file) : DateTime.MinValue; } catch { }
+        }
+
+        // Read again when the file changed (the update's checkout brings the new one); at most every 2 s.
+        public void Refresh()
+        {
+            if (!known || DateTime.Now < nextLook) return;
+            nextLook = DateTime.Now.AddSeconds(2);
+            try
+            {
+                if (!File.Exists(file)) return;
+                DateTime w = File.GetLastWriteTimeUtc(file);
+                if (w == seen) return;
+                // The version this PC had not known: the file before the update's checkout would show what it already has.
+                if (From == "" && w == atSwitch) return;
+                seen = w;
+                int before = Items.Count;
+                Parse(File.ReadAllLines(file, Encoding.UTF8), From, Items);
+                if (before == 0 && Items.Count > 0) t0 = DateTime.Now;   // from the first point
+            }
+            catch { }
+        }
+
+        public static void Parse(string[] lines, string from, List<Item> into)
+        {
+            into.Clear();
+            int releases = 0;
+            Item cur = null;
+            foreach (string raw in lines)
+            {
+                string l = raw.Trim();
+                Match r = Released.Match(l);
+                if (r.Success)
+                {
+                    releases++;
+                    if (from != "" ? r.Groups[1].Value == from : releases >= 2) break;
+                    cur = null;
+                    continue;
+                }
+                if (l.StartsWith("#") || l.StartsWith(">")) { cur = null; continue; }
+                Match h = Heading.Match(l);
+                if (h.Success && !h.Groups[1].Value.StartsWith("-") && !char.IsLetterOrDigit(h.Groups[1].Value[0]))
+                {
+                    cur = new Item { Icon = h.Groups[1].Value, Title = Plain(h.Groups[2].Value) };
+                    into.Add(cur);
+                    if (into.Count >= 12) break;
+                    continue;
+                }
+                if (cur != null && cur.Line == "" && l.StartsWith("- ")) cur.Line = Plain(l.Substring(2));
+            }
+        }
+
+        // Markdown's marks and links out: [text](url) -> text, **a** -> a, `a` -> a.
+        public static string Plain(string s)
+        {
+            s = Regex.Replace(s, @"\[([^\]]*)\]\([^)]*\)", "$1");
+            s = s.Replace("**", "").Replace("`", "");
+            s = Regex.Replace(s, @"\s+", " ").Trim();
+            return s.Length > 220 ? s.Substring(0, 217).TrimEnd() + "..." : s;
+        }
+
+        // The points start again from the first (the test's picture: seconds into it).
+        public void Restart(double secondsIn) { t0 = DateTime.Now.AddSeconds(-secondsIn); }
+
+        public bool Showing { get { return known && !Hidden && Items.Count > 0; } }
+
+        // A click: on the card, it goes for this update. True = it was on the card.
+        public bool Click(Point p)
+        {
+            if (!Showing || !card.Contains(p)) return false;
+            Hidden = true;
+            return true;
+        }
+
+        // The card in the window's top right, above the band the update's own words use (which starts at H - 210).
+        public void Draw(Graphics g, int W, int H, string heading, Func<float, FontStyle, Font> font, Color text, Color dim, Color accent)
+        {
+            if (!Showing) { card = RectangleF.Empty; return; }
+            float w = Math.Min(420, W * 0.44f), h = 160, x = W - 24 - w, y = 52;
+            if (y + h > H - 220) h = Math.Max(90, H - 220 - y);
+            card = new RectangleF(x, y, w, h);
+            double t = (DateTime.Now - t0).TotalSeconds;
+            int n = Items.Count, i = (int)(t / Each) % n;
+            double into = t % Each;
+            // In: the first Slide seconds of a point; out: its last Slide seconds (only when there is another).
+            float a = 1f, dx = 0f;
+            if (into < Slide) { float k = (float)(into / Slide); k = k * k * (3 - 2 * k); a = k; dx = (1 - k) * 28f; }
+            else if (n > 1 && into > Each - Slide) { float k = (float)((Each - into) / Slide); k = k * k * (3 - 2 * k); a = k; dx = -(1 - k) * 28f; }
+            var oldClip = g.Clip;
+            using (var path = Round(card, 10f))
+            {
+                using (var b = new SolidBrush(Color.FromArgb(200, 12, 14, 20))) g.FillPath(b, path);
+                using (var pen = new Pen(Color.FromArgb(70, 255, 255, 255), 1f)) g.DrawPath(pen, path);
+                g.SetClip(path);
+            }
+            using (var f = font(8.5f, FontStyle.Bold))
+            using (var br = new SolidBrush(Color.FromArgb(220, accent)))
+                g.DrawString(heading.ToUpperInvariant(), f, br, x + 16, y + 12);
+            using (var f = font(9f, FontStyle.Regular))
+            using (var br = new SolidBrush(dim))
+            {
+                var sz = g.MeasureString("×", f);
+                g.DrawString("×", f, br, x + w - 14 - sz.Width, y + 8);
+            }
+            Item it = Items[i];
+            int alpha = (int)(255 * Math.Max(0f, Math.Min(1f, a)));
+            float cx = x + 16 + dx, cy = y + 36;
+            float iconW = 0;
+            if (it.Icon != "")
+            {
+                using (var f = new Font("Segoe UI Emoji", 20f, FontStyle.Regular, GraphicsUnit.Point))
+                using (var br = new SolidBrush(Color.FromArgb(alpha, text)))
+                {
+                    g.DrawString(it.Icon, f, br, cx - 4, cy - 4);
+                    iconW = 44;
+                }
+            }
+            using (var f = font(11.5f, FontStyle.Bold))
+            using (var br = new SolidBrush(Color.FromArgb(alpha, text)))
+                g.DrawString(it.Title, f, br, new RectangleF(cx + iconW, cy, w - 32 - iconW, 42),
+                             new StringFormat { Trimming = StringTrimming.EllipsisWord });
+            using (var f = font(9f, FontStyle.Regular))
+            using (var br = new SolidBrush(Color.FromArgb(alpha, dim)))
+                g.DrawString(it.Line, f, br, new RectangleF(cx, cy + 46, w - 32, h - 36 - 46 - 20),
+                             new StringFormat { Trimming = StringTrimming.EllipsisWord, FormatFlags = StringFormatFlags.LineLimit });
+            // Which point of how many: a dot each (at most 12), the one shown lit.
+            float dotY = y + h - 14, dotX = x + 16;
+            for (int k = 0; k < n; k++)
+                using (var b = new SolidBrush(k == i ? Color.FromArgb(230, accent) : Color.FromArgb(90, 255, 255, 255)))
+                    g.FillEllipse(b, dotX + k * 12, dotY, 6, 6);
+            g.Clip = oldClip;
+        }
+
+        static GraphicsPath Round(RectangleF r, float rad)
+        {
+            var p = new GraphicsPath();
+            float d = rad * 2;
+            p.AddArc(r.X, r.Y, d, d, 180, 90);
+            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+    }
+
+    // [texpic] The player's own picture in place of one of the game's textures (a menu's background, say), made the way
+    // GT5\textures\replace needs it (MODDING.md, Textures): the saved texture's file name (textures\dump) gives its hash
+    // and size; the picture is cut to that shape in the middle, made twice that size (a _rect texture: exactly its
+    // size, as the game reads it by pixel) and saved as <hash>_mine.png in textures\replace\My pictures, a pack of its
+    // own on the Mods page. Nothing of the game's is copied: only the name is used.
+    static class TexturePicture
+    {
+        public const string Pack = "My pictures";
+        static readonly Regex Name = new Regex(@"^([0-9A-Fa-f]{16})_(\d+)x(\d+)_", RegexOptions.CultureInvariant);
+
+        public static bool Parse(string fileName, out string hash, out int w, out int h, out bool rect)
+        {
+            hash = ""; w = h = 0; rect = false;
+            Match m = Name.Match(fileName ?? "");
+            if (!m.Success) return false;
+            hash = m.Groups[1].Value;
+            if (!int.TryParse(m.Groups[2].Value, out w) || !int.TryParse(m.Groups[3].Value, out h) || w < 1 || h < 1 || w > 8192 || h > 8192) return false;
+            rect = Path.GetFileNameWithoutExtension(fileName).EndsWith("_rect", StringComparison.OrdinalIgnoreCase);
+            return true;
+        }
+
+        // The file written, or null with *error. flip: upside down (as some of the game's own are stored).
+        public static string Make(string textureFile, string picture, string packDir, bool flip, out string error)
+        {
+            error = "";
+            string hash; int w, h; bool rect;
+            if (!Parse(Path.GetFileName(textureFile), out hash, out w, out h, out rect)) { error = "name"; return null; }
+            try
+            {
+                using (var ms = new MemoryStream(File.ReadAllBytes(picture)))
+                using (var src = Image.FromStream(ms))
+                {
+                    int k = rect ? 1 : Math.Max(w, h) * 2 <= 4096 ? 2 : 1;
+                    int tw = w * k, th = h * k;
+                    double ta = (double)tw / th, sa = (double)src.Width / src.Height;
+                    RectangleF from = sa > ta
+                        ? new RectangleF((float)((src.Width - src.Height * ta) / 2), 0f, (float)(src.Height * ta), src.Height)
+                        : new RectangleF(0f, (float)((src.Height - src.Width / ta) / 2), src.Width, (float)(src.Width / ta));
+                    using (var bmp = new Bitmap(tw, th, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+                    {
+                        using (var g = Graphics.FromImage(bmp))
+                        using (var ia = new System.Drawing.Imaging.ImageAttributes())
+                        {
+                            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                            g.CompositingMode = CompositingMode.SourceCopy;
+                            ia.SetWrapMode(WrapMode.TileFlipXY);   // no dark seam from beyond the picture's edge
+                            g.DrawImage(src, new Rectangle(0, 0, tw, th), from.X, from.Y, from.Width, from.Height, GraphicsUnit.Pixel, ia);
+                        }
+                        if (flip) bmp.RotateFlip(RotateFlipType.RotateNoneFlipY);
+                        Directory.CreateDirectory(packDir);
+                        string outFile = Path.Combine(packDir, hash + "_mine.png");
+                        bmp.Save(outFile, System.Drawing.Imaging.ImageFormat.Png);
+                        return outFile;
+                    }
+                }
+            }
+            catch (Exception e) { error = e.Message; return null; }
+        }
+    }
+
+    // [photo] [musiclayout] [texpic] The photo rows, the music layout buttons and a picture of your own for a texture.
+    partial class LauncherForm
+    {
+        // [musiclayout] Save and load a music layout (MusicLayout): which folder plays where, as a file without songs.
+        int AddMusicLayoutRow(Panel p, int y)
+        {
+            int c0 = p.Controls.Count, y0 = y;
+            var save = PageButton(p, T.Get("mlayout.save"), 250, y, 220);
+            var load = PageButton(p, T.Get("mlayout.load"), 480, y, 220);
+            y = AddHelp(p, T.Get("mlayout.help"), y + 42, 250);
+            var status = new Label { AutoSize = false, Size = new Size(450, 20), ForeColor = Look.Dim, Location = new Point(250, y - 8), Font = Look.F(9f, FontStyle.Regular) };
+            p.Controls.Add(status);
+            y += 18;
+            string filter = T.Get("mlayout.filter") + " (*.txt)|*.txt";
+            save.Click += delegate
+            {
+                string musicBase = MusicLayout.Base(P.Gt5, S.Get("GT5_MUSIC_DIR"));
+                using (var d = new SaveFileDialog { Filter = filter, FileName = "music_layout.txt", OverwritePrompt = true })
+                {
+                    try { Directory.CreateDirectory(musicBase); d.InitialDirectory = musicBase; } catch { }
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    int outside;
+                    string text = MusicLayout.Text(delegate(string k) { return S.Get(k); }, P.Gt5, out outside);
+                    try
+                    {
+                        File.WriteAllText(d.FileName, text, new UTF8Encoding(false));
+                        status.Text = string.Format(T.Get("mlayout.saved"), Path.GetFileName(d.FileName)) + (outside > 0 ? "  " + T.Get("mlayout.outside") : "");
+                    }
+                    catch { status.Text = T.Get("mlayout.fail"); }
+                }
+            };
+            load.Click += delegate
+            {
+                string musicBase = MusicLayout.Base(P.Gt5, S.Get("GT5_MUSIC_DIR"));
+                using (var d = new OpenFileDialog { Filter = filter })
+                {
+                    if (Directory.Exists(musicBase)) d.InitialDirectory = musicBase;
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    string text;
+                    try { text = File.ReadAllText(d.FileName, Encoding.UTF8); } catch { status.Text = T.Get("mlayout.fail"); return; }
+                    var r = MusicLayout.Apply(text, delegate(string k) { return S.Get(k); }, delegate(string k, string v) { S.Set(k, v); }, P.Gt5);
+                    if (!r.Ok) { status.Text = T.Get("mlayout.not"); return; }
+                    SaveQuiet();
+                    RefreshControls();
+                    status.Text = string.Format(T.Get("mlayout.loaded"), r.Made.Count);
+                    if (r.Made.Count > 0) OpenFolder(MusicLayout.Base(P.Gt5, S.Get("GT5_MUSIC_DIR")));
+                }
+            };
+            Own("musiclayout.row", p, c0, y0, y);
+            return y;
+        }
+
+        // [photo] The framed copy of Photo Mode's photos and F8 screenshots (GT5\src\menu\gt5_photo_file.cpp): a crop, a
+        // border, a caption; "" = none, as before. [campath] And the free camera's camera path file.
+        int AddPhotoRows(Panel p, int y)
+        {
+            y = AddCombo(p, "pcrop", "pcrop.help", "GT5_PHOTO_CROP", new[] { new Choice("", T.Get("pcrop.whole")), new Choice("4:5", "4:5"),
+                new Choice("1:1", "1:1"), new Choice("3:2", "3:2"), new Choice("16:9", "16:9"), new Choice("21:9", "21:9"), new Choice("9:16", "9:16") }, y);
+            y = AddCombo(p, "pborder", null, "GT5_PHOTO_BORDER", new[] { new Choice("", T.Get("pborder.none")), new Choice("white", T.Get("pborder.white")),
+                new Choice("black", T.Get("pborder.black")), new Choice("gallery", T.Get("pborder.gallery")) }, y);
+            y = AddText(p, "pcaption", "pcaption.help", "GT5_PHOTO_CAPTION", 120, y);
+            y = AddText(p, "campathfile", "campathfile.help", "GT5_CAMERA_PATH", 240, y);
+            return y;
+        }
+
+        // [texpic] Mods page, under the texture packs: one of the game's saved textures (textures\dump) and a picture of the
+        // player's own (TexturePicture).
+        int AddTexturePictureRow(Panel p, int y)
+        {
+            var b = PageButton(p, T.Get("texpic.btn"), 0, y, 320);
+            b.Click += delegate { MakeTexturePicture(); };
+            return AddHelp(p, T.Get("texpic.help"), y + 42, 0);
+        }
+
+        void MakeTexturePicture()
+        {
+            string dump = TexDir("dump"), tex, pic;
+            using (var d = new OpenFileDialog { Title = T.Get("texpic.pick1"), Filter = T.Get("texpic.filter1") + " (*.png, *.dds)|*.png;*.dds" })
+            {
+                d.InitialDirectory = Directory.Exists(dump) ? dump : P.Gt5;
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                tex = d.FileName;
+            }
+            string hash; int w, h; bool rect;
+            if (!TexturePicture.Parse(Path.GetFileName(tex), out hash, out w, out h, out rect))
+            {
+                MessageBox.Show(this, T.Get("texpic.notdump"), T.Get("texpic"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            using (var d = new OpenFileDialog { Title = T.Get("texpic.pick2"), Filter = T.Get("texpic.filter2") + " (*.png, *.jpg, *.bmp)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff" })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                pic = d.FileName;
+            }
+            bool flip = MessageBox.Show(this, T.Get("texpic.flip"), T.Get("texpic"), MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                                        MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+            string err;
+            string made = TexturePicture.Make(tex, pic, Path.Combine(TexDir("replace"), TexturePicture.Pack), flip, out err);
+            if (made == null) { MessageBox.Show(this, string.Format(T.Get("texpic.fail"), err), T.Get("texpic"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            MessageBox.Show(this, string.Format(T.Get("texpic.done"), Path.GetFileName(made)), T.Get("texpic"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            BeginInvoke((MethodInvoker)RebuildModsPage);
+        }
+    }
+
     class UpdateForm : Form
     {
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
@@ -5759,6 +9708,7 @@ namespace Gt5Launcher
         float wheel;
         readonly TextBox details;
         readonly FlatButton detailsBtn, openBtn, closeBtn;
+        NewsStrip news;   // [news] GT5_UPDATE_NEWS=1: what the new version brings, while it updates
 
         public UpdateForm(string root, string launcher, string[] args)
         {
@@ -5778,6 +9728,7 @@ namespace Gt5Launcher
             try { if (File.Exists(P.Icon0)) logo = Image.FromStream(new MemoryStream(File.ReadAllBytes(P.Icon0))); } catch { }
             FindPhotos();
             NextPhoto();
+            try { if (!modsOnly && new Settings(P.Settings).Get("GT5_UPDATE_NEWS") == "1") news = new NewsStrip(P.Root); } catch { }   // [news]
 
             details = new TextBox
             {
@@ -5806,6 +9757,13 @@ namespace Gt5Launcher
         {
             base.OnHandleCreated(e);
             try { int on = 1; if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); } catch { }
+        }
+
+        // [news] A click on the card hides it for this update.
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            if (news != null && news.Click(e.Location)) Invalidate();
         }
 
         // Photo Mode saves to hdd0\game\<disc>\USRDIR\photo: the newest pictures first.
@@ -5968,7 +9926,7 @@ namespace Gt5Launcher
                 return;
             }
             m = SwitchLine.Match(t);
-            if (m.Success) { label = m.Groups[2].Value.Trim(); Step(0.02, 0.08, T.Get("uw.fetch"), 15); return; }
+            if (m.Success) { label = m.Groups[2].Value.Trim(); if (news != null) news.SetFrom(m.Groups[1].Value); Step(0.02, 0.08, T.Get("uw.fetch"), 15); return; }
             if (t.StartsWith("Reinstalling ")) { label = t.Substring(13).Trim(); Step(0.02, 0.08, T.Get("uw.fetch"), 15); return; }
             if (t.StartsWith("Already on ")) { upToDate = true; return; }
             // update.ps1 -Back (or a switch to the version kept on this PC): the two builds change places, no build.
@@ -6004,6 +9962,7 @@ namespace Gt5Launcher
             if (target > shown) { double d = (target - shown) * 0.12; shown += Math.Max(d, Math.Min(0.0005, target - shown)); }
             wheel += finished ? 0 : (float)(4 + 40 * Math.Max(0, target - shown) * 50);
             if (photos.Count > 1 && (DateTime.Now - photoT).TotalSeconds > 9) { photoT = DateTime.Now; NextPhoto(); }
+            if (news != null) news.Refresh();   // [news]
             if (details.Visible && tailChanged) RefreshDetails();
             if (finished && !failed && !opened && (DateTime.Now - doneAt).TotalSeconds > 2.5)
             {
@@ -6108,7 +10067,7 @@ namespace Gt5Launcher
                 if (logo != null && !details.Visible)
                 {
                     float lw = 480, lh = lw * logo.Height / logo.Width;
-                    g.DrawImage(logo, (W - lw) / 2, 70, lw, lh);
+                    g.DrawImage(logo, news != null && news.Showing ? 24 : (W - lw) / 2, 70, lw, lh);   // [news] beside the card
                 }
             }
             // A dark band at the bottom for the text.
@@ -6119,6 +10078,7 @@ namespace Gt5Launcher
             using (var f = UF(9.5f, FontStyle.Bold))
             using (var br = new SolidBrush(Color.FromArgb(200, Look.Text)))
                 if (!details.Visible) g.DrawString(T.Get(modsOnly ? "uw.mtitle" : "uw.title").ToUpperInvariant(), f, br, 24, 20);
+            if (news != null && !details.Visible) news.Draw(g, W, H, T.Get("news.head"), UF, Look.Text, Look.Dim, Look.Blue);   // [news] top right
 
             // The step, its detail and the time so far.
             using (var f = UF(15f, FontStyle.Bold))
@@ -7261,7 +11221,8 @@ namespace Gt5Launcher
         // line under Renderer. The rows the game's own menu hides on Vulkan (rsx_vulkan_backend.c, vk_menu_start, after
         // the Vulkan menu's first stage); take a key out when Vulkan gains that feature.
         static readonly string[] VulkanLacks = { "LD_FG_METHOD", "GT5_FSR_UP_VERSION", "LD_FRAMEGEN_MULT", "LD_SHADERS", "GT5_PREPARE_SHADERS", "LD_REFLECTIONS",
-                                                 "GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM", "GT5_LOOK_PIXELS" };
+                                                 "GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM", "GT5_LOOK_PIXELS",
+                                                 "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX", "GT5_LOOK_FILE" };
         // New shaders (LD_SHADERS) when not chosen ("" = this): false = wait for them, true = build in the background.
         // The game has the same constant (gt5_settings.h, GT5_SHADERS_BG_DEFAULT): flip both together.
         static readonly bool ShadersBgDefault = true;
@@ -7273,6 +11234,7 @@ namespace Gt5Launcher
         public void SaveScreenshots(string dir)
         {
             Directory.CreateDirectory(dir);
+            TuneShots(dir);   // [tune] the Find my best settings window
             foreach (var k in new List<string>(pages.Keys))
             {
                 ShowPage(k); Application.DoEvents();
@@ -7309,6 +11271,18 @@ namespace Gt5Launcher
                     }
                     f.Close();
                 }
+            }
+            // [lapfile] The Laps to Discord window (example laps; nothing is fetched).
+            using (var f = new LapsForm(P))
+            {
+                f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+                f.Show(); Application.DoEvents();
+                using (var bmp = new Bitmap(f.Width, f.Height))
+                {
+                    f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                    bmp.Save(Path.Combine(dir, "launcher_laps.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
             }
             // And the GT5 Master Mod window.
             if (File.Exists(MasterScript()))
@@ -7355,6 +11329,30 @@ namespace Gt5Launcher
                 }
                 f.Close();
             }
+            using (var f = new EngineSwapForm(P))
+            {
+                f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+                f.Show();
+                Application.DoEvents();
+                using (var bmp = new Bitmap(f.Width, f.Height))
+                {
+                    f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                    bmp.Save(Path.Combine(dir, "launcher_engineswap.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+            }
+            using (var f = new OriginalSoundsForm(P, "10030,21609"))
+            {
+                f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+                f.Show();
+                Application.DoEvents();
+                using (var bmp = new Bitmap(f.Width, f.Height))
+                {
+                    f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                    bmp.Save(Path.Combine(dir, "launcher_originalsounds.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+            }
             // And Mods > Course Maker tracks, with this install's tracks.
             using (var f = new TracksForm(P, null))
             {
@@ -7385,6 +11383,10 @@ namespace Gt5Launcher
                 }
                 f.Close();
             }
+            CarShareForm.Screenshot(P, dir);
+            PinkSlipForm.Screenshot(P, dir);
+            PartyInScreenshot(dir);
+            SavePlatShots(dir);   // Mods > Find mods and Mod profiles
             // And Play > Trophies, with this install's trophies.
             TrophySet tro = TrophySet.Load(P, T.Lang, true);
             if (tro != null)
@@ -7400,6 +11402,8 @@ namespace Gt5Launcher
                     }
                     f.Close();
                 }
+            SaveProfilesShot(dir);
+            FoldShots(dir);
         }
 
         // (A first start used to pick 720p from the processor count: a graphics choice made from the CPU, while the
@@ -7466,6 +11470,7 @@ namespace Gt5Launcher
                     Kind = rk == "freeze" || rk == "made" ? RunEnd.Freeze : rk == "nostart" ? RunEnd.NoStart : rk == "graphics" ? RunEnd.Graphics : RunEnd.Crash });
                 if (rt == "saved") { repSaved = true; repSave.Visible = false; SetReportText("rep.saved"); }
             }
+            if (!shots) Shown += delegate { FinishProfileSwitch(null); };   // a save profile switch a crash cut short
             // The game's own menu (F1) writes the same settings: read them again whenever the launcher comes to the front.
             Activated += delegate { if (!shots) ReloadSettings(); };
         }
@@ -7748,6 +11753,7 @@ namespace Gt5Launcher
         // (gt5_menu_ui.cpp, row_idle_reason): nothing greyed out, no reasons to read.
         bool RowIdle(string key)
         {
+            if (FoldHides(key)) return true;   // [fold] in a closed box
             switch (key)
             {
                 case "renderer.note": return !VulkanChosen();
@@ -7766,6 +11772,7 @@ namespace Gt5Launcher
                         return w != "" && !w.Equals("windowed", StringComparison.OrdinalIgnoreCase);
                     }
                 case "PS3_MOUSE_STEER_SENS": case "PS3_MOUSE_STEER_CENTER": return !IsOn(S.Get("PS3_MOUSE_STEER"));
+                case "GT5_GRIP_COMFORT": case "GT5_GRIP_SPORTS": case "GT5_GRIP_RACING": return S.Get("GT5_GHOSTS") == "1" || S.Get("GT5_LAN") == "1";   // [grip]
                 // [radar] Its style, range, place and size with the radar off; the own place's two numbers without "Own place"
                 // (or both set by hand: the game places it by them then too).
                 case "GT5_HUD_RADAR_RANGE": case "GT5_HUD_RADAR_POS": case "GT5_HUD_RADAR_SIZE": case "GT5_HUD_RADAR_STYLE": return S.Get("GT5_HUD_RADAR").Trim() == "";
@@ -8184,13 +12191,14 @@ namespace Gt5Launcher
             troBtn.Click += delegate { OpenTrophies(); };
             p.Controls.Add(troLine); p.Controls.Add(troBtn);
             Action cpu = AddPcCheckLine(p, y + 322);   // processors the PC's check left out (none: nothing shows)
+            Action saveProfile = AddSaveProfileLine(p, 420, y);   // which save profile is in the game (only with two or more)
             Action trophies = delegate
             {
                 TrophySet set = TrophySet.Load(P, T.Lang, false);
                 troLine.Visible = troBtn.Visible = set != null;
                 if (set != null) troLine.Text = string.Format(T.Get("tro.line"), set.Earned, set.List.Count);
             };
-            Action refresh = delegate { summary.Text = Summary(); menu.Text = string.Format(T.Get("menukey"), MenuKeys()); warn.Text = Warning(); RefreshPlayButton(); trophies(); cpu(); };
+            Action refresh = delegate { summary.Text = Summary(); menu.Text = string.Format(T.Get("menukey"), MenuKeys()); warn.Text = Warning(); RefreshPlayButton(); trophies(); cpu(); saveProfile(); };
             p.VisibleChanged += delegate { if (p.Visible) refresh(); };
             playRefresh = refresh;
             refresh();
@@ -8322,6 +12330,7 @@ namespace Gt5Launcher
             if (fsr != null) y = AddCombo(p, "fsrver", "fsrver.help", "GT5_FSR_UP_VERSION", new[] { new Choice("", "FSR 3.1"), new Choice("auto", T.Get("fsrver.newest")) }, y);
             // Shadows: DirectX 12 draws the sun's shadow map at 2x (High, the default) or 4x with soft edges.
             y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")), new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);
+            y = WlookShadowRows(p, y);   // [wlook] sun shadow reach, sun glare, car shadows' fade
             // Car reflections: DirectX 12 draws the reflection cube in the cars' paint at 2x or 4x a side (#164; rsx_live_draw.c
             // [refl]). Off by default; greyed with Vulkan (VulkanLacks).
             y = AddCombo(p, "refl", "refl.help", "LD_REFLECTIONS", new[] { new Choice("", T.Get("refl.game")), new Choice("2", T.Get("refl.2")), new Choice("4", T.Get("refl.4")) }, y);
@@ -8378,7 +12387,10 @@ namespace Gt5Launcher
             y = AddHeading(p, T.Get("colours"), y + 10);
             y = AddCombo(p, "collook", "collook.help", "GT5_LOOK", new[] { new Choice("", T.Get("cockpit.game")), new Choice("vivid", T.Get("collook.vivid")),
                 new Choice("warm", T.Get("collook.warm")), new Choice("cool", T.Get("collook.cool")), new Choice("soft", T.Get("collook.soft")),
-                new Choice("mono", T.Get("collook.mono")) }, y);
+                new Choice("mono", T.Get("collook.mono")),
+                new Choice("film", T.Get("collook.film")), new Choice("dramatic", T.Get("collook.dramatic")),
+                new Choice("faded", T.Get("collook.faded")), new Choice("vintage", T.Get("collook.vintage")),
+                new Choice("bleach", T.Get("collook.bleach")) }, y);   // [wlook] the last five
             y = AddNumber(p, "lcolour", null, "GT5_LOOK_COLOUR", 0m, 200m, 5m, 100m, 0, "%", y);
             y = AddNumber(p, "lcontrast", null, "GT5_LOOK_CONTRAST", 50m, 150m, 2m, 100m, 0, "%", y);
             y = AddNumber(p, "lbright", null, "GT5_LOOK_BRIGHT", -20m, 20m, 1m, 0m, 0, "", y);
@@ -8386,6 +12398,7 @@ namespace Gt5Launcher
             // The old-console picture (gt5_look_dx12.cpp, the same pass): big pixels, fewer colours. "" = off.
             y = AddCombo(p, "lpixels", "lpixels.help", "GT5_LOOK_PIXELS", new[] { new Choice("", T.Get("lpixels.off")), new Choice("480", T.Get("lpixels.480")),
                 new Choice("360", T.Get("lpixels.360")), new Choice("240", T.Get("lpixels.240")), new Choice("144", T.Get("lpixels.144")) }, y + 4);
+            y = WlookLookRows(p, y);   // [wlook] grain, corners, sharpen, colour table, saved looks
             return p;
         }
 
@@ -8427,6 +12440,9 @@ namespace Gt5Launcher
             new[] { "PS3_CAR_SHADOW_NEAR",  "",  "^",        "^",        "^",        "^" },
             new[] { "PS3_CAR_SHADOW_DIST",  "",  "^",        "^",        "^",        "^" },
             new[] { "PS3_CAR_SHADOW_ROUGH", "",  "^",        "^",        "^",        "^" },
+            new[] { "PS3_DRAW_DIST",        "",  "^",        "^",        "^",        "^" },
+            new[] { "GT5_HEAVY_TRACKS",     "",  "^",        "^",        "^",        "^" },
+            new[] { "LD_ANISO",             "",  "^",        "^",        "^",        "^" },
         };
         // </settings-gen launcher-preset detail>
         string DetailStored(string key)
@@ -8486,12 +12502,14 @@ namespace Gt5Launcher
             y = AddHelp(p, T.Get("detail.intro"), y, 0) + 6;
             refreshers.Add(DetailSync);   // before the list's own refresher, which then shows what this left
             DetailSync();
+            y = AddTuneButton(p, y);   // [tune] Find my best settings
             // <settings-gen launcher-rows detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
             y = AddCombo(p, "detail", "detail.help", "GT5_DETAIL", new[] { new Choice("", T.Get("detail.orig")),
                 new Choice("lighter", T.Get("detail.lighter")), new Choice("light", T.Get("detail.light")),
                 new Choice("vlight", T.Get("detail.vlight")), new Choice("1999", "1999"), new Choice("custom", T.Get("detail.custom")) }, y);
             DetailHook();
             y = AddCheck(p, "autodetail", "autodetail.help", "GT5_AUTO_DETAIL", "1", y + 2);
+            y = AddCheck(p, "bspeclight", "bspeclight.help", "GT5_BSPEC_LIGHT", "1", y);
             y = BeginBox(p, T.Get("detail.parts"), y);
             y = AddCombo(p, "racecars", "racecars.help", "PS3_RACE_CARS", new[] { new Choice("", T.Get("cockpit.game")), new Choice("12", "12"),
                 new Choice("8", "8"), new Choice("6", "6"), new Choice("4", "4") }, y + 6);
@@ -8533,6 +12551,14 @@ namespace Gt5Launcher
             y = AddCombo(p, "texfilter", "texfilter.help", "LD_TEX_FILTER", new[] { new Choice("", T.Get("texfilter.smooth")),
                 new Choice("sharp", T.Get("texfilter.sharp")) }, y);
             y = EndBox(p, y);
+            y = BeginFold(p, T.Get("morespeed"), T.Get("morespeed.help"), "morespeed", y);
+            y = AddCombo(p, "heavytracks", "heavytracks.help", "GT5_HEAVY_TRACKS", new[] { new Choice("", T.Get("off")),
+                new Choice("1", T.Get("heavytracks.1")), new Choice("2", T.Get("heavytracks.2")), new Choice("3", T.Get("heavytracks.3")) }, y);
+            y = AddCombo(p, "drawdist", "drawdist.help", "PS3_DRAW_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
+                new Choice("50", "50 %"), new Choice("25", "25 %") }, y);
+            y = AddCombo(p, "aniso", "aniso.help", "LD_ANISO", new[] { new Choice("", "16x"), new Choice("8", "8x"), new Choice("4", "4x"),
+                new Choice("2", "2x"), new Choice("1", T.Get("off")) }, y);
+            y = EndFold(p, y);
             // </settings-gen launcher-rows detail>
             y = AddHelp(p, T.Get("detail.more"), y + 6, 0);
             return p;
@@ -8754,6 +12780,8 @@ namespace Gt5Launcher
             for (int v = 100; v >= 0; v -= 10) ffb.Add(new Choice(v.ToString(), v + "%"));
             y = AddCombo(p, "ffb", null, "PS3_WHEEL_FFB", ffb.ToArray(), y);
             y = AddCheck(p, "ffbinv", null, "PS3_WHEEL_FFB_INVERT", "1", y);
+            // [rtakeys] The wheel the game is shown (wheel_g27.c): its +, -, dial and Enter only as a Driving Force GT.
+            y = AddCombo(p, "wmodel", "wmodel.help", "PS3_WHEEL_MODEL", new[] { new Choice("", T.Get("wmodel.g27")), new Choice("dfgt", T.Get("wmodel.dfgt")) }, y);
             // [pedaldz] The first part of each pedal's travel reads as released (wheel_host_win.c pedal(); "" = 2 %).
             y = AddNumber(p, "pedaldz", null, "PS3_WHEEL_PEDAL_DEADZONE", 0m, 30m, 1m, 2m, 0, "%", y);
             y = AddCheck(p, "mouse", "mouse.help", "PS3_MOUSE_STEER", "1", y + 10);
@@ -8829,6 +12857,7 @@ namespace Gt5Launcher
             foreach (var b in KeyBinds.Order)
             {
                 if (b == "lstick_up") { y = AddHelp(p, T.Get("kb.stick"), y + 6, 0) - 4; }
+                if (b == "wheel_plus") { y = AddHelp(p, T.Get("kb.wheel"), y + 6, 0) - 4; }   // [rtakeys]
                 string btn = b;
                 var action = new Label { Text = T.Get("kb.a." + b), AutoSize = false, Size = new Size(250, 26), Location = new Point(0, y + 2), ForeColor = Look.Text, TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand };
                 var pad = new Label { Text = T.Get("kb.b." + b), AutoSize = false, Size = new Size(195, 26), Location = new Point(255, y + 2), ForeColor = Look.Dim, TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand };
@@ -9331,6 +13360,7 @@ namespace Gt5Launcher
                 y = ProfSub(b, T.Get("prof.buttons"), y + 6);
                 y = AddHelp(b, T.Get("prof.wbtn.help"), y - 6, 0);
                 foreach (var name in ProfWheelBtns) y = ProfWheelBtnRow(b, name, y);
+                y = ProfDfgtRows(b, y);   // [rtakeys]
                 profWatch = new CheckBox { Text = T.Get("prof.watch"), AutoSize = true, Location = new Point(0, y + 6), ForeColor = Look.Text, Checked = profReopen };
                 profWatch.CheckedChanged += delegate { if (profQuiet) return; profReopen = profWatch.Checked; ProfChanged(); };
                 b.Controls.Add(profWatch);
@@ -9342,6 +13372,7 @@ namespace Gt5Launcher
                 y = AddHelp(b, T.Get("prof.pbtn.help"), y - 6, 0);
                 foreach (var name in ProfPadBtns) y = ProfPadBtnRow(b, name, y);
             }
+            y = ProfFeelRows(b, y);   // [feel]
             y = ProfSub(b, T.Get("prof.curves"), y + 6);
             y = AddHelp(b, T.Get("prof.curves.help"), y - 6, 0);
             y = AddHelp(b, T.Get("prof.own"), y - 8, 0);
@@ -9375,6 +13406,7 @@ namespace Gt5Launcher
             };
             b.Controls.Add(save); b.Controls.Add(remove); b.Controls.Add(folder);
             y += 48;
+            y = ProfShareRow(b, y);   // [share]
             profState = new Label { Text = "", ForeColor = Look.Dim, AutoSize = false, Size = new Size(700, 40), Location = new Point(0, y) };
             b.Controls.Add(profState);
             y += 44;
@@ -9780,6 +13812,182 @@ namespace Gt5Launcher
             catch (Exception e) { ProfSay(string.Format(T.Get("prof.state.fail"), e.Message)); }
         }
 
+        // ---- [feel] A profile's force feedback, rotation and vibration (input_layer.c: "ffb", "ffb invert", "range",
+        // "rumble"). Kept among the lines profKeep holds (the ones the rows above don't show), so ProfOpen and ProfSave
+        // carry them as they are. ----
+        static readonly string[][] ProfFeelKeys = {
+            new[] { "ffb", "force feedback" }, new[] { "ffb invert", "ffb inverted", "force feedback invert" },
+            new[] { "range", "rotation" }, new[] { "rumble", "vibration" } };
+
+        // The value of one of those lines ("" = none) and where it is in profKeep (-1 = not there).
+        int ProfFeelFind(int which, out string val)
+        {
+            val = "";
+            for (int i = 0; i < profKeep.Count; i++)
+            {
+                string line = profKeep[i];
+                int eq = line.IndexOf('=');
+                if (eq < 0) continue;
+                string key = Regex.Replace(line.Substring(0, eq).Trim().ToLowerInvariant(), @"\s+", " ");
+                if (Array.IndexOf(ProfFeelKeys[which], key) < 0) continue;
+                val = Regex.Replace(line.Substring(eq + 1).Trim().ToLowerInvariant(), @"\s+", " ").TrimEnd('%').Trim();
+                return i;
+            }
+            return -1;
+        }
+
+        void ProfFeelSet(int which, string val)
+        {
+            string old;
+            int i;
+            while ((i = ProfFeelFind(which, out old)) >= 0) profKeep.RemoveAt(i);
+            if (val != "") profKeep.Add(ProfFeelKeys[which][0] + " = " + val);
+            ProfChanged();
+        }
+
+        int ProfFeelRow(Panel b, string label, int which, List<Choice> choices, int y)
+        {
+            b.Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(0, y + 4), ForeColor = Look.Text });
+            var cb = ProfCombo(250, y, 200);
+            foreach (var c in choices) cb.Items.Add(c);
+            string cur;
+            ProfFeelFind(which, out cur);
+            if (which == 1) cur = cur == "yes" || cur == "on" || cur == "1" ? "yes" : cur == "no" || cur == "off" || cur == "0" ? "no" : cur;
+            int sel = 0;
+            for (int i = 0; i < cb.Items.Count; i++) if (((Choice)cb.Items[i]).Value == cur) sel = i;
+            if (cur != "" && sel == 0) { cb.Items.Add(new Choice(cur, cur)); sel = cb.Items.Count - 1; }   // a value this list doesn't have: kept
+            cb.SelectedIndex = sel;
+            cb.SelectedIndexChanged += delegate { if (!profQuiet) ProfFeelSet(which, ((Choice)cb.SelectedItem).Value); };
+            b.Controls.Add(cb);
+            return y + 34;
+        }
+
+        // The rows: a wheel's force feedback strength and direction and its rotation, a controller's vibration. "As set
+        // above" leaves the line out (the Controls page's own setting is used).
+        int ProfFeelRows(Panel b, int y)
+        {
+            y = ProfSub(b, T.Get("prof.feel"), y + 6);
+            y = AddHelp(b, T.Get(profWheel ? "prof.feel.whelp" : "prof.feel.phelp"), y - 6, 0);
+            if (profWheel)
+            {
+                var ffb = new List<Choice> { new Choice("", T.Get("prof.feel.page")) };
+                for (int v = 100; v >= 0; v -= 10) ffb.Add(new Choice(v.ToString(), v + "%"));
+                y = ProfFeelRow(b, T.Get("prof.ffb"), 0, ffb, y);
+                y = ProfFeelRow(b, T.Get("prof.ffbdir"), 1, new List<Choice> { new Choice("", T.Get("prof.feel.page")),
+                    new Choice("no", T.Get("prof.ffbdir.normal")), new Choice("yes", T.Get("prof.ffbdir.inv")) }, y);
+                var range = new List<Choice> { new Choice("", T.Get("prof.feel.page")) };
+                foreach (int v in new[] { 270, 360, 540, 720, 900, 1080 }) range.Add(new Choice(v.ToString(), v + "°"));
+                y = ProfFeelRow(b, T.Get("prof.range"), 2, range, y);
+            }
+            else
+            {
+                var rum = new List<Choice> { new Choice("", T.Get("prof.feel.page")) };
+                foreach (int v in new[] { 200, 150, 125, 100, 75, 50, 25, 0 }) rum.Add(new Choice(v.ToString(), v + "%"));
+                y = ProfFeelRow(b, T.Get("prof.rumble"), 3, rum, y);
+            }
+            return y;
+        }
+
+        // ---- [rtakeys] A Driving Force GT's own buttons, by input_layer.c's names: the game reads them only from a wheel
+        // it is shown as one (PS3_WHEEL_MODEL=dfgt), for its in-race car settings (traction control, ABS, ...). ----
+        static readonly string[] ProfDfgtBtns = { "plus", "minus", "dialcw", "dialccw", "enter", "ps" };
+        int ProfDfgtRows(Panel b, int y)
+        {
+            y = AddHelp(b, T.Get("prof.dfgt.help"), y + 4, 0);
+            foreach (var name in ProfDfgtBtns) y = ProfWheelBtnRow(b, name, y);
+            return y;
+        }
+
+        // ---- [share] A profile as one small file to give to a friend, and one taken in: matched by the device line
+        // (wheel or controller, and the model's vid:pid; never a serial number). ----
+        int ProfShareRow(Panel b, int y)
+        {
+            var exp = new FlatButton(T.Get("prof.export"), Look.Panel, Look.NavHot) { Size = new Size(200, 30), Location = new Point(0, y) };
+            var imp = new FlatButton(T.Get("prof.import"), Look.Panel, Look.NavHot) { Size = new Size(200, 30), Location = new Point(210, y) };
+            exp.Click += delegate { ProfExport(); };
+            imp.Click += delegate { ProfImport(); };
+            b.Controls.Add(exp); b.Controls.Add(imp);
+            return AddHelp(b, T.Get("prof.share.help"), y + 38, 0);
+        }
+
+        // The file name a profile for that device is saved under (as ProfNewName, for a kind given).
+        string ProfShareName(bool wheel, bool any, int vid, int pid)
+        {
+            string stem = (wheel ? "wheel" : "pad") + (any ? "" : "-" + vid.ToString("x4") + "-" + pid.ToString("x4"));
+            string f = stem + ".txt";
+            for (int i = 2; File.Exists(Path.Combine(ProfDir(), f)) && i < 100; i++) f = stem + "-" + i + ".txt";
+            return f;
+        }
+
+        // Saved first (the rows as they are now), then copied where the player picks.
+        void ProfExport()
+        {
+            var d = profDevBox.SelectedItem as ProfDev;
+            if (d == null) return;
+            ProfSave();
+            if (d.File == "") return;   // it couldn't be saved: the state line says why
+            string nm = Regex.Replace(profName != null ? profName.Text : "", @"[^\w\- ]", "").Trim();
+            if (nm == "") nm = Path.GetFileNameWithoutExtension(d.File);
+            using (var dlg = new SaveFileDialog { Filter = T.Get("prof.filter") + " (*.txt)|*.txt", FileName = "GT5 " + nm + ".txt",
+                                                  Title = T.Get("prof.export"), OverwritePrompt = true })
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    File.Copy(Path.Combine(ProfDir(), d.File), dlg.FileName, true);
+                    ProfSay(string.Format(T.Get("prof.state.exported"), dlg.FileName));
+                }
+                catch (Exception e) { ProfSay(string.Format(T.Get("prof.state.fail"), e.Message)); }
+            }
+        }
+
+        // A friend's profile into GT5\controls, for the device its device line names. A profile saved for that device
+        // before is kept as <name>.bak (the game reads only .txt files).
+        void ProfImport()
+        {
+            string path;
+            using (var dlg = new OpenFileDialog { Filter = T.Get("prof.filter") + " (*.txt)|*.txt|*.*|*.*", Title = T.Get("prof.import"), CheckFileExists = true })
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                path = dlg.FileName;
+            }
+            bool wheel, any; int vid, pid; string nm;
+            try
+            {
+                if (new FileInfo(path).Length > 64 * 1024) { ProfSay(T.Get("prof.state.notprof")); return; }
+            }
+            catch (Exception e) { ProfSay(string.Format(T.Get("prof.state.fail"), e.Message)); return; }
+            if (!ProfDeviceOf(path, out wheel, out any, out vid, out pid, out nm)) { ProfSay(T.Get("prof.state.notprof")); return; }   // (an absolute path: Path.Combine keeps it)
+            string to = ProfFileFor(new ProfDev { Wheel = wheel, Any = any, Vid = vid, Pid = pid }), kept = "";
+            try
+            {
+                Directory.CreateDirectory(ProfDir());
+                if (to != "" && string.Equals(Path.GetFullPath(Path.Combine(ProfDir(), to)), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+                {
+                    ProfSay(string.Format(T.Get("prof.state.file"), to));   // it is the one the game uses already
+                    return;
+                }
+                if (to != "")
+                {
+                    kept = Path.GetFileNameWithoutExtension(to) + ".bak";
+                    File.Copy(Path.Combine(ProfDir(), to), Path.Combine(ProfDir(), kept), true);
+                }
+                else to = ProfShareName(wheel, any, vid, pid);
+                File.Copy(path, Path.Combine(ProfDir(), to), true);
+            }
+            catch (Exception e) { ProfSay(string.Format(T.Get("prof.state.fail"), e.Message)); return; }
+            ProfFindDevices(true);   // the devices connected now too (as Look again)
+            for (int i = 0; i < profDevs.Count; i++)   // the device it is for, on the page (its rows from the new file)
+                if (profDevs[i].Any == any && profDevs[i].Wheel == wheel && (any || (profDevs[i].Vid == vid && profDevs[i].Pid == pid)))
+                {
+                    if (profDevBox.SelectedIndex != i) profDevBox.SelectedIndex = i;
+                    else ProfOpen(profDevs[i]);
+                    break;
+                }
+            string dev = (nm != "" ? nm : T.Get(wheel ? "prof.kind.wheel" : "prof.kind.pad")) + (any ? "" : "  (" + vid.ToString("X4") + ":" + pid.ToString("X4") + ")");
+            ProfSay(string.Format(T.Get(kept != "" ? "prof.state.imported.bak" : "prof.state.imported"), dev, Path.Combine("GT5", "controls", to), kept));
+        }
+
         void ProfRemove()
         {
             var d = profDevBox.SelectedItem as ProfDev;
@@ -9792,6 +14000,19 @@ namespace Gt5Launcher
             ProfOpen(d);
             string now = ProfStateText(d);
             ProfSay(now == T.Get("prof.state.none") ? T.Get("prof.state.removed") : now);
+        }
+
+        // [grip] Tyre grip in local races (GT5\src\gt5_grip.cpp, GT5_GRIP_COMFORT / _SPORTS / _RACING): percent of the game's
+        // own grip per family of tyres, "" = the game's. Read as the game starts; never in time or drift trials, LAN play,
+        // online parties or with ghost sharing on (greyed then, RowIdle).
+        int AddGripRows(Panel p, int y)
+        {
+            var c = new List<Choice> { new Choice("", T.Get("cockpit.game")) };
+            foreach (int v in new[] { 50, 70, 80, 90, 110, 120, 130, 140, 150, 175, 200 }) c.Add(new Choice(v.ToString(), v + " %"));
+            y = AddCombo(p, "gripc", "grip.help", "GT5_GRIP_COMFORT", c.ToArray(), y + 4);
+            y = AddCombo(p, "grips", null, "GT5_GRIP_SPORTS", c.ToArray(), y);
+            y = AddCombo(p, "gripr", null, "GT5_GRIP_RACING", c.ToArray(), y);
+            return y;
         }
 
         Panel BuildGamePage()
@@ -9818,6 +14039,8 @@ namespace Gt5Launcher
             // Look into turns: degrees the cockpit view turns toward the steering at full lock ("" = off).
             y = AddCombo(p, "clook", "clook.help", "PS3_COCKPIT_LOOK", new[] { new Choice("", T.Get("clook.off")), new Choice("10", "10°"),
                 new Choice("20", "20°"), new Choice("30", "30°"), new Choice("45", "45°"), new Choice("60", "60°") }, y + 4);
+            // [stdcockpit] Standard cars with a premium car's cockpit (gt5_carstats.cpp; experimental, from the next start).
+            y = AddCheck(p, "stdcockpit", "stdcockpit.help", "GT5_STD_COCKPIT", "1", y + 4);
             // Head tracking (GT5\src\gt5_headtrack.cpp): OpenTrack's UDP output moves the cockpit view ("" = off).
             y = AddCombo(p, "htrack", "htrack.help", "PS3_HEADTRACK", new[] { new Choice("", T.Get("htrack.off")), new Choice("1", T.Get("htrack.pc")),
                 new Choice("2", T.Get("htrack.net")) }, y + 4);
@@ -9843,6 +14066,7 @@ namespace Gt5Launcher
                 new Choice("half", T.Get("hwide.half")) }, y);
             y = AddCheck(p, "hinputs", "hinputs.help", "GT5_HUD_INPUTS", "1", y + 4);
             y = AddCheck(p, "hdelta", "hdelta.help", "GT5_HUD_DELTA", "1", y);
+            y = AddRaceDisplayRows(p, y);   // [hudlay] themes, sector times, fuel per lap
             // [radar] The cars around yours from above (gt5_telemetry.cpp reads where they are; gt5_menu_ui.cpp draws it).
             y = AddCombo(p, "hradar", "hradar.help", "GT5_HUD_RADAR", new[] { new Choice("", T.Get("hradar.off")), new Choice("1", T.Get("hradar.on")),
                 new Choice("near", T.Get("hradar.near")) }, y + 4);
@@ -9856,9 +14080,18 @@ namespace Gt5Launcher
             y = AddNumber(p, "hradary", "hradary.help", "GT5_HUD_RADAR_Y", 0m, 100m, 1m, 50m, 0, "%", y);
             y = AddCombo(p, "hradars", null, "GT5_HUD_RADAR_SIZE", new[] { new Choice("75", T.Get("hradars.small")), new Choice("", T.Get("hradars.normal")),
                 new Choice("140", T.Get("hradars.large")) }, y);
+            y = WlookDriftRow(p, y);   // [wlook] drift angle and points
+            y = AddSpotterRows(p, y);       // [spotter]
             y = AddCombo(p, "tele", "tele.help", "GT5_TELEMETRY", new[] { new Choice("", T.Get("tele.off")), new Choice("dirt", T.Get("tele.dirt")),
                 new Choice("outgauge", T.Get("tele.og")) }, y + 4);
             y = AddText(p, "teleaddr", "teleaddr.help", "GT5_TELEMETRY_ADDR", 40, y);
+            // [lapfile] Laps to Discord: the game writes whole laps to GT5\laps\laps.txt (gt5_telemetry.cpp); the window
+            // posts one to the Workshop Discord's time trial when the player presses Post it (LapsForm).
+            y = AddCheck(p, "lappost", "lappost.help", "GT5_LAP_POST", "1", y + 4);
+            var lapsBtn = PageButton(p, T.Get("lapopen"), 250, y, 240);
+            lapsBtn.Click += delegate { using (var f = new LapsForm(P)) f.ShowDialog(this); };
+            y += 46;
+            y = AddGripRows(p, y);   // [grip]
             // Sound, as on the game's Sound page (cellAudio.c): the volume of what reaches the speakers, 0-100 % in steps
             // of 5 (100 = nothing written), and quiet while another window is in front.
             y = AddHeading(p, T.Get("sound"), y + 10);
@@ -9903,7 +14136,9 @@ namespace Gt5Launcher
             y = AddCheck(p, "musictuningkeep", "musickeep.help", "GT5_MUSIC_TUNING_KEEP", "1", y);
             y = AddText(p, "musicreward", "musicshop.help", "GT5_MUSIC_REWARD_DIR", 240, y);
             y = AddCheck(p, "musicrewardkeep", "musickeep.help", "GT5_MUSIC_REWARD_KEEP", "1", y);
+            y = AddMusicLayoutRow(p, y);   // [musiclayout] the folders above as a file to share, without songs
             y = AddText(p, "photodir", "photodir.help", "GT5_PHOTO_DIR", 240, y);
+            y = AddPhotoRows(p, y);        // [photo] [campath] the framed copy; the camera path file
             // Mods: the Mods page.
             y = AddHeading(p, T.Get("launcher"), y + 10);
             var uiLangs = new List<Choice> { new Choice("", T.Get("lang.system")), new Choice("en", "English"), new Choice("zh", "中文（简体）") };
@@ -9943,6 +14178,7 @@ namespace Gt5Launcher
             y = AddText(p, "lan.peers", "lan.peers.help", "GT5_LAN_PEERS", 160, y);
             y = AddText(p, "lan.pw", "lan.pw.help", "GT5_LAN_PASSWORD", 32, y, null, true);
             y = AddHelp(p, T.Get("lan.fw"), y + 6, 0);
+            y = AddRaceCodeLine(p, y);
             // Online parties, opt-in while it is new: ticked, the pages are made again with its page in the list.
             int c1 = p.Controls.Count;
             AddCheck(p, "party.show", "party.show.help", "GT5_PARTIES", "1", y + 8);
@@ -10086,8 +14322,8 @@ namespace Gt5Launcher
             if (!lanReady) y = AddHelp(p, T.Get("lan.need"), y, 0) + 4;
             myGame = PartyGame(out myRegion);
             // Two views in one place: the list (Join, Open a party), and the party this PC is in.
-            partyBrowse = new Panel { Location = new Point(0, y), Size = new Size(720, 630), BackColor = Look.Bg, Enabled = lanReady };
-            partyIn = new Panel { Location = new Point(0, y), Size = new Size(720, 560), BackColor = Look.Bg, Visible = false };
+            partyBrowse = new Panel { Location = new Point(0, y), Size = new Size(720, 670), BackColor = Look.Bg, Enabled = lanReady };
+            partyIn = new Panel { Location = new Point(0, y), Size = new Size(720, 600), BackColor = Look.Bg, Visible = false };
             p.Controls.Add(partyBrowse); p.Controls.Add(partyIn);
             BuildPartyBrowse(partyBrowse);
             BuildPartyIn(partyIn);
@@ -10184,6 +14420,7 @@ namespace Gt5Launcher
             partyPrivate = new RadioButton { Text = T.Get("party.private"), AutoSize = true, Location = new Point(410, y + 2), ForeColor = Look.Text };
             b.Controls.Add(partyPublic); b.Controls.Add(partyPrivate);
             y += 38;
+            y = AddPartyCruiseRow(b, y);
             var open = new FlatButton(T.Get("party.openbtn"), Look.Accent, Look.AccentHot) { Size = new Size(160, 34), Location = new Point(0, y), Font = Look.F(10f, FontStyle.Bold) };
             open.Click += delegate { PartyOpen(); };
             b.Controls.Add(open);
@@ -10265,6 +14502,7 @@ namespace Gt5Launcher
             };
             partyMembers.ContextMenuStrip = menu;
             y += 216;
+            y = AddPartyInExtras(b, y);
             partyAdvice = new Label { ForeColor = Look.Text, AutoSize = false, Size = new Size(700, 160), Location = new Point(0, y) };
             b.Controls.Add(partyAdvice);
             y += 166;
@@ -10301,6 +14539,7 @@ namespace Gt5Launcher
                 if (PBool(p, "locked")) DrawLock(g, r.X + 16 + Math.Min(450, TextRenderer.MeasureText(g, name, f, new Size(460, 22), flags).Width), r.Y + 8, Look.Dim);
             }
             var bits = new List<string>();
+            if (PStr(p, "kind") == "cruise") bits.Add(T.Get("party.cruise"));
             string host = PBool(p, "host_hidden") ? T.Get("party.hidden") : PStr(p, "host");
             if (host != "") bits.Add(host + " (" + T.Get("party.host") + ")");
             if (game != "") bits.Add(game + (other ? " (" + T.Get("party.other") + ")" : ""));
@@ -10541,7 +14780,7 @@ namespace Gt5Launcher
         bool PartyIn()
         {
             string st = PStr(partyStatus, "state");
-            return PartyAlive() && (st == "running" || st == "starting");
+            return (partyShot || PartyAlive()) && (st == "running" || st == "starting");
         }
 
         void PartyFetch()
@@ -10634,6 +14873,7 @@ namespace Gt5Launcher
             if (partyNoteBox.Text.Trim() != "") { args.Add("--note"); args.Add(partyNoteBox.Text.Trim()); }
             if (partyPrivate.Checked) args.Add("--private");
             if (!partyShowName.Checked) args.Add("--hide-name");
+            if (partyCruise != null && partyCruise.Checked) { args.Add("--kind"); args.Add("cruise"); }
             PartyStart(args);
         }
 
@@ -10764,13 +15004,14 @@ namespace Gt5Launcher
             foreach (int k in new List<int>(partyWaitSince.Keys)) if (!waiting.Contains(k)) partyWaitSince.Remove(k);
             var js = new JavaScriptSerializer();
             string sig = PStr(st, "state") + PStr(st, "party") + PStr(st, "code") + PStr(st, "visibility") + PStr(st, "show_name") + partyCanKick +
-                         js.Serialize(members) + js.Serialize(adv) + js.Serialize(relay);
+                         js.Serialize(members) + js.Serialize(adv) + js.Serialize(relay) + PStr(st, "kind") + js.Serialize(st.ContainsKey("hostcheck") ? st["hostcheck"] : null);
             if (sig == partyShown) return;   // the file is written every second; draw only what changed
             partyShown = sig;
             partyTitle.Text = starting ? T.Get("party.starting") : PStr(st, "party");
             string info = string.Format(T.Get("party.info"), PStr(st, "code"), PNum(st, "slot", 0));
             if (PStr(st, "visibility") != "") info += "  ·  " + T.Get(PStr(st, "visibility") == "private" ? "party.private" : "party.public");
             if (st.ContainsKey("show_name") && st["show_name"] is bool && !(bool)st["show_name"]) info += "  ·  " + T.Get("party.info.hidden");
+            if (PStr(st, "kind") == "cruise") info += "  ·  " + T.Get("party.cruise");
             partyInfo.Text = starting ? "" : info;
             partyMembers.BeginUpdate();
             partyMembers.Items.Clear();
@@ -10791,6 +15032,7 @@ namespace Gt5Launcher
                               : string.Format(T.Get(PStr(relay, "state") == "refused" ? "party.unreach.relay" : "party.unreach"), PStr(m, "name")));
             }
             if (sb.Length > 0) sb.AppendLine();
+            PartyExtrasText(st, sb);
             if (adv != null)
             {
                 int me = PNum(st, "slot", 0), host = PNum(adv, "host", 0), ping = PNum(adv, "your_ping_to_host_ms", -1), best = PNum(adv, "best", 0);
@@ -10807,7 +15049,8 @@ namespace Gt5Launcher
                         if (PNum(d, "slot", 0) == best) bestWorst = PNum(d, "worst_ms", -1);
                         if (PBool(d, "current")) curWorst = PNum(d, "worst_ms", -1);
                     }
-                    if (bestWorst >= 0 && curWorst >= 0) sb.AppendLine(string.Format(T.Get("party.better"), MemberName(best), bestWorst, curWorst));
+                    if (PStr(adv, "reason") == "upload") sb.AppendLine(PartyUploadAdvice(adv, opts, best));
+                    else if (bestWorst >= 0 && curWorst >= 0) sb.AppendLine(string.Format(T.Get("party.better"), MemberName(best), bestWorst, curWorst));
                 }
                 if (opts != null && opts.Length > 1)
                 {
@@ -10817,11 +15060,119 @@ namespace Gt5Launcher
                     {
                         var d = o as Dictionary<string, object>;
                         sb.AppendLine("     " + PStr(d, "name") + (PBool(d, "current") ? " (" + T.Get("party.host") + ")" : "") + ":   " +
-                                      PNum(d, "worst_ms", 0) + " ms  /  " + PNum(d, "avg_ms", 0) + " ms");
+                                      PNum(d, "worst_ms", 0) + " ms  /  " + PNum(d, "avg_ms", 0) + " ms" + PartyOptUp(d));
                     }
                 }
             }
             partyAdvice.Text = sb.ToString();
+        }
+
+        // ---- 65 wants: cruise parties, the host check, pink slips -------------------------------------------------------
+        CheckBox partyCruise;
+        FlatButton partyHcBtn, partySlipBtn;
+        DateTime partyHcAsked = DateTime.MinValue;
+
+        // Open a party: the cruise tick (GT5Link --kind cruise; the lobby lists it as one, older lobbies as a race).
+        int AddPartyCruiseRow(Panel b, int y)
+        {
+            partyCruise = new CheckBox { Text = T.Get("party.cruise.box"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text };
+            b.Controls.Add(partyCruise);
+            partyTips.SetToolTip(partyCruise, T.Get("party.tip.cruise"));
+            return y + 34;
+        }
+
+        // In a party: "Who should host?" (GT5Link's check file) and "Pink slips..." (needs Cars for friends ticked).
+        int AddPartyInExtras(Panel b, int y)
+        {
+            partyHcBtn = new FlatButton(T.Get("party.hc"), Look.Panel, Look.NavHot) { Size = new Size(200, 30), Location = new Point(0, y) };
+            partyHcBtn.Click += delegate { PartyHostCheck(); };
+            partySlipBtn = new FlatButton(T.Get("slip.open"), Look.Panel, Look.NavHot) { Size = new Size(180, 30), Location = new Point(210, y) };
+            partySlipBtn.Click += delegate { OpenPinkSlips(); };
+            b.Controls.Add(partyHcBtn); b.Controls.Add(partySlipBtn);
+            partyTips.SetToolTip(partyHcBtn, T.Get("party.tip.hc"));
+            partyTips.SetToolTip(partySlipBtn, T.Get(S.Get("GT5_CARS") == "1" ? "slip.tip.open" : "slip.tip.cars"));
+            partySlipBtn.Enabled = S.Get("GT5_CARS") == "1";
+            return y + 38;
+        }
+
+        void PartyHostCheck()
+        {
+            var hc = partyStatus != null && partyStatus.ContainsKey("hostcheck") ? partyStatus["hostcheck"] as Dictionary<string, object> : null;
+            int ago = PNum(hc, "ago_s", -1);
+            if (PStr(hc, "state") == "running") return;
+            if ((ago >= 0 && ago < 20) || (DateTime.Now - partyHcAsked).TotalSeconds < 20) { status.Text = T.Get("party.hc.wait"); return; }
+            try { File.WriteAllText(PartyFile("link_session.hostcheck"), "check"); partyHcAsked = DateTime.Now; }
+            catch (Exception e) { status.Text = e.Message; }
+        }
+
+        // Lines above the host advice: a cruise (for the host), the host check running or done. Also sets the button.
+        void PartyExtrasText(Dictionary<string, object> st, StringBuilder sb)
+        {
+            var adv = st.ContainsKey("advice") ? st["advice"] as Dictionary<string, object> : null;
+            bool host = adv != null && PNum(adv, "host", 0) == PNum(st, "slot", -1);
+            if (PStr(st, "kind") == "cruise" && host) { sb.AppendLine(T.Get("party.cruise.host")); sb.AppendLine(); }
+            var hc = st.ContainsKey("hostcheck") ? st["hostcheck"] as Dictionary<string, object> : null;
+            string state = PStr(hc, "state");
+            if (partyHcBtn != null) partyHcBtn.Enabled = hc != null && state != "running" && PStr(st, "state") == "running";   // an older link has no host check
+            if (state == "running") { sb.AppendLine(string.Format(T.Get("party.hc.running"), PNum(hc, "left_s", 0))); sb.AppendLine(); }
+            else if (state == "done") { sb.AppendLine(string.Format(T.Get("party.hc.done"), Math.Max(1, (PNum(hc, "ago_s", 0) + 59) / 60))); sb.AppendLine(); }
+        }
+
+        // The link chose another host for the current host's upload: who, and how uneven it was.
+        string PartyUploadAdvice(Dictionary<string, object> adv, object[] opts, int best)
+        {
+            int jit = 0;
+            foreach (object o in opts) { var d = o as Dictionary<string, object>; if (PBool(d, "current")) jit = Math.Max(0, PNum(d, "up_jitter_ms", 0)); }
+            return string.Format(T.Get("party.better.up"), MemberName(best), MemberName(PNum(adv, "host", 0)), jit);
+        }
+        string PartyOptUp(Dictionary<string, object> d)
+        {
+            int j = PNum(d, "up_jitter_ms", -1), l = PNum(d, "up_loss_pct", -1);
+            return j < 0 ? "" : "   ·   " + string.Format(T.Get("party.opt.up"), j, Math.Max(0, l));
+        }
+
+        // For --screenshot only: the in-party page with a made-up cruise party after a host check (no link runs),
+        // saved as launcher_party_in.png, then the page goes back to the party list.
+        bool partyShot;
+        public void PartyInScreenshot(string dir)
+        {
+            if (!pages.ContainsKey("nav.party") || partyBrowse == null) return;
+            const string fake = "{\"state\":\"running\",\"code\":\"KXDQRB\",\"party\":\"Sunday cruise\",\"slot\":3,\"lobby\":\"ok\",\"members\":[" +
+                "{\"slot\":1,\"name\":\"Alpha\",\"state\":\"direct\",\"host\":true,\"rtt_ms\":47,\"via\":0,\"route\":\"direct\",\"route_text\":\"direct\",\"error\":\"\",\"up_jitter_ms\":64,\"up_loss_pct\":9}," +
+                "{\"slot\":2,\"name\":\"Bravo\",\"state\":\"direct\",\"host\":false,\"rtt_ms\":21,\"via\":0,\"route\":\"direct\",\"route_text\":\"direct\",\"error\":\"\",\"up_jitter_ms\":3,\"up_loss_pct\":0}," +
+                "{\"slot\":3,\"name\":\"Charlie\",\"state\":\"you\",\"host\":false}]," +
+                "\"advice\":{\"host\":1,\"host_name\":\"Alpha\",\"your_ping_to_host_ms\":47,\"best\":2,\"suggestion\":\"x\",\"reason\":\"upload\",\"options\":[" +
+                "{\"slot\":2,\"name\":\"Bravo\",\"worst_ms\":40,\"avg_ms\":20,\"current\":false,\"up_jitter_ms\":3,\"up_loss_pct\":0,\"score\":46}," +
+                "{\"slot\":3,\"name\":\"Charlie\",\"worst_ms\":47,\"avg_ms\":24,\"current\":false,\"score\":47}," +
+                "{\"slot\":1,\"name\":\"Alpha\",\"worst_ms\":47,\"avg_ms\":43,\"current\":true,\"up_jitter_ms\":65,\"up_loss_pct\":12,\"score\":237}]}," +
+                "\"api\":2,\"visibility\":\"public\",\"show_name\":true,\"relay\":{\"state\":\"off\"},\"kind\":\"cruise\",\"hostcheck\":{\"state\":\"done\",\"ago_s\":75,\"left_s\":0}}";
+            var keep = partyStatus;
+            try
+            {
+                partyStatus = new JavaScriptSerializer().DeserializeObject(fake) as Dictionary<string, object>;   // as the link's file is read
+                partyShot = true; partyShown = "";
+                ShowPage("nav.party"); PartyShow(); Application.DoEvents();
+                using (var bmp = new Bitmap(Width, Height))
+                {
+                    DrawToBitmap(bmp, new Rectangle(0, 0, Width, Height));
+                    bmp.Save(Path.Combine(dir, "launcher_party_in.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                pages["nav.party"].AutoScrollPosition = new Point(0, 330); Application.DoEvents();   // the buttons and the advice
+                using (var bmp = new Bitmap(Width, Height))
+                {
+                    DrawToBitmap(bmp, new Rectangle(0, 0, Width, Height));
+                    bmp.Save(Path.Combine(dir, "launcher_party_in2.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                pages["nav.party"].AutoScrollPosition = new Point(0, 0);
+            }
+            catch { }
+            finally { partyShot = false; partyStatus = keep; partyShown = ""; PartyShow(); }
+        }
+
+        void OpenPinkSlips()
+        {
+            if (S.Get("GT5_CARS") != "1") { status.Text = T.Get("slip.tip.cars"); return; }
+            using (var f = new PinkSlipForm(P, GameRunning, PartyFile("link_session.json"), LobbyUrl, false)) f.ShowDialog(this);
         }
 
         void PartyInvite()
@@ -10928,6 +15279,10 @@ namespace Gt5Launcher
             y += 40;
             var fm = PageButton(p, T.Get("mods.find"), 0, y, 260);
             fm.Click += delegate { OpenModBrowser(); };
+            var mpb = PageButton(p, T.Get("mods.profiles"), 270, y, 220);
+            mpb.Click += delegate { OpenModProfiles(); };
+            var esb = PageButton(p, T.Get("mods.engineswap"), 500, y, 200);
+            esb.Click += delegate { OpenEngineSwap(); };
             y = AddHelp(p, T.Get("mods.add.help"), y + 42, 0);
 
             // Course Maker tracks high on the page, so both buttons show without scrolling.
@@ -10972,6 +15327,10 @@ namespace Gt5Launcher
                 gsBox.CheckedChanged += delegate { if (comboQuiet) return; SetAddon(SoundMod, "gsm", gsBox.Checked, null, gsBox); };
                 p.Controls.Add(gsBox);
                 y = AddHelp(p, T.Get("mods.gsm.help"), y + 26, 22);
+                // [sndorig] cars that keep the game's own engine sound with the Sound mod on (GT5_SOUND_ORIGINAL)
+                var osb = PageButton(p, T.Get("os.button"), 22, y, 260);
+                osb.Click += delegate { OpenOriginalSounds(); };
+                y += 42;
             }
 
             // Save backups: the whole save as a zip (save_backup.py). install_mod.ps1 makes one by itself before a mod
@@ -10997,6 +15356,11 @@ namespace Gt5Launcher
             sb7.Click += delegate { OpenLicences(); };
             var sb8 = PageButton(p, T.Get("mods.saves.drv"), 270, y, 220);
             sb8.Click += delegate { OpenDrivers(); };
+            var sb9 = PageButton(p, T.Get("sp.button"), 500, y, 200);
+            sb9.Click += delegate { OpenSaveProfiles(); };
+            y += 42;
+            var career = PageButton(p, T.Get("car.open"), 0, y, 260);   // the Career window (class CareerForm)
+            career.Click += delegate { OpenCareer(); };
             y += 46;
 
             // Ghost laps: off unless ticked (GT5_GHOSTS); ticked, the Ghosts window's button shows.
@@ -11017,6 +15381,7 @@ namespace Gt5Launcher
                 gh.Click += delegate { OpenGhosts(); };
                 y += 42;
             }
+            y = AddCarSharing(p, y);
 
             y = AddSubHeading(p, T.Get("mods.tex"), y + 8);
             var packs = TexturePacks();
@@ -11035,6 +15400,8 @@ namespace Gt5Launcher
             var tf = PageButton(p, T.Get("mods.tex.folder"), 270, y + 2, 220);
             tf.Click += delegate { OpenTextureFolder(); };
             y = AddHelp(p, T.Get("mods.tex.help"), y + 44, 0);
+            y = AddHdPackRows(p, y);   // [wtex] HD packs made on this PC, liveries, theme packs
+            y = AddTexturePictureRow(p, y);   // [texpic]
             modsSig = ModsSignature();
             return p;
         }
@@ -11043,6 +15410,58 @@ namespace Gt5Launcher
         {
             p.Controls.Add(new Label { Text = text, Font = Look.F(11f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 2) });
             return y + 34;
+        }
+
+        // [hudlay] The race display as placed (GT5\src\gt5_hud_layout.cpp moves GT5's own pieces through gt5_hud.cpp; the
+        // in-game menu's Race display screen moves single pieces and writes GT5_HUD_LAYOUT): a theme, built in or a text
+        // file of GT5\hud (its name without .txt), and a button that clears the player's own places. Then sector times
+        // and fuel per lap (GT5\src\menu\gt5_hud_edit_ui.h, from gt5_telemetry.cpp's lap data).
+        int AddRaceDisplayRows(Panel p, int y)
+        {
+            var themes = new List<Choice> { new Choice("", "GT5"), new Choice("clean", T.Get("hudt.clean")), new Choice("corner", T.Get("hudt.corner")),
+                new Choice("photo", T.Get("hudt.photo")), new Choice("widecentre", T.Get("hudt.wide")) };
+            try
+            {
+                string dir = Path.Combine(P.Gt5, "hud");
+                if (Directory.Exists(dir))
+                {
+                    string[] files = Directory.GetFiles(dir, "*.txt");
+                    Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+                    foreach (string f in files)
+                    {
+                        string id = Path.GetFileNameWithoutExtension(f);
+                        // the game's rule for a theme's name: letters, digits, spaces, - _ and . (not first); not a built-in one's
+                        if (id.Length == 0 || id.Length > 40 || id[0] == '.' || !Regex.IsMatch(id, "^[A-Za-z0-9 _.-]+$")) continue;
+                        bool builtIn = false;
+                        foreach (var c in themes) if (string.Equals(c.Value, id, StringComparison.OrdinalIgnoreCase) || id.ToLowerInvariant() == "gt5") builtIn = true;
+                        if (!builtIn) themes.Add(new Choice(id, id));
+                    }
+                }
+            }
+            catch { }
+            y = AddCombo(p, "hudt", "hudt.help", "GT5_HUD_THEME", themes.ToArray(), y + 4);
+            var open = PageButton(p, T.Get("hudt.open"), 250, y, 240);
+            open.Click += delegate
+            {
+                try { string d = Path.Combine(P.Gt5, "hud"); Directory.CreateDirectory(d); OpenFolder(d); } catch { }
+            };
+            var back = PageButton(p, T.Get("hudt.reset"), 500, y, 200);
+            back.Enabled = S.Get("GT5_HUD_LAYOUT") != "";
+            back.Click += delegate { S.Set("GT5_HUD_LAYOUT", ""); SaveQuiet(); back.Enabled = false; };
+            refreshers.Add(delegate { back.Enabled = S.Get("GT5_HUD_LAYOUT") != ""; });
+            y += 46;
+            y = AddCheck(p, "hsect", "hsect.help", "GT5_HUD_SECTORS", "1", y);
+            y = AddCheck(p, "hfuel", "hfuel.help", "GT5_HUD_FUEL", "1", y);
+            return y;
+        }
+        // [spotter] "Car left / right / clear" from the radar's data (GT5\src\gt5_spotter.cpp): Windows' own voice or beeps,
+        // at a volume of its own.
+        int AddSpotterRows(Panel p, int y)
+        {
+            y = AddCombo(p, "spot", "spot.help", "GT5_SPOTTER", new[] { new Choice("", T.Get("hradar.off")), new Choice("voice", T.Get("spot.voice")),
+                new Choice("beep", T.Get("spot.beep")) }, y + 4);
+            y = AddNumber(p, "spotvol", null, "GT5_SPOTTER_VOLUME", 0m, 100m, 5m, 50m, 0, "%", y);
+            return y;
         }
 
         FlatButton PageButton(Panel p, string text, int x, int y, int w)
@@ -11193,6 +15612,28 @@ namespace Gt5Launcher
             using (var f = new CarStatsForm(P)) { f.ShowDialog(this); saved = f.Saved; }
             if (!saved) return;
             RebuildModsPage();
+            status.Text = T.Get("mods.val.done");
+        }
+
+        void OpenEngineSwap()
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            bool saved;
+            using (var f = new EngineSwapForm(P)) { f.ShowDialog(this); saved = f.Saved; }
+            if (!saved) return;
+            RebuildModsPage();
+            status.Text = T.Get("mods.val.done");
+        }
+
+        void OpenOriginalSounds()
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            using (var f = new OriginalSoundsForm(P, S.Get("GT5_SOUND_ORIGINAL")))
+            {
+                f.ShowDialog(this);
+                if (!f.Saved) return;
+                S.Set("GT5_SOUND_ORIGINAL", f.Value); SaveQuiet();
+            }
             status.Text = T.Get("mods.val.done");
         }
 
@@ -11443,7 +15884,8 @@ namespace Gt5Launcher
         void ShareMod(ModInfo mod)
         {
             if (!ModTools.Ready(P, ModTools.Tool(P))) { strip.Note("nav.mods", "fail.update"); return; }
-            bool own = mod.Folder.Equals("car-stats", StringComparison.OrdinalIgnoreCase) || mod.Folder.Equals("event-changes", StringComparison.OrdinalIgnoreCase);
+            bool own = mod.Folder.Equals("car-stats", StringComparison.OrdinalIgnoreCase) || mod.Folder.Equals("event-changes", StringComparison.OrdinalIgnoreCase)
+                       || mod.Folder.Equals("real-prices", StringComparison.OrdinalIgnoreCase);
             string ownName = "my-" + mod.Folder.ToLowerInvariant();   // the port's own names can't be a shared mod's
             var dlg = new SaveFileDialog { Filter = "Mod (*.zip)|*.zip", Title = T.Get("mods.share"), FileName = (own ? ownName : mod.Folder) + ".zip", OverwritePrompt = true };
             if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dlg.FileName)) return;
@@ -11455,7 +15897,7 @@ namespace Gt5Launcher
                     nm.Append(ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9' ? ch : '-');
                 string name = nm.ToString().Trim('-');
                 if (name.Length > 40) name = name.Substring(0, 40).Trim('-');
-                if (name == "" || name == "car-stats" || name == "event-changes" || name == "half-rate" || name == "unlock-fps") name = ownName;
+                if (name == "" || name == "car-stats" || name == "event-changes" || name == "half-rate" || name == "unlock-fps" || name == "real-prices") name = ownName;
                 args.Add("--as"); args.Add(name);
             }
             string file = dlg.FileName;
@@ -11579,6 +16021,16 @@ namespace Gt5Launcher
             RebuildModsPage();
         }
 
+        // Career (scripts\career_tool.py, save_edit.py): the same checks as Credits and levels.
+        void OpenCareer()
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            if (GameRunning() || running) { strip.Note("mods.saves", "fail.game"); return; }
+            if (!ModTools.Ready(P, ModTools.SaveEditTool(P))) { strip.Note("mods.saves", "fail.update"); return; }
+            using (var f = new CareerForm(P, GameRunning)) f.ShowDialog(this);
+            RebuildModsPage();
+        }
+
         // Find mods: the shared mods' list, downloaded when the player asks; a mod picked there is downloaded and checked
         // by the window, then installed here as Install a mod (.zip) installs one (with its SHA-256, which mod_tool.py
         // checks again before it reads the zip).
@@ -11586,9 +16038,10 @@ namespace Gt5Launcher
         {
             if (strip.Busy) { status.Text = T.Get("busy"); return; }
             if (!ModTools.Ready(P, ModTools.Tool(P))) { strip.Note("nav.mods", "fail.update"); return; }
-            string zip = null, sha = null;
-            using (var f = new ModBrowserForm(P, modEboot)) { f.ShowDialog(this); zip = f.Zip; sha = f.Sha256; }
-            if (!string.IsNullOrEmpty(zip) && File.Exists(zip)) InstallModZip(zip, false, sha);
+            bool changed, code;
+            using (var f = new ModBrowserForm(P, modEboot, this)) { f.ShowDialog(this); changed = f.Changed; code = f.CodeChanged; }
+            if (changed) { modStateFor = null; RebuildModsPage(); }
+            if (code) AskModRebuild();
         }
 
         // Profile pictures of the player's own (the game may be running: it reads them again in GT Mode).
@@ -11605,6 +16058,29 @@ namespace Gt5Launcher
         void OpenGhosts()
         {
             using (var f = new GhostsForm(P, GameRunning)) f.ShowDialog(this);
+        }
+
+        // Mods page: Cars for friends. Off unless ticked (GT5_CARS); ticked, the Cars window's button shows.
+        int AddCarSharing(Panel p, int y)
+        {
+            y = AddSubHeading(p, T.Get("mods.friendcars"), y + 8);
+            bool on = S.Get("GT5_CARS") == "1";
+            var box = new CheckBox { Text = T.Get("cars.share"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = on };
+            box.CheckedChanged += delegate
+            {
+                if (comboQuiet) return;
+                S.Set("GT5_CARS", box.Checked ? "1" : ""); SaveQuiet();
+                BeginInvoke((MethodInvoker)RebuildModsPage);
+            };
+            p.Controls.Add(box);
+            y = AddHelp(p, T.Get("cars.share.help"), y + 26, 22);
+            if (on)
+            {
+                var b = PageButton(p, T.Get("cars.open"), 22, y, 220);
+                b.Click += delegate { using (var f = new CarShareForm(P, GameRunning)) f.ShowDialog(this); };
+                y += 42;
+            }
+            return y;
         }
 
         // GT5 Course Maker, with this install's GT5 folder (where the game's save and track helper are).
@@ -11886,6 +16362,9 @@ namespace Gt5Launcher
                             if (m.Version.Length > 20) m.Version = m.Version.Substring(0, 20);
                         }
                         else if (m.Source != "rpcs3") { m.Author = ""; m.Version = ""; }
+                        // One the port ships may have a line of its own words too ("mod.<name>.about").
+                        string about = T.Get("mod." + name.ToLowerInvariant() + ".about");
+                        if (about != "mod." + name.ToLowerInvariant() + ".about") m.Description = about;
                         m.Code = ModTools.Has(d, "patches"); m.Data = ModTools.Has(d, "data"); m.Cars = d.ContainsKey("cars"); m.Events = d.ContainsKey("events");
                         try { m.Files = Directory.Exists(Path.Combine(dir, "files")) && Directory.GetFiles(Path.Combine(dir, "files"), "*", SearchOption.AllDirectories).Length > 0; }
                         catch { m.Files = false; }
@@ -11941,6 +16420,7 @@ namespace Gt5Launcher
             chanLine = new Label { AutoSize = false, Location = new Point(0, y), Size = new Size(700, 40), ForeColor = Look.Dim, Font = Look.F(9.5f, FontStyle.Regular), Text = T.Get("upd.chan.help") };
             p.Controls.Add(chanLine);
             y += 44;
+            y = AddCheck(p, "updnews", "updnews.help", "GT5_UPDATE_NEWS", "1", y);   // [news] the update window's card
             // Back to the version this install had before (update.ps1 -Back): only while there is one to go back to.
             backButton = new FlatButton("", Look.Panel, Look.NavHot) { Location = new Point(0, y), Size = new Size(240, 34), Font = Look.F(10f, FontStyle.Regular), Visible = false };
             backButton.Click += delegate { AskGoBack(); };
@@ -13377,6 +17857,7 @@ namespace Gt5Launcher
             if (strip.Busy) { status.Text = T.Get("busy"); return; }
             if (prep != null) StopPrepare();   // PLAY NOW while the shaders are being prepared
             if (running || GameRunning()) { status.Text = T.Get("already"); return; }
+            if (SaveProfiles.Unfinished(P)) { FinishProfileSwitch(Play); return; }   // the save first, whole
             if (VersionUnfinished("cut")) return;
             // Play is greyed while the game can't start, and the Play page says why (--play gets here anyway).
             if (!CanStart()) { status.Text = Warning(); ShowPage("nav.play"); return; }
@@ -13929,6 +18410,1050 @@ namespace Gt5Launcher
                 SetWindowLong(hwnd, GWL_STYLE, (style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP | WS_VISIBLE);
                 SetWindowPos(hwnd, IntPtr.Zero, scr.X, scr.Y, scr.Width, scr.Height, 0x0020 | 0x0040);   // FRAMECHANGED | SHOWWINDOW
                 SetForegroundWindow(hwnd);
+            }
+            catch { }
+        }
+    }
+
+    // ---- [tune] Find my best settings (want 60, 17 Dec 2026) -------------------------------------------------------
+    // The Detail page's "Find my best settings" button (Giovana: "an 'auto configure' button ... decide which options
+    // are best"). One window with a short list of changes the player applies, keeps away from (Keep mine) or takes back
+    // later (Undo); nothing changes before Apply. The list comes from one of two places:
+    //   - this PC's parts (TuneProbe: the processor's name, cores, threads, clock and AVX2; the graphics card's name and
+    //     own memory; the screen's size and refresh), through the rule table TuneRules.Guess;
+    //   - the last drive, when there is one and the settings haven't changed since (TuneLog: GT5\logs\play.err's
+    //     [fps], [threads] and [frame-time] lines while the game said "driving", or the [benchmark] line of GT5_BENCH=1):
+    //     what set the pace in plain words (processor, graphics card, neither) and the next step down or up
+    //     (TuneRules.Refine).
+    // No game is started for it and nothing is sent anywhere. Only TuneRules.Keys are ever changed (plus what a Detail
+    // step writes, as the Detail list does): never controls, sound, mods or the number of cars. A "Test now" button
+    // (start a replay or the attract race by itself) is left out: the port has no safe way to start straight into one
+    // without pressing menu buttons for the player.
+    // TuneRules and TuneLog have no window and no files: GT5\scripts\tune_test.cs runs them on stand-in PCs.
+
+    // What the rules know about a PC, as plain values.
+    class TunePc
+    {
+        public string Cpu = "", Gpu = "";
+        public int Cores, Threads, Mhz, VramMb, ScreenW, ScreenH, ScreenHz;
+        public bool Avx2 = true;
+        public bool DlssReady, FsrReady;       // the add-on is there (DLSS: and the card is an NVIDIA RTX)
+        public bool HalfRate = true;           // this gt5.exe has the 30 fps switch
+        public bool AutoDetailOk = true;       // Automatic detail isn't missing on this game version
+        public bool Vulkan;                    // the Vulkan renderer is chosen (its anti-aliasing is left alone)
+        public HashSet<string> Off = new HashSet<string>();   // rows greyed in this launcher (not in this version, renderer)
+    }
+
+    // One suggested change: the setting, its value now and the one suggested, and why (a T key).
+    class TuneChange { public string Key, From, To, Why; }
+
+    // What the last drive measured.
+    class TuneRun
+    {
+        public bool Signal;                    // the log says when the player drives at all
+        public int Windows;                    // 5-second stretches of driving read
+        public double Fps, Low;                // average, and the slowest tenth (or the slowest 1 % with GT5_BENCH)
+        public double Ratio = 1, LowRatio = 1; // the same against what the game aims for (60, or 30 at half rate)
+        public bool Half;                      // most of it ran at the game's 30 fps
+        public double Busiest = -1;            // the busiest thread, 100 = one core busy all the time (median)
+        public double Whole = -1;              // the whole game's processor time as a share of all of them, 0..1
+        public double GpuWait = -1;            // share of the time spent waiting for the graphics card (-1: not said)
+        public int Cores;                      // logical processors the game saw
+        public string GpuName = "";            // the card the game drew with ([gpu] line)
+        public bool Bench;                     // the frame rates come from [benchmark] lines
+    }
+
+    // The suggested values (key -> value), why each one (key -> T key), and what set the pace.
+    class TuneAdvice
+    {
+        public Dictionary<string, string> Want = new Dictionary<string, string>();
+        public Dictionary<string, string> Why = new Dictionary<string, string>();
+        public string Limit = "";              // cpu, gpu, both, none, unclear; "" = not from a drive
+        public bool Room;                      // none: and there was room for more
+        public List<string> Tips = new List<string>();   // T keys of things only the player should choose
+    }
+
+    static class TuneRules
+    {
+        public static readonly string[] Steps = { "", "lighter", "light", "vlight", "1999" };
+        // Everything a suggestion may change (a Detail step also writes its own rows, as the Detail list does).
+        public static readonly string[] Keys = { "GT5_DETAIL", "GT5_AUTO_DETAIL", "LD_RES_TARGET", "LD_AA", "GT5_SPEED", "LD_FRAMEGEN" };
+        const RegexOptions I = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+        // How fast one core of this processor runs the game, an i5-9400F = 100, from its name (the rated clock only for
+        // a name it doesn't know). Rough on purpose: it picks a step, the last drive's numbers correct it.
+        public static int CpuIndex(string name, int mhz)
+        {
+            string n = Regex.Replace(name ?? "", @"\((R|TM)\)", "", I);
+            Match m;
+            // Steam Deck (Zen 2 at 3.5 GHz)
+            if (Regex.IsMatch(n, @"AMD Custom APU (0405|0932)", I)) return 85;
+            m = Regex.Match(n, @"Ryzen\s+(?:AI\s+)?(?:\d+\s+)?(?:PRO\s+)?(?:HX\s+)?(\d)(\d)(\d)(\d?)([A-Z0-9]*)", I);
+            if (m.Success && n.IndexOf("Threadripper", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                int a = m.Groups[1].Value[0] - '0', c = m.Groups[3].Value[0] - '0';
+                string suf = m.Groups[5].Value.ToUpperInvariant();
+                bool ai = Regex.IsMatch(n, @"Ryzen\s+AI", I) || m.Groups[4].Value == "";
+                double zen;   // one Zen 2 core = 100
+                if (ai) zen = 170;
+                else if (a == 1) zen = 75;
+                else if (a == 2) zen = 82;
+                else if (a == 3) zen = suf.StartsWith("G") || suf.StartsWith("U") || suf.StartsWith("H") ? 82 : 100;
+                else if (a == 4) zen = 100;
+                else if (a == 5) zen = suf.StartsWith("U") && c == 0 ? 100 : 125;
+                else if (a == 6) zen = 130;
+                else if (a == 7) zen = suf == "" || suf.StartsWith("X") ? 155 : c <= 2 ? 100 : c == 3 ? 125 : 155;
+                else if (a == 8) zen = 155;
+                else zen = 170;
+                if (suf.Contains("X3D")) zen *= 1.12;
+                if (suf.StartsWith("U")) zen *= 0.8;
+                else if (suf.StartsWith("H")) zen *= 0.92;
+                return (int)Math.Round(zen);
+            }
+            if (Regex.IsMatch(n, @"Threadripper", I)) return 110;
+            if (Regex.IsMatch(n, @"\bFX-|\bA\d+-\d|Phenom|Athlon\s+(II|X\d)|Opteron", I)) return 50;
+            if (Regex.IsMatch(n, @"Athlon", I)) return 70;
+            // Intel Core Ultra (Meteor / Lunar Lake 1xx, Arrow Lake 2xx)
+            m = Regex.Match(n, @"Core\s+Ultra\s+\d\s+(\d)(\d\d)([A-Z]*)", I);
+            if (m.Success)
+            {
+                double v = m.Groups[1].Value == "1" ? 140 : 160;
+                string suf = m.Groups[3].Value.ToUpperInvariant();
+                if (suf.StartsWith("U") || suf.StartsWith("V")) v *= 0.85; else if (suf.StartsWith("H")) v *= 0.92;
+                return (int)Math.Round(v);
+            }
+            m = Regex.Match(n, @"\bi[3579]-?\s*(\d{3,5})([A-Z]*)(\d?)", I);
+            if (m.Success)
+            {
+                string d = m.Groups[1].Value, suf = (m.Groups[2].Value + m.Groups[3].Value).ToUpperInvariant();
+                int gen = d.Length == 5 ? int.Parse(d.Substring(0, 2)) : d.Length == 4 && d[0] == '1' ? int.Parse(d.Substring(0, 2))
+                        : d.Length == 4 ? d[0] - '0' : 1;
+                int[] byGen = { 50, 50, 60, 65, 75, 78, 85, 90, 95, 100, 103, 120, 140, 155, 158 };
+                double v = byGen[Math.Max(0, Math.Min(byGen.Length - 1, gen))];
+                if (Regex.IsMatch(suf, @"^(U|Y|G\d|P)")) v *= 0.8;
+                else if (suf.StartsWith("H")) v *= 0.92;
+                else if (suf.StartsWith("T")) v *= 0.9;
+                return (int)Math.Round(v);
+            }
+            m = Regex.Match(n, @"Xeon.*?E[357]-\d{4}\w*\s*v(\d)", I);
+            if (m.Success)
+            {
+                int[] byV = { 60, 60, 65, 75, 78, 85, 90 };
+                int v = int.Parse(m.Groups[1].Value);
+                return byV[Math.Max(0, Math.Min(byV.Length - 1, v))] - (Regex.IsMatch(n, @"E[57]-", I) ? 8 : 0);
+            }
+            if (Regex.IsMatch(n, @"Xeon.*?E[357]-\d{4}", I)) return 60;                 // the first ones had no "v"
+            if (Regex.IsMatch(n, @"Xeon.*?\b(W-\d{4,5}|w[579]-)", I)) return 110;
+            if (Regex.IsMatch(n, @"Xeon", I)) return 80;
+            if (Regex.IsMatch(n, @"Pentium.*G\d{4}|Pentium\s+Gold", I)) return 85;
+            if (Regex.IsMatch(n, @"Celeron|Pentium|Atom|Intel\s+Processor\s+N\d|\bN\d{3}\b", I)) return 55;
+            if (mhz > 0) return Math.Max(50, Math.Min(150, mhz / 36));
+            return 90;
+        }
+
+        // 0 very light work only ... 4 plenty. Threads count too: the game keeps about six busy.
+        public static int CpuTier(TunePc pc)
+        {
+            int idx = CpuIndex(pc.Cpu, pc.Mhz);
+            if (!pc.Avx2) idx = Math.Min(idx, 85);   // a processor without AVX2 runs the game's slower build
+            int th = pc.Threads > 0 ? pc.Threads : 4, co = pc.Cores > 0 ? pc.Cores : Math.Max(1, th / 2);
+            if (th < 4 || co < 2 || idx < 70) return 0;
+            if (co <= 4 && idx < 85) return 0;
+            if (co <= 4 || th <= 6 || idx < 95) return 1;
+            if (idx < 115) return 2;
+            if (idx < 145) return 3;
+            return 4;
+        }
+
+        // 0 integrated or very old ... 4 high end, from the name; the card's own memory where the name says nothing.
+        public static int GpuTier(TunePc pc)
+        {
+            string n = (pc.Gpu ?? "").Trim();
+            int mb = pc.VramMb;
+            Match m;
+            if (n == "") return mb >= 8192 ? 3 : mb >= 6144 ? 2 : mb >= 3072 ? 1 : mb > 0 ? 0 : 1;
+            bool laptop = Regex.IsMatch(n, @"Laptop|Mobile|Max-Q|\b\d{3,4}M\b", I);
+            bool shared = false;   // built into the processor: its "own memory" is a small slice of the PC's
+            int t = -1;
+            if (Regex.IsMatch(n, @"Custom GPU (0405|0932)|Van Gogh|Sephiroth", I)) { t = 0; shared = true; }   // Steam Deck
+            else if (Regex.IsMatch(n, @"\bArc\b", I))
+            {
+                m = Regex.Match(n, @"\b([AB])(\d)(\d\d)", I);
+                t = !m.Success ? 1 : m.Groups[1].Value.ToUpperInvariant() == "B" ? 3 : m.Groups[2].Value == "3" ? 1 : m.Groups[2].Value == "5" ? 2 : 3;
+            }
+            else if (Regex.IsMatch(n, @"Intel", I)) t = 0;                                                  // UHD, Iris Xe
+            else if (Regex.IsMatch(n, @"Radeon\s+(\d)(\d)0M\b", I))                                         // 680M ... 890M
+            {
+                m = Regex.Match(n, @"Radeon\s+(\d)(\d)0M\b", I);
+                t = m.Groups[1].Value[0] >= '7' ? 1 : 0;
+                shared = true;
+            }
+            else if (Regex.IsMatch(n, @"Radeon(\s*\(TM\))?\s+(Graphics|Vega|R[2-7]\b)|Vega\s+\d+\s+Graphics", I)) t = 0;
+            else if ((m = Regex.Match(n, @"RX\s*(\d{3,4})\s*(XT|GRE|XTX)?", I)).Success)
+            {
+                int num = int.Parse(m.Groups[1].Value);
+                if (num < 1000)            // RX 460 ... 590
+                    t = num >= 580 || num == 480 ? 2 : num >= 570 || num == 470 ? 1 : 0;
+                else if (num < 6000)       // RX 5300 ... 5700
+                    t = num >= 5700 ? 3 : num >= 5500 ? 2 : 1;
+                else if (num < 7000)       // RX 6400 ... 6950
+                    t = num >= 6800 ? 4 : num >= 6600 ? 3 : 1;
+                else if (num < 8000)       // RX 7600 ... 7900
+                    t = num >= 7700 ? 4 : 3;
+                else                       // RX 9060, 9070
+                    t = num >= 9070 ? 4 : 3;
+            }
+            else if (Regex.IsMatch(n, @"\b(R[579]|HD)\s+\d", I)) t = 0;                                    // older AMD
+            else if ((m = Regex.Match(n, @"RTX\s*A?(\d{2})(\d0)", I)).Success && n.IndexOf("Quadro", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                int series = int.Parse(m.Groups[1].Value), model = int.Parse(m.Groups[2].Value);
+                if (series == 20) t = model >= 70 ? 3 : 2;
+                else if (series == 30) t = model >= 80 ? 4 : model >= 60 ? 3 : 2;
+                else if (series == 40) t = model >= 70 ? 4 : model >= 60 ? 3 : 2;
+                else if (series >= 50) t = model >= 70 ? 4 : 3;
+                else t = 3;
+            }
+            else if ((m = Regex.Match(n, @"GTX\s*(\d{3,4})\s*(Ti|SUPER)?", I)).Success)
+            {
+                int num = int.Parse(m.Groups[1].Value);
+                bool plus = m.Groups[2].Success && m.Groups[2].Value != "";
+                if (num >= 1600) t = num >= 1660 ? 2 : num >= 1650 ? (plus ? 2 : 1) : 0;   // 1630, 1650, 1650 Super, 1660
+                else if (num >= 1000) t = num >= 1080 ? 3 : num >= 1060 ? 2 : num == 1050 && plus ? 1 : 0;
+                else t = num >= 970 ? 1 : num >= 960 ? 1 : 0;                             // 900 series and older
+                if (num == 1060 && mb > 0 && mb < 4096) t = 1;
+                if (num == 980 && plus) t = 2;
+            }
+            else if (Regex.IsMatch(n, @"\b(GT|MX)\s*\d", I)) t = 0;
+            else if (Regex.IsMatch(n, @"Quadro|RTX", I)) t = 2;
+            if (t < 0) t = mb >= 8192 ? 3 : mb >= 6144 ? 2 : mb >= 3072 ? 1 : mb > 0 ? 0 : 1;
+            if (laptop && t > 0 && !Regex.IsMatch(n, @"Radeon\s+\d{3}M", I)) t--;
+            if (mb > 0 && mb < 2048 && t > 0 && !shared) t = 0;
+            return t;
+        }
+
+        public static int StepOf(string v) { return Array.IndexOf(Steps, v ?? ""); }
+        static int Lines(string v)
+        {
+            v = (v ?? "").Trim();
+            int n;
+            return v == "" || !int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ? 1080 : n;
+        }
+        static string LinesValue(int n) { return n == 1080 ? "" : n.ToString(CultureInfo.InvariantCulture); }
+        static string Cur(Func<string, string> cur, string key)
+        {
+            string v = (cur(key) ?? "").Trim();
+            if (key == "LD_RES_TARGET" && v == "1080") v = "";
+            if (key == "LD_AA" || key == "LD_FRAMEGEN") v = v.ToLowerInvariant();
+            return v;
+        }
+        static void Put(TuneAdvice a, string key, string value, string why) { a.Want[key] = value; a.Why[key] = why; }
+
+        // The resolution for this screen and card, for the steps that keep the player's (Original to Light).
+        static int ScreenLines(TunePc pc, int gt)
+        {
+            int h = pc.ScreenH > 0 ? pc.ScreenH : 1080;
+            if (h >= 2000) return gt >= 4 ? 2160 : gt == 3 ? (pc.DlssReady || pc.FsrReady) && !pc.Vulkan ? 2160 : 1440 : gt == 2 ? 1440 : 1080;
+            if (h >= 1400) return gt >= 2 ? 1440 : 1080;
+            return 1080;
+        }
+
+        // What a Detail step brings with it (the rows of DetailTable the list shows), and the anti-aliasing and frame
+        // generation that go with it on this PC.
+        static void WithStep(TuneAdvice a, TunePc pc, Func<string, string> cur, int step, int gt, string why)
+        {
+            Put(a, "GT5_DETAIL", Steps[step], why);
+            if (step >= 3)
+            {
+                Put(a, "LD_RES_TARGET", step == 3 ? "720" : "240", why);
+                if (pc.HalfRate) Put(a, "GT5_SPEED", "30", "tune.why.speed");
+            }
+            else
+            {
+                int want = ScreenLines(pc, gt), now = Lines(Cur(cur, "LD_RES_TARGET"));
+                // A strong card drawing above the screen's size on purpose keeps that.
+                if (now > want && gt >= 3 && step == 0) want = now;
+                Put(a, "LD_RES_TARGET", LinesValue(want), "tune.why.res");
+                Put(a, "GT5_SPEED", "", "tune.why.speed60");
+            }
+            // Anti-aliasing: DirectX 12's (the Vulkan renderer's is left as it is).
+            if (!pc.Vulkan)
+            {
+                string aa = Cur(cur, "LD_AA"), to = aa, aw = "tune.why.aa";
+                bool dl = aa.StartsWith("dlss") || aa == "dlaa", fs = aa.StartsWith("fsr");
+                if ((dl && !pc.DlssReady) || (fs && !pc.FsrReady)) to = gt >= 1 ? "smaa" : "";
+                int lines = Lines(a.Want["LD_RES_TARGET"]);
+                if (lines >= 2160 && gt == 3 && step < 3 && (pc.DlssReady || pc.FsrReady))
+                { to = pc.DlssReady ? "dlss_q" : "fsr_q"; aw = "tune.why.upscale"; }
+                else if (gt == 0) { if (to == "smaa" || to == "dlaa" || to == "fsr_aa") { to = ""; aw = "tune.why.aaoff"; } }
+                else if (gt == 1) { if (to == "dlaa" || to == "fsr_aa") to = "smaa"; }
+                else if (to == "") to = "smaa";
+                Put(a, "LD_AA", to, to == "" ? "tune.why.aaoff" : aw);
+            }
+            // Frame generation: fills the 30 fps game back up to 60 on a card with time to spare; only in replays on a
+            // fast screen; off on a card that has no time for it.
+            string fg = Cur(cur, "LD_FRAMEGEN"), fto = fg, fw = "";
+            if (step >= 3 && pc.HalfRate && gt >= 2) { fto = "1"; fw = "tune.why.fg"; }
+            else if (gt <= 1 && fg != "") { fto = ""; fw = "tune.why.fgoff"; }
+            else if (fg == "" && step == 0 && gt >= 3 && pc.ScreenHz >= 100) { fto = "replay"; fw = "tune.why.fgreplay"; }
+            if (fto != fg) Put(a, "LD_FRAMEGEN", fto, fw);
+        }
+
+        // 1. From the PC's parts alone.
+        public static TuneAdvice Guess(TunePc pc, Func<string, string> cur)
+        {
+            var a = new TuneAdvice();
+            int ct = CpuTier(pc), gt = GpuTier(pc);
+            int step = ct == 0 ? 3 : ct == 1 ? 2 : ct == 2 ? 1 : 0;
+            string why = step > 0 ? "tune.why.cpu" : "tune.why.fast";
+            if (gt == 0 && step < 3) { step = 3; why = "tune.why.gpu"; }
+            else if (gt == 1 && step < 1) { step = 1; why = "tune.why.gpu"; }
+            WithStep(a, pc, cur, step, gt, why);
+            if (pc.AutoDetailOk) Put(a, "GT5_AUTO_DETAIL", "1", "tune.why.auto");
+            return a;
+        }
+
+        // What set the pace on the drive: cpu, gpu, both, none, unclear; "" when there is too little to tell.
+        public static string Limit(TuneRun r, out bool room)
+        {
+            room = false;
+            if (r == null || !r.Signal || r.Windows < 4) return "";
+            bool holds = r.Ratio >= 0.97 && r.LowRatio >= 0.9;
+            bool cpu = r.Busiest >= 85 || r.Whole >= 0.85;
+            bool gpu = r.GpuWait >= 0.15;
+            if (holds)
+            {
+                room = r.Half ? r.Busiest >= 0 && r.Busiest < 45 && r.Whole < 0.45 && r.LowRatio >= 0.95
+                              : r.Busiest >= 0 && r.Busiest < 65 && r.Whole < 0.6 && r.LowRatio >= 0.95;
+                if (r.GpuWait >= 0.10) room = false;
+                return "none";
+            }
+            if (cpu && gpu) return "both";
+            if (gpu) return "gpu";
+            if (cpu) return "cpu";
+            // Nothing waits for the card, and no thread is at its limit: the game's threads hand work to each other, so
+            // the processor is still what it waits for.
+            if (r.GpuWait >= 0 && r.GpuWait < 0.05) return "cpu";
+            return "unclear";
+        }
+
+        static readonly int[] ResSteps = { 240, 360, 480, 540, 720, 1080, 1440, 2160, 2880 };
+
+        // 2. From the last drive: one step towards what it needs. Null when the drive says nothing (too short).
+        public static TuneAdvice Refine(TunePc pc, TuneRun r, Func<string, string> cur)
+        {
+            bool room;
+            string limit = Limit(r, out room);
+            if (limit == "") return null;
+            var a = new TuneAdvice { Limit = limit, Room = room };
+            int gt = GpuTier(pc);
+            int step = StepOf(Cur(cur, "GT5_DETAIL"));
+            if (step < 0) step = 1;   // Custom: about Lighter
+            string aa = Cur(cur, "LD_AA");
+            int lines = Lines(Cur(cur, "LD_RES_TARGET"));
+            if (limit == "cpu" || limit == "both" || limit == "unclear")
+            {
+                if (step == 4) a.Tips.Add("tune.tip.cars");                     // 1999 is a look: left as it is
+                else if (step < 3)
+                {
+                    int n = r.Ratio < 0.75 && step < 2 ? 2 : 1;
+                    WithStep(a, pc, cur, Math.Min(3, step + n), gt, "tune.why.cpu.measured");
+                }
+                else a.Tips.Add("tune.tip.cars");
+                if (pc.AutoDetailOk && Cur(cur, "GT5_AUTO_DETAIL") != "1") Put(a, "GT5_AUTO_DETAIL", "1", "tune.why.auto");
+                if (step < 3 && a.Tips.IndexOf("tune.tip.cars") < 0 && r.Ratio < 0.75) a.Tips.Add("tune.tip.cars");
+            }
+            if (limit == "gpu" || (limit == "both" && step >= 3))
+            {
+                string w = "tune.why.gpu.measured";
+                bool dlssOk = pc.DlssReady && !pc.Vulkan, fsrOk = pc.FsrReady && !pc.Vulkan;
+                if (!pc.Vulkan && aa == "dlaa" && dlssOk) Put(a, "LD_AA", "dlss_q", w);
+                else if (!pc.Vulkan && aa == "fsr_aa" && fsrOk) Put(a, "LD_AA", "fsr_q", w);
+                else if (lines > 1080 && step < 3)
+                {
+                    int i = Array.IndexOf(ResSteps, lines);
+                    Put(a, "LD_RES_TARGET", LinesValue(i > 0 ? ResSteps[i - 1] : 1080), w);
+                }
+                else if ((aa == "" || aa == "smaa") && (dlssOk || fsrOk)) Put(a, "LD_AA", dlssOk ? "dlss_q" : "fsr_q", w);
+                else if (!pc.Vulkan && (aa.EndsWith("_q") || aa.EndsWith("_b")) && (aa.StartsWith("dlss") ? dlssOk : fsrOk))
+                    Put(a, "LD_AA", aa.Substring(0, aa.Length - 1) + (aa.EndsWith("_q") ? "b" : "p"), w);
+                else if (!pc.Vulkan && aa == "smaa") Put(a, "LD_AA", "", w);
+                else if (Cur(cur, "LD_FRAMEGEN") == "1" && !(step >= 3 && pc.HalfRate)) Put(a, "LD_FRAMEGEN", "", "tune.why.fgoff");
+                else if (step < 3) WithStep(a, pc, cur, 3, gt, w);
+                else a.Tips.Add("tune.tip.res");
+            }
+            if (limit == "none" && room)
+            {
+                // From Very light up is 60 fps at 1080p: four times the drawing, only for a card that has it.
+                if (step >= 1 && step <= 2 || (step == 3 && gt >= 2)) WithStep(a, pc, cur, step - 1, gt, "tune.why.more");
+                else if (step == 0)
+                {
+                    int want = ScreenLines(pc, gt);
+                    bool cardFree = r.GpuWait >= 0 && r.GpuWait < 0.05;
+                    if (lines < want && cardFree) Put(a, "LD_RES_TARGET", LinesValue(want), "tune.why.res");
+                    else if (!pc.Vulkan && aa == "" && cardFree) Put(a, "LD_AA", "smaa", "tune.why.aa");
+                }
+            }
+            return a;
+        }
+
+        // The list: every suggested value that differs from what is set now, in the order of Keys.
+        public static List<TuneChange> Changes(TuneAdvice a, Func<string, string> cur)
+        {
+            var l = new List<TuneChange>();
+            if (a == null) return l;
+            foreach (string k in Keys)
+            {
+                string to;
+                if (!a.Want.TryGetValue(k, out to)) continue;
+                string from = Cur(cur, k);
+                if (k == "LD_RES_TARGET" && to == "1080") to = "";
+                if (from == to) continue;
+                l.Add(new TuneChange { Key = k, From = from, To = to, Why = a.Why[k] });
+            }
+            return l;
+        }
+    }
+
+    // The last drive's numbers from the game's own log (GT5\logs\play.err): only the stretches the game called
+    // driving ([pad] ... "the game is driving" until "not driving" or "the race is paused"), the first 5-second line
+    // of each left out (it holds the moments before).
+    static class TuneLog
+    {
+        const RegexOptions I = RegexOptions.CultureInvariant;
+        static readonly Regex Fps = new Regex(@"^\[fps\] (\d+(?:\.\d+)?) \(", I);
+        static readonly Regex Thr = new Regex(@"^\[threads\] 5 s.*whole game (\d+) of (\d+), busiest thread: .*?(\d+)\s*$", I);
+        static readonly Regex ThrHead = new Regex(@"^\[threads\] every 5 s:.*?(\d+) cores here", I);
+        static readonly Regex Ft = new Regex(@"^\[frame-time\] 5 s: (\d+) presents;.*waiting for the graphics card: (\d+(?:\.\d+)?) ms a present at presents, (\d+(?:\.\d+)?) ms in (\d+) other flushes", I);
+        static readonly Regex Bench = new Regex(@"^\[benchmark\] frames rendered: \d+ in (\d+(?:\.\d+)?) seconds \((\d+(?:\.\d+)?) fps\); slowest 1 %: (\d+(?:\.\d+)?) fps", I);
+        static readonly Regex Gpu = new Regex(@"^\[gpu\] (.+?), \d+ MB of its own memory", I);
+
+        static double D(string s) { return double.Parse(s, CultureInfo.InvariantCulture); }
+        static double Median(List<double> l)
+        {
+            if (l.Count == 0) return -1;
+            var c = new List<double>(l); c.Sort();
+            return c.Count % 2 == 1 ? c[c.Count / 2] : (c[c.Count / 2 - 1] + c[c.Count / 2]) / 2;
+        }
+
+        public static TuneRun Read(IEnumerable<string> lines)
+        {
+            var r = new TuneRun();
+            bool driving = false, half = false;
+            int skipF = 0, skipT = 0, skipG = 0, halfN = 0;
+            var fps = new List<double>(); var ratio = new List<double>(); var busy = new List<double>();
+            var whole = new List<double>(); var wait = new List<double>();
+            double benchS = 0, benchF = 0, benchLow = double.MaxValue;
+            int cores = 0;
+            foreach (string raw in lines)
+            {
+                if (raw.Length < 5 || raw[0] != '[') continue;
+                string l = raw.TrimEnd('\r');
+                Match m;
+                if (l.StartsWith("[pad] t=", StringComparison.Ordinal))
+                {
+                    if (l.EndsWith("the game is driving", StringComparison.Ordinal)) { r.Signal = true; driving = true; skipF = skipT = skipG = 1; }
+                    else if (l.EndsWith("not driving", StringComparison.Ordinal)) { r.Signal = true; driving = false; }
+                    else if (l.EndsWith("the race is paused", StringComparison.Ordinal)) driving = false;
+                    else if (l.EndsWith("the race runs", StringComparison.Ordinal) && r.Signal && !driving) { driving = true; skipF = skipT = skipG = 1; }
+                    continue;
+                }
+                if (l.StartsWith("[frame-rate] ", StringComparison.Ordinal)) { half = l.Contains("30 fps"); continue; }
+                if ((m = Gpu.Match(l)).Success) { r.GpuName = m.Groups[1].Value; continue; }
+                if ((m = ThrHead.Match(l)).Success) { cores = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture); continue; }
+                if ((m = Bench.Match(l)).Success)
+                {
+                    double s = D(m.Groups[1].Value);
+                    if (l.Contains("| driving") && s >= 20)
+                    {
+                        benchF += D(m.Groups[2].Value) * s; benchS += s;
+                        benchLow = Math.Min(benchLow, D(m.Groups[3].Value));
+                    }
+                    continue;
+                }
+                if (!driving) continue;
+                if ((m = Fps.Match(l)).Success)
+                {
+                    if (skipF > 0) { skipF--; continue; }
+                    double f = D(m.Groups[1].Value);
+                    fps.Add(f); ratio.Add(f / (half ? 29.97 : 59.94));
+                    if (half) halfN++;
+                }
+                else if ((m = Thr.Match(l)).Success)
+                {
+                    if (skipT > 0) { skipT--; continue; }
+                    double all = D(m.Groups[2].Value);
+                    if (all > 0) whole.Add(D(m.Groups[1].Value) / all);
+                    busy.Add(D(m.Groups[3].Value));
+                }
+                else if ((m = Ft.Match(l)).Success)
+                {
+                    if (skipG > 0) { skipG--; continue; }
+                    double n = D(m.Groups[1].Value);
+                    if (n > 0) wait.Add(Math.Min(1.0, (D(m.Groups[2].Value) * n + D(m.Groups[3].Value)) / 5000.0));
+                }
+            }
+            r.Windows = fps.Count;
+            r.Cores = cores;
+            r.Half = fps.Count > 0 && halfN * 2 > fps.Count;
+            if (fps.Count > 0)
+            {
+                // The middle value, not the mean: a loading hitch or a replay's first seconds don't pull it down.
+                r.Fps = Median(fps);
+                r.Ratio = Median(ratio);
+                var sorted = new List<double>(fps); sorted.Sort();
+                var rsorted = new List<double>(ratio); rsorted.Sort();
+                int k = (int)Math.Floor(0.1 * (sorted.Count - 1));
+                r.Low = sorted[k]; r.LowRatio = rsorted[k];
+            }
+            if (benchS >= 20)
+            {
+                double aim = r.Half ? 29.97 : 59.94;
+                r.Bench = true;
+                r.Fps = benchF / benchS; r.Low = benchLow;
+                r.Ratio = r.Fps / aim; r.LowRatio = r.Low / aim;
+                if (r.Windows < 4) r.Windows = (int)(benchS / 5);
+            }
+            r.Busiest = Median(busy);
+            r.Whole = Median(whole);
+            r.GpuWait = Median(wait);
+            return r;
+        }
+
+        // The log as it is now (the game may still be writing it).
+        public static TuneRun ReadFile(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return null;
+                var lines = new List<string>();
+                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (var sr = new StreamReader(fs, Encoding.UTF8))
+                {
+                    string l;
+                    while ((l = sr.ReadLine()) != null) if (l.StartsWith("[", StringComparison.Ordinal)) lines.Add(l);
+                }
+                return Read(lines);
+            }
+            catch { return null; }
+        }
+    }
+
+    // This PC's parts, read without starting anything (registry, DXGI, the display settings).
+    static class TuneProbe
+    {
+        [ComImport, Guid("770aae78-f26f-4dba-a829-253c83d1b387"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IDXGIFactory1
+        {
+            void SetPrivateData(); void SetPrivateDataInterface(); void GetPrivateData(); void GetParent();
+            void EnumAdapters(); void MakeWindowAssociation(); void GetWindowAssociation(); void CreateSwapChain(); void CreateSoftwareAdapter();
+            [PreserveSig] int EnumAdapters1(uint index, out IDXGIAdapter1 adapter);
+        }
+        [ComImport, Guid("29038f61-3839-4626-91fd-086879011a05"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IDXGIAdapter1
+        {
+            void SetPrivateData(); void SetPrivateDataInterface(); void GetPrivateData(); void GetParent();
+            void EnumOutputs(); void GetDesc(); void CheckInterfaceSupport();
+            [PreserveSig] int GetDesc1(out AdapterDesc1 desc);
+        }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct AdapterDesc1
+        {
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Description;
+            public uint VendorId, DeviceId, SubSysId, Revision;
+            public UIntPtr DedicatedVideoMemory, DedicatedSystemMemory, SharedSystemMemory;
+            public uint LuidLow; public int LuidHigh; public uint Flags;
+        }
+        [DllImport("dxgi.dll")] static extern int CreateDXGIFactory1(ref Guid riid, [MarshalAs(UnmanagedType.Interface)] out IDXGIFactory1 factory);
+        [DllImport("kernel32.dll")] static extern bool IsProcessorFeaturePresent(int feature);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetLogicalProcessorInformationEx(int relation, IntPtr buffer, ref int length);
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct DevMode
+        {
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+            public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
+            public int dmFields, dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
+            public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+            public short dmLogPixels;
+            public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+            public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+        }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettings(string device, int mode, ref DevMode dm);
+
+        // monitor: PS3_MONITOR (the n of \\.\DISPLAYn), "" = the main screen.
+        public static TunePc Read(string monitor)
+        {
+            var pc = new TunePc();
+            try
+            {
+                using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0"))
+                    if (k != null)
+                    {
+                        pc.Cpu = Regex.Replace(Convert.ToString(k.GetValue("ProcessorNameString")) ?? "", @"\s+", " ").Trim();
+                        object mhz = k.GetValue("~MHz");
+                        if (mhz is int) pc.Mhz = (int)mhz;
+                    }
+            }
+            catch { }
+            pc.Threads = Environment.ProcessorCount;
+            pc.Cores = Cores();
+            try { pc.Avx2 = IsProcessorFeaturePresent(40); } catch { pc.Avx2 = true; }   // PF_AVX2_INSTRUCTIONS_AVAILABLE
+            ReadGpu(pc);
+            ReadScreen(pc, monitor);
+            return pc;
+        }
+
+        // Physical cores: one RelationProcessorCore record each.
+        static int Cores()
+        {
+            int len = 0;
+            try
+            {
+                GetLogicalProcessorInformationEx(0, IntPtr.Zero, ref len);
+                if (len <= 0) return 0;
+                IntPtr buf = Marshal.AllocHGlobal(len);
+                try
+                {
+                    if (!GetLogicalProcessorInformationEx(0, buf, ref len)) return 0;
+                    int n = 0, off = 0;
+                    while (off + 8 <= len)
+                    {
+                        int size = Marshal.ReadInt32(buf, off + 4);
+                        if (size <= 0) break;
+                        if (Marshal.ReadInt32(buf, off) == 0) n++;
+                        off += size;
+                    }
+                    return n;
+                }
+                finally { Marshal.FreeHGlobal(buf); }
+            }
+            catch { return 0; }
+        }
+
+        // The card with the most memory of its own (the one games run on); GT5_LAUNCHER_GPU (testing) names one.
+        static void ReadGpu(TunePc pc)
+        {
+            string test = Environment.GetEnvironmentVariable("GT5_LAUNCHER_GPU");
+            if (!string.IsNullOrEmpty(test)) { pc.Gpu = test; return; }
+            try
+            {
+                var iid = typeof(IDXGIFactory1).GUID;
+                IDXGIFactory1 f;
+                if (CreateDXGIFactory1(ref iid, out f) != 0 || f == null) return;
+                long best = -1;
+                for (uint i = 0; i < 16; i++)
+                {
+                    IDXGIAdapter1 a;
+                    if (f.EnumAdapters1(i, out a) != 0 || a == null) break;
+                    AdapterDesc1 d;
+                    if (a.GetDesc1(out d) == 0 && (d.Flags & 2) == 0 && !string.IsNullOrEmpty(d.Description) &&
+                        d.Description.IndexOf("Basic Render", StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        long mem = (long)d.DedicatedVideoMemory.ToUInt64();
+                        if (mem > best) { best = mem; pc.Gpu = d.Description.Trim(); pc.VramMb = (int)(mem / (1024 * 1024)); }
+                    }
+                    Marshal.ReleaseComObject(a);
+                }
+                Marshal.ReleaseComObject(f);
+            }
+            catch { }
+        }
+
+        static void ReadScreen(TunePc pc, string monitor)
+        {
+            try
+            {
+                string dev = null;
+                foreach (var s in Screen.AllScreens)
+                {
+                    int i = s.DeviceName.IndexOf("DISPLAY", StringComparison.OrdinalIgnoreCase);
+                    if (!string.IsNullOrEmpty(monitor) && i >= 0 && s.DeviceName.Substring(i + 7) == monitor) dev = s.DeviceName;
+                    if (dev == null && string.IsNullOrEmpty(monitor) && s.Primary) dev = s.DeviceName;
+                }
+                var dm = new DevMode(); dm.dmSize = (short)Marshal.SizeOf(typeof(DevMode));
+                if (EnumDisplaySettings(dev, -1, ref dm))   // ENUM_CURRENT_SETTINGS
+                {
+                    pc.ScreenW = dm.dmPelsWidth; pc.ScreenH = dm.dmPelsHeight; pc.ScreenHz = dm.dmDisplayFrequency > 1 ? dm.dmDisplayFrequency : 60;
+                }
+            }
+            catch { }
+        }
+    }
+
+    // The window: what was found, the list with a tick box each, Apply / Keep mine / Undo. It only shows and hands back
+    // the ticked changes; the main window writes them (TuneApply) and keeps what Undo puts back.
+    class TuneForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+
+        readonly TunePc pc;
+        readonly TuneRun run;
+        readonly TuneAdvice guess, measured;
+        readonly Func<string, string> cur;
+        readonly Action<List<TuneChange>> apply;
+        readonly Func<bool> undo, canUndo;
+        readonly string driveNote;
+        Panel list;
+        Label status, basis;
+        FlatButton applyBtn, undoBtn, fromDrive, fromPc;
+        readonly List<KeyValuePair<CheckBox, TuneChange>> rows = new List<KeyValuePair<CheckBox, TuneChange>>();
+        bool showDrive;
+        const int X = 24, W = 612;
+
+        // driveNote: a T key said about the drive instead of reading it (the settings changed since), or null.
+        public TuneForm(TunePc pc, TuneRun run, string driveNote, Func<string, string> cur, Action<List<TuneChange>> apply,
+                        Func<bool> undo, Func<bool> canUndo)
+        {
+            this.pc = pc; this.run = run; this.driveNote = driveNote; this.cur = cur; this.apply = apply; this.undo = undo; this.canUndo = canUndo;
+            guess = TuneRules.Guess(pc, cur);
+            measured = driveNote == null ? TuneRules.Refine(pc, run, cur) : null;
+            showDrive = measured != null;
+            Text = T.Get("tune.title");
+            ClientSize = new Size(660, 680);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            int y = 16;
+            Controls.Add(new Label { Text = T.Get("tune.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(X, y) });
+            y += 38;
+            y = Para(T.Get("tune.intro"), y, Look.Dim, 9f) + 6;
+
+            y = Head(T.Get("tune.pc"), y);
+            y = Para(PcText(), y, Look.Text, 9.5f) + 4;
+
+            y = Head(T.Get("tune.drive"), y);
+            y = Para(DriveText(), y, Look.Text, 9.5f) + 6;
+
+            if (measured != null)
+            {
+                fromDrive = new FlatButton(T.Get("tune.from.drive"), Look.Panel, Look.NavHot) { Location = new Point(X, y), Size = new Size(220, 30), Font = Look.F(9f, FontStyle.Regular) };
+                fromPc = new FlatButton(T.Get("tune.from.pc"), Look.Panel, Look.NavHot) { Location = new Point(X + 228, y), Size = new Size(220, 30), Font = Look.F(9f, FontStyle.Regular) };
+                fromDrive.Click += delegate { showDrive = true; Fill(); };
+                fromPc.Click += delegate { showDrive = false; Fill(); };
+                Controls.Add(fromDrive); Controls.Add(fromPc);
+                y += 38;
+            }
+            basis = new Label { Font = Look.F(10.5f, FontStyle.Bold), AutoSize = true, Location = new Point(X, y) };
+            Controls.Add(basis);
+            y += 28;
+            list = new Panel { Location = new Point(X, y), Size = new Size(W, ClientSize.Height - y - 92), AutoScroll = true, BackColor = Look.Panel };
+            Controls.Add(list);
+
+            status = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Size = new Size(W, 36),
+                                 Location = new Point(X, ClientSize.Height - 86) };
+            Controls.Add(status);
+            int by = ClientSize.Height - 46;
+            applyBtn = new FlatButton(T.Get("tune.apply"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(X + W - 390, by), Size = new Size(120, 34) };
+            var keep = new FlatButton(T.Get("tune.keep"), Look.Panel, Look.NavHot) { Location = new Point(X + W - 260, by), Size = new Size(130, 34) };
+            undoBtn = new FlatButton(T.Get("tune.undo"), Look.Panel, Look.NavHot) { Location = new Point(X + W - 120, by), Size = new Size(120, 34) };
+            applyBtn.Click += delegate
+            {
+                var ticked = new List<TuneChange>();
+                foreach (var r in rows) if (r.Key.Checked) ticked.Add(r.Value);
+                if (ticked.Count == 0) return;
+                apply(ticked);
+                status.Text = T.Get("tune.applied");
+                Fill();
+            };
+            keep.Click += delegate { Close(); };
+            undoBtn.Click += delegate
+            {
+                if (undo()) status.Text = T.Get("tune.undone");
+                Fill();
+            };
+            Controls.Add(applyBtn); Controls.Add(keep); Controls.Add(undoBtn);
+            Fill();
+        }
+
+        int Head(string text, int y)
+        {
+            Controls.Add(new Label { Text = text, Font = Look.F(10.5f, FontStyle.Bold), AutoSize = true, Location = new Point(X, y) });
+            return y + 26;
+        }
+        int Para(string text, int y, Color c, float size)
+        {
+            var l = new Label { Text = text, ForeColor = c, Font = Look.F(size, FontStyle.Regular), Location = new Point(X, y), MaximumSize = new Size(W, 0), AutoSize = true };
+            Controls.Add(l);
+            return y + l.PreferredHeight + 6;
+        }
+
+        string PcText()
+        {
+            var sb = new StringBuilder();
+            string cpu = pc.Cpu != "" ? pc.Cpu : "?";
+            sb.AppendLine(pc.Cores > 0 ? string.Format(T.Get("tune.pc.cpu"), cpu, pc.Cores, pc.Threads) : string.Format(T.Get("tune.pc.cpu1"), cpu, pc.Threads));
+            string gpu = pc.Gpu != "" ? pc.Gpu : "?";
+            sb.AppendLine(pc.VramMb >= 512 ? string.Format(T.Get("tune.pc.gpumem"), gpu, Math.Round(pc.VramMb / 1024.0, 1).ToString(CultureInfo.CurrentCulture))
+                                           : string.Format(T.Get("tune.pc.gpu"), gpu));
+            if (pc.ScreenW > 0) sb.Append(string.Format(T.Get("tune.pc.screen"), pc.ScreenW, pc.ScreenH, pc.ScreenHz));
+            return sb.ToString().TrimEnd();
+        }
+
+        string DriveText()
+        {
+            if (run == null || !run.Signal) return T.Get("tune.drive.none");
+            bool room;
+            string limit = TuneRules.Limit(run, out room);
+            if (limit == "") return T.Get("tune.drive.short");
+            var sb = new StringBuilder();
+            sb.Append(string.Format(T.Get("tune.drive.fps"), Math.Round(run.Fps).ToString(CultureInfo.CurrentCulture),
+                                    Math.Round(run.Low).ToString(CultureInfo.CurrentCulture), run.Half ? 30 : 60));
+            sb.Append(" ").Append(T.Get("tune.limit." + limit));
+            if (limit == "none" && !room) sb.Append(" ").Append(T.Get("tune.limit.fit"));
+            if (driveNote != null) sb.Append("\n").Append(T.Get(driveNote));
+            // A laptop's game on its built-in graphics while a faster card is there.
+            if (run.GpuName != "" && pc.Gpu != "" && run.GpuName != pc.Gpu && Regex.IsMatch(run.GpuName, @"Intel|Radeon\(TM\) Graphics|Radeon Graphics", RegexOptions.IgnoreCase))
+                sb.Append("\n").Append(string.Format(T.Get("tune.tip.gpu"), run.GpuName));
+            return sb.ToString();
+        }
+
+        static string ValueText(string key, string v)
+        {
+            switch (key)
+            {
+                case "GT5_DETAIL":
+                    return v == "" ? T.Get("detail.orig") : v == "lighter" ? T.Get("detail.lighter") : v == "light" ? T.Get("detail.light")
+                         : v == "vlight" ? T.Get("detail.vlight") : v == "1999" ? "1999" : T.Get("detail.custom");
+                case "GT5_AUTO_DETAIL": return T.Get(v == "1" ? "fg.on" : "fg.off");
+                case "LD_RES_TARGET": return v == "" ? "1080p" : v == "2160" ? "4K" : v == "2880" ? "5K" : v + "p";
+                case "GT5_SPEED": return T.Get(v == "30" ? "speed.30" : "speed.full");
+                case "LD_FRAMEGEN": return T.Get(v == "" ? "fg.off" : v == "replay" ? "fg.replay" : "fg.on");
+                case "LD_AA":
+                    switch (v)
+                    {
+                        case "": return T.Get("aa.off");
+                        case "smaa": return T.Get("aa.smaa");
+                        case "dlaa": return T.Get("aa.dlaa");
+                        case "dlss_q": return T.Get("aa.q");
+                        case "dlss_b": return T.Get("aa.b");
+                        case "dlss_p": return T.Get("aa.p");
+                        case "dlss_u": return T.Get("aa.u");
+                        case "fsr_q": return T.Get("aa.fsr_q");
+                        case "fsr_b": return T.Get("aa.fsr_b");
+                        case "fsr_p": return T.Get("aa.fsr_p");
+                        case "fsr_aa": return T.Get("aa.fsr_aa");
+                    }
+                    return v;
+            }
+            return v;
+        }
+        static string LabelOf(string key)
+        {
+            switch (key)
+            {
+                case "GT5_DETAIL": return T.Get("detail");
+                case "GT5_AUTO_DETAIL": return T.Get("autodetail");
+                case "LD_RES_TARGET": return T.Get("res");
+                case "LD_AA": return T.Get("aa");
+                case "GT5_SPEED": return T.Get("speed");
+                case "LD_FRAMEGEN": return T.Get("framegen");
+            }
+            return key;
+        }
+
+        // The list for the chosen basis, as the settings are now (after Apply or Undo it shows what is left).
+        void Fill()
+        {
+            TuneAdvice a = showDrive && measured != null ? measured : guess;
+            basis.Text = T.Get(a == measured ? "tune.changes.drive" : "tune.changes.pc");
+            if (fromDrive != null)
+            {
+                fromDrive.BackColor = showDrive ? Look.NavHot : Look.Panel;
+                fromPc.BackColor = showDrive ? Look.Panel : Look.NavHot;
+            }
+            list.SuspendLayout();
+            list.Controls.Clear();
+            rows.Clear();
+            int y = 10;
+            foreach (var c in TuneRules.Changes(a, cur)) if (!pc.Off.Contains(c.Key))
+            {
+                var cb = new CheckBox { Checked = true, AutoSize = false, Size = new Size(W - 40, 24), Location = new Point(12, y),
+                                        Text = LabelOf(c.Key) + ":  " + ValueText(c.Key, c.From) + "  \u2192  " + ValueText(c.Key, c.To),
+                                        ForeColor = Look.Text, Font = Look.F(10f, FontStyle.Regular) };
+                list.Controls.Add(cb);
+                var why = new Label { Text = T.Get(c.Why), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular),
+                                      Location = new Point(32, y + 24), MaximumSize = new Size(W - 60, 0), AutoSize = true };
+                list.Controls.Add(why);
+                rows.Add(new KeyValuePair<CheckBox, TuneChange>(cb, c));
+                y += 24 + why.PreferredHeight + 10;
+            }
+            if (rows.Count == 0)
+            {
+                var none = new Label { Text = T.Get("tune.nochange"), ForeColor = Look.Text, Location = new Point(12, y), MaximumSize = new Size(W - 30, 0), AutoSize = true };
+                list.Controls.Add(none);
+                y += none.PreferredHeight + 10;
+            }
+            foreach (string tip in a.Tips)
+            {
+                var t = new Label { Text = T.Get(tip), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular), Location = new Point(12, y + 4),
+                                    MaximumSize = new Size(W - 30, 0), AutoSize = true };
+                list.Controls.Add(t);
+                y += t.PreferredHeight + 10;
+            }
+            list.ResumeLayout();
+            applyBtn.Enabled = rows.Count > 0;
+            undoBtn.Enabled = canUndo();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try { int on = 1; if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); } catch { }
+        }
+    }
+
+    partial class LauncherForm
+    {
+        // The Detail page's button, right under its first lines.
+        int AddTuneButton(Panel p, int y)
+        {
+            var b = new FlatButton(T.Get("tune.button"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(0, y), Size = new Size(230, 34) };
+            b.Click += delegate { OpenTune(); };
+            p.Controls.Add(b);
+            var l = new Label { Text = T.Get("tune.button.help"), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular),
+                                Location = new Point(244, y + 1), MaximumSize = new Size(700 - 244, 0), AutoSize = true };
+            p.Controls.Add(l);
+            return y + Math.Max(34, l.PreferredHeight) + 14;
+        }
+
+        string TuneUndoFile() { return Path.Combine(P.Root ?? P.Gt5, ".gt5", "tune-undo.txt"); }
+
+        // This PC as the rules see it, with what the launcher knows (add-ons, renderer, the game's own lists).
+        TunePc TuneThisPc()
+        {
+            var pc = TuneProbe.Read(S.Get("PS3_MONITOR"));
+            var dlss = addons.Find(delegate (Addon a) { return a.Id == "dlss"; });
+            var fsr = addons.Find(delegate (Addon a) { return a.Id == "fsr"; });
+            pc.Vulkan = VulkanChosen();
+            pc.DlssReady = dlss != null && Gpu.Rtx && dlss.Present();
+            pc.FsrReady = fsr != null && fsr.Present();
+            pc.HalfRate = HalfRateBuilt();
+            ReadFeatureList();
+            pc.AutoDetailOk = !featMissing.Contains("GT5_AUTO_DETAIL");
+            foreach (string k in TuneRules.Keys) if (RowOff(k)) pc.Off.Add(k);
+            return pc;
+        }
+
+        TuneForm TuneWindow()
+        {
+            string log = Path.Combine(P.Logs, "play.err");
+            TuneRun run = TuneLog.ReadFile(log);
+            // The drive belongs to the settings it ran with: settings.bat written after the game last wrote its log
+            // (the launcher and the F1 menu write it only when something changes) means they differ now.
+            string note = null;
+            try
+            {
+                bool r;
+                if (run != null && TuneRules.Limit(run, out r) != "" && File.Exists(P.Settings) &&
+                    File.GetLastWriteTimeUtc(P.Settings) > File.GetLastWriteTimeUtc(log).AddSeconds(2))
+                    note = "tune.drive.changed";
+            }
+            catch { }
+            return new TuneForm(TuneThisPc(), run, note, delegate (string k) { return S.Get(k); }, TuneApply, TuneUndo,
+                                delegate { return File.Exists(TuneUndoFile()); });
+        }
+
+        void OpenTune()
+        {
+            using (var f = TuneWindow()) f.ShowDialog(this);
+            RefreshControls();
+        }
+
+        // The keys Apply may write, a Detail step's included: what Undo puts back.
+        List<string> TuneTouched()
+        {
+            var keys = new List<string>(TuneRules.Keys);
+            keys.Add("LD_FRAMEGEN_MULT");   // goes with LD_FRAMEGEN (see below)
+            foreach (var row in DetailTable) if (!keys.Contains(row[0])) keys.Add(row[0]);
+            return keys;
+        }
+
+        void TuneApply(List<TuneChange> ticked)
+        {
+            if (shots) return;
+            var keys = TuneTouched();
+            var before = new StringBuilder("# GT5 launcher: the settings before Find my best settings, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + "\r\n");
+            foreach (string k in keys) before.Append(k).Append('\t').Append(S.Get(k)).Append("\r\n");
+            var old = new Dictionary<string, string>();
+            foreach (string k in keys) old[k] = S.Get(k);
+            // A Detail step first (it writes its own rows, as the Detail list does), then each ticked change; a row the
+            // step wrote whose change was left unticked goes back to what it was (the step then shows as Custom).
+            TuneChange det = ticked.Find(delegate (TuneChange c) { return c.Key == "GT5_DETAIL"; });
+            if (det != null)
+            {
+                int i = TuneRules.StepOf(det.To);
+                S.Set("GT5_DETAIL", det.To);
+                if (i >= 0) DetailApply(i);
+            }
+            var tickedKeys = new HashSet<string>();
+            foreach (var c in ticked) { tickedKeys.Add(c.Key); if (c.Key != "GT5_DETAIL") S.Set(c.Key, c.To); }
+            if (det != null)
+                foreach (string k in TuneRules.Keys)
+                    if (k != "GT5_DETAIL" && !tickedKeys.Contains(k) && S.Get(k) != old[k]) S.Set(k, old[k]);
+            // Frame generation is one switch, as on the Display page: on gives 2x unless a multiplier is chosen, off
+            // clears both (a multiplier of 2 or more alone still means on to the game).
+            if (S.Get("LD_FRAMEGEN") != old["LD_FRAMEGEN"])
+            {
+                int m;
+                if (S.Get("LD_FRAMEGEN") == "") S.Set("LD_FRAMEGEN_MULT", "");
+                else if (!int.TryParse(S.Get("LD_FRAMEGEN_MULT"), out m) || m < 2) S.Set("LD_FRAMEGEN_MULT", "2");
+            }
+            SaveQuiet();
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(TuneUndoFile()));
+                File.WriteAllText(TuneUndoFile(), before.ToString(), new UTF8Encoding(false));
+            }
+            catch { }
+            ProblemReport.Log(P, "tune: applied " + string.Join(", ", ticked.ConvertAll<string>(delegate (TuneChange c) { return c.Key + "=" + c.To; }).ToArray()));
+            RefreshControls();
+        }
+
+        bool TuneUndo()
+        {
+            if (shots) return false;
+            string f = TuneUndoFile();
+            try
+            {
+                if (!File.Exists(f)) return false;
+                foreach (string raw in File.ReadAllLines(f, Encoding.UTF8))
+                {
+                    if (raw.StartsWith("#")) continue;
+                    int t = raw.IndexOf('\t');
+                    if (t <= 0) continue;
+                    string k = raw.Substring(0, t);
+                    if (TuneTouched().Contains(k)) S.Set(k, raw.Substring(t + 1));
+                }
+                SaveQuiet();
+                File.Delete(f);
+                ProblemReport.Log(P, "tune: undone");
+                RefreshControls();
+                return true;
+            }
+            catch { return false; }
+        }
+
+        static void MakeHandles(Control c)
+        {
+            IntPtr h = c.Handle;
+            foreach (Control k in c.Controls) MakeHandles(k);
+        }
+
+        // --screenshot: the window as it is for this install (rendered without showing it).
+        void TuneShots(string dir)
+        {
+            try
+            {
+                using (var f = TuneWindow())
+                {
+                    MakeHandles(f);
+                    using (var bmp = new Bitmap(f.Width, f.Height))
+                    {
+                        f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                        bmp.Save(Path.Combine(dir, "launcher_tune.png"), System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
             }
             catch { }
         }
@@ -14942,6 +20467,399 @@ namespace Gt5Launcher
             string last = m.Groups[1].Value;
             if (FileName.IsMatch(last)) return "<folder>\\" + last;
             return last.Length == 0 ? "<folder>\\" : "<folder>";
+        }
+    }
+
+    // ---- HD texture packs made on this PC, liveries and theme packs (the Mods page, under Texture packs) ------------------
+    // Everything here runs GT5\scripts\texpack.ps1, which builds launcher\GT5TexPack.cs into GT5TexPack.exe beside this
+    // launcher when needed and runs it: an HD pack x2 or x4 of the textures this PC's game saved (PS3_TEX_DUMP=1), liveries
+    // (the player's own pictures over a car's textures) and theme packs (menu pictures, liveries and music in one zip).
+    // GT5\scripts\add_esrgan.ps1 adds the optional Real-ESRGAN upscaler. Settings:
+    //   GT5_TEXPACK_ONLY      launcher only: which saved textures a pack makes bigger ("" all, world, cars, standard)
+    //   GT5_TEXPACK_UPSCALER  launcher only: "" the built-in upscaler, "esrgan" Real-ESRGAN for colour
+    //   PS3_TEX_UPLOAD_MB     the game (DirectX 12): MB of pack files sent to the graphics card a frame, "" no limit
+    // MODDING.md section 2 has the formats; GT5TexPack.cs the details.
+    partial class LauncherForm
+    {
+        const string HdpUploadMb = "16";   // the smooth switch's value: see PS3_TEX_UPLOAD_MB in SETTINGS.md
+        static readonly Regex HdpName = new Regex(@"^([0-9A-Fa-f]{16})_(\d+)x(\d+)_([A-Za-z0-9]+)(_rect)?\.(dds|png)$", RegexOptions.IgnoreCase);
+        string hdpEstKey, hdpEst;
+
+        int AddHdPackRows(Panel p, int y)
+        {
+            // An HD pack
+            y = AddSubHeading(p, T.Get("hdp.head"), y + 8);
+            y = AddHelp(p, T.Get("hdp.help"), y - 6, 0);
+            y = AddHelp(p, HdpEstimate(S.Get("GT5_TEXPACK_ONLY")), y - 4, 0);
+            y = HdpCombo(p, "hdp.only", "hdp.only.help", "GT5_TEXPACK_ONLY", new[] {
+                new Choice("", T.Get("hdp.only.all")), new Choice("world", T.Get("hdp.only.world")),
+                new Choice("cars", T.Get("hdp.only.cars")), new Choice("standard", T.Get("hdp.only.std")) }, y);
+            y = HdpCombo(p, "hdp.up", null, "GT5_TEXPACK_UPSCALER", new[] {
+                new Choice("", T.Get("hdp.up.builtin")), new Choice("esrgan", T.Get("hdp.up.esrgan")) }, y);
+            bool esr = HdpEsrganThere();
+            y = AddHelp(p, T.Get(esr ? "hdp.esr.there" : "hdp.esr.none"), y - 4, 0);
+            if (esr)
+            {
+                var er = PageButton(p, T.Get("hdp.esr.remove"), 0, y, 220);
+                er.Click += delegate { HdpEsrgan(true, null); };
+            }
+            else
+            {
+                var ea = PageButton(p, T.Get("hdp.esr.add"), 0, y, 220);
+                ea.Click += delegate { HdpEsrgan(false, null); };
+                var ep = PageButton(p, T.Get("hdp.esr.path"), 230, y, 220);
+                ep.Click += delegate
+                {
+                    var dlg = new FolderBrowserDialog { Description = T.Get("hdp.esr.pick"), ShowNewFolderButton = false };
+                    if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(dlg.SelectedPath)) HdpEsrgan(false, dlg.SelectedPath);
+                };
+            }
+            y += 46;
+            var m2 = PageButton(p, T.Get("hdp.make2"), 0, y, 220);
+            m2.Click += delegate { HdpMake(2); };
+            var m4 = PageButton(p, T.Get("hdp.make4"), 230, y, 220);
+            m4.Click += delegate { HdpMake(4); };
+            var rm = PageButton(p, T.Get("hdp.remove"), 460, y, 220);
+            rm.Enabled = HdpPacksThere();
+            rm.Click += delegate { HdpRun("hdp.rtitle", "hdp.removed", "hdp.removed", null, "remove", "--hd"); };
+            y = AddHelp(p, T.Get("hdp.make.help"), y + 44, 0);
+            // Pack files sent to the graphics card a few a frame (the game: PS3_TEX_UPLOAD_MB, DirectX 12 only).
+            var sm = new CheckBox { Text = T.Get("hdp.smooth"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = S.Get("PS3_TEX_UPLOAD_MB") != "" };
+            sm.Enabled = !VulkanChosen();
+            sm.CheckedChanged += delegate
+            {
+                if (comboQuiet) return;
+                S.Set("PS3_TEX_UPLOAD_MB", sm.Checked ? HdpUploadMb : ""); SaveQuiet();
+            };
+            refreshers.Add(delegate { if (sm.IsDisposed) return; sm.Enabled = !VulkanChosen(); bool on = S.Get("PS3_TEX_UPLOAD_MB") != ""; if (sm.Checked != on) sm.Checked = on; });
+            p.Controls.Add(sm);
+            y = AddHelp(p, T.Get("hdp.smooth.help"), y + 26, 20);
+
+            // Liveries
+            y = AddSubHeading(p, T.Get("hdp.liv.head"), y + 8);
+            y = AddHelp(p, T.Get("hdp.liv.help"), y - 6, 0);
+            var ln = PageButton(p, T.Get("hdp.liv.new"), 0, y, 220);
+            ln.Click += delegate
+            {
+                string name = "Livery " + DateTime.Now.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture);
+                HdpRun("hdp.liv.title.new", "hdp.liv.newdone", null, delegate (bool ok) { if (ok) HdpOpen(Path.Combine(P.Gt5, "liveries", name)); },
+                       "livery-new", "--name", name, "--minutes", "15");
+            };
+            var lm = PageButton(p, T.Get("hdp.liv.make"), 230, y, 220);
+            lm.Click += delegate { HdpRun("hdp.liv.title.make", "hdp.liv.made", "hdp.liv.made", null, "livery-make"); };
+            var lf = PageButton(p, T.Get("hdp.liv.folder"), 460, y, 220);
+            lf.Click += delegate { HdpOpen(Path.Combine(P.Gt5, "liveries")); };
+            y += 42;
+            var ls = PageButton(p, T.Get("hdp.liv.share"), 0, y, 220);
+            ls.Click += delegate { HdpShareLivery(); };
+            var li = PageButton(p, T.Get("hdp.liv.install"), 230, y, 220);
+            li.Click += delegate
+            {
+                var dlg = new OpenFileDialog { Filter = "Livery (*.zip)|*.zip", Title = T.Get("hdp.liv.install") };
+                if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(dlg.FileName))
+                    HdpRun("hdp.liv.title.install", "hdp.liv.made", "hdp.liv.made", null, "livery-install", dlg.FileName);
+            };
+            y += 46;
+
+            // Theme packs
+            y = AddSubHeading(p, T.Get("hdp.th.head"), y + 8);
+            y = AddHelp(p, T.Get("hdp.th.help"), y - 6, 0);
+            foreach (var th in HdpThemes())
+            {
+                string name = th;
+                p.Controls.Add(new Label { Text = name, AutoSize = true, Location = new Point(0, y + 7), ForeColor = Look.Text });
+                var tr = PageButton(p, T.Get("addon.remove"), 460, y, 120);
+                tr.Click += delegate { HdpRemoveTheme(name); };
+                y += 40;
+            }
+            var ti = PageButton(p, T.Get("hdp.th.install"), 0, y, 260);
+            ti.Click += delegate { HdpInstallTheme(); };
+            y += 46;
+            return y;
+        }
+
+        // A list of this block's own (not a settings row: the Mods page is made again after each job).
+        int HdpCombo(Panel p, string labelKey, string helpKey, string key, Choice[] choices, int y)
+        {
+            p.Controls.Add(new Label { Text = T.Get(labelKey), AutoSize = true, Location = new Point(0, y + 4), ForeColor = Look.Text });
+            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Look.Panel, ForeColor = Look.Text, Location = new Point(250, y), Width = 300,
+                                    DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22 };
+            cb.DrawItem += DrawDarkItem;
+            WheelScrollsPage(cb);
+            int at = 0;
+            for (int i = 0; i < choices.Length; i++) { cb.Items.Add(choices[i]); if (choices[i].Value == S.Get(key)) at = i; }
+            cb.SelectedIndex = at;
+            cb.SelectedIndexChanged += delegate
+            {
+                if (comboQuiet) return;
+                S.Set(key, ((Choice)cb.SelectedItem).Value); SaveQuiet();
+                if (key == "GT5_TEXPACK_ONLY") BeginInvoke((MethodInvoker)RebuildModsPage);   // the estimate is for the choice
+            };
+            p.Controls.Add(cb);
+            y += 36;
+            return helpKey != null ? AddHelp(p, T.Get(helpKey), y - 4, 20) : y;
+        }
+
+        // Runs texpack.ps1 with these arguments in the task strip. doneKey: the sentence after "Done."; statusKey: the
+        // status line after it worked (null: none); after: once it has ended.
+        void HdpRun(string titleKey, string doneKey, string statusKey, Action<bool> after, params string[] args)
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            string script = Path.Combine(P.Gt5, "scripts", "texpack.ps1");
+            if (!File.Exists(script)) { strip.Note("nav.mods", "fail.update"); return; }
+            var j = new HelperJob { TitleKey = titleKey, StartKey = "st.working", Script = script, Log = "texpack", DoneKey = doneKey, AutoHide = false };
+            j.Args.AddRange(args);
+            j.HintOf = HdpHint;
+            j.Explain = HdpExplain;
+            j.Ended = delegate (bool ok)
+            {
+                RebuildModsPage();
+                if (ok && statusKey != null) status.Text = T.Get(statusKey);
+                if (after != null) after(ok);
+            };
+            StartJob(j);
+        }
+
+        void HdpMake(int scale)
+        {
+            string only = S.Get("GT5_TEXPACK_ONLY"), up = S.Get("GT5_TEXPACK_UPSCALER");
+            HdpRun(scale == 4 ? "hdp.title4" : "hdp.title2", "tex.done", "tex.done", null,
+                   "make", "--scale", scale.ToString(CultureInfo.InvariantCulture), "--only", only == "" ? "all" : only, "--upscaler", up == "esrgan" ? "esrgan" : "builtin");
+        }
+
+        // "GT5_ADD make 45 Making the pack: 120 of 3000" -> "120 of 3000 textures made"
+        static readonly Regex HdpCount = new Regex(@"^GT5_ADD \w+ \S+ .*?(\d+) of (\d+)$");
+        static string HdpHint(string l)
+        {
+            var m = HdpCount.Match(l);
+            return m.Success ? string.Format(T.Get("hdp.hint"), m.Groups[1].Value, m.Groups[2].Value) : null;
+        }
+
+        // GT5TexPack's own words -> the sentence for the end.
+        static string HdpExplain(string l, bool worked)
+        {
+            if (worked) return null;
+            if (l.StartsWith("No saved textures") || l.StartsWith("No saved car or track textures")) return "hdp.f.nodump";
+            if (l.StartsWith("The saved textures don't say which car")) return "hdp.f.nocars";
+            if (l.StartsWith("This livery has no pictures")) return "hdp.f.nopics";
+            if (l.StartsWith("A livery named")) return "hdp.f.livthere";
+            if (l.StartsWith("This zip has no livery")) return "hdp.f.notlivery";
+            if (l.StartsWith("This zip has no theme.json")) return "hdp.f.nottheme";
+            if (l.StartsWith("A theme named")) return "hdp.f.themethere";
+            if (l.StartsWith("Nothing in it this port uses")) return "hdp.f.themeempty";
+            if (l.StartsWith("Fetching Real-ESRGAN isn't switched on")) return "hdp.esr.unpinned";
+            if (l.Contains("doesn't hold Real-ESRGAN")) return "hdp.esr.notit";
+            return null;
+        }
+
+        void HdpOpen(string dir)
+        {
+            try { Directory.CreateDirectory(dir); Process.Start("explorer.exe", "\"" + dir + "\""); }
+            catch (Exception e) { status.Text = e.Message; }
+        }
+
+        bool HdpPacksThere()
+        {
+            foreach (var root in new[] { TexDir("replace"), TexDir("off") })
+                foreach (var n in new[] { "HD pack x2", "HD pack x4" })
+                    if (File.Exists(Path.Combine(Path.Combine(root, n), "pack.txt"))) return true;
+            return false;
+        }
+
+        // GT5\deps\esrgan: fetched there, or path.txt naming the player's own copy (GT5TexPack's Esrgan.Find, the same test).
+        bool HdpEsrganThere()
+        {
+            try
+            {
+                string dir = Path.Combine(P.Gt5, "deps", "esrgan"), exe = Path.Combine(dir, "realesrgan-ncnn-vulkan.exe");
+                if (!File.Exists(exe) && File.Exists(Path.Combine(dir, "path.txt")))
+                    exe = Path.Combine(File.ReadAllText(Path.Combine(dir, "path.txt")).Trim(), "realesrgan-ncnn-vulkan.exe");
+                return File.Exists(exe) && File.Exists(Path.Combine(Path.Combine(Path.GetDirectoryName(exe), "models"), "realesrgan-x4plus.bin"));
+            }
+            catch { return false; }
+        }
+
+        void HdpEsrgan(bool remove, string folder)
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            string script = Path.Combine(P.Gt5, "scripts", "add_esrgan.ps1");
+            if (!File.Exists(script)) { strip.Note("nav.mods", "fail.update"); return; }
+            var j = new HelperJob { TitleKey = remove ? "hdp.esr.rtitle" : "hdp.esr.title", Script = script, Log = "add_esrgan",
+                                    DoneKey = remove ? "hdp.esr.removed" : "hdp.esr.done", AutoHide = !remove && folder == null ? false : true };
+            if (remove) j.Args.Add("-Remove");
+            if (folder != null) { j.Args.Add("-Path"); j.Args.Add(folder); }
+            j.Args.Add("-NoPause");
+            if (!remove && folder == null) { j.WatchPath = Path.Combine(P.Gt5, "deps", "esrgan"); j.CleanOnStop = Path.Combine(P.Gt5, "deps", "esrgan"); }
+            j.Explain = HdpExplain;
+            j.Ended = delegate (bool ok)
+            {
+                RebuildModsPage();
+                if (ok && !remove && S.Get("GT5_TEXPACK_UPSCALER") == "") { S.Set("GT5_TEXPACK_UPSCALER", "esrgan"); SaveQuiet(); RebuildModsPage(); }
+                if (ok && remove && S.Get("GT5_TEXPACK_UPSCALER") == "esrgan") { S.Set("GT5_TEXPACK_UPSCALER", ""); SaveQuiet(); RebuildModsPage(); }
+            };
+            StartJob(j);
+        }
+
+        void HdpShareLivery()
+        {
+            string root = Path.Combine(P.Gt5, "liveries");
+            try { Directory.CreateDirectory(root); } catch { }
+            var dlg = new FolderBrowserDialog { Description = T.Get("hdp.liv.pick"), SelectedPath = root, ShowNewFolderButton = false };
+            if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dlg.SelectedPath)) return;
+            string dir = dlg.SelectedPath.TrimEnd('\\');
+            if (!string.Equals(Path.GetDirectoryName(dir), root.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) { status.Text = T.Get("hdp.liv.pick"); return; }
+            string name = Path.GetFileName(dir);
+            var save = new SaveFileDialog { Filter = "Livery (*.zip)|*.zip", FileName = name + ".zip", Title = T.Get("hdp.liv.share") };
+            if (save.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(save.FileName)) return;
+            string zip = save.FileName;
+            HdpRun("hdp.liv.title.share", "hdp.liv.shared", "hdp.liv.shared",
+                   delegate (bool ok) { if (ok) { try { Process.Start("explorer.exe", "/select,\"" + zip + "\""); } catch { } } },
+                   "livery-zip", "--name", name, "--out", zip);
+        }
+
+        List<string> HdpThemes()
+        {
+            var l = new List<string>();
+            try
+            {
+                string root = Path.Combine(P.Gt5, "themes");
+                if (Directory.Exists(root))
+                    foreach (var d in Directory.GetDirectories(root))
+                        if (File.Exists(Path.Combine(d, "theme.json"))) l.Add(Path.GetFileName(d));
+            }
+            catch { }
+            l.Sort(StringComparer.OrdinalIgnoreCase);
+            return l;
+        }
+
+        // The music folders a theme can have (GT5TexPack's Themes.Situations) and the game's setting for each (gt5_music.cpp).
+        static readonly string[] HdpMusic = { "menu", "race", "slideshow", "prerace", "postrace", "finish", "dealer", "usedcar", "tuning", "gtauto", "reward" };
+        static string HdpMusicKey(string situation) { return "GT5_MUSIC_" + situation.ToUpperInvariant() + "_DIR"; }
+
+        void HdpInstallTheme()
+        {
+            var dlg = new OpenFileDialog { Filter = "Theme pack (*.zip)|*.zip", Title = T.Get("hdp.th.install") };
+            if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dlg.FileName)) return;
+            var before = new HashSet<string>(HdpThemes(), StringComparer.OrdinalIgnoreCase);
+            HdpRun("hdp.th.title", "hdp.th.done", "hdp.th.done", delegate (bool ok)
+            {
+                if (!ok) return;
+                string dir = null;
+                foreach (var t in HdpThemes()) if (!before.Contains(t)) dir = Path.Combine(Path.Combine(P.Gt5, "themes"), t);
+                if (dir == null) return;
+                var found = new List<string>();
+                foreach (var s in HdpMusic)
+                {
+                    string m = Path.Combine(Path.Combine(dir, "music"), s);
+                    try { if (Directory.Exists(m) && Directory.GetFiles(m).Length > 0) found.Add(s); } catch { }
+                }
+                if (found.Count == 0) return;
+                strip.Ask("hdp.th.title", "hdp.th.music", "hdp.th.yes", "hdp.th.no", delegate
+                {
+                    foreach (var s in found) S.Set(HdpMusicKey(s), Path.Combine(Path.Combine(dir, "music"), s));
+                    S.Set("GT5_MUSIC", "1");
+                    SaveQuiet();
+                    RefreshControls();
+                    status.Text = T.Get("hdp.th.musicon");
+                }, null);
+            }, "theme-install", dlg.FileName);
+        }
+
+        void HdpRemoveTheme(string name)
+        {
+            string dir = Path.Combine(Path.Combine(P.Gt5, "themes"), name);
+            HdpRun("hdp.th.rtitle", "hdp.th.removed", "hdp.th.removed", delegate (bool ok)
+            {
+                if (!ok) return;
+                // Its music folders are gone: the situations that played them go back to the game's own music.
+                bool changed = false;
+                foreach (var s in HdpMusic)
+                {
+                    string v = S.Get(HdpMusicKey(s));
+                    if (v != "" && v.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase)) { S.Set(HdpMusicKey(s), ""); changed = true; }
+                }
+                if (changed) { SaveQuiet(); RefreshControls(); }
+            }, "theme-remove", "--name", name);
+        }
+
+        // The line under the heading: how many textures are saved and what an HD pack x2 and x4 of them would take (the
+        // same sums as GT5TexPack's PackMaker.Cost: BC1 half a byte a texel, BC3 one, a PNG four in video memory and about
+        // two on disk, a third more for the smaller levels; at most 4096 texels wide). Read again when the dump folder
+        // or owners.txt changes.
+        string HdpEstimate(string only)
+        {
+            string dump = TexDir("dump");
+            try
+            {
+                if (!Directory.Exists(dump)) return T.Get("hdp.est.none");
+                string own = Path.Combine(dump, "owners.txt");
+                string key = only + "|" + Directory.GetLastWriteTimeUtc(dump).Ticks + "|" + (File.Exists(own) ? File.GetLastWriteTimeUtc(own).Ticks : 0);
+                if (key == hdpEstKey) return hdpEst;
+                var car = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                var prem = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (only == "cars" || only == "standard") HdpOwners(own, car, prem);
+                int n = 0, saved = 0;
+                double d2 = 0, v2 = 0, d4 = 0, v4 = 0;
+                foreach (var f in Directory.EnumerateFiles(dump))
+                {
+                    var m = HdpName.Match(Path.GetFileName(f));
+                    if (!m.Success || m.Groups[5].Success) continue;
+                    int w = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture), h = int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture);
+                    if (w < 16 && h < 16) continue;
+                    saved++;
+                    bool dds = m.Groups[6].Value.Equals("dds", StringComparison.OrdinalIgnoreCase);
+                    string hash = m.Groups[1].Value, id;
+                    if (only == "world" && !dds) continue;
+                    if (only == "cars" && !(dds && car.ContainsKey(hash))) continue;
+                    if (only == "standard" && !(dds && car.TryGetValue(hash, out id) && !prem.Contains(id))) continue;
+                    int bc = !dds ? 0 : m.Groups[4].Value.Equals("dxt1", StringComparison.OrdinalIgnoreCase) ? 1 : 3;
+                    n++;
+                    HdpCost(w, h, bc, 2, ref d2, ref v2);
+                    HdpCost(w, h, bc, 4, ref d4, ref v4);
+                }
+                string free = "?";
+                try { free = HdpMB(new DriveInfo(Path.GetPathRoot(Path.GetFullPath(dump))).AvailableFreeSpace); } catch { }
+                hdpEst = n == 0 ? T.Get(saved > 0 && (only == "cars" || only == "standard") ? "hdp.f.nocars" : "hdp.est.none") : string.Format(T.Get("hdp.est"), n, HdpMB(d2), HdpMB(v2), HdpMB(d4), HdpMB(v4), free);
+                hdpEstKey = key;
+                return hdpEst;
+            }
+            catch { return T.Get("hdp.est.none"); }
+        }
+
+        static void HdpCost(int w, int h, int bc, int scale, ref double disk, ref double vram)
+        {
+            int k = scale;
+            while (k > 1 && (w * k > 4096 || h * k > 4096)) k /= 2;
+            double t = (double)w * k * h * k;
+            if (bc == 1) { disk += t * 0.5 * 4 / 3; vram += t * 0.5 * 4 / 3; }
+            else if (bc == 3) { disk += t * 4 / 3; vram += t * 4 / 3; }
+            else { disk += t * 2; vram += t * 4 * 4 / 3; }
+        }
+
+        static string HdpMB(double bytes)
+        {
+            if (bytes >= 1024.0 * 1024 * 1024) return (bytes / (1024.0 * 1024 * 1024)).ToString("0.0", CultureInfo.InvariantCulture) + " GB";
+            return Math.Max(1, Math.Round(bytes / (1024.0 * 1024))).ToString("0", CultureInfo.InvariantCulture) + " MB";
+        }
+
+        // owners.txt (the game, while it saves textures: "T <hash> <car> <part>", "P <car>" a car with an interior) and the
+        // install's file list (scratch\shader_keys\volume_found.txt: every /car/interior/<car>): GT5TexPack's Owners.
+        void HdpOwners(string own, Dictionary<string, string> car, HashSet<string> prem)
+        {
+            if (File.Exists(own))
+                foreach (var line in File.ReadAllLines(own))
+                {
+                    var t = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (t.Length >= 3 && t[0] == "T" && t[1].Length == 16) car[t[1]] = t[2];
+                    else if (t.Length >= 2 && t[0] == "P") prem.Add(t[1]);
+                }
+            foreach (var name in new[] { "volume_found.txt", "volume_read.txt" })
+            {
+                string v = Path.Combine(Path.Combine(Path.Combine(P.Gt5, "scratch"), "shader_keys"), name);
+                if (!File.Exists(v)) continue;
+                foreach (var line in File.ReadAllLines(v))
+                    if (line.StartsWith("/car/interior/")) prem.Add(line.Substring(14).Trim());
+            }
         }
     }
 
@@ -16553,6 +22471,343 @@ namespace Gt5Launcher
                 if (cmd == SofaCmdUp || cmd == SofaCmdDown || cmd == SofaCmdLeft || cmd == SofaCmdRight || cmd == SofaCmdOk || cmd == SofaCmdBack) return;
             }
             SofaCommand(cmd);
+        }
+    }
+    // ---- Find mods, Mod profiles and the race code: the main window's side (17 Dec 2026) -------------------------------
+    partial class LauncherForm
+    {
+        // A mod in GT5\mods as Find mods sees it: its name and folder, version, whether it changes the game's code, and
+        // the SHA-256 of the list's zip it was installed from ("" when it came some other way).
+        internal class ModHere { public string Name = "", Folder = "", Version = "", Sha = ""; public bool Code; }
+
+        string ListedFile() { return Path.Combine(P.Mods, ".from-list.json"); }
+        string ProfileScript() { return Path.Combine(P.Gt5, "scripts", "mod_profile.py"); }
+
+        // GT5\mods\.from-list.json: {name: {folder, sha256, version, zip, when}} of the mods Find mods installed.
+        Dictionary<string, Dictionary<string, object>> ReadListed()
+        {
+            var d = new Dictionary<string, Dictionary<string, object>>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (!File.Exists(ListedFile())) return d;
+                var j = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(ListedFile(), Encoding.UTF8));
+                if (j != null) foreach (var kv in j) { var e = kv.Value as Dictionary<string, object>; if (e != null) d[kv.Key] = e; }
+            }
+            catch { }
+            return d;
+        }
+
+        void WriteListed(Dictionary<string, Dictionary<string, object>> all)
+        {
+            try
+            {
+                Directory.CreateDirectory(P.Mods);
+                File.WriteAllText(ListedFile(), new JavaScriptSerializer().Serialize(all), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        // The mods here, by their name (mod.json's "name", else the folder's).
+        internal Dictionary<string, ModHere> ModsHere()
+        {
+            var listed = ReadListed();
+            var d = new Dictionary<string, ModHere>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (!Directory.Exists(P.Mods)) return d;
+                var js = new JavaScriptSerializer();
+                foreach (var dir in Directory.GetDirectories(P.Mods))
+                {
+                    string f = Path.Combine(dir, "mod.json");
+                    if (!File.Exists(f)) continue;
+                    try
+                    {
+                        var m = js.Deserialize<Dictionary<string, object>>(File.ReadAllText(f));
+                        string name = ModTools.Str(m, "name");
+                        if (name == "") name = Path.GetFileName(dir);
+                        var h = new ModHere { Name = name, Folder = Path.GetFileName(dir), Version = ModTools.Str(m, "version"), Code = ModTools.Has(m, "patches") };
+                        Dictionary<string, object> e;
+                        if (listed.TryGetValue(name, out e) && ModTools.Str(e, "folder").Equals(h.Folder, StringComparison.OrdinalIgnoreCase))
+                            h.Sha = ModTools.Str(e, "sha256").ToLowerInvariant();
+                        d[name] = h;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return d;
+        }
+
+        // A mod Find mods installed: which zip it came from, so that the window can tell Installed from Update.
+        internal void RecordListed(string name, string sha, string version, string url)
+        {
+            var all = ReadListed();
+            all[name] = new Dictionary<string, object> { { "folder", name }, { "sha256", sha }, { "version", version }, { "zip", url },
+                                                         { "when", DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) } };
+            WriteListed(all);
+        }
+
+        internal bool GameIsRunning() { return GameRunning(); }
+
+        // Remove in Find mods: as the Mods page's Remove (the folder, then its switch). null when it went, else why not.
+        internal string RemoveListed(ModHere h)
+        {
+            if (GameRunning()) return T.Get("fail.game");
+            if (h == null || h.Folder == "" || h.Folder.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || h.Folder == "." || h.Folder == "..") return T.Get("mb.bad");
+            try
+            {
+                string dir = Path.Combine(P.Mods, h.Folder);
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            }
+            catch (Exception e) { return string.Format(T.Get("mods.rm.fail"), e.Message); }
+            S.V.Remove("GT5_MOD_" + h.Name.Replace("-", "_").ToUpperInvariant()); SaveQuiet();
+            var all = ReadListed();
+            if (all.Remove(h.Name)) WriteListed(all);
+            return null;
+        }
+
+        // The folders of the mods that are on now (not the Frame rate setting's half-rate and unlock-fps).
+        internal List<string> ModsOn()
+        {
+            var l = new List<string>();
+            foreach (var m in LoadMods()) if (ModIsOn(m)) l.Add(m.Folder);
+            return l;
+        }
+
+        // Mod profiles > Use: the switches mod_profile.py answered, saved like a tick on the Mods page.
+        internal void SetModSwitches(Dictionary<string, string> sw)
+        {
+            foreach (var kv in sw)
+                if (kv.Key.StartsWith("GT5_MOD_", StringComparison.Ordinal) && (kv.Value == "1" || kv.Value == "0")) S.Set(kv.Key, kv.Value);
+            SaveQuiet();
+        }
+
+        void OpenModProfiles()
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            if (!ModTools.Ready(P, ProfileScript())) { strip.Note("nav.mods", "fail.update"); return; }
+            bool changed;
+            using (var f = new ModProfilesForm(P, this)) { f.ShowDialog(this); changed = f.Changed; }
+            if (!changed) return;
+            modStateFor = null;
+            RebuildModsPage();
+            status.Text = T.Get("mods.val.done");
+        }
+
+        // The LAN page's race code: the mods that are on and change a race, as mod_profile.py sums them up, worked out each
+        // time the page shows; Mod profiles next to it compares a friend's code or list.
+        Label raceCodeLine;
+        int AddRaceCodeLine(Panel p, int y)
+        {
+            if (!ModTools.Ready(P, ProfileScript())) return y;
+            raceCodeLine = new Label { Text = T.Get("rc.working"), ForeColor = Look.Text, Font = Look.F(9.5f, FontStyle.Regular), AutoSize = false,
+                                       Location = new Point(0, y + 8), Size = new Size(470, 40), TextAlign = ContentAlignment.MiddleLeft };
+            p.Controls.Add(raceCodeLine);
+            var b = PageButton(p, T.Get("mods.profiles"), 480, y + 10, 220);
+            b.Click += delegate { OpenModProfiles(); RaceCodeAgain(); };
+            p.VisibleChanged += delegate { if (p.Visible) RaceCodeAgain(); };
+            if (Program.Screenshot) RaceCodeAgain();
+            return AddHelp(p, T.Get("rc.help"), y + 52, 0);
+        }
+
+        void RaceCodeAgain()
+        {
+            var lbl = raceCodeLine;
+            if (lbl == null || lbl.IsDisposed) return;
+            var a = new List<string> { ProfileScript(), "code", "--json" };
+            var on = ModsOn();
+            if (on.Count == 0) { a.Add("--on"); a.Add(""); }
+            foreach (var f in on) { a.Add("--on"); a.Add(f); }
+            Action<int, string, string> cb = delegate (int c, string o, string e)
+            {
+                if (lbl.IsDisposed) return;
+                var r = ModTools.Json(o);
+                if (c != 0 || r == null || !ModTools.True(r, "ok")) { lbl.Text = T.Get("rc.tool"); return; }
+                int n = ModTools.Rows(r, "mods").Count;
+                lbl.Text = n == 0 ? string.Format(T.Get("rc.line0"), ModTools.Str(r, "code")) : string.Format(T.Get("rc.line"), ModTools.Str(r, "code"), n);
+            };
+            if (Program.Screenshot) { int c; string o, e; ModTools.Exec(P, a, out c, out o, out e); cb(c, o, e); }
+            else if (IsHandleCreated) ModTools.Run(this, P, a, cb);
+        }
+
+        // --screenshot: Find mods (with the list of GT5_LAUNCHER_MODS_INDEX, when set, and its first mod picked) and Mod
+        // profiles, as launcher_findmods.png and launcher_modprofiles.png.
+        void SavePlatShots(string dir)
+        {
+            if (ModTools.Ready(P, ModTools.Tool(P)))
+                using (var f = new ModBrowserForm(P, modEboot, this))
+                {
+                    bool fill = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GT5_LAUNCHER_MODS_INDEX"));
+                    f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+                    f.Show(); Application.DoEvents();
+                    if (fill)
+                    {
+                        f.GetList();
+                        var until = DateTime.Now.AddSeconds(30);
+                        while (!f.Ready && DateTime.Now < until) { Application.DoEvents(); Thread.Sleep(50); }
+                        f.PickFirst();
+                    }
+                    Application.DoEvents();
+                    using (var bmp = new Bitmap(f.Width, f.Height))
+                    {
+                        f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                        bmp.Save(Path.Combine(dir, "launcher_findmods.png"), System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    f.Close();
+                }
+            if (ModTools.Ready(P, ProfileScript()))
+                using (var f = new ModProfilesForm(P, this))
+                {
+                    f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+                    f.Show();
+                    var until = DateTime.Now.AddSeconds(30);
+                    do { Application.DoEvents(); Thread.Sleep(50); } while (!f.Ready && DateTime.Now < until);
+                    Application.DoEvents();
+                    using (var bmp = new Bitmap(f.Width, f.Height))
+                    {
+                        f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                        bmp.Save(Path.Combine(dir, "launcher_modprofiles.png"), System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    f.Close();
+                }
+        }
+    }
+
+    // ---- [wlook] Job wlook's rows (17 Dec): the look's new parts and saved looks (Display, Colours), sun shadow reach and
+    // sun glare (Display, under Shadows), the drift display (Game, In a race). The game reads them at once: the looks in
+    // GT5\src\menu\gt5_look_files.cpp (DirectX 12), PS3_SUN_GLARE in gt5_sunglare.cpp, PS3_SHADOW_REACH in
+    // gt5_shadowreach.cpp through gt5_carlod.cpp, GT5_HUD_DRIFT in gt5_drift_ui.cpp. Their texts are in class T under
+    // "[wlook]". A saved look is GT5\looks\<name>.txt with the GT5_LOOK* lines only; a colour table is a .cube there.
+    partial class LauncherForm
+    {
+        static readonly string[] WlookLookKeys = { "GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM",
+            "GT5_LOOK_PIXELS", "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX" };
+        string WlookLooksDir { get { return Path.Combine(P.Gt5, "looks"); } }
+
+        // The files in GT5\looks: saved looks by name (no .txt), colour tables with .cube; "" first.
+        Choice[] WlookFileChoices(string ext, string noneKey)
+        {
+            var l = new List<Choice> { new Choice("", T.Get(noneKey)) };
+            try
+            {
+                if (Directory.Exists(WlookLooksDir))
+                {
+                    var names = new List<string>();
+                    foreach (var f in Directory.GetFiles(WlookLooksDir, "*" + ext))
+                    {
+                        string n = Path.GetFileName(f);
+                        if (!n.EndsWith(ext, StringComparison.OrdinalIgnoreCase)) continue;
+                        names.Add(ext == ".txt" ? n.Substring(0, n.Length - ext.Length) : n);
+                    }
+                    names.Sort(StringComparer.OrdinalIgnoreCase);
+                    foreach (var n in names) l.Add(new Choice(n, n));
+                }
+            }
+            catch { }
+            return l.ToArray();
+        }
+
+        // A list made again from the folder (after a save or an added table), its value kept.
+        void WlookRelist(string key, Choice[] choices)
+        {
+            ComboBox cb;
+            if (!combos.TryGetValue(key, out cb)) return;
+            bool was = comboQuiet;
+            comboQuiet = true;
+            cb.Items.Clear();
+            foreach (var c in choices) cb.Items.Add(c);
+            cb.SelectedIndex = SelectValue(cb, key, S.Get(key));
+            comboQuiet = was;
+        }
+
+        // Display page, under Shadows.
+        int WlookShadowRows(Panel p, int y)
+        {
+            y = AddCombo(p, "shadowreach", "shadowreach.help", "PS3_SHADOW_REACH", new[] { new Choice("", T.Get("cockpit.game")),
+                new Choice("sharp", T.Get("reach.sharp")), new Choice("long", T.Get("reach.long")), new Choice("longer2", T.Get("reach.longer2")) }, y);
+            y = AddCombo(p, "sunglare", "sunglare.help", "PS3_SUN_GLARE", new[] { new Choice("", T.Get("cockpit.game")),
+                new Choice("75", T.Get("glare.75")), new Choice("50", T.Get("glare.50")), new Choice("25", T.Get("glare.25")),
+                new Choice("0", T.Get("off")) }, y);
+            // [fade] how a car's shadow goes and comes back when Car shadows / Car shadow distance (Detail page) take it away
+            y = AddCombo(p, "shadowfade", "shadowfade.help", "PS3_CAR_SHADOW_FADE", new[] { new Choice("", T.Get("fade.once")),
+                new Choice("1", T.Get("fade.shrink")), new Choice("2", T.Get("fade.lighter")) }, y);
+            return y;
+        }
+
+        // Display page, Colours, under the old-console picture.
+        int WlookLookRows(Panel p, int y)
+        {
+            Func<Choice[]> levels = () => new[] { new Choice("", T.Get("off")), new Choice("30", T.Get("lvl.light")),
+                new Choice("60", T.Get("lvl.medium")), new Choice("100", T.Get("lvl.strong")) };
+            y = AddCombo(p, "lgrain", "lgrain.help", "GT5_LOOK_GRAIN", levels(), y + 4);
+            y = AddCombo(p, "lvignette", "lvignette.help", "GT5_LOOK_VIGNETTE", new[] { new Choice("", T.Get("off")),
+                new Choice("35", T.Get("lvl.light")), new Choice("60", T.Get("lvl.medium")), new Choice("100", T.Get("lvl.strong")) }, y);
+            y = AddCombo(p, "lsharpen", "lsharpen.help", "GT5_LOOK_SHARPEN", levels(), y);
+            y = AddCombo(p, "llut", "llut.help", "GT5_LOOK_LUT", WlookFileChoices(".cube", "llut.none"), y);
+            y = AddCombo(p, "llutmix", null, "GT5_LOOK_LUT_MIX", new[] { new Choice("", T.Get("llutmix.all")), new Choice("75", "75 %"),
+                new Choice("50", T.Get("llutmix.half")), new Choice("25", "25 %") }, y);
+            y = AddCombo(p, "lfile", "lfile.help", "GT5_LOOK_FILE", WlookFileChoices(".txt", "lfile.none"), y);
+            // Save this look as [name] [Save]; Open the looks folder; Add a .cube file.
+            int c0 = p.Controls.Count, y0 = y;
+            p.Controls.Add(new Label { Text = T.Get("looksave"), AutoSize = true, Location = new Point(0, y + 4), ForeColor = Look.Text });
+            var name = new TextBox { Location = new Point(250, y), Width = 190, MaxLength = 60, BackColor = Look.Panel, ForeColor = Look.Text,
+                BorderStyle = BorderStyle.FixedSingle };
+            p.Controls.Add(name);
+            var save = new FlatButton(T.Get("looksave.btn"), Look.Panel, Look.NavHot) { Location = new Point(450, y - 2), Size = new Size(100, 28) };
+            p.Controls.Add(save);
+            var said = new Label { Text = "", AutoSize = true, Location = new Point(560, y + 4), ForeColor = Look.Dim };
+            p.Controls.Add(said);
+            y += 34;
+            var folder = new FlatButton(T.Get("looks.folder"), Look.Panel, Look.NavHot) { Location = new Point(250, y), Size = new Size(190, 28) };
+            var addCube = new FlatButton(T.Get("looks.addcube"), Look.Panel, Look.NavHot) { Location = new Point(450, y), Size = new Size(190, 28) };
+            p.Controls.Add(folder);
+            p.Controls.Add(addCube);
+            y += 34;
+            y = AddHelp(p, T.Get("looksave.help"), y, 250);
+            save.Click += delegate
+            {
+                string n = name.Text.Trim();
+                if (n == "" || !Regex.IsMatch(n, @"^[A-Za-z0-9 _\-]+$")) { said.Text = T.Get("looksave.bad"); return; }
+                try
+                {
+                    Directory.CreateDirectory(WlookLooksDir);
+                    var sb = new StringBuilder();
+                    sb.Append("# GT5 Recomp look \"" + n + "\": the colour look's settings (Display, Colours). Put this file in GT5\\looks\r\n");
+                    sb.Append("# and pick it under Saved look. Only GT5_LOOK lines are read from it.\r\n");
+                    foreach (var k in WlookLookKeys) { string v = (S.Get(k) ?? "").Trim(); if (v != "") sb.Append(k + "=" + v + "\r\n"); }
+                    File.WriteAllText(Path.Combine(WlookLooksDir, n + ".txt"), sb.ToString(), new UTF8Encoding(false));
+                    said.Text = string.Format(T.Get("looksave.done"), n);
+                    WlookRelist("GT5_LOOK_FILE", WlookFileChoices(".txt", "lfile.none"));
+                }
+                catch { said.Text = T.Get("looksave.fail"); }
+            };
+            folder.Click += delegate
+            {
+                try { Directory.CreateDirectory(WlookLooksDir); Process.Start("explorer.exe", "\"" + WlookLooksDir + "\""); } catch { }
+            };
+            addCube.Click += delegate
+            {
+                using (var d = new OpenFileDialog { Filter = T.Get("llut") + "|*.cube", Multiselect = true })
+                {
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    try
+                    {
+                        Directory.CreateDirectory(WlookLooksDir);
+                        foreach (var f in d.FileNames) File.Copy(f, Path.Combine(WlookLooksDir, Path.GetFileName(f)), true);
+                        said.Text = string.Format(T.Get("looks.added"), d.FileNames.Length);
+                    }
+                    catch { said.Text = T.Get("looksave.fail"); }
+                    WlookRelist("GT5_LOOK_LUT", WlookFileChoices(".cube", "llut.none"));
+                }
+            };
+            Own("looksave", p, c0, y0, y);
+            return y;
+        }
+
+        // Game page, In a race, under the radar's rows.
+        int WlookDriftRow(Panel p, int y)
+        {
+            return AddCheck(p, "hdrift", "hdrift.help", "GT5_HUD_DRIFT", "1", y + 4);
         }
     }
 }

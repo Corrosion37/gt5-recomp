@@ -1,0 +1,2109 @@
+// GT5TexPack.cs: GT5 Recomp's texture tool. A console program the launcher's Mods page runs through
+// GT5\scripts\texpack.ps1 (which builds it beside GT5Launcher.exe with the C# compiler that comes with Windows; nothing
+// is downloaded). It only ever reads the textures THIS PC's game saved (GT5\textures\dump, PS3_TEX_DUMP=1) and the
+// player's own pictures, and writes into GT5\textures\replace, GT5\liveries and GT5\themes. Nothing of the game is in
+// it or in what it shares.
+//
+//   GT5TexPack make --scale 2|4 [--only all|world|cars|standard] [--upscaler builtin|esrgan] [--max 4096]
+//                   [--pack "<name>"]        an HD pack of the saved textures, x2 or x4 (resumes where it stopped)
+//   GT5TexPack estimate [--only ...]        what x2 and x4 would take on disk and in video memory
+//   GT5TexPack remove --pack "<name>"       takes out a pack this tool made (only one with its pack.txt)
+//   GT5TexPack livery-new --name <n> [--minutes 15] [--car <id>] [--scale 2]
+//                                           templates to paint over: the textures saved last (or one car's)
+//   GT5TexPack livery-make                  every livery in GT5\liveries into the pack "(Liveries made here)"
+//   GT5TexPack livery-zip --name <n> --out <zip>    a livery's own pictures (never the game's) as a zip
+//   GT5TexPack livery-install <zip>         a shared livery, then livery-make
+//   GT5TexPack theme-install <zip> | theme-remove --name <n> | theme-list
+//   GT5TexPack selftest [--keep <dir>]      makes test textures of its own and checks every step
+// Common: --gt5 <GT5 folder> (default: the GT5 folder beside this exe), --tex <textures folder> (PS3_TEX_DIR).
+// Progress: "GT5_ADD <phase> <percent> <words>" lines (GT5\scripts\addon_common.ps1). Exit code 0 done, 1 failed,
+// 2 nothing to do.
+//
+// The built-in upscaler (no download, the same result on every PC): Lanczos-3 resampling that knows whether the
+// texture tiles (each edge wraps round when the opposite edges match, else is held), no ringing (every new texel is
+// held between the four source texels around it), a little detail put back on brightness (held the same way),
+// normal maps made unit length again, cut-out alpha (fences, trees) kept crisp and its coverage kept in every mip
+// level, the black of fully clear DXT1 texels not bled into the edges. DXT textures stay DXT: BC1 for DXT1, BC3 for
+// DXT3 and DXT5, with every mip level. Real-ESRGAN (ncnn Vulkan, the player fetches it: add_esrgan.ps1) can do the
+// colour of the colour textures instead; alpha, normal maps and texel-addressed textures always go the built-in way.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace GT5Tex
+{
+    static class Program
+    {
+        static int Main(string[] args)
+        {
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+            Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
+            try { return Cli.Run(args); }
+            catch (Exception e)
+            {
+                Console.WriteLine("Stopped: " + e.Message);
+                Console.WriteLine(e.StackTrace);
+                Say.Add("fail", -1, "Stopped: " + Say.Short(e.Message));
+                return 1;
+            }
+        }
+    }
+
+    // ---- progress lines -----------------------------------------------------------------------------------------
+    static class Say
+    {
+        public static void Add(string phase, double pct, string words)
+        {
+            string p = pct < 0 ? "-" : ((int)Math.Min(100, Math.Floor(pct))).ToString(CultureInfo.InvariantCulture);
+            Console.WriteLine("GT5_ADD " + phase + " " + p + " " + words);
+        }
+        public static string Short(string s) { s = (s ?? "").Replace('\r', ' ').Replace('\n', ' '); return s.Length > 90 ? s.Substring(0, 90) : s; }
+        public static string MB(double bytes)
+        {
+            if (bytes >= 1024.0 * 1024 * 1024) return (bytes / (1024.0 * 1024 * 1024)).ToString("0.0") + " GB";
+            return Math.Max(1, Math.Round(bytes / (1024.0 * 1024))).ToString("0") + " MB";
+        }
+    }
+
+    // ---- the folders ----------------------------------------------------------------------------------------------
+    sealed class Dirs
+    {
+        public string Gt5, Tex, Dump, Replace, Off, Liveries, Themes, Deps;
+        public static Dirs From(Args a)
+        {
+            var d = new Dirs();
+            string g = a.Get("gt5", "");
+            if (g == "")
+            {
+                string here = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+                g = Directory.Exists(Path.Combine(here, "GT5")) ? Path.Combine(here, "GT5") : here;
+            }
+            d.Gt5 = Path.GetFullPath(g);
+            string t = a.Get("tex", "");
+            d.Tex = t == "" ? Path.Combine(d.Gt5, "textures") : (Path.IsPathRooted(t) ? t : Path.Combine(d.Gt5, t));
+            d.Dump = Path.Combine(d.Tex, "dump");
+            d.Replace = Path.Combine(d.Tex, "replace");
+            d.Off = Path.Combine(d.Tex, "off");
+            d.Liveries = Path.Combine(d.Gt5, "liveries");
+            d.Themes = Path.Combine(d.Gt5, "themes");
+            d.Deps = Path.Combine(d.Gt5, "deps");
+            return d;
+        }
+    }
+
+    sealed class Args
+    {
+        public readonly List<string> Free = new List<string>();
+        readonly Dictionary<string, string> named = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        public Args(string[] a, int from)
+        {
+            for (int i = from; i < a.Length; i++)
+            {
+                if (a[i].StartsWith("--"))
+                {
+                    string k = a[i].Substring(2);
+                    if (i + 1 < a.Length && !a[i + 1].StartsWith("--")) { named[k] = a[i + 1]; i++; }
+                    else named[k] = "1";
+                }
+                else Free.Add(a[i]);
+            }
+        }
+        public string Get(string k, string def) { string v; return named.TryGetValue(k, out v) ? v : def; }
+        public int Int(string k, int def) { int v; return int.TryParse(Get(k, ""), out v) ? v : def; }
+        public bool Has(string k) { return named.ContainsKey(k); }
+    }
+
+    static class Cli
+    {
+        public static int Run(string[] args)
+        {
+            if (args.Length == 0) { Console.WriteLine("GT5TexPack: make | estimate | remove | livery-new | livery-make | livery-zip | livery-install | theme-install | theme-remove | theme-list | selftest"); return 2; }
+            var a = new Args(args, 1);
+            var d = Dirs.From(a);
+            switch (args[0].ToLowerInvariant())
+            {
+                case "make": return PackMaker.Make(d, a);
+                case "estimate": return PackMaker.Estimate(d, a);
+                case "remove": return PackMaker.Remove(d, a);
+                case "livery-new": return Liveries.New(d, a);
+                case "livery-make": return Liveries.Make(d, a);
+                case "livery-zip": return Liveries.Zip(d, a);
+                case "livery-install": return Liveries.Install(d, a);
+                case "theme-install": return Themes.Install(d, a);
+                case "theme-remove": return Themes.Remove(d, a);
+                case "theme-list": return Themes.List(d);
+                case "selftest": return SelfTest.Run(a);
+                case "topng":   // a texture's top level as a PNG, to look at: topng <file.dds|png> <out.png>
+                    {
+                        int w, h, f;
+                        var p = Pic.Load(a.Free[0], out w, out h, out f);
+                        Pic.SavePng(a.Free[1], p, w, h);
+                        return 0;
+                    }
+                case "testdump":   // test textures of its own in dump\, as the game names them: testdump --size 1024 --fmt dxt5 --count 4
+                    {
+                        int n = a.Int("size", 1024), c = a.Int("count", 1);
+                        string fmt = a.Get("fmt", "dxt5");
+                        Directory.CreateDirectory(d.Dump);
+                        for (int i = 0; i < c; i++)
+                        {
+                            int seed = i;
+                            var p = new byte[n * n * 4];
+                            for (int y = 0; y < n; y++)
+                                for (int x = 0; x < n; x++)
+                                {
+                                    int q = (y * n + x) * 4;
+                                    double v = Math.Sin((x + seed * 13) * 0.07) * Math.Cos(y * 0.05) + 0.3 * Math.Sin((x ^ y) * 0.3);
+                                    p[q] = (byte)Math.Max(0, Math.Min(255, 128 + 90 * v)); p[q + 1] = (byte)((x * 255) / n); p[q + 2] = (byte)((y * 255) / n);
+                                    p[q + 3] = (byte)(fmt == "dxt1" ? 255 : (x + y) * 255 / (2 * n));
+                                }
+                            string hash = (0xA000000000000000UL + (ulong)n * 1000 + (ulong)i + (fmt == "dxt1" ? 500UL : 0UL)).ToString("X16");
+                            int f = fmt == "dxt1" ? Pic.BC1 : Pic.BC3;
+                            Pic.SaveDds(Path.Combine(d.Dump, hash + "_" + n + "x" + n + "_" + fmt + ".dds"), new List<byte[]> { Bc.Encode(p, n, n, f) }, n, n, f);
+                        }
+                        return 0;
+                    }
+                case "upscale":   // one picture through the built-in upscaler, to look at: upscale <in> <out.png> --scale 4
+                    {
+                        int w, h, f;
+                        var p = Pic.Load(a.Free[0], out w, out h, out f);
+                        int s = a.Int("scale", 2);
+                        var o = Up.Builtin(p, w, h, s, Kind.Tiles(p, w, h, true), Kind.Tiles(p, w, h, false), Kind.Normal(p, w, h), Kind.Alpha(p, w, h), f != Pic.RGBA, !a.Has("nodetail"));
+                        Pic.SavePng(a.Free[1], o, w * s, h * s);
+                        return 0;
+                    }
+                default: Console.WriteLine("Unknown command " + args[0]); return 1;
+            }
+        }
+    }
+
+    // ---- one saved texture: <16 hex>_<w>x<h>_<format>[_rect].dds|png -------------------------------------------------
+    sealed class Src
+    {
+        public string Hash, Fmt, Path, Name;
+        public int W, H;
+        public bool Rect, Dds;
+        public long Bytes;
+        public DateTime Time;
+        static readonly Regex NameRx = new Regex(@"^([0-9A-Fa-f]{16})_(\d+)x(\d+)_([A-Za-z0-9]+)(_rect)?\.(dds|png)$", RegexOptions.IgnoreCase);
+        public static Src Parse(FileInfo f)
+        {
+            var m = NameRx.Match(f.Name);
+            if (!m.Success) return null;
+            var s = new Src();
+            s.Hash = m.Groups[1].Value.ToUpperInvariant();
+            s.W = int.Parse(m.Groups[2].Value); s.H = int.Parse(m.Groups[3].Value);
+            s.Fmt = m.Groups[4].Value.ToLowerInvariant();
+            s.Rect = m.Groups[5].Success;
+            s.Dds = m.Groups[6].Value.ToLowerInvariant() == "dds";
+            s.Path = f.FullName; s.Name = f.Name; s.Bytes = f.Length; s.Time = f.LastWriteTimeUtc;
+            return s;
+        }
+        public static List<Src> All(string dump)
+        {
+            var l = new List<Src>();
+            if (!Directory.Exists(dump)) return l;
+            foreach (var f in new DirectoryInfo(dump).GetFiles())
+            {
+                var s = Parse(f);
+                if (s != null) l.Add(s);
+            }
+            l.Sort(delegate (Src x, Src y) { return string.CompareOrdinal(x.Name, y.Name); });
+            return l;
+        }
+        // DXT1 -> 1, DXT3/DXT5 -> 3, anything else (written as a PNG by the game) -> 0
+        public int Bc { get { return !Dds ? 0 : Fmt == "dxt1" ? 1 : 3; } }
+    }
+
+    // ---- reading and writing pictures ------------------------------------------------------------------------------
+    static class Pic
+    {
+        public const int RGBA = 0, BC1 = 1, BC2 = 2, BC3 = 3;
+
+        static uint Rd32(byte[] b, int o) { return (uint)(b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)); }
+        static uint Four(char a, char b, char c, char d) { return (uint)a | ((uint)b << 8) | ((uint)c << 16) | ((uint)d << 24); }
+
+        // The top level of a DDS (DXT1/3/5 or 32-bit) or a PNG, as RGBA8. fmt: what the file holds (RGBA, BC1, BC2, BC3).
+        public static byte[] Load(string path, out int w, out int h, out int fmt)
+        {
+            if (path.EndsWith(".dds", StringComparison.OrdinalIgnoreCase)) return LoadDds(File.ReadAllBytes(path), out w, out h, out fmt);
+            fmt = RGBA;
+            return LoadPng(path, out w, out h);
+        }
+
+        public static byte[] LoadDds(byte[] b, out int w, out int h, out int fmt)
+        {
+            w = h = 0; fmt = RGBA;
+            if (b.Length < 128 || Rd32(b, 0) != Four('D', 'D', 'S', ' ') || Rd32(b, 4) != 124) throw new InvalidDataException("not a DDS file");
+            h = (int)Rd32(b, 12); w = (int)Rd32(b, 16);
+            uint pff = Rd32(b, 80), cc = Rd32(b, 84), bits = Rd32(b, 88), rm = Rd32(b, 92), am = Rd32(b, 104);
+            int off = 128;
+            if (w < 1 || h < 1 || w > 16384 || h > 16384) throw new InvalidDataException("a DDS of an odd size");
+            if ((pff & 4) != 0 && cc == Four('D', 'X', '1', '0'))
+            {
+                uint dxgi = Rd32(b, 128); off = 148;
+                if (dxgi == 71 || dxgi == 72) fmt = BC1;
+                else if (dxgi == 74 || dxgi == 75) fmt = BC2;
+                else if (dxgi == 77 || dxgi == 78) fmt = BC3;
+                else if (dxgi == 28 || dxgi == 29 || dxgi == 87 || dxgi == 91)
+                {
+                    var o = new byte[w * h * 4];
+                    Buffer.BlockCopy(b, off, o, 0, o.Length);
+                    if (dxgi == 87 || dxgi == 91) for (int i = 0; i < o.Length; i += 4) { byte t = o[i]; o[i] = o[i + 2]; o[i + 2] = t; }
+                    return o;
+                }
+                else throw new InvalidDataException("a DDS format this tool doesn't read");
+            }
+            else if ((pff & 4) != 0)
+            {
+                if (cc == Four('D', 'X', 'T', '1')) fmt = BC1;
+                else if (cc == Four('D', 'X', 'T', '2') || cc == Four('D', 'X', 'T', '3')) fmt = BC2;
+                else if (cc == Four('D', 'X', 'T', '4') || cc == Four('D', 'X', 'T', '5')) fmt = BC3;
+                else throw new InvalidDataException("a DDS compression this tool doesn't read");
+            }
+            else if ((pff & 0x40) != 0 && (bits == 32 || bits == 24))
+            {
+                int bpp = (int)bits / 8;
+                bool swap = rm == 0x00FF0000u, noA = (pff & 1) == 0 || am == 0 || bits == 24;
+                var o = new byte[w * h * 4];
+                for (int i = 0; i < w * h; i++)
+                {
+                    int s = off + i * bpp;
+                    o[i * 4] = swap ? b[s + 2] : b[s]; o[i * 4 + 1] = b[s + 1]; o[i * 4 + 2] = swap ? b[s] : b[s + 2];
+                    o[i * 4 + 3] = noA ? (byte)255 : b[s + 3];
+                }
+                return o;
+            }
+            else throw new InvalidDataException("a DDS pixel format this tool doesn't read");
+            int bs = fmt == BC1 ? 8 : 16;
+            long need = (long)((w + 3) / 4) * ((h + 3) / 4) * bs;
+            if (off + need > b.Length) throw new InvalidDataException("a cut-off DDS");
+            return Bc.Decode(b, off, w, h, fmt);
+        }
+
+        public static byte[] LoadPng(string path, out int w, out int h)
+        {
+            using (var fs = File.OpenRead(path))
+            using (var img = Image.FromStream(fs, false, false))
+            using (var bmp = new Bitmap(img.Width, img.Height, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+                    g.DrawImage(img, new Rectangle(0, 0, img.Width, img.Height), 0, 0, img.Width, img.Height, GraphicsUnit.Pixel);
+                }
+                w = bmp.Width; h = bmp.Height;
+                return FromBitmap(bmp);
+            }
+        }
+
+        static byte[] FromBitmap(Bitmap bmp)
+        {
+            int w = bmp.Width, h = bmp.Height;
+            var d = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            var o = new byte[w * h * 4];
+            var row = new byte[w * 4];
+            for (int y = 0; y < h; y++)
+            {
+                Marshal.Copy(new IntPtr(d.Scan0.ToInt64() + (long)y * d.Stride), row, 0, w * 4);
+                for (int x = 0; x < w; x++)
+                {
+                    int i = x * 4, j = (y * w + x) * 4;
+                    o[j] = row[i + 2]; o[j + 1] = row[i + 1]; o[j + 2] = row[i]; o[j + 3] = row[i + 3];
+                }
+            }
+            bmp.UnlockBits(d);
+            return o;
+        }
+
+        public static void SavePng(string path, byte[] rgba, int w, int h)
+        {
+            using (var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb))
+            {
+                var d = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+                var row = new byte[w * 4];
+                for (int y = 0; y < h; y++)
+                {
+                    for (int x = 0; x < w; x++)
+                    {
+                        int i = x * 4, j = (y * w + x) * 4;
+                        row[i] = rgba[j + 2]; row[i + 1] = rgba[j + 1]; row[i + 2] = rgba[j]; row[i + 3] = rgba[j + 3];
+                    }
+                    Marshal.Copy(row, 0, new IntPtr(d.Scan0.ToInt64() + (long)y * d.Stride), w * 4);
+                }
+                bmp.UnlockBits(d);
+                string tmp = path + ".tmp";
+                bmp.Save(tmp, ImageFormat.Png);
+                Files.Replace(tmp, path);
+            }
+        }
+
+        // A DDS of BC1 or BC3 levels (each level's blocks, top first), as the port's loader reads it (rsx_texpack.c).
+        public static void SaveDds(string path, List<byte[]> levels, int w, int h, int fmt)
+        {
+            var hd = new uint[32];
+            hd[0] = Four('D', 'D', 'S', ' '); hd[1] = 124;
+            hd[2] = 0x1u | 0x2u | 0x4u | 0x1000u | 0x80000u | (levels.Count > 1 ? 0x20000u : 0u);
+            hd[3] = (uint)h; hd[4] = (uint)w; hd[5] = (uint)levels[0].Length; hd[7] = (uint)levels.Count;
+            hd[19] = 32; hd[20] = 0x4u; hd[21] = fmt == BC1 ? Four('D', 'X', 'T', '1') : Four('D', 'X', 'T', '5');
+            hd[27] = 0x1000u | (levels.Count > 1 ? 0x8u | 0x400000u : 0u);
+            string tmp = path + ".tmp";
+            using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write))
+            using (var bw = new BinaryWriter(fs))
+            {
+                foreach (uint v in hd) bw.Write(v);
+                foreach (var l in levels) bw.Write(l);
+            }
+            Files.Replace(tmp, path);
+        }
+    }
+
+    static class Files
+    {
+        public static void Replace(string tmp, string path)
+        {
+            if (File.Exists(path)) File.Delete(path);
+            File.Move(tmp, path);
+        }
+        public static void DeleteTmp(string dir)
+        {
+            if (!Directory.Exists(dir)) return;
+            foreach (var f in Directory.GetFiles(dir, "*.tmp")) { try { File.Delete(f); } catch { } }
+        }
+        // A name for a folder: letters, digits, space, - _ . ( ) only.
+        public static string Clean(string s)
+        {
+            var sb = new StringBuilder();
+            foreach (char c in (s ?? "").Trim())
+                if (char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_' || c == '.' || c == '(' || c == ')') sb.Append(c);
+            string r = sb.ToString().Trim().TrimEnd('.');
+            return r.Length > 60 ? r.Substring(0, 60) : r;
+        }
+        public static long DirBytes(string dir)
+        {
+            long n = 0;
+            if (!Directory.Exists(dir)) return 0;
+            foreach (var f in new DirectoryInfo(dir).GetFiles("*", SearchOption.AllDirectories)) n += f.Length;
+            return n;
+        }
+    }
+
+    // ---- BC1 / BC3: decoding (exactly as the port's loader and the graphics card do) and encoding ---------------------
+    static class Bc
+    {
+        static void Colours(byte[] b, int o, byte[,] col, bool bc1)
+        {
+            int c0 = b[o] | (b[o + 1] << 8), c1 = b[o + 2] | (b[o + 3] << 8);
+            for (int i = 0; i < 2; i++)
+            {
+                int c = i == 0 ? c0 : c1;
+                col[i, 0] = (byte)(((c >> 11) & 31) * 255 / 31);
+                col[i, 1] = (byte)(((c >> 5) & 63) * 255 / 63);
+                col[i, 2] = (byte)((c & 31) * 255 / 31);
+                col[i, 3] = 255;
+            }
+            if (c0 > c1 || !bc1)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    col[2, k] = (byte)((2 * col[0, k] + col[1, k] + 1) / 3);
+                    col[3, k] = (byte)((col[0, k] + 2 * col[1, k] + 1) / 3);
+                }
+                col[2, 3] = col[3, 3] = 255;
+            }
+            else
+            {
+                for (int k = 0; k < 3; k++) col[2, k] = (byte)((col[0, k] + col[1, k] + 1) / 2);
+                col[2, 3] = 255;
+                col[3, 0] = col[3, 1] = col[3, 2] = 0; col[3, 3] = 0;
+            }
+        }
+
+        public static byte[] Decode(byte[] src, int off, int w, int h, int fmt)
+        {
+            var o = new byte[w * h * 4];
+            int bw = (w + 3) / 4, bh = (h + 3) / 4, bs = fmt == Pic.BC1 ? 8 : 16;
+            Parallel.For(0, bh, delegate (int by)
+            {
+                var col = new byte[4, 4];
+                var alpha = new byte[16];
+                var a = new byte[8];
+                for (int bx = 0; bx < bw; bx++)
+                {
+                    int b = off + (by * bw + bx) * bs;
+                    int cb = fmt == Pic.BC1 ? b : b + 8;
+                    Colours(src, cb, col, fmt == Pic.BC1);
+                    uint idx = (uint)(src[cb + 4] | (src[cb + 5] << 8) | (src[cb + 6] << 16) | (src[cb + 7] << 24));
+                    if (fmt == Pic.BC2)
+                        for (int i = 0; i < 16; i++) alpha[i] = (byte)(((src[b + i / 2] >> ((i & 1) * 4)) & 15) * 17);
+                    else if (fmt == Pic.BC3)
+                    {
+                        a[0] = src[b]; a[1] = src[b + 1];
+                        if (a[0] > a[1]) for (int i = 1; i < 7; i++) a[i + 1] = (byte)(((7 - i) * a[0] + i * a[1] + 3) / 7);
+                        else { for (int i = 1; i < 5; i++) a[i + 1] = (byte)(((5 - i) * a[0] + i * a[1] + 2) / 5); a[6] = 0; a[7] = 255; }
+                        ulong bits = 0;
+                        for (int i = 0; i < 6; i++) bits |= (ulong)src[b + 2 + i] << (8 * i);
+                        for (int i = 0; i < 16; i++) alpha[i] = a[(int)((bits >> (3 * i)) & 7)];
+                    }
+                    for (int py = 0; py < 4; py++)
+                        for (int px = 0; px < 4; px++)
+                        {
+                            int x = bx * 4 + px, y = by * 4 + py;
+                            if (x >= w || y >= h) continue;
+                            int i = py * 4 + px, c = (int)((idx >> (2 * i)) & 3), p = (y * w + x) * 4;
+                            o[p] = col[c, 0]; o[p + 1] = col[c, 1]; o[p + 2] = col[c, 2];
+                            o[p + 3] = fmt == Pic.BC1 ? col[c, 3] : alpha[i];
+                        }
+                }
+            });
+            return o;
+        }
+
+        // Encoding. Colour: the block's main axis (covariance, power iteration), ends along it, then two rounds of
+        // least squares for the ends given the picks, 5:6:5 ends rounded, picks by the nearest colour (brightness-
+        // weighted distance). BC1 with clear texels uses its 3-colour mode (index 3 = clear). Alpha (BC3): the 8-step
+        // and the 6-step mode (with exact 0 and 255), the closer one. Deterministic: no randomness, no threads inside a block.
+        static readonly float[] Wt = { 0.299f * 3, 0.587f * 3, 0.114f * 3 };
+
+        public static byte[] Encode(byte[] rgba, int w, int h, int fmt)
+        {
+            int bw = (w + 3) / 4, bh = (h + 3) / 4, bs = fmt == Pic.BC1 ? 8 : 16;
+            var o = new byte[bw * bh * bs];
+            Parallel.For(0, bh, delegate (int by)
+            {
+                var px = new float[16 * 4];
+                var ab = new byte[16];
+                for (int bx = 0; bx < bw; bx++)
+                {
+                    bool clear = false;
+                    for (int py = 0; py < 4; py++)
+                        for (int qx = 0; qx < 4; qx++)
+                        {
+                            int x = Math.Min(w - 1, bx * 4 + qx), y = Math.Min(h - 1, by * 4 + py);
+                            int p = (y * w + x) * 4, i = (py * 4 + qx) * 4;
+                            px[i] = rgba[p]; px[i + 1] = rgba[p + 1]; px[i + 2] = rgba[p + 2]; px[i + 3] = rgba[p + 3];
+                            ab[py * 4 + qx] = rgba[p + 3];
+                            if (rgba[p + 3] < 128) clear = true;
+                        }
+                    int b = (by * bw + bx) * bs;
+                    if (fmt == Pic.BC1) ColourBlock(px, clear, o, b);
+                    else { AlphaBlock(ab, o, b); ColourBlock(px, false, o, b + 8); }
+                }
+            });
+            return o;
+        }
+
+        static int To565(float r, float g, float b)
+        {
+            int R = (int)Math.Round(Clamp(r, 0, 255) * 31 / 255.0), G = (int)Math.Round(Clamp(g, 0, 255) * 63 / 255.0), B = (int)Math.Round(Clamp(b, 0, 255) * 31 / 255.0);
+            return (R << 11) | (G << 5) | B;
+        }
+        static void From565(int c, float[] o, int at)
+        {
+            o[at] = ((c >> 11) & 31) * 255 / 31; o[at + 1] = ((c >> 5) & 63) * 255 / 63; o[at + 2] = (c & 31) * 255 / 31;
+        }
+        static float Clamp(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+        static void ColourBlock(float[] px, bool punch, byte[] o, int at)
+        {
+            // The texels that count: all, or the opaque ones in 3-colour mode.
+            float mr = 0, mg = 0, mb = 0; int n = 0;
+            for (int i = 0; i < 16; i++)
+            {
+                if (punch && px[i * 4 + 3] < 128) continue;
+                mr += px[i * 4]; mg += px[i * 4 + 1]; mb += px[i * 4 + 2]; n++;
+            }
+            if (n == 0)
+            {   // all clear: colour 0 <= colour 1 (both black), every index 3
+                o[at] = o[at + 1] = o[at + 2] = o[at + 3] = 0; o[at + 4] = o[at + 5] = o[at + 6] = o[at + 7] = 0xFF;
+                return;
+            }
+            mr /= n; mg /= n; mb /= n;
+            float cxx = 0, cxy = 0, cxz = 0, cyy = 0, cyz = 0, czz = 0;
+            float lo = float.MaxValue, hi = float.MinValue;
+            for (int i = 0; i < 16; i++)
+            {
+                if (punch && px[i * 4 + 3] < 128) continue;
+                float r = px[i * 4] - mr, g = px[i * 4 + 1] - mg, bb = px[i * 4 + 2] - mb;
+                cxx += r * r; cxy += r * g; cxz += r * bb; cyy += g * g; cyz += g * bb; czz += bb * bb;
+            }
+            float vx = 1, vy = 1, vz = 1;
+            for (int it = 0; it < 8; it++)
+            {
+                float nx = cxx * vx + cxy * vy + cxz * vz, ny = cxy * vx + cyy * vy + cyz * vz, nz = cxz * vx + cyz * vy + czz * vz;
+                float len = (float)Math.Sqrt(nx * nx + ny * ny + nz * nz);
+                if (len < 1e-6f) { vx = 0.57735f; vy = 0.57735f; vz = 0.57735f; break; }
+                vx = nx / len; vy = ny / len; vz = nz / len;
+            }
+            for (int i = 0; i < 16; i++)
+            {
+                if (punch && px[i * 4 + 3] < 128) continue;
+                float t = (px[i * 4] - mr) * vx + (px[i * 4 + 1] - mg) * vy + (px[i * 4 + 2] - mb) * vz;
+                if (t < lo) lo = t; if (t > hi) hi = t;
+            }
+            var e = new float[6] { mr + vx * hi, mg + vy * hi, mb + vz * hi, mr + vx * lo, mg + vy * lo, mb + vz * lo };
+            int steps = punch ? 3 : 4;
+            var idx = new int[16];
+            var pal = new float[12];
+            // Least squares for the two ends given the picks, twice.
+            for (int round = 0; round < 2; round++)
+            {
+                Palette(e, steps, pal);
+                Pick(px, pal, steps, punch, idx);
+                float aa = 0, ab = 0, bb2 = 0; var ax = new float[3]; var bx2 = new float[3];
+                for (int i = 0; i < 16; i++)
+                {
+                    if (punch && px[i * 4 + 3] < 128) continue;
+                    float wa = Weight0(idx[i], steps), wb = 1 - wa;
+                    aa += wa * wa; ab += wa * wb; bb2 += wb * wb;
+                    for (int k = 0; k < 3; k++) { ax[k] += wa * px[i * 4 + k]; bx2[k] += wb * px[i * 4 + k]; }
+                }
+                float det = aa * bb2 - ab * ab;
+                if (Math.Abs(det) < 1e-6f) break;
+                for (int k = 0; k < 3; k++)
+                {
+                    e[k] = Clamp((ax[k] * bb2 - bx2[k] * ab) / det, 0, 255);
+                    e[3 + k] = Clamp((bx2[k] * aa - ax[k] * ab) / det, 0, 255);
+                }
+            }
+            int c0 = To565(e[0], e[1], e[2]), c1 = To565(e[3], e[4], e[5]);
+            // 4-colour mode needs c0 > c1, 3-colour mode c0 <= c1: swap the ends (the picks are made again below).
+            if (!punch && c0 < c1) { int t = c0; c0 = c1; c1 = t; }
+            if (punch && c0 > c1) { int t = c0; c0 = c1; c1 = t; }
+            var q = new float[6];
+            From565(c0, q, 0); From565(c1, q, 3);
+            uint bits = 0;
+            if (!punch && c0 == c1) bits = 0;   // one colour: every pick 0
+            else
+            {
+                Palette(q, steps, pal);
+                Pick(px, pal, steps, punch, idx);
+                for (int i = 0; i < 16; i++) bits |= (uint)idx[i] << (2 * i);
+            }
+            if (punch && c0 == c1)
+            {   // 3-colour mode with equal ends: picks 0 or 3 (clear)
+                bits = 0;
+                for (int i = 0; i < 16; i++) if (px[i * 4 + 3] < 128) bits |= 3u << (2 * i);
+            }
+            o[at] = (byte)c0; o[at + 1] = (byte)(c0 >> 8); o[at + 2] = (byte)c1; o[at + 3] = (byte)(c1 >> 8);
+            o[at + 4] = (byte)bits; o[at + 5] = (byte)(bits >> 8); o[at + 6] = (byte)(bits >> 16); o[at + 7] = (byte)(bits >> 24);
+        }
+
+        // Palette index -> share of end 0 (4-colour: 0 1 2/3 1/3; 3-colour: 0 1 1/2).
+        static float Weight0(int i, int steps)
+        {
+            if (steps == 4) return i == 0 ? 1f : i == 1 ? 0f : i == 2 ? 2f / 3 : 1f / 3;
+            return i == 0 ? 1f : i == 1 ? 0f : 0.5f;
+        }
+        static void Palette(float[] e, int steps, float[] pal)
+        {
+            for (int i = 0; i < steps; i++)
+            {
+                float w0 = Weight0(i, steps);
+                for (int k = 0; k < 3; k++) pal[i * 3 + k] = e[k] * w0 + e[3 + k] * (1 - w0);
+            }
+        }
+        static void Pick(float[] px, float[] pal, int steps, bool punch, int[] idx)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                if (punch && px[i * 4 + 3] < 128) { idx[i] = 3; continue; }
+                int best = 0; float bd = float.MaxValue;
+                for (int c = 0; c < steps; c++)
+                {
+                    float dr = px[i * 4] - pal[c * 3], dg = px[i * 4 + 1] - pal[c * 3 + 1], db = px[i * 4 + 2] - pal[c * 3 + 2];
+                    float d = dr * dr * Wt[0] + dg * dg * Wt[1] + db * db * Wt[2];
+                    if (d < bd) { bd = d; best = c; }
+                }
+                idx[i] = best;
+            }
+        }
+
+        static void AlphaBlock(byte[] a, byte[] o, int at)
+        {
+            int mn = 255, mx = 0, imn = 255, imx = 0;
+            for (int i = 0; i < 16; i++)
+            {
+                mn = Math.Min(mn, a[i]); mx = Math.Max(mx, a[i]);
+                if (a[i] != 0 && a[i] != 255) { imn = Math.Min(imn, a[i]); imx = Math.Max(imx, a[i]); }
+            }
+            var p8 = new int[8]; var i8 = new int[16];
+            p8[0] = mx; p8[1] = mn;
+            for (int i = 1; i < 7; i++) p8[i + 1] = ((7 - i) * mx + i * mn + 3) / 7;
+            int e8 = Fit(a, p8, i8);
+            // 6-step: ends inside, 0 and 255 exact (a0 <= a1)
+            int[] p6 = null, i6 = null; int e6 = int.MaxValue;
+            if (imn <= imx && (mn == 0 || mx == 255))
+            {
+                p6 = new int[8]; i6 = new int[16];
+                p6[0] = imn; p6[1] = imx;
+                for (int i = 1; i < 5; i++) p6[i + 1] = ((5 - i) * imn + i * imx + 2) / 5;
+                p6[6] = 0; p6[7] = 255;
+                e6 = Fit(a, p6, i6);
+            }
+            int[] p = p8, ix = i8;
+            if (e6 < e8) { p = p6; ix = i6; }
+            if (p == p8 && mx == mn) { for (int i = 0; i < 16; i++) ix[i] = 0; }
+            o[at] = (byte)p[0]; o[at + 1] = (byte)p[1];
+            ulong bits = 0;
+            for (int i = 0; i < 16; i++) bits |= (ulong)ix[i] << (3 * i);
+            for (int i = 0; i < 6; i++) o[at + 2 + i] = (byte)(bits >> (8 * i));
+        }
+        static int Fit(byte[] a, int[] pal, int[] idx)
+        {
+            int err = 0;
+            for (int i = 0; i < 16; i++)
+            {
+                int best = 0, bd = int.MaxValue;
+                for (int c = 0; c < 8; c++) { int d = Math.Abs(a[i] - pal[c]); if (d < bd) { bd = d; best = c; } }
+                idx[i] = best; err += bd * bd;
+            }
+            return err;
+        }
+    }
+
+    // ---- what a texture is -----------------------------------------------------------------------------------------
+    static class Kind
+    {
+        // Does the texture tile along x (horiz) or y? Its opposite edges match about as well as neighbouring texels do.
+        public static bool Tiles(byte[] p, int w, int h, bool horiz)
+        {
+            int n = horiz ? h : w, len = horiz ? w : h;
+            if (len < 8) return true;
+            double edge = 0, inner = 0; int ni = 0;
+            for (int k = 0; k < n; k++)
+            {
+                int a = horiz ? (k * w) * 4 : k * 4, b = horiz ? (k * w + w - 1) * 4 : ((h - 1) * w + k) * 4;
+                edge += Diff(p, a, b);
+                for (int s = 1; s < len - 1; s += Math.Max(1, len / 8))
+                {
+                    int c = horiz ? (k * w + s) * 4 : (s * w + k) * 4, d = horiz ? (k * w + s + 1) * 4 : ((s + 1) * w + k) * 4;
+                    inner += Diff(p, c, d); ni++;
+                }
+            }
+            edge /= n; inner /= Math.Max(1, ni);
+            return edge <= inner * 1.5 + 2.0;
+        }
+        static double Diff(byte[] p, int a, int b)
+        {
+            return (Math.Abs(p[a] - p[b]) + Math.Abs(p[a + 1] - p[b + 1]) + Math.Abs(p[a + 2] - p[b + 2]) + Math.Abs(p[a + 3] - p[b + 3])) / 4.0;
+        }
+
+        // A normal map: almost every texel's (2c - 1) has a length near 1, one channel (whichever the game keeps the
+        // "out of the surface" part in: the file holds the channels as the game stores them) is high on average and
+        // the other two vary.
+        public static bool Normal(byte[] p, int w, int h)
+        {
+            long ok = 0, n = 0; var sum = new double[3]; var dev = new double[3];
+            int step = Math.Max(1, (w * h) / 4096);
+            for (int i = 0; i < w * h; i += step)
+            {
+                double x = p[i * 4] / 127.5 - 1, y = p[i * 4 + 1] / 127.5 - 1, z = p[i * 4 + 2] / 127.5 - 1;
+                double l = Math.Sqrt(x * x + y * y + z * z);
+                if (Math.Abs(l - 1) < 0.15) ok++;
+                sum[0] += p[i * 4]; sum[1] += p[i * 4 + 1]; sum[2] += p[i * 4 + 2];
+                dev[0] += Math.Abs(x); dev[1] += Math.Abs(y); dev[2] += Math.Abs(z);
+                n++;
+            }
+            if (n == 0 || ok < n * 0.92) return false;
+            int up = sum[0] >= sum[1] && sum[0] >= sum[2] ? 0 : sum[1] >= sum[2] ? 1 : 2;
+            double others = 0; for (int c = 0; c < 3; c++) if (c != up) others += dev[c];
+            return sum[up] / n > 190 && others / n > 0.02;
+        }
+
+        // A texture of packed data rather than a picture (a normal map kept in two channels, a mask): two of its
+        // colour channels never change. Brightness detail would bend its values, so it gets none.
+        public static bool Data(byte[] p, int w, int h)
+        {
+            int still = 0;
+            for (int c = 0; c < 3; c++)
+            {
+                int lo = 255, hi = 0, step = Math.Max(1, (w * h) / 8192);
+                for (int i = 0; i < w * h; i += step) { int v = p[i * 4 + c]; if (v < lo) lo = v; if (v > hi) hi = v; }
+                if (hi - lo <= 4) still++;
+            }
+            return still >= 2;
+        }
+
+        // 0 no alpha (all 255), 1 cut-out (mostly 0 or 255, some clear), 2 smooth alpha
+        public static int Alpha(byte[] p, int w, int h)
+        {
+            long all = (long)w * h, opaque = 0, clear = 0, mid = 0;
+            for (long i = 0; i < all; i++)
+            {
+                byte a = p[i * 4 + 3];
+                if (a == 255) opaque++; else if (a < 26) clear++; else if (a > 229) opaque++; else mid++;
+            }
+            if (opaque == all) return 0;
+            if (clear >= all / 50 && mid <= all / 5) return 1;
+            return 2;
+        }
+    }
+
+    // ---- the built-in upscaler ---------------------------------------------------------------------------------------
+    static class Up
+    {
+        static double Lanczos(double x)
+        {
+            x = Math.Abs(x);
+            if (x < 1e-9) return 1;
+            if (x >= 3) return 0;
+            double px = Math.PI * x;
+            return 3 * Math.Sin(px) * Math.Sin(px / 3) / (px * px);
+        }
+
+        sealed class Taps { public int[] I; public float[] W; public int[] Lo, Hi; }
+
+        // For each output position along an axis of n source texels made n*s: six source indices and weights, and the
+        // two source texels around it (for the no-ringing hold).
+        static Taps Make(int n, int s, bool wrap)
+        {
+            int m = n * s;
+            var t = new Taps { I = new int[m * 6], W = new float[m * 6], Lo = new int[m], Hi = new int[m] };
+            for (int o = 0; o < m; o++)
+            {
+                double x = (o + 0.5) / s - 0.5;
+                int fl = (int)Math.Floor(x);
+                double sum = 0;
+                var ws = new double[6];
+                for (int k = 0; k < 6; k++) { ws[k] = Lanczos(x - (fl - 2 + k)); sum += ws[k]; }
+                for (int k = 0; k < 6; k++)
+                {
+                    t.I[o * 6 + k] = Edge(fl - 2 + k, n, wrap);
+                    t.W[o * 6 + k] = (float)(ws[k] / sum);
+                }
+                t.Lo[o] = Edge(fl, n, wrap); t.Hi[o] = Edge(fl + 1, n, wrap);
+            }
+            return t;
+        }
+        static int Edge(int i, int n, bool wrap)
+        {
+            if (wrap) { i %= n; return i < 0 ? i + n : i; }
+            return i < 0 ? 0 : i >= n ? n - 1 : i;
+        }
+
+        // src: RGBA8 w x h. Returns RGBA8 (w*s) x (h*s).
+        public static byte[] Builtin(byte[] src, int w, int h, int s, bool wrapX, bool wrapY, bool normal, int alpha, bool bc, bool detail)
+        {
+            int W = w * s, H = h * s;
+            var f = new float[w * h * 4];
+            for (int i = 0; i < f.Length; i++) f[i] = src[i];
+            if (alpha == 1) Bleed(f, w, h);
+            if (bc && !normal) Deblock(f, w, h);
+            var tx = Make(w, s, wrapX);
+            var ty = Make(h, s, wrapY);
+            var mid = new float[W * h * 4];
+            Parallel.For(0, h, delegate (int y)
+            {
+                int row = y * w;
+                for (int x = 0; x < W; x++)
+                {
+                    float r = 0, g = 0, b = 0, a = 0;
+                    for (int k = 0; k < 6; k++)
+                    {
+                        int p = (row + tx.I[x * 6 + k]) * 4; float wt = tx.W[x * 6 + k];
+                        r += f[p] * wt; g += f[p + 1] * wt; b += f[p + 2] * wt; a += f[p + 3] * wt;
+                    }
+                    int q = (y * W + x) * 4;
+                    mid[q] = r; mid[q + 1] = g; mid[q + 2] = b; mid[q + 3] = a;
+                }
+            });
+            var o = new float[W * H * 4];
+            Parallel.For(0, H, delegate (int y)
+            {
+                for (int x = 0; x < W; x++)
+                {
+                    float r = 0, g = 0, b = 0, a = 0;
+                    for (int k = 0; k < 6; k++)
+                    {
+                        int p = (ty.I[y * 6 + k] * W + x) * 4; float wt = ty.W[y * 6 + k];
+                        r += mid[p] * wt; g += mid[p + 1] * wt; b += mid[p + 2] * wt; a += mid[p + 3] * wt;
+                    }
+                    int q = (y * W + x) * 4;
+                    o[q] = r; o[q + 1] = g; o[q + 2] = b; o[q + 3] = a;
+                }
+            });
+            mid = null;
+            Hold(o, f, w, W, H, tx, ty);
+            if (detail && !normal)
+            {
+                Sharpen(o, W, H, s);
+                Hold(o, f, w, W, H, tx, ty);
+            }
+            var outp = new byte[W * H * 4];
+            Parallel.For(0, H, delegate (int y)
+            {
+                for (int x = 0; x < W; x++)
+                {
+                    int q = (y * W + x) * 4;
+                    float r = o[q], g = o[q + 1], b = o[q + 2], a = o[q + 3];
+                    if (normal)
+                    {
+                        double nx = r / 127.5 - 1, ny = g / 127.5 - 1, nz = b / 127.5 - 1, l = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+                        if (l > 1e-6) { r = (float)((nx / l + 1) * 127.5); g = (float)((ny / l + 1) * 127.5); b = (float)((nz / l + 1) * 127.5); }
+                    }
+                    if (alpha == 1) a = (a - 127.5f) * s + 127.5f;   // a cut-out edge stays one texel wide at the new size
+                    outp[q] = B8(r); outp[q + 1] = B8(g); outp[q + 2] = B8(b); outp[q + 3] = alpha == 0 ? (byte)255 : B8(a);
+                }
+            });
+            return outp;
+        }
+        static byte B8(float v) { return (byte)(v <= 0 ? 0 : v >= 255 ? 255 : (int)(v + 0.5f)); }
+
+        // No ringing: each new texel is held between the smallest and largest of the four source texels around it.
+        static void Hold(float[] o, float[] f, int w, int W, int H, Taps tx, Taps ty)
+        {
+            Parallel.For(0, H, delegate (int y)
+            {
+                int y0 = ty.Lo[y] * w, y1 = ty.Hi[y] * w;
+                for (int x = 0; x < W; x++)
+                {
+                    int a = (y0 + tx.Lo[x]) * 4, b = (y0 + tx.Hi[x]) * 4, c = (y1 + tx.Lo[x]) * 4, d = (y1 + tx.Hi[x]) * 4, q = (y * W + x) * 4;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float lo = Math.Min(Math.Min(f[a + k], f[b + k]), Math.Min(f[c + k], f[d + k]));
+                        float hi = Math.Max(Math.Max(f[a + k], f[b + k]), Math.Max(f[c + k], f[d + k]));
+                        float v = o[q + k];
+                        o[q + k] = v < lo ? lo : v > hi ? hi : v;
+                    }
+                }
+            });
+        }
+
+        // Detail: brightness minus a blur of it (about one source texel wide), a third of it added to the colour.
+        static void Sharpen(float[] o, int W, int H, int s)
+        {
+            var L = new float[W * H];
+            for (int i = 0; i < W * H; i++) L[i] = 0.299f * o[i * 4] + 0.587f * o[i * 4 + 1] + 0.114f * o[i * 4 + 2];
+            int r = s;
+            double sig = 0.6 * s;
+            var k = new float[2 * r + 1]; float ks = 0;
+            for (int i = -r; i <= r; i++) { k[i + r] = (float)Math.Exp(-(i * i) / (2 * sig * sig)); ks += k[i + r]; }
+            for (int i = 0; i < k.Length; i++) k[i] /= ks;
+            var t = new float[W * H];
+            Parallel.For(0, H, delegate (int y)
+            {
+                for (int x = 0; x < W; x++)
+                {
+                    float v = 0;
+                    for (int j = -r; j <= r; j++) v += L[y * W + Math.Min(W - 1, Math.Max(0, x + j))] * k[j + r];
+                    t[y * W + x] = v;
+                }
+            });
+            Parallel.For(0, H, delegate (int y)
+            {
+                for (int x = 0; x < W; x++)
+                {
+                    float v = 0;
+                    for (int j = -r; j <= r; j++) v += t[Math.Min(H - 1, Math.Max(0, y + j)) * W + x] * k[j + r];
+                    float d = (L[y * W + x] - v) * 0.35f;
+                    int q = (y * W + x) * 4;
+                    o[q] += d; o[q + 1] += d; o[q + 2] += d;
+                }
+            });
+        }
+
+        // Fully clear black texels (DXT1's clear colour) take the colour of the texels next to them, so filtering
+        // doesn't pull black into a cut-out's edge. Only texels that are clear AND black: nothing anyone sees changes.
+        static void Bleed(float[] f, int w, int h)
+        {
+            var empty = new bool[w * h];
+            int left = 0;
+            for (int i = 0; i < w * h; i++)
+                if (f[i * 4 + 3] < 1 && f[i * 4] < 1 && f[i * 4 + 1] < 1 && f[i * 4 + 2] < 1) { empty[i] = true; left++; }
+            for (int round = 0; round < 16 && left > 0; round++)
+            {
+                var fill = new List<int>();
+                var col = new List<float>();
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        int i = y * w + x;
+                        if (!empty[i]) continue;
+                        float r = 0, g = 0, b = 0; int n = 0;
+                        for (int dy = -1; dy <= 1; dy++)
+                            for (int dx = -1; dx <= 1; dx++)
+                            {
+                                int xx = x + dx, yy = y + dy;
+                                if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+                                int j = yy * w + xx;
+                                if (empty[j]) continue;
+                                r += f[j * 4]; g += f[j * 4 + 1]; b += f[j * 4 + 2]; n++;
+                            }
+                        if (n == 0) continue;
+                        fill.Add(i); col.Add(r / n); col.Add(g / n); col.Add(b / n);
+                    }
+                if (fill.Count == 0) break;
+                for (int k = 0; k < fill.Count; k++)
+                {
+                    int i = fill[k];
+                    f[i * 4] = col[k * 3]; f[i * 4 + 1] = col[k * 3 + 1]; f[i * 4 + 2] = col[k * 3 + 2];
+                    empty[i] = false; left--;
+                }
+            }
+        }
+
+        // DXT's 4x4 blocks: a step across a block's edge that is small (under 6 of 255 in every channel) and has smooth
+        // texels on both sides is shared out over the two texels at the edge. Large steps (real edges) stay.
+        static void Deblock(float[] f, int w, int h)
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool horiz = pass == 0;
+                int n = horiz ? h : w, len = horiz ? w : h;
+                for (int k = 0; k < n; k++)
+                    for (int e = 4; e < len - 1; e += 4)
+                    {
+                        int a = Px(horiz, k, e - 2, w), b = Px(horiz, k, e - 1, w), c = Px(horiz, k, e, w), d = Px(horiz, k, e + 1, w);
+                        bool small = true;
+                        for (int ch = 0; ch < 3; ch++)
+                        {
+                            float step = f[c + ch] - f[b + ch];
+                            if (Math.Abs(step) > 6 || Math.Abs(f[b + ch] - f[a + ch]) > 3 || Math.Abs(f[d + ch] - f[c + ch]) > 3) { small = false; break; }
+                        }
+                        if (!small) continue;
+                        for (int ch = 0; ch < 3; ch++)
+                        {
+                            float step = f[c + ch] - f[b + ch];
+                            f[b + ch] += step / 4; f[c + ch] -= step / 4;
+                        }
+                    }
+            }
+        }
+        static int Px(bool horiz, int k, int i, int w) { return (horiz ? k * w + i : i * w + k) * 4; }
+
+        // Plain 2x2 averages: Real-ESRGAN's x4 made into x2.
+        public static byte[] Half(byte[] p, int w, int h)
+        {
+            int W = w / 2, H = h / 2;
+            var o = new byte[W * H * 4];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                    for (int k = 0; k < 4; k++)
+                        o[(y * W + x) * 4 + k] = (byte)((p[((2 * y) * w + 2 * x) * 4 + k] + p[((2 * y) * w + 2 * x + 1) * 4 + k] + p[((2 * y + 1) * w + 2 * x) * 4 + k] + p[((2 * y + 1) * w + 2 * x + 1) * 4 + k] + 2) >> 2);
+            return o;
+        }
+    }
+
+    // ---- mip levels ----------------------------------------------------------------------------------------------------
+    static class Mips
+    {
+        // Every level below the top, by 2x2 averages (the last row or column again for an odd size), as the port makes
+        // them for a file without; a cut-out keeps the share of texels at or over half alpha it has at the top.
+        public static List<byte[]> Chain(byte[] top, int w, int h, bool cutout, out List<int[]> sizes)
+        {
+            var l = new List<byte[]> { top };
+            sizes = new List<int[]> { new[] { w, h } };
+            double cover = cutout ? Coverage(top, 1.0) : 0;
+            byte[] prev = top; int pw = w, ph = h;
+            while ((pw > 1 || ph > 1) && l.Count < 15)
+            {
+                int mw = Math.Max(1, pw / 2), mh = Math.Max(1, ph / 2);
+                var cur = new byte[mw * mh * 4];
+                for (int y = 0; y < mh; y++)
+                {
+                    int y0 = Math.Min(ph - 1, y * 2), y1 = Math.Min(ph - 1, y * 2 + 1);
+                    for (int x = 0; x < mw; x++)
+                    {
+                        int x0 = Math.Min(pw - 1, x * 2), x1 = Math.Min(pw - 1, x * 2 + 1);
+                        int a = (y0 * pw + x0) * 4, b = (y0 * pw + x1) * 4, c = (y1 * pw + x0) * 4, d = (y1 * pw + x1) * 4, o = (y * mw + x) * 4;
+                        for (int k = 0; k < 4; k++) cur[o + k] = (byte)((prev[a + k] + prev[b + k] + prev[c + k] + prev[d + k] + 2) >> 2);
+                    }
+                }
+                if (cutout && mw * mh >= 4) KeepCoverage(cur, cover);
+                l.Add(cur); sizes.Add(new[] { mw, mh });
+                prev = cur; pw = mw; ph = mh;
+            }
+            return l;
+        }
+        static double Coverage(byte[] p, double k)
+        {
+            long n = p.Length / 4, c = 0;
+            for (long i = 0; i < n; i++) if (Math.Min(255.0, p[i * 4 + 3] * k) >= 127.5) c++;
+            return (double)c / n;
+        }
+        static void KeepCoverage(byte[] p, double want)
+        {
+            double lo = 0.25, hi = 4;
+            for (int it = 0; it < 14; it++)
+            {
+                double m = (lo + hi) / 2;
+                if (Coverage(p, m) < want) lo = m; else hi = m;
+            }
+            // lo is under the share wanted, hi at or over it: the closer of the two (a level too small to hold the
+            // pattern flips all at once; it then goes clear rather than solid when that is closer).
+            double k = Math.Abs(Coverage(p, lo) - want) <= Math.Abs(Coverage(p, hi) - want) ? lo : hi;
+            for (int i = 3; i < p.Length; i += 4) p[i] = (byte)Math.Min(255, (int)(p[i] * k + 0.5));
+        }
+    }
+
+    // ---- which textures belong to cars (owners.txt, written by the game while it saves textures) ----------------------
+    // GT5\textures\dump\owners.txt, from the game (GT5\src\gt5_texcars.cpp): "T <hash> <car id> <part>" for a texture saved
+    // while one car (and no track, no menu pack) was being loaded, "P <car id>" for a car the game loaded an interior
+    // of (a premium car). The install's file lists (GT5\scratch\shader_keys\volume_*.txt, the shader pass) also name every
+    // /car/interior/<id>: those cars are premium too. A car with neither is a standard (GT4-era) car.
+    sealed class Owners
+    {
+        public readonly Dictionary<string, string> Car = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        public readonly HashSet<string> Premium = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public bool PremiumListKnown;
+        public static Owners Load(Dirs d)
+        {
+            var o = new Owners();
+            string f = Path.Combine(d.Dump, "owners.txt");
+            if (File.Exists(f))
+                foreach (var line in File.ReadAllLines(f))
+                {
+                    var t = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (t.Length >= 3 && t[0] == "T" && t[1].Length == 16) o.Car[t[1]] = t[2];
+                    else if (t.Length >= 2 && t[0] == "P") o.Premium.Add(t[1]);
+                }
+            foreach (var name in new[] { "volume_found.txt", "volume_read.txt" })
+            {
+                string v = Path.Combine(d.Gt5, "scratch", "shader_keys", name);
+                if (!File.Exists(v)) continue;
+                foreach (var line in File.ReadAllLines(v))
+                    if (line.StartsWith("/car/interior/")) { o.Premium.Add(line.Substring(14).Trim()); o.PremiumListKnown = true; }
+            }
+            return o;
+        }
+        public bool IsCar(string hash) { return Car.ContainsKey(hash); }
+        public bool IsStandard(string hash)
+        {
+            string id;
+            if (!Car.TryGetValue(hash, out id)) return false;
+            return !Premium.Contains(id);
+        }
+        public bool CanTellStandard { get { return Car.Count > 0 && (PremiumListKnown || Premium.Count > 0); } }
+    }
+
+    // ---- the HD pack maker ------------------------------------------------------------------------------------------------
+    static class PackMaker
+    {
+        public const string Tool = "GT5TexPack 1";
+
+        static string PackName(int scale) { return "HD pack x" + scale; }
+
+        // The saved textures this pack would make bigger, and why the others are left.
+        public static List<Src> Pick(Dirs d, string only, Owners own, out int rect, out int small, out int other)
+        {
+            rect = small = other = 0;
+            var l = new List<Src>();
+            foreach (var s in Src.All(d.Dump))
+            {
+                if (s.Rect) { rect++; continue; }                       // read by texel: only its own size works
+                if (s.W < 16 && s.H < 16) { small++; continue; }        // nothing to gain
+                if (only == "world" && !s.Dds) { other++; continue; }  // menus and HUD are the 32-bit ones
+                if (only == "cars" && !(s.Dds && own.IsCar(s.Hash))) { other++; continue; }
+                if (only == "standard" && !(s.Dds && own.IsStandard(s.Hash))) { other++; continue; }
+                l.Add(s);
+            }
+            return l;
+        }
+
+        // Two files for one texture: the game takes a DDS over a PNG, else the first it finds, and the order it finds
+        // them in depends on the drive (name order on NTFS, the order they were written on exFAT). So a made-bigger
+        // texture never competes with a hand-made one: an HD pack's file for a texture a livery or a theme now covers is
+        // deleted, its pack.txt line becomes "<why> <hash>", and making the pack again leaves it out while the other
+        // pack is ticked.
+        public static void LeaveTo(Dirs d, ICollection<string> hashes, string why)
+        {
+            if (hashes.Count == 0) return;
+            var set = new HashSet<string>(hashes, StringComparer.OrdinalIgnoreCase);
+            foreach (var root in new[] { d.Replace, d.Off })
+            {
+                if (!Directory.Exists(root)) continue;
+                foreach (var pack in Directory.GetDirectories(root))
+                {
+                    string man = Path.Combine(pack, "pack.txt");
+                    if (Path.GetFileName(pack) == Liveries.PackName || !File.Exists(man)) continue;
+                    var lines = File.ReadAllLines(man).ToList();
+                    if (!lines.Any(l => l.StartsWith("settings scale")) || !lines.Any(l => l.Contains("GT5TexPack"))) continue;
+                    bool changed = false;
+                    for (int i = 0; i < lines.Count; i++)
+                    {
+                        if (!lines[i].StartsWith("done ")) continue;
+                        var t = lines[i].Split(new[] { ' ' }, 3);
+                        if (t.Length == 3 && set.Contains(t[1])) { try { File.Delete(Path.Combine(pack, t[2])); } catch { } lines[i] = why + " " + t[1]; changed = true; }
+                    }
+                    if (changed) File.WriteAllLines(man, lines);
+                }
+            }
+        }
+
+        // The hashes of every file in textures\replace (ticked packs and loose files) but this tool's HD packs and
+        // liveries.
+        static readonly Regex AnyName = new Regex(@"^([0-9A-Fa-f]{16}).*\.(dds|png)$", RegexOptions.IgnoreCase);
+        static HashSet<string> OtherPackHashes(Dirs d, string self)
+        {
+            var h = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (!Directory.Exists(d.Replace)) return h;
+            Action<IEnumerable<string>> add = delegate (IEnumerable<string> files)
+            {
+                foreach (var f in files) { var m = AnyName.Match(Path.GetFileName(f)); if (m.Success) h.Add(m.Groups[1].Value.ToUpperInvariant()); }
+            };
+            add(Directory.EnumerateFiles(d.Replace));
+            foreach (var pack in Directory.GetDirectories(d.Replace))
+            {
+                string n = Path.GetFileName(pack);
+                if (n.Equals(self, StringComparison.OrdinalIgnoreCase) || n == PackName(2) || n == PackName(4) || n == Liveries.PackName) continue;
+                add(Directory.EnumerateFiles(pack, "*", SearchOption.AllDirectories));
+            }
+            return h;
+        }
+
+        public static int Scale(Src s, int scale, int max)
+        {
+            int k = scale;
+            while (k > 1 && (s.W * k > max || s.H * k > max)) k /= 2;
+            return k;
+        }
+
+        // Bytes on disk and in video memory once made: BC1 half a byte a texel, BC3 one, a PNG four in video memory (the
+        // port unpacks it) and about two on disk; every level below adds a third.
+        public static void Cost(Src s, int k, out double disk, out double vram)
+        {
+            double t = (double)s.W * k * s.H * k;
+            if (s.Bc == 1) { disk = vram = t * 0.5 * 4 / 3; }
+            else if (s.Bc == 3) { disk = vram = t * 4 / 3; }
+            else { disk = t * 2; vram = t * 4 * 4 / 3; }
+        }
+
+        public static int Estimate(Dirs d, Args a)
+        {
+            var own = Owners.Load(d);
+            int rect, small, other;
+            var l = Pick(d, a.Get("only", "all"), own, out rect, out small, out other);
+            int max = a.Int("max", 4096);
+            Console.WriteLine("textures " + l.Count + " rect " + rect + " small " + small + " other " + other);
+            Console.WriteLine("dump_bytes " + l.Sum(s => s.Bytes));
+            foreach (int sc in new[] { 2, 4 })
+            {
+                double disk = 0, vram = 0;
+                foreach (var s in l) { double dd, vv; Cost(s, Scale(s, sc, max), out dd, out vv); disk += dd; vram += vv; }
+                Console.WriteLine("x" + sc + " disk " + (long)disk + " vram " + (long)vram);
+            }
+            Console.WriteLine("owners " + own.Car.Count + " premium " + own.Premium.Count + " standard_ok " + (own.CanTellStandard ? 1 : 0));
+            return 0;
+        }
+
+        sealed class Manifest
+        {
+            public string Head = "";
+            public readonly Dictionary<string, string> Done = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // hash -> output file
+            public readonly HashSet<string> Livery = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            public static Manifest Read(string path)
+            {
+                var m = new Manifest();
+                if (!File.Exists(path)) return m;
+                foreach (var line in File.ReadAllLines(path))
+                {
+                    if (line.StartsWith("settings ")) m.Head = line;
+                    else if (line.StartsWith("done "))
+                    {
+                        var t = line.Split(new[] { ' ' }, 3);
+                        if (t.Length == 3) m.Done[t[1]] = t[2];
+                    }
+                    else if (line.StartsWith("livery ")) m.Livery.Add(line.Substring(7).Trim());
+                }
+                return m;
+            }
+        }
+
+        public static int Make(Dirs d, Args a)
+        {
+            int scale = a.Int("scale", 2);
+            if (scale != 2 && scale != 4) { Console.WriteLine("--scale is 2 or 4"); return 1; }
+            string only = a.Get("only", "all").ToLowerInvariant();
+            string upscaler = a.Get("upscaler", "builtin").ToLowerInvariant();
+            int max = Math.Max(256, Math.Min(8192, a.Int("max", 4096)));
+            string name = Files.Clean(a.Get("pack", PackName(scale)));
+            if (name == "") name = PackName(scale);
+            Say.Add("start", 0, "HD pack x" + scale);
+            if (!Directory.Exists(d.Dump) || Src.All(d.Dump).Count == 0)
+            {
+                Console.WriteLine("No saved textures in " + d.Dump + ". Tick \"Save the game's textures\", play the cars and tracks you want, then make the pack.");
+                Say.Add("skip", -1, "No saved textures yet");
+                return 2;
+            }
+            var own = Owners.Load(d);
+            if ((only == "standard" && !own.CanTellStandard) || (only == "cars" && own.Car.Count == 0))
+            {
+                Console.WriteLine("The saved textures don't say which car they belong to yet (" + Path.Combine(d.Dump, "owners.txt") + "). " +
+                                  "Save textures again while you look at cars in a dealer or your garage, one car at a time.");
+                Say.Add("skip", -1, "Cars not known yet");
+                return 2;
+            }
+            string esrgan = null;
+            if (upscaler == "esrgan")
+            {
+                esrgan = Esrgan.Find(d);
+                if (esrgan == null) { Console.WriteLine("Real-ESRGAN is not set up (GT5\\scripts\\add_esrgan.ps1): the built-in upscaler is used."); upscaler = "builtin"; }
+            }
+            int rect, small, other;
+            var list = Pick(d, only, own, out rect, out small, out other);
+            Console.WriteLine(list.Count + " textures to make " + scale + "x bigger (" + rect + " read by texel and " + small + " tiny ones stay as they are" +
+                              (other > 0 ? ", " + other + " not in \"" + only + "\"" : "") + "), at most " + max + " texels wide, with the " +
+                              (upscaler == "esrgan" ? "Real-ESRGAN upscaler for colour (" + esrgan + ")" : "built-in upscaler") + ".");
+
+            // Where the pack is: replace\<name>, or off\<name> when the player unticked it (it is ticked again at the end).
+            string dir = Path.Combine(d.Replace, name), offDir = Path.Combine(d.Off, name);
+            if (!Directory.Exists(dir) && Directory.Exists(offDir)) dir = offDir;
+            Directory.CreateDirectory(dir);
+            Files.DeleteTmp(dir);
+            string manPath = Path.Combine(dir, "pack.txt");
+            var man = Manifest.Read(manPath);
+            string head = "settings scale " + scale + " only " + only + " upscaler " + upscaler + " max " + max + " tool " + Tool;
+            if (man.Head != "" && man.Head != head)
+            {
+                Console.WriteLine("This pack was made with other settings (" + man.Head.Substring(9) + "): it is made again.");
+                foreach (var f in man.Done.Values) { try { File.Delete(Path.Combine(dir, f)); } catch { } }
+                man = new Manifest();
+            }
+            if (man.Head == "")
+                File.WriteAllText(manPath, "# Made on this PC by GT5TexPack from the textures this game saved (GT5\\textures\\dump). Never share this folder:\r\n" +
+                                           "# it is the game's own pictures, made bigger. GT5TexPack remove --pack \"" + name + "\" takes it out.\r\n" + head + "\r\n");
+            var livery = Liveries.Hashes(d);
+            // A texture another ticked pack already has a picture for is left to that pack (made by hand: better than
+            // made bigger), and one made before that another pack has now is taken out of this one.
+            var others = OtherPackHashes(d, name);
+            int leftToOthers = 0;
+            foreach (var kv in man.Done.ToList())
+                if (others.Contains(kv.Key)) { try { File.Delete(Path.Combine(dir, kv.Value)); } catch { } man.Done.Remove(kv.Key); }
+            int done = 0, skipped = 0, failed = 0, fresh = 0;
+            double bytes = 0;
+            var todo = new List<Src>();
+            foreach (var s in list)
+            {
+                string outName;
+                if (others.Contains(s.Hash)) { leftToOthers++; continue; }
+                if (livery.Contains(s.Hash)) { skipped++; continue; }
+                if (man.Done.TryGetValue(s.Hash, out outName) && File.Exists(Path.Combine(dir, outName))) { done++; continue; }
+                todo.Add(s);
+            }
+            if (done > 0) Console.WriteLine(done + " made before: carrying on with the other " + todo.Count + ".");
+            if (skipped > 0) Console.WriteLine(skipped + " have a livery of yours (GT5\\liveries): left to the livery.");
+            if (leftToOthers > 0) Console.WriteLine(leftToOthers + " have a picture in another pack you have ticked: left to that pack.");
+            var sw = Stopwatch.StartNew();
+            using (var log = new StreamWriter(manPath, true, new UTF8Encoding(false)))
+            {
+                log.AutoFlush = true;
+                int total = done + todo.Count, at = done;
+                double lastPct = -1;
+                Action<Src, string, double> finished = delegate (Src s, string outName, double len)
+                {
+                    log.WriteLine("done " + s.Hash + " " + outName);
+                    bytes += len; fresh++; at++;
+                    double pct = 100.0 * at / Math.Max(1, total);
+                    if ((int)pct != (int)lastPct) { lastPct = pct; Say.Add("make", pct * 0.99, "Making the pack: " + at + " of " + total); }
+                };
+                if (upscaler == "esrgan")
+                    Esrgan.MakeAll(d, esrgan, todo, scale, max, dir, finished, ref failed);
+                else
+                    foreach (var s in todo)
+                    {
+                        try
+                        {
+                            double len; string outName = MakeOne(s, scale, max, dir, null, out len);
+                            finished(s, outName, len);
+                            // A big one leaves a few hundred MB of buffers: given back before the next, not later.
+                            if ((long)s.W * s.H * scale * scale >= 2048L * 2048) GC.Collect();
+                        }
+                        catch (Exception e)
+                        {
+                            failed++;
+                            Console.WriteLine(s.Name + ": left as it is (" + e.Message + ")");
+                        }
+                    }
+            }
+            // One HD pack is used at a time: the other size's goes to textures\off (kept).
+            foreach (int other2 in new[] { 2, 4 })
+            {
+                if (other2 == scale) continue;
+                string o2 = Path.Combine(d.Replace, PackName(other2));
+                if (Directory.Exists(o2) && File.Exists(Path.Combine(o2, "pack.txt")) && !Directory.Exists(Path.Combine(d.Off, PackName(other2))))
+                {
+                    try { Directory.CreateDirectory(d.Off); Directory.Move(o2, Path.Combine(d.Off, PackName(other2))); Console.WriteLine("\"" + PackName(other2) + "\" is unticked (moved to textures\\off): one HD pack at a time."); }
+                    catch (Exception e) { Console.WriteLine("\"" + PackName(other2) + "\" couldn't be unticked: " + e.Message); }
+                }
+            }
+            if (dir == offDir)
+            {
+                try { Directory.CreateDirectory(d.Replace); Directory.Move(offDir, Path.Combine(d.Replace, name)); dir = Path.Combine(d.Replace, name); }
+                catch (Exception e) { Console.WriteLine("The pack is in textures\\off and couldn't be ticked: " + e.Message); }
+            }
+            long size = Files.DirBytes(dir);
+            Console.WriteLine("Made " + fresh + " textures in " + sw.Elapsed.TotalSeconds.ToString("0") + " s" + (failed > 0 ? " (" + failed + " left as they are, see above)" : "") +
+                              ". The pack \"" + name + "\" holds " + (done + fresh) + " textures, " + Say.MB(size) + " on disk, in " + dir + ". The game uses it from its next start.");
+            Say.Add("done", 100, "Made " + (done + fresh) + " textures, " + Say.MB(size));
+            return 0;
+        }
+
+        // One texture made bigger with the built-in upscaler (or with colour from Real-ESRGAN: esrganRgb, already the
+        // right size), its mip levels made and written in its own format. Returns the file name.
+        public static string MakeOne(Src s, int scale, int max, string dir, byte[] esrganRgb, out double len)
+        {
+            int w, h, fmt;
+            byte[] px = Pic.Load(s.Path, out w, out h, out fmt);
+            int k = Scale(s, scale, max);
+            if (w != s.W || h != s.H) throw new InvalidDataException("its size is not the one its name says");
+            if (k < 2) throw new InvalidDataException("already " + w + "x" + h);
+            bool normal = Kind.Normal(px, w, h);
+            int alpha = Kind.Alpha(px, w, h);
+            bool wx = Kind.Tiles(px, w, h, true), wy = Kind.Tiles(px, w, h, false);
+            byte[] up = Up.Builtin(px, w, h, k, wx, wy, normal, alpha, s.Dds, !Kind.Data(px, w, h));
+            int W = w * k, H = h * k;
+            if (esrganRgb != null && !normal && !Kind.Data(px, w, h))
+                for (int i = 0; i < W * H; i++) { up[i * 4] = esrganRgb[i * 4]; up[i * 4 + 1] = esrganRgb[i * 4 + 1]; up[i * 4 + 2] = esrganRgb[i * 4 + 2]; }
+            return Write(s.Hash, s.Bc, up, W, H, alpha == 1 || (s.Bc == 1 && alpha != 0), dir, "hd", out len);
+        }
+
+        // An RGBA8 picture to <hash>_<W>x<H>_<tag>.dds|png in dir: BC1 / BC3 with every mip level, or a PNG for a
+        // 32-bit texture (the port makes its mip levels).
+        public static string Write(string hash, int bc, byte[] rgba, int W, int H, bool cutout, string dir, string tag, out double len)
+        {
+            string outName = hash + "_" + W + "x" + H + "_" + tag + (bc == 0 ? ".png" : ".dds");
+            string path = Path.Combine(dir, outName);
+            if (bc == 0) Pic.SavePng(path, rgba, W, H);
+            else
+            {
+                List<int[]> sizes;
+                var levels = Mips.Chain(rgba, W, H, cutout, out sizes);
+                var enc = new List<byte[]>();
+                int f = bc == 1 ? Pic.BC1 : Pic.BC3;
+                for (int i = 0; i < levels.Count; i++) enc.Add(Bc.Encode(levels[i], sizes[i][0], sizes[i][1], f));
+                Pic.SaveDds(path, enc, W, H, f);
+            }
+            len = new FileInfo(path).Length;
+            return outName;
+        }
+
+        public static int Remove(Dirs d, Args a)
+        {
+            var names = new List<string>();
+            if (a.Has("hd")) { names.Add(PackName(2)); names.Add(PackName(4)); }
+            else names.Add(Files.Clean(a.Get("pack", "")));
+            if (names[0] == "") { Console.WriteLine("--pack <name> or --hd"); return 1; }
+            Say.Add("start", 0, "Removing " + string.Join(", ", names.ToArray()));
+            int n = 0;
+            foreach (var name in names)
+            foreach (var root in new[] { d.Replace, d.Off })
+            {
+                string dir = Path.Combine(root, name);
+                if (!Directory.Exists(dir)) continue;
+                if (!File.Exists(Path.Combine(dir, "pack.txt")) || !File.ReadAllText(Path.Combine(dir, "pack.txt")).Contains("GT5TexPack"))
+                {
+                    Console.WriteLine(dir + " was not made by this tool: left as it is (remove it yourself if you want).");
+                    continue;
+                }
+                Directory.Delete(dir, true);
+                Console.WriteLine("Removed " + dir);
+                n++;
+            }
+            if (n == 0) { Say.Add("skip", -1, "No such pack"); return 2; }
+            Say.Add("done", 100, "Removed");
+            return 0;
+        }
+    }
+
+    // ---- Real-ESRGAN (ncnn Vulkan), when the player has it: colour only, in batches ----------------------------------------
+    static class Esrgan
+    {
+        public const string ExeName = "realesrgan-ncnn-vulkan.exe";
+        // GT5\deps\esrgan\realesrgan-ncnn-vulkan.exe (fetched), or the folder in GT5\deps\esrgan\path.txt (the player's copy).
+        public static string Find(Dirs d)
+        {
+            string dir = Path.Combine(d.Deps, "esrgan");
+            string exe = Path.Combine(dir, ExeName);
+            if (!File.Exists(exe))
+            {
+                string p = Path.Combine(dir, "path.txt");
+                if (!File.Exists(p)) return null;
+                exe = Path.Combine(File.ReadAllText(p).Trim(), ExeName);
+            }
+            if (!File.Exists(exe)) return null;
+            string models = Path.Combine(Path.GetDirectoryName(exe), "models");
+            if (!File.Exists(Path.Combine(models, "realesrgan-x4plus.param")) || !File.Exists(Path.Combine(models, "realesrgan-x4plus.bin"))) return null;
+            return exe;
+        }
+
+        const int Pad = 8;   // source texels around each picture (wrapped or held), cut off again afterwards
+
+        public static void MakeAll(Dirs d, string exe, List<Src> todo, int scale, int max, string dir, Action<Src, string, double> finished, ref int failed)
+        {
+            string work = Path.Combine(d.Tex, "esrgan_work");
+            for (int b0 = 0; b0 < todo.Count; b0 += 24)
+            {
+                var batch = new List<Src>();
+                for (int i = b0; i < Math.Min(todo.Count, b0 + 24); i++) batch.Add(todo[i]);
+                if (Directory.Exists(work)) Directory.Delete(work, true);
+                string inDir = Path.Combine(work, "in"), outDir = Path.Combine(work, "out");
+                Directory.CreateDirectory(inDir); Directory.CreateDirectory(outDir);
+                var meta = new Dictionary<string, int[]>();
+                foreach (var s in batch)
+                {
+                    try
+                    {
+                        int w, h, fmt;
+                        byte[] px = Pic.Load(s.Path, out w, out h, out fmt);
+                        if (Kind.Normal(px, w, h) || Kind.Data(px, w, h) || PackMaker.Scale(s, scale, max) < 2) continue;   // built in for these
+                        bool wx = Kind.Tiles(px, w, h, true), wy = Kind.Tiles(px, w, h, false);
+                        int pw = w + 2 * Pad, ph = h + 2 * Pad;
+                        var p = new byte[pw * ph * 4];
+                        for (int y = 0; y < ph; y++)
+                            for (int x = 0; x < pw; x++)
+                            {
+                                int sx = Edge(x - Pad, w, wx), sy = Edge(y - Pad, h, wy);
+                                int q = (y * pw + x) * 4, r = (sy * w + sx) * 4;
+                                p[q] = px[r]; p[q + 1] = px[r + 1]; p[q + 2] = px[r + 2]; p[q + 3] = 255;
+                            }
+                        Pic.SavePng(Path.Combine(inDir, s.Hash + ".png"), p, pw, ph);
+                        meta[s.Hash] = new[] { w, h };
+                    }
+                    catch (Exception e) { Console.WriteLine(s.Name + ": not handed to Real-ESRGAN (" + e.Message + ")"); }
+                }
+                if (meta.Count > 0)
+                {
+                    var psi = new ProcessStartInfo(exe, "-i \"" + inDir + "\" -o \"" + outDir + "\" -n realesrgan-x4plus -s 4 -f png")
+                    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = Path.GetDirectoryName(exe) };
+                    using (var p = Process.Start(psi))
+                    {
+                        p.OutputDataReceived += delegate { };
+                        p.ErrorDataReceived += delegate { };
+                        p.BeginOutputReadLine(); p.BeginErrorReadLine();
+                        p.WaitForExit();
+                        if (p.ExitCode != 0) Console.WriteLine("Real-ESRGAN stopped with code " + p.ExitCode + ": this batch goes the built-in way.");
+                    }
+                }
+                foreach (var s in batch)
+                {
+                    try
+                    {
+                        byte[] rgb = null;
+                        int[] m;
+                        string o = Path.Combine(outDir, s.Hash + ".png");
+                        if (meta.TryGetValue(s.Hash, out m) && File.Exists(o))
+                        {
+                            int ow, oh;
+                            byte[] big = Pic.LoadPng(o, out ow, out oh);
+                            int w = m[0], h = m[1];
+                            if (ow == (w + 2 * Pad) * 4 && oh == (h + 2 * Pad) * 4)
+                            {
+                                int k = PackMaker.Scale(s, scale, max), W = w * 4, H = h * 4;
+                                var crop = new byte[W * H * 4];
+                                for (int y = 0; y < H; y++) Buffer.BlockCopy(big, ((y + Pad * 4) * ow + Pad * 4) * 4, crop, y * W * 4, W * 4);
+                                rgb = k == 4 ? crop : Up.Half(crop, W, H);
+                            }
+                        }
+                        double len; string outName = PackMaker.MakeOne(s, scale, max, dir, rgb, out len);
+                        finished(s, outName, len);
+                    }
+                    catch (Exception e) { failed++; Console.WriteLine(s.Name + ": left as it is (" + e.Message + ")"); }
+                }
+            }
+            if (Directory.Exists(work)) { try { Directory.Delete(work, true); } catch { } }
+        }
+        static int Edge(int i, int n, bool wrap) { if (wrap) { i %= n; return i < 0 ? i + n : i; } return i < 0 ? 0 : i >= n ? n - 1 : i; }
+    }
+
+    // ---- liveries: the player's own pictures over a car's textures ------------------------------------------------------
+    // GT5\liveries\<livery>\livery.json  {"name": "...", "author": "...", "car": "<car id or words>", "notes": "..."}
+    // GT5\liveries\<livery>\<hash>.png    what goes OVER the game's texture of that hash: transparent where the game's own
+    //                                    shows through, at the texture's size or 2, 4 or 8 times it.
+    // GT5\liveries\<livery>\template\    the game's textures to paint on (made by livery-new; never shared).
+    // GT5\liveries\off\<livery>\         kept, not used.
+    // livery-make lays each picture over THIS PC's own saved texture (textures\dump: the player's game) and writes the result
+    // to textures\replace\(Liveries made here)\. So a shared livery holds only its author's pictures, never the game's.
+    static class Liveries
+    {
+        // "(" first: the game takes the first file it finds for a texture, by folder name, so a livery beats any pack.
+        public const string PackName = "(Liveries made here)";
+        static readonly Regex HashPng = new Regex(@"^([0-9A-Fa-f]{16})[^\\/]*\.png$", RegexOptions.IgnoreCase);
+
+        static IEnumerable<string> On(Dirs d)
+        {
+            if (!Directory.Exists(d.Liveries)) yield break;
+            var l = Directory.GetDirectories(d.Liveries).Where(x => !Path.GetFileName(x).Equals("off", StringComparison.OrdinalIgnoreCase) && !Path.GetFileName(x).StartsWith(".")).ToList();
+            l.Sort(StringComparer.OrdinalIgnoreCase);
+            foreach (var x in l) yield return x;
+        }
+
+        // The hashes that have a livery picture (HD packs leave them to the livery).
+        public static HashSet<string> Hashes(Dirs d)
+        {
+            var h = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var dir in On(d))
+                foreach (var f in Directory.GetFiles(dir, "*.png"))
+                {
+                    var m = HashPng.Match(Path.GetFileName(f));
+                    if (m.Success) h.Add(m.Groups[1].Value.ToUpperInvariant());
+                }
+            return h;
+        }
+
+        public static int New(Dirs d, Args a)
+        {
+            string name = Files.Clean(a.Get("name", ""));
+            if (name == "") name = "My livery " + DateTime.Now.ToString("yyyy-MM-dd HHmm");
+            int minutes = a.Int("minutes", 15), scale = a.Int("scale", 2);
+            if (scale != 1 && scale != 2 && scale != 4) scale = 2;
+            string car = a.Get("car", "");
+            Say.Add("start", 0, "New livery");
+            var all = Src.All(d.Dump).Where(s => s.Dds && !s.Rect && s.W >= 32 && s.H >= 32).ToList();
+            var own = Owners.Load(d);
+            List<Src> pick;
+            if (car != "") pick = all.Where(s => { string id; return own.Car.TryGetValue(s.Hash, out id) && id.Equals(car, StringComparison.OrdinalIgnoreCase); }).ToList();
+            else
+            {
+                if (all.Count == 0) { Console.WriteLine("No saved car or track textures yet."); Say.Add("skip", -1, "No saved textures yet"); return 2; }
+                DateTime newest = all.Max(s => s.Time);
+                pick = all.Where(s => (newest - s.Time).TotalMinutes <= minutes).ToList();
+            }
+            if (pick.Count == 0) { Console.WriteLine("No saved textures for that."); Say.Add("skip", -1, "No textures for that"); return 2; }
+            string dir = Path.Combine(d.Liveries, name), tdir = Path.Combine(dir, "template");
+            Directory.CreateDirectory(tdir);
+            if (!File.Exists(Path.Combine(dir, "livery.json")))
+                File.WriteAllText(Path.Combine(dir, "livery.json"), "{\r\n  \"name\": \"" + Json.Esc(name) + "\",\r\n  \"author\": \"\",\r\n  \"car\": \"" + Json.Esc(car) + "\",\r\n  \"notes\": \"\"\r\n}\r\n");
+            File.WriteAllText(Path.Combine(dir, "README.txt"),
+                "A livery: your own pictures over the game's textures.\r\n\r\n" +
+                "template\\ holds the textures the game saved" + (car != "" ? " for car " + car : " in its last " + minutes + " minutes of saving") + ", " + scale + "x bigger, grouped by car\r\n" +
+                "where the game said which car they belong to. They are the game's own pictures: keep them to yourself.\r\n\r\n" +
+                "1. Open the one to change (a car's body: the big one with the car's sides on it) in a paint program.\r\n" +
+                "2. Add a new layer and paint your stickers on it. Hide the template layer.\r\n" +
+                "3. Export the new layer alone, with its transparency, as a PNG in THIS folder (not in template), named as the\r\n" +
+                "   template is (the first 16 characters must stay), at the template's size (or 1, 2, 4 or 8 times the game's size).\r\n" +
+                "4. Launcher > Mods > Make liveries. The game shows it from its next start.\r\n" +
+                "What is clear in your picture stays the game's own. Share the livery with Share a livery: only your\r\n" +
+                "pictures and livery.json go in the zip.\r\n");
+            int n = 0;
+            foreach (var s in pick)
+            {
+                string id; own.Car.TryGetValue(s.Hash, out id);
+                string sub = id != null ? Path.Combine(tdir, "car " + id) : tdir;
+                Directory.CreateDirectory(sub);
+                int w, h, fmt;
+                byte[] px = Pic.Load(s.Path, out w, out h, out fmt);
+                if (scale > 1)
+                {
+                    bool wx = Kind.Tiles(px, w, h, true), wy = Kind.Tiles(px, w, h, false);
+                    int alpha = Kind.Alpha(px, w, h);
+                    px = Up.Builtin(px, w, h, scale, wx, wy, Kind.Normal(px, w, h), alpha, true, true);
+                    w *= scale; h *= scale;
+                }
+                Pic.SavePng(Path.Combine(sub, s.Hash + "_" + s.W + "x" + s.H + ".png"), px, w, h);
+                n++;
+                Say.Add("make", 100.0 * n / pick.Count * 0.99, "Templates: " + n + " of " + pick.Count);
+            }
+            Console.WriteLine(n + " templates in " + tdir);
+            Console.WriteLine("LIVERY_DIR " + dir);
+            Say.Add("done", 100, n + " templates");
+            return 0;
+        }
+
+        public static int Make(Dirs d, Args a)
+        {
+            Say.Add("start", 0, "Liveries");
+            string outDir = Path.Combine(d.Replace, PackName), offOut = Path.Combine(d.Off, PackName);
+            if (!Directory.Exists(outDir) && Directory.Exists(offOut)) outDir = offOut;
+            Directory.CreateDirectory(outDir);
+            Files.DeleteTmp(outDir);
+            var dump = Src.All(d.Dump).ToDictionary(s => s.Hash, s => s, StringComparer.OrdinalIgnoreCase);
+            var made = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "pack.txt" };
+            var dirs = On(d).ToList();
+            int n = 0, missing = 0, bad = 0, total = dirs.Sum(x => Directory.GetFiles(x, "*.png").Length);
+            var sb = new StringBuilder("# Made on this PC by GT5TexPack from GT5\\liveries over this game's own textures. Never share this folder.\r\nsettings liveries tool " + PackMaker.Tool + "\r\n");
+            foreach (var dir in dirs)
+                foreach (var f in Directory.GetFiles(dir, "*.png").OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                {
+                    var m = HashPng.Match(Path.GetFileName(f));
+                    if (!m.Success) continue;
+                    string hash = m.Groups[1].Value.ToUpperInvariant();
+                    n++;
+                    Say.Add("make", 100.0 * n / Math.Max(1, total) * 0.99, "Liveries: " + n + " of " + total);
+                    if (made.Contains(hash)) { Console.WriteLine(f + ": another livery already covers that texture (the first by name is used)."); continue; }
+                    Src s;
+                    if (!dump.TryGetValue(hash, out s)) { missing++; Console.WriteLine(f + ": the game hasn't saved texture " + hash + " on this PC yet: tick Save the game's textures and show that car once."); continue; }
+                    try
+                    {
+                        int w, h, fmt, ow, oh;
+                        byte[] baseP = Pic.Load(s.Path, out w, out h, out fmt);
+                        byte[] over = Pic.LoadPng(f, out ow, out oh);
+                        int k = ow / w;
+                        if (k < 1 || k > 8 || (k & (k - 1)) != 0 || ow != w * k || oh != h * k)
+                            throw new InvalidDataException("it is " + ow + "x" + oh + ": it has to be the texture's size " + w + "x" + h + " or 2, 4 or 8 times it");
+                        int alpha = Kind.Alpha(baseP, w, h);
+                        if (k > 1) baseP = Up.Builtin(baseP, w, h, k, Kind.Tiles(baseP, w, h, true), Kind.Tiles(baseP, w, h, false), false, alpha, s.Dds, true);
+                        Over(baseP, over);
+                        double len;
+                        string name = PackMaker.Write(hash, s.Bc, baseP, ow, oh, alpha == 1 || (s.Bc == 1 && alpha != 0), outDir, "livery", out len);
+                        keep.Add(name); made.Add(hash);
+                        sb.Append("done ").Append(hash).Append(' ').Append(name).Append(" from ").Append(Path.GetFileName(dir)).Append("\r\n");
+                    }
+                    catch (Exception e) { bad++; Console.WriteLine(f + ": not used (" + e.Message + ")"); }
+                }
+            foreach (var f in Directory.GetFiles(outDir)) if (!keep.Contains(Path.GetFileName(f))) { try { File.Delete(f); } catch { } }
+            File.WriteAllText(Path.Combine(outDir, "pack.txt"), sb.ToString());
+            // An HD pack's own file for a texture a livery covers would be the second file for it: it goes.
+            PackMaker.LeaveTo(d, made, "livery");
+            if (outDir == offOut)
+            {
+                try { Directory.Move(offOut, Path.Combine(d.Replace, PackName)); } catch { }
+            }
+            Console.WriteLine(made.Count + " textures with a livery" + (missing > 0 ? ", " + missing + " waiting for the game to save their texture" : "") + (bad > 0 ? ", " + bad + " not used (above)" : "") + ".");
+            Say.Add("done", 100, made.Count + " livery textures");
+            return 0;
+        }
+
+        // The livery picture over the game's: straight alpha "over" on the colour; the texture's own alpha stays (it may be
+        // a cut-out or a mask the game reads).
+        static void Over(byte[] b, byte[] o)
+        {
+            for (int i = 0; i < b.Length; i += 4)
+            {
+                int a = o[i + 3];
+                if (a == 0) continue;
+                for (int k = 0; k < 3; k++) b[i + k] = (byte)((o[i + k] * a + b[i + k] * (255 - a) + 127) / 255);
+            }
+        }
+
+        public static int Zip(Dirs d, Args a)
+        {
+            string name = Files.Clean(a.Get("name", "")), outZip = a.Get("out", "");
+            string dir = Path.Combine(d.Liveries, name);
+            if (name == "" || !Directory.Exists(dir)) { Console.WriteLine("No livery " + name + " in " + d.Liveries); return 1; }
+            if (outZip == "") outZip = Path.Combine(d.Liveries, name + ".zip");
+            Say.Add("start", 0, "Sharing " + name);
+            var files = Directory.GetFiles(dir).Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(f).Equals("livery.json", StringComparison.OrdinalIgnoreCase)).ToList();
+            if (!files.Any(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase))) { Console.WriteLine("This livery has no pictures of its own yet (only templates)."); Say.Add("skip", -1, "No pictures yet"); return 2; }
+            string tmp = outZip + ".tmp";
+            if (File.Exists(tmp)) File.Delete(tmp);
+            using (var z = ZipFile.Open(tmp, ZipArchiveMode.Create))
+                foreach (var f in files) z.CreateEntryFromFile(f, "livery/" + Path.GetFileName(f), CompressionLevel.Optimal);
+            Files.Replace(tmp, outZip);
+            Console.WriteLine("Wrote " + outZip + " (" + files.Count + " files: your pictures and livery.json; no templates, nothing of the game's).");
+            Say.Add("done", 100, "Saved the zip");
+            return 0;
+        }
+
+        public static int Install(Dirs d, Args a)
+        {
+            string zip = a.Free.Count > 0 ? a.Free[0] : a.Get("zip", "");
+            if (zip == "" || !File.Exists(zip)) { Console.WriteLine("No zip " + zip); return 1; }
+            Say.Add("start", 0, "Installing a livery");
+            string name = Files.Clean(Path.GetFileNameWithoutExtension(zip));
+            using (var z = ZipFile.OpenRead(zip))
+            {
+                var js = z.Entries.FirstOrDefault(e => e.Name.Equals("livery.json", StringComparison.OrdinalIgnoreCase));
+                if (js != null) { using (var r = new StreamReader(js.Open())) { string n2 = Files.Clean(Json.Str(r.ReadToEnd(), "name")); if (n2 != "") name = n2; } }
+                if (name == "") name = "Livery";
+                string dir = Path.Combine(d.Liveries, name);
+                if (Directory.Exists(dir)) { Console.WriteLine("A livery named " + name + " is there already: remove it first or rename the zip."); Say.Add("fail", -1, "A livery of that name is there"); return 1; }
+                int n = Unpack(z, "", dir, new[] { ".png", ".json", ".txt" }, false);
+                if (n == 0) { Directory.Delete(dir, true); Console.WriteLine("This zip has no livery pictures in it."); Say.Add("fail", -1, "No livery in the zip"); return 1; }
+                Console.WriteLine("Installed " + n + " files in " + dir);
+            }
+            return Make(d, a);
+        }
+
+        // Files of a zip below prefix ("" = anywhere; the folders are flattened to their name), allowed endings only,
+        // nothing outside dir. Returns how many.
+        public static int Unpack(ZipArchive z, string prefix, string dir, string[] ext, bool keepTree)
+        {
+            int n = 0;
+            string full = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
+            foreach (var e in z.Entries)
+            {
+                if (e.Name == "" || e.Length > (512L << 20)) continue;
+                string p = e.FullName.Replace('\\', '/');
+                if (prefix != "")
+                {
+                    if (!p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+                    p = p.Substring(prefix.Length);
+                    if (!keepTree && p.Contains("/")) continue;   // only the files right in that folder
+                }
+                if (!ext.Any(x => p.EndsWith(x, StringComparison.OrdinalIgnoreCase))) continue;
+                string rel = keepTree ? p.Replace('/', '\\') : Path.GetFileName(p);
+                if (rel.Contains("..") || rel.Contains(":")) continue;
+                string to = Path.GetFullPath(Path.Combine(dir, rel));
+                if (!to.StartsWith(full, StringComparison.OrdinalIgnoreCase)) continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(to));
+                e.ExtractToFile(to, true);
+                n++;
+            }
+            return n;
+        }
+    }
+
+    // ---- theme packs ---------------------------------------------------------------------------------------------------------
+    // One zip: theme.json {"name", "author", "description"}, and any of
+    //   textures\  pictures in place of the game's (menu pictures, say), named by the game's hash as in section 2 of
+    //              MODDING.md: they go to textures\replace\Theme - <name>\ (a pack with its own tick)
+    //   liveries\<livery>\  liveries as above: they go to GT5\liveries\<name> - <livery>\ and are made at once
+    //   music\menu, music\race, music\slideshow, music\prerace, music\postrace, music\finish: songs for each situation
+    //              (GT5_MUSIC_*_DIR); they stay in GT5\themes\<name>\music and the launcher asks whether to use them.
+    // theme-install writes "THEME_MUSIC <situation> <folder>" lines for the launcher. Nothing of anyone else's goes in a
+    // theme you share: only your own pictures and music you may hand on.
+    static class Themes
+    {
+        // The folders of GT5\src\gt5_music.cpp: music\<situation> -> GT5_MUSIC_<SITUATION>_DIR.
+        public static readonly string[] Situations = { "menu", "race", "slideshow", "prerace", "postrace", "finish", "dealer", "usedcar", "tuning", "gtauto", "reward" };
+        static readonly string[] Music = { ".mp3", ".ogg", ".flac", ".wav", ".m4a", ".aac", ".wma", ".opus" };
+
+        public static int Install(Dirs d, Args a)
+        {
+            string zip = a.Free.Count > 0 ? a.Free[0] : a.Get("zip", "");
+            if (zip == "" || !File.Exists(zip)) { Console.WriteLine("No zip " + zip); return 1; }
+            Say.Add("start", 0, "Installing a theme");
+            using (var z = ZipFile.OpenRead(zip))
+            {
+                var js = z.Entries.FirstOrDefault(e => e.Name.Equals("theme.json", StringComparison.OrdinalIgnoreCase));
+                if (js == null) { Console.WriteLine("This zip has no theme.json: it isn't a theme pack (MODDING.md, Theme packs)."); Say.Add("fail", -1, "Not a theme pack"); return 1; }
+                string root = js.FullName.Substring(0, js.FullName.Length - js.Name.Length);
+                string json; using (var r = new StreamReader(js.Open())) json = r.ReadToEnd();
+                string name = Files.Clean(Json.Str(json, "name"));
+                if (name == "") name = Files.Clean(Path.GetFileNameWithoutExtension(zip));
+                string dir = Path.Combine(d.Themes, name);
+                if (Directory.Exists(dir)) { Console.WriteLine("A theme named " + name + " is there already: remove it first."); Say.Add("fail", -1, "That theme is there already"); return 1; }
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, "theme.json"), json);
+                string texDir = Path.Combine(d.Replace, "Theme - " + name);
+                int tex = Liveries.Unpack(z, root + "textures/", texDir, new[] { ".png", ".dds" }, true);
+                if (tex > 0)
+                {
+                    // The theme's pictures win over a made-bigger copy of the same texture (PackMaker.LeaveTo).
+                    var hs = new List<string>();
+                    foreach (var f in Directory.EnumerateFiles(texDir, "*", SearchOption.AllDirectories))
+                    {
+                        var m = Regex.Match(Path.GetFileName(f), "^([0-9A-Fa-f]{16})");
+                        if (m.Success) hs.Add(m.Groups[1].Value.ToUpperInvariant());
+                    }
+                    PackMaker.LeaveTo(d, hs, "theme");
+                }
+                int liv = 0;
+                var lnames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var e in z.Entries)
+                {
+                    string p = e.FullName.Replace('\\', '/');
+                    if (e.Name == "" || !p.StartsWith(root + "liveries/", StringComparison.OrdinalIgnoreCase)) continue;
+                    var parts = p.Substring(root.Length).Split('/');
+                    if (parts.Length == 3) lnames.Add(parts[1]);
+                }
+                foreach (var ln in lnames)
+                    liv += Liveries.Unpack(z, root + "liveries/" + ln + "/", Path.Combine(d.Liveries, Files.Clean(name + " - " + ln)), new[] { ".png", ".json", ".txt" }, false);
+                int songs = 0;
+                foreach (var s in Situations)
+                {
+                    int n = Liveries.Unpack(z, root + "music/" + s + "/", Path.Combine(dir, "music", s), Music, false);
+                    if (n > 0) { songs += n; Console.WriteLine("THEME_MUSIC " + s + " " + Path.Combine(dir, "music", s)); }
+                }
+                File.WriteAllText(Path.Combine(dir, "installed.txt"), "textures " + tex + "\r\nliveries " + liv + "\r\nsongs " + songs + "\r\n");
+                Console.WriteLine("Theme " + name + ": " + tex + " pictures, " + liv + " livery files, " + songs + " songs.");
+                if (tex == 0 && liv == 0 && songs == 0) { Directory.Delete(dir, true); Console.WriteLine("Nothing in it this port uses."); Say.Add("fail", -1, "Nothing usable in it"); return 1; }
+                if (liv > 0) Liveries.Make(d, a);
+                Console.WriteLine("THEME_DIR " + dir);
+                Say.Add("done", 100, "Theme installed");
+            }
+            return 0;
+        }
+
+        public static int Remove(Dirs d, Args a)
+        {
+            string name = Files.Clean(a.Get("name", ""));
+            if (name == "") { Console.WriteLine("--name <theme>"); return 1; }
+            Say.Add("start", 0, "Removing " + name);
+            string dir = Path.Combine(d.Themes, name);
+            if (!File.Exists(Path.Combine(dir, "theme.json"))) { Console.WriteLine("No theme " + name); Say.Add("skip", -1, "No such theme"); return 2; }
+            foreach (var s in Situations) Console.WriteLine("THEME_MUSIC_GONE " + s + " " + Path.Combine(dir, "music", s));
+            Directory.Delete(dir, true);
+            foreach (var root in new[] { d.Replace, d.Off })
+            {
+                string t = Path.Combine(root, "Theme - " + name);
+                if (Directory.Exists(t)) Directory.Delete(t, true);
+            }
+            bool liv = false;
+            if (Directory.Exists(d.Liveries))
+                foreach (var l in Directory.GetDirectories(d.Liveries, Files.Clean(name + " - ") + "*")) { Directory.Delete(l, true); liv = true; }
+            if (liv) Liveries.Make(d, a);
+            Say.Add("done", 100, "Theme removed");
+            return 0;
+        }
+
+        public static int List(Dirs d)
+        {
+            if (!Directory.Exists(d.Themes)) return 0;
+            foreach (var t in Directory.GetDirectories(d.Themes))
+                if (File.Exists(Path.Combine(t, "theme.json"))) Console.WriteLine("THEME " + Path.GetFileName(t));
+            return 0;
+        }
+    }
+
+    // Just enough JSON for theme.json / livery.json: one string field, and escaping.
+    static class Json
+    {
+        public static string Str(string json, string key)
+        {
+            var m = Regex.Match(json ?? "", "\"" + Regex.Escape(key) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+            if (!m.Success) return "";
+            return Regex.Unescape(m.Groups[1].Value);
+        }
+        public static string Esc(string s) { return (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\""); }
+    }
+
+    // ---- selftest: test textures of its own (nothing of the game's), every step checked ------------------------------------
+    static class SelfTest
+    {
+        static int fails;
+        static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS " : "FAIL ") + what); if (!ok) fails++; }
+
+        delegate void Paint(int x, int y, byte[] o, int at);
+        static byte[] Make(int w, int h, Paint p)
+        {
+            var o = new byte[w * h * 4];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) p(x, y, o, (y * w + x) * 4);
+            return o;
+        }
+        static byte C(double v) { return (byte)Math.Max(0, Math.Min(255, (int)Math.Round(v))); }
+
+        // As the game's dump writes one: DXT data with no mip levels.
+        static void DumpDds(string dir, string hash, byte[] rgba, int w, int h, int fmt)
+        {
+            var enc = Bc.Encode(rgba, w, h, fmt);
+            Pic.SaveDds(Path.Combine(dir, hash + "_" + w + "x" + h + "_" + (fmt == Pic.BC1 ? "dxt1" : "dxt5") + ".dds"), new List<byte[]> { enc }, w, h, fmt);
+        }
+
+        static double Psnr(byte[] a, byte[] b, int ch)
+        {
+            double se = 0; long n = 0;
+            for (int i = 0; i < a.Length; i += 4) for (int k = 0; k < ch; k++) { double d = a[i + k] - b[i + k]; se += d * d; n++; }
+            return se == 0 ? 99 : 10 * Math.Log10(255.0 * 255.0 / (se / n));
+        }
+        static byte[] Down(byte[] p, int w, int h, int s)
+        {
+            int W = w / s, H = h / s;
+            var o = new byte[W * H * 4];
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) for (int k = 0; k < 4; k++)
+                    {
+                        int sum = 0;
+                        for (int j = 0; j < s; j++) for (int i = 0; i < s; i++) sum += p[((y * s + j) * w + x * s + i) * 4 + k];
+                        o[(y * W + x) * 4 + k] = (byte)((sum + s * s / 2) / (s * s));
+                    }
+            return o;
+        }
+        static string Sha(string f) { using (var s = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(f))); }
+        static List<int[]> DdsLevels(string f, out int w, out int h, out int fmt, out int mips)
+        {
+            var b = File.ReadAllBytes(f);
+            h = BitConverter.ToInt32(b, 12); w = BitConverter.ToInt32(b, 16); mips = BitConverter.ToInt32(b, 28);
+            fmt = BitConverter.ToUInt32(b, 84) == 0x31545844u ? Pic.BC1 : Pic.BC3;
+            var l = new List<int[]>(); int off = 128, mw = w, mh = h, bs = fmt == Pic.BC1 ? 8 : 16;
+            for (int m = 0; m < mips; m++) { int n = ((mw + 3) / 4) * ((mh + 3) / 4) * bs; l.Add(new[] { off, mw, mh, n }); off += n; mw = Math.Max(1, mw / 2); mh = Math.Max(1, mh / 2); }
+            if (off != b.Length) l = null;
+            return l;
+        }
+        static byte[] DdsLevel(string f, int[] lv, int fmt) { var b = File.ReadAllBytes(f); return Bc.Decode(b, lv[0], lv[1], lv[2], fmt); }
+
+        public static int Run(Args a)
+        {
+            // --keep <dir>: there, and kept; --keep alone: kept in %TEMP% (never a folder named "1" where it was started)
+            string keep = a.Get("keep", "");
+            string root = keep != "" && keep != "1" ? Path.GetFullPath(keep) : Path.Combine(Path.GetTempPath(), "gt5texpack_selftest");
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+            string gt5 = Path.Combine(root, "GT5"), dump = Path.Combine(gt5, "textures", "dump");
+            Directory.CreateDirectory(dump);
+            var sw = Stopwatch.StartNew();
+
+            // 1. BC round trips
+            var grad = Make(256, 256, delegate (int x, int y, byte[] o, int i) { o[i] = (byte)x; o[i + 1] = (byte)y; o[i + 2] = C(128 + 100 * Math.Sin(x * 0.05) * Math.Cos(y * 0.07)); o[i + 3] = C(255 * (x + y) / 510.0); });
+            var opq = (byte[])grad.Clone(); for (int i = 3; i < opq.Length; i += 4) opq[i] = 255;
+            double p1 = Psnr(opq, Bc.Decode(Bc.Encode(opq, 256, 256, Pic.BC1), 0, 256, 256, Pic.BC1), 3);
+            double p3 = Psnr(grad, Bc.Decode(Bc.Encode(grad, 256, 256, Pic.BC3), 0, 256, 256, Pic.BC3), 4);
+            Check(p1 > 33, "BC1 round trip of a smooth picture: " + p1.ToString("0.0") + " dB (over 33)");
+            Check(p3 > 33, "BC3 round trip with alpha: " + p3.ToString("0.0") + " dB (over 33)");
+            var e1 = Bc.Encode(grad, 256, 256, Pic.BC1);
+            Check(Sha2(e1) == Sha2(Bc.Encode(grad, 256, 256, Pic.BC1)), "BC encoding is the same every time");
+
+            // 2. test textures in the dump, named as the game names them
+            const string HT = "1111111111111111", HA = "2222222222222222", HC = "3333333333333333", HN = "4444444444444444",
+                         HU = "5555555555555555", HR = "6666666666666666", HS = "7777777777777777", HG = "8888888888888888";
+            var tile = Make(256, 256, delegate (int x, int y, byte[] o, int i)
+            {   // tiles: whole periods across the texture
+                double v = Math.Sin(x * 2 * Math.PI / 64) * Math.Cos(y * 2 * Math.PI / 32);
+                o[i] = C(120 + 90 * v); o[i + 1] = C(100 + 60 * Math.Sin((x + y) * 2 * Math.PI / 128)); o[i + 2] = C(80 + 40 * v); o[i + 3] = 255;
+            });
+            DumpDds(dump, HT, tile, 256, 256, Pic.BC1);
+            var alpha = Make(256, 128, delegate (int x, int y, byte[] o, int i) { o[i] = C(200 - x / 2); o[i + 1] = C(50 + y); o[i + 2] = 90; o[i + 3] = C(x); });
+            DumpDds(dump, HA, alpha, 256, 128, Pic.BC3);
+            var fence = Make(128, 128, delegate (int x, int y, byte[] o, int i)
+            {   // a wire fence: diagonal wires, clear between
+                bool wire = ((x + y) % 16) < 3 || ((x - y + 256) % 16) < 3;
+                o[i] = wire ? (byte)160 : (byte)0; o[i + 1] = wire ? (byte)160 : (byte)0; o[i + 2] = wire ? (byte)170 : (byte)0; o[i + 3] = wire ? (byte)255 : (byte)0;
+            });
+            DumpDds(dump, HC, fence, 128, 128, Pic.BC1);
+            var nrm = Make(128, 128, delegate (int x, int y, byte[] o, int i)
+            {
+                double dx = Math.Cos(x * 2 * Math.PI / 32) * 0.5, dy = Math.Cos(y * 2 * Math.PI / 32) * 0.5, l = Math.Sqrt(dx * dx + dy * dy + 1);
+                o[i] = C((dx / l + 1) * 127.5); o[i + 1] = C((dy / l + 1) * 127.5); o[i + 2] = C((1 / l + 1) * 127.5); o[i + 3] = 255;
+            });
+            DumpDds(dump, HN, nrm, 128, 128, Pic.BC3);
+            var ui = Make(64, 64, delegate (int x, int y, byte[] o, int i) { bool on = (x / 8 + y / 8) % 2 == 0 && x > 4 && x < 60; o[i] = on ? (byte)255 : (byte)20; o[i + 1] = on ? (byte)220 : (byte)20; o[i + 2] = 30; o[i + 3] = on ? (byte)255 : (byte)40; });
+            Pic.SavePng(Path.Combine(dump, HU + "_64x64_a8r8g8b8.png"), ui, 64, 64);
+            Pic.SavePng(Path.Combine(dump, HR + "_64x32_a8r8g8b8_rect.png"), Make(64, 32, delegate (int x, int y, byte[] o, int i) { o[i] = (byte)x; o[i + 3] = 255; }), 64, 32);
+            Pic.SavePng(Path.Combine(dump, HS + "_8x8_a8r8g8b8.png"), Make(8, 8, delegate (int x, int y, byte[] o, int i) { o[i] = 9; o[i + 3] = 255; }), 8, 8);
+            var ramp = Make(128, 64, delegate (int x, int y, byte[] o, int i) { o[i] = C(x * 2); o[i + 1] = C(255 - x * 2); o[i + 2] = C(y * 4); o[i + 3] = 255; });   // doesn't tile
+            DumpDds(dump, HG, ramp, 128, 64, Pic.BC1);
+            File.WriteAllText(Path.Combine(dump, "owners.txt"), "T " + HT + " 00010001 hq\nT " + HG + " 00010002 hq\nP 00010001\n");
+            Check(Kind.Tiles(tile, 256, 256, true) && Kind.Tiles(tile, 256, 256, false), "the tiling texture is seen to tile both ways");
+            Check(!Kind.Tiles(ramp, 128, 64, true), "the ramp is seen not to tile across");
+            Check(Kind.Normal(nrm, 128, 128) && !Kind.Normal(tile, 256, 256), "the normal map is seen as one (and the other is not)");
+            Check(Kind.Alpha(fence, 128, 128) == 1 && Kind.Alpha(alpha, 256, 128) == 2 && Kind.Alpha(tile, 256, 256) == 0, "cut-out, smooth and no alpha are told apart");
+
+            // 3. make x2 and x4
+            var argsBase = new List<string> { "--gt5", gt5 };
+            var d = Dirs.From(new Args(new[] { "x", "--gt5", gt5 }, 1));
+            Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2" }, 1)) == 0, "make x2 ran");
+            string p2 = Path.Combine(d.Replace, "HD pack x2");
+            foreach (var h in new[] { HT, HA, HC, HN, HG })
+                Check(Directory.GetFiles(p2, h + "_*.dds").Length == 1, "x2 has a DDS for " + h);
+            Check(Directory.GetFiles(p2, HU + "_*.png").Length == 1, "x2 has a PNG for the 32-bit texture");
+            Check(Directory.GetFiles(p2, HR + "*").Length == 0 && Directory.GetFiles(p2, HS + "*").Length == 0, "the texel-read and the tiny texture are left out");
+            foreach (var f in Directory.GetFiles(p2, "*.dds"))
+            {
+                int w, h, fmt, mips;
+                var lv = DdsLevels(f, out w, out h, out fmt, out mips);
+                int full = 1; { int mw = w, mh = h; while (mw > 1 || mh > 1) { mw = Math.Max(1, mw / 2); mh = Math.Max(1, mh / 2); full++; } }
+                Check(lv != null && mips == full, Path.GetFileName(f) + ": " + mips + " levels, the whole chain, file size right");
+            }
+            // faithful: the x2 top level averaged back down is close to the source
+            Func<string, byte[], int, int, int, double> back = delegate (string hash, byte[] src, int w, int h, int ch)
+            {
+                string f = Directory.GetFiles(p2, hash + "_*.dds")[0];
+                int W, H, fmt, mips; var lv = DdsLevels(f, out W, out H, out fmt, out mips);
+                var top = DdsLevel(f, lv[0], fmt);
+                var srcDec = Bc.Decode(Bc.Encode(src, w, h, fmt == Pic.BC1 ? Pic.BC1 : Pic.BC3), 0, w, h, fmt);
+                return Psnr(Down(top, W, H, 2), srcDec, ch);
+            };
+            double bt = back(HT, tile, 256, 256, 3), bg = back(HG, ramp, 128, 64, 3), ba = back(HA, alpha, 256, 128, 4);
+            Check(bt > 30, "x2 of the tiling texture averaged back: " + bt.ToString("0.0") + " dB (over 30)");
+            Check(bg > 30, "x2 of the ramp averaged back: " + bg.ToString("0.0") + " dB (over 30)");
+            Check(ba > 30, "x2 with alpha averaged back: " + ba.ToString("0.0") + " dB (over 30)");
+            {   // seamless: the made texture's opposite edges match like its inner texels
+                string f = Directory.GetFiles(p2, HT + "_*.dds")[0];
+                int W, H, fmt, mips; var lv = DdsLevels(f, out W, out H, out fmt, out mips);
+                var top = DdsLevel(f, lv[0], fmt);
+                Check(Kind.Tiles(top, W, H, true) && Kind.Tiles(top, W, H, false), "x2 of the tiling texture still tiles (no seam)");
+            }
+            {   // the fence keeps its holes in every level
+                string f = Directory.GetFiles(p2, HC + "_*.dds")[0];
+                int W, H, fmt, mips; var lv = DdsLevels(f, out W, out H, out fmt, out mips);
+                double c0 = Cover(DdsLevel(f, lv[0], fmt)), worst = 0; var cs = new StringBuilder();
+                for (int m = 0; m < lv.Count; m++) cs.Append(Cover(DdsLevel(f, lv[m], fmt)).ToString("0.00")).Append(m + 1 < lv.Count ? " " : "");
+                Console.WriteLine("fence coverage by level: " + cs);
+                for (int m = 1; m < lv.Count && lv[m][1] >= W / 4; m++) worst = Math.Max(worst, Math.Abs(Cover(DdsLevel(f, lv[m], fmt)) - c0));
+                Check(fmt == Pic.BC1 && worst < 0.12, "the fence stays BC1 with its holes: coverage " + c0.ToString("0.00") + ", levels within " + worst.ToString("0.00"));
+            }
+            {   // normal map: unit length after the resize
+                string f = Directory.GetFiles(p2, HN + "_*.dds")[0];
+                int W, H, fmt, mips; var lv = DdsLevels(f, out W, out H, out fmt, out mips);
+                var top = DdsLevel(f, lv[0], fmt); int ok = 0, n = 0;
+                for (int i = 0; i < top.Length; i += 4) { double x = top[i] / 127.5 - 1, y = top[i + 1] / 127.5 - 1, z = top[i + 2] / 127.5 - 1; if (Math.Abs(Math.Sqrt(x * x + y * y + z * z) - 1) < 0.08) ok++; n++; }
+                Check(ok >= n * 0.95, "x2 normal map: " + (100.0 * ok / n).ToString("0") + " % of texels unit length (within 0.08)");
+            }
+            // the same every time, and carrying on where it stopped
+            var shas = Directory.GetFiles(p2).Where(f => !f.EndsWith("pack.txt")).ToDictionary(f => Path.GetFileName(f), f => Sha(f));
+            string one = Directory.GetFiles(p2, HT + "_*.dds")[0];
+            File.Delete(one);
+            File.WriteAllText(one + ".tmp", "cut off");
+            Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2" }, 1)) == 0 && File.Exists(one) && !File.Exists(one + ".tmp"), "make again carries on: the missing texture is made, the cut-off file goes");
+            Check(Directory.GetFiles(p2).Where(f => !f.EndsWith("pack.txt")).All(f => shas.ContainsKey(Path.GetFileName(f)) && shas[Path.GetFileName(f)] == Sha(f)), "every file is byte for byte the same the second time");
+            Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "4" }, 1)) == 0, "make x4 ran");
+            string p4 = Path.Combine(d.Replace, "HD pack x4");
+            Check(Directory.GetFiles(p4, HT + "_1024x1024_hd.dds").Length == 1, "x4 of the 256x256 is 1024x1024");
+            Check(!Directory.Exists(p2) && Directory.Exists(Path.Combine(d.Off, "HD pack x2")), "making x4 unticks x2 (moved to textures\\off)");
+            Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2", "--only", "standard" }, 1)) == 0, "x2 with standard cars only ran");
+            string p2b = Path.Combine(d.Replace, "HD pack x2");
+            Check(Directory.Exists(p2b) && Directory.GetFiles(p2b, HG + "*").Length == 1 && Directory.GetFiles(p2b, HT + "*").Length == 0 && Directory.GetFiles(p2b, HA + "*").Length == 0,
+                  "standard cars only: the standard car's texture, not the premium car's, not the unknown one");
+            Check(PackMaker.Estimate(d, new Args(new[] { "estimate", "--gt5", gt5 }, 1)) == 0, "estimate ran");
+
+            // 4. liveries: a red square over the tiling texture at 2x
+            string liv = Path.Combine(d.Liveries, "Test livery");
+            Directory.CreateDirectory(liv);
+            File.WriteAllText(Path.Combine(liv, "livery.json"), "{\"name\": \"Test livery\", \"author\": \"selftest\"}");
+            var over = Make(512, 512, delegate (int x, int y, byte[] o, int i) { bool on = x >= 100 && x < 200 && y >= 100 && y < 200; o[i] = 255; o[i + 3] = on ? (byte)255 : (byte)0; });
+            Pic.SavePng(Path.Combine(liv, HT + "_sticker.png"), over, 512, 512);
+            Check(Liveries.Make(d, new Args(new[] { "livery-make", "--gt5", gt5 }, 1)) == 0, "livery-make ran");
+            string lp = Path.Combine(d.Replace, Liveries.PackName);
+            var lf = Directory.GetFiles(lp, HT + "_*.dds");
+            Check(lf.Length == 1, "the livery's texture is made");
+            if (lf.Length == 1)
+            {
+                int W, H, fmt, mips; var lv = DdsLevels(lf[0], out W, out H, out fmt, out mips);
+                var top = DdsLevel(lf[0], lv[0], fmt);
+                int i0 = (150 * W + 150) * 4, i1 = (300 * W + 300) * 4;
+                Check(W == 512 && top[i0] > 220 && top[i0 + 1] < 40 && Math.Abs(top[i1] - tile[((300 / 2) * 256 + 300 / 2) * 4]) < 40, "red where the sticker is, the game's texture elsewhere");
+            }
+            Check(Directory.GetFiles(Path.Combine(d.Replace, "HD pack x2")).All(f => !Path.GetFileName(f).StartsWith(HT)), "the HD pack leaves that texture to the livery");
+            string zip = Path.Combine(root, "share.zip");
+            Check(Liveries.Zip(d, new Args(new[] { "livery-zip", "--gt5", gt5, "--name", "Test livery", "--out", zip }, 1)) == 0, "livery-zip ran");
+            using (var z = ZipFile.OpenRead(zip))
+                Check(z.Entries.Count == 2 && z.Entries.Any(e => e.Name == "livery.json") && z.Entries.Any(e => e.Name.StartsWith(HT)), "the zip holds only livery.json and the sticker picture");
+            Directory.Delete(liv, true);
+            Check(Liveries.Install(d, new Args(new[] { "livery-install", zip, "--gt5", gt5 }, 1)) == 0 && File.Exists(Path.Combine(liv, HT + "_sticker.png")), "livery-install puts it back and makes it");
+
+            // 5. a theme pack
+            string tz = Path.Combine(root, "theme.zip");
+            using (var z = ZipFile.Open(tz, ZipArchiveMode.Create))
+            {
+                Action<string, byte[]> add = delegate (string n, byte[] data) { var e = z.CreateEntry(n); using (var s = e.Open()) s.Write(data, 0, data.Length); };
+                add("My Theme/theme.json", Encoding.UTF8.GetBytes("{\"name\": \"Blue Menus\", \"author\": \"selftest\", \"description\": \"test\"}"));
+                add("My Theme/textures/" + HU + "_menu.png", File.ReadAllBytes(Directory.GetFiles(dump, HU + "*")[0]));
+                add("My Theme/music/menu/song.mp3", new byte[] { 1, 2, 3 });
+                add("My Theme/music/race/a/b.mp3", new byte[] { 1 });   // a folder below a situation: left out
+                add("My Theme/liveries/Stickers/" + HG + "_x.png", File.ReadAllBytes(Path.Combine(liv, HT + "_sticker.png")));
+                add("My Theme/../evil.png", new byte[] { 1 });
+            }
+            string x2 = Path.Combine(d.Replace, "HD pack x2");
+            Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2" }, 1)) == 0 && Directory.GetFiles(x2, HU + "*").Length == 1,
+                  "before the theme, the HD pack (all textures) has its own copy of the menu texture");
+            Check(Themes.Install(d, new Args(new[] { "theme-install", tz, "--gt5", gt5 }, 1)) == 0, "theme-install ran");
+            Check(File.Exists(Path.Combine(d.Replace, "Theme - Blue Menus", HU + "_menu.png")), "its picture is a pack of its own");
+            Check(Directory.GetFiles(x2, HU + "*").Length == 0 && File.ReadAllLines(Path.Combine(x2, "pack.txt")).Contains("theme " + HU),
+                  "installing it takes that texture out of the HD pack (no two files for one texture)");
+            Check(File.Exists(Path.Combine(d.Themes, "Blue Menus", "music", "menu", "song.mp3")) && !Directory.Exists(Path.Combine(d.Themes, "Blue Menus", "music", "race")), "its menu music is there, nothing from a deeper folder");
+            Check(Directory.Exists(Path.Combine(d.Liveries, "Blue Menus - Stickers")), "its livery is installed");
+            Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2" }, 1)) == 0 && Directory.GetFiles(Path.Combine(d.Replace, "HD pack x2"), HU + "*").Length == 0,
+                  "the HD pack leaves a texture another ticked pack (the theme's) has a picture for");
+            Check(!File.Exists(Path.Combine(root, "evil.png")) && !File.Exists(Path.Combine(gt5, "evil.png")), "nothing is written outside its folders");
+            Check(Themes.Remove(d, new Args(new[] { "theme-remove", "--gt5", gt5, "--name", "Blue Menus" }, 1)) == 0 && !Directory.Exists(Path.Combine(d.Themes, "Blue Menus")) &&
+                  !Directory.Exists(Path.Combine(d.Replace, "Theme - Blue Menus")) && !Directory.Exists(Path.Combine(d.Liveries, "Blue Menus - Stickers")), "theme-remove takes all of it out");
+            Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2" }, 1)) == 0 && Directory.GetFiles(x2, HU + "*").Length == 1,
+                  "with the theme gone, making the HD pack again brings its own copy back");
+
+            // 6. remove refuses folders it didn't make
+            string foreign = Path.Combine(d.Replace, "Someone's pack");
+            Directory.CreateDirectory(foreign); File.WriteAllText(Path.Combine(foreign, "x.png"), "x");
+            PackMaker.Remove(d, new Args(new[] { "remove", "--gt5", gt5, "--pack", "Someone's pack" }, 1));
+            Check(Directory.Exists(foreign), "remove leaves a pack it didn't make");
+            Check(PackMaker.Remove(d, new Args(new[] { "remove", "--gt5", gt5, "--pack", "HD pack x4" }, 1)) == 0 && !Directory.Exists(p4), "remove takes out its own pack");
+
+            Console.WriteLine((fails == 0 ? "ALL PASSED" : fails + " FAILED") + " in " + sw.Elapsed.TotalSeconds.ToString("0.0") + " s; files in " + root);
+            if (!a.Has("keep")) { try { Directory.Delete(root, true); } catch { } }
+            return fails == 0 ? 0 : 1;
+        }
+        static string Sha2(byte[] b) { using (var s = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(s.ComputeHash(b)); }
+        static double Cover(byte[] p) { long c = 0, n = p.Length / 4; for (long i = 0; i < n; i++) if (p[i * 4 + 3] >= 128) c++; return (double)c / n; }
+    }
+}

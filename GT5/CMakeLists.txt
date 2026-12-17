@@ -104,6 +104,8 @@ add_executable(gt5
     src/gt5_cockpit.cpp
     src/gt5_headtrack.cpp
     src/gt5_hud.cpp
+    src/gt5_hud_layout.cpp
+    src/gt5_spotter.cpp
     src/gt5_units.cpp
     src/gt5_telemetry.cpp
     src/gt5_discord.cpp
@@ -111,10 +113,12 @@ add_executable(gt5
     src/gt5_ticks.cpp
     src/gt5_rigstate.cpp
     src/gt5_carlod.cpp
+    src/gt5_shadowreach.cpp
     src/gt5_carshadow.cpp
     src/gt5_mirror.cpp
     src/gt5_envshadow.cpp
     src/gt5_governor.cpp
+    src/gt5_bspeclight.cpp
     src/gt5_racecars.cpp
     src/gt5_arrayguard.cpp
     src/gt5_ehcatch.cpp
@@ -129,12 +133,15 @@ add_executable(gt5
     src/gt5_glyphs.cpp
     src/gt5_moddata.cpp
     src/gt5_carstats.cpp
+    src/gt5_grip.cpp
     src/gt5_modfiles.cpp
+    src/gt5_texcars.cpp
     src/gt5_modevents.cpp
     src/gt5_find.cpp
     src/gt5_features.cpp
     src/gt5_savever.cpp
     src/gt5_cpus.cpp
+    src/gt5_sunglare.cpp
     src/gt5_glyph_art.c
     ${PS3RECOMP_SCAFFOLD}
     ${HLE_NID_TABLE}
@@ -154,8 +161,15 @@ if(WIN32 AND EXISTS "${GT5_IMGUI_DIR}/imgui.cpp" AND EXISTS "${CMAKE_CURRENT_SOU
         src/menu/gt5_menu_ui.cpp
         src/menu/gt5_menu_dx12.cpp
         src/menu/gt5_look_dx12.cpp
+        src/menu/gt5_look_files.cpp
+        src/menu/gt5_menu_wlook.cpp
+        src/menu/gt5_drift_ui.cpp
         src/menu/gt5_shot_dx12.cpp
         src/menu/gt5_rec_dx12.cpp
+        src/menu/gt5_photo.cpp
+        src/menu/gt5_photo_dx12.cpp
+        src/menu/gt5_photo_file.cpp
+        src/menu/gt5_camera_path.cpp
         src/menu/gt5_binds.c)
     set(GT5_IMGUI_SOURCES
         "${GT5_IMGUI_DIR}/imgui.cpp" "${GT5_IMGUI_DIR}/imgui_draw.cpp" "${GT5_IMGUI_DIR}/imgui_tables.cpp"
@@ -429,7 +443,7 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
             add_custom_command(OUTPUT "${_stamp}"
                 ${_gen_cmds}
                 COMMAND "${CMAKE_COMMAND}" -E touch "${_stamp}"
-                DEPENDS ${_gen_deps}
+                DEPENDS "${GT5_NATIVE_DIR}/natives.txt" ${_gen_deps}
                 COMMENT "Native SPU: statements of ${_img} for its native functions" VERBATIM)
             target_sources(gt5 PRIVATE "${_stamp}")
         endif()

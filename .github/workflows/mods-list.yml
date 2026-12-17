@@ -1,0 +1,60 @@
+# The shared mod list (mods-index.json, the launcher's Find mods), checked on every pull request that changes it:
+# each entry's fields, then each mod's zip, downloaded from its https address (no larger than its entry says) and
+# compared with its entry by GT5/scripts/mod_tool.py index-check (size, SHA-256, name, what it changes, which
+# copies of the game it is for). Nothing in a zip is run or unpacked to disk; nothing is published.
+name: Mod list
+
+on:
+  pull_request:
+    paths:
+      - mods-index.json
+      - GT5/scripts/mod_tool.py
+  push:
+    paths:
+      - mods-index.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The list's entries
+        run: python3 GT5/scripts/mod_tool.py index-check mods-index.json
+
+      - name: Each mod's zip against its entry
+        run: |
+          mkdir -p "$RUNNER_TEMP/zips"
+          python3 - "$RUNNER_TEMP/zips" <<'EOF'
+          import json, sys, urllib.request
+          from pathlib import Path
+          out = Path(sys.argv[1])
+          mods = json.loads(Path("mods-index.json").read_text(encoding="utf-8-sig")).get("mods", [])
+          bad = 0
+          for e in mods:
+              name, url, size = e.get("name"), e.get("zip", ""), e.get("size", 0)
+              if not url.startswith("https://") or not isinstance(size, int) or size <= 0:
+                  continue                                   # the first step names these
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "gt5-mod-list-check"}), timeout=60) as r:
+                      if not r.geturl().startswith("https://"):
+                          raise ValueError("redirected away from https")
+                      data = r.read(size + 1)
+                  if len(data) > size:
+                      raise ValueError(f"larger than the {size} bytes its entry says")
+                  (out / f"{name}.zip").write_bytes(data)
+                  print(f"{name}: {len(data)} bytes from {url}")
+              except Exception as ex:
+                  print(f"::error::{name}: the zip could not be downloaded from {url}: {ex}")
+                  bad += 1
+          sys.exit(1 if bad else 0)
+          EOF
+          shopt -s nullglob
+          zips=("$RUNNER_TEMP"/zips/*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "No mods in the list yet."; exit 0; fi
+          python3 GT5/scripts/mod_tool.py index-check mods-index.json "${zips[@]}"

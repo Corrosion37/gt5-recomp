@@ -160,6 +160,7 @@ over the internet: [LAN play and online parties](docs/LAN.md#lan-play).
 ## Ghost laps
 
 Share a Time Trial ghost lap with a short code, and race other players' ghosts: [Ghost laps](docs/LAN.md#ghost-laps).
+Send a car from your garage to a friend the same way: [Cars for friends](docs/LAN.md#cars-for-friends).
 
 <a id="current-state"></a>
 
@@ -207,6 +208,8 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | Screenshots? | Yes: **F8** saves the picture as a PNG ([more](docs/FAQ.md#screenshots)). |
 | Change my credits, level or licences? | Yes: launcher, Mods, Credits and levels ([more](docs/MODS-AND-SAVES.md#save-edit)) and Licences ([more](docs/MODS-AND-SAVES.md#licence-edit)). |
 | Rename my B-Spec drivers? | Yes: launcher, Mods, B-Spec drivers ([more](docs/MODS-AND-SAVES.md#driver-names)). |
+| Real-world car prices? | Yes, as a mod you tick: launcher, Mods, Real-world car prices ([more](docs/MODS-AND-SAVES.md#real-prices)). |
+| Several saves side by side (one to play, one to test)? | Yes: launcher, Mods, Save profiles ([more](docs/MODS-AND-SAVES.md#save-profiles)). |
 | A profile picture of my own? | Yes: launcher, Mods, Profile pictures ([more](docs/MODS-AND-SAVES.md#profile-pictures)). |
 | Show the game on my Discord profile? | Yes, as an option, with an application ID of your own ([more](docs/FAQ.md#discord)). |
 | SimHub dashboards, rev lights, bass shakers? | Yes, as an option: car data over UDP ([more](docs/FAQ.md#car-data)). |
@@ -329,11 +332,23 @@ The launcher's **Mods** page: [Mods and saves](docs/MODS-AND-SAVES.md).
 
 Install a mod from a zip, find mods other players have shared, share yours: [Installing and sharing mods](docs/MODS-AND-SAVES.md#sharing-mods).
 
+<a id="real-prices"></a>
+
+### Real-world car prices
+
+The dealers ask real-world prices, one credit to the US dollar: [Real-world car prices](docs/MODS-AND-SAVES.md#real-prices).
+
 <a id="save-backups"></a>
 
 ### Save backups
 
 Your whole save as one zip, and back again: [Save backups](docs/MODS-AND-SAVES.md#save-backups).
+
+<a id="save-profiles"></a>
+
+### Save profiles
+
+Several saves side by side, one in the game at a time: [Save profiles](docs/MODS-AND-SAVES.md#save-profiles).
 
 <a id="save-edit"></a>
 
@@ -352,6 +367,13 @@ Change the medals of your licence tests: [Licences](docs/MODS-AND-SAVES.md#licen
 ### Garage and gifts
 
 Add a car as a gift, take one out, more paint items: [Garage and gifts](docs/MODS-AND-SAVES.md#garage-edit).
+
+<a id="career"></a>
+
+### Career
+
+Which cars the used car lot has today and on the next days, paint items that are not used up, any of the game's horns on any car, New Game+
+(a new career that keeps your garage), a shuffled career: [Career](docs/MODS-AND-SAVES.md#career).
 
 <a id="profile-pictures"></a>
 

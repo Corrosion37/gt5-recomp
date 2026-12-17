@@ -97,6 +97,7 @@
 // each render call draws the lower detail of the player's setting and the cap. Until it has been on, the render calls
 // pay one load for it (s_gov_on).
 #include <atomic>
+#include <mutex>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -119,6 +120,13 @@ extern "C" void gt5_carshadow_refresh(void);
 extern "C" int gt5_carshadow_active(void);
 extern "C" int gt5_carshadow_skip(ppu_context* ctx);
 extern "C" void gt5_carshadow_gov_near(int n);   // [gov] automatic detail's count of nearest cars (-1 = none)
+// gt5_carshadow.cpp [fade]: a shadow that comes or goes is drawn shrunk for half a second (PS3_CAR_SHADOW_FADE)
+extern "C" int gt5_carshadow_fade_begin(ppu_context* ctx);
+extern "C" void gt5_carshadow_fade_end(ppu_context* ctx);
+// gt5_shadowreach.cpp [reach]: PS3_SHADOW_REACH, the sun shadows' far distance and layer ends (env_push writes them)
+extern "C" int gt5_shadowreach_refresh(void);
+extern "C" unsigned gt5_shadowreach_block(float far_in, const float split_in[3], int n, int shorter, float* far_out,
+                                          float split_out[3]);
 // The settings registry (ps3recomp runtime/settings/gt5_settings.h).
 extern "C" double gt5_setting_float(const char* key, double if_unset);
 extern "C" void gt5_settings_on_change(const char* key,
@@ -333,6 +341,7 @@ bool s_world_probe;
 // Read once per call (the menu can change them on another thread).
 volatile float s_world_mult = 1.0f;        // PS3_WORLD_DETAIL / 100
 volatile float s_shadow_mult = 1.0f;       // PS3_SHADOW_DIST / 100
+volatile bool s_reach = false;             // [reach] PS3_SHADOW_REACH set (gt5_shadowreach.cpp has the numbers)
 volatile float s_far_mult = 1.0f;          // PS3_DRAW_DIST / 100
 uint32_t s_use_off, s_envfar_off, s_xfar_off;   // useNearFar byte, envFar, extra far (0 = none) in the parameter object
 volatile int s_roughest, s_cascades = -1, s_light_shadows = -1, s_stages;
@@ -375,7 +384,16 @@ std::atomic<int> s_gov_layers{-1};           // at most this many sun shadow lay
 std::atomic<bool> s_gov_no_car_shadow{false};   // the cars left out of the shadow pass (wins over the nearest-cars rule)
 std::atomic<bool> s_gov_near{false};         // the shadow call asks gt5_carshadow.cpp (its count: gt5_carshadow_gov_near)
 std::atomic<bool> s_gov_rough{false};        // [rough] the cars' roughest models in the shadow pass
+std::atomic<float> s_gov_world{0.0f};        // [heavy] the track's own detail factor (as PS3_WORLD_DETAIL / 100)
 std::atomic<unsigned> s_gov_draws{0};        // car render calls, normal and with wheels, outermost: the governor's load
+// [bspec-light] "Watching B-Spec"'s caps (gt5_bspeclight.cpp, GT5_BSPEC_LIGHT: while a race nobody drives is on the
+// screen), apart from automatic detail's so neither one undoes the other: the lowest of the player's, the governor's
+// and these is drawn. 0 = not held down; s_lt_on false until it first turns on.
+std::atomic<bool> s_lt_on{false};
+std::atomic<float> s_lt_car{0.0f};           // car detail factor, every pass
+std::atomic<float> s_lt_world{0.0f};         // track detail factor
+std::atomic<float> s_lt_shadow_dist{0.0f};   // sun shadow distance factor
+std::atomic<int> s_lt_layers{-1};            // at most this many sun shadow layers
 
 // The two LOD words, by the pickers' code. False when they aren't found exactly once.
 bool find_lod_words()
@@ -498,10 +516,19 @@ void car_render(int i, ppu_context* ctx)
         if (g > 0.0f && g < m) m = g;
         if (i <= 1 && t_depth == 0) s_gov_draws.fetch_add(1, std::memory_order_relaxed);
     }
+    if (s_lt_on.load(std::memory_order_relaxed)) {   // [bspec-light] the lower detail again
+        const float l = s_lt_car.load(std::memory_order_relaxed);
+        if (l > 0.0f && l < m) m = l;
+    }
     // [near] This car left out of this shadow layer: gt5_carshadow.cpp ranks the cars by their distance to the
     // camera once a frame, so every layer of a frame gets the same answer. Same early return as PS3_CAR_NO_SHADOW.
-    if (i == 2 && (s_near_on || gov_near) && gt5_carshadow_skip(ctx)) return;
+    const bool near_ask = i == 2 && (s_near_on || gov_near);
+    if (near_ask && gt5_carshadow_skip(ctx)) return;
     const bool outer = t_depth == 0;
+    // [fade] A car whose shadow is coming or going: this call runs with the car shrunk on the matrix stack (1, put
+    // back after the render), or the car is left out of this layer (-1). 0: as it is.
+    const int shrink = near_ask && outer ? gt5_carshadow_fade_begin(ctx) : 0;
+    if (shrink < 0) return;
     // [rough] The car's roughest model in this shadow layer (PS3_CAR_SHADOW_ROUGH, or automatic detail's cap): the
     // game's own bit, set for this one call unless the game has it set already, and cleared after it. Only this call
     // sees it (the same thread draws nothing else in between); the main view, mirrors and reflections keep their levels.
@@ -542,6 +569,7 @@ void car_render(int i, ppu_context* ctx)
         tf(ctx);
     }
     t_depth--;
+    if (shrink > 0) gt5_carshadow_fade_end(ctx);   // [fade] the camera and the wheels' stored modelviews put back
     if (rough_set) {   // [rough] only the bit written here; whatever else the call left in the word stays
         const uint8_t b = rd8(s_rough_ea);
         if (b & s_rough_mask) wr8(s_rough_ea, (uint8_t)(b & ~s_rough_mask));
@@ -557,21 +585,21 @@ template <int I>
 void car_render_n(ppu_context* ctx) { car_render(I, ctx); }
 
 // [world] One field changed around the call: put back only if it still holds what was written.
-struct Saved {
-    uint32_t ea[16];
-    uint32_t old[16], now[16];
-    uint8_t size[16];
+struct Saved {   // [reach] 32 places: shadow reach adds up to 4 a shadow block to the 14 the other settings can use
+    uint32_t ea[32];
+    uint32_t old[32], now[32];
+    uint8_t size[32];
     int n;
 };
 void set32(Saved& sv, uint32_t ea, uint32_t v)
 {
-    if (sv.n >= 16) return;
+    if (sv.n >= 32) return;
     sv.ea[sv.n] = ea; sv.old[sv.n] = rd32(ea); sv.now[sv.n] = v; sv.size[sv.n] = 4; sv.n++;
     wr32(ea, v);
 }
 void set8(Saved& sv, uint32_t ea, uint8_t v)
 {
-    if (sv.n >= 16) return;
+    if (sv.n >= 32) return;
     sv.ea[sv.n] = ea; sv.old[sv.n] = rd8(ea); sv.now[sv.n] = v; sv.size[sv.n] = 1; sv.n++;
     wr8(ea, v);
 }
@@ -622,7 +650,8 @@ void world_probe_note(const Slot& s, uint32_t param, float k_after)
 void env_push(int i, ppu_context* ctx)
 {
     const Slot& s = s_slot[i];
-    const float m = s_world_mult, fm = s_far_mult;
+    float m = s_world_mult;
+    const float fm = s_far_mult;
     float sm = s_shadow_mult;
     const int rough = s_roughest, lsh = s_light_shadows;
     int casc = s_cascades;
@@ -631,6 +660,16 @@ void env_push(int i, ppu_context* ctx)
         if (gsm > 0.0f && gsm < sm) sm = gsm;
         const int gl = s_gov_layers.load(std::memory_order_relaxed);
         if (gl >= 1 && (casc < 0 || gl < casc)) casc = gl;   // 0 (the player's single map) stays
+        const float gw = s_gov_world.load(std::memory_order_relaxed);   // [heavy] the cars take it out again below
+        if (gw > 0.0f && gw < m) m = gw;
+    }
+    if (s_lt_on.load(std::memory_order_relaxed)) {   // [bspec-light] the same rule for its caps
+        const float lw = s_lt_world.load(std::memory_order_relaxed);
+        if (lw > 0.0f && lw < m) m = lw;
+        const float lsm = s_lt_shadow_dist.load(std::memory_order_relaxed);
+        if (lsm > 0.0f && lsm < sm) sm = lsm;
+        const int ll = s_lt_layers.load(std::memory_order_relaxed);
+        if (ll >= 1 && (casc < 0 || ll < casc)) casc = ll;
     }
     Saved sv;
     sv.n = 0;
@@ -654,6 +693,17 @@ void env_push(int i, ppu_context* ctx)
             if (casc >= 0) {
                 const int32_t n = (int32_t)rd32(sh + 0x20);
                 if (n > casc && n <= 8) set32(sv, sh + 0x20, (uint32_t)casc);
+            }
+            // [reach] PS3_SHADOW_REACH (gt5_shadowreach.cpp): the far distance and the layer ends, from the game's
+            // numbers (the count as just written); before the distance setting, which wins over Longer.
+            if (s_reach) {
+                const float sp_in[3] = {rdf(sh + 0x24), rdf(sh + 0x28), rdf(sh + 0x2C)};
+                float far_out = 0.0f, sp_out[3] = {0.0f, 0.0f, 0.0f};
+                const unsigned rm = gt5_shadowreach_block(rdf(sh + 0x14), sp_in, (int)(int32_t)rd32(sh + 0x20), sm < 1.0f,
+                                                          &far_out, sp_out);
+                if (rm & 1u) set32(sv, sh + 0x14, fbits(far_out));
+                for (int k = 0; k < 3; k++)
+                    if (rm & (2u << k)) set32(sv, sh + 0x24 + 4u * (uint32_t)k, fbits(sp_out[k]));
             }
             if (sm != 1.0f && plausible(rdf(sh + 0x14))) set32(sv, sh + 0x14, fbits(rdf(sh + 0x14) * sm));
         }
@@ -935,13 +985,14 @@ void world_refresh()
     double dp = gt5_setting_float("PS3_DRAW_DIST", 100.0);
     if (!(dp == dp) || dp == 0.0 || !s_use_off) dp = 100.0;
     dp = dp < 10.0 ? 10.0 : (dp > 100.0 ? 100.0 : dp);
-    const bool any = wp != 100.0 || sp != 100.0 || rough || casc >= 0 || lsh >= 0 || dp != 100.0;
+    const bool reach = gt5_shadowreach_refresh() != 0;   // [reach] its own log line
+    const bool any = wp != 100.0 || sp != 100.0 || rough || casc >= 0 || lsh >= 0 || dp != 100.0 || reach;
     static bool said_none;
     if (!world_has_track() || !s_lod) {
         if (any && !said_none) {
             said_none = true;
             fprintf(stderr, "[carlod] the track's detail settings aren't found in this executable: PS3_WORLD_DETAIL,"
-                            " PS3_WORLD_ROUGHEST, PS3_SHADOW_DIST, PS3_SHADOW_CASCADES and PS3_LIGHT_SHADOWS ignored\n");
+                            " PS3_WORLD_ROUGHEST, PS3_SHADOW_DIST, PS3_SHADOW_CASCADES, PS3_LIGHT_SHADOWS and PS3_SHADOW_REACH ignored\n");
         }
         return;
     }
@@ -964,6 +1015,7 @@ void world_refresh()
     s_cascades = casc;
     s_light_shadows = lsh;
     s_stages = stages;
+    s_reach = reach;
     if ((any || s_world_probe) && !s_world_wrapped) {
         for (int i = 0; i < s_slots; i++) wr32(s_slot[i].opd, s_slot[i].opd);   // the descriptor's own address stands in
         s_world_wrapped = true;
@@ -1287,12 +1339,14 @@ void gt5_carlod_loaded()
     gt5_settings_on_change("PS3_CAR_NO_SHADOW", carlod_setting_changed, nullptr);
     gt5_settings_on_change("PS3_CAR_SHADOW_NEAR", carlod_setting_changed, nullptr);   // [near]
     gt5_settings_on_change("PS3_CAR_SHADOW_DIST", carlod_setting_changed, nullptr);
+    gt5_settings_on_change("PS3_CAR_SHADOW_FADE", carlod_setting_changed, nullptr);   // [fade]
     gt5_settings_on_change("PS3_CAR_NO_REFLECT", carlod_setting_changed, nullptr);
     gt5_settings_on_change("PS3_CAR_SHADOW_ROUGH", carlod_setting_changed, nullptr);   // [rough]
     for (const SkipCall& sc : s_sk) gt5_settings_on_change(sc.key, carlod_setting_changed, nullptr);   // [skip]
     const char* const world_keys[] = {"PS3_WORLD_DETAIL", "PS3_WORLD_ROUGHEST", "PS3_SHADOW_DIST", "PS3_SHADOW_CASCADES",
                                       "PS3_LIGHT_SHADOWS", "PS3_WORLD_STAGES", "PS3_DRAW_DIST",
-                                      "PS3_DETAIL_DIST"};   // [dist] cars and track: carlod_setting_changed does both
+                                      "PS3_DETAIL_DIST",    // [dist] cars and track: carlod_setting_changed does both
+                                      "PS3_SHADOW_REACH"};  // [reach]
     for (const char* key : world_keys) gt5_settings_on_change(key, carlod_setting_changed, nullptr);
 }
 
@@ -1321,12 +1375,15 @@ extern "C" int gt5_world_shadow_found(void)
 // can act here at all).
 extern "C" int gt5_skip_found(void) { return (s_sk[0].opd ? 1 : 0) | (s_sk[1].opd && (s_sk[1].gate_off != UINT32_MAX || s_sk[1].mgr_off) ? 2 : 0); }
 
-// [gov] gt5_governor.cpp (automatic detail), on the race thread. on = 1: the cars' render calls and the track's per-view
-// calls are pointed at the wrappers here, as a setting of the player's would (one aligned word each; they stay), and the
-// caps are read from now on; on = 0: they are not read any more (the switch went off).
-extern "C" void gt5_carlod_gov_attach(int on)
+namespace {
+// [gov][bspec-light] The cars' render calls and the track's per-view calls pointed at the wrappers here, as a setting of
+// the player's would (one aligned word each; they stay), so caps set from now on are read. Automatic detail calls it on
+// the race thread, watching B-Spec on its own: one at a time.
+void wrap_for_caps(const char* who)
 {
-    if (on) {
+    static std::mutex mx;
+    std::lock_guard<std::mutex> lk(mx);
+    {
         if (s_calls_found && !s_wrapped) {
             for (int i = 0; i < kCalls; i++)
                 if (s_opd[i]) wr32(s_opd[i], s_opd[i]);   // the descriptor's own address stands in for the function
@@ -1336,15 +1393,39 @@ extern "C" void gt5_carlod_gov_attach(int on)
             for (int i = 0; i < s_slots; i++) wr32(s_slot[i].opd, s_slot[i].opd);
             s_world_wrapped = true;
         }
-        static bool said;
-        if (!said) {
-            said = true;
-            fprintf(stderr, "[carlod] automatic detail reads its caps here: the cars' render calls %s (%d of %d), the track's"
-                            " per-view calls %s (%d)\n", s_wrapped ? "wrapped" : "NOT wrapped", s_calls_found, kCalls,
+        static bool said[2];
+        bool& sd = said[who[0] == 'a' ? 0 : 1];
+        if (!sd) {
+            sd = true;
+            fprintf(stderr, "[carlod] %s reads its caps here: the cars' render calls %s (%d of %d), the track's"
+                            " per-view calls %s (%d)\n", who, s_wrapped ? "wrapped" : "NOT wrapped", s_calls_found, kCalls,
                     s_world_wrapped ? "wrapped" : "NOT wrapped", s_slots);
         }
     }
+}
+}  // namespace
+
+// [gov] gt5_governor.cpp (automatic detail), on the race thread. on = 1: the cars' render calls and the track's per-view
+// calls are pointed at the wrappers here, as a setting of the player's would (one aligned word each; they stay), and the
+// caps are read from now on; on = 0: they are not read any more (the switch went off).
+extern "C" void gt5_carlod_gov_attach(int on)
+{
+    if (on) wrap_for_caps("automatic detail");
     s_gov_on.store(on != 0, std::memory_order_relaxed);
+}
+
+// [bspec-light] gt5_bspeclight.cpp: on = 1 with its caps (as PS3_CAR_DETAIL / PS3_WORLD_DETAIL / PS3_SHADOW_DIST / 100,
+// 0 = none; layers as PS3_SHADOW_CASCADES 1..8, -1 = none), on = 0: none of them read any more. Any thread.
+extern "C" void gt5_carlod_light(int on, float car, float world, float shadow_dist, int layers)
+{
+    if (on) {
+        wrap_for_caps("watching B-Spec");
+        s_lt_car.store(car > 0.0f ? (car < 0.1f ? 0.1f : car) : 0.0f, std::memory_order_relaxed);
+        s_lt_world.store(world > 0.0f ? (world < 0.1f ? 0.1f : world) : 0.0f, std::memory_order_relaxed);
+        s_lt_shadow_dist.store(shadow_dist > 0.0f ? (shadow_dist < 0.1f ? 0.1f : shadow_dist) : 0.0f, std::memory_order_relaxed);
+        s_lt_layers.store(layers >= 1 && layers <= 8 ? layers : -1, std::memory_order_relaxed);
+    }
+    s_lt_on.store(on != 0, std::memory_order_relaxed);
 }
 
 // [gov] The caps, as the lower detail the governor wants (only where it is lower than the player's own): car and
@@ -1361,6 +1442,15 @@ extern "C" void gt5_carlod_gov_caps(float car, float shadow_car, float shadow_di
     s_gov_layers.store(layers >= 1 && layers <= 8 ? layers : -1, std::memory_order_relaxed);
     s_gov_no_car_shadow.store(no_car_shadow != 0 && s_opd[2] != 0, std::memory_order_relaxed);
     s_gov_near.store(shadow_near >= 0 && s_opd[2] != 0, std::memory_order_relaxed);
+}
+
+// [heavy] gt5_governor.cpp (lighter detail on heavy tracks): a cap on the track's own detail, as PS3_WORLD_DETAIL / 100
+// (0 = none). Read where the player's own is, per call, the lower of the two; the cars keep their own percentage as with
+// PS3_WORLD_DETAIL (s_world_used). The governor sends it only where gt5_world_detail_found() says the cars' calls and the
+// K word are found.
+extern "C" void gt5_carlod_gov_world(float f)
+{
+    s_gov_world.store(f > 0.0f && f < 1.0f ? (f < 0.1f ? 0.1f : f) : 0.0f, std::memory_order_relaxed);
 }
 
 // [gov] The cars' render calls so far (normal and with wheels, outermost; counted only while the caps are read).

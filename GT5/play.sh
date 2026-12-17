@@ -2,7 +2,8 @@
 # Gran Turismo 5 recomp on Linux: the game with your files in this folder (what play.bat does on
 # Windows). Build it first with setup.sh in the folder above.
 #   bash GT5/play.sh
-#   bash GT5/play.sh deck        the Steam Deck settings (below; or GT5_PRESET=deck in the environment)
+#   bash GT5/play.sh deck        the Steam Deck settings (below; or GT5_PRESET=deck, which bash setup.sh --deck
+#                                puts in GT5/settings.sh)
 # Keyboard while no controller is connected:
 #   Z = Cross (OK)   X = Circle   A = Square   S = Triangle   Q/W = L1/R1   1/2 = L2/R2
 #   arrows = D-pad   Enter = Start   Tab = Select   Esc = quit
@@ -68,23 +69,7 @@ export PS3_EDAT_STRICT=1
 for vou in "$PS3_HDD0_ROOT"/game/*/USRDIR/vou; do
     if [ -d "$vou" ] && ls "$vou" 2> /dev/null | grep -qi '\.edat$'; then export PS3_NP_SIGNED_IN=1; break; fi
 done
-# Steam Deck (bash GT5/play.sh deck, or GT5_PRESET=deck): settings that fit its processor, each only where it isn't
-# set already (settings.sh, below, still wins). The window at the Deck's screen size (in Game Mode Steam shows it
-# full screen); the game at 30 pictures a second in real time (a third less work); the Detail step "Very light" of
-# the Windows launcher (GT5/config/settings.toml [preset.detail], column vlight). The car, track and shadow rows of
-# it need a build with them: GT5_LINUX_FULL=1 bash setup.sh (the log then has [carlod] lines). Controls: the game's
-# own; Steam Input's gamepad layout passes the Deck's buttons and sticks through as a controller.
 notes=""
-if [ "${1:-}" = deck ] || [ "${GT5_PRESET:-}" = deck ]; then
-    deck() { [ -n "${!1+x}" ] || export "$1=$2"; }
-    deck PS3_WINDOW_SIZE 1280x800
-    deck GT5_SPEED 30
-    deck PS3_CAR_DETAIL 35;  deck PS3_WORLD_DETAIL 35;  deck PS3_SHADOW_DIST 50;  deck PS3_SHADOW_CASCADES 2
-    deck PS3_LIGHT_SHADOWS 1;  deck PS3_NO_CROWD 1;  deck PS3_NO_WINDOW_FX 1;  deck PS3_ENVMAP_RATE 4
-    deck LD_SHADOWS standard;  deck PS3_CAR_NO_REFLECT 1;  deck PS3_CAR_NO_SHADOW 1;  deck LD_TEX_DETAIL half
-    # The log shows it took: "[RSX vulkan] window 1280x800 (PS3_WINDOW_SIZE)".
-    notes="Steam Deck settings: on (play.sh deck)."
-fi
 # Watch mode, for B-Spec races and replays: remove the # and it comes on by itself after 10 s
 # without input (draws fewer frames), and goes off the moment you press something.
 # export LD_WATCH=1
@@ -96,6 +81,25 @@ fi
 # export PS3_KEYS="cross:W,square:Space,l2:Q,r2:E,circle:LAlt"
 # Your own settings, one "export NAME=value" per line, win over the lines above.
 [ -f "$HERE/settings.sh" ] && . "$HERE/settings.sh"
+# Steam Deck (bash GT5/play.sh deck, or GT5_PRESET=deck in settings.sh, which bash setup.sh --deck writes): settings
+# that fit its processor, each only where settings.sh (read just above) hasn't set it, so a line of yours still wins.
+# The window at the Deck's screen size (in Game Mode Steam shows it full screen); the game at 30 pictures a second in
+# real time (a third less work; on the Deck's screen leave the refresh rate at 60 Hz, or 60 / 90 Hz on the OLED
+# model: 30 fits those evenly, 40 Hz doesn't); the Detail step "Very light" of the Windows launcher
+# (GT5/config/settings.toml [preset.detail], column vlight). The car, track and shadow rows of it need a build with
+# them: GT5_LINUX_FULL=1 bash setup.sh (the log then has [carlod] lines). Controls: the game's own; Steam Input's
+# gamepad layout passes the Deck's buttons and sticks through as a controller (gyro and trackpads: LINUX.md).
+if [ "${1:-}" = deck ] || [ "${GT5_PRESET:-}" = deck ]; then
+    deck() { [ -n "${!1+x}" ] || export "$1=$2"; }
+    deck PS3_WINDOW_SIZE 1280x800
+    deck GT5_SPEED 30
+    deck PS3_CAR_DETAIL 35;  deck PS3_WORLD_DETAIL 35;  deck PS3_SHADOW_DIST 50;  deck PS3_SHADOW_CASCADES 2
+    deck PS3_LIGHT_SHADOWS 1;  deck PS3_NO_CROWD 1;  deck PS3_NO_WINDOW_FX 1;  deck PS3_ENVMAP_RATE 4
+    deck LD_SHADOWS standard;  deck PS3_CAR_NO_REFLECT 1;  deck PS3_CAR_NO_SHADOW 1;  deck LD_TEX_DETAIL half
+    # The log shows it took: "[RSX vulkan] window 1280x800 (PS3_WINDOW_SIZE)".
+    how="GT5_PRESET=deck"; [ "${1:-}" = deck ] && how="play.sh deck"
+    notes="Steam Deck settings: on ($how)."
+fi
 # Settings that are set but that this Linux build doesn't use, named once at the start so that a line copied from
 # Windows' settings.bat doesn't seem to work. (The full list: GT5/scripts/renderer_parity.py, "No effect on Linux".)
 unused="" needfull=""
@@ -144,6 +148,12 @@ fi
 
 mkdir -p "$HERE/hdd0" "$HERE/hdd1" "$HERE/logs" "$HERE/shadercache"
 cd "$HERE" || exit 1
+# A save profile switch (scripts/save_profiles.py) that a crash or a power cut stopped half-way is finished first,
+# so the game never starts on half a save.
+if [ -f "$HERE/save_profiles/switch.json" ]; then
+    py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
+    "$py" "$HERE/scripts/save_profiles.py" repair || { echo "The save profile switch above has to be finished before the game starts." >&2; exit 1; }
+fi
 # Keep the last run's log as play.prev.err, so a problem report can still include it after a restart.
 [ -f "$HERE/logs/play.err" ] && cp -f "$HERE/logs/play.err" "$HERE/logs/play.prev.err"
 # The notes above (Steam Deck settings, settings not used) on screen and at the top of the log; the game adds to it.

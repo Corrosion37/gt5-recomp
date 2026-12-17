@@ -27,11 +27,40 @@ says how to make one) travels as a zip with its `mod.json` in it.
   in this repository). Nothing is downloaded until you press a button: **Get the list** downloads that list
   from GitHub, and **Install** on a mod downloads that one mod's zip from the address the window shows
   (https only), checks that it is exactly the file the list names (its size and SHA-256), keeps it in
-  `downloads\mods`, and installs it as **Install a mod (.zip)...** does. To have your mod in the list, post
-  it in the Workshop Discord's #gt5-mods forum.
+  `downloads\mods`, and installs it as **Install a mod (.zip)...** does. A mod of the list that is here
+  shows *Installed*, or *Update* when the list has another copy of it: **Update** puts that one in its
+  place, with the same checks, and **Remove** takes it out. To have your mod in the list, open a pull request
+  ([MODDING.md, Getting your mod into the list](../MODDING.md#get-listed)) or post it in the Workshop Discord's
+  #gt5-mods forum.
+- **Mod profiles...** keeps sets of mods under names of your own (**Use** turns a set's mods on and every
+  other mod off, from the next start) and shows your **race code**: 8 characters made from what the mods that
+  are on change in a race (car values, the game's code and data, game files). Before a LAN race, players
+  with the same code have the same cars and the same rules; **Copy my list** and **Compare** say which mods
+  differ ([MODDING.md](../MODDING.md#race-code)). The LAN play page shows the code too.
 
 Without the launcher: `venv\Scripts\python.exe GT5\scripts\mod_tool.py status` (also `check`, `install` and
-`export`; its first lines say how).
+`export`; its first lines say how), and `GT5\scripts\mod_profile.py` for profiles and the race code.
+
+<a id="real-prices"></a>
+## Real-world car prices
+
+The mod **Real-world car prices** (`GT5\mods\real-prices`) comes with the port, off until you tick it on the
+**Mods** page. With it on, the dealers ask what the cars cost in the real world, at one credit to the US
+dollar (the game's own prices for new cars are already close to US dollars, so the prize money still
+fits): a new car its list price around 2010, an older or collector car what a good one sells for now.
+That makes a Toyota 2000GT 1,000,000 credits, a Ferrari F40 3,000,000 and a 1990s small car a few
+thousand. The game holds 20,000,000 credits at most, so the McLaren F1 is set to that.
+
+- About 410 cars have a price; the others keep the game's own (race cars, concept and tuner cars, and
+  cars whose price was already about right). `prices.txt` in the mod's folder lists every price with a
+  note, and marks the estimates: most collector prices are, since those cars rarely sell.
+- Nothing in the game's files or your save changes: with the mod off, the game's own prices are back, and
+  the cars you bought stay yours.
+- It is a car-stats mod, so in LAN play and online parties your name ends in `-mod` while it is on.
+- Prices of your own: the **Car stats** window ([MODDING.md](../MODDING.md#3-game-code-mods-gt5mods)); put
+  its mod above this one on the Mods page and its prices win.
+- The prices are for the cars of the first release of the game (1.00). With a game update, cars added later
+  (and the DLC cars) keep the game's prices.
 
 <a id="save-backups"></a>
 ## Save backups
@@ -43,6 +72,32 @@ backed up first, so a restore can be undone. A backup is also made by itself bef
 files (the Master Mod) is installed or removed; the newest 10 of those are kept, and the ones you make
 yourself are never deleted. Updating the port doesn't touch the folder. Without the launcher:
 `venv\Scripts\python.exe GT5\scripts\save_backup.py backup` (also `list` and `restore <zip>`).
+
+<a id="save-profiles"></a>
+## Save profiles
+
+Launcher > **Mods** > **Save backups** > **Save profiles...** keeps several saves side by side, for example
+"Main" to play with and "Testing" for a save you try cheats or mods in. One profile is in the game at a time.
+
+- **Copy of the one in the game** makes a new profile that starts as a copy of your save now.
+  **New empty profile** makes one with no save: switch to it and the game starts a new save, as on a first start
+  (the game's installed data stays; only the save is new).
+- **Switch to this one** puts the profile you picked into the game and keeps the other one aside in
+  `GT5\save_profiles`. A switch only renames folders on the same drive, so nothing is copied and nothing can be
+  half written. It writes down what it is going to do first; if the PC crashes or loses power half-way, the
+  launcher finishes the switch the next time it starts, or before the game starts. Something found in the way
+  then (a new save the game made meanwhile) is never overwritten: it is kept in `GT5\save_profiles\kept-<date>`.
+- **Rename** gives the picked profile the name in the box. **Delete...** first writes the profile's save to a
+  backup in `GT5\save_backups` (so **Restore a backup...** can bring it back), then removes it. The profile in
+  the game can't be deleted: switch to another one first.
+- The game must be closed for any change. With two or more profiles, the **Play** page says which one is in the
+  game.
+- A profile holds what a backup holds: the save, garage pictures, replays, ghosts and Course Maker tracks. Save
+  backups, the Credits and levels window and the other save windows work on the profile that is in the game.
+
+Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_profiles.py list` (also `new`, `copy`, `rename`,
+`delete`, `switch` and `repair`; its first lines say how). On Linux, `play.sh` finishes a cut-short switch before
+the game starts.
 
 <a id="save-edit"></a>
 ## Credits and levels
@@ -108,7 +163,7 @@ gifts waiting in GT Mode, with the game closed:
   its own prize cars: open it there and the game puts the car in your garage, in a colour of its choosing.
 - **Remove from the garage** takes a car out. Not the car you drive, a car lent online, or the last one.
 - **One more** beside a paint item in Gifts gives you another of it (a paint item is used up when you paint
-  a car with it).
+  a car with it, unless [Career](#career) keeps them).
 - **Remove from Gifts** takes car coupons and paint items out, one or many: **Select all** (or Ctrl+A) takes the
   whole list, Ctrl+click adds or leaves out one, and Shift+click takes everything between two.
 
@@ -119,6 +174,56 @@ undoes any change. Without the launcher: `save_edit.py garage`, `cars`, `add-car
 Not tried in the game yet: whether the game opens a coupon written this way, and the game after a car was
 taken out. A colour of your choice, repainting a car, and paint of a new colour are not worked out. If the
 game does something odd after a change, put the backup back and please report it.
+
+<a id="career"></a>
+## Career
+
+Launcher > **Mods** > **Save backups** > **Career...** works on the career in your save, with the game closed.
+A change backs the whole save up first, every time, and the window names the zip, so **Restore a backup...**
+undoes it.
+
+- **Used car lot:** the 30 cars GT Mode's used car lot has today and on the next days (**Days**), with their
+  kilometres and price, and the ones you bought already. **Look for** takes words of a car's name, with
+  commas between (`skyline, nsx`): then only the days with such a car are listed, so you know when to go.
+  **Move on one day...** moves the game's day on by one, as a race does: 6 of the 30 cars leave and 6 new
+  ones come; nothing else in the save changes. The lot is worked out the way the game draws it (its scripts and its
+  random numbers; the port's network address is part of it, so a player name or LAN play changes the lot).
+  Checked against a 1.00 save (the car it bought, its kilometres, the cars marked new). On 2.xx it is worked
+  out from the code only and has not been checked against a 2.xx save that has seen the lot yet; the window
+  says so. Without the launcher: `career_tool.py used-cars --days 30 --look-for skyline`,
+  `career_tool.py next-day`.
+- **Paint items are not used up:** a paint item stays in **Gifts** after you paint a car with it, so one of a
+  colour is enough. The rule is kept in the save itself (an SQLite trigger in the save's database), so it goes
+  with the save and works on every version of the game; untick it and paint items are used up again. While it
+  is on, throwing a paint item away in the game does nothing either: take it out in
+  [Garage and gifts](#garage-edit). Without the launcher: `save_edit.py keep-paint --on` (or `--off`; without
+  either it says which it is).
+- **Horn No.** and **Put in Gifts:** one of the game's own horns (1 to 278, the numbers its horn prizes have)
+  as a horn item in **Gifts**. In GT Mode, with the car you want it on as your car, pick it in Gifts: the game
+  plays the horn first, then fits it, as with a horn you won (a car the game gives no horn can't take one).
+  So each car can have any of the game's horns. **Garage and gifts** lists a horn item as another gift and
+  leaves it in; `save_edit.py remove-gift --id <n>` takes one out. Without the launcher:
+  `save_edit.py add-horn --horn 12 [--count 2]`.
+- **New Game+:** a new career that keeps what you own: every A-Spec, B-Spec and special event goes back to not
+  done, and their prizes (cars and credits) can be won again. The garage, the gifts, the credits, the levels
+  and the licences stay, unless **Licences too** (the licence tests back to not done, their prizes to be won
+  again) or **Levels back to 0** (A-Spec and B-Spec level and experience). Without the launcher:
+  `career_tool.py new-game-plus [--licences] [--levels] [--credits N]`.
+- **Shuffled career:** the A-Spec and B-Spec events change places, among places with the same number of races
+  and a required level close by (the same band of five levels). Every event keeps its own rules and is there
+  once, so the career can still be finished; the same **Number** gives the same career. **Make the shuffled
+  career** saves it as the mod `shuffled-career` (from the next start of the game; the **Mods** page turns it
+  off). Results stay with the places, so it suits a new career best (**New Game+**, or a new save). **Shuffle the prize cars too** also
+  mixes the prize cars still to be won among the A-Spec and B-Spec events, in the save (backed up first).
+  Without the launcher: `career_tool.py shuffle --seed 1234 [--prize-cars]`, `career_tool.py shuffle --off`.
+  How it works: [MODDING.md](../MODDING.md#3-game-code-mods-gt5mods), **Events**, `shuffle`.
+
+Checked here, on copies of a 1.00 and a 2.11 save: the lot, a day on, the paint rule (the three ways the game's
+code uses up a paint item, read from its scripts, leave it in while the rule is on and take it out when it is
+off; other gifts still go; the save's database stays sound; **Remove from Gifts** still works), horn items, New Game+ and
+the shuffled career's mod and prize cars; the shuffle itself against the 1.00 game's lists of events. Not tried in the game
+yet: painting a car with the rule on, fitting a horn from Gifts, a career after New Game+ (the event list and its prizes), and a
+shuffled career.
 
 <a id="profile-pictures"></a>
 ## Profile pictures of your own

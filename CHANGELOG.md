@@ -9,6 +9,95 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 17 Dec 2026
 
+🏷️ Released as **v0.1.248**
+
+⚙️ **A little faster on slow processors** (JohnnyGusta)
+- Three changes to how the PS3's helper processors get their work have been in the port since November, off until someone raced them: a job list with nothing to do is looked at from outside instead of starting its manager, checks for new work on an idle list are spaced up to 2 ms apart, and a paused transfer raises one interrupt instead of two.
+- JohnnyGusta raced them on a slow PC: two pairs of 10-minute runs at Rome, 34.2 to 35.9 and 34.4 to 35.6 fps, with the slowest 1 % about a frame higher. They are now on for everyone.
+- `SPURS_NATIVE_WORK=0`, `SPURS_PROBE_PACE=0` and `SPU_SN_ONCE=0` turn them off again. To be confirmed on other PCs.
+
+The rest of this version is things you asked for in the Discord and on GitHub. All of it is **off until you switch it on**, and none of it has been tried in a running game yet, so each entry says what was checked. Please tell us what works and what doesn't.
+
+🧭 **Find my best settings, and a lighter B-Spec (both only when you use them)** (Giovana 575, brocolison)
+- Launcher > **Detail** > **Find my best settings**: suggestions from your PC's parts and from how your last drive ran (it reads the game's log; nothing is sent anywhere). Untick any row, then **Apply**, **Keep mine** or **Undo**. Controls, sound, mods and the number of cars are never touched.
+- **Watching B-Spec** (Detail page, F1 > Performance, `GT5_BSPEC_LIGHT=1`): while a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows and lets other programs go first. Your settings come back as soon as you drive, pause, watch a replay or leave the race. Windows, DirectX 12 and Vulkan.
+- Checked here: the suggestions for 14 stand-in PCs, reading a real log, Apply and Undo, the window in three languages. Not tried: either one in a real game. Watching B-Spec was never seen in a race.
+
+🏁 **Save profiles, real-world prices, more speed options, lighter heavy tracks** (JohnnyGusta, naki, Giovana 575)
+- **Save profiles**: keep several saves side by side ("Main", "Testing"...) and switch between them in the launcher (Mods page, or the line on the Play page). A deleted one goes to the save backups first.
+- **Real-world car prices**: tick it on the Mods page. About 410 cars cost what they did new, or what a good one sells for today, 1 credit to the dollar. Most collector prices are estimates. Your save is not changed.
+- **Detail > More speed options** (closed until you open it): Draw distance, Texture sharpness at an angle, and **Lighter detail on heavy tracks**: less is drawn only while you drive Rome, London, Madrid, Tokyo R246, Côte d'Azur and Special Stage Route 5. *Original* puts them all back.
+- Checked here: unit tests (a save switch cut off at every step is repaired), settings checks, launcher pictures. Not tried: a race with the new options, the dealer with the new prices.
+
+🧩 **Race display your way, sector times, fuel per lap, a spotter** (Desturno, Giovana 575)
+- F1 > Game > **Race display: your own places** > Change...: move (right stick, Move and the arrows, or drag with the mouse), size, fade or hide any piece of the race display, GT5's own (position, times, drivers, lap time, map, round dials, digital row and its parts) or the port's (radar, pedals, lap time difference). Put one piece or all back. The mirror can't be moved: it is part of the 3D picture.
+- **Race display theme**: GT5, Clean, Corner meter, Photo, Wide centre (for ultrawide), or your own. *Save as a theme* writes a small text file in `GT5\hud` that you can share. Also in the launcher > Game > In a race.
+- **Show sector times** (the lap in thirds) and **Show fuel per lap**.
+- **Spotter**: "car left / car right / three wide / clear", spoken by Windows' own voice or as beeps on the car's side, with its own volume.
+All off until you switch them on. Checked here: GT5's race display found in five versions of the game by a test program, the theme files, the sector and fuel sums. Not tried: any of it in a running game, or the voice and beeps.
+
+🚗 **Cars for friends, pink slips, cruise parties, "Who should host?"** (6.2Destroyer, Desturno)
+- Mods > **Cars for friends**: send a garage car with a 6-letter code or a `.gt5car` file. Share it, or give it away (your save is backed up first). Between saves of the same kind only: 1.00 with 1.00, 2.xx with 2.xx.
+- Online parties > **Pink slips...**: race a friend for each other's car. Both put up a car and agree, both say who won, the loser gives and the winner takes. Nothing moves until both click. It runs on trust between friends.
+- Open a party as a **Cruise**: drive together, no race. Pick Free Run when making the room.
+- **Who should host?** checks everyone's upload in turn (about 4 seconds each) and suggests a host whose connection holds up, not only the lowest ping.
+- Course Maker tracks: rooms on update 2.11 already send the track to everyone. A track with a drawn shape (GT5 Course Maker) is raced online without it.
+- Checked here: local servers, test programs, copies of saves, launcher pictures. Not tried: real races, or two real PCs.
+
+🖼️ **Make an HD texture pack with one button, paint your own liveries, theme packs** (KDBNR78, Tenzor, brocolison)
+- Launcher > **Mods** > Texture packs: tick *Save the game's textures*, play, then **Make an HD pack x2** or **x4** (all textures, tracks and cars, cars only, or standard cars only). It is made on your PC with nothing downloaded, can be cancelled and goes on where it stopped, and the page shows how much space it takes. The pack is the game's own pictures, so never share it.
+- **Liveries**: paint over a car's textures and share only your own pictures as a zip. **Theme packs**: menu pictures, liveries and music in one zip ([MODDING.md](MODDING.md)).
+- **Load big pack textures a little at a time** (DirectX 12), and big packs load faster at the start.
+- Checked here: made-up textures through the game's own pack loader, the launcher pages, timings on a DirectX 12 card. Not tried: in a race or a dealer, or which car a texture belongs to on real cars.
+
+🏁 **Post your laps to Discord** (Xenia617, Desturno, Tenzor)
+- Tick **Note my laps for Discord** on the launcher's Game page and drive in Arcade > Time Trial. Then open **Laps to Discord...**, type `/link` in #gt5-laps once, put the code in, pick a lap and press **Post it**. No screenshot needed. Only the lap time, the challenge's track and car and your input and assists are sent; laps from the game are marked as such. Off by default. Not on Asia 2.01.
+- Checked here: builds, the launcher window, the bot's side against a stand-in. Not tried: a real race.
+
+🧩 **Find mods updates, mod profiles and the race code; Steam Deck in one command** (KDBNR78, 6.2Destroyer)
+- **Find mods** shows each mod's size and whether it is here: *Installed*, or *Update* when the list has a newer copy. **Update** and **Remove** work from the list, with the same checked download as Install.
+- **Mod profiles...** (Mods page) keeps sets of mods under your own names. It also shows your **race code**, which LAN players compare before a race: the same code means the same cars and rules. **Copy my list** and **Compare** say which mods differ.
+- Modders: get listed with a pull request, and a new page for artists ([MODDING.md](MODDING.md)).
+- Linux: `bash setup.sh --deck` turns the Steam Deck settings on for every start. LINUX.md has refresh-rate and Steam Input tips.
+- Checked here: script tests, the launcher's pages, shell checks. Not tried: a real download from the list, or a Steam Deck.
+
+🎮 **Profiles you can share, wheel keys for the car's settings, tyre grip** (naki, Tenzor)
+- Controls > profiles: force feedback strength, direction and rotation per wheel, vibration per controller. **Export...** and **Import...** a profile for the same model.
+- Keyboard keys for a wheel's +, -, dial and Enter, for the game's in-race traction control, ABS and brake balance (needs *Wheel the game sees*: Driving Force GT; Windows).
+- Game > **Tyre grip** for Comfort, Sports and Racing tyres (off by default). Offline races only, never in trials, LAN, parties or ghost sharing. Europe 1.00/2.11, Asia 1.00. This one is a first try: if it does nothing for you, post your logs.
+- Car data (DiRT format) now sends the wheels' speeds, for wheel-slip effects in SimHub.
+- Checked here: builds, the profile tests, the launcher pages. Not tried: in a race, with a wheel, or with SimHub.
+
+🏁 **Career: grid starts, used car lot, New Game+, shuffled career, horns** (Keroppi, 6.2Destroyer, dwhittz, Tenzor)
+- Mods > **Events...**: choose grid or rolling starts for A-Spec races; licences, special events and endurance races keep theirs. Also new: the opponents' skill and the game's catch-up (rubber band) for every event.
+- Mods > Save backups > **Career...**: which cars the used car lot has today and on the next days (with a search), move the day on, paint items that are not used up, any of the game's 278 horns as a gift, New Game+ (keeps garage, gifts and credits), and a shuffled career from a number (still finishable). Every change backs the save up first.
+- Checked here: on the 1.00 event files and on copies of a 1.00 and a 2.11 save. Not tried: in the game. The paint item option changes the save file the most: if the game doesn't like it, put the backup back and tell us.
+
+📸 **Photo Mode in any race, framed copies and camera paths** (Tenzor, Desturno, brocolison)
+- In the free camera (F6), **P** (Triangle) opens Photo Mode, in any race or replay, Arcade too. Pause first, then 1/2 move the focus, 3/4 open or close the lens for a blurred background, Z/C tilt, and Enter or F8 saves a 16-bit PNG. DirectX 12 with frame generation off.
+- Launcher > Game > **Photos: crop / border / caption**: photos and F8 screenshots also get a framed copy (4:5, 1:1, 21:9 ...). The original stays as it is.
+- Camera paths: in the free camera, K marks points and L flies through them; Shift+L records the flight as a video. The path is a small file you can share.
+- Launcher: **Save / Load music layout** (which folder plays where, shared without songs), Mods > **Use my own picture for a texture** (a menu background, say), Updates > **Show what's new while updating**.
+- Checked here: unit tests of the lens arithmetic, paths and files; the launcher pages. Not tried: in the game; to be confirmed by players. If the blur shows double edges, raise `GT5_PHOTO_HOLD` to 3 or 4 and tell us.
+
+🎨 **Picture extras, softer sun, longer shadows, fading car shadows, a drift display** (KDBNR78, Tenzor, JohnnyGusta)
+- **Display** colour rows: Film, Dramatic, Faded, Vintage and Bleach bypass looks; **Film grain**, **Darker corners**, **Sharpen**; your own **Colour table (.cube)** from `GT5\looks`; **Save look** / **Saved look** to share a look as a small file. DirectX 12, not with frame generation.
+- **Sun glare** (`PS3_SUN_GLARE`): softer, much softer, faint or none, when the sun washes out the scenery.
+- **Sun shadow reach** (`PS3_SHADOW_REACH`): longer (1.5x / 2x) or sharper close up. For finer shadows everywhere: **Shadows: Ultra** (DirectX 12).
+- **Car shadows come and go** (`PS3_CAR_SHADOW_FADE`): with Car shadows or Car shadow distance set, a shadow shrinks away or, on DirectX 12, fades lighter over half a second instead of popping.
+- **Show drift angle and points** (`GT5_HUD_DRIFT`, Game page): the angle, the points of the drift going on and your best.
+- Rain drops on the windscreen and the edges of smoke are how the game draws them. The port's part of the rain was fixed in v0.1.232.
+- Checked here: unit tests of each part, the look on a software graphics device, the glare's place in five game versions. Not tried: any of it in a race; to be confirmed by players.
+
+🔧 **Engine swaps, cockpits for standard cars, original engine sounds** (6.2Destroyer, Keroppi, Tenzor)
+- **Engine swap** (Mods > Engine swap...): give a car another car's engine and see power, torque, rev limit and weight before and after. It is a mod you can share. Europe 1.00 and 2.11, and the American 2.11.
+- **Cockpit for standard cars (experimental)** (Game page): standard cars borrow a premium car's cockpit, their own where the game has one, else one from the same maker and of similar size. It may not show yet: your log (launcher > Help > Save logs for a report) tells us why. If anything looks wrong, turn it off.
+- **Original sounds** (Mods > Original sounds..., with the GT5 Sound mod): tick cars that keep the game's own engine sound. Then start once with the Sound mod off, so the game can keep a copy.
+- Checked here: unit tests on the game's own car database, the launcher windows. Not tried: any of it in a race.
+
+🔧 **Updates build one part of the geometry code they used to miss**
+- A hand-written part added on 11 Dec was only in fresh installs: an update kept the older piece. The next update builds it for everyone.
+
 🏷️ Released as **v0.1.247**
 
 🪞 **Car reflections at 2x or 4x** ([#164](https://github.com/MormonFTP-hub/gt5-recomp/issues/164), slon-nik)

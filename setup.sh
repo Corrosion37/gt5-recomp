@@ -13,6 +13,9 @@
 #   bash setup.sh --master-mod            the newest Master Mod, with update 2.11 if it isn't there yet
 #   bash setup.sh --remove-mod            the game's own files back
 #
+# The Steam Deck settings for every start (a line in GT5/settings.sh that play.sh reads; nothing is built):
+#   bash setup.sh --deck                  on          bash setup.sh --deck off   off again
+#
 # Updating later: git pull, then bash setup.sh again (it re-patches, re-lifts and rebuilds only what
 # the new version changed).
 set -u
@@ -26,6 +29,7 @@ TODO=0
 NOBUILD=0
 INSTALL=0
 CHANGE=()
+DECK=
 while [ $# -gt 0 ]; do
     case "$1" in
         --no-build) NOBUILD=1 ;;
@@ -36,7 +40,9 @@ while [ $# -gt 0 ]; do
         --game-version=*) CHANGE=(to "${1#*=}") ;;
         --master-mod) CHANGE=(master-mod) ;;
         --remove-mod) CHANGE=(remove-mod) ;;
-        -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+        --deck) DECK=on; case "${2:-}" in on|off) DECK="$2"; shift ;; esac ;;
+        --deck=*) DECK="${1#*=}" ;;
+        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
         *) echo "setup.sh: unknown option $1 (try --help)"; exit 1 ;;
     esac
     shift
@@ -52,6 +58,33 @@ have() { command -v "$1" > /dev/null 2>&1; }
     stop "run this from the gt5-recomp folder (the one with setup.sh, README.md and the GT5 folder)."
 [ "$(uname -s)" = Linux ] || stop "this is the Linux setup. On Windows use setup.ps1 (or GT5-Installer.bat)."
 case "$(uname -m)" in x86_64|amd64) ;; *) stop "only x86-64 PCs are supported so far (this is $(uname -m))." ;; esac
+# --deck / --deck off: "export GT5_PRESET=deck" in GT5/settings.sh, or out of it again; the file's other lines stay.
+# play.sh then starts with the Steam Deck settings (its deck block) without the word deck in Steam's launch options.
+if [ -n "$DECK" ]; then
+    case "$DECK" in on|off) ;; *) stop "--deck takes on or off (nothing means on)." ;; esac
+    f="$GT5/settings.sh"
+    if [ "$DECK" = off ] && ! grep -qs '^[[:space:]]*export[[:space:]][[:space:]]*GT5_PRESET=' "$f"; then
+        echo "The Steam Deck settings were not on in GT5/settings.sh: nothing to change."
+        exit 0
+    fi
+    { [ -f "$f" ] && grep -v '^[[:space:]]*export[[:space:]][[:space:]]*GT5_PRESET=' "$f"; } > "$f.new"
+    if [ "$DECK" = on ]; then
+        [ -s "$f.new" ] || echo '# Your own settings for play.sh, one "export NAME=value" a line; they win over play.sh'"'"'s.' > "$f.new"
+        echo 'export GT5_PRESET=deck' >> "$f.new"
+    fi
+    mv -f "$f.new" "$f" || stop "GT5/settings.sh could not be written."
+    if [ "$DECK" = off ]; then
+        echo "The Steam Deck settings are off (GT5/settings.sh). The game starts with its usual settings again."
+        exit 0
+    fi
+    echo "${G}The Steam Deck settings are on${N} (GT5/settings.sh: export GT5_PRESET=deck): 1280x800, 30 frames a second"
+    echo "at the game's normal speed, and the Detail step Very light. Start the game as before (bash GT5/play.sh, or Steam)."
+    grep -qs '^GT5_LINUX_DETAIL:[A-Z]*=ON' "$GT5/build-linux/CMakeCache.txt" ||
+        echo "Its car, track and shadow settings need a build with them: GT5_LINUX_FULL=1 bash setup.sh"
+    echo "On the Deck: refresh rate 60 Hz (60 or 90 on the OLED model), frame limit off. Gyro steering and the"
+    echo "trackpads are set in Steam Input (LINUX.md, Steam Deck). Off again: bash setup.sh --deck off"
+    exit 0
+fi
 # The processor the game code is built for (GT5_CPU in GT5/linux/CMakeLists.txt), from the flags the kernel lists
 # (what the processor and the system both support): avx2 runs it fastest; avx-fma, avx and sse42 are older
 # processors, where it runs more slowly. GT5_CPU=<level> bash setup.sh chooses one by hand.

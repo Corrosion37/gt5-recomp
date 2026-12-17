@@ -19,6 +19,8 @@
 #include "gt5_menu_internal.h"
 #include "../gt5_telemetry.h"
 #include "gt5_look_dx12.h"
+#include "gt5_photo.h"   // [photo] [campath]
+#include "gt5_look_files.h"   // [looks2]
 
 #include <shellapi.h>
 #include <math.h>
@@ -95,6 +97,7 @@ struct State {
     bool guide_mode = false, guide_prev = false;   // [guide] GT5_MENU_PAD=guide: the Xbox / PS button
     bool osd = false;
     bool hud_inputs = false, hud_delta = false;   // [carhud] GT5_HUD_INPUTS, GT5_HUD_DELTA: the pedals, the lap time difference
+    bool hud_sectors = false, hud_fuel = false;   // [hudlay] GT5_HUD_SECTORS, GT5_HUD_FUEL: sector times, fuel per lap
     bool hud_radar = false;                       // [radar] GT5_HUD_RADAR: 1 = while driving, near = with a car in range
     RadarLook radar;                              // [radar] its range, place, size and style (gt5_menu_internal.h)
     bool look_can = false, look_on = false;       // [look] the renderer can draw a colour look; one is chosen
@@ -326,6 +329,8 @@ void refresh_settings()
     s.osd = gt5_setting_bool("GT5_OSD", 0) != 0;
     s.hud_inputs = gt5_setting_bool("GT5_HUD_INPUTS", 0) != 0;
     s.hud_delta = gt5_setting_bool("GT5_HUD_DELTA", 0) != 0;
+    s.hud_sectors = gt5_setting_bool("GT5_HUD_SECTORS", 0) != 0;   // [hudlay]
+    s.hud_fuel = gt5_setting_bool("GT5_HUD_FUEL", 0) != 0;
     {   // [radar] the radar: on, how far it looks, where, how big, which look
         gt5_setting_str("GT5_HUD_RADAR", b, sizeof b);
         s.hud_radar = gt5_setting_bool("GT5_HUD_RADAR", 0) != 0;
@@ -345,13 +350,11 @@ void refresh_settings()
         gt5_setting_str("GT5_HUD_RADAR_STYLE", b, sizeof b);
         s.radar.style = !_stricmp(b, "cross") ? 1 : !_stricmp(b, "minimal") ? 2 : 0;
     }   // [/radar]
-    {   // [look] the colour look: a named one, and the four numbers on top of it
-        gt5_setting_str("GT5_LOOK", b, sizeof b);
+    {   // [look] the colour look: a named one, the four numbers on top of it, the old-console picture (same pass), and
+        // [looks2] grain, darker corners, sharpen, a .cube colour table, or a saved look's lines in their place
+        // (gt5_look_files.cpp; GT5\looks)
         const bool was = s.look_on;
-        s.look_on = gt5look::from_settings(b, gt5_setting_float("GT5_LOOK_COLOUR", 100), gt5_setting_float("GT5_LOOK_CONTRAST", 100),
-                                           gt5_setting_float("GT5_LOOK_BRIGHT", 0), gt5_setting_float("GT5_LOOK_WARM", 0), &s.look);
-        gt5_setting_str("GT5_LOOK_PIXELS", b, sizeof b);     // the old-console picture rides on the same pass
-        if (gt5look::pixels_from_setting(b, &s.look)) s.look_on = true;
+        s.look_on = gt5look::read_settings(&s.look);
         if (s.look_on != was && s.look_can) look_say();
     }
     s.notices_allowed = gt5_setting_bool("GT5_NOTICES", 1) != 0;
@@ -544,6 +547,8 @@ unsigned fc_key_bit(WPARAM vk)
     case 'Q': case VK_NEXT: return 32;                                // down
     case VK_SHIFT: case VK_LSHIFT: case VK_RSHIFT: return 64;        // faster
     case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL: return 128;  // slower
+    case 'Z': return 256;                                             // [photo] tilt to the left
+    case 'C': return 512;                                             //         and to the right
     default: return 0;
     }
 }
@@ -902,6 +907,8 @@ void pad_to_imgui(ImGuiIO& io, PadEdges* edges)
     edges->fast = p.l2 > 64 || p.r2 > 64;
     const int ry = (int)p.ry - 128;
     edges->ry = ry > 40 || ry < -40 ? (float)ry / 128.0f : 0.0f;
+    const int rx = (int)p.rx - 128;   // [hudlay]
+    edges->rx = rx > 40 || rx < -40 ? (float)rx / 128.0f : 0.0f;
     if (pressed || up || down || left || right) ui.keyboard_last = true;
     s.pad_prev = b;
 }
@@ -961,6 +968,7 @@ bool build_frame()
         if (idle && (keys_up() || GetTickCount64() >= s.release_until + 1500)) { InterlockedExchange(&s.release_wait, 0); update_captured(); }
     }
     fc_frame();
+    campath_frame();                      // [campath] the end of a path that played
     save_if_due();
     const float hint = hint_alpha();      // [win] the first-start hint, 0 when not showing
     const bool notes = !ui.open && !ui.quit && s.notices_allowed && s.notices_on;   // [merge] not over the quit question
@@ -979,8 +987,12 @@ bool build_frame()
         gt5_telemetry_steer_hint(right);
     }
     const bool car = driving && !ui.open && !ui.quit && (s.hud_inputs || s.hud_delta) && !g_gt5_hud_hidden;
+    const bool laps = driving && !ui.open && !ui.quit && (s.hud_sectors || s.hud_fuel) && !g_gt5_hud_hidden;   // [hudlay]
     const bool radar = driving && !ui.open && !ui.quit && s.hud_radar && !g_gt5_hud_hidden;   // [radar] as the pedals
-    if (!ui.open && !ui.quit && !s.osd && !notes && !car && !radar && hint <= 0.0f) return false;   // [radar] + !radar
+    const bool photo_up = photo_panel_shown();                     // [photo] Photo Mode's panel (over the game only)
+    const bool photo = photo_up && !ui.open && !ui.quit;
+    const bool drift = driving && !ui.open && !ui.quit && !g_gt5_hud_hidden && drift_hud_on();   // [drift] gt5_drift_ui.cpp
+    if (!ui.open && !ui.quit && !s.osd && !notes && !car && !laps && !radar && !drift && !photo && hint <= 0.0f) return false;   // [radar] + !radar, [hudlay] + !laps, [drift] + !drift
 
     ImGuiIO& io = ImGui::GetIO();
     // Text beyond Latin is on its way: the menu in Chinese, or the Game page's list of languages.
@@ -1016,8 +1028,11 @@ bool build_frame()
         if (s.osd) ui_build_osd();                   // top left
         if (notes) ui_build_notices();               // top right
         if (car) ui_build_car(s.hud_inputs, s.hud_delta);   // [carhud] bottom right, top centre
+        if (laps) ui_build_laps(s.hud_sectors, s.hud_fuel);   // [hudlay] top left, bottom left
         if (radar) ui_build_radar(s.radar);          // [radar] left, right, bottom or top middle, or the player's own place
+        if (drift) ui_build_drift();                 // [drift] top centre, under the lap time difference
         if (hint > 0.0f) ui_build_hint(hint);        // bottom right
+        if (photo) ui_build_photo();                 // [photo] bottom middle
     }
     ImGui::Render();
 
@@ -1260,6 +1275,10 @@ void core_rec_set_on(bool on)
     if (on && !s.rec_on) { s.rec_start_tick = GetTickCount64(); s.rec_auto = false; }
     InterlockedExchange(&s.rec_on, on ? 1 : 0);
 }
+// [campath] The camera path records what it plays (gt5_camera_path.cpp): the record key's wish, on or off, unless
+// it is that already or a wish is still waiting.
+void rec_switch(bool on) { if ((s.rec_on != 0) != on && !s.rec_want) rec_toggle(false); }
+bool rec_is_on() { return s.rec_on != 0; }
 void core_rec_folder(wchar_t* out, size_t n)
 {
     char b[520];
@@ -1452,7 +1471,7 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             }
             // [shot] its key
             if (plain && s.shot_vk && (int)wp == s.shot_vk) {
-                if (!repeat) shot_ask();
+                if (!repeat && !photo_take_key()) shot_ask();   // [photo] Photo Mode's panel takes it for its photo
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }
@@ -1475,6 +1494,11 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
                 return 1;
             }
             if (msg == WM_KEYDOWN && gt5_freecam_on()) {
+                // [photo] [campath] Photo Mode's keys and the camera path's, before the ones that fly the camera
+                if (photo_key((unsigned)wp, repeat) || campath_key((unsigned)wp, repeat, GetKeyState(VK_SHIFT) < 0)) {
+                    s.swallow_up_vk = (int)wp;
+                    return 1;
+                }
                 if (const unsigned bit = fc_key_bit(wp)) { s.fc_keys |= bit; gt5_freecam_keys(s.fc_keys); return 1; }
                 if (wp == VK_ADD || wp == VK_OEM_PLUS) { gt5_freecam_wheel(1); return 1; }
                 if (wp == VK_SUBTRACT || wp == VK_OEM_MINUS) { gt5_freecam_wheel(-1); return 1; }
@@ -1642,6 +1666,7 @@ extern "C" void gt5_menu_feed_pad(const gt5_menu_pad* pad)
     // the zoom back), but not while the menu has it or the menu's button pair is being held
     const bool fc_pad = pad->connected && !ui.open && !ui.quit && !s.chord_hold;
     gt5_freecam_pad(fc_pad ? 1 : 0, pad->buttons, pad->lx, pad->ly, pad->rx, pad->ry, pad->l2, pad->r2);
+    photo_pad(fc_pad, pad->buttons);   // [photo] Triangle, Cross, Square and Circle, Select in Photo Mode
     update_captured();
 }
 

@@ -50,8 +50,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")
-# half-rate and unlock-fps come with the port; car-stats is the one the launcher's Car stats window writes.
-RESERVED = {"half-rate", "unlock-fps", "car-stats", "event-changes"}
+# half-rate, unlock-fps and real-prices come with the port; car-stats is the one the launcher's Car stats window writes.
+RESERVED = {"half-rate", "unlock-fps", "car-stats", "event-changes", "real-prices"}
 TEXT_EXT, PICTURES = {".txt", ".md"}, {"preview.png", "preview.jpg", "preview.jpeg"}
 MAX_JSON, MAX_TEXT, MAX_PICTURE, MAX_EXTRA = 8 << 20, 1 << 20, 4 << 20, 12
 LO, HI = 0x00010000, 0x10000000     # where the EBOOT and its data are (src/gt5_moddata.cpp)

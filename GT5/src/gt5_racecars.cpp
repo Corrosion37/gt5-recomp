@@ -67,6 +67,7 @@
 extern "C" unsigned char* vm_base;
 extern "C" void ps3_on_loaded(void (*fn)(void));
 extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);   // gt5_carstats.cpp
+extern "C" void gt5_grip_race_enter(ppu_context* ctx);   // [grip] gt5_grip.cpp: the race's type, at each car's entry
 extern "C" double gt5_setting_float(const char* key, double if_unset);
 extern "C" void gt5_settings_on_change(const char* key,
                                        void (*fn)(const char* key, const char* old_value, const char* new_value, void* user),
@@ -393,6 +394,7 @@ extern "C" void gt5_hook_race_entry_max_probe(ppu_context* ctx, uint64_t r3, uin
 extern "C" int gt5_pre_race_enter(ppu_context* ctx)
 {
     t_int_addr = 0;
+    gt5_grip_race_enter(ctx);   // [grip] before any way out below
     if (!g_no_interior || !g_interior_ok) return 0;
     const uint32_t impl = (uint32_t)ctx->gpr[3];
     const uint32_t R = guest_ok(impl) ? rd32(impl + kOrgRace) : 0;

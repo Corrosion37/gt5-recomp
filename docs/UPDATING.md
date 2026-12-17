@@ -10,6 +10,8 @@ Releases are numbered (v0.1.0, v0.1.1, ...) and listed on the
 
 - **Launcher:** the **Updates** page shows a new version when there is one. **Update now** installs it and
   opens the launcher again. If it stops, the reason is in `GT5\logs\update.log`.
+  **Show what's new while updating** on the same page (off unless ticked) has the update window show a small
+  card that goes through the new version's changes, one at a time; a click on it hides it.
 - **Or** double-click `Update.bat`, or run in the install folder:
 
 ```

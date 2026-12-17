@@ -72,6 +72,11 @@ GT5/deps/
 tools/
 # The launcher, built on your PC by launcher\build-launcher.ps1, and the settings it saves
 GT5Launcher.exe
+# The texture tool, built on your PC by GT5\scripts\texpack.ps1; your liveries and installed theme packs
+GT5TexPack.exe
+GT5TexPack.new-*.exe
+GT5/liveries/
+GT5/themes/
 GT5/settings.bat
 # Linux: your own play.sh settings, and the Vulkan renderer's shader cache
 GT5/settings.sh

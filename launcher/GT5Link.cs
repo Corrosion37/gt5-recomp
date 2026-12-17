@@ -29,12 +29,12 @@
 // restart gets the same slot back.
 //
 //   GT5Link.exe --host "Party name" --name Jess --game "EU 2.11 + MM" [--slots 8] [--password x] [--note text]
-//               [--private]
+//               [--private] [--kind cruise]
 //   GT5Link.exe --join CODE --name Jess [--game ...] [--password x]
 //   GT5Link.exe --resume
 //   common: [--lobby URL] [--session file] [--status file] [--subnet 127.77.0] [--bind 0.0.0.0] [--port 0]
 //           [--no-stun] [--local-ip a.b.c.d] [--drop-file file] [--quit-file file] [--kick-file file] [--log file]
-//           [--hide-name] [--no-relay] [--relay host:port[,host:port]] [--relay-after ms]
+//           [--hide-name] [--no-relay] [--relay host:port[,host:port]] [--relay-after ms] [--check-file file]
 //   GT5Link.exe --relay-server [ip:]port [--log file] [--quit-file file]
 //   GT5Link.exe --selftest
 // --private: the party is left out of public lists (joined by code). --hide-name: this player shows as "Hidden
@@ -53,6 +53,15 @@
 // is refused: flood (paused 10 minutes for this player), party / address (that share is used up for the UTC day),
 // day (everyone's limit), busy (no reason given), member, windows. The status's "key" {changes, old_ms}: how often
 // the party key changed since this link started, and how long the old one is still taken (0: not at all).
+// --kind cruise (65 wants): the party is listed as a cruise (driving together, no race); the status's "kind" is the
+// party's. The host check: the check file appearing (--check-file, default: the session file's name with .hostcheck)
+// starts one for the whole party. Each member in turn sends a short burst (about 3 s at 60 frames a second, like a
+// host sending the race to everyone at once) straight to every member it reaches directly; the others measure how
+// unevenly it arrived (jitter: the 95th percentile of the extra delay) and how much was lost, and post that with
+// their check-ins ("upq"). The host advice then counts a shaky upload next to the ping (2 ms per ms of jitter, 5 ms
+// per % lost). Older links ignore the burst frames: their upload stays unknown and counts as nothing. The status's
+// "hostcheck" {state, ago_s, left_s}: "" (never run), running, done. Test only: --test-jitter port:ms (each frame
+// to that tunnel port waits 0..ms more) and --test-loss port:% (drops that share).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -103,6 +112,7 @@ namespace GT5Link
             catch { }
         }
         public static long Ms { get { return Clock.ElapsedMilliseconds; } }
+        public static long Us { get { return (long)(Clock.ElapsedTicks * (1000000.0 / System.Diagnostics.Stopwatch.Frequency)); } }
         public static void Log(string fmt, params object[] a)
         {
             Lines.Add(DateTime.Now.ToString("HH:mm:ss.fff") + " " + (a.Length > 0 ? string.Format(fmt, a) : fmt));
@@ -277,6 +287,9 @@ namespace GT5Link
     sealed class Link
     {
         const byte T_PING = 1, T_PONG = 2, T_UDP = 3, T_PORTS = 4, T_DATA = 5, T_ACK = 6, T_RST = 7;
+        // The host check (65 wants): a burst piece, and "start a check" (older links ignore both).
+        const byte T_PROBE = 8, T_PROBE_ASK = 9;
+        const int PROBE_COUNT = 180, PROBE_EVERY_MS = 16, PROBE_BYTES = 240, PROBE_TURN_MS = 3800, PROBE_AGAIN_MS = 20000;
         const int SEG = 1100, WINDOW = 256 * 1024, STREAM_GIVE_UP_MS = 30000, MAX_SLOT = 16;
         static readonly string[] StunServers = { "stun.cloudflare.com:3478", "stun.l.google.com:19302" };
 
@@ -344,6 +357,16 @@ namespace GT5Link
         long departedBeat = -100000;
         // The host's kick: the last answer, for the launcher.
         Dictionary<string, object> kickResult; int kickN;
+        // The host check (under L): the round now or last (0: none), when it started and ends here, when this PC's own
+        // burst is due (-1: not); what this PC measured of each member's burst (slot -> {jitter ms, loss %}, posted as
+        // "upq"); what the others measured (from the lobby: receiver -> sender -> {jitter, loss}); the party's kind.
+        uint checkRound; long checkAt = -100000, checkUntil = -100000, burstAt = -1; uint burstRound; bool checkDone;
+        sealed class ProbeRx { public uint Round; public int Count, Got; public long LastAt; public readonly List<long> Transit = new List<long>(); }
+        readonly Dictionary<int, ProbeRx> probeRx = new Dictionary<int, ProbeRx>();
+        readonly Dictionary<int, int[]> upFrom = new Dictionary<int, int[]>();
+        readonly Dictionary<int, Dictionary<int, int[]>> upViews = new Dictionary<int, Dictionary<int, int[]>>();
+        string partyKind = "race";
+        readonly Random testRnd = new Random();
 
         public Link(Options opts) { o = opts; }
         IPAddress VAddr(int s) { return IPAddress.Parse(o.Subnet + "." + s); }
@@ -353,6 +376,7 @@ namespace GT5Link
         {
             try { if (File.Exists(o.QuitFile)) File.Delete(o.QuitFile); } catch { }   // a stale one from an earlier run
             try { if (File.Exists(o.KickFile)) File.Delete(o.KickFile); } catch { }
+            try { if (File.Exists(o.CheckFile)) File.Delete(o.CheckFile); } catch { }
             WriteStatus(new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
                 { "time", DateTime.UtcNow.ToString("o") }, { "state", "starting" }, { "code", o.Join ?? "" } }));
             tun = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
@@ -365,7 +389,7 @@ namespace GT5Link
             if (o.RelayAfter >= 0) relayAfter = o.RelayAfter;
             lock (L) foreach (string s in o.Relays) AddServer(s, false);
             new Thread(TunnelThread) { IsBackground = true, Name = "tunnel" }.Start();
-            if (o.TestDelay.Count > 0) new Thread(DelayThread) { IsBackground = true, Name = "delay" }.Start();
+            if (o.TestDelay.Count > 0 || o.TestJitter.Count > 0) new Thread(DelayThread) { IsBackground = true, Name = "delay" }.Start();
             if (!o.NoStun)
             {
                 ResolveStun();
@@ -442,7 +466,7 @@ namespace GT5Link
                     var b = new Dictionary<string, object> { { "name", o.Host }, { "host", o.Name }, { "game", o.Game }, { "region", o.Region },
                                                              { "slots", o.Slots }, { "password", o.Password }, { "note", o.Note },
                                                              { "visibility", o.Private ? "private" : "public" }, { "show_name", !o.HideName },
-                                                             { "rekey", 1 } };
+                                                             { "rekey", 1 }, { "kind", o.Kind } };
                     // The host's relay servers: the lobby lists them to the members (a lobby from before the online
                     // overhaul ignores the field).
                     if (o.Relays.Count > 0) b["relays"] = o.Relays.ToArray();
@@ -507,6 +531,13 @@ namespace GT5Link
                 foreach (var p in peers.Values)
                     if (p.Samples >= 3 && (p.State == "direct" || p.State == "relayed")) rt[p.Slot.ToString()] = (int)Math.Round(p.Rtt);
                 b["rtts"] = rt;
+                // The host check: what this PC measured of each member's burst (only once a check ran here).
+                if (upFrom.Count > 0 || checkRound != 0)
+                {
+                    var uq = new Dictionary<string, object>();
+                    foreach (var kv in upFrom) uq[kv.Key.ToString()] = new[] { kv.Value[0], kv.Value[1] };
+                    b["upq"] = uq;
+                }
             }
             return b;
         }
@@ -572,6 +603,7 @@ namespace GT5Link
             SetKeys(r);
             var party = r.ContainsKey("party") ? r["party"] as Dictionary<string, object> : null;
             if (party != null && party.ContainsKey("name")) partyName = (string)party["name"];
+            if (party != null && party.ContainsKey("kind")) partyKind = Convert.ToString(party["kind"]) == "cruise" ? "cruise" : "race";
             // Why the lobby relay is closed to this player now (lobby since 4 Dec): the plain reason while it is refused.
             var rb = r.ContainsKey("relay_block") ? r["relay_block"] as Dictionary<string, object> : null;
             if (rb != null && relayState == "refused")
@@ -608,6 +640,18 @@ namespace GT5Link
                     foreach (var kv in rt) { int k; if (int.TryParse(kv.Key, out k)) v[k] = Convert.ToInt32(kv.Value); }
                     views[s] = v;
                 }
+                var uq = m.ContainsKey("upq") ? m["upq"] as Dictionary<string, object> : null;
+                if (uq != null)
+                {
+                    var v = new Dictionary<int, int[]>();
+                    foreach (var kv in uq)
+                    {
+                        int k; var a = kv.Value as object[];
+                        if (int.TryParse(kv.Key, out k) && a != null && a.Length >= 2)
+                            try { v[k] = new[] { Convert.ToInt32(a[0]), Convert.ToInt32(a[1]) }; } catch { }
+                    }
+                    upViews[s] = v;
+                }
                 if (s == slot) { if (m.ContainsKey("name")) myName = (string)m["name"]; continue; }
                 seen.Add(s);
                 departed.Remove(s);
@@ -628,6 +672,7 @@ namespace GT5Link
                 peers.Remove(s);
                 departed[s] = now;
                 views.Remove(s);
+                upViews.Remove(s); upFrom.Remove(s); probeRx.Remove(s);
                 var drop = new List<Stream>();
                 foreach (var st in streams.Values) if (st.Peer == s) drop.Add(st);
                 foreach (var st in drop) Abort(st, false);
@@ -867,8 +912,12 @@ namespace GT5Link
         void RawSend(byte[] b, IPEndPoint to)
         {
             if (to == null || Util.Ms < dropUntil || o.NoDirect) return;
-            int ms;
-            if (o.TestDelay.TryGetValue(to.Port, out ms))
+            int ms, jit, loss;
+            if (o.TestLoss.TryGetValue(to.Port, out loss))
+                lock (testRnd) if (testRnd.Next(100) < loss) return;   // test only: a line that loses some
+            bool slow = o.TestDelay.TryGetValue(to.Port, out ms);
+            if (o.TestJitter.TryGetValue(to.Port, out jit)) { slow = true; lock (testRnd) ms += testRnd.Next(jit + 1); }   // test only: an uneven line
+            if (slow)
             {   // test only: a slow line to that tunnel port
                 lock (delayed) delayed.Add(new KeyValuePair<long, KeyValuePair<byte[], IPEndPoint>>(Util.Ms + ms, new KeyValuePair<byte[], IPEndPoint>(b, to)));
                 return;
@@ -1008,7 +1057,129 @@ namespace GT5Link
                         if (pl.Length >= 4 && streams.TryGetValue(Util.R32(pl, 0), out st) && st.Peer == p.Slot) Abort(st, false);
                     }
                     break;
+                case T_PROBE: if (!relayed) ProbeIn(p, pl, now); break;   // only a straight burst says how the sender's upload is
+                case T_PROBE_ASK: ProbeAsk(p, pl, now); break;
             }
+        }
+
+        // ---- The host check (65 wants) -----------------------------------------------------------------------------
+        // Under L: start one for the whole party (the launcher's check file): each member gets its turn, one after the
+        // other, so the bursts don't load each other's lines; this PC tells the others theirs.
+        void StartCheck(long now)
+        {
+            if (crypt == null) return;
+            if (now - checkAt < PROBE_AGAIN_MS) { Util.Log("host check: one ran {0:0} s ago; wait a little", (now - checkAt) / 1000.0); return; }
+            var order = new List<int> { slot };
+            foreach (var p in peers.Values) if (p.State == "direct" || p.State == "relayed") order.Add(p.Slot);
+            if (order.Count < 2) { Util.Log("host check: nobody else is connected yet"); return; }
+            order.Sort();
+            uint round = (uint)(now & 0xFFFFFF) | ((uint)slot << 24);
+            if (round == 0) round = 1;
+            long total = 600 + order.Count * PROBE_TURN_MS + 1500;
+            BeginCheck(round, now, total);
+            for (int i = 0; i < order.Count; i++)
+            {
+                long at = 600 + i * PROBE_TURN_MS;
+                if (order[i] == slot) { burstAt = now + at; burstRound = round; continue; }
+                var b = new List<byte>(12);
+                Util.U32(b, round); Util.U32(b, (uint)at); Util.U32(b, (uint)total);
+                SendTo(order[i], T_PROBE_ASK, b.ToArray());
+            }
+            Util.Log("host check started: {0} members, about {1:0} s", order.Count, total / 1000.0);
+        }
+        void BeginCheck(uint round, long now, long total)
+        {
+            checkRound = round; checkAt = now; checkUntil = now + total; checkDone = false;
+            upFrom.Clear(); probeRx.Clear();   // a new check: only what it measures counts (posted empty until then)
+        }
+        // Under L: another member started a check: this PC's burst is due in the given time.
+        void ProbeAsk(Peer p, byte[] pl, long now)
+        {
+            if (pl.Length < 12) return;
+            uint round = Util.R32(pl, 0); long at = Util.R32(pl, 4), total = Util.R32(pl, 8);
+            if (round == 0 || round == checkRound || at > 120000 || total > 120000) return;
+            BeginCheck(round, now, total);
+            burstAt = now + at; burstRound = round;
+            Util.Log("host check started by slot {0}: this PC's turn in {1:0.0} s", p.Slot, at / 1000.0);
+        }
+        // This PC's burst, on its own thread: PROBE_COUNT pieces, one every PROBE_EVERY_MS, to every member reached
+        // straight (not through a member or a relay: that would measure them, and load the relays). Each piece has the
+        // round, its number, how many there are, and when it left (us, this PC's clock: only differences count).
+        void Burst(object roundObj)
+        {
+            uint round = (uint)roundObj;
+            long start = Util.Ms;
+            int sentTo = 0;
+            for (int i = 0; i < PROBE_COUNT && !stopping; i++)
+            {
+                lock (L)
+                {
+                    long now = Util.Ms;
+                    foreach (var p in peers.Values)
+                    {
+                        if (!p.Direct(now)) continue;
+                        var b = new List<byte>(PROBE_BYTES);
+                        Util.U32(b, round); Util.U16(b, i); Util.U16(b, PROBE_COUNT); Util.U64(b, (ulong)Util.Us);
+                        while (b.Count < PROBE_BYTES) b.Add(0);
+                        RawSend(CryptFor(p, now).Make(T_PROBE, slot, p.Slot, ++seq, b.ToArray()), p.Active);
+                        if (i == 0) sentTo++;
+                    }
+                }
+                long next = start + (i + 1) * PROBE_EVERY_MS, wait = next - Util.Ms;
+                if (wait > 0) Thread.Sleep((int)wait);
+            }
+            Util.Log("host check: this PC's burst went to {0} member(s) in {1:0.0} s", sentTo, (Util.Ms - start) / 1000.0);
+        }
+        // Under L: a piece of a member's burst.
+        void ProbeIn(Peer p, byte[] pl, long now)
+        {
+            if (pl.Length < 16) return;
+            uint round = Util.R32(pl, 0);
+            int count = Util.R16(pl, 6);
+            long sent = (long)Util.R64(pl, 8);
+            if (count < 1 || count > 1000) return;
+            ProbeRx rx;
+            if (!probeRx.TryGetValue(p.Slot, out rx) || rx.Round != round)
+            {
+                if (rx != null && rx.Got > 0) ProbeDone(p.Slot, rx);
+                rx = new ProbeRx { Round = round, Count = count };
+                probeRx[p.Slot] = rx;
+            }
+            rx.Got++; rx.LastAt = now;
+            rx.Transit.Add(Util.Us - sent);
+            if (rx.Got >= rx.Count) { ProbeDone(p.Slot, rx); probeRx.Remove(p.Slot); }
+        }
+        // Under L: a burst is over (all came, or nothing more for 1.5 s): how unevenly it came and how much was lost.
+        void ProbeDone(int from, ProbeRx rx)
+        {
+            var t = new List<long>(rx.Transit);
+            t.Sort();
+            int jitter = 0;
+            if (t.Count >= 2) jitter = (int)Math.Round((t[Math.Min(t.Count - 1, (int)Math.Ceiling(t.Count * 0.95) - 1)] - t[0]) / 1000.0);
+            int lost = (int)Math.Round(100.0 * Math.Max(0, rx.Count - rx.Got) / rx.Count);
+            upFrom[from] = new[] { Math.Max(0, Math.Min(10000, jitter)), Math.Max(0, Math.Min(100, lost)) };
+            Util.Log("host check: slot {0}'s upload to this PC: {1} of {2} arrived, up to {3} ms uneven", from, rx.Got, rx.Count, jitter);
+            beatNow.Set();   // the others see it with the next check-in
+        }
+        // Under L, every tick: the burst when it is due, bursts that went quiet, the end of the check.
+        void CheckTick(long now)
+        {
+            if (burstAt >= 0 && now >= burstAt)
+            {
+                burstAt = -1;
+                new Thread(Burst) { IsBackground = true, Name = "burst" }.Start(burstRound);
+            }
+            var quiet = new List<int>();
+            foreach (var kv in probeRx) if (now - kv.Value.LastAt > 1500) quiet.Add(kv.Key);
+            foreach (int s in quiet) { ProbeDone(s, probeRx[s]); probeRx.Remove(s); }
+            if (!checkDone && checkRound != 0 && now >= checkUntil && probeRx.Count == 0) { checkDone = true; Util.Log("host check done"); }
+        }
+        // Under L: how the upload of member 'sender' reached member 'receiver' in the last check, or null.
+        int[] UpOf(int receiver, int sender)
+        {
+            if (receiver == slot) { int[] q; return upFrom.TryGetValue(sender, out q) ? q : null; }
+            Dictionary<int, int[]> v; int[] r;
+            return upViews.TryGetValue(receiver, out v) && v.TryGetValue(sender, out r) ? r : null;
         }
 
         // Under L: a frame that looks like ours but matches neither key. From a member we know, it most likely means
@@ -1106,11 +1277,13 @@ namespace GT5Link
             if (slots.Count < 2 || hostSlot == 0) { advice = null; return; }
             var options = new List<object>();
             int best = 0;
-            double bestWorst = 0, bestAvg = 0, curWorst = -1;
+            double bestWorst = 0, bestAvg = 0, curWorst = -1, bestScore = 0, curScore = -1;
+            int curJit = -1, curLoss = -1;
             foreach (int h in slots)
             {
                 double worst = 0, sum = 0;
                 bool known = true;
+                int jit = -1, loss = -1;   // the host check: h's upload as the others got it (-1: not measured)
                 foreach (int m in slots)
                 {
                     if (m == h) continue;
@@ -1118,22 +1291,35 @@ namespace GT5Link
                     if (r < 0) { known = false; break; }
                     worst = Math.Max(worst, r);
                     sum += r;
+                    int[] q = UpOf(m, h);
+                    if (q != null) { jit = Math.Max(jit, q[0]); loss = Math.Max(loss, q[1]); }
                 }
                 if (!known) continue;
                 double avg = sum / (slots.Count - 1);
+                // A shaky upload counts next to the ping: hosting sends the race to everyone at once. Not measured: 0.
+                double score = worst + 2.0 * Math.Max(0, jit) + 5.0 * Math.Max(0, loss);
                 options.Add(new Dictionary<string, object> { { "slot", h }, { "name", NameOf(h) }, { "worst_ms", (int)Math.Round(worst) },
-                                                             { "avg_ms", (int)Math.Round(avg) }, { "current", h == hostSlot } });
-                if (h == hostSlot) curWorst = worst;
-                if (best == 0 || worst < bestWorst - 0.5 || (Math.Abs(worst - bestWorst) <= 0.5 && avg < bestAvg)) { best = h; bestWorst = worst; bestAvg = avg; }
+                                                             { "avg_ms", (int)Math.Round(avg) }, { "current", h == hostSlot },
+                                                             { "up_jitter_ms", jit }, { "up_loss_pct", loss }, { "score", (int)Math.Round(score) } });
+                if (h == hostSlot) { curWorst = worst; curScore = score; curJit = jit; curLoss = loss; }
+                if (best == 0 || score < bestScore - 0.5 || (Math.Abs(score - bestScore) <= 0.5 && avg < bestAvg)) { best = h; bestWorst = worst; bestAvg = avg; bestScore = score; }
             }
-            options.Sort((a, b) => ((int)((Dictionary<string, object>)a)["worst_ms"]).CompareTo((int)((Dictionary<string, object>)b)["worst_ms"]));
-            string text = "";
-            if (best != 0 && best != hostSlot && curWorst >= 0 && bestWorst + 15 < curWorst && bestWorst < 0.85 * curWorst)
-                text = string.Format("{0} would be a better host: the highest ping in the party would be {1} ms instead of {2} ms.",
-                                     NameOf(best), (int)Math.Round(bestWorst), (int)Math.Round(curWorst));
+            options.Sort((a, b) => ((int)((Dictionary<string, object>)a)["score"]).CompareTo((int)((Dictionary<string, object>)b)["score"]));
+            string text = "", reason = "";
+            if (best != 0 && best != hostSlot && curScore >= 0 && bestScore + 15 < curScore && bestScore < 0.85 * curScore)
+            {
+                // Mostly the upload (the host check) or mostly the ping: said the way it is.
+                bool upload = curScore - curWorst > (curScore - bestScore) / 2;
+                reason = upload ? "upload" : "ping";
+                text = upload
+                    ? string.Format("{0} would be a better host: in the host check {1}'s upload reached the others up to {2} ms uneven{3}.",
+                                    NameOf(best), NameOf(hostSlot), Math.Max(0, curJit), curLoss > 0 ? " with " + curLoss + " % lost" : "")
+                    : string.Format("{0} would be a better host: the highest ping in the party would be {1} ms instead of {2} ms.",
+                                    NameOf(best), (int)Math.Round(bestWorst), (int)Math.Round(curWorst));
+            }
             double mine = hostSlot == slot ? 0 : PairRtt(slot, hostSlot);
             advice = new Dictionary<string, object> { { "host", hostSlot }, { "host_name", NameOf(hostSlot) }, { "your_ping_to_host_ms", mine < 0 ? -1 : (int)Math.Round(mine) },
-                                                      { "best", best }, { "suggestion", text }, { "options", options } };
+                                                      { "best", best }, { "suggestion", text }, { "reason", reason }, { "options", options } };
             if (text != suggestion) { suggestion = text; if (text != "") Util.Log("advice: {0}", text); }
         }
         void SendTo(int dst, byte type, byte[] payload)
@@ -1192,6 +1378,15 @@ namespace GT5Link
                             int target;
                             if (int.TryParse(t, out target) && target >= 1 && target <= MAX_SLOT)
                                 new Thread(() => Kick(target)) { IsBackground = true, Name = "kick" }.Start();
+                        }
+                    }
+                    catch { }
+                    try
+                    {
+                        if (File.Exists(o.CheckFile))
+                        {   // the launcher's "Who should host?": a host check for the whole party
+                            File.Delete(o.CheckFile);
+                            lock (L) StartCheck(now);
                         }
                     }
                     catch { }
@@ -1314,6 +1509,7 @@ namespace GT5Link
                     ServerHellos(now, fastHello);
                     if (now - lastCounts >= 60000) { LogCounts(now - lastCounts); lastCounts = now; }
                     Retransmit(now);
+                    CheckTick(now);
                     if (now - lastAdvice >= 2000) { lastAdvice = now; Advise(); }
                     if (now - lastStatus >= 1000) { lastStatus = now; status = StatusJson(null); }
                 }
@@ -1350,7 +1546,9 @@ namespace GT5Link
                 members.Add(new Dictionary<string, object> { { "slot", p.Slot }, { "name", p.Name }, { "state", p.State }, { "host", p.Slot == hostSlot },
                                                              { "rtt_ms", p.Rtt < 0 ? -1 : (int)Math.Round(p.Rtt) },
                                                              { "via", p.State == "relayed" ? p.Via : p.State == "direct" ? p.SmartVia : 0 },
-                                                             { "route", p.Route }, { "route_text", RouteText(p) }, { "error", p.Error } });
+                                                             { "route", p.Route }, { "route_text", RouteText(p) }, { "error", p.Error },
+                                                             { "up_jitter_ms", upFrom.ContainsKey(p.Slot) ? upFrom[p.Slot][0] : -1 },
+                                                             { "up_loss_pct", upFrom.ContainsKey(p.Slot) ? upFrom[p.Slot][1] : -1 } });
             members.Sort((a, b) => ((int)((Dictionary<string, object>)a)["slot"]).CompareTo((int)((Dictionary<string, object>)b)["slot"]));
             var st = new Dictionary<string, object> { { "time", DateTime.UtcNow.ToString("o") }, { "state", over ?? "running" }, { "code", code },
                                                       { "party", partyName }, { "slot", slot }, { "address", self == null ? "" : self.ToString() },
@@ -1365,6 +1563,13 @@ namespace GT5Link
                                                       { "key", new Dictionary<string, object> { { "changes", keyChanges },
                                                                                                 { "old_ms", PrevKeyOn(Util.Ms) ? prevUntil - Util.Ms : 0 } } } };
             if (over == "gone") { st["reason"] = goneReason; st["error"] = GoneText(); }
+            // 65 wants: the party's kind, and the host check (state, how long ago it started, how long it still runs).
+            long t = Util.Ms;
+            st["kind"] = partyKind;
+            st["hostcheck"] = new Dictionary<string, object> {
+                { "state", checkRound == 0 ? "" : checkDone ? "done" : "running" },
+                { "ago_s", checkRound == 0 ? -1 : (int)((t - checkAt) / 1000) },
+                { "left_s", checkRound == 0 || checkDone ? 0 : (int)Math.Max(0, (checkUntil - t + 999) / 1000) } };
             return new JavaScriptSerializer().Serialize(st);
         }
         string RouteText(Peer p)
@@ -2634,6 +2839,8 @@ namespace GT5Link
         public bool NoDirect = Environment.GetEnvironmentVariable("GT5_LINK_NO_DIRECT") == "1";   // tests: the lobby relay only
         public string Session, Status, Subnet = "127.77.0", Bind = "0.0.0.0", LocalIp, DropFile, QuitFile, KickFile, Log;
         public Dictionary<int, int> TestDelay = new Dictionary<int, int>();   // tunnel port -> ms, tests only
+        public Dictionary<int, int> TestJitter = new Dictionary<int, int>(), TestLoss = new Dictionary<int, int>();   // port -> ms / %, tests only
+        public string Kind = "race", CheckFile;                     // --kind cruise; --check-file (the host check)
         public readonly List<string> Relays = new List<string>();   // --relay host:port (relay servers, see RelayService)
         public long RelayAfter = -1;                                // --relay-after ms (-1: the link's default)
         public string RelayServerAt;                                // --relay-server [ip:]port: run one instead
@@ -2684,6 +2891,16 @@ namespace GT5Link
                             o.TestDelay[int.Parse(pm[0])] = int.Parse(pm[1]);
                         }
                         break;
+                    case "--test-jitter":
+                    case "--test-loss":
+                        foreach (string pair in v().Split(','))
+                        {
+                            string[] pm = pair.Split(':');
+                            (k == "--test-jitter" ? o.TestJitter : o.TestLoss)[int.Parse(pm[0])] = Math.Max(0, Math.Min(k == "--test-jitter" ? 5000 : 100, int.Parse(pm[1])));
+                        }
+                        break;
+                    case "--kind": o.Kind = v() == "cruise" ? "cruise" : "race"; break;
+                    case "--check-file": o.CheckFile = v(); break;
                     case "--selftest": o.SelfTest = true; break;
                     default: throw new ArgumentException("unknown option " + k);
                 }
@@ -2693,6 +2910,7 @@ namespace GT5Link
             if (o.Status == null) o.Status = Path.Combine(dir, "link_status.json");
             if (o.QuitFile == null) o.QuitFile = Path.ChangeExtension(o.Session, ".quit");
             if (o.KickFile == null) o.KickFile = Path.ChangeExtension(o.Session, ".kick");
+            if (o.CheckFile == null) o.CheckFile = Path.ChangeExtension(o.Session, ".hostcheck");
             if (o.RelayServerAt != null) return o;
             if (!o.SelfTest && !o.Resume && o.Host == null && o.Join == null) throw new ArgumentException("--host, --join, --resume or --relay-server is needed");
             if (!o.SelfTest && !o.Resume && o.Name == "") throw new ArgumentException("--name is needed");

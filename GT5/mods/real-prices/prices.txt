@@ -1,0 +1,423 @@
+# real-prices: the price each car gets, in credits at 1 credit = 1 US dollar.
+#   new     the list price when new (the US price where it was sold there, else the home market's at the
+#           time's exchange rate), for cars still on sale around 2010, when GT5 came out
+#   market  what a good one sells for now: older cars, and newer ones that collectors pay more for
+#   sure    no = an estimate (rare cars with few sales, cars sold only in Japan or Europe)
+# The game holds 20,000,000 credits at most, so no price goes above that. A car that isn't here keeps the
+# game's own price: race cars, concept cars, tuner cars, racing modifications, and cars whose game
+# price is already about right. This table is only for reading: mod.json holds the prices. For prices
+# of your own, use the launcher's Car stats window and put its mod above this one on the Mods page.
+#
+# label                           credits  kind    sure  notes
+kpgc10_skyline_gtr_70             250,000  market  no    Hakosuka GT-R
+kpgc110_skyline_gtr_73            500,000  market  no    Kenmeri GT-R, 197 built
+skyline_2000gtb_67                100,000  market  no
+skyline_1500dx_63                  20,000  market  no
+r30_skyline_ht2000_turbo_rs_83     40,000  market  no
+r30_skyline_ht2000_rsx_tc_84       45,000  market  no
+r31_skyline_gtsr_87                60,000  market  no    800 built
+r32_skyline_gtst_m_89              15,000  market  no
+r32_gtst_m_91                      15,000  market  no
+r32_skyline_gts25_s_91             10,000  market  no
+r32_skyline_gtr_89                 65,000  market  no
+r32_skyline_gtr_91                 65,000  market  no
+r32_skyline_gtr_n1_91             120,000  market  no    N1, about 230 built
+r32_skyline_gtr_v_93               70,000  market  no    V-spec
+r32_skyline_gtr_v_n1_93           150,000  market  no    V-spec N1
+r32_gtr_v2_94                      80,000  market  no    V-spec II
+r32_gtr_v2_94_std                  80,000  market  no    V-spec II
+r33_skyline_gtr_95                 65,000  market  no
+r33_skyline_gtr_96                 65,000  market  no
+r33_skyline_gtr_97                 65,000  market  no
+r33_skyline_gtr_v_95               90,000  market  no    V-spec
+r33_skyline_gtr_v_96               90,000  market  no    V-spec
+r33_gtr_v_97                       90,000  market  no    V-spec
+r33_gtr_v_97_std                   90,000  market  no    V-spec
+r33_skyline_gtr_n1_95             200,000  market  no    V-spec N1
+r33_skyline_gtr_v_lm_96           150,000  market  no    LM Limited
+r34_skyline_gtr_99                150,000  market  no
+r34_skyline_gtr_00                150,000  market  no    collector price, above its new price
+r34_skyline_gtr_sc_mp2_99         170,000  market  no    Midnight Purple II
+r34_skyline_gtr_sc_mp3_00         250,000  market  no    Midnight Purple III; collector price, above its new price
+r34_gtr_v_99                      200,000  market  no    V-spec
+r34_gtr_v2_00                     250,000  market  no    V-spec II; collector price, above its new price
+r34_gtr_m_01                      300,000  market  no    M-spec; collector price, above its new price
+r34_skyline_gtr_v_n1_99           500,000  market  no    V-spec N1, about 38 built
+r34_skyline_v2_n1_00              500,000  market  no    V-spec II N1, 18 built; collector price, above its new price
+r34_gtr_v2_nur_02                 450,000  market  no    V-spec II Nur, collector price (above its new price)
+r34_gtr_v2_nur_02_std             450,000  market  no    V-spec II Nur; collector price, above its new price
+r34_skyline_gtr_m_nur_02          450,000  market  no    M-spec Nur; collector price, above its new price
+gtr_07                             70,000  new     yes   US price 2009
+nismo270r_94                       60,000  market  no    Nismo 270R, 30 built
+nismo400r_96                    1,200,000  market  no    Nismo 400R, 44 built
+silvia_65                          80,000  market  no    CSP311, 554 built
+silvia_240rs_83                   150,000  market  no    Group B homologation
+s15_specr_aero_99                  40,000  market  no
+s15_silvia_specr_aero_02           40,000  market  no    collector price (above its new price)
+fairlady_240zg_71                 120,000  market  no    HS30-H
+_240zg_71                         120,000  market  no    HS30-H
+fairlady_z_280zl_2s_78             25,000  market  no
+fairlady_z_300zx_83                 8,000  market  no
+z32_300zx_2seat_tt_89              20,000  market  no
+z32_300zx_2seat_tt_89_std          20,000  market  no
+_300zx_2seat_us_89                 20,000  market  no
+_300zx_2seat_us_98                 25,000  market  no
+_300zx_2by2_us_98                  15,000  market  no
+z32_r_2by2_tt_98                   15,000  market  no
+z32_s_2seat_tt_98                  20,000  market  no
+bluebird_1600dx_67                 15,000  market  no
+primera_20te_90                     4,000  market  no
+infiniti_g20_20te_90                3,000  market  no
+exa_canopy_las_88                   5,000  market  no
+stagea_25t_rs_fours_98              8,000  market  no
+cube_x_98                           3,000  market  no
+_2000_gt_67                     1,000,000  market  yes   Toyota 2000GT, 351 built
+sports_800_65                      60,000  market  no
+celica_1600gt_70                   30,000  market  no
+celica_xx_2800gt_81                15,000  market  no
+celica_2000gt_r_86                  8,000  market  no
+celica_2000gt_four_86              10,000  market  no
+celica_gt_four_rc_91               25,000  market  no
+celica_gtr_4ws_91                   5,000  market  no
+celica_ss2_97                       8,000  market  no
+celica_ss2_99                       7,000  market  no
+celica_gt_four_98                  20,000  market  no
+levin_gt_apex_83                   25,000  market  no    AE86
+trueno_gt_apex_83                  30,000  market  no    AE86
+levin_bzr_98                       10,000  market  no
+trueno_bzr_98                      10,000  market  no
+mr2_1600_glim_sc_86                12,000  market  no
+mr2_gts_97                         15,000  market  no
+mr2_glimited_97                    10,000  market  no
+mrs_sedition_99                     8,000  market  no
+supra_rz_97                       100,000  market  yes   Supra RZ, six-speed
+sera_92                            10,000  market  no
+soarer_25gtt_97                    10,000  market  no
+starlet_granza_v_97                 5,000  market  no
+vitz_f_99                           2,500  market  no
+yaris_f_99                          2,500  market  no
+carina_ed_20x_4ws_89                4,000  market  no
+altezza_as200_98                    8,000  market  no
+altezza_rs200_98                   10,000  market  no
+lexus_is200_rs200_98               10,000  market  no
+lexus_is_us_98                      8,000  market  no
+arist_30v_91                        8,000  market  no
+gs300_us_91                         3,000  market  no
+sc300_us_97                        10,000  market  no
+is_f_07                            56,000  new     yes   US price 2008
+s600_64                            40,000  market  no
+n360_67                            10,000  market  no
+_1300_coupe_9s_70                  20,000  market  no
+today_g_85                          3,000  market  no
+civic_1500_25i_3d_83                6,000  market  no
+civic_sir2_91                      10,000  market  no
+civic_sir2_92                      10,000  market  no
+civic_sir2_93                      12,000  market  no
+civic_sir2_95                      12,000  market  no
+civic_r_97                         35,000  market  no    EK9 Type R
+civic_r_97_std                     35,000  market  no    EK9 Type R
+civic_r_98                         35,000  market  no    EK9 Type R
+crx_sir_90                         10,000  market  no
+delsol_sir_92                       5,000  market  no
+integra_r_95                       40,000  market  no    DC2 Type R
+integra_r_98                       40,000  market  no    DC2 Type R
+integra_r_99                       40,000  market  no    DC2 Type R
+prelude_si_vtec_91                  6,000  market  no
+prelude_s_96                        6,000  market  no
+prelude_s_98                        6,000  market  no
+prelude_sir_s_98                    7,000  market  no
+insight_mt_99                      12,000  market  no
+beat_91                             9,000  market  no
+beat_f_92                           9,000  market  no
+beat_z_93                           9,000  market  no
+nsx_r_92                          350,000  market  no    NA1 NSX-R, 483 built
+nsx_r_02                          700,000  market  no    NA2 NSX-R, about 140 built: collector price (above its new price)
+nsx_r_02_std                      700,000  market  no    NA2 NSX-R; collector price, above its new price
+nsx_s_zero_97                     120,000  market  no
+element_03                         17,000  new     yes   US price
+accord_coupe_us_88                  3,000  market  no
+cosmo_sport_67                    180,000  market  no    L10A
+_110s_67                          180,000  market  no    Cosmo Sport L10A
+cosmo_sport_68                    150,000  market  no    L10B
+_110s_68                          150,000  market  no    Cosmo Sport L10B
+carol_360_deluxe_62                10,000  market  no
+rx7_gtx_90                         15,000  market  no
+rx7_gtx_90_std                     15,000  market  no
+rx7_gtx_eu_90                      15,000  market  no
+rx7_rz_92                          50,000  market  no
+rx7_rz_93                          50,000  market  no
+rx7_rz_95                          50,000  market  no
+rx7_rz_96                          50,000  market  no
+rx7_rz_eu_92                       50,000  market  no
+rx7_rz_eu_93                       50,000  market  no
+rx7_rz_eu_95                       50,000  market  no
+rx7_rz_eu_96                       50,000  market  no
+rx7_r_91                           50,000  market  no
+rx7_r_91_std                       50,000  market  no
+rx7_r_93                           50,000  market  no
+rx7_r_s_95                         50,000  market  no
+rx7_rs_96                          50,000  market  no
+rx7_rsr_97                         50,000  market  no
+rx7_r_eu_91                        50,000  market  no
+rx7_r_eu_93                        50,000  market  no
+rx7_r_s_eu_95                      50,000  market  no
+rx7_rs_eu_96                       50,000  market  no
+rx7_rs_98                          50,000  market  no
+rx7_rs_00                          60,000  market  no    collector price (above its new price)
+rx7_rz_00                          70,000  market  no    collector price (above its new price)
+rx7_r_br_01                        70,000  market  no    Bathurst R: collector price (above its new price)
+rx7_spiritr_a_02                   80,000  market  no    Spirit R Type A: collector price (above its new price)
+rx7_spiritr_a_02_std               80,000  market  no    Spirit R Type A; collector price, above its new price
+az1_92                             25,000  market  no
+az1_92_std                         25,000  market  no
+roadster_89                        10,000  market  yes   NA MX-5
+roadster_89_std                    10,000  market  yes   NA MX-5
+mx5_eu_89                          10,000  market  yes   NA MX-5
+miata_us_89                        10,000  market  yes   NA MX-5
+roadster_sspl1_95                  12,000  market  no
+miata_sspl1_95                     12,000  market  no
+mx5_sspl1_95                       12,000  market  no
+roadster_vr_lim_95                 12,000  market  no
+miata_vr_lim_95                    12,000  market  no
+mx5_vr_lim_95                      12,000  market  no
+roadster_vspl2_93                  12,000  market  no
+miata_vspl2_93                     12,000  market  no
+mx5_vspl2_93                       12,000  market  no
+roadster_18rs_98                    8,000  market  no    NB MX-5
+miata_18rs_98                       8,000  market  no    NB MX-5
+mx5_eu_98                           8,000  market  no    NB MX-5
+lantis_coupe_r_93                   4,000  market  no
+mazda_323f_r_93                     3,000  market  no
+demio_glx_99                        2,500  market  no
+atenza_sd_mps_05                   28,000  new     no    Mazdaspeed6, US price
+galant_gto_mr_70                   40,000  market  no
+lancer_1600gsr_73                  25,000  market  no
+lancer_ex_1800gsr_ic_turbo_83      12,000  market  no
+galant_vr4_89                      10,000  market  no
+minica_dungun_zz_89                 4,000  market  no
+lancer_evo_gsr_92                  20,000  market  no
+lancer_evo6_gsr_99                 40,000  market  no
+lancer_evo6_tommi_gsr_00           60,000  market  no    Tommi Makinen Edition: collector price (above its new price)
+lancer_evo6_tommi_gsr_scp_00       60,000  market  no    Tommi Makinen Edition
+lancer_evo8_gsr_03                 30,000  new     yes   US price
+lancer_evo10_gsr_premium_07        34,000  new     no    US price 2008
+mirage_cyborg_zr_97                 5,000  market  no
+fto_gpr_97                          8,000  market  no
+fto_gpr_99                          8,000  market  no
+fto_gpx_94                          7,000  market  no
+fto_gpx_97                          7,000  market  no
+fto_gpx_99                          7,000  market  no
+fto_gr_94                           5,000  market  no
+fto_gr_97                           5,000  market  no
+gto_tt_95                          15,000  market  no
+gto_tt_96                          15,000  market  no
+gto_tt_98                          15,000  market  no
+gto_tt_mr_95                       20,000  market  no
+gto_tt_mr_98                       20,000  market  no
+gto_sr_95                           8,000  market  no
+gto_sr_96                           8,000  market  no
+gto_sr_98                           8,000  market  no
+_3000gt_mr_95                      20,000  market  no
+_3000gt_mr_98                      20,000  market  no
+_3000gt_sl_95                       8,000  market  no
+_3000gt_sl_96                       8,000  market  no
+_3000gt_sl_98                       8,000  market  no
+_3000gt_sr_95                       8,000  market  no
+_3000gt_sr_96                       8,000  market  no
+_3000gt_sr_98                       8,000  market  no
+_3000gt_vr4_us_98                  15,000  market  no
+_3000gt_vr4t_eu_98                 15,000  market  no
+_3000gt_vr4t_us_95                 15,000  market  no
+_3000gt_vr4t_us_96                 15,000  market  no
+eclipse_gt_95                       8,000  market  no
+eagle_talon_esi_97                  4,000  market  no
+legnum_vr4_v_98                     5,000  market  no
+_360_58                            15,000  market  no    Subaru 360
+impreza_22b_98                    300,000  market  yes   22B STi, 424 built
+legacy_gtb_96                       8,000  market  no
+legacy_b4_rsk_98                    7,000  market  no
+impreza_wg_wrx_99                   8,000  market  no
+mira_tr_xx_avar_97                  5,000  market  no
+cuore_tr_xx_avar_97                 5,000  market  no
+move_cx_2wd_95                      2,000  market  no
+move_srxx_2wd_97                    3,000  market  no
+move_srxx_4wd_97                    3,000  market  no
+storia_cx_2wd_98                    2,000  market  no
+storia_cx_4wd_98                    2,000  market  no
+sirion_cx_2wd_98                    2,000  market  no
+sirion_cx_4wd_98                    2,000  market  no
+altoworks_sport_ltd_97              6,000  market  no
+altoworks_rsz_97                    6,000  market  no
+wagon_r_rr_98                       3,000  market  no
+cappuccino_91                      10,000  market  no
+cappuccino_91_std                  10,000  market  no
+cappuccino_95                      10,000  market  no
+cappuccino_95_std                  10,000  market  no
+_117_coupe_68                      30,000  market  no
+piazza_xe_81                       10,000  market  no
+cobra_67                        1,500,000  market  no    Shelby Cobra 427
+cobra_67_std                    1,500,000  market  no    Shelby Cobra 427
+ac_427_sc_66                    2,500,000  market  no    427 S/C
+gt350_r_65                      1,000,000  market  no    GT350R, about 36 built
+corvette_coupe_63                 150,000  market  no    split window
+corvette_l46_350_69                55,000  market  no
+corvette_zr1_90                    25,000  market  no
+camaro_z28_302_69                  90,000  market  no
+camaro_z28_302_69_std              90,000  market  no
+camaro_ss_69                       70,000  market  no
+camaro_irocz_88                    20,000  market  no
+camaro_z28_coupe_97                12,000  market  no
+camaro_ss_00                       27,000  new     yes   US price
+camaro_ss_10                       31,000  new     yes   US price
+chevelle_ss_454_ls6_70            120,000  market  no
+cuda_440_6_71                     150,000  market  no
+charger_440_rt_70                  90,000  market  no
+charger_superbee_426_hemi_71      200,000  market  no
+roadrunner_superbird_70           250,000  market  no
+pontiac_gto_389_348_64             70,000  market  no
+cougar_xr7_67                      30,000  market  no
+buick_gnx_87                      200,000  market  no    GNX, 547 built
+taurus_sho_98                       5,000  market  no
+viper_gts_99                       60,000  market  no
+viper_gts_02                       72,000  new     no    US price
+viper_srt10_coupe_06               86,000  new     no    US price
+saleen_s7_02                      800,000  market  no    collector price (above its new price)
+ford_gt_05                        450,000  market  no    collector price (above its new price)
+ford_gt_no_stripe_05              450,000  market  no    collector price (above its new price)
+ford_gt_06                        450,000  market  no    collector price (above its new price)
+mustang_gt_07                      27,000  new     no    US price
+corvette_z06_06                    66,000  new     yes   US price
+corvette_zr1_09                   104,000  new     yes   US price
+corvette_zr1_09_std               104,000  new     yes   US price
+pontiac_vibe_gt_03                 20,000  new     yes   US price
+crossfire_04                       34,000  new     yes   US price
+_300sl_coupe_54                 1,500,000  market  yes   300SL Gullwing
+_300sl_coupe_54_std             1,500,000  market  yes   300SL Gullwing
+_190e_evo2_91                     300,000  market  no    190E 2.5-16 Evolution II, 502 built
+a160_98                             2,000  market  no
+slk230_komp_98                      6,000  market  no
+sl500_98                           20,000  market  no
+sl600_98                           25,000  market  no
+sl500_02                           86,000  new     yes   US price
+sl600_04                          126,000  new     yes   US price
+cl600_00                          120,000  new     yes   US price
+clk55_00                           70,000  new     no    US price
+e55_amg_02                         77,000  new     yes   US price
+c63_amg_08                         55,000  new     yes   US price
+slr_mclaren_03                    455,000  new     yes   US price
+slr_mclaren_19wheel_09            460,000  new     no
+_2002_turbo_73                    100,000  market  no
+m_coupe_98                         45,000  market  no    Z3 M Coupe
+m3_04                              47,000  new     yes   US price
+m3_csl_03                         150,000  market  no    collector price (above its new price)
+m3_coupe_07                        57,000  new     yes   US price 2008
+m5_05                              81,000  new     yes   US price 2006
+m5_08                              85,000  new     yes   US price
+_330i_05                           38,000  new     no    US price 2006
+_135i_07                           35,000  new     yes   US price 2008
+z4_m_coupe_08                      51,000  new     yes   US price
+quattro_82                         60,000  market  no    Ur-quattro
+s4_98                              15,000  market  no
+s4_03                              47,000  new     yes   US price 2004
+rs4_01                             65,000  new     no    European price
+rs6_02                             85,000  new     no    US price 2003
+rs6_avant_02                       95,000  new     no    European price
+tt_00                              35,000  new     yes   US price
+tt_coupe_32_03                     40,000  new     yes   US price 2004
+tt_coupe_32_03_std                 40,000  new     yes   US price 2004
+tts_coupe_09                       46,000  new     yes   US price
+r8_07                             114,000  new     yes   US price 2008
+r8_v10_09                         146,000  new     yes   US price 2010
+golf_gti_76                        20,000  market  no    Golf GTI Mk1
+golf_r32_3d_03                     30,000  new     yes   US price 2004
+golf_gti_05                        22,000  new     yes   US price 2006
+golf_gti_05_std                    22,000  new     yes   US price 2006
+typ2_t1_sambabus_62               100,000  market  no    Samba bus
+kubelwagen_typ82_44                60,000  market  no
+schwimmwagen_typ166_42            250,000  market  no
+ctr_87                          3,000,000  market  no    RUF CTR Yellowbird, about 29 built
+ctr2_96                         1,500,000  market  no    RUF CTR2
+mini_cooper_02                     17,000  new     yes   US price
+mini_cooper_s_02                   20,000  new     yes   US price
+mini_cooper_s_06                   21,000  new     yes   US price
+mini_cooper_s_07                   22,000  new     yes   US price
+f40_92                          3,000,000  market  yes   Ferrari F40
+mclaren_f1_94                  20,000,000  market  yes   sells for more than the game's 20,000,000 credit limit, so set to the limit
+_512bb_76                         350,000  market  no
+enzo_ferrari_02                 4,000,000  market  yes   collector price (above its new price)
+enzo_ferrari_02_std             4,000,000  market  yes   collector price (above its new price)
+f430_f1_06                        186,000  new     yes   US price
+_430_scuderia_07                  270,000  new     no    US price 2008
+f149_california_08                192,000  new     yes   US price 2009
+_458_italia_09                    230,000  new     yes   US price 2010
+countach_lp400_74               1,500,000  market  no    LP400 Periscopio
+countach_25th_88                  500,000  market  no
+murcielago_lp640_09               320,000  new     no    US price
+murcielago_lp670_4_sv_09          700,000  market  no    collector price (above its new price)
+gallardo_lp560_4_08               200,000  new     yes   US price 2009
+stratos_73                        600,000  market  no    Stratos HF Stradale
+delta_hf_integrale_evo_91          80,000  market  no
+delta_hf_integrale_evo_91_std      80,000  market  no
+giulia_sprint_gta_65              300,000  market  no
+giulia_sprint_s_63                150,000  market  no    Giulia Sprint Speciale
+spider_duetto_66                   50,000  market  no
+_166_25v6_24v_s_98                  5,000  market  no
+_156_25v6_98                        4,000  market  no
+_8c_competizione_08               400,000  market  no    collector price (above its new price)
+_500_f_65                          15,000  market  no
+_500_f_68                          15,000  market  no
+a112_abarth_79                     15,000  market  no
+panda_super_ie_90                   5,000  market  no
+coupe_turboplus_00                 35,000  new     no    Fiat Coupe 20V Turbo Plus, European price
+_500_12_lounge_08                  17,000  new     no    European price
+zonda_c12_00                    3,000,000  market  no    collector price; 5 built
+zonda_c12s_00                   2,000,000  market  no    collector price
+gran_turismo_s_08                 125,000  new     no    US price 2009
+cizeta_v16t_94                  1,000,000  market  no    Cizeta V16T, about 9 built
+alpine_a110_16s_73                110,000  market  no
+_5_turbo_80                       130,000  market  no    Renault 5 Turbo
+_205_t16_85                       550,000  market  no    205 T16 road car, 200 built
+_206_s16_99                         5,000  market  no
+_406_coupe_30_98                    5,000  market  no
+clio_sport_v6_00                   70,000  market  no    Clio V6 phase 1: collector price (above its new price)
+clio_sport_v6_00_std               70,000  market  no    Clio V6 phase 1; collector price, above its new price
+lutecia_sport_v6_01                70,000  market  no    Clio V6 phase 1; collector price, above its new price
+clio_sport_v6_2_03                 80,000  market  no    Clio V6 phase 2: collector price (above its new price)
+lutecia_sport_v6_2_03              80,000  market  no    Clio V6 phase 2; collector price, above its new price
+e_type_coupe_61                   150,000  market  no    E-Type Series 1
+xj220_gt_road_92                  500,000  market  no
+xkr_coupe_99                       15,000  market  no
+s_type_r_02                        59,000  new     yes   US price 2003
+xkr_rperform_02                    90,000  new     no
+xk_coupe_06                        75,000  new     yes   US price 2007
+xfr_10                             80,000  new     yes   US price
+xkr_coupe_10                       96,000  new     yes   US price
+db7_vantage_coupe_00              140,000  new     no    US price
+esprit_v8_se_98                    45,000  market  no
+esprit_v8_gt_98                    45,000  market  no
+esprit_v8_02                       90,000  new     yes   US price
+esprit_v8_02_std                   90,000  new     yes   US price
+esprit_sport350_00                 90,000  new     no    British price
+elise_190_98                       40,000  market  no
+elise2000_00                       35,000  new     no    British price
+elise_111r_04                      40,000  new     yes   US price 2005
+elise_111r_04_std                  40,000  new     yes   US price 2005
+tuscan_speed6_00                   60,000  new     no    British price
+tuscan_speed6_00_std               60,000  new     no    British price
+tamora_02                          55,000  new     no    British price
+tamora_02_std                      55,000  new     no    British price
+cerbera_speed6_97                  30,000  market  no
+caterham_7_fb_02                   40,000  new     no    British price
+interceptor_mk3_74                 60,000  market  no
+spitfire_1500_74                   12,000  market  no
+mgf_vvc_97                          4,000  market  no
+focus_rs_02                        30,000  new     no    British price
+ka_01                              12,000  new     no    British price
+rs200_84                          500,000  market  no    RS200 road car
+opel_tigra_16i_99                   3,000  market  no
+vauxhall_tigra_16i_99               3,000  market  no
+_240_glt_estate_88                  8,000  market  no
+c30_t5_rdesign_08                  27,000  new     no    US price 2009
+coupe_27_v6_01                     20,000  new     no
+tiburon_turbulence_99               3,000  market  no
+dmc12_stage2_04                    60,000  market  no    DeLorean; collector price, above its new price

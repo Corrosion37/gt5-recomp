@@ -14,7 +14,7 @@ enum {
     GT5T_LAPS_TOTAL = 1u << 6,   // laps_total
     GT5T_DELTA = 1u << 7,        // delta_s: a whole lap of this drive is there to compare with
     GT5T_DISTANCE = 1u << 8,     // lap_distance_m: this lap was followed from its start
-    GT5T_WHEELS = 1u << 9,       // slip_brake, slip_drive
+    GT5T_WHEELS = 1u << 9,       // slip_brake, slip_drive, wheel_ms
 };
 
 typedef struct Gt5CarState {
@@ -71,6 +71,9 @@ typedef struct Gt5CarState {
     float total_distance_m;    // metres driven since this car was first seen
     float delta_s;             // GT5T_DELTA: this lap's time minus the reference lap's at the same distance
     uint32_t ref_lap_ms;       // the reference lap's time (the best whole lap of this drive), 0 = none
+
+    float wheel_ms[4];         // [wheels] GT5T_WHEELS: how fast each tyre turns, as m/s at its tread (front left, front
+                               // right, rear left, rear right; the sign of the road's speed under it)
 } Gt5CarState;
 
 #ifdef __cplusplus

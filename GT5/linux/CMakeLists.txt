@@ -69,7 +69,7 @@ if(GT5_CHECK_ONLY)
     endif()
     # The sources the Windows build compiles that this list leaves out on purpose (ship.ps1's $notOnLinux, less the
     # three GT5_LINUX_DETAIL brings): any other src/gt5_*.cpp of GT5/CMakeLists.txt missing here stops the check.
-    set(GT5_WINDOWS_ONLY gt5_governor.cpp gt5_threadstats.cpp gt5_ticks.cpp gt5_volread.cpp gt5_rigstate.cpp)
+    set(GT5_WINDOWS_ONLY gt5_governor.cpp gt5_bspeclight.cpp gt5_threadstats.cpp gt5_ticks.cpp gt5_volread.cpp gt5_rigstate.cpp gt5_texcars.cpp)
     if(EXISTS "${GT5_DIR}/CMakeLists.txt")
         file(READ "${GT5_DIR}/CMakeLists.txt" _chk_win)
         file(READ "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt" _chk_lin)
@@ -167,6 +167,8 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_cockpit.cpp"
     "${GT5_DIR}/src/gt5_headtrack.cpp"
     "${GT5_DIR}/src/gt5_hud.cpp"
+    "${GT5_DIR}/src/gt5_hud_layout.cpp"
+    "${GT5_DIR}/src/gt5_spotter.cpp"
     "${GT5_DIR}/src/gt5_units.cpp"
     "${GT5_DIR}/src/gt5_telemetry.cpp"
     "${GT5_DIR}/src/gt5_freecam.cpp"
@@ -175,6 +177,7 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_glyphs.cpp"
     "${GT5_DIR}/src/gt5_moddata.cpp"
     "${GT5_DIR}/src/gt5_carstats.cpp"
+    "${GT5_DIR}/src/gt5_grip.cpp"
     "${GT5_DIR}/src/gt5_discord.cpp"
     "${GT5_DIR}/src/gt5_music.cpp"
     "${GT5_DIR}/src/gt5_mirror.cpp"
@@ -190,6 +193,7 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_savever.cpp"
     "${GT5_DIR}/src/gt5_framerate.cpp"
     "${GT5_DIR}/src/gt5_cpus.cpp"
+    "${GT5_DIR}/src/gt5_sunglare.cpp"
     "${GT5_DIR}/src/gt5_glyph_art.c"
     # pthread_create with a second try at a bigger stack: SDL 2.30.0's PulseAudio thread asks for less than
     # this program's smallest and the game hung on a black screen (GitHub #20, 24 Nov 2026)
@@ -220,7 +224,8 @@ endif()
 # job linux, 10 Dec 2026): not yet run in a race on Linux.
 # GT5_LINUX_DETAIL: the Detail settings of GT5/settings.sh (PS3_CAR_DETAIL, PS3_WORLD_DETAIL, PS3_CAR_NO_SHADOW,
 #   PS3_CAR_NO_REFLECT, PS3_SHADOW_DIST / CASCADES / RATE, PS3_LIGHT_SHADOWS, PS3_NO_CROWD, PS3_NO_WINDOW_FX ...):
-#   src/gt5_carlod.cpp, gt5_carshadow.cpp and gt5_envshadow.cpp. With their settings unset they change nothing.
+#   src/gt5_carlod.cpp (with gt5_shadowreach.cpp), gt5_carshadow.cpp and gt5_envshadow.cpp. With their settings unset
+#   they change nothing.
 #   Without them those settings do nothing on Linux. (Automatic detail, gt5_governor.cpp, stays Windows-only.)
 # GT5_PPU_NATIVE: the build-time hooks and native PPU functions of src/native/ppu_natives.txt (the block near the end).
 #   Without it these do nothing on Linux: mod files that replace a game file, car-stats mods, Cars in a race and No car
@@ -236,6 +241,7 @@ endif()
 if(GT5_LINUX_DETAIL)
     target_sources(gt5 PRIVATE
         "${GT5_DIR}/src/gt5_carlod.cpp"
+        "${GT5_DIR}/src/gt5_shadowreach.cpp"   # [reach] read by gt5_carlod.cpp
         "${GT5_DIR}/src/gt5_carshadow.cpp"
         "${GT5_DIR}/src/gt5_envshadow.cpp")
     message(STATUS "Detail settings: built in (GT5_LINUX_DETAIL)")

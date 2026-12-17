@@ -47,6 +47,8 @@
 // GT5_MODS_DUMP=1: every file the game itself loads this way is written, as the game got it (unpacked), to
 // GT5\mods_dump\<path>, once per start: play the part you want to change, then copy a file from there into a mod's
 // files folder and edit it. Those are the game's own files: they stay on your PC.
+// GT5_SOUND_ORIGINAL=<engine sound numbers>: with the GT5 Sound mod on, those cars' engine sounds are the game's own
+// again (see [sndorig] below; the launcher's Mods page, Original sounds...).
 // GT5_MODS_DUMP=1 or GT5_MODS_DUMP=paths: GT5\mods_dump\paths.txt names every file of the volume the game opened this
 // start, in the order it first did, with how ("whole": loaded whole, the dump has it; "size": its size was asked;
 // "open": opened by its path (every file is); one with "open" and not "whole" is streamed or read in pieces, and
@@ -91,6 +93,12 @@ extern "C" void gt5_music_library_seen(const unsigned char* p, uint64_t size);
 #ifdef _WIN32
 extern "C" int gt5_rig_path_watch(void);                    // gt5_rigstate.cpp [rig]: GT5_RIG=1, the test rig's feed
 extern "C" void gt5_rig_path_seen(const char* path);
+extern "C" int gt5_heavy_path_watch(void);                  // gt5_governor.cpp [heavy]: GT5_HEAVY_TRACKS, the track loaded
+extern "C" void gt5_heavy_path_seen(const char* p, size_t max);
+extern "C" int gt5_texcars_path_watch(void);                // gt5_texcars.cpp [wtex]: PS3_TEX_DUMP=1, whose texture
+extern "C" void gt5_texcars_path_seen(const char* path);
+extern "C" int gt5_stdcockpit_on(void);                     // gt5_carstats.cpp [stdcockpit]: GT5_STD_COCKPIT=1
+extern "C" int gt5_stdcockpit_alias(const char* key, char* out, size_t cap);
 #endif
 extern "C" const gt5_func_entry function_table[];
 extern "C" const uint64_t function_table_count;
@@ -157,6 +165,10 @@ std::atomic<bool> g_fetched;     // GT5_MODS_FETCH has run (once, after the game
 // failed): the path lookup that load makes next, on this thread, is then not sent to the mod's file either, so the
 // game reads its own as the log says (and never the mod's file cut to its buffer). Set and cleared around one load.
 thread_local const File* t_own;
+// [sndorig] the original engine sounds (sound_originals() below)
+std::vector<uint32_t> g_snd_keep;              // Sound mod off: the sound numbers whose files are kept this start
+std::atomic<bool> g_snd_kept;                  // keep_originals() has run
+std::unordered_set<std::string> g_snd_keys;    // Sound mod on: the kept files served (streamed without GT5_MODS_STREAM)
 std::mutex g_said_mu;
 std::unordered_set<std::string> g_said, g_dumped;
 
@@ -350,6 +362,7 @@ void mirror()
         ec.clear();
         roots++;
         for (const auto& kv : g_files) {
+            if (!g_stream && !g_snd_keys.count(kv.first)) continue;   // [sndorig] streamed files off: only those
             const auto to = root / std::filesystem::path(kv.first);
             std::filesystem::create_directories(to.parent_path(), ec);
             std::filesystem::create_hard_link(kv.second.host, to, ec);
@@ -368,6 +381,135 @@ void mirror()
     else
         fprintf(stderr, "[modfiles] streamed files: %zu file(s) set out for the game's own reader in %zu data folder(s)"
                         "%s\n", made, roots, g_mirrored ? "" : " (not all: streamed files stay the game's own)");
+}
+
+// [sndorig] The GT5 Sound mod (Lunard's; the launcher installs it over the Master Mod, install_mod.ps1 -Addon) adds
+// 4,942 files to the game's data folder (hdd0\game\<title>\USRDIR\PDIPFS) and replaces one: K/4D, the head of the
+// volume's index, which leads to its own index. So with the Sound mod on, every path it changed leads to its file,
+// and the game's own files are still there but no path leads to them; with it off (the launcher puts K/4D back) every
+// path leads to the game's own file again. Both indexes are read only by the game (and only one per start), so the
+// game's own sound of a car can't be found while the Sound mod is on: it is kept once, at a start with the Sound mod
+// off, and served by path at the starts with it on.
+// A car's engine sound is a number, the first word of its ENGINE row (gt5_carstats.cpp's engine_sound; the
+// launcher has it from mods\car_specs.txt). The game builds the paths "carsound/engine/%05d%s" and
+// "carsound/%s/%05d%s" from it (Europe 1.00 0x004EC6C4 / 0x004EC890; the folder is one of normal0..3, turbo0..3, the
+// table at 0x0179420C), %s the engine sound interface's extension, ".esgx" (the string beside
+// PDIEXT::SOUND::EngineInterfaceSgx's type name). Both are tried, in all nine folders.
+//   GT5_SOUND_ORIGINAL=<number>,<number>...   (the launcher's Original sounds window writes it)
+// Sound mod off (no "addon: GT5_Sound_mod" in USRDIR\addon_installed.txt): at the game's first own load, each of
+// those files the game has is loaded through its own load function (as GT5_MODS_FETCH does) and written to
+// GT5\sounds_original\carsound\<folder>\<number>.esgx, unless it is there already. Sound mod on: the files kept there
+// are handed to the game in place of the Sound mod's, as a mod's files are (both parts; streamed here even without
+// GT5_MODS_STREAM=1, only these files). A mod's own file of the same path wins. Cars sharing an engine sound number
+// change together. Not tried in a game: whether the Sound mod changed these paths at all (and not, say, the sound
+// numbers in the car database, or a shared bank), and that the game's sound streaming opens them by this lookup.
+const char kSndDir[] = "sounds_original";
+const char* const kSndFolders[] = {"engine", "normal0", "normal1", "normal2", "normal3", "turbo0", "turbo1", "turbo2", "turbo3"};
+
+std::string snd_key(const char* folder, uint32_t id)
+{
+    char b[64];
+    snprintf(b, sizeof b, "carsound/%s/%05u.esgx", folder, (unsigned)id);
+    return b;
+}
+
+// The GT5 Sound mod: 1 on in a data folder of the game's, 0 not, -1 no data folder.
+int sound_mod_on()
+{
+    std::error_code ec;
+    const char* hr = getenv("PS3_HDD0_ROOT");
+    const std::filesystem::path games = std::filesystem::path(hr && *hr ? hr : "hdd0") / "game";
+    int found = -1;
+    for (std::filesystem::directory_iterator it(games, ec), end; !ec && it != end; it.increment(ec)) {
+        const auto usr = it->path() / "USRDIR";
+        if (!std::filesystem::is_directory(usr / "PDIPFS", ec)) continue;
+        if (found < 0) found = 0;
+        FILE* fp = open_rb(usr / "addon_installed.txt");
+        if (!fp) continue;
+        char line[256];
+        while (fgets(line, sizeof line, fp)) {
+            size_t n = strlen(line);
+            while (n && (line[n - 1] == '\n' || line[n - 1] == '\r' || line[n - 1] == ' ')) line[--n] = 0;
+            if (strcmp(line, "addon: GT5_Sound_mod") == 0) found = 1;
+        }
+        fclose(fp);
+    }
+    return found;
+}
+
+void sound_originals(bool alias)
+{
+    const char* v = getenv("GT5_SOUND_ORIGINAL");
+    if (!v || !*v) return;
+    std::vector<uint32_t> ids;
+    for (const char* q = v; *q;) {
+        if (*q < '0' || *q > '9') { q++; continue; }
+        char* e = nullptr;
+        const unsigned long n = strtoul(q, &e, 10);
+        if (n >= 1 && n <= 99999 && std::find(ids.begin(), ids.end(), (uint32_t)n) == ids.end()) ids.push_back((uint32_t)n);
+        q = e;
+    }
+    if (ids.empty()) return;
+    const int on = sound_mod_on();
+    std::error_code ec;
+    if (on < 0) {
+        fprintf(stderr, "[sound-original] the game's data folder is not there yet: nothing to do for %zu engine sound(s)\n",
+                ids.size());
+        return;
+    }
+    if (on == 0) {   // the game's own index: keep what isn't kept yet
+        for (uint32_t id : ids) {
+            bool have = false;
+            for (const char* f : kSndFolders)
+                have = have || std::filesystem::is_regular_file(std::filesystem::path(kSndDir) / snd_key(f, id), ec);
+            if (!have) g_snd_keep.push_back(id);
+        }
+        if (g_snd_keep.empty())
+            fprintf(stderr, "[sound-original] the GT5 Sound mod is off: the game's own sounds of all %zu engine sound(s) "
+                            "are kept already (GT5\\sounds_original)\n", ids.size());
+        else
+            fprintf(stderr, "[sound-original] the GT5 Sound mod is off: the game's own sounds of %zu engine sound(s) are "
+                            "kept this start (GT5\\sounds_original), for the starts with the Sound mod on\n",
+                    g_snd_keep.size());
+        return;
+    }
+    if (!alias) {
+        fprintf(stderr, "[sound-original] the GT5 Sound mod is on, but this build can't hand the game other sound files "
+                        "(its path lookup is not hooked): the Sound mod's sounds are used\n");
+        return;
+    }
+    size_t served = 0, missing = 0;
+    std::string none;
+    for (uint32_t id : ids) {
+        size_t n = 0;
+        for (const char* f : kSndFolders) {
+            const std::string key = snd_key(f, id);
+            const std::filesystem::path host = std::filesystem::path(kSndDir) / key;
+            if (!std::filesystem::is_regular_file(host, ec)) continue;
+            const uint64_t size = (uint64_t)std::filesystem::file_size(host, ec);
+            if (ec || size == 0 || size > kMaxFile) { ec.clear(); continue; }
+            auto have = g_files.find(key);
+            if (have != g_files.end()) {
+                fprintf(stderr, "[sound-original] %s: the mod %s has this file: its file is used\n", key.c_str(),
+                        have->second.mod.c_str());
+                n++;
+                continue;
+            }
+            g_files[key] = File{host, size, "original-sound"};
+            g_snd_keys.insert(key);
+            n++;
+            served++;
+        }
+        if (!n) {
+            missing++;
+            if (none.size() < 200) none += (none.empty() ? "" : ", ") + std::to_string(id);
+        }
+    }
+    fprintf(stderr, "[sound-original] the GT5 Sound mod is on: %zu file(s) of %zu engine sound(s) are the game's own%s\n",
+            served, ids.size() - missing, served && !g_stream ? " (streamed: only these files)" : "");
+    if (missing)
+        fprintf(stderr, "[sound-original] not kept yet: %s. Turn the Sound mod off, start the game once and turn it on "
+                        "again (the launcher's Mods page)\n", none.c_str());
 }
 
 void collect()
@@ -448,6 +590,7 @@ void collect()
         fprintf(stderr, "[modfiles] %s on: %zu file(s) (%s)\n", name.c_str(), n, env.c_str());
         if (n) mods++;
     }
+    sound_originals(alias);   // [sndorig] after the mods: a mod's file of the same path wins
     if (!g_files.empty() || refused)
         fprintf(stderr, "[modfiles] %zu file(s) from %zu mod(s) ready to replace the game's own (%zu left out)\n", g_files.size(),
                 mods, refused);
@@ -459,7 +602,7 @@ void collect()
     if (!g_files.empty()) {
         if (stream_off)
             fprintf(stderr, "[modfiles] streamed files: off (GT5_MODS_STREAM=1 turns them on): a mod's files are used where the game "
-                            "loads them whole\n");
+                            "loads them whole%s\n", g_snd_keys.empty() ? "" : " (the original sounds' are streamed)");
         else if (!alias)
             fprintf(stderr, "[modfiles] streamed files: the game's path lookup is not hooked in this build: a mod's files "
                             "are used where the game loads them whole\n");
@@ -467,7 +610,7 @@ void collect()
             fprintf(stderr, "[modfiles] streamed files: the path lookup at 0x%08X is hooked (pinned by %s)\n", alias_at,
                     alias_how ? "the game's code" : "the lifted text");
     }
-    if (g_stream) mirror();   // with no files mod on: only a gt5mods folder left from an earlier start goes
+    if (g_stream || !g_snd_keys.empty()) mirror();   // with no files mod on: only a gt5mods folder left from an earlier start goes
 }
 
 const File* find(uint64_t path_ea, std::string* key)
@@ -611,6 +754,67 @@ void fetch_all(ppu_context* ctx)
     call(ctx, free_fn, rel->free_.addr, rel->toc, mem, 0);
 }
 
+// [sndorig] With the Sound mod off: the game's own engine sound files of the numbers asked for, loaded through the
+// game's load function (as fetch_all) and written to GT5\sounds_original. Once, right after the game's first own load.
+void keep_originals(ppu_context* ctx)
+{
+    const Release* rel = g_rel;
+    void (*alloc_fn)(ppu_context*) = rel ? lifted(rel->alloc.addr) : nullptr;
+    void (*free_fn)(ppu_context*) = rel ? lifted(rel->free_.addr) : nullptr;
+    void (*load_fn)(ppu_context*) = rel ? lifted(rel->load.addr) : nullptr;
+    void (*stat_fn)(ppu_context*) = rel ? lifted(rel->stat.addr) : nullptr;
+    if (!alloc_fn || !free_fn || !load_fn || !stat_fn) {
+        fprintf(stderr, "[sound-original] keeping the game's own sounds: not on this release of the game\n");
+        return;
+    }
+    const uint32_t mem = (uint32_t)call(ctx, alloc_fn, rel->alloc.addr, rel->toc, 0x400, 1);
+    if (mem < kLo || mem >= kHi) return;
+    std::error_code ec;
+    size_t kept = 0;
+    for (uint32_t id : g_snd_keep) {
+        size_t n = 0;
+        for (const char* folder : kSndFolders) {
+            const std::string key = snd_key(folder, id), path = "/" + key;
+            if (g_files.count(key)) continue;   // a mod's file: not the game's own
+            memset(vm_base + mem, 0, 0x400);
+            memcpy(vm_base + mem + 0x80, path.c_str(), path.size() + 1);
+            call(ctx, stat_fn, rel->stat.addr, rel->toc, mem, mem + 0x80);
+            const uint64_t size = (uint64_t)rd32(mem + 0x10) << 32 | rd32(mem + 0x14);
+            if (rd32(mem) != 0 || size == 0 || size > kMaxFile) continue;   // not one of this car's
+            memset(vm_base + mem, 0, 0x80);
+            call(ctx, load_fn, rel->load.addr, rel->toc, mem, mem + 0x80, 0, mem + 0x40, mem + 0x50, 1);
+            const uint32_t buf = rd32(mem + 0x20);
+            const uint64_t got = (uint64_t)rd32(mem + 0x10) << 32 | rd32(mem + 0x14);
+            if (rd32(mem) != 0 || buf < kLo || buf >= kHi || got == 0 || got > kMaxFile || buf + got > kHi) {
+                fprintf(stderr, "[sound-original] %s: the game could not load it\n", key.c_str());
+                continue;
+            }
+            const unsigned char* b = vm_base + buf;
+            bool ok = !(got >= 4 && b[0] == 0xC5 && b[1] == 0xEE && b[2] == 0xF7 && b[3] == 0xFF);   // packed: not kept
+            const std::filesystem::path out = std::filesystem::path(kSndDir) / key;
+            std::filesystem::path tmp = out;
+            tmp += ".part";
+            if (ok) {
+                std::filesystem::create_directories(out.parent_path(), ec);
+                ec.clear();
+                FILE* fp = fopen(tmp.string().c_str(), "wb");
+                ok = fp && fwrite(b, 1, (size_t)got, fp) == (size_t)got;
+                if (fp && fclose(fp) != 0) ok = false;
+                if (ok) std::filesystem::rename(tmp, out, ec);
+                if (!ok || ec) { std::filesystem::remove(tmp, ec); ok = false; }
+            }
+            call(ctx, free_fn, rel->free_.addr, rel->toc, buf, 0);
+            fprintf(stderr, ok ? "[sound-original] kept the game's own %s (%llu bytes)\n"
+                               : "[sound-original] %s (%llu bytes) could not be kept\n",
+                    key.c_str(), (unsigned long long)got);
+            if (ok) { n++; kept++; }
+        }
+        if (!n) fprintf(stderr, "[sound-original] the game has no carsound/<folder>/%05u.esgx: nothing kept for it\n", (unsigned)id);
+    }
+    call(ctx, free_fn, rel->free_.addr, rel->toc, mem, 0);
+    fprintf(stderr, "[sound-original] %zu file(s) kept for %zu engine sound(s)\n", kept, g_snd_keep.size());
+}
+
 // Once the game is loaded and before it runs: the mods' files are read and set out (mirror()) here, not at the game's
 // first path lookup, where it holds its device list's lock.
 void modfiles_loaded() { std::call_once(g_once, collect); }
@@ -723,6 +927,10 @@ extern "C" void gt5_hook_modfile_load(ppu_context* ctx, uint64_t r3, uint64_t r4
     if (events < 0) events = gt5_modevents_count() > 0;
     const bool cars = race_cars_wanted() != 0;                          // PS3_RACE_CARS (the menu can change it)
     if (g_dump && g_rel && !g_fetched.exchange(true)) fetch_all(ctx);   // its own loads come back here: the flag is set
+    if (!g_snd_keep.empty() && !g_snd_kept.exchange(true)) {   // [sndorig]
+        if (g_rel) keep_originals(ctx);
+        else fprintf(stderr, "[sound-original] keeping the game's own sounds: not on this release of the game\n");
+    }
     const bool songs = gt5_music_library_wanted() != 0;                 // [shops3] until the list of songs was read
     if ((!g_dump && !g_list && !events && !cars && !songs) || r5 != 0) return;
     const uint32_t result = (uint32_t)r3;
@@ -755,6 +963,24 @@ extern "C" void gt5_hook_modfile_alias(ppu_context* ctx, uint64_t r3, uint64_t r
         const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
         if (!p.empty()) gt5_rig_path_seen(p.c_str());
     }
+    if (gt5_heavy_path_watch() && vm_base && r3 >= kLo && r3 < kHi)   // [heavy] crs/<code>.*: the track a race loads
+        gt5_heavy_path_seen((const char*)vm_base + (uint32_t)r3, (size_t)(kHi - (uint32_t)r3));
+    if (gt5_texcars_path_watch()) { // [wtex] the car whose files load, for the saved textures' owners.txt
+        const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
+        if (!p.empty()) gt5_texcars_path_seen(p.c_str());
+    }
+    if (gt5_stdcockpit_on()) {      // [stdcockpit] a standard car's interior or dials: a premium car's (a mod's file wins)
+        const uint64_t asked = ctx->gpr[3] ? r4 : r3;
+        const std::string key = guest_path(asked);
+        char to[96];
+        const uint32_t buf = (uint32_t)r4, cap = (uint32_t)r5;
+        if (!key.empty() && !(g_mirrored && g_files.count(key)) && gt5_stdcockpit_alias(key.c_str(), to, sizeof to) &&
+            buf >= kLo && buf < kHi && cap <= 0x1000 && strlen(to) + 1 <= cap) {
+            memcpy(vm_base + buf, to, strlen(to) + 1);
+            ctx->gpr[3] = r4;
+            return;
+        }
+    }
 #endif
     if (!g_paths && !g_mirrored && !g_list) return;
     const uint64_t asked = ctx->gpr[3] ? r4 : r3;   // what the game goes on with
@@ -772,6 +998,7 @@ extern "C" void gt5_hook_modfile_alias(ppu_context* ctx, uint64_t r3, uint64_t r
     if (!g_mirrored) return;
     auto it = g_files.find(key);
     if (it == g_files.end() || &it->second == t_own) return;   // t_own: that load reads the game's own file
+    if (!g_stream && !g_snd_keys.count(key)) return;            // [sndorig] streamed files off: only the original sounds
     const uint32_t buf = (uint32_t)r4, cap = (uint32_t)r5;
     const std::string to = "/APP_DATA_RAW/gt5mods/" + key;
     if (buf < kLo || buf >= kHi || cap > 0x1000 || to.size() + 1 > cap) return;

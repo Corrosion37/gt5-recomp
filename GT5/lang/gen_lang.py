@@ -29,7 +29,7 @@ SETTINGS = first(os.path.join(os.path.dirname(BASE), "runtime", "runtime", "sett
                  os.path.join(BASE, "runtime", "runtime", "settings"),
                  os.path.join(GT5, "deps", "ps3recomp", "runtime", "settings"),
                  os.path.join(BASE, "ps3recomp", "runtime", "settings"))
-MENU = [os.path.join(GT5, "src", "menu", n) for n in ("gt5_menu_ui.cpp", "gt5_menu.cpp", "gt5_binds.c")] + \
+MENU = [os.path.join(GT5, "src", "menu", n) for n in ("gt5_menu_ui.cpp", "gt5_menu.cpp", "gt5_binds.c", "gt5_hud_edit_ui.h", "gt5_photo.cpp", "gt5_camera_path.cpp", "gt5_menu_wlook.cpp", "gt5_drift_ui.cpp")] + \
        [os.path.join(SETTINGS, n) for n in ("gt5_settings_table.h", "gt5_settings.c")]
 HEADER = os.path.join(GT5, "src", "menu", "gt5_lang_data.h")
 # code, name in its own language: the order the launcher and the menu list them in

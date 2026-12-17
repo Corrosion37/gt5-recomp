@@ -16,18 +16,20 @@ window, then **Play**.
   full screen or a window, the monitor it opens on (with two or more), screen shape (ultrawide), frame rate
   (60 or 30) and [asynchronous shader loading](FAQ.md#shaders).
 - **Detail:** for [slow PCs](FAQ.md#slow-pc): one setting from Original down to 1999, and each part of it on its own
-  (cars in a race, car and track detail, shadows, reflections, mirror, spectators, resolution, textures).
+  (cars in a race, car and track detail, shadows, reflections, mirror, spectators, resolution, textures), and
+  under them **More speed options**, closed until you open it (lighter detail on heavy tracks, draw distance, texture
+  sharpness at an angle).
 - **Controls:** trigger layout, steering wheel, force feedback, [mouse steering](CONTROLS.md#mouse-steering),
   [keyboard keys](CONTROLS.md#keyboard-keys).
 - **Game:** [cockpit and outside camera](FAQ.md#cockpit-view), [player name](FAQ.md#player-name), language, volume,
   speakers ([stereo, 5.1 or 7.1](FAQ.md#surround)).
 - **Mods:** the mods in `GT5\mods` with their settings and their order ([install one from a zip, find one
-  other players have shared, or share yours](MODS-AND-SAVES.md#sharing-mods)), [save backups](MODS-AND-SAVES.md#save-backups) (with
-  [credits and levels](MODS-AND-SAVES.md#save-edit), [licences](MODS-AND-SAVES.md#licence-edit), [B-Spec drivers' names](MODS-AND-SAVES.md#driver-names) and [garage and gifts](MODS-AND-SAVES.md#garage-edit)), [RPCS3's community patches](MODS-AND-SAVES.md#rpcs3-patches), the
+  other players have shared, or share yours](MODS-AND-SAVES.md#sharing-mods)), [save backups](MODS-AND-SAVES.md#save-backups) and [save profiles](MODS-AND-SAVES.md#save-profiles) (with
+  [credits and levels](MODS-AND-SAVES.md#save-edit), [licences](MODS-AND-SAVES.md#licence-edit), [B-Spec drivers' names](MODS-AND-SAVES.md#driver-names), [garage and gifts](MODS-AND-SAVES.md#garage-edit) and [the career](MODS-AND-SAVES.md#career)), [RPCS3's community patches](MODS-AND-SAVES.md#rpcs3-patches), the
   [Master Mod](GAME-VERSIONS.md#game-mods) and other mods for the game's files (with the Master Mod's Debug Cam add-on as a
   tick), texture packs, **Car stats** (a car's weight, power, torque, rev limit, drag, weight split and
-  price; [MODDING.md](../MODDING.md) has the details), **Events** (prize money, experience and laps for every
-  event of the career), mods that bring their own copy of a file of the game
+  price; [MODDING.md](../MODDING.md) has the details), **Events** (prize money, experience, laps, the opponents' skill and
+  the game's catch-up for every event of the career, and grid or rolling starts for the A-Spec races), mods that bring their own copy of a file of the game
   (a `files` folder in the mod; [MODDING.md](../MODDING.md#3-game-code-mods-gt5mods)), and [Course Maker tracks](MODS-AND-SAVES.md#course-maker-tracks) to export and import.
 - **LAN play:** [racing other PCs on your network](LAN.md#lan-play).
 - **Updates:** your version, your channel's release and what changed. **Update now** installs it; the

@@ -365,6 +365,19 @@ def cmd_list(args):
     sys.stdout.write("\n")
 
 
+def cmd_courses(args):
+    """The save's courses by code: {"<code>": {"label", "reverse", "name"}}. The launcher's Laps to Discord window
+    names a lap's course with it (the game writes the code in GT5/laps/laps.txt)."""
+    save = open_save(args)
+    try:
+        courses, _ = names(save)
+    except Fail:
+        courses = {}
+    json.dump({str(code): {"label": label, "reverse": bool(rev), "name": course_title(label, rev)}
+               for code, (label, rev) in courses.items() if label}, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+
+
 def parse_slot(text):
     m = re.fullmatch(r"(?:replay)?0*(\d{1,6})(?:\.dat)?", str(text).strip(), re.I)
     if not m or int(m.group(1)) < 1:
@@ -585,7 +598,7 @@ def cmd_download(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="ghosts.py", description="List, share and add GT5 ghost laps.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn, params in (("list", cmd_list, ()), ("export", cmd_export, ("slot", "file")),
+    for name, fn, params in (("list", cmd_list, ()), ("courses", cmd_courses, ()), ("export", cmd_export, ("slot", "file")),
                              ("import", cmd_import, ("file",)), ("remove", cmd_remove, ("slot",)),
                              ("info", cmd_info, ("file",)),
                              ("upload", cmd_upload, ("slot",)), ("download", cmd_download, ("code",)),

@@ -32,6 +32,15 @@
 //
 // GT5_FREECAM_PROBE=1 (tests): the wrappers from the start, and a "[freecam-probe]" line a second for each
 // adapter the game asks: how often each of the four ran, where its camera is, and the status behind it.
+//
+// [photo] Photo Mode (src/menu/gt5_photo.cpp) gives the free camera a point of a lens's opening and a fraction
+// of a pixel (gt5_freecam_lens): the eye moves by that much in its own right and up directions and the picture
+// is shifted so that the plane at the focus distance stays where it was (gt5_photo_math.h has the arithmetic).
+// The point is taken up at the first view or projection the game asks for in a frame and kept for the whole
+// frame, so one picture never mixes two. gt5_freecam_moves() counts the steps that moved, turned or zoomed the
+// camera (the photo starts again then). [campath] The camera path (src/menu/gt5_camera_path.cpp) can drive the
+// camera instead of the keys (gt5_freecam_driver). Z and C (the controller's d-pad left and right) tilt it.
+// None of this does anything until Photo Mode or a camera path is used; a build without the menu has neither.
 #include <atomic>
 #include <chrono>
 #include <math.h>
@@ -41,6 +50,7 @@
 #include <string.h>
 
 #include "ppu_context.h"
+#include "gt5_photo_math.h"
 
 extern "C" unsigned char* vm_base;
 extern "C" void ps3_on_loaded(void (*fn)(void));
@@ -80,6 +90,7 @@ const double kFovMin = 5.0, kFovMax = 120.0;
 const double kPi = 3.14159265358979323846;
 const double kStaleS = 1.5;          // the race view gone this long: the free camera lets go
 const double kStepS = 0.008;         // a new camera position at most this often (a frame's passes share one)
+const double kRollRad = 0.8;         // [photo] radians a second of tilt, a key held
 
 uint32_t s_opd[NSLOT], s_code[NSLOT];
 void (*s_fn[NSLOT])(ppu_context*);
@@ -251,8 +262,17 @@ std::atomic<unsigned> s_pad_trig{0};    // l2 | r2 << 8
 unsigned s_pad_prev;
 int s_said_missing;
 int s_follow_said;
+// [photo] The lens point asked for (any thread, under the lock) and the one this frame's pictures use.
+struct Lens { double ox = 0.0, oy = 0.0, focus = 0.0, jx = 0.0, jy = 0.0; };
+Lens s_lens_want, s_lens;
+double s_lens_t = -1.0;                 // now_s() the point was last taken up
+int s_proj_said;
+std::atomic<unsigned> s_moves{0};       // steps that moved, turned or zoomed the camera
+// [campath] The camera path, when it drives: 1 and the pose (x y z, yaw pitch roll, fov) for this step.
+std::atomic<int (*)(double, double*)> s_driver{nullptr};
 
-enum Keys : unsigned { K_FWD = 1, K_BACK = 2, K_LEFT = 4, K_RIGHT = 8, K_UP = 16, K_DOWN = 32, K_FAST = 64, K_SLOW = 128 };
+enum Keys : unsigned { K_FWD = 1, K_BACK = 2, K_LEFT = 4, K_RIGHT = 8, K_UP = 16, K_DOWN = 32, K_FAST = 64, K_SLOW = 128,
+                       K_ROLL_L = 256, K_ROLL_R = 512 };
 
 // The eye's rows from yaw, pitch and roll: forward f, right r, up u, back = -f. Yaw 0 looks along -z, yaw
 // turns left about +y, pitch looks up, roll turns the picture about the forward axis.
@@ -299,7 +319,9 @@ void view_from_pose(float v[16])
     double r[3], u[3], b[3];
     axes(s_yaw, s_pitch, s_roll, r, u, b);
     const double* R[3] = {r, u, b};
-    const double p[3] = {s_px, s_py, s_pz};
+    // [photo] the eye at this frame's point of the lens (0, 0 without Photo Mode)
+    const double p[3] = {s_px + s_lens.ox * r[0] + s_lens.oy * u[0], s_py + s_lens.ox * r[1] + s_lens.oy * u[1],
+                         s_pz + s_lens.ox * r[2] + s_lens.oy * u[2]};
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) v[i * 4 + j] = (float)R[j][i];
         v[i * 4 + 3] = 0.0f;
@@ -351,13 +373,46 @@ double trigger(int v)   // 0..255 -> 0..1 past a small dead zone (a resting trig
     return t <= 0.06 ? 0.0 : (t - 0.06) / 0.94;
 }
 
-// One step of flying, up to now (under the lock).
+// [photo] The lens point for this frame: taken up by the first view or projection asked for after kStepS, kept
+// for the rest of the frame (under the lock).
+void lens_take(double now)
+{
+    if (s_lens_t >= 0.0 && now - s_lens_t < kStepS && now >= s_lens_t) return;
+    s_lens_t = now;
+    s_lens = s_lens_want;
+}
+
+void fly(double now, double dt);
+
+// One step of flying, up to now (under the lock). [photo] A step that changes where the camera is, where it
+// looks or its zoom is counted (gt5_freecam_moves). [campath] A camera path that plays drives it instead.
 void step(double now)
 {
     double dt = s_last_step < 0.0 ? 0.0 : now - s_last_step;
     s_last_step = now;
     if (dt < 0.0) dt = 0.0;
     if (dt > 0.1) dt = 0.1;                                  // a hitch doesn't throw the camera across the track
+    const double was[7] = {s_px, s_py, s_pz, s_yaw, s_pitch, s_roll, s_fov};
+    double pose[7];
+    int (*drv)(double, double*) = s_driver.load(std::memory_order_acquire);
+    if (drv && drv(now, pose)) {
+        s_px = pose[0]; s_py = pose[1]; s_pz = pose[2];
+        s_yaw = pose[3]; s_pitch = pose[4]; s_roll = pose[5];
+        s_fov = pose[6] < kFovMin ? kFovMin : pose[6] > kFovMax ? kFovMax : pose[6];
+        s_mouse_dx.store(0); s_mouse_dy.store(0); s_wheel.store(0); s_reset.store(0);   // the input waits
+        s_pad_prev = (unsigned)((s_pad.load(std::memory_order_relaxed) >> 8) & 0xFFFF);
+    } else {
+        fly(now, dt);
+    }
+    const double is[7] = {s_px, s_py, s_pz, s_yaw, s_pitch, s_roll, s_fov};
+    for (int i = 0; i < 7; i++)
+        if (is[i] != was[i]) { s_moves.fetch_add(1, std::memory_order_relaxed); break; }
+}
+
+// The keys, the mouse and the controller (under the lock).
+void fly(double now, double dt)
+{
+    (void)now;
     const unsigned k = s_keys.load(std::memory_order_relaxed);
     const uint64_t pad = s_pad.load(std::memory_order_relaxed);
     const unsigned trig = s_pad_trig.load(std::memory_order_relaxed);
@@ -387,6 +442,15 @@ void step(double now)
     if (wheel) s_fov *= pow(0.9, (double)wheel);
     if (buttons & (1u << 4)) s_fov *= exp(-0.69 * dt);
     if (buttons & (1u << 6)) s_fov *= exp(0.69 * dt);
+    // [photo] Tilt: Z and C, the d-pad's left and right (left turns the camera to the left, the horizon the other way).
+    const double roll = ((k & K_ROLL_L) ? 1.0 : 0.0) - ((k & K_ROLL_R) ? 1.0 : 0.0) +
+                        ((buttons & (1u << 7)) ? 1.0 : 0.0) - ((buttons & (1u << 5)) ? 1.0 : 0.0);
+    if (roll != 0.0) {
+        const double slow = ((k & K_SLOW) || (buttons & (1u << 10))) ? 0.25 : 1.0;
+        s_roll += clamp1(roll) * kRollRad * slow * dt;
+        if (s_roll > kPi) s_roll -= 2.0 * kPi;
+        if (s_roll < -kPi) s_roll += 2.0 * kPi;
+    }
     if (s_reset.exchange(0) || (pressed & (1u << 2))) { s_fov = s_fov0; s_roll = 0.0; }
     if (s_fov < kFovMin) s_fov = kFovMin;
     if (s_fov > kFovMax) s_fov = kFovMax;
@@ -475,6 +539,7 @@ void arming_check(double now)
         s_fov = s_fov0 = fov_of(best->proj);
         s_last_step = -1.0;
         s_mouse_dx.store(0); s_mouse_dy.store(0); s_wheel.store(0); s_reset.store(0);
+        s_moves.fetch_add(1, std::memory_order_relaxed);   // [photo] a new camera
         s_state.store(ON);
         fprintf(stderr, "[freecam] on: from %.1f %.1f %.1f, %.1f degrees (adapter 0x%08X)\n", s_px, s_py, s_pz, s_fov, s_main);
     }
@@ -546,6 +611,7 @@ void wrapper(ppu_context* ctx)
         if (!a->follower) return;
     }
     float mat[16];
+    lens_take(now);   // [photo]
     if (view) {
         // The scene asks for the view many times a frame (each pass, the culling): one step a frame, so all
         // of a frame's passes see the same camera.
@@ -559,6 +625,17 @@ void wrapper(ppu_context* ctx)
             const double want = 1.0 / tan(s_fov * kPi / 360.0), k = want / y;
             mat[0] = (float)(mat[0] * k);
             mat[5] = (float)(mat[5] * k);
+        }
+        // [photo] The picture shifted back for the eye's point of the lens, plus the fraction of a pixel.
+        if (s_lens.focus > 0.0 || s_lens.jx != 0.0 || s_lens.jy != 0.0) {
+            const int rows = gt5photomath::projection_rows(mat);
+            if (!s_proj_said++)
+                fprintf(stderr, "[photo] the race view's projection: w in %s (%.3f %.3f / %.3f %.3f)\n",
+                        rows ? "its last column, row vectors" : "its last row, column vectors", mat[11], mat[14], mat[0], mat[5]);
+            double sx, sy;
+            gt5photomath::lens_shift(mat[0], mat[5], s_lens.ox, s_lens.oy, s_lens.focus > 0.0 ? s_lens.focus : 1.0, 0.0, 0.0,
+                                     0.0, 0.0, &sx, &sy);
+            gt5photomath::shift_projection(mat, sx + s_lens.jx, sy + s_lens.jy, rows);
         }
     }
     wr_mat(out, mat);
@@ -667,7 +744,38 @@ extern "C" int gt5_freecam_state(void) { return gt5_freecam_on() ? (s_state.load
 // There is a free camera in this executable (the menu shows its rows only then).
 extern "C" int gt5_freecam_found(void) { return s_found ? 1 : 0; }
 
-// Held keys: 1 forward, 2 back, 4 left, 8 right, 16 up, 32 down, 64 faster, 128 slower.
+// [photo] Photo Mode's lens point (src/menu/gt5_photo.cpp): the eye moved by ox, oy metres along the camera's
+// right and up, the plane focus_m metres ahead kept in place, and the picture moved by jx, jy (the screen's -1..1
+// units). All 0: none (as without Photo Mode). Taken up with the next frame. Any thread.
+extern "C" void gt5_freecam_lens(double ox_m, double oy_m, double focus_m, double jx, double jy)
+{
+    Lock lock;
+    s_lens_want.ox = ox_m; s_lens_want.oy = oy_m; s_lens_want.focus = focus_m > 0.0 ? focus_m : 0.0;
+    s_lens_want.jx = jx; s_lens_want.jy = jy;
+}
+// [photo] How many steps so far moved, turned or zoomed the camera (or started it): a photo starts again when
+// this changes. Any thread.
+extern "C" unsigned gt5_freecam_moves(void) { return s_moves.load(std::memory_order_relaxed); }
+// [photo] [campath] Where the camera is: x, y, z (the world's metres), yaw, pitch, roll (radians), field of view
+// (degrees). 1 while it is on, 0 (and nothing written) otherwise. Any thread except a camera path's driver.
+extern "C" int gt5_freecam_pose(double pose[7])
+{
+    if (s_state.load() != ON || !pose) return 0;
+    Lock lock;
+    pose[0] = s_px; pose[1] = s_py; pose[2] = s_pz;
+    pose[3] = s_yaw; pose[4] = s_pitch; pose[5] = s_roll; pose[6] = s_fov;
+    return 1;
+}
+// [campath] fn is asked once a frame while the camera is on, under the free camera's lock (it must not call
+// these functions): returning 1 with a pose, it places the camera there and the keys wait; 0, the keys fly it.
+// NULL: none. Any thread.
+extern "C" void gt5_freecam_driver(int (*fn)(double now_s, double pose[7]))
+{
+    s_driver.store(fn, std::memory_order_release);
+}
+
+// Held keys: 1 forward, 2 back, 4 left, 8 right, 16 up, 32 down, 64 faster, 128 slower, [photo] 256 tilt left,
+// 512 tilt right.
 extern "C" void gt5_freecam_keys(unsigned keys) { s_keys.store(keys, std::memory_order_relaxed); }
 // Mouse movement in pixels (right, down), mouse wheel notches (away from the player = zoom in).
 extern "C" void gt5_freecam_mouse(int dx, int dy) { s_mouse_dx.fetch_add(dx); s_mouse_dy.fetch_add(dy); }

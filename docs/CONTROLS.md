@@ -70,6 +70,12 @@ key unless you choose one).
 - **Buttons:** `cross` `circle` `square` `triangle` `l1` `r1` `l2` `r2` `l3` `r3` `start` `select`, the d-pad
   `up` `down` `left` `right`, and full stick pushes `lstick_up` `lstick_down` `lstick_left` `lstick_right`
   `rstick_up` `rstick_down` `rstick_left` `rstick_right`.
+- **A wheel's buttons:** `wheel_plus` `wheel_minus` `wheel_dial_right` `wheel_dial_left` `wheel_enter`, the
+  +, -, dial and Enter of a Driving Force GT. In a race GT5 uses them for the car's settings (traction control,
+  ABS, stability management, brake balance and the like). They reach the game only while it sees a Driving
+  Force GT: launcher > **Controls** > **Wheel the game sees** > **Driving Force GT** (`PS3_WHEEL_MODEL=dfgt`),
+  with a wheel, or with [stick](#stick-steering), [tilt](#tilt-steering) or [mouse steering](#mouse-steering)
+  on. No key by default; Windows only.
 - **Keys:** `A`-`Z`, `0`-`9`, `F1`-`F24`, `Num0`-`Num9`, `Space` `Enter` `Tab` `Backspace` `CapsLock`
   `LShift` `RShift` `LCtrl` `RCtrl` `LAlt` `RAlt` `Up` `Down` `Left` `Right` `Insert` `Delete` `Home` `End`
   `PageUp` `PageDown` `NumPlus` `NumMinus` `NumMultiply` `NumDivide` `NumDecimal` `Comma` `Period` `Slash`
@@ -192,9 +198,20 @@ watch = reopen
   `end` in percent of the travel, `linearity` (above 1 gentler at first), `start` (the least a stick or the
   rim gives once it moves), `max` (the most it gives).
 - `watch = reopen`: a wheel whose reading stops changing for 20 seconds in a race is closed and opened again.
+- `ffb = 60` (0-100), `ffb invert = yes` and `range = 900` (90-3600 degrees): this wheel's force feedback
+  strength and direction and its rotation, in place of the launcher's rows for every wheel (`PS3_WHEEL_FFB`,
+  `PS3_WHEEL_FFB_INVERT`, `PS3_WHEEL_RANGE`). `rumble = 150` (0-200): a controller's vibration strength in
+  place of `PAD_RUMBLE_STRENGTH`. The launcher's profile page has them under **Force feedback and vibration**.
+  Changing the strength in the F1 menu while you play still works: from then on the F1 value is used.
 - The keyboard and `PS3_WHEEL_PEDALS`, `PS3_WHEEL_BUTTONS`, `PS3_WHEEL_STEER` and the F1 wheel page keep
   working; the switches and the F1 rows win over a profile. A line that can't be read is skipped with an
   `[input]` line in `logs\play.err`.
+
+**Sharing a profile:** **Export...** on the profile page saves the profile and copies it to a file of your
+choice; **Import...** takes such a file in for the device it names (`device = wheel 046d:c24f`: the model,
+never a serial number) and keeps the one you had as a `.bak` file. A wheel's page also has rows for a Driving
+Force GT's +, -, dial, Enter and PS buttons; they reach the game only with **Wheel the game sees** set to
+**Driving Force GT**.
 
 **A wheel the game doesn't know:** add `set "PS3_INPUT_LEARN=1"` to `GT5\settings.bat`, start the game and
 do what the first `[input-learn]` line in `logs\play.err` asks (each button once, each pedal once). After 30
@@ -214,8 +231,8 @@ the rim (left / right) and pedals (down / up).
 GT5 reads the +, - and Enter buttons, the red dial and the PS button only from a Logitech Driving Force
 GT, and the clutch and H-shifter only from a G27. With the wheel shown as a G27 (the default), the + / -
 buttons and the dial of a G29 or G923 reach the game only as four extra G27 buttons, not as + / - and a
-dial, and Enter and PS not at all. To use them, set **F1** > **Controls** > **Wheel the game sees** to
-**Driving Force GT** (or `set "PS3_WHEEL_MODEL=dfgt"`) and restart the game; the clutch and the H-shifter
+dial, and Enter and PS not at all. To use them, set **F1** > **Controls** > **Wheel the game sees** (also on
+the launcher's Controls page) to **Driving Force GT** (or `set "PS3_WHEEL_MODEL=dfgt"`) and restart the game; the clutch and the H-shifter
 then do nothing, as on a real Driving Force GT. Each click of the dial is one step.
 
 Most fixes are in the game's menu: **F1** > **Controls** > **Wheel buttons and pedals** (pedals and buttons

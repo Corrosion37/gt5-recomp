@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.248](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.248) | 17 Dec 2026 | A little faster on slow processors, and about fifty things players asked for (all optional) |
 | [v0.1.247](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.247) | 17 Dec 2026 | Car reflections at 2x or 4x (#164) |
 | [v0.1.246](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.246) | 16 Dec 2026 | Installer: a broken download from Microsoft is tried again (#162) |
 | [v0.1.245](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.245) | 16 Dec 2026 | Autopilot: the game's AI drives your car; frame generation cut by the card's time in races |

@@ -32,7 +32,9 @@ folder, next to `GT5Launcher.exe`.
 - **Help > How it works** (F1) lists the keys and what the mouse does.
 
 One thing to know: if a track is edited again in the game's own Course Maker, the game builds the road anew from
-the settings, and a shape drawn here is gone.
+the settings, and a shape drawn here is gone. A LAN room or online party does the same: the game sends the
+others the track's settings, not its road, so a reshaped track is raced there as the game builds it from its
+settings ([Course Maker tracks in a room](../docs/LAN.md#course-maker-rooms)). The shape is kept in Arcade.
 
 ## Real circuits
 

@@ -3,8 +3,8 @@
 Part of the [GT5 Recomp README](../README.md#contents).
 
 - **The picture:** [Widescreen and ultrawide](#widescreen) · [More than one monitor](#monitors) · [Resolution](#resolution) · [Vulkan](#vulkan) · [Colour look](#colour-look) · [A slow PC or laptop](#slow-pc)
-- **Cameras, screenshots and video:** [The cockpit view](#cockpit-view) · [Head tracking](#head-tracking) · [Free camera](#free-camera) · [Autopilot](#autopilot) · [Hiding the HUD](#hide-hud) · [Screenshots](#screenshots) · [A replay as a video file](#replay-video) · [Photo Mode pictures](#photo-export)
-- **In a race:** [Pedals, lap time difference, radar](#race-displays) · [Speedometer and race display on a wide screen](#game-hud) · [Car data for other programs](#car-data) · [Discord](#discord)
+- **Cameras, screenshots and video:** [The cockpit view](#cockpit-view) · [Head tracking](#head-tracking) · [Free camera](#free-camera) · [Photos with a blurred background](#photo-mode) · [Borders and captions](#photo-looks) · [Camera paths](#camera-path) · [Autopilot](#autopilot) · [Hiding the HUD](#hide-hud) · [Screenshots](#screenshots) · [A replay as a video file](#replay-video) · [Photo Mode pictures](#photo-export)
+- **In a race:** [Pedals, lap time difference, radar, sector times, fuel, spotter](#race-displays) · [Speedometer and race display on a wide screen](#game-hud) · [Moving the race display, themes](#hud-layout) · [Car data for other programs](#car-data) · [Discord](#discord)
 - **Sound:** [Your own music](#own-music) · [5.1 and 7.1 sound](#surround) · [Sound gaps on a busy processor](#sound-gaps)
 - **The game and its files:** [Game updates, DLC and the Master Mod](#update-dlc) · [A ready-made download](#download) · [Moving the game to another drive](#move) · [Clearing the shader cache](#shader-cache) · [Preparing shaders and asynchronous shader loading](#shaders) · [HP, CV, kW and kgf-m](#units) · [Player name](#player-name) · [Trophies](#trophies) · [Saves, and saves from RPCS3](#saves)
 - **Problems:** [Setup errors](#setup-errors) · [A black window](#black-window) · [The picture froze](#picture-froze) · [Attaching a log](#attach-log)
@@ -109,7 +109,88 @@ off or change the key.
 | Look | Mouse | Right stick |
 | Faster / slower | `Shift` / `Ctrl` | R1 / L1 |
 | Zoom | Mouse wheel, `+` / `-` | D-pad up / down |
-| Reset zoom | Middle button, `R` | R3 |
+| Reset zoom and tilt | Middle button, `R` | R3 |
+| Tilt | `Z` / `C` | D-pad left / right |
+
+In the free camera, **P** opens [Photo Mode](#photo-mode), and **K** and **L** make and play a
+[camera path](#camera-path).
+
+<a id="photo-mode"></a>
+**Q: Can I take a photo with a blurred background in any race, as in Photo Mode?**
+
+Yes, from the [free camera](#free-camera), with DirectX 12 and frame generation off. The game's own Photo Mode
+works only in its photo places and replays; this one works wherever the free camera does: any race (Arcade
+too) or replay.
+
+1. Pause the race or the replay, press **F6** and put the camera where you want it. **F7** hides the HUD.
+2. Press **P** (Triangle on a controller). A small panel opens at the bottom and the picture starts to build up
+   into the photo.
+3. **1** / **2** (Square / Circle) move the focus nearer / farther, **3** / **4** (Select) open or close the
+   lens: a wider opening blurs more of what is nearer or farther than the focus. **Z** / **C** (d-pad left /
+   right) tilt the camera.
+4. When the bar is full, **Enter**, **F8** or Cross saves it. **P** again, or Esc, closes the panel.
+
+As in the game's own Photo Mode, a photo is many pictures added up, each seen from another point of the lens
+(64 unless F1 > **Game** > **Photo Mode: pictures per photo** says otherwise; about two seconds). What is at
+the focus stays in the same place in all of them and stays sharp; what is nearer or farther moves a little and
+blurs. With the lens **Off** the pictures move by less than a pixel, which only smooths the edges. Anything
+that moves while the photo builds up (cars in a race that is not paused, smoke) comes out as several faint
+copies, so pause first: the panel says so. There is no autofocus: the focus starts at 6 m and the keys move it.
+
+The photo is saved as a 16-bit PNG in the `screenshots` folder (`GT5_<date>_<time>_photo.png`), for photo
+editors that keep the extra shades. It is the finished picture, with the colour look if you use one. DLSS, FSR
+and frame generation can soften or smear it: for photos set Display > **Anti-aliasing** to off or SMAA. The
+lens settings are also in `settings.bat`: `GT5_PHOTO_APERTURE` (the f-number, unset = Off) and
+`GT5_PHOTO_SAMPLES`. Not tried in the game yet: say in the
+[discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions) how it does.
+
+**Lights, steering, driver, doors.** The port changes nothing on the car for photos; this is what the game
+itself allows:
+
+- Headlights: R1 (W on the keyboard) switches them in a race, before you pause.
+- Steering: the front wheels stay as they were when you paused, so turn, then pause.
+- Driver: the game has no switch to leave the driver out in a race, and none was added.
+- Doors: no way to open them in a race or replay was found in the game, so none was added.
+
+<a id="photo-looks"></a>
+**Q: Can a photo get a border, another shape or a caption?**
+
+Yes, on a copy: the original file is never changed. Launcher > **Game** > **Photos: crop**, **Photos: border**
+and **Photos: caption** (also on the F1 menu's Game page, where the caption is none or the date). With any of
+them set, every photo
+from the free camera's Photo Mode and every F8 screenshot gets a second file beside it, `..._framed.png`:
+
+- **Crop**: 4:5, 1:1, 3:2, 16:9, 21:9 or 9:16, cut from the middle of the picture.
+- **Border**: white, black, or a wide white margin with more room at the bottom, like a print on a mat.
+- **Caption**: `date` for the date and time, or your own words (`{date}` in them becomes the date). It goes in
+  the border's bottom, or in the picture's bottom right corner when there is no border.
+
+The framed copy is 8-bit; a photo's 16-bit original stays beside it for editing. In `settings.bat`:
+`GT5_PHOTO_CROP`, `GT5_PHOTO_BORDER`, `GT5_PHOTO_CAPTION`.
+
+<a id="camera-path"></a>
+**Q: Can the camera follow a path of my own in a replay?**
+
+Yes, from the [free camera](#free-camera): you mark points, and the camera flies through them.
+
+| In the free camera | What it does |
+|---|---|
+| `K` | Adds the camera's place, turn and zoom as the next point |
+| `Shift`+`K` | Adds a point the camera cuts to, with no move |
+| `Backspace` | Takes the last point away |
+| `Shift`+`Backspace` | Starts a new path; the old one is kept as `path_<date>_<time>.txt` |
+| `L` | Plays the path from its start, or stops it |
+| `Shift`+`L` | Plays it and records it as a video, as the [video key](#replay-video) does; the video stops at the path's end |
+
+The camera takes 4 seconds to each new point (F1 > **Game** > **Camera path: time to each new point**: 2 to 12;
+a point keeps the time it was added with), moving smoothly and slowing down into each point. The path plays
+in real time from the moment you press L: start the replay where you want it, then press L. Points are places
+on the track, so a path fits the track it was made on. Keyboard only for now.
+
+The path is a small text file, `GT5\camera\path.txt`, saved at every change. To share a path, send that file.
+To use one someone sent, put it in `GT5\camera` and give its name in launcher > **Game** > **Camera path file**
+(`GT5_CAMERA_PATH` in `settings.bat`). Recording works with DirectX 12 and frame generation off, as the video
+key does. Not tried in the game yet.
 
 <a id="autopilot"></a>
 **Q: Can the AI drive my car, in a long race for example?**
@@ -156,7 +237,8 @@ shot hide the HUD first ([F7](#hide-hud)); in a race or a replay the [free camer
 camera where you want it. Launcher > Controls > *Other keys* picks another key or none, and
 `GT5_SHOT_DIR` names another folder. If F8 is one of your driving keys, it stays yours. DirectX 12 only for
 now, and not while frame generation is on: a notice says so. Photo Mode's own pictures are another thing
-([where those go](#photo-export)).
+([where those go](#photo-export)). A copy with a crop, a border or a caption can be saved beside it:
+[borders and captions](#photo-looks).
 
 <a id="replay-video"></a>
 **Q: Can I turn a replay (or a race) into a video file?**
@@ -228,9 +310,12 @@ drive and sends it over UDP in a format those programs already know:
 | OutGauge format | 92 bytes, Live for Speed's OutGauge packet, to port 4444 | Live for Speed / OutGauge |
 
 It carries revs, speed, gear, the pedals, steering, sideways and forward acceleration, the shift light and
-its revs, fuel, and in a race the lap, lap times and position. The game keeps no plain numbers for the
-car's place on the track, tyres, suspension or wheel speeds, so those stay zero: dashboards, rev lights and
-engine or gear shakers have what they need, motion rigs only the accelerations. Nothing is sent outside a
+its revs, fuel, and in a race the lap, lap times and position. In the DiRT Rally format it also carries the
+four wheels' speeds (for wheel-slip effects on a haptic pad or shaker) once the port has checked them against
+the car's speed: found on Europe 1.00, and the log's `[telemetry] the wheels' speeds are read` line says
+whether your version has them. The game keeps no plain numbers for the car's place on the track, the road
+surface or kerbs, or the suspension, so those stay zero: dashboards, rev lights and engine or gear shakers
+have what they need, motion rigs only the accelerations. Nothing is sent outside a
 race, in a replay or in B-Spec, and with the setting off nothing is read and no socket is opened.
 
 It goes to this PC unless **Send it to** names another address on your network (a second PC, a phone or
@@ -269,6 +354,28 @@ Yes, all off until switched on: launcher > **Game** > **In a race**, or the Game
   `GT5_HUD_RADAR_POS=right` (`bottom`, `top` or `custom`), `GT5_HUD_RADAR_X=50` and `GT5_HUD_RADAR_Y=30`
   (both set, they win over the position), `GT5_HUD_RADAR_SIZE=140`. Not on the Asian 2.01 game. Cars more
   than about 6 m above or below the road you're on (a bridge) are left out.
+- **Show sector times** (`GT5_HUD_SECTORS=1`): top left, under the game's position. The lap is cut in three
+  by distance, from the length of your last whole lap, so the times start on the lap after one whole lap (a
+  restart begins again). Each part shows when you pass its end: green when it is your best for that part in
+  this drive, amber when slower; after the line the last lap's three stay lit for five seconds, then grey.
+  These are the port's own thirds, not the track's official sectors. Not on the Asian 2.01 game.
+- **Show drift angle and points** (`GT5_HUD_DRIFT=1`): top centre, under the lap time difference. The angle
+  between where the car points and where it goes (grey below 10° or 30 km/h, green, amber past 60°), a bar
+  that leans the way the tail is out, the points of the drift going on (angle times speed over its time) and
+  your best since the game started. A drift ends one second after the angle drops; a spin (past 100°) loses its
+  points. These are the display's own points, not the game's drift trial score. Not on the Asian 2.01 game.
+- **Show fuel per lap** (`GT5_HUD_FUEL=1`): bottom left, only in a race where the car uses fuel: what is
+  left in percent of the tank, what your last whole lap took and about how many laps that is.
+- **Spotter** (`GT5_SPOTTER=voice` or `beep`): says "car left", "car right", "three wide" and "clear"
+  when a car comes alongside or leaves, from the radar's data (the radar itself can stay off). *Spoken* uses
+  Windows' own voice, an English one when the PC has one; *Beeps* plays two short beeps on the side the car
+  is on and one lower beep for clear. It has its own volume (`GT5_SPOTTER_VOLUME`, 50 % when unset);
+  changing either row in the F1 menu plays one call so you can hear it. Linux: beeps only. Not on the Asian
+  2.01 game. The log's `[spotter]` lines say what it uses.
+
+The port doesn't read the tyres' wear and temperatures yet: the game keeps them for its own tyre display, and
+that has only been traced in Europe 1.00 so far. So there is no tyre piece of the port's own; GT5's own tyre
+display shows them and can be moved and sized like the rest ([below](#hud-layout)).
 
 They are drawn by the port over the game's picture, like the F1 menu, and go away with the HUD
 ([F7](#hide-hud)), in replays and in the menus. Which way is left is taken from your controller the first
@@ -289,21 +396,71 @@ the game's own display, also while you drive.
   messages stay in the middle. *Halfway to the edges* (`half`) is meant for 32:9. Nothing changes at 16:9, in
   the menus, or in a two-player race on one screen.
 
+<a id="hud-layout"></a>
+**Q: Can I move the race display's pieces, make them bigger or smaller, or hide some?**
+
+Yes, one by one: F1 > **Game** > **Race display: your own places** > *Change...* opens the Race display
+screen. The picture stays in view with an outline over every piece (the picked one in red) and a small panel
+at one side.
+
+- Pick a piece in the panel's list, with L1/R1 (Page Up/Down), or by clicking its outline.
+- Move it with the right stick, with *Move* and then the arrows or the d-pad (Enter or Cross stops), or by
+  dragging it with the mouse. L2/R2 or Shift moves it faster.
+- *Size* (25-300 %, also the mouse wheel over the piece), *Opacity* (0-100 %) and *Shown*.
+- *Put this piece back* and *Put all back* return to the theme's places.
+
+The pieces, with the names used in theme files: GT5's own `position` (position and lap), `times` (race
+and lap times), `drivers` (the list of drivers), `laptime` (the lap time in the middle), `map`,
+`dials` (the round dials), `row` (the whole digital row) and its parts `tyres`, `fuel`, `pedals`,
+`speed`, `gear` (with the warning lights), `revs`, `boost` and `gbar`, and `messages` (the
+wrong-way sign); the port's own `radar`, `inputs` (pedals and steering), `delta` (lap time
+difference), `sectors` and `fuelinfo`. The rear-view mirror is part of the 3D picture, not of the
+display, and can't be moved. The list of drivers sits inside the times: moving the times moves it too.
+
+GT5's own pieces change on the picture when the race goes on: while the F1 menu is open the game is paused
+and may show its pause screen. Their outlines are worked out from the game's places at 16:9, so they are
+close, not exact; the course map's has no outline.
+
+**Themes** (launcher > **Game** > **In a race** > **Race display theme**, or the row of the same name in
+F1): *GT5* (the game's own places), *Clean* (no list of drivers, G bar, pedals or boost, a fainter lap time),
+*Corner meter* (the round dials and the speed in the bottom right corner), *Photo* (everything hidden but the
+wrong-way sign) and *Wide centre* (the side pieces nearer the middle, for a wide screen). Your own changes go
+on top of the theme. *Save as a theme* on the Race display screen writes what is on screen to
+`GT5\hud\My theme 1.txt` (then 2, 3, ...) and picks it; rename the file as you like and pick it again. A
+theme is a small text file you can share, one piece a line, `piece = across, down, size, opacity` or
+`piece = hide` (across and down in points of the game's 1920 x 1080 display, + right and down; size and
+opacity in percent), for example `dials = 555, 5, 80, 100` or `map = hide`. Pieces it doesn't name stay
+where the game has them. The launcher's **Open the themes folder** opens `GT5\hud`; **Back to the theme's
+places** clears your own places (`GT5_HUD_LAYOUT`).
+
+GT5's own pieces can be moved, sized, faded and hidden on Europe 1.00, 2.11 and 2.17, US 2.11 with Master
+Mod, and Asia 1.00 and 2.01; the port's own pieces wherever the F1 menu is (Windows, DirectX 12 and Vulkan).
+Linux has no F1 menu: a theme or `GT5_HUD_LAYOUT` in `settings.bat` still moves GT5's own pieces. The
+log's `[hud]` lines say what was found.
+
 <a id="colour-look"></a>
 **Q: Can I change the colours of the picture?**
 
 Yes: launcher > **Display** > **Colours**, or the end of the Display page of the F1 menu, where a change
 shows at once. Nothing is changed until you pick something.
 
-- **Colour look**: Vivid, Warm, Cool, Soft or Black and white.
+- **Colour look**: Vivid, Warm, Cool, Soft, Black and white, Film, Dramatic, Faded, Vintage or Bleach bypass.
 - **Colour strength**, **Contrast**, **Brightness** and **Warmth**: four numbers that work on top of the
   look, or on their own. 100 (the first two) and 0 (the last two) are the game's own picture.
 
 It is one pass over the finished picture, so the game's HUD and menus change with it; the F1 menu does
 not. It works with DirectX 12 and not together with frame generation; with Vulkan the launcher greys the
 rows. Screenshots the game saves itself (Photo Mode) keep the game's own colours. In `settings.bat` the
-keys are `GT5_LOOK` (`vivid`, `warm`, `cool`, `soft`, `mono`), `GT5_LOOK_COLOUR`, `GT5_LOOK_CONTRAST`,
-`GT5_LOOK_BRIGHT` and `GT5_LOOK_WARM`.
+keys are `GT5_LOOK` (`vivid`, `warm`, `cool`, `soft`, `mono`, `film`, `dramatic`, `faded`, `vintage`, `bleach`),
+`GT5_LOOK_COLOUR`, `GT5_LOOK_CONTRAST`, `GT5_LOOK_BRIGHT` and `GT5_LOOK_WARM`.
+
+**Film grain**, **Darker corners** and **Sharpen** (Light, Medium, Strong) go with any look. **Colour table
+(.cube)** takes a colour table as photo and video editors make them (3D, up to 64 steps): put the `.cube` file in
+the `looks` folder (`GT5\looks`; the launcher's **Add a .cube file** copies one there), pick it, and choose how
+much of it to use. In the launcher, **Save look** writes all these rows to a small text file in `GT5\looks` that
+you can share; **Saved look** picks one, and while one is picked it decides the colours (a colour table it names
+must be in your `looks` folder too). Keys: `GT5_LOOK_GRAIN`, `GT5_LOOK_VIGNETTE`, `GT5_LOOK_SHARPEN`,
+`GT5_LOOK_LUT`, `GT5_LOOK_LUT_MIX`, `GT5_LOOK_FILE`.
 
 **Old-console picture** in the same place cuts the finished picture into big square pixels (480, 360, 240
 or 144 lines) with fewer colours, like a late-1990s console: `GT5_LOOK_PIXELS`. It is only a look; the game
@@ -352,6 +509,12 @@ use your own music for that choice: menus for the menus and the screens around a
 and its finish. Europe 1.00 and 2.11, and the American 2.11, which has the same code in the same places;
 on other releases the menu folder plays everywhere. The log's
 `[music] the game starts its music for ...` lines say which folder each one took.
+
+**Sharing a layout.** **Save music layout...**, under the music rows, writes which folder plays where (and the
+switches: shuffle, finish music at the line, keep the menu music) to a small text file. It holds folder names
+only: no songs and no paths of your PC, so it can be shared. **Load music layout...** reads one: its folders
+are set inside your music folder, any that are missing are made (empty: put your own songs in them) and
+**Play my own music in the game** is ticked. A folder outside your music folder is saved by its name only.
 
 Reading and decoding the files was tested on its own with about thirty kinds of file. Players have used
 the folders in menus, races and at the finish on Europe 2.11; say in the
@@ -450,7 +613,10 @@ with fewer cars (12, 8, 6 or 4; licence tests and missions keep their own), **No
 cockpit view's mirrors, and **No spectators** and **No rain and dirt on the glass** leave those out. **Sun shadows
 redrawn** and **Reflections redrawn** make the game redraw those two extra pictures of the scene less often
 (30, 15 or 8 times a second), and **No car interiors** loads the cars without their cockpits. **Texture detail** and the lower **Resolution** steps (down to 240p, on the Display page)
-help a slow graphics chip. **Frame rate: 30 fps** (Display page) runs the game at its own 30 frames a second
+help a slow graphics chip. Under those rows, **More speed options** (closed until you open it) has
+**Lighter detail on heavy tracks** (less drawn only while you drive Rome, London, Madrid, Tokyo R246, Côte d'Azur
+and Special Stage Route 5), a shorter **Draw distance** for the tracks that set one and a lower **Texture sharpness
+at an angle** for a weak graphics chip; **Original** puts those back too. **Frame rate: 30 fps** (Display page) runs the game at its own 30 frames a second
 at full speed and takes about a third of the work off the CPU: a steady 30 instead of a rate that swings
 below 60. **Frame generation**, the row under it, can make a picture between each two so the screen shows 60
 again (DirectX 12 and Vulkan); **Only in replays** leaves your races as they are. On a laptop, plug it in and set Windows' power mode to

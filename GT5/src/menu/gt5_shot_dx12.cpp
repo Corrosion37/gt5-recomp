@@ -5,6 +5,7 @@
 // reads the buffer, and has Windows' own picture codecs (WIC) write the PNG. The game's frame pays for the
 // copy only.
 #include "gt5_shot_dx12.h"
+#include "gt5_photo.h"   // [photo] the framed copy
 
 #include <windows.h>
 #include <wincodec.h>
@@ -142,6 +143,7 @@ void run(ID3D12Resource* buf, D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp, UINT64 tota
     std::filesystem::path file;
     ok = ok && free_name(std::filesystem::path(folder), &file) && write_png(file, bgr.data(), w, h);
     if (ok) fprintf(stderr, "[shot] %s (%ux%u)\n", utf8(file.wstring()).c_str(), w, h);
+    if (ok) gt5m::photo_shot_framed(file, bgr.data(), w, h);   // [photo] a crop, border or caption chosen: a copy with it
     else fprintf(stderr, "[shot] the picture could not be written to %s\n", utf8(folder).c_str());
     if (done) {
         const std::string name = ok ? utf8(file.filename().wstring()) : std::string();

@@ -6,6 +6,7 @@
 #include "gt5_look_dx12.h"
 #include "gt5_shot_dx12.h"
 #include "gt5_rec_dx12.h"
+#include "gt5_photo.h"   // [photo]
 
 #include <d3dcompiler.h>
 #include <stdio.h>
@@ -44,6 +45,7 @@ struct Dx12 {
     bool look_ok = false;                     // [look] the colour look's objects exist
     volatile LONG look_on = 0;                //        a look is chosen: the back buffer is redrawn with it
     gt5look::Params look_p = {};
+    bool photo_ok = false;                    // [photo] Photo Mode's objects exist
 };
 Dx12 s;
 
@@ -277,6 +279,8 @@ extern "C" int gt5_menu_init(const gt5_menu_init_info* info)
     }
     s.inited = true;
     s.look_ok = !s.no_overlay && gt5look::init(s.dev);   // [look] only where gt5_menu_overlay_blit is used
+    s.photo_ok = !s.no_overlay && gt5photogpu::init(s.dev);   // [photo] the same
+    photo_renderer(s.photo_ok);
     core_look_available(s.look_ok);
     core_finish(dx12_new_frame, "frame");
     return 1;
@@ -293,6 +297,8 @@ extern "C" void gt5_menu_shutdown(void)
     gt5shot::shutdown();   // [shot] a picture being written is finished first: its last words go to the menu's core
     gt5rec::shutdown();    // [rec] a recording being written is finished first: its last words go to the log
     gt5look::shutdown();
+    photo_renderer(false);   // [photo]
+    gt5photogpu::shutdown();
     ImGui_ImplDX12_Shutdown();
     core_shutdown_end();
     if (s.pso) s.pso->Release();
@@ -352,7 +358,8 @@ extern "C" int gt5_menu_frame(void)
 extern "C" int gt5_menu_overlay_visible(void)
 {
     return s.overlay_visible != 0 || s.look_on != 0 ||
-           (s.inited && !s.no_overlay && (core_shot_wanted() || core_rec_wanted() || gt5rec::running()));
+           (s.inited && !s.no_overlay && (core_shot_wanted() || core_rec_wanted() || gt5rec::running())) ||
+           (s.photo_ok && photo_wanted());   // [photo] Photo Mode is open: gt5_menu_overlay_blit adds up its pictures
 }
 
 extern "C" void gt5_menu_overlay_composite(ID3D12GraphicsCommandList* list, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
@@ -393,7 +400,10 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
             rec = false;
         }
     }
-    if (!back_buffer || (!menu && !look && !shot && !rec)) return;
+    // [photo] Photo Mode: this picture is added to the photo, and the photo so far is shown in its place.
+    const bool photo = s.photo_ok && back_buffer && photo_wanted();
+    if (s.photo_ok && !photo) gt5photogpu::idle();
+    if (!back_buffer || (!menu && !look && !shot && !rec && !photo)) return;
     ID3D12GraphicsCommandList* l = list_begin();
     if (!l) return;
     // [look] The picture with the look first (it leaves the back buffer as a render target), the menu over it.
@@ -409,6 +419,15 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
     // [rec] And a picture of the recording, as often as its frame rate says (record() leaves the rest out).
     bool rec_copied = false;
     if (rec && gt5rec::record(s.dev, l, back_buffer, state)) rec_copied = true;
+    // [photo] After the screenshot and the recording (they keep the live picture), under the menu.
+    bool photo_saving = false;
+    if (photo) {
+        const D3D12_RESOURCE_DESC bd = back_buffer->GetDesc();
+        gt5photogpu::Frame pf;
+        photo_plan((unsigned)bd.Width, (unsigned)bd.Height, &pf);
+        const bool drew = gt5photogpu::record(s.dev, l, back_buffer, rtv, s.fmt, &state, pf);
+        if (pf.save) { if (drew && gt5photogpu::save_pending()) photo_saving = true; else photo_save_failed(); }
+    }
     if (menu) {
         if (state != D3D12_RESOURCE_STATE_RENDER_TARGET) barrier(l, back_buffer, state, D3D12_RESOURCE_STATE_RENDER_TARGET);
         state = D3D12_RESOURCE_STATE_RENDER_TARGET;
@@ -429,6 +448,10 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
     if (rec_copied) {
         if (sent) gt5rec::submitted(s.fence, s.fence_v);
         else gt5rec::cancel();
+    }
+    if (photo_saving) {   // [photo]
+        if (sent) gt5photogpu::submitted(s.fence, s.fence_v, photo_written);
+        else { gt5photogpu::cancel(); photo_save_failed(); }
     }
 }
 

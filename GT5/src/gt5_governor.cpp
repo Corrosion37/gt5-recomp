@@ -19,6 +19,20 @@
 //                          8, only your car's shadow, or 9, no car shadows, where the nearest-cars rule can't be used;
 //                          else 4). Later races start where the last race's first 30 s said.
 // GT5_AUTO_DETAIL_LOG=1    also a [gov-log] line every 5 s while driving.
+// GT5_HEAVY_TRACKS=1..3    [heavy] lighter detail on heavy tracks (default off; on its own or with GT5_AUTO_DETAIL):
+//                          while you drive on a track of the list, at least step 2 / 4 / 9 of the ladder below, and
+//                          the track's own detail (as PS3_WORLD_DETAIL) at most 75 / 50 / 50 %. Your own detail again
+//                          as soon as you stop driving (the same rule as below: a pause, a replay, the race's end) and
+//                          on every other track.
+// GT5_HEAVY_TRACK_LIST=... the tracks, in place of the built-in list (kHeavy): its names or the game's track codes
+//                          (c066 = Rome), comma separated. The log's [heavy] line names the code of each track driven.
+// Which track (the [heavy] part): while the setting is on, gt5_modfiles.cpp's hook on the game's path lookup hands every
+// path here (gt5_heavy_path_seen, any thread, no allocation). A track's files are crs/<code>.<kind>, the code being the
+// first string of its row in the COURSE table (specdb UnistrDB: c066 rome, c163 r_rome): the skies .sky / .envsky of
+// every layout are such files [V: the collect pass's file list]; that a race's own load passes the hook with them is
+// [I], not seen in a race. The last code seen when driving starts is taken as the race's track. Its levers are the
+// ones this file already changes in a race, plus a cap on the track's detail (gt5_carlod_gov_world), which the
+// player's PS3_WORLD_DETAIL changes the same way in a race from the menu.
 //
 // What it watches, every half second of the race thread's passes (DESIGN.md (b)):
 //   frames   cellGcm_flip_present_count(): the game's frames put on the display, either renderer, frame generation
@@ -30,6 +44,7 @@
 //   (logged only) the whole game's processor time, for tuning from players' logs.
 #include <math.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -42,6 +57,8 @@
 #endif
 
 #include "gt5_telemetry.h"   // gt5_telemetry_found, gt5_car_state_fresh, gt5_car_state_read
+
+#include <atomic>   // [heavy] the track seen by the path hook (another thread)
 
 extern "C" void ps3_on_loaded(void (*fn)(void));
 extern "C" double gt5_setting_float(const char* key, double if_unset);
@@ -71,6 +88,11 @@ extern "C" void gt5_envshadow_gov_rate(int rate);
 extern "C" int gt5_envshadow_gov_far(int n);                                   // [far] 0 = can't act here
 // gt5_ticks.cpp
 extern "C" void gt5_ticks_wrap_for_governor(void);                             // [gov] org_update calls us each pass
+// [heavy]
+extern "C" int gt5_world_detail_found(void);                                   // gt5_carlod.cpp: the track's detail
+extern "C" void gt5_carlod_gov_world(float f);                                 // gt5_carlod.cpp: cap on it (0 = none)
+extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);   // gt5_carstats.cpp
+extern "C" size_t gt5_setting_str(const char* key, char* buf, size_t cap);
 
 namespace {
 
@@ -144,6 +166,37 @@ const Step kSteps[] = {
 const int kNSteps = (int)(sizeof kSteps / sizeof kSteps[0]);
 const int kStepOnlyYours = 8;          // default_start
 const int kStepNoCarShadow = 9;
+
+// ---- [heavy] lighter detail on heavy tracks ---------------------------------------------------------------------------
+// The city tracks players name as the heaviest (wip_v0102\lowend60 pass 5: "worst at Rome and city tracks"; the wants
+// list of 17 Dec): a guess, not measured here. Codes from Europe 1.00's COURSE table, each layout with its reverse; the
+// 2.xx releases are expected to use the same files (not checked). "nurburgring" is a name for GT5_HEAVY_TRACK_LIST only.
+struct HeavyTrack { const char* name; const char* shown; bool builtin; int codes[4]; };
+const HeavyTrack kHeavy[] = {
+    {"london", "London", true, {2, 63, -1, -1}},
+    {"madrid", "Circuito de Madrid", true, {3, 69, 155, 156}},
+    {"rome", "Rome", true, {66, 163, -1, -1}},
+    {"tokyo", "Tokyo R246", true, {68, 164, -1, -1}},
+    {"azur", "Cote d'Azur", true, {124, -1, -1, -1}},
+    {"route5", "Special Stage Route 5", true, {116, 165, -1, -1}},
+    {"clubman5", "Clubman Stage Route 5", true, {117, 166, -1, -1}},
+    {"nurburgring", "Nurburgring Nordschleife", false, {65, 119, 178, 180}},
+};
+// GT5_HEAVY_TRACKS 1..3: at least this step of kSteps, and the track's own detail at most this factor.
+struct HeavyLevel { int step; float world; };
+const HeavyLevel kHeavyLevel[] = {{0, 1.0f}, {2, 0.75f}, {4, 0.50f}, {9, 0.50f}};
+const int kCodes = 2000;                    // 0..999 = cNNN, 1000..1999 = gNNN (the Course Maker's tracks)
+std::atomic<int> s_course{-1};              // the track whose files the game opened last (-1: none seen); any thread
+std::atomic<int> s_heavy_watch{0};          // 1: the path hook hands its paths here
+int s_heavy_lvl;                            // GT5_HEAVY_TRACKS, 0 = off
+bool s_heavy_on_list[kCodes];
+bool s_heavy_own;                           // the list is GT5_HEAVY_TRACK_LIST's
+char s_heavy_list_was[512] = "\x01";        // the list's text when last read (its notes once per change)
+bool s_have_world;                          // the track's detail can be capped here (gt5_world_detail_found)
+bool s_heavy_here;                          // the race driven now is on a listed track
+int s_heavy_said = -2;                      // the track of the last [heavy] line
+float s_world_tgt = 1.0f, s_world_cur = 1.0f, s_h_world = -1.0f;   // track detail factor: aimed at, drawn, handed over
+bool s_live_auto;                           // automatic detail itself is on (the file can be live for [heavy] alone)
 
 // What is drawn for the levers the governor uses (factors: 1 = the game's own; layers and shadow_near -1 = the game's).
 struct Caps {
@@ -333,6 +386,71 @@ void build_list()
     s_pos = pos_of(keep);
 }
 
+// ---- [heavy] ---------------------------------------------------------------------------------------------------------
+// The step a race on a listed track is held at, at least (0 = none now).
+int heavy_floor() { return s_heavy_here && s_heavy_lvl > 0 ? kHeavyLevel[s_heavy_lvl].step : 0; }
+// The first position in use at or below it: automatic detail's steps up stop there.
+int heavy_min_pos()
+{
+    const int f = heavy_floor();
+    if (!f) return 0;
+    for (int i = 0; i < s_n; i++)
+        if (s_list[i] >= f) return i;
+    return s_n ? s_n - 1 : 0;
+}
+const char* heavy_name(int code, char* buf, size_t cap)
+{
+    const char k = code >= 1000 ? 'g' : 'c';
+    for (const HeavyTrack& t : kHeavy)
+        for (int c : t.codes)
+            if (c == code) { snprintf(buf, cap, "%s (%c%03d)", t.shown, k, code % 1000); return buf; }
+    snprintf(buf, cap, "the track %c%03d", k, code % 1000);
+    return buf;
+}
+// GT5_HEAVY_TRACK_LIST: names of kHeavy and codes (c066, g001), commas or spaces between; unset or nothing usable in it:
+// the built-in list.
+void heavy_list()
+{
+    char v[512];
+    v[0] = 0;
+    gt5_setting_str("GT5_HEAVY_TRACK_LIST", v, sizeof v);
+    const bool news = strcmp(v, s_heavy_list_was) != 0;
+    if (!news) return;
+    snprintf(s_heavy_list_was, sizeof s_heavy_list_was, "%s", v);
+    memset(s_heavy_on_list, 0, sizeof s_heavy_on_list);
+    s_heavy_own = false;
+    for (size_t i = 0; v[i];) {
+        while (v[i] == ',' || v[i] == ' ' || v[i] == ';' || v[i] == '\t') i++;
+        char tok[40];
+        size_t n = 0;
+        for (; v[i] && v[i] != ',' && v[i] != ' ' && v[i] != ';' && v[i] != '\t'; i++)
+            if (n + 1 < sizeof tok) tok[n++] = (char)(v[i] >= 'A' && v[i] <= 'Z' ? v[i] + 32 : v[i]);
+        tok[n] = 0;
+        if (!n) continue;
+        bool known = false;
+        if (n == 4 && (tok[0] == 'c' || tok[0] == 'g') && tok[1] >= '0' && tok[1] <= '9' && tok[2] >= '0' && tok[2] <= '9' &&
+            tok[3] >= '0' && tok[3] <= '9') {
+            s_heavy_on_list[(tok[0] == 'g' ? 1000 : 0) + (tok[1] - '0') * 100 + (tok[2] - '0') * 10 + (tok[3] - '0')] = true;
+            known = true;
+        } else {
+            for (const HeavyTrack& t : kHeavy)
+                if (strcmp(t.name, tok) == 0) {
+                    for (int c : t.codes)
+                        if (c >= 0) s_heavy_on_list[c] = true;
+                    known = true;
+                }
+        }
+        if (known) s_heavy_own = true;
+        else fprintf(stderr, "[heavy] GT5_HEAVY_TRACK_LIST: \"%s\" is neither a name of the list (london, madrid, rome, tokyo, "
+                             "azur, route5, clubman5, nurburgring) nor a track code like c066: left out\n", tok);
+    }
+    if (!s_heavy_own)
+        for (const HeavyTrack& t : kHeavy)
+            if (t.builtin)
+                for (int c : t.codes)
+                    if (c >= 0) s_heavy_on_list[c] = true;
+}
+
 // ---- the caps --------------------------------------------------------------------------------------------------------
 // The drawn values turned into caps for the files (a cap only where it is lower than the player's), handed over only
 // when something changed. The files read them on every render call.
@@ -368,13 +486,22 @@ void hand_over()
         gt5_envshadow_gov_far(far_n);
         s_h_far = far_n;
     }
+    // [heavy] The track's own detail (gt5_carlod.cpp draws the lower of this and the player's).
+    const float world = s_have_world && s_world_cur < 0.999f ? s_world_cur : 0.0f;
+    if (world != s_h_world) {
+        gt5_carlod_gov_world(world);
+        s_h_world = world;
+    }
 }
 
 // What to aim at now. Not capped: the player's own, at once.
 void set_target()
 {
-    s_tgt = s_capped && s_n ? drawn(usable(kSteps[s_list[s_pos]])) : s_pl;
-    if (!s_capped) { s_cur = s_tgt; hand_over(); }
+    // [heavy] On a listed track at least its step (automatic detail off: that step alone), and its track detail.
+    const int st = s_on && s_n ? s_list[s_pos] : 0, hs = s_capped ? heavy_floor() : 0;
+    s_tgt = s_capped && ((s_on && s_n) || hs) ? drawn(usable(kSteps[st > hs ? st : hs])) : s_pl;
+    s_world_tgt = hs && s_have_world ? kHeavyLevel[s_heavy_lvl].world : 1.0f;
+    if (!s_capped) { s_cur = s_tgt; s_world_cur = s_world_tgt; hand_over(); }
 }
 
 float slide(float cur, float to, float dt)
@@ -398,6 +525,7 @@ void ramp(float dt)
     s_cur.rate = s_tgt.rate;
     s_cur.rough = s_tgt.rough;
     s_cur.far_n = s_tgt.far_n;
+    s_world_cur = slide(s_world_cur, s_world_tgt, dt);   // [heavy]
     hand_over();
 }
 
@@ -455,6 +583,13 @@ int default_start()
 void race_over(const char* why)
 {
     if (!s_in_race) return;
+    if (!s_on) {                           // [heavy] on its own: nothing measured, no summary
+        s_in_race = false;
+        s_capped = false;
+        s_stop_us = 0.0;
+        set_target();
+        return;
+    }
     char at[256];
     size_t n = 0;
     at[0] = 0;
@@ -504,12 +639,15 @@ void race_begin()
     if (start < s_ceil) start = s_ceil;
     if (start > s_floor) start = s_floor;
     s_pos = pos_of(start);
+    if (s_pos < heavy_min_pos()) s_pos = heavy_min_pos();   // [heavy]
     s_start_step = s_early_deepest = s_deepest = s_list[s_pos];
     set_target();
     s_cur = s_tgt;                         // at once: the countdown, not the race, sees the change
+    s_world_cur = s_world_tgt;
     hand_over();
-    line("[gov] race %d: starting at step %d of %d (%s); aim %.0f fps\n", s_race_n, s_list[s_pos], s_floor,
-         kSteps[s_list[s_pos]].what, s_aim);
+    if (s_on)
+        line("[gov] race %d: starting at step %d of %d (%s); aim %.0f fps\n", s_race_n, s_list[s_pos], s_floor,
+             kSteps[s_list[s_pos]].what, s_aim);
 }
 
 // Driving again after a stop: the same race (a pause) goes on where it was; another car is another race.
@@ -530,8 +668,10 @@ void went_on(double now_us)
                 s_capped = true;
                 set_target();
                 s_cur = s_tgt;
+                s_world_cur = s_world_tgt;   // [heavy]
                 hand_over();
-                line("[gov] %5.0f s: driving again: step %d (%s)\n", s_drive, s_list[s_pos], kSteps[s_list[s_pos]].what);
+                if (s_on)
+                    line("[gov] %5.0f s: driving again: step %d (%s)\n", s_drive, s_list[s_pos], kSteps[s_list[s_pos]].what);
             }
             return;
         }
@@ -551,7 +691,7 @@ void stopped(double now_us)
     if (gap >= kReleaseAfter && s_capped) {
         s_capped = false;
         set_target();
-        if (!s_said_stop) {
+        if (!s_said_stop && s_on) {
             s_said_stop = true;
             line("[gov] %5.0f s: not driving: the picture as you set it until the car is driven again\n", s_drive);
         }
@@ -641,6 +781,7 @@ void learn()
 {
     if (s_learned_done || s_drive < kLearnAt) return;
     s_learned_done = true;
+    if (heavy_floor()) return;             // [heavy] a race held down by the track list says nothing about the next one
     if (s_early_down) s_learned = s_early_deepest;
     else {
         const int p = pos_of(s_start_step);
@@ -689,7 +830,7 @@ void decide()
 
     // Up: steady for 4 s, kUpAfterDown after a step down, kUpGap after a step up; and either the field has spread out
     // since this step was needed, or this step's wait is over (it doubles with each try back that failed).
-    if (s_pos > 0 && steady && now - s_last_down >= kUpAfterDown && now - s_last_up >= kUpGap) {
+    if (s_pos > heavy_min_pos() && steady && now - s_last_down >= kUpAfterDown && now - s_last_up >= kUpGap) {
         const int from = s_list[s_pos];
         const float load = load_of(4);
         const bool lighter = s_ref[from] > 0.5f && load <= kLighter * s_ref[from];
@@ -699,21 +840,53 @@ void decide()
     }
 }
 
+// [heavy] Whether the race driven now is on a listed track: the last track whose files the game opened. A line each
+// time the track changes.
+void heavy_update()
+{
+    if (!s_heavy_lvl) {
+        if (s_heavy_here) { s_heavy_here = false; set_target(); }
+        return;
+    }
+    const int code = s_course.load(std::memory_order_relaxed);
+    const bool here = code >= 0 && code < kCodes && s_heavy_on_list[code];
+    if (code != s_heavy_said) {
+        s_heavy_said = code;
+        char nm[80];
+        if (code < 0)
+            line("[heavy] which track this is was not seen (none of its files passed the path hook): your own detail\n");
+        else if (here) {
+            const HeavyLevel& L = kHeavyLevel[s_heavy_lvl];
+            char tw[48] = "";
+            if (s_have_world) snprintf(tw, sizeof tw, "; track detail %.0f %%", L.world * 100.0f);
+            line("[heavy] %s is on the list: while you drive it, at least step %d (%s)%s\n", heavy_name(code, nm, sizeof nm),
+                 L.step, kSteps[L.step].what, tw);
+        } else
+            line("[heavy] %s is not on the list: your own detail\n", heavy_name(code, nm, sizeof nm));
+    }
+    if (here == s_heavy_here) return;
+    s_heavy_here = here;
+    if (s_on && s_pos < heavy_min_pos()) s_pos = heavy_min_pos();
+    set_target();
+}
+
 void window_done(const Win& w, bool held_most, double now_us)
 {
     // GUESS (RISKS.md): the human driver's hook is not called in replays, Photo Mode, B-Spec and a pause.
     const bool driving = !held_most && gt5_car_state_fresh() != 0;
     if (!driving) { stopped(now_us); return; }
+    heavy_update();                        // [heavy] before a race begins: its start step
     if (!s_in_race || s_stop_us > 0.0) went_on(now_us);
     s_drive += w.span_s;
-    push(w);
-    s_sum_frames += w.frames;
-    s_sum_want += w.want;
-    s_step_s[s_list[s_pos]] += w.span_s;
     {
         Gt5CarState st;
         if (gt5_car_state_read(&st)) s_last_dist = st.total_distance_m;
     }
+    if (!s_on) return;                     // [heavy] on its own: nothing measured, no steps of its own
+    push(w);
+    s_sum_frames += w.frames;
+    s_sum_want += w.want;
+    s_step_s[s_list[s_pos]] += w.span_s;
     learn();
     decide();
     if (s_log && ++s_log_n >= 10) {
@@ -783,7 +956,15 @@ void read_settings()
     if (!(fr == fr) || fr < 1.0) fr = 1.0;
     if (fr > 4.0) fr = 4.0;
     s_pl.far_n = s_have_far ? (int)lround(fr) : 1;
+    // [heavy]
+    const double hv = gt5_setting_float("GT5_HEAVY_TRACKS", 0.0);
+    s_heavy_lvl = hv == hv && hv >= 0.5 ? clampi((int)lround(hv), 1, 3) : 0;
+    if (s_heavy_lvl) s_heavy_watch.store(1, std::memory_order_relaxed);
+    heavy_list();
 }
+
+// Something to do here: a step that lowers something, or (lighter detail on heavy tracks) the track's detail.
+bool usable_now() { return s_can_tell_driving && (s_n > 1 || (s_heavy_lvl > 0 && s_have_world)); }
 
 // Once, the first pass with the setting on (every finder has run by then): what this executable has, and the steps.
 void attach()
@@ -798,25 +979,26 @@ void attach()
     s_have_rate = (gt5_envshadow_found() & 1) != 0;          // gt5_envshadow_gov_attach's own test
     s_have_rough = s_have_car_shadow && gt5_car_shadow_rough_found() != 0;   // [shadow job]
     s_have_far = (gt5_envshadow_found() & 8) != 0;           // gt5_envshadow_gov_far's own test
+    s_have_world = gt5_world_detail_found() != 0;            // [heavy]
     read_settings();
     build_list();
     s_tgt = s_cur = s_pl;
-    s_usable = s_can_tell_driving && s_n > 1;
+    s_usable = usable_now();
+    const char* who = s_on ? "[gov] automatic detail" : "[heavy] lighter detail on heavy tracks";
     if (!s_can_tell_driving) {
-        fprintf(stderr, "[gov] automatic detail: the car's data isn't found in this executable, so it can't tell when you "
-                        "drive: off\n");
+        fprintf(stderr, "%s: the car's data isn't found in this executable, so it can't tell when you drive: off\n", who);
         return;
     }
-    if (s_n <= 1)
-        fprintf(stderr, "[gov] automatic detail: nothing it could lower is found here, or your settings are at its lowest "
-                        "already: it does nothing\n");
+    if (!s_usable)
+        fprintf(stderr, "%s: nothing it could lower is found here, or your settings are at its lowest already: it does "
+                        "nothing\n", who);
 }
 
 // On (at start, or when switched on again): the wrappers in, the caps read, the counting from here.
 void go_live(double now_us)
 {
     s_live = true;
-    if (s_have_car || s_have_car_shadow || s_have_shadow) gt5_carlod_gov_attach(1);
+    if (s_have_car || s_have_car_shadow || s_have_shadow || s_have_world) gt5_carlod_gov_attach(1);
     if (s_have_rate && !gt5_envshadow_gov_attach()) {   // its test is gt5_envshadow_found's bit 0: not expected
         s_have_rate = false;
         read_settings();
@@ -829,6 +1011,19 @@ void go_live(double now_us)
     size_t n = 0;
     steps[0] = 0;
     for (int i = 1; i < s_n && n + 8 < sizeof steps; i++) n += (size_t)snprintf(steps + n, sizeof steps - n, "%s%d", i > 1 ? " " : "", s_list[i]);
+    if (s_heavy_lvl) {                     // [heavy]
+        char names[200];
+        size_t k = 0;
+        names[0] = 0;
+        for (const HeavyTrack& t : kHeavy)
+            if (t.builtin && k + 32 < sizeof names) k += (size_t)snprintf(names + k, sizeof names - k, "%s%s", k ? ", " : "", t.shown);
+        const HeavyLevel& L = kHeavyLevel[s_heavy_lvl];
+        fprintf(stderr, "[heavy] lighter detail on heavy tracks on: while you drive on %s, at least step %d (%s); track "
+                        "detail %s\n", s_heavy_own ? "a track of GT5_HEAVY_TRACK_LIST" : names, L.step, kSteps[L.step].what,
+                s_have_world ? (L.world < 0.6f ? "50 %" : "75 %") : "not changed (not found here)");
+    }
+    s_live_auto = s_on;
+    if (!s_on) return;
     fprintf(stderr, "[gov] automatic detail on: steps %s in use (of 1-%d), from step %d; %d logical processors; car detail %s, "
                     "car shadows %s, nearest-car shadows %s, shadow distance and layers %s, shadow redraws %s, simplest "
                     "cars in shadows %s, far shadow layers %s here\n",
@@ -846,20 +1041,27 @@ void switch_off()
     set_target();
     gt5_carlod_gov_attach(0);
     s_live = false;
-    line("[gov] automatic detail off\n");
+    s_heavy_here = false;                  // [heavy]
+    line(s_live_auto ? "[gov] automatic detail off\n" : "[heavy] lighter detail on heavy tracks off\n");
 }
 
-void gov_setting_changed(const char*, const char*, const char* new_v, void*)
+void gov_setting_changed(const char* key, const char*, const char* new_v, void*)
 {
     // Turned on (the menu, the launcher's next start): the race thread's pass must reach this file for anything to
     // happen. Everything else is read on that thread at its next pass (the settings generation moved).
-    if (new_v && new_v[0] && strcmp(new_v, "0") != 0) gt5_ticks_wrap_for_governor();
+    if (new_v && new_v[0] && strcmp(new_v, "0") != 0) {
+        if (key && strcmp(key, "GT5_HEAVY_TRACKS") == 0) s_heavy_watch.store(1, std::memory_order_relaxed);   // [heavy]
+        gt5_ticks_wrap_for_governor();
+    }
 }
 
 void gt5_governor_loaded()
 {
-    if (gt5_setting_float("GT5_AUTO_DETAIL", 0.0) > 0.5) gt5_ticks_wrap_for_governor();   // wraps then, or when found
+    const bool heavy = gt5_setting_float("GT5_HEAVY_TRACKS", 0.0) >= 0.5;   // [heavy] the path hook watches from the start
+    if (heavy) s_heavy_watch.store(1, std::memory_order_relaxed);
+    if (gt5_setting_float("GT5_AUTO_DETAIL", 0.0) > 0.5 || heavy) gt5_ticks_wrap_for_governor();   // wraps then, or when found
     gt5_settings_on_change("GT5_AUTO_DETAIL", gov_setting_changed, nullptr);
+    gt5_settings_on_change("GT5_HEAVY_TRACKS", gov_setting_changed, nullptr);
 }
 
 const int s_registered = (ps3_on_loaded(gt5_governor_loaded), 0);
@@ -883,11 +1085,16 @@ extern "C" void gt5_governor_pass(double now_us, double beat_us, int held)
         read_settings();
         if (s_attached) {
             build_list();
-            s_usable = s_can_tell_driving && s_n > 1;
+            s_usable = usable_now();
             set_target();                  // capped: the new aim slides; not capped: the player's own at once
         }
+        if (s_live && s_on != s_live_auto && (s_on || s_heavy_lvl)) {   // [heavy] the other one goes on
+            s_live_auto = s_on;
+            line(s_on ? "[gov] automatic detail on (lighter detail on heavy tracks is on too)\n"
+                      : "[gov] automatic detail off (lighter detail on heavy tracks stays on)\n");
+        }
     }
-    if (!s_on || (s_attached && !s_usable)) {
+    if (!(s_on || s_heavy_lvl) || (s_attached && !s_usable)) {   // [heavy] either of the two keeps it going
         if (s_live) switch_off();
         return;
     }
@@ -927,7 +1134,7 @@ extern "C" void gt5_governor_pass(double now_us, double beat_us, int held)
 // gt5_telemetry.cpp (its refresh): 1 = read the car's data, automatic detail needs to know when the player drives.
 extern "C" int gt5_governor_wanted(void)
 {
-    return gt5_setting_float("GT5_AUTO_DETAIL", 0.0) > 0.5 ? 1 : 0;
+    return gt5_setting_float("GT5_AUTO_DETAIL", 0.0) > 0.5 || gt5_setting_float("GT5_HEAVY_TRACKS", 0.0) >= 0.5 ? 1 : 0;
 }
 
 // For the in-game menu: whether automatic detail can do anything in this executable (a lever it uses, and the car's
@@ -936,4 +1143,42 @@ extern "C" int gt5_governor_found(void)
 {
     const bool lever = gt5_car_detail_found() || (gt5_car_passes_found() & 1) || (gt5_world_shadow_found() & 1);
     return lever && gt5_telemetry_found() ? 1 : 0;
+}
+
+// [heavy] For the launcher's feature list: automatic detail's levers and the path hook that tells the track.
+extern "C" int gt5_heavy_found(void)
+{
+    return gt5_governor_found() && gt5_ppu_hook_in_build("modfile_alias", nullptr, nullptr) ? 1 : 0;
+}
+
+// [heavy] gt5_modfiles.cpp's hook on the game's path lookup (any thread, the game's device list locked: no allocation,
+// no file work): nonzero while lighter detail on heavy tracks is on.
+extern "C" int gt5_heavy_path_watch(void)
+{
+    return s_heavy_watch.load(std::memory_order_relaxed);
+}
+
+// [heavy] A path the game looks up, as it wrote it (max: the bytes readable from p). A track's file is
+// crs/<c or g><3 digits> followed by '.' or a folder: that code is the track the game loaded last.
+extern "C" void gt5_heavy_path_seen(const char* p, size_t max)
+{
+    if (!p) return;
+    size_t i = 0;
+    while (i < max && i < 4 && (p[i] == '/' || p[i] == '\\')) i++;
+    if (max < i + 9) return;
+    auto low = [](char c) { return (char)(c >= 'A' && c <= 'Z' ? c + 32 : c); };
+    if (low(p[i]) != 'c' || low(p[i + 1]) != 'r' || low(p[i + 2]) != 's' || (p[i + 3] != '/' && p[i + 3] != '\\')) return;
+    i += 4;
+    const char k = low(p[i]);
+    if (k != 'c' && k != 'g') return;
+    int n = 0;
+    for (int d = 1; d <= 3; d++) {
+        const char c = p[i + d];
+        if (c < '0' || c > '9') return;
+        n = n * 10 + (c - '0');
+    }
+    const char e = p[i + 4];
+    if (e != '.' && e != '/' && e != '\\') return;
+    const int code = (k == 'g' ? 1000 : 0) + n;
+    if (s_course.load(std::memory_order_relaxed) != code) s_course.store(code, std::memory_order_relaxed);
 }
