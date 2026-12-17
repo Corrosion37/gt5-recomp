@@ -958,6 +958,7 @@ namespace Gt5Launcher
             { "pk.title", new[] { "Other keys", "其他按键" } },
             { "pk.menu", new[] { "Settings in the game", "游戏内设置" } },
             { "pk.freecam", new[] { "Free camera", "自由视角" } },
+            { "pk.auto", new[] { "Autopilot", "自动驾驶" } },
             { "pk.hud", new[] { "Hide the HUD", "隐藏 HUD" } },
             { "pk.shot", new[] { "Screenshot", "截图" } },
             { "pk.next", new[] { "Your music: next song", "自选音乐：下一首" } },
@@ -1658,6 +1659,7 @@ namespace Gt5Launcher
             { "feat.ultrawide", new[] { "Ultrawide (wider than 16:9)", "超宽屏（比 16:9 更宽）" } },
             { "feat.cockpit", new[] { "Cockpit view: field of view, seat, horizon, head", "车内视角：视野、座椅、水平、头部" } },
             { "feat.freecam", new[] { "Free camera", "自由视角" } },
+            { "feat.autopilot", new[] { "Autopilot", "自动驾驶" } },
             { "feat.hud", new[] { "Pedals and time difference on screen", "屏幕上的踏板和时间差" } },
             { "feat.modfiles", new[] { "Mods for the game's files and events", "游戏文件和赛事的模组" } },
             { "feat.fixarrays", new[] { "Fix: the game's script arrays", "修复：游戏脚本数组" } },
@@ -1903,7 +1905,7 @@ namespace Gt5Launcher
             new[] { "PS3_MOUSE_STEER", "" }, new[] { "PS3_MOUSE_STEER_SENS", "" }, new[] { "PS3_MOUSE_STEER_CENTER", "" },
             new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_TRIGGERS", "" }, new[] { "PAD_RUMBLE_BOTH", "" }, new[] { "PAD_RUMBLE_STRENGTH", "" },
             new[] { "PS3_KEYS", "" },
-            new[] { "GT5_MENU_KEY", "" }, new[] { "GT5_FREECAM_KEY", "" }, new[] { "GT5_HUD_KEY", "" }, new[] { "GT5_SHOT_KEY", "" }, new[] { "GT5_MUSIC_NEXT_KEY", "" }, new[] { "GT5_MUSIC_PREV_KEY", "" },
+            new[] { "GT5_MENU_KEY", "" }, new[] { "GT5_FREECAM_KEY", "" }, new[] { "GT5_AUTOPILOT_KEY", "" }, new[] { "GT5_HUD_KEY", "" }, new[] { "GT5_SHOT_KEY", "" }, new[] { "GT5_MUSIC_NEXT_KEY", "" }, new[] { "GT5_MUSIC_PREV_KEY", "" },
             new[] { "PS3_COCKPIT_FOV", "" }, new[] { "PS3_COCKPIT_SEAT", "" }, new[] { "PS3_COCKPIT_HEIGHT", "" },
             new[] { "PS3_COCKPIT_HEAD", "" }, new[] { "PS3_COCKPIT_LEVEL", "" }, new[] { "PS3_COCKPIT_LOOK", "" },
             new[] { "PS3_HEADTRACK", "" }, new[] { "PS3_HEADTRACK_PORT", "" },
@@ -5503,7 +5505,7 @@ namespace Gt5Launcher
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>
         {
             { "ultrawide", "feat.ultrawide" }, { "cockpit_view", "feat.cockpit" }, { "outside_fov", "ofov" },
-            { "chase_view", "chdist" }, { "orbit_camera", "orbit" }, { "free_camera", "feat.freecam" },
+            { "chase_view", "chdist" }, { "orbit_camera", "orbit" }, { "free_camera", "feat.freecam" }, { "autopilot", "feat.autopilot" },
             { "speedometer", "hmeter" }, { "hud_wide", "hwide" }, { "units", "feat.units" }, { "car_hud", "feat.hud" }, { "radar", "hradar" }, { "telemetry", "tele" },
             { "car_detail", "cardetail" }, { "world_detail", "worlddetail" }, { "shadows", "shadowdist" },
             { "shadow_rate", "shadowrate" }, { "shadow_far_rate", "farshadowrate" }, { "reflection_rate", "envrate" },
@@ -8846,6 +8848,7 @@ namespace Gt5Launcher
         {
             new[] { "GT5_MENU_KEY", "pk.menu", "F1" }, new[] { "GT5_FREECAM_KEY", "pk.freecam", "F6" },
             new[] { "GT5_HUD_KEY", "pk.hud", "F7" }, new[] { "GT5_SHOT_KEY", "pk.shot", "F8" },
+            new[] { "GT5_AUTOPILOT_KEY", "pk.auto", "" },
             new[] { "GT5_MUSIC_NEXT_KEY", "pk.next", "F5" }, new[] { "GT5_MUSIC_PREV_KEY", "pk.prev", "" },
         };
         static string[] PortRow(string set) { foreach (var k in PortKeys) if (k[0] == set) return k; return null; }

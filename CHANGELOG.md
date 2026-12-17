@@ -9,6 +9,19 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 16 Dec 2026
 
+🏷️ Released as **v0.1.245**
+
+🤖 **Autopilot: the game's AI drives your car** (Giovana 575)
+- **F1** > **Game** > **Autopilot**, or a key you choose in the same place or in the launcher (Controls > *Other keys*; none by default). You can take over and hand back at any moment of a race, for long races for example.
+- It is the game's own switch, the one it uses after the finish line: the AI that follows your car in every race gets the pedals and the wheel. Found in all five releases. It is off at every start, and not there in LAN play.
+- Read from the game's code and not tried in a race yet: how fast it is, and whether it goes to the pits by itself, is to be confirmed by players.
+
+🎞️ **Frame generation: more even distances in a race** (dwhittz)
+- A log from a race with DLSS showed the right distance on average, but the drawn picture about 4.6 ms late in up to half of the pairs: the graphics card was in the middle of a long stretch of the frame and couldn't be interrupted. The frame is handed over in pieces for that reason, but they were cut by the number of draws, and some took more than 5 ms.
+- The card now times every piece, and the next frames are cut where 0.7 ms have passed. In a test with made-up frames the longest piece went from 5.7 to 0.8 ms with about as many pieces. `LD_FG_PIECES=12` is the old way.
+- The correction for late pictures now goes by what most pairs need, not by the mean of on-time and late ones, which put both off.
+- `LD_FG_SPACING=1` also logs how long the longest piece was. To be confirmed on a player's screen.
+
 🐧 **Linux and Steam Deck: game updates and the GT5 Master Mod with one command** (Sgt. Bilko)
 - `bash setup.sh --master-mod` brings the game to update 2.11 if needed, installs the newest Master Mod and builds. `--game-version 2.11` does only the update, `--remove-mod` takes the mod out. Until now this was only in the Windows launcher, and on Linux it meant unpacking every package by hand.
 - The updates come from Sony's own server and are checked against Sony's list. If one doesn't install, the game goes back to the version it was at.

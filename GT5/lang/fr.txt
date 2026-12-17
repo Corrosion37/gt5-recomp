@@ -586,6 +586,14 @@ Settings couldn't be saved	Impossible d'enregistrer les paramètres
 Saved	Enregistré
 Settings	Paramètres
 Free camera: in a race or a replay	Caméra libre : en course ou en replay
+Autopilot	Pilote automatique
+The game's own AI drives your car in a race, until you switch this off. It takes over a moment after the start.	L'IA du jeu conduit votre voiture en course jusqu'à ce que vous le coupiez. Elle prend le volant peu après le départ.
+Autopilot key	Touche du pilote automatique
+not in LAN play	pas en jeu LAN
+Autopilot: not in LAN play	Pilote automatique : pas en jeu LAN
+Autopilot on: its key gives you the car back	Pilote automatique activé : sa touche vous rend la voiture
+Autopilot on: the menu's Game page gives you the car back	Pilote automatique activé : la page Jeu du menu vous rend la voiture
+Autopilot off: you drive	Pilote automatique désactivé : à vous de conduire
 (nothing by default: Left View?)	(rien par défaut : Left View ?)
 (nothing by default: Right View?)	(rien par défaut : Right View ?)
 R1 (right paddle: shift up)	R1 (palette droite : monter un rapport)

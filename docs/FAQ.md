@@ -3,7 +3,7 @@
 Part of the [GT5 Recomp README](../README.md#contents).
 
 - **The picture:** [Widescreen and ultrawide](#widescreen) · [More than one monitor](#monitors) · [Resolution](#resolution) · [Vulkan](#vulkan) · [Colour look](#colour-look) · [A slow PC or laptop](#slow-pc)
-- **Cameras, screenshots and video:** [The cockpit view](#cockpit-view) · [Head tracking](#head-tracking) · [Free camera](#free-camera) · [Hiding the HUD](#hide-hud) · [Screenshots](#screenshots) · [A replay as a video file](#replay-video) · [Photo Mode pictures](#photo-export)
+- **Cameras, screenshots and video:** [The cockpit view](#cockpit-view) · [Head tracking](#head-tracking) · [Free camera](#free-camera) · [Autopilot](#autopilot) · [Hiding the HUD](#hide-hud) · [Screenshots](#screenshots) · [A replay as a video file](#replay-video) · [Photo Mode pictures](#photo-export)
 - **In a race:** [Pedals, lap time difference, radar](#race-displays) · [Speedometer and race display on a wide screen](#game-hud) · [Car data for other programs](#car-data) · [Discord](#discord)
 - **Sound:** [Your own music](#own-music) · [5.1 and 7.1 sound](#surround) · [Sound gaps on a busy processor](#sound-gaps)
 - **The game and its files:** [Game updates, DLC and the Master Mod](#update-dlc) · [A ready-made download](#download) · [Moving the game to another drive](#move) · [Clearing the shader cache](#shader-cache) · [Preparing shaders and asynchronous shader loading](#shaders) · [HP, CV, kW and kgf-m](#units) · [Player name](#player-name) · [Trophies](#trophies) · [Saves, and saves from RPCS3](#saves)
@@ -110,6 +110,21 @@ off or change the key.
 | Faster / slower | `Shift` / `Ctrl` | R1 / L1 |
 | Zoom | Mouse wheel, `+` / `-` | D-pad up / down |
 | Reset zoom | Middle button, `R` | R3 |
+
+<a id="autopilot"></a>
+**Q: Can the AI drive my car, in a long race for example?**
+
+Yes: **F1** > **Game** > **Autopilot**. The game's own AI then drives your car, as it does after the finish line,
+until you switch it off: you can take over and hand back at any moment. It starts a moment after the start of
+the race. It stays on for the next races, and is off again the next time you start the game.
+
+- A key for it: *Autopilot key* in the same place, or launcher > **Controls** > **Other keys**. There is none
+  unless you choose one.
+- `set "GT5_AUTOPILOT=1"` in `settings.bat` has it on from the start. On Linux that is the way to use it
+  (`export GT5_AUTOPILOT=1` in `settings.sh`), as there is no F1 menu there.
+- How fast it drives and whether it goes to the pits by itself is up to the game's AI and has not been tried in
+  a long race here. Watch the tyres and the fuel the first time.
+- Not in LAN play and online parties. With two players on one screen it drives both cars.
 
 <a id="hide-hud"></a>
 **Q: Can I hide the HUD for a video or a screenshot?**

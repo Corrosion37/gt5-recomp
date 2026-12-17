@@ -586,6 +586,14 @@ Settings couldn't be saved	Einstellungen konnten nicht gespeichert werden
 Saved	Gespeichert
 Settings	Einstellungen
 Free camera: in a race or a replay	Freie Kamera: im Rennen oder in einer Wiederholung
+Autopilot	Autopilot
+The game's own AI drives your car in a race, until you switch this off. It takes over a moment after the start.	Die KI des Spiels fährt dein Auto im Rennen, bis du das ausschaltest. Sie übernimmt kurz nach dem Start.
+Autopilot key	Taste für den Autopiloten
+not in LAN play	nicht im LAN-Spiel
+Autopilot: not in LAN play	Autopilot: nicht im LAN-Spiel
+Autopilot on: its key gives you the car back	Autopilot an: seine Taste gibt dir das Auto zurück
+Autopilot on: the menu's Game page gives you the car back	Autopilot an: die Seite Spiel im Menü gibt dir das Auto zurück
+Autopilot off: you drive	Autopilot aus: du fährst
 (nothing by default: Left View?)	(standardmäßig nichts: Left View?)
 (nothing by default: Right View?)	(standardmäßig nichts: Right View?)
 R1 (right paddle: shift up)	R1 (rechte Schaltwippe: hochschalten)

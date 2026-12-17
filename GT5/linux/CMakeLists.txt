@@ -170,6 +170,7 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_units.cpp"
     "${GT5_DIR}/src/gt5_telemetry.cpp"
     "${GT5_DIR}/src/gt5_freecam.cpp"
+    "${GT5_DIR}/src/gt5_autopilot.cpp"
     "${GT5_DIR}/src/gt5_padmap.cpp"
     "${GT5_DIR}/src/gt5_glyphs.cpp"
     "${GT5_DIR}/src/gt5_moddata.cpp"

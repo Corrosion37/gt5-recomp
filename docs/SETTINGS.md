@@ -84,6 +84,8 @@ the launcher.
 | `PS3_TEX_DUMP=1` | Dump every texture to `GT5\textures\dump` for texture packs (DirectX 12 and Vulkan on Windows). See [MODDING.md](../MODDING.md#2-textures-and-hd-texture-packs). |
 | `PS3_TEX_REPLACE=0` | Ignore `GT5\textures\replace` (HD texture packs). |
 | `GT5_MOD_<NAME>=1` | Turn on a game-code mod from `GT5\mods` ([MODDING.md](../MODDING.md)). |
+| `GT5_AUTOPILOT=1` | The [autopilot](FAQ.md#autopilot) on from the start of the game. |
+| `GT5_AUTOPILOT_KEY=<key>` | A key that switches the autopilot on and off (none unless set). |
 | `GT5_SHOT_KEY=<key>` | The screenshot key instead of F8 (`none`: no key). [More](FAQ.md#screenshots). |
 | `GT5_SHOT_DIR=<folder>` | Where screenshots go instead of the `screenshots` folder beside the game. |
 | `GT5_DISCORD_APP=<id>` | Shows the game on your Discord profile, with the Application ID of a Discord application of your own. [More](FAQ.md#discord). |

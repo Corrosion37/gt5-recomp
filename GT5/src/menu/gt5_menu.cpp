@@ -45,6 +45,11 @@ extern "C" void gt5_freecam_wheel(int notches);
 extern "C" void gt5_freecam_reset(void);
 extern "C" void gt5_freecam_pad(int connected, unsigned buttons, int lx, int ly, int rx, int ry, int l2, int r2);
 
+// [autopilot] The game's AI drives the player's car (GT5/src/gt5_autopilot.cpp): its key.
+extern "C" int  gt5_autopilot_found(void);
+extern "C" int  gt5_autopilot_on(void);
+extern "C" int  gt5_autopilot_set(int on);    // 1 on, 0 off, -1 not possible (LAN play)
+
 // [musicnext] Your own music (GT5/src/gt5_music.cpp): its key for the next song.
 extern "C" int  gt5_music_on(void);
 extern "C" void gt5_music_next_song(void);
@@ -126,6 +131,8 @@ struct State {
     // [hudoff]
     int hud_vk = VK_F7;                   // GT5_HUD_KEY, 0 = none
     char hud_key[32] = "F7";              // its name, for the notice
+    int ap_vk = 0;                        // [autopilot] GT5_AUTOPILOT_KEY, no key unless set
+    char ap_key[32] = "";                 //             its name, for the notice
     int shot_vk = VK_F8;                  // [shot] GT5_SHOT_KEY, 0 = none
     volatile LONG shot_want = 0;          //        asked for: the renderer takes it with its next picture
     ULONGLONG shot_tick = 0;              //        when it was asked for
@@ -257,6 +264,24 @@ void refresh_settings()
         if (rk) snprintf(s.rec_key, sizeof s.rec_key, "%s", b);
         else s.rec_key[0] = 0;
     }
+    // [autopilot] GT5_AUTOPILOT_KEY: no key unless set (the Game page's row switches it). Never one of the keys
+    // above, F11, Esc, or a key the player drives with (PS3_KEYS).
+    gt5_setting_str("GT5_AUTOPILOT_KEY", b, sizeof b);
+    {
+        int ak = b[0] && _stricmp(b, "none") && gt5_autopilot_found() ? gt5_kb_vk(b) : 0;
+        if (ak && (ak == s.menu_vk || ak == s.freecam_vk || ak == s.hud_vk || ak == s.shot_vk || ak == s.rec_vk ||
+                   ak == VK_F11 || ak == VK_ESCAPE || key_in_game_map(b))) {
+            static char s_said[sizeof s.ap_key];
+            if (strcmp(s_said, b)) {
+                snprintf(s_said, sizeof s_said, "%s", b);
+                fprintf(stderr, "[autopilot] no key: %s is taken (another of the port's keys, or one you drive with in "
+                                "PS3_KEYS); GT5_AUTOPILOT_KEY can name another\n", b);
+            }
+            ak = 0;
+        }
+        s.ap_vk = ak;
+        snprintf(s.ap_key, sizeof s.ap_key, "%s", ak ? b : "");
+    }
     // [musicnext] GT5_MUSIC_NEXT_KEY: F5 unless set; "none" or "0" = no key. Only with your own music on
     // (GT5_MUSIC=1). Never one of the keys above, F11, Esc, or a key the player drives with (PS3_KEYS). The log
     // says which key it is at the start and whenever that changes.
@@ -268,7 +293,7 @@ void refresh_settings()
         snprintf(name, sizeof name, "%s", k ? b : "F5");
         int mk = none || !gt5_music_on() ? 0 : k ? k : VK_F5;
         const bool taken = mk && (mk == s.menu_vk || mk == s.freecam_vk || mk == s.hud_vk || mk == s.shot_vk ||
-                                  mk == s.rec_vk || mk == VK_F11 || mk == VK_ESCAPE || key_in_game_map(name));
+                                  mk == s.rec_vk || mk == s.ap_vk || mk == VK_F11 || mk == VK_ESCAPE || key_in_game_map(name));
         if (taken) mk = 0;
         if ((mk != s.music_vk || !s.music_key_said) && gt5_music_on()) {
             if (mk) fprintf(stderr, "[music] next song key: %s (GT5_MUSIC_NEXT_KEY): it skips to the next song of your "
@@ -284,7 +309,7 @@ void refresh_settings()
         gt5_setting_str("GT5_MUSIC_PREV_KEY", b, sizeof b);
         int pk = b[0] && _stricmp(b, "none") && strcmp(b, "0") && gt5_music_on() ? gt5_kb_vk(b) : 0;
         if (pk && (pk == s.menu_vk || pk == s.freecam_vk || pk == s.hud_vk || pk == s.shot_vk || pk == s.rec_vk ||
-                   pk == s.music_vk || pk == VK_F11 || pk == VK_ESCAPE || key_in_game_map(b))) {
+                   pk == s.ap_vk || pk == s.music_vk || pk == VK_F11 || pk == VK_ESCAPE || key_in_game_map(b))) {
             fprintf(stderr, "[music] no key of its own for the previous song: %s is taken; GT5_MUSIC_PREV_KEY can name another\n", b);
             pk = 0;
         }
@@ -489,6 +514,8 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
     { "Trophy earned", "获得奖杯" },
     { "HUD hidden: its key brings it back", "已隐藏 HUD：再按一次该键即可恢复" },
     { "HUD hidden: the menu's Game page brings it back", "已隐藏 HUD：可在菜单的“游戏”页恢复" },
+    { "Autopilot on: its key gives you the car back", "自动驾驶已开启：再按一次该键即可收回控制" },
+    { "Autopilot on: the menu's Game page gives you the car back", "自动驾驶已开启：可在菜单的“游戏”页收回控制" },
     { "Screenshot saved", "截图已保存" },
     { "Screenshot not saved: its folder can't be written", "截图未保存：无法写入文件夹" },
     { "No screenshot: only with DirectX 12 and frame generation off", "无法截图：仅支持 DirectX 12，且需关闭帧生成" },
@@ -631,6 +658,25 @@ void hud_switch(bool hidden)
         gt5_menu_notice(GT5_NOTICE_HUD, nullptr, nullptr, 0);
     }
     fprintf(stderr, "[menu] HUD %s\n", hidden ? "hidden" : "shown");
+}
+
+// ---- [autopilot] the game's AI drives the player's car ----------------------------------------------------
+// A few words in the corner either way; they stay longer than the HUD's, as the car then does what it wants.
+void ap_switch(bool on)
+{
+    const int r = gt5_autopilot_set(on ? 1 : 0);
+    if (r < 0) {
+        gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot: not in LAN play", "自动驾驶：局域网联机时不可用", 4000);
+    } else if (r > 0) {
+        char en[128], zh[128];
+        snprintf(en, sizeof en, s.ap_key[0] ? "Autopilot on: its key gives you the car back\n%s"
+                                            : "Autopilot on: the menu's Game page gives you the car back", s.ap_key);
+        snprintf(zh, sizeof zh, s.ap_key[0] ? "自动驾驶已开启：再按一次该键即可收回控制\n%s"
+                                            : "自动驾驶已开启：可在菜单的“游戏”页收回控制", s.ap_key);
+        gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 5000);
+    } else {
+        gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot off: you drive", "自动驾驶已关闭：由你驾驶", 3000);
+    }
 }
 
 // Each frame, on the window's thread: the cursor let go when the free camera is off (or the menu has the
@@ -1043,6 +1089,7 @@ bool pad_connected()
 }
 
 void hud_set_hidden(bool hidden) { hud_switch(hidden); }   // [hudoff] the Game page's row
+void autopilot_switch(bool on) { ap_switch(on); }          // [autopilot] the Game page's row
 
 int notices_get(char out[][192], int max)
 {
@@ -1397,6 +1444,12 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }
+            // [autopilot] its key
+            if (plain && s.ap_vk && (int)wp == s.ap_vk) {
+                if (!repeat) ap_switch(!gt5_autopilot_on());
+                s.swallow_up_vk = (int)wp;
+                return 1;
+            }
             // [shot] its key
             if (plain && s.shot_vk && (int)wp == s.shot_vk) {
                 if (!repeat) shot_ask();
@@ -1438,13 +1491,13 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             if (k != ImGuiKey_None) io.AddKeyEvent(k, true);
             return 1;
         }
-        if (ui.bind == BIND_KEY_ROW || ui.bind == BIND_MENU_KEY || ui.bind == BIND_FREECAM_KEY) {
+        if (ui.bind == BIND_KEY_ROW || ui.bind == BIND_MENU_KEY || ui.bind == BIND_FREECAM_KEY || ui.bind == BIND_AUTOPILOT_KEY) {
             // The next key is the one being chosen: it never reaches the menu's own navigation.
             if (!repeat) {
                 s.swallow_up_vk = (int)wp;
                 if (wp == VK_ESCAPE) ui_key_taken(nullptr);
                 // The menu's own key and F11 (full screen) are never a game button's key, nor the free camera's.
-                else if (!((ui.bind == BIND_KEY_ROW || ui.bind == BIND_FREECAM_KEY) && ((int)wp == s.menu_vk || wp == VK_F11))) {
+                else if (!((ui.bind == BIND_KEY_ROW || ui.bind == BIND_FREECAM_KEY || ui.bind == BIND_AUTOPILOT_KEY) && ((int)wp == s.menu_vk || wp == VK_F11))) {
                     const char* name = gt5_kb_key_from_vk((int)wp, (long long)lp); if (name) ui_key_taken(name);
                 }
             }

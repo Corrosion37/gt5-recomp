@@ -22,7 +22,7 @@ struct gt5_lang_table;   // gt5_lang_data.h
 namespace gt5m {
 
 enum Sub { SUB_NONE = 0, SUB_KEYS = 1, SUB_WHEEL = 2 };
-enum BindKind { BIND_NONE = 0, BIND_KEY_ROW, BIND_MENU_KEY, BIND_WHEEL_BUTTON, BIND_WHEEL_PEDAL, BIND_FREECAM_KEY };
+enum BindKind { BIND_NONE = 0, BIND_KEY_ROW, BIND_MENU_KEY, BIND_WHEEL_BUTTON, BIND_WHEEL_PEDAL, BIND_FREECAM_KEY, BIND_AUTOPILOT_KEY };
 
 // What the pad did this frame, beyond what Dear ImGui's own navigation takes.
 struct PadEdges {
@@ -100,6 +100,7 @@ unsigned     frame_h();
 void         note_changed();                 // a setting changed: save soon
 int          notices_get(char out[][192], int max);   // the notices to show now, in the menu's language
 void         hud_set_hidden(bool hidden);    // [hudoff] the HUD off or on (g_gt5_hud_hidden), with its notice
+void autopilot_switch(bool on);                // [autopilot] gt5_menu.cpp: the Game page's row and the key
 
 // gt5_menu.cpp, for the renderers' files. Starting: core_begin (the window, the size of the picture the
 // menu is drawn into, the About page's texts), the renderer's own objects, core_context (Dear ImGui's

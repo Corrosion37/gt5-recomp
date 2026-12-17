@@ -202,6 +202,7 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | Resolution above 1080p? | Yes: up to 5K (launcher, Display, Resolution). |
 | Cockpit field of view, seat position, level horizon? | Yes: launcher, Game, Camera ([more](docs/FAQ.md#cockpit-view)). |
 | Free camera? | Yes: **F6** in a race or replay ([more](docs/FAQ.md#free-camera)). |
+| Can the AI drive my car? | Yes: **F1**, Game, Autopilot ([more](docs/FAQ.md#autopilot)). |
 | Hide the HUD? | Yes: **F7** ([more](docs/FAQ.md#hide-hud)). |
 | Screenshots? | Yes: **F8** saves the picture as a PNG ([more](docs/FAQ.md#screenshots)). |
 | Change my credits, level or licences? | Yes: launcher, Mods, Credits and levels ([more](docs/MODS-AND-SAVES.md#save-edit)) and Licences ([more](docs/MODS-AND-SAVES.md#licence-edit)). |
@@ -230,6 +231,7 @@ Every answer in full: [Questions and answers](docs/FAQ.md). Where the longer ans
 - <a id="cockpit-view"></a>**Cockpit view:** field of view, seat, height, level horizon, chase camera ([more](docs/FAQ.md#cockpit-view)).
 - <a id="head-tracking"></a>**Head tracking:** OpenTrack, TrackIR, a webcam or a phone, in the cockpit view ([more](docs/FAQ.md#head-tracking)).
 - <a id="free-camera"></a>**Free camera:** **F6** in a race or replay ([more](docs/FAQ.md#free-camera)).
+- <a id="autopilot"></a>**Autopilot:** the game's AI drives your car ([more](docs/FAQ.md#autopilot)).
 - <a id="hide-hud"></a>**Hide the HUD:** **F7** ([more](docs/FAQ.md#hide-hud)).
 - <a id="screenshots"></a>**Screenshots:** **F8** ([more](docs/FAQ.md#screenshots)).
 - <a id="replay-video"></a>**A replay as a video:** a key that records the window ([more](docs/FAQ.md#replay-video)).

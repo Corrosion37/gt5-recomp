@@ -28,6 +28,10 @@
 extern "C" int gt5_freecam_on(void);
 extern "C" int gt5_freecam_set(int on);
 extern "C" int gt5_freecam_found(void);
+// [autopilot] GT5/src/gt5_autopilot.cpp
+extern "C" int gt5_autopilot_on(void);
+extern "C" int gt5_autopilot_found(void);
+extern "C" int gt5_autopilot_lan(void);
 // [outfov] GT5/src/gt5_cockpit.cpp
 extern "C" int gt5_outside_fov_found(void);
 // [csteady] GT5/src/gt5_cockpit.cpp
@@ -70,6 +74,20 @@ const gt5_setting_def k_freecam_rows[] = {
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "GT5_FREECAM_KEY", GT5_SET_STRING, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Free camera key", "自由视角按键",
+      NULL, NULL,
+      NULL, NULL, 0, 0, 0, 0, NULL, NULL, 0 },
+};
+
+// [autopilot] The autopilot's two rows on the Game page, as the free camera's: on or off now (never saved), and its
+// key (GT5_AUTOPILOT_KEY in settings.bat, none when not set). Shown only when the executable has what it needs.
+const gt5_setting_def k_autopilot_rows[] = {
+    { "GT5_AUTOPILOT", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
+      "Autopilot", "自动驾驶",
+      "The game's own AI drives your car in a race, until you switch this off. It takes over a moment after the start.",
+      "比赛中由游戏自带的 AI 驾驶你的赛车，直到关闭此项。发车片刻后接管。",
+      "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
+    { "GT5_AUTOPILOT_KEY", GT5_SET_STRING, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
+      "Autopilot key", "自动驾驶按键",
       NULL, NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, NULL, 0 },
 };
@@ -1199,6 +1217,8 @@ const char* row_idle_reason(const char* key)
             return T("not used while the mouse steers", "鼠标转向时不使用");
         if (gt5_setting_bool("PS3_PAD_STEER", 0) || gt5_setting_bool("PS3_TILT_STEER", 0))
             return T("not used while the stick steers the wheel", "摇杆转向时不使用");
+    } else if (!strncmp(key, "GT5_AUTOPILOT", 13)) {    // [autopilot]
+        if (gt5_autopilot_lan()) return T("not in LAN play", "局域网联机时不可用");
     } else if (!strcmp(key, "GT5_HUD_WIDE")) {          // [gamehud]
         if (!ps3_display_wide()) return T("only with a picture wider than 16:9", "仅在画面宽于 16:9 时有效");
     } else if (!strncmp(key, "GT5_HUD_RADAR_", 14)) {   // [radar] its other rows with it off, the own place's without it
@@ -1379,6 +1399,20 @@ void setting_row(const gt5_setting_def* d, const PadEdges& pad)
         // [freecam] on or off now: it starts when the menu closes, from where the game's camera is
         bool v = gt5_freecam_on() != 0;
         if (toggle(&v, &focused, &hovered)) gt5_freecam_set(v ? 1 : 0);
+    } else if (!strcmp(d->key, "GT5_AUTOPILOT")) {
+        // [autopilot] on or off now, never saved
+        bool v = gt5_autopilot_on() != 0;
+        if (toggle(&v, &focused, &hovered)) autopilot_switch(v);
+    } else if (!strcmp(d->key, "GT5_AUTOPILOT_KEY")) {
+        char name[48];
+        if (!cur[0] || !_stricmp(cur, "none")) snprintf(name, sizeof name, "%s", T("None", "无"));
+        else key_names(cur, name, sizeof name);
+        const bool waiting = ui.bind == BIND_AUTOPILOT_KEY;
+        if (waiting) ImGui::PushStyleColor(ImGuiCol_Button, kAccent);
+        if (value_button(waiting ? T("Press a key...", "请按一个键...") : name, widget_w) && !waiting)
+            bind_begin(BIND_AUTOPILOT_KEY, 0, false);
+        if (waiting) ImGui::PopStyleColor();
+        focused = ImGui::IsItemFocused(); hovered = ImGui::IsItemHovered();
     } else if (!strcmp(d->key, "GT5_HUD_HIDDEN")) {
         // [hudoff] on or off now, never saved
         bool v = g_gt5_hud_hidden != 0;
@@ -1626,6 +1660,8 @@ void settings_page(int page, const PadEdges& pad)
     }
     if (page == GT5_PAGE_GAME && gt5_freecam_found())        // [freecam]
         for (const gt5_setting_def& d : k_freecam_rows) setting_row(&d, pad);
+    if (page == GT5_PAGE_GAME && gt5_autopilot_found())      // [autopilot]
+        for (const gt5_setting_def& d : k_autopilot_rows) setting_row(&d, pad);
     if (page == GT5_PAGE_GAME) setting_row(&k_hud_row, pad);  // [hudoff]
     if (page == GT5_PAGE_GAME)                                // [gamehud]
         for (int i = 0; i < 2; i++)
@@ -2321,6 +2357,13 @@ void ui_key_taken(const char* name)
             note_changed();
         }
         snprintf(ui.focus_key, sizeof ui.focus_key, "GT5_FREECAM_KEY");
+    } else if (ui.bind == BIND_AUTOPILOT_KEY) {
+        // [autopilot] Delete or Backspace: no key, as at the start
+        if (name && strncmp(name, "Mouse", 5)) {
+            gt5_setting_set("GT5_AUTOPILOT_KEY", !_stricmp(name, "Delete") || !_stricmp(name, "Backspace") ? "" : name);
+            note_changed();
+        }
+        snprintf(ui.focus_key, sizeof ui.focus_key, "GT5_AUTOPILOT_KEY");
     }
     ui.bind = BIND_NONE;
 }

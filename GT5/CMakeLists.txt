@@ -121,6 +121,7 @@ add_executable(gt5
     src/gt5_onemake.cpp
     src/gt5_lobbycar.cpp
     src/gt5_freecam.cpp
+    src/gt5_autopilot.cpp
     src/gt5_padmap.cpp
     src/gt5_threadstats.cpp
     src/gt5_framerate.cpp

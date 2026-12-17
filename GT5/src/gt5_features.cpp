@@ -63,6 +63,7 @@ extern "C" int gt5_outside_fov_found(void);
 extern "C" int gt5_chasecam_found(void);
 extern "C" int gt5_orbit_found(void);
 extern "C" int gt5_freecam_found(void);
+extern "C" int gt5_autopilot_found(void);
 extern "C" int gt5_telemetry_found(void);
 extern "C" int gt5_hud_found(void);
 extern "C" int gt5_units_found(void);
@@ -120,6 +121,8 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_orbit_found(), w); }},
     {"free_camera", "Free camera", "always", "",
      [](const char** w) { return pull_found(gt5_freecam_found(), w); }},
+    {"autopilot", "Autopilot", "always", "",
+     [](const char** w) { return pull_found(gt5_autopilot_found(), w); }},
     {"speedometer", "Speedometer in a race", "player", "GT5_HUD_METER",
      [](const char** w) { return pull_found(gt5_hud_found() & 1, w); }},
     {"hud_wide", "Race display on a wide screen", "player", "GT5_HUD_WIDE",
