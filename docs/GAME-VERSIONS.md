@@ -36,7 +36,8 @@ An update brings a new executable and data (in `PDIPFS`); the port needs both, m
 (`GT5\scripts\gt5_updates.txt`), installs them and rebuilds the game (about 20 minutes after the download;
 1.05 to 2.17 is about 4.6 GB). If anything fails, the build after it included, the game is put back as it was. Packages are kept in
 `downloads\game-updates`. Remove a game mod before changing versions. Without the launcher:
-`powershell -ExecutionPolicy Bypass -File GT5\scripts\game_version.ps1 -To 2.11`.
+`powershell -ExecutionPolicy Bypass -File GT5\scripts\game_version.ps1 -To 2.11`. On Linux: `bash setup.sh --game-version 2.11`
+([more](LINUX.md#linux-game-version)).
 
 **From your own `.pkg` files:** launcher > **Help** > **Install a game update or DLC (.pkg)**. Pick every
 update from 1.05 up to the one you want (they install in order). Without the launcher:
@@ -60,7 +61,7 @@ another `PDIPFS` mod or a zip you downloaded.
 Replaced files are kept in `USRDIR\PDIPFS_before_mod`, and nothing in the zip is run. The first start
 afterwards takes longer. A save made with the mod may not load without it, so the save is
 [backed up](MODS-AND-SAVES.md#save-backups) by itself before the mod goes on or comes off. Without the launcher:
-`GT5\scripts\master_mod.ps1 -Get` (game at 2.11) or `-Remove`.
+`GT5\scripts\master_mod.ps1 -Get` (game at 2.11) or `-Remove`. On Linux: `bash setup.sh --master-mod` or `--remove-mod`.
 
 **Debug Cam add-on.** The Master Mod's zip also has an optional add-on: in Photo Mode during a replay, a
 free debug camera takes the place of the walking camera. With the Master Mod installed, the **Mods** page

@@ -8,6 +8,11 @@
 # EBOOT.elf and builds GT5/build-linux/gt5 (the first time takes 20 to 60 minutes). Then play with
 # bash GT5/play.sh. --no-build stops after the checks.
 #
+# Game updates and the GT5 Master Mod, once the game is set up (GT5/scripts/game_version.py; the build follows):
+#   bash setup.sh --game-version 2.11     Sony's official updates up to that one
+#   bash setup.sh --master-mod            the newest Master Mod, with update 2.11 if it isn't there yet
+#   bash setup.sh --remove-mod            the game's own files back
+#
 # Updating later: git pull, then bash setup.sh again (it re-patches, re-lifts and rebuilds only what
 # the new version changed).
 set -u
@@ -20,13 +25,21 @@ STATE="$BASE/.gt5"
 TODO=0
 NOBUILD=0
 INSTALL=0
-for a in "$@"; do
-    case "$a" in
+CHANGE=()
+while [ $# -gt 0 ]; do
+    case "$1" in
         --no-build) NOBUILD=1 ;;
         --install-deps) INSTALL=1 ;;
-        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
-        *) echo "setup.sh: unknown option $a (try --help)"; exit 1 ;;
+        --game-version)
+            [ $# -gt 1 ] || { echo "setup.sh: --game-version needs a version, for example --game-version 2.11"; exit 1; }
+            CHANGE=(to "$2"); shift ;;
+        --game-version=*) CHANGE=(to "${1#*=}") ;;
+        --master-mod) CHANGE=(master-mod) ;;
+        --remove-mod) CHANGE=(remove-mod) ;;
+        -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+        *) echo "setup.sh: unknown option $1 (try --help)"; exit 1 ;;
     esac
+    shift
 done
 
 if [ -t 1 ]; then G=$'\e[32m'; Y=$'\e[33m'; R=$'\e[31m'; N=$'\e[0m'; else G=; Y=; R=; N=; fi
@@ -205,8 +218,12 @@ else
             40126D2D14B0A95B9601BB11E3A6E778186067AC) ok "GT5/input/EBOOT.elf: North America BCUS98114 (players have raced on it)" ;;
             49A3662D4B541BB4E0C2E72D2602F89FEB710E71) ok "GT5/input/EBOOT.elf: Hong Kong / Asia BCAS20108, version 01.00 (tested)" ;;
             96DEA35B194AA80E993CAD9EBE42E96072F3A3D5) ok "GT5/input/EBOOT.elf: Hong Kong / Asia BCAS20108, update 2.01 (tested; needs the update's data in GT5/hdd0, README: Game updates)" ;;
+            12EF249F9B95591E08251AC85F103B1451DA23BF) ok "GT5/input/EBOOT.elf: North America BCUS98114, update 2.17 (tested; needs the update's data in GT5/hdd0, README: Game updates)" ;;
+            306F86C62B9F03041C903BE96AC59E5C3F130452) ok "GT5/input/EBOOT.elf: Europe BCES00569, update 2.17 (tested; needs the update's data in GT5/hdd0, README: Game updates)" ;;
             *) ok "GT5/input/EBOOT.elf (SHA-1 $sha1)"
-               echo "            ${Y}Not one tried yet. Another disc version may well work: please report how it goes.${N}" ;;
+               installed="$("$PY" "$GT5/scripts/game_version.py" show 2> /dev/null | sed -n 's/^version: *//p')"
+               if [ -n "$installed" ] && [ "$installed" != 1.00 ]; then echo "            GT5/hdd0 has the data of game update $installed."
+               else echo "            ${Y}Not one tried yet. Another disc version may well work: please report how it goes.${N}"; fi ;;
         esac
     fi
 fi
@@ -244,6 +261,15 @@ echo
 if [ "$TODO" -gt 0 ]; then
     echo "${Y}$TODO thing(s) still to do (marked [missing] above). Sort them out, then run setup.sh again.${N}"
     exit 1
+fi
+# ---- The game's version and the Master Mod (--game-version, --master-mod, --remove-mod) -------------------
+# Without one of them this only makes GT5/input/EBOOT.elf match update data that was copied into GT5/hdd0 by hand.
+if [ "${#CHANGE[@]}" -gt 0 ]; then
+    "$PY" "$GT5/scripts/game_version.py" "${CHANGE[@]}" ||
+        stop "that didn't work (see above). bash setup.sh without it builds the game as it is now."
+    echo
+else
+    "$PY" "$GT5/scripts/game_version.py" exe || stop "the update's data is in GT5/hdd0, but its executable isn't ready (see above)."
 fi
 if [ "$NOBUILD" = 1 ]; then echo "${G}Everything is in place. Run setup.sh without --no-build to build the game.${N}"; exit 0; fi
 

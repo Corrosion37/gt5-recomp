@@ -45,6 +45,21 @@ Any controller SDL2 knows works, and the keyboard as on Windows.
 
 **Update:** `git pull`, then `bash setup.sh`.
 
+<a id="linux-game-version"></a>
+
+**Game updates and the GT5 Master Mod:** once the game is set up, one command each. Both download what they need,
+check it, install it and build the game again for that version:
+
+```bash
+bash setup.sh --game-version 2.11   # Sony's official updates up to that one (2.11: 4.4 GB to download, about 10 GB on the drive)
+bash setup.sh --master-mod          # the newest Master Mod, with update 2.11 first if it isn't there yet
+bash setup.sh --remove-mod          # takes the mod out again
+```
+
+If an update doesn't install, the game goes back to the version it was at. Your save is backed up before a mod goes on
+or comes off. Going back to an older version, the Debug Cam add-on and the Sound mod are only in the Windows launcher
+so far. New on 16 Dec and not yet tried on a Linux PC: please report how it goes.
+
 **Not on Linux yet:** the launcher and installer, the F1 menu and what it draws over the game (radar, inputs,
 lap delta), screenshots and recording, steering wheels, monitor choice, ultrawide. Movies and the on-screen
 keyboard are untried. Please report picture bugs with a screenshot. `play.sh` names any setting in

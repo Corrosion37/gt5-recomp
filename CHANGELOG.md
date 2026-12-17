@@ -9,6 +9,12 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 16 Dec 2026
 
+🐧 **Linux and Steam Deck: game updates and the GT5 Master Mod with one command** (Sgt. Bilko)
+- `bash setup.sh --master-mod` brings the game to update 2.11 if needed, installs the newest Master Mod and builds. `--game-version 2.11` does only the update, `--remove-mod` takes the mod out. Until now this was only in the Windows launcher, and on Linux it meant unpacking every package by hand.
+- The updates come from Sony's own server and are checked against Sony's list. If one doesn't install, the game goes back to the version it was at.
+- Update data copied into `GT5/hdd0` by hand now gets its own executable too.
+- The installing was tested against the Windows scripts, file by file, but not yet on a Linux PC: to be confirmed by players.
+
 🏷️ Released as **v0.1.244**
 
 🌐 **LAN play: no crash when the save has no current car** (ElGFAS, Desturno)
