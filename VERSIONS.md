@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.246](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.246) | 16 Dec 2026 | Installer: a broken download from Microsoft is tried again (#162) |
 | [v0.1.245](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.245) | 16 Dec 2026 | Autopilot: the game's AI drives your car; frame generation cut by the card's time in races |
 | [v0.1.244](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.244) | 16 Dec 2026 | LAN rooms open without a current car, more room for textures, the port's keys in the launcher (#157) |
 | [v0.1.243](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.243) | 16 Dec 2026 | v0.1.243: vibration strength, one music fade, even frame generation in races, textures (#157, #159) |

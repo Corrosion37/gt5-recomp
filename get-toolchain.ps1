@@ -246,10 +246,21 @@ if (-not $msvcDone) {
     Remove-Item -LiteralPath (Join-Path $Path "msvc") -Recurse -Force -ErrorAction SilentlyContinue   # an unfinished earlier try
     Write-Host "            running portable-msvc.py $($MsvcArgs -join ' ') --accept-license"
     Write-Host "            (--accept-license because you accepted it above; it fetches from Microsoft, 5-15 minutes)"
-    Push-Location -LiteralPath $Path
-    & $pyExe @pyArgs $script @MsvcArgs --accept-license
-    $code = $LASTEXITCODE
-    Pop-Location
+    # A connection that breaks off mid-file (#162: "SSL: DECRYPTION_FAILED_OR_BAD_RECORD_MAC") stops the script.
+    # Its finished files stay in downloads and are checked by their SHA-256 on the next try, so trying again
+    # only fetches the rest. Three tries before giving up.
+    for ($try = 1; $try -le 3; $try++) {
+        if ($try -gt 1) {
+            Write-Host "            the download from Microsoft broke off; trying again ($try of 3), what's done is kept..." -ForegroundColor Yellow
+            Start-Sleep -Seconds 10
+            Remove-Item -LiteralPath (Join-Path $Path "msvc") -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        Push-Location -LiteralPath $Path
+        & $pyExe @pyArgs $script @MsvcArgs --accept-license
+        $code = $LASTEXITCODE
+        Pop-Location
+        if ($code -eq 0 -and (Test-Path (Join-Path $Path "msvc\setup_x64.bat"))) { break }
+    }
     if ($code -ne 0 -or -not (Test-Path (Join-Path $Path "msvc\setup_x64.bat"))) {
         Stop-Here "portable-msvc.py didn't finish (see above). Run get-toolchain.ps1 again: what's downloaded is kept."
     }

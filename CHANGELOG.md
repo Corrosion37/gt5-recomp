@@ -9,6 +9,12 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 16 Dec 2026
 
+🏷️ Released as **v0.1.246**
+
+🧰 **Installer: a broken download from Microsoft is tried again** ([#162](https://github.com/MormonFTP-hub/gt5-recomp/issues/162), djchikot-arch)
+- In step 3 the build tools come from Microsoft's servers. When the connection broke off in the middle of a file (`SSL: DECRYPTION_FAILED_OR_BAD_RECORD_MAC`), setup stopped and you had to press Try again.
+- It now tries again by itself, up to three times, 10 seconds apart. Files that came down whole are kept and checked, so each try only fetches the rest.
+
 🏷️ Released as **v0.1.245**
 
 🤖 **Autopilot: the game's AI drives your car** (Giovana 575)
