@@ -57,6 +57,11 @@ Shadows	Schatten
 Standard	Standard
 High	Hoch
 Ultra	Ultra
+Car reflections	Spiegelungen auf den Autos
+As the game draws them	Wie das Spiel sie zeichnet
+2x sharper	2x schärfer
+4x sharper	4x schärfer
+The reflections in the cars' paint, drawn at 2 or 4 times the PS3's size each way, so they look less blocky on a big screen. A little more work for the graphics card.	Die Spiegelungen im Lack der Autos, in jeder Richtung 2- oder 4-mal so groß gezeichnet wie auf der PS3, damit sie auf einem großen Bildschirm weniger klotzig aussehen. Etwas mehr Arbeit für die Grafikkarte.
 Asynchronous shader loading	Shader asynchron laden
 On	An
 NVIDIA DLSS	NVIDIA DLSS

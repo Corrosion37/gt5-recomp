@@ -7,6 +7,16 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 17 Dec 2026
+
+🏷️ Released as **v0.1.247**
+
+🪞 **Car reflections at 2x or 4x** ([#164](https://github.com/MormonFTP-hub/gt5-recomp/issues/164), slon-nik)
+- On a 4K screen the reflections in the cars' paint stay at the PS3's 256 x 256 a side and look blocky. Display > **Car reflections** draws them at 2x or 4x that size each way. Also in the F1 menu, where it changes at once. Off by default.
+- DirectX 12 only for now; with Vulkan the row is greyed out.
+- 2x takes about 35 MB more graphics memory, 4x about 140 MB. If the larger pictures can't be made, the game keeps its own size and the log's `[refl]` lines say why. The Detail steps for slow PCs leave it at the game's size.
+- Checked in a test that draws a reflection the way GT5 does; not seen in a race yet: to be confirmed by players.
+
 ## 16 Dec 2026
 
 🏷️ Released as **v0.1.246**

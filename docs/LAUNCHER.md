@@ -12,9 +12,9 @@ The desktop shortcut (or `GT5Launcher.exe` in the install folder) opens the laun
 window, then **Play**.
 
 - **Display:** renderer, resolution (up to 5K), anti-aliasing (SMAA and AMD FSR on any card, NVIDIA DLSS
-  on RTX cards), shadows, frame generation, borderless full screen or a window, the monitor it opens on
-  (with two or more), screen shape (ultrawide), frame rate (60 or 30) and
-  [asynchronous shader loading](FAQ.md#shaders).
+  on RTX cards), shadows, [car reflections](FAQ.md#resolution) at 2x or 4x, frame generation, borderless
+  full screen or a window, the monitor it opens on (with two or more), screen shape (ultrawide), frame rate
+  (60 or 30) and [asynchronous shader loading](FAQ.md#shaders).
 - **Detail:** for [slow PCs](FAQ.md#slow-pc): one setting from Original down to 1999, and each part of it on its own
   (cars in a race, car and track detail, shadows, reflections, mirror, spectators, resolution, textures).
 - **Controls:** trigger layout, steering wheel, force feedback, [mouse steering](CONTROLS.md#mouse-steering),

@@ -418,6 +418,7 @@ const struct { const char* key; const char* v[kDetailSteps]; } k_detail_keys[] =
     { "PS3_SHADOW_RATE",      { "",  "",         "",         "",         "" } },
     { "PS3_ENVMAP_RATE",      { "",  "",         "",         "4",        "8" } },
     { "LD_SHADOWS",           { "^", "standard", "standard", "standard", "standard" } },
+    { "LD_REFLECTIONS",       { "^", "",         "",         "",         "" } },
     { "PS3_CAR_NO_REFLECT",   { "",  "",         "1",        "1",        "1" } },
     { "PS3_CAR_NO_SHADOW",    { "",  "",         "",         "1",        "1" } },
     { "GT5_SPEED",            { "",  "",         "",         "30",       "30" } },

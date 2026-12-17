@@ -503,6 +503,12 @@ namespace Gt5Launcher
             { "shadows.standard", new[] { "Standard", "标准" } },
             { "shadows.high", new[] { "High", "高" } },
             { "shadows.ultra", new[] { "Ultra", "极高" } },
+            // Car reflections (LD_REFLECTIONS, #164), as the game's menu says it (gt5_settings_table.h, k_ch_reflections).
+            { "refl", new[] { "Car reflections", "车身反射" } },
+            { "refl.game", new[] { "As the game draws them", "按游戏原样" } },
+            { "refl.2", new[] { "2x sharper", "清晰 2 倍" } },
+            { "refl.4", new[] { "4x sharper", "清晰 4 倍" } },
+            { "refl.help", new[] { "The reflections in the cars' paint, drawn at 2 or 4 times the PS3's size each way, so they look less blocky on a big screen. A little more work for the graphics card.", "车漆中的反射以 PS3 的 2 倍或 4 倍尺寸绘制，在大屏幕上不再显得粗糙。显卡的负担会稍微增加。" } },
             // New shaders (LD_SHADERS), as the game's menu says it (gt5_settings_table.h, k_ch_shaders).
             { "shaders", new[] { "Asynchronous shader loading", "异步着色器加载" } },
             { "shaders.wait", new[] { "Off", "关" } },
@@ -7254,7 +7260,7 @@ namespace Gt5Launcher
         // Settings the Vulkan renderer does nothing with yet: their rows are greyed while Vulkan is chosen, with one
         // line under Renderer. The rows the game's own menu hides on Vulkan (rsx_vulkan_backend.c, vk_menu_start, after
         // the Vulkan menu's first stage); take a key out when Vulkan gains that feature.
-        static readonly string[] VulkanLacks = { "LD_FG_METHOD", "GT5_FSR_UP_VERSION", "LD_FRAMEGEN_MULT", "LD_SHADERS", "GT5_PREPARE_SHADERS",
+        static readonly string[] VulkanLacks = { "LD_FG_METHOD", "GT5_FSR_UP_VERSION", "LD_FRAMEGEN_MULT", "LD_SHADERS", "GT5_PREPARE_SHADERS", "LD_REFLECTIONS",
                                                  "GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM", "GT5_LOOK_PIXELS" };
         // New shaders (LD_SHADERS) when not chosen ("" = this): false = wait for them, true = build in the background.
         // The game has the same constant (gt5_settings.h, GT5_SHADERS_BG_DEFAULT): flip both together.
@@ -8316,6 +8322,9 @@ namespace Gt5Launcher
             if (fsr != null) y = AddCombo(p, "fsrver", "fsrver.help", "GT5_FSR_UP_VERSION", new[] { new Choice("", "FSR 3.1"), new Choice("auto", T.Get("fsrver.newest")) }, y);
             // Shadows: DirectX 12 draws the sun's shadow map at 2x (High, the default) or 4x with soft edges.
             y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")), new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);
+            // Car reflections: DirectX 12 draws the reflection cube in the cars' paint at 2x or 4x a side (#164; rsx_live_draw.c
+            // [refl]). Off by default; greyed with Vulkan (VulkanLacks).
+            y = AddCombo(p, "refl", "refl.help", "LD_REFLECTIONS", new[] { new Choice("", T.Get("refl.game")), new Choice("2", T.Get("refl.2")), new Choice("4", T.Get("refl.4")) }, y);
             // New shaders: wait for them, or build them in the background (DirectX 12; Vulkan always builds in the background).
             y = AddCombo(p, "shaders", null, "LD_SHADERS", ShadersBgDefault
                 ? new[] { new Choice("", T.Get("shaders.bg")), new Choice("wait", T.Get("shaders.wait")) }
@@ -8404,6 +8413,7 @@ namespace Gt5Launcher
             new[] { "PS3_SHADOW_RATE",      "",  "",         "",         "",         "" },
             new[] { "PS3_ENVMAP_RATE",      "",  "",         "",         "4",        "8" },
             new[] { "LD_SHADOWS",           "^", "standard", "standard", "standard", "standard" },
+            new[] { "LD_REFLECTIONS",       "^", "",         "",         "",         "" },
             new[] { "PS3_CAR_NO_REFLECT",   "",  "",         "1",        "1",        "1" },
             new[] { "PS3_CAR_NO_SHADOW",    "",  "",         "",         "1",        "1" },
             new[] { "GT5_SPEED",            "",  "",         "",         "30",       "30" },

@@ -57,6 +57,11 @@ Shadows	Ombre
 Standard	Standard
 High	Alta
 Ultra	Ultra
+Car reflections	Riflessi sulle auto
+As the game draws them	Come li disegna il gioco
+2x sharper	2x più nitidi
+4x sharper	4x più nitidi
+The reflections in the cars' paint, drawn at 2 or 4 times the PS3's size each way, so they look less blocky on a big screen. A little more work for the graphics card.	I riflessi nella vernice delle auto, disegnati a 2 o 4 volte la dimensione della PS3 in ogni direzione, così su uno schermo grande appaiono meno squadrettati. Un po' più di lavoro per la scheda grafica.
 Asynchronous shader loading	Caricamento asincrono degli shader
 On	Attivato
 NVIDIA DLSS	NVIDIA DLSS

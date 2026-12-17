@@ -409,6 +409,10 @@ launcher's **Resolution**: 720p, 1080p, 1440p, 4K or 5K. Higher costs only graph
 screen smaller than the picture it is scaled down, which smooths edges further. For slow graphics chips
 the list also goes down to 540p, 480p, 360p and 240p: the picture is drawn that small and stretched.
 
+The reflections in the cars' paint are drawn at the PS3's size whatever the resolution, so on a 4K screen
+they can look blocky. Display > **Car reflections** draws them at 2x or 4x that size (DirectX 12;
+`LD_REFLECTIONS`). It costs a little graphics card time and memory; the default is the game's size.
+
 <a id="vulkan"></a>
 **Q: Vulkan instead of DirectX 12?**
 
