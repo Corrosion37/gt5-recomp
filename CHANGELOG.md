@@ -9,6 +9,13 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 17 Dec 2026
 
+🏷️ Released as **v0.1.250**
+
+🖼️ **HD texture packs: the Real-ESRGAN button works**
+- Mods > Make an HD pack on this PC > **Add Real-ESRGAN** now fetches it from its authors' page on GitHub (45 MB) and checks that it is the right file. Until now the button only said it wasn't switched on yet. It is made to give sharper colour textures than the built-in upscaler, and it is optional.
+- A download that crawls is dropped and goes on over a new connection.
+- Checked here: the download, its check and the unpacking. Not tried: making a whole pack with it.
+
 🏷️ Released as **v0.1.249**
 
 🐧 **Linux and Steam Deck: v0.1.248 didn't build, this one does**

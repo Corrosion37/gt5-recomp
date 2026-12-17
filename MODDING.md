@@ -120,7 +120,7 @@ in, same files out, on any PC, with nothing to download.
 **Real-ESRGAN.** Real-ESRGAN ncnn Vulkan (Xintao Wang and others; BSD 3-Clause and MIT licences) runs the
 `realesrgan-x4plus` model on the graphics card and draws more detail into colour textures; normal maps and
 data textures still go through the built-in upscaler, and transparency always does. **Add Real-ESRGAN**
-fetches it (`GT5\scripts\add_esrgan.ps1`, into `GT5\deps\esrgan`) once its download is switched on in that script.
+fetches it (`GT5\scripts\add_esrgan.ps1`, into `GT5\deps\esrgan`) after checking it's the authors' own file.
 **Use a copy I have...** takes the folder of a copy you already have instead (the one with
 `realesrgan-ncnn-vulkan.exe` and its `models` folder).
 

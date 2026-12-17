@@ -30,11 +30,11 @@ Initialize-AddOn $gt5 ([bool]$NoPause)
 $dir = Join-Path $gt5 'deps\esrgan'
 
 # The release: the authors' Windows build of Real-ESRGAN ncnn Vulkan v0.2.5.0, from their release page on GitHub.
-# Its SHA-256 goes here before the button is switched on (branch ov/esrgan has it): until then exit 2, and -Path works.
+# Fetched once on 17 Dec 2026 (45,474,481 bytes) and its SHA-256 written down here: any other file is deleted.
 $Pin = @{
     Name   = 'Real-ESRGAN ncnn Vulkan v0.2.5.0 (20220424)'
     Url    = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip'
-    Sha256 = 'PIN-ME'
+    Sha256 = 'abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d'
     MB     = 45
 }
 $Exe = 'realesrgan-ncnn-vulkan.exe'
