@@ -108,6 +108,7 @@ the launcher.
 | `LD_FG_ALWAYS=0` | Frame generation only on 3D scenes (by default on every screen). |
 | `RSX_SHADER_CACHE_DIR=<dir>` | Shader cache folder (default `scratch\rsx_shader_cache_v2`). |
 | `LD_NAN_SHOW=1` | For a bug report about parts drawn black: where the graphics card's maths gives a colour that is not a number, that part is drawn magenta instead of black (DirectX 12 and Vulkan). Every shader is made again once, so the first minutes stutter and show gaps. The log says `[nan-show] on`. |
+| `LD_PICK=1` | For a bug report about something drawn wrong: point the mouse at the spot and press **F2** once. The next frame, every draw that changes that one pixel is written to the log as a `[pick]` line, with the texture or picture it used and whether that is empty. The picture doesn't change. DirectX 12 only. Off unless you set it. |
 | `PS3_TEX_DUMP=1` | Dump every texture to `GT5\textures\dump` for texture packs (DirectX 12 and Vulkan on Windows). See [MODDING.md](../MODDING.md#2-textures-and-hd-texture-packs). |
 | `PS3_TEX_REPLACE=0` | Ignore `GT5\textures\replace` (HD texture packs). |
 | `PS3_TEX_UPLOAD_MB=16` | DirectX 12: new texture-pack files go to the graphics card at most this many MB a frame (each file counts 2 MB more), the rest a frame or more later, so a new part of a track doesn't hold the picture. Unset or 0 = all at once, as before. Launcher: Mods > *Load big pack textures a little at a time*. [More](../MODDING.md#making-an-hd-pack-on-this-pc). |

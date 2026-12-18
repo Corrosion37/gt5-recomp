@@ -9,6 +9,14 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 18 Dec 2026
 
+🏷️ Released as **v0.1.262**
+
+🔎 **A helper for black or wrong parts of the picture** (JohnnyGusta, #157)
+- Add `set LD_PICK=1` to `settings.bat`, point the mouse at the spot that looks wrong and press **F2**. The problem report then says what drew that spot and with which texture. DirectX 12 only, off unless you set it.
+- Problem reports now keep the texture lines from the middle of a long log, which were cut before.
+- A texture that can't be made while the texture memory is full is no longer tried again every frame.
+- Checked here: the changed renderer file compiles with the game's own build settings. Not tried in a game.
+
 🏷️ Released as **v0.1.261**
 
 ⏩ **RPCS3's Unlock FPS patch can be added again** (Keroppi)

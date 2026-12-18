@@ -20368,8 +20368,9 @@ namespace Gt5Launcher
         }
         static readonly Regex EndLine = new Regex(@"^\[launcher\] the game ended with exit code (-?\d+)(?:; Windows says: (.*))?", RegexOptions.CultureInvariant);
         static readonly Regex DiscId = new Regex(@"\b(BC[AEJKU]S\d{5}|BL[AEJKU]S\d{5})\b", RegexOptions.CultureInvariant);
-        // Lines worth keeping from the middle of a long log: the PC's parts and the settings in use.
-        static readonly Regex KeyLine = new Regex(@"^\[(gpu|settings|launcher|exit-chain|mods|spu-native|res-scale|upscale|fsr|shaders|cellVideoOut|threads\] every|win\] |menu\] settings menu|framegen\] (NVIDIA|AMD|version)|cellAudio\] sound|wheel\] (found|no)|RSX vulkan\] (using|device)|present\] vertical|freeze\] report written)", RegexOptions.CultureInvariant);
+        // Lines worth keeping from the middle of a long log: the PC's parts and the settings in use; also the few,
+        // capped picture-fault lines (#157): [pick] (LD_PICK, F2), [tex-empty], [tex-surf].
+        static readonly Regex KeyLine = new Regex(@"^\[(gpu|settings|launcher|exit-chain|mods|spu-native|res-scale|upscale|fsr|shaders|cellVideoOut|threads\] every|win\] |menu\] settings menu|framegen\] (NVIDIA|AMD|version)|cellAudio\] sound|wheel\] (found|no)|RSX vulkan\] (using|device)|present\] vertical|freeze\] report written|pick\]|tex-empty\]|tex-surf\])", RegexOptions.CultureInvariant);
         static readonly Regex Secret = new Regex(@"^(\s*set\s+""?)([A-Z0-9_]*(TOKEN|PASSWORD|PASSWD|SECRET|API_?KEY|AUTH)[A-Z0-9_]*)=([^""\r\n]*)", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         // The game's own report files (GameReport): their names, and its line in play.err when it wrote one
         // ("[freeze] report written: logs\freeze_20261210-140533.txt (game stopped)").
