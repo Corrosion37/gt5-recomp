@@ -70,6 +70,13 @@ ps3recomp/
 ffmpeg/
 # add_vulkan.ps1: SDL2 and glslang for the Vulkan renderer
 GT5/deps/
+# Microsoft's Visual C++ runtime files: GT5\scripts\copy_vcrt.ps1 copies them beside gt5.exe on your PC, from the
+# compiler's own redistributable folder. They are Microsoft's and are never committed or published.
+msvcp140*.dll
+vcruntime140*.dll
+concrt140*.dll
+vccorlib140*.dll
+ucrtbase*.dll
 # GT5-Installer.bat's helpers (RPCS3, the shortcut icon)
 tools/
 # The launcher, built on your PC by launcher\build-launcher.ps1, and the settings it saves

@@ -17,6 +17,10 @@ Part of the [GT5 Recomp README](../README.md#contents).
 - Compiler: the installer fetches standalone tools ([no Visual Studio needed](#no-visual-studio)), or use an
   installed Visual Studio 2022 with *Desktop development with C++*, *C++ Clang tools for Windows* and a
   Windows SDK. Git and Python are fetched into the install folder when needed.
+- Microsoft's Visual C++ Redistributable: each build puts its runtime files beside `gt5.exe` from the compiler's
+  own copy (Visual Studio's, or the standalone tools' when they bring one new enough), so it doesn't have to be
+  installed. When none came with the compiler, the build says so in one line and the game uses the one installed
+  in Windows.
 
 <a id="older-processors"></a>
 

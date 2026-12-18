@@ -726,3 +726,23 @@ if(GT5_HEAVY_JOBS GREATER 0)
         message(STATUS "Lifted PPU jobs: at most ${GT5_HEAVY_JOBS} of ${_heavy_n} at a time (GT5_HEAVY_JOBS)")
     endif()
 endif()
+
+# Windows: std::mutex built the way that works with every msvcp140.dll (_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR). The game
+# is compiled with MSVC 14.44's headers, whose std::mutex constructor is constexpr and needs msvcp140.dll 14.40 or newer:
+# on a PC whose Visual C++ Redistributable is older (2019, early 2022) the first lock of such a mutex crashes inside
+# msvcp140.dll. With the definition the constructor calls msvcp140.dll as before 14.40, which every version handles.
+# (scripts/copy_vcrt.ps1 also puts the compiler's own runtime files beside gt5.exe after each build; this covers a PC
+# where it found none.) It goes to every C++ file of the game and of the runtime (PRIVATE: nothing else sees it), last
+# here so that every source added above is covered, but not to the lifted PPU code (ppu_recomp_*.cpp, its table, their
+# native copies): that includes no <mutex>, and a change to its compile commands would compile all of it again. C files
+# have no std::mutex and keep their commands. The plug-ins (add_dlss.ps1, add_fsr.ps1) and glslang (add_vulkan.ps1)
+# are compiled outside this file and get it there.
+if(WIN32)
+    target_compile_definitions(ps3recomp_runtime PRIVATE $<$<COMPILE_LANGUAGE:CXX>:_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR>)
+    get_target_property(_gt5_srcs gt5 SOURCES)
+    foreach(_s IN LISTS _gt5_srcs)
+        if(_s MATCHES "\\.(cpp|cxx|cc)$" AND NOT _s MATCHES "(^|/)ppu_recomp(_[0-9]+|_table)\\.cpp$")
+            set_property(SOURCE "${_s}" APPEND PROPERTY COMPILE_DEFINITIONS _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR)
+        endif()
+    endforeach()
+endif()

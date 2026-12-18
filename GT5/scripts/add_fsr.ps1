@@ -158,7 +158,8 @@ if ((Test-Path (Join-Path $vkInc 'vulkan\vulkan.h')) -and (Test-Path (Join-Path 
     $vk = @('/DGT5_UPSCALE_WITH_VK', "/I$vkInc")
     Write-Host '   (with its Vulkan part)'
 }
-& $cc /nologo /O2 /MD /EHsc /W3 /LD -fuse-ld=lld -Wno-unknown-pragmas -Wno-deprecated-declarations -Wno-missing-braces "/I$incApi" "/I$incFg" "/I$incUp" "/I$iface" @vk $src "/Fe:$(Join-Path $tmp 'gt5_upscale_fsr.dll')" `
+# /D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR: std::mutex as the game has it (GT5\CMakeLists.txt says why).
+& $cc /nologo /O2 /MD /EHsc /W3 /LD /D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR -fuse-ld=lld -Wno-unknown-pragmas -Wno-deprecated-declarations -Wno-missing-braces "/I$incApi" "/I$incFg" "/I$incUp" "/I$iface" @vk $src "/Fe:$(Join-Path $tmp 'gt5_upscale_fsr.dll')" `
     /link wintrust.lib crypt32.lib advapi32.lib user32.lib
 $rc = $LASTEXITCODE
 Pop-Location

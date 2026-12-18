@@ -78,8 +78,14 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 # doesn't need it, so this never stops the build).
 & (Join-Path $PSScriptRoot "fix_game_files.ps1")
 $global:LASTEXITCODE = 0
-# After a good build: the launcher (GT5Launcher.exe in the install folder), rebuilt with every update.
+# After a good build: Microsoft's Visual C++ runtime files beside gt5.exe from the compiler's own redistributable, so
+# the game starts on a PC without (or with an old) Visual C++ Redistributable (copy_vcrt.ps1; it never stops the
+# build), then the launcher (GT5Launcher.exe in the install folder), rebuilt with every update.
 function Exit-Built {
+    if (-not $Targets -or $Targets -contains "gt5") {
+        try { & (Join-Path $PSScriptRoot "copy_vcrt.ps1") } catch { Write-Host "Visual C++ runtime: nothing was copied ($($_.Exception.Message))." }
+        $global:LASTEXITCODE = 0
+    }
     $lb = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) "launcher\build-launcher.ps1"
     if ((-not $Targets -or $Targets -contains "gt5") -and (Test-Path $lb)) { & $lb }
     exit 0

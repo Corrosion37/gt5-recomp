@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.258](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.258) | 18 Dec 2026 | The game starts on a PC without the Visual C++ Redistributable |
 | [v0.1.257](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.257) | 18 Dec 2026 | The launcher says why a start went wrong; the last loose ends of v0.1.254 |
 | [v0.1.256](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.256) | 18 Dec 2026 | A car's colour (test), and a second round of fixes for the wheel window, race maker and Linux settings |
 | [v0.1.255](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.255) | 18 Dec 2026 | Fixes for v0.1.254's new things; freeze and crash reports say more |

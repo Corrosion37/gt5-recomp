@@ -189,9 +189,15 @@ if (-not (Test-PrefixDone)) {
         $b = Join-Path $deps 'build\glslang'
         Write-Host '== glslang: configure'
         Send-Add 'build' $Bar.S 'Building'
+        # glslang locks a std::mutex of its own and is linked into gt5.exe: built with
+        # _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR as the game is (GT5\CMakeLists.txt says why). CXXFLAGS is read
+        # once, by this first configure of its build folder.
+        $oldCxx = $env:CXXFLAGS
+        $env:CXXFLAGS = ("$oldCxx /D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR").Trim()
         $rc = Invoke-Counted { cmake -S $gls -B $b @common -DENABLE_OPT=OFF -DGLSLANG_TESTS=OFF `
             -DENABLE_GLSLANG_BINARIES=OFF -DGLSLANG_ENABLE_INSTALL=ON -DENABLE_HLSL=ON -DBUILD_SHARED_LIBS=OFF `
             -DBUILD_EXTERNAL=OFF -DENABLE_SPVREMAPPER=OFF } 'build' $Bar.S $Bar.S 'Building'
+        $env:CXXFLAGS = $oldCxx
         if (-not $rc) { Write-Host "== glslang: build ($jobs jobs)"; $rc = Invoke-Counted { cmake --build $b --target install -j $jobs } 'build' $Bar.S $Bar.G 'Building' }
         if ($rc) { Fail 'Building glslang failed (see above).' 'Build failed' }
     }

@@ -9,6 +9,14 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 18 Dec 2026
 
+🏷️ Released as **v0.1.258**
+
+🧩 **The game starts on a PC without Microsoft's Visual C++ Redistributable**
+- The game needs three of Microsoft's Visual C++ runtime files. Until now nothing put them beside it, so on a PC that never had the Redistributable installed (most likely one that built the game with the installer's own tools, without Visual Studio) the game didn't start: Windows said a file such as `MSVCP140.dll` was not found. Each build now puts those files beside `gt5.exe`, from the compiler's own copy, when that copy is new enough.
+- A PC with an old Redistributable could crash at the first lock; the game is now built so that it can't.
+- The next update compiles the game's own files once more (not the long translated part).
+- Checked here: the copy step with made-up folders and with this PC's Visual Studio. Not tried: a PC with no Redistributable. If the installer's own tools turn out not to bring the files, the launcher still names the missing file next to Play.
+
 🏷️ Released as **v0.1.257**
 
 🧭 **The launcher says why a start went wrong, and the last loose ends of v0.1.254**

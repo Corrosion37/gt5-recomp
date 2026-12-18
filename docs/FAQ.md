@@ -767,6 +767,11 @@ it. When the game ends or hangs without a picture, the line next to **Play** in 
 likely reason when the log shows one (DirectX 12 or Vulkan couldn't start, no graphics driver, a missing
 Visual C++ file, an overlay such as RivaTuner or OBS, Windows Security) and offers **Save a report**.
 
+The game uses Microsoft's Visual C++ runtime files. Each build puts them beside `gt5.exe` from the compiler's own
+copy, so the game starts without Microsoft's Visual C++ Redistributable too; when the launcher still names a missing
+file such as `VCRUNTIME140_1.dll`, install the latest
+[Visual C++ Redistributable (x64)](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) and play again.
+
 Otherwise, look in `GT5\logs\play.err` for `open FAIL '/dev_bdvd/PS3_GAME/USRDIR/GT.VOL'`: the game's 12 GB data file
 isn't in `GT5\vfs\PS3_GAME\USRDIR`. Copy it from your dump (pieces from a FAT32 drive, `GT.VOL.66600` and
 so on, are joined automatically). Otherwise, [report it](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml)
