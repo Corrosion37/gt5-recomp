@@ -807,6 +807,7 @@ namespace Gt5Launcher
         PedalRead[] reads = { new PedalRead(), new PedalRead(), new PedalRead() };
         DateTime nextScan = DateTime.MinValue;
         bool quiet;
+        string rangePick, ffbPick;             // the rotation / force feedback strength the player picked in this window (null: none)
         int waiting = -1, gearStep;           // a part waiting to be moved: 0 steering, 1-3 pedals, 4 shifter, 5 handbrake
         DateTime waitUntil;
         readonly Dictionary<DiDevice, int[]> baseAxes = new Dictionary<DiDevice, int[]>();
@@ -878,14 +879,14 @@ namespace Gt5Launcher
             Controls.Add(new Label { Text = T.Get("range"), AutoSize = true, Location = new Point(320, y + 4) });
             range = Combo(496, y, 214);
             foreach (string v in new[] { "", "270", "540", "720", "900", "1080" }) range.Items.Add(new Choice(v, v == "" ? T.Get("size.default") : v + "°"));
-            range.SelectedIndexChanged += delegate { if (!quiet) SetFeel("PS3_WHEEL_RANGE", "range", ((Choice)range.SelectedItem).Value); };
+            range.SelectedIndexChanged += delegate { if (!quiet) { rangePick = ((Choice)range.SelectedItem).Value; SetFeel("PS3_WHEEL_RANGE", "range", rangePick); } };
             Controls.Add(range);
             y += 34;
             Controls.Add(new Label { Text = T.Get("ffb"), AutoSize = true, Location = new Point(20, y + 4) });
             ffb = Combo(220, y, 90);
             ffb.Items.Add(new Choice("", T.Get("size.default")));
             for (int v = 100; v >= 0; v -= 10) ffb.Items.Add(new Choice(v.ToString(CultureInfo.InvariantCulture), v + "%"));
-            ffb.SelectedIndexChanged += delegate { if (!quiet) SetFeel("PS3_WHEEL_FFB", "ffb", ((Choice)ffb.SelectedItem).Value); };
+            ffb.SelectedIndexChanged += delegate { if (!quiet) { ffbPick = ((Choice)ffb.SelectedItem).Value; SetFeel("PS3_WHEEL_FFB", "ffb", ffbPick); } };
             Controls.Add(ffb);
             testFfb = new FlatButton(T.Get("ww.test"), Look.Panel, Look.NavHot) { Size = new Size(214, 28), Location = new Point(496, y) };
             testFfb.Click += delegate { TestFfb(); };
@@ -911,9 +912,10 @@ namespace Gt5Launcher
             close.Click += delegate { Close(); };
             Controls.Add(close);
             y += 40;
-            status = new Label { AutoSize = false, Size = new Size(960, 40), Location = new Point(20, y), ForeColor = Look.Dim, Font = fSmall };
+            // three lines: the "Saved" line names what the profile holds (Holds)
+            status = new Label { AutoSize = false, Size = new Size(960, 58), Location = new Point(20, y), ForeColor = Look.Dim, Font = fSmall };
             Controls.Add(status);
-            ClientSize = new Size(1000, y + 44);
+            ClientSize = new Size(1000, y + 62);
 
             KeyDown += delegate(object s, KeyEventArgs e)
             {
@@ -983,8 +985,8 @@ namespace Gt5Launcher
                 wheel = WheelMath.GameWheel(devs, setup, g);
                 reads = WheelMath.Resolve(setup, devs, wheel);
                 dz.Value = setup.DeadZone;
-                Pick(range, Feel("PS3_WHEEL_RANGE", "range"));
-                Pick(ffb, Feel("PS3_WHEEL_FFB", "ffb"));
+                Pick(range, Feel("PS3_WHEEL_RANGE", "range"), "°");
+                Pick(ffb, Feel("PS3_WHEEL_FFB", "ffb"), "%");
                 for (int p = 0; p < 3; p++) partInv[p].Checked = setup.PedalInv[p];
                 for (int i = 0; i < 6; i++) partFrom[i].Text = FromText(i);
                 bool feelInProf = prof != null && (prof.ContainsKey("range") || prof.ContainsKey("ffb"));
@@ -1020,10 +1022,15 @@ namespace Gt5Launcher
             owner.WheelProfileWrite(file, WheelSetup.SetProfileLine(text, key, value));
         }
 
-        static void Pick(ComboBox cb, string v)
+        // unit: "%" or "°". A value the list doesn't have (a profile's "ffb = 75", "range = 1440") is shown as itself, added
+        // at the end as the Controls page's rows do (SelectValue), not as Default.
+        static void Pick(ComboBox cb, string v, string unit)
         {
-            for (int i = 0; i < cb.Items.Count; i++) if (((Choice)cb.Items[i]).Value == (v ?? "")) { cb.SelectedIndex = i; return; }
-            cb.SelectedIndex = 0;
+            v = v ?? "";
+            for (int i = 0; i < cb.Items.Count; i++) if (((Choice)cb.Items[i]).Value == v) { cb.SelectedIndex = i; return; }
+            if (v == "") { cb.SelectedIndex = 0; return; }
+            cb.Items.Add(new Choice(v, v + unit));
+            cb.SelectedIndex = cb.Items.Count - 1;
         }
 
         string DevName(DiDevice d) { return d == null ? T.Get("ww.notconn") : "\"" + d.Name + "\""; }
@@ -1430,6 +1437,7 @@ namespace Gt5Launcher
             foreach (var kv in before) Set(kv.Key, kv.Value);
             foreach (var kv in filesBefore) owner.WheelProfileWrite(kv.Key, kv.Value);   // null: the window made it, so it goes
             filesBefore.Clear();
+            rangePick = ffbPick = null;
             Reread();
             Say(T.Get("ww.backdone"));
         }
@@ -1458,7 +1466,8 @@ namespace Gt5Launcher
         }
 
         // The wheel's setup as its profile in GT5\controls (Controls > Profiles' format, which shares it with Export... and
-        // Import...): the axes, the gears and the handbrake button, rotation and force feedback. Which controller the
+        // Import...): the axes, the gears and the handbrake button, and rotation and force feedback when picked in this
+        // window (ProfileLines). Which controller the
         // pedals and the shifter come from stays in the switches: a profile has no line for that.
         void SaveProfile()
         {
@@ -1478,8 +1487,25 @@ namespace Gt5Launcher
             t = WheelSetup.SetProfileLine(t, "device", string.Format("wheel {0:x4}:{1:x4}", wheel.Vid, wheel.Pid));
             t = WheelSetup.SetProfileLine(t, "name", name);
             foreach (var kv in ProfileLines()) t = WheelSetup.SetProfileLine(t, kv.Key, kv.Value);
-            Say(owner.WheelProfileWrite(file, t) ? string.Format(T.Get("ww.psaved"), file) : T.Get("ww.psavefail"));
+            Say(owner.WheelProfileWrite(file, t) ? Holds(file, WheelSetup.ReadProfile(t)) : T.Get("ww.psavefail"));
             Reread();
+        }
+
+        // The "Saved" line: what the profile now holds, and whether its rotation and force feedback count over the
+        // Controls page's two rows (input_layer.c: a profile's line wins over the switch).
+        static string Holds(string file, Dictionary<string, string> p)
+        {
+            Func<string, bool> any = delegate(string start) { foreach (string k in p.Keys) if (k.StartsWith(start, StringComparison.Ordinal)) return true; return false; };
+            var w = new List<string>();
+            if (p.ContainsKey("steer")) w.Add(T.Get("ww.ph.steer"));
+            if (p.ContainsKey("throttle") || p.ContainsKey("brake") || p.ContainsKey("clutch")) w.Add(T.Get("ww.ph.pedals"));
+            if (any("button ")) w.Add(T.Get("ww.ph.buttons"));
+            if (any("curve ")) w.Add(T.Get("ww.ph.curves"));
+            bool feel = p.ContainsKey("range") || p.ContainsKey("ffb");
+            if (p.ContainsKey("range")) w.Add(T.Get("ww.ph.range"));
+            if (p.ContainsKey("ffb")) w.Add(T.Get("ww.ph.ffb"));
+            return string.Format(T.Get("ww.psaved"), file, string.Join(T.Zh ? "、" : ", ", w.ToArray())) + " " +
+                   T.Get(feel ? "ww.psaved.feel" : "ww.psaved.nofeel");
         }
 
         List<KeyValuePair<string, string>> ProfileLines()
@@ -1497,9 +1523,11 @@ namespace Gt5Launcher
             }
             string hb = WheelSetup.GetWord(setup.Buttons, "circle");
             if (hb != "") add("button circle", hb);
-            string rng = Feel("PS3_WHEEL_RANGE", "range"), f = Feel("PS3_WHEEL_FFB", "ffb");
-            if (rng != "") add("range", rng);
-            if (f != "") add("ffb", f);
+            // Rotation and force feedback only when picked in this window: a profile line wins over the Controls page's
+            // rows at every start, so copying the switches in would quietly take those rows away. A line the profile
+            // already has stays in the saved text as it is (SaveProfile sets only these lines).
+            if (!string.IsNullOrEmpty(rangePick)) add("range", rangePick);
+            if (!string.IsNullOrEmpty(ffbPick)) add("ffb", ffbPick);
             return l;
         }
 

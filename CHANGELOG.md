@@ -9,6 +9,20 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 18 Dec 2026
 
+🏷️ Released as **v0.1.257**
+
+🧭 **The launcher says why a start went wrong, and the last loose ends of v0.1.254**
+- If the game closes or stays black without a picture, the line next to Play now says the likely reason when the log or the PC is sure of it: the graphics driver, DirectX 12, a missing Visual C++ file (it names the file and what to install), an overlay such as RivaTuner or OBS, Windows Security. It offers **Save a report**.
+- When an update can't reach GitHub, the update window says whether an antivirus or the network is in the way.
+- Run cooler 3 with the half-rate mod: a LAN room keeps the mod's 30 fps, and pauses in a lobby no longer switch the frame rate between 30 and 60.
+- Car data in the Gran Turismo 7 format: only programs on your own networks are answered; `GT5_TELEMETRY_ANY=1` answers any address.
+- The game's list of cars (Car collection, A car's colour) is written again only when it is missing or the game changed, for a quicker start.
+- Wheel and pedals: Save as profile no longer takes rotation and force feedback away from the Controls page unless you picked them in the window, and it says what the profile holds. A profile's own value (75 %, 1440°) shows as itself.
+- Race maker and Seasonal Events: My Game is offered only with the GT5 Master Mod itself.
+- Lighter in the background: the help text says what it does: menus, the pause screen and replays, never a race.
+- Linux: after a start with `play.sh deck`, the settings program shows the Steam Deck settings that start used.
+- Checked with test programs; not run in a game here.
+
 🏷️ Released as **v0.1.256**
 
 🎨 **A car's colour, and a second round of fixes for v0.1.254's windows**

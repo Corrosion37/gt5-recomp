@@ -52,6 +52,16 @@ inline void salsa20_xor(const unsigned char key[32], const unsigned char nonce[8
     }
 }
 
+// A heartbeat sender gt5_telemetry.cpp answers without GT5_TELEMETRY_ANY=1: an address of the player's own networks,
+// ranges the internet doesn't route, so a forged heartbeat can't turn the game into a sender of 344-byte packets to
+// a stranger: 10/8, 172.16/12, 192.168/16 (private), 169.254/16 (link-local), 127/8 (this PC) and 100.64/10 (shared
+// address space: Tailscale and similar). a: the IPv4 address in host order (its first number in the top byte).
+inline bool home_sender(uint32_t a)
+{
+    return (a >> 24) == 10u || (a & 0xFFF00000u) == 0xAC100000u || (a & 0xFFFF0000u) == 0xC0A80000u ||
+           (a & 0xFFFF0000u) == 0xA9FE0000u || (a >> 24) == 127u || (a & 0xFFC00000u) == 0x64400000u;
+}
+
 // The packet the heartbeat byte asks for: 'A' (and anything else), 'B' or '~'. Its size and the word its nonce mixes in.
 inline int size_for(int beat) { return beat == 'B' ? SIZE_B : beat == '~' ? SIZE_T : SIZE_A; }
 inline uint32_t mix_for(int size) { return size == SIZE_B ? 0xDEADBEEFu : size == SIZE_T ? 0x55FABB4Fu : 0xDEADBEAFu; }

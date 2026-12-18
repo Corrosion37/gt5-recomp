@@ -600,13 +600,20 @@ def gt5_dir(a):
     return Path(a.gt5 if getattr(a, "gt5", None) else ROOT)
 
 
+# The Master Mod by its name in USRDIR\mod_installed.txt ("mod: GT5_2.11_Master_Mod_2.0.0_(EU-BCES00569)", the zip's
+# name, which install_mod.ps1 and game_version.py write), as master_mod.ps1 and the launcher's LAN page tell it.
+MASTER_MOD = re.compile(r"master[ _-]?mod", re.I)
+
+
 def game_info(gt5):
-    """(title id, version "01.00" / "02.11" ..., the Master Mod's name or "", the save's USRDIR or None)."""
+    """(title id, version "01.00" / "02.11" ..., the Master Mod's name or "", the save's USRDIR or None). Another mod
+    of PDIPFS files (a Sound mod, a zip of one's own) gives "": My Game is the Master Mod's."""
     try:
         import game_version as gv
         g = gv.Game(str(gt5))
         usr = g.usr if g.title and os.path.isdir(g.usr) else None
-        return g.title, g.version(), (g.mod() if usr else ""), usr
+        mod = g.mod() if usr else ""
+        return g.title, g.version(), (mod if MASTER_MOD.search(mod) else ""), usr
     except Exception:          # a bare folder, no PARAM.SFO: the 1.00 list and no Master Mod
         return "", "01.00", "", None
 
@@ -966,8 +973,8 @@ def mygame_install(gt5, desc, force=False, pack=None):
         raise Fail("Close the game first", "game")
     tid, version, mm, usr = game_info(gt5)
     if not mm or not usr:
-        raise Fail("My Game is part of the GT5 Master Mod (2.11): it isn't installed here. Put the race in a place "
-                   "of the career instead (install --place)", "nomod")
+        raise Fail("My Game is part of the GT5 Master Mod (2.11): it isn't installed here (another mod of the game's "
+                   "files doesn't bring it). Put the race in a place of the career instead (install --place)", "nomod")
     tl, _ = tracks(gt5, tid)
     cl, _ = cars(gt5)
     stop, notes = problems(desc, tl, cl or None, version)

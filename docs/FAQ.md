@@ -439,7 +439,9 @@ The Gran Turismo 7 format works the other way round, as GT7 does: the other prog
 after each heartbeat, up to four programs at once. In the program, choose Gran Turismo 7 and give this PC's
 address as the PlayStation's (`127.0.0.1` on this PC). With **Send it to** empty only programs on this PC
 are answered; `0.0.0.0` answers programs anywhere on your network (Windows may then ask whether the game
-may use the network). The packet carries what GT5 has: revs, speed, gear, the pedals, boost, oil pressure,
+may use the network): addresses of your own networks such as `192.168.x` or `10.x`, and Tailscale's `100.x`.
+A program at any other address (a VPN like Hamachi's `25.x`) needs `GT5_TELEMETRY_ANY=1` as well; without it
+the log says once that one was not answered. The packet carries what GT5 has: revs, speed, gear, the pedals, boost, oil pressure,
 fuel, the shift light and its revs, the handbrake, the lap and lap count, best and last lap times, and the
 car's speed in each direction. GT7's other fields (the car's place and rotation, tyre temperatures, the
 suspension, the gear ratios, the car's GT7 number) are zero, and fuel shows a full tank when the race uses no
@@ -451,6 +453,7 @@ here with a test that decodes the packets as those programs do; not tried with a
 |---|---|
 | `set "GT5_TELEMETRY=dirt"` | Send the DiRT Rally format; `outgauge` for OutGauge; `gt7` for Gran Turismo 7's; unset = off |
 | `set "GT5_TELEMETRY_ADDR=192.168.1.20"` | Where to (unset = this PC, the format's usual port); with `gt7`, where to listen: unset = this PC, `0.0.0.0` = every network |
+| `set "GT5_TELEMETRY_ANY=1"` | With `gt7`: answer programs at any address, not only those of your own networks (private, link-local, this PC, `100.64.x`-`100.127.x`) |
 
 `logs\play.err` has `[telemetry]` lines: whether the car's data was found in your game version, where it
 goes, and the first packet. Lap times and position are not there on the Asian 2.01 game. Not tried with
@@ -759,7 +762,12 @@ one with `setup.ps1`): it lists anything missing and builds once everything is t
 <a id="black-window"></a>
 **Q: The window stays black.**
 
-Look in `GT5\logs\play.err` for `open FAIL '/dev_bdvd/PS3_GAME/USRDIR/GT.VOL'`: the game's 12 GB data file
+The very first start can stay black for a few minutes while the game prepares itself: wait before closing
+it. When the game ends or hangs without a picture, the line next to **Play** in the launcher names the
+likely reason when the log shows one (DirectX 12 or Vulkan couldn't start, no graphics driver, a missing
+Visual C++ file, an overlay such as RivaTuner or OBS, Windows Security) and offers **Save a report**.
+
+Otherwise, look in `GT5\logs\play.err` for `open FAIL '/dev_bdvd/PS3_GAME/USRDIR/GT.VOL'`: the game's 12 GB data file
 isn't in `GT5\vfs\PS3_GAME\USRDIR`. Copy it from your dump (pieces from a FAT32 drive, `GT.VOL.66600` and
 so on, are joined automatically). Otherwise, [report it](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml)
 with `play.err`.

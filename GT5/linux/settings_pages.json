@@ -1869,8 +1869,8 @@
       }
      ],
      "help": {
-      "en": "When the game's window is behind other windows or minimized and no pad, wheel or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
-      "zh": "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄、方向盘或按键时，游戏以 30 帧运行并让其他程序优先。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。"
+      "en": "When the game's window is behind other windows or minimized and no pad or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first: in menus, the pause screen and replays, never while a race runs. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
+      "zh": "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄或按键时，游戏以 30 帧运行并让其他程序优先：仅限菜单、暂停画面和回放，比赛进行中从不生效。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。"
      },
      "key": "GT5_BACKGROUND",
      "kind": "list",
@@ -5719,6 +5719,24 @@
    "it": "Personalizzato",
    "pt-br": "Personalizado",
    "zh": "自定义"
+  },
+  "deck_arg": {
+   "de": "Die Steam-Deck-Einstellungen waren beim letzten Start an, der mit bash GT5/play.sh deck war: so sind sie an, egal was die Zeile Steam-Deck-Einstellungen sagt, und Zeilen, die du nicht gesetzt hast, zeigen die Werte des Decks. Ein Start mit bash GT5/play.sh folgt der Zeile.",
+   "en": "The Steam Deck settings were on at the last start, which was bash GT5/play.sh deck: that turns them on whatever the Steam Deck settings row says, and rows you set nothing for show the Deck's values. A start with bash GT5/play.sh follows the row.",
+   "es": "Los Ajustes de Steam Deck estaban activos en el último inicio, que fue con bash GT5/play.sh deck: así se activan diga lo que diga la fila Ajustes de Steam Deck, y las filas que no has fijado muestran los valores de la Deck. Un inicio con bash GT5/play.sh sigue la fila.",
+   "fr": "Les Réglages Steam Deck étaient actifs au dernier lancement, fait avec bash GT5/play.sh deck : ainsi ils s'activent quoi que dise la ligne Réglages Steam Deck, et les lignes que vous n'avez pas réglées montrent les valeurs du Deck. Un lancement avec bash GT5/play.sh suit la ligne.",
+   "it": "Le Impostazioni Steam Deck erano attive all'ultimo avvio, fatto con bash GT5/play.sh deck: così si attivano qualunque cosa dica la riga Impostazioni Steam Deck, e le righe che non hai impostato mostrano i valori del Deck. Un avvio con bash GT5/play.sh segue la riga.",
+   "pt-br": "As Configurações do Steam Deck estavam ligadas no último início, que foi com bash GT5/play.sh deck: assim elas ligam não importa o que diga a linha Configurações do Steam Deck, e as linhas que você não definiu mostram os valores do Deck. Um início com bash GT5/play.sh segue a linha.",
+   "zh": "上次启动时 Steam Deck 设置是开启的，因为用的是 bash GT5/play.sh deck：无论“Steam Deck 设置”一项如何设置，它都会开启这些设置；你没有设置的项显示 Deck 的值。用 bash GT5/play.sh 启动时以该项为准。"
+  },
+  "deck_by_arg": {
+   "de": "An (play.sh deck)",
+   "en": "On (play.sh deck)",
+   "es": "Sí (play.sh deck)",
+   "fr": "Oui (play.sh deck)",
+   "it": "Sì (play.sh deck)",
+   "pt-br": "Ligado (play.sh deck)",
+   "zh": "开（play.sh deck）"
   },
   "deck_help": {
    "de": "Einstellungen für den Prozessor des Decks, nach dem, was Deck-Spieler gemessen haben (Rennen mit 15-20 Bildern pro Sekunde, der Prozessor ist die Grenze): ein 1280x800-Fenster, das Spiel mit 30 Bildern pro Sekunde in echter Geschwindigkeit (ein Drittel weniger Arbeit) und die Detailstufe Sehr leicht. Was du selbst einstellst, gilt weiter. Im Leistungsmenü des Decks die Bildwiederholrate auf 60 Hz lassen. Probiere auch Schnellzugriff > Leistung > Manueller GPU-Takt auf 1100 MHz: im Rennen ist der Prozessor die Grenze, und ein niedrigerer Grafiktakt lässt ihm mehr von der Energie des Decks (gemessen von AlexWooz).",

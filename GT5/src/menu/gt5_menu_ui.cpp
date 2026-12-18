@@ -561,8 +561,8 @@ const gt5_setting_def k_cool_rows[] = {
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_menu_fps, (int)(sizeof k_ch_menu_fps / sizeof k_ch_menu_fps[0]) },
     { "GT5_BACKGROUND", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "Lighter in the background", "后台减负",
-      "When the game's window is behind other windows or minimized and no pad, wheel or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
-      "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄、方向盘或按键时，游戏以 30 帧运行并让其他程序优先。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。",
+      "When the game's window is behind other windows or minimized and no pad or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first: in menus, the pause screen and replays, never while a race runs. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
+      "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄或按键时，游戏以 30 帧运行并让其他程序优先：仅限菜单、暂停画面和回放，比赛进行中从不生效。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_background, (int)(sizeof k_ch_background / sizeof k_ch_background[0]) },
 };
 

@@ -209,6 +209,45 @@ class DeckTest(Scratch):
             f.write("\n".join(l for l in lines if not pat.match(l)) + "\n")
         self.assertEqual(self.reload().value("GT5_PRESET"), ("", "game"))
 
+    def test_play_sh_deck_shown(self):
+        # rev1: "bash GT5/play.sh deck" turned the Deck settings on and the program showed the rows without them
+        with open(os.path.join(GT5, "play.sh"), encoding="utf-8") as f:
+            play = f.read()
+        self.assertIn('how="play.sh deck"', play)
+        self.assertIn('notes="Steam Deck settings: on ($how)."', play)
+        self.assertIn("sed 's/^/[play.sh] /'", play)
+        self.assertEqual(sm.PLAY_DECK_NOTE, "[play.sh] " + "Steam Deck settings: on (%s)." % "play.sh deck")
+        logs = os.path.join(self.dir, "logs")
+        os.makedirs(logs)
+        err = os.path.join(logs, "play.err")
+        self.assertFalse(self.reload().deck_arg)                    # no log yet
+        with open(err, "w", encoding="utf-8") as f:
+            f.write(sm.PLAY_DECK_NOTE + "\n[play.sh] Not used on Linux (Windows only): PS3_WHEEL\n[RSX vulkan] ...\n")
+        m = self.reload()
+        t = self.t
+        row = TABLE_ROWS["GT5_PRESET"]
+        self.assertTrue(m.deck_arg and m.deck_on() and m.deck_by_arg_only())
+        self.assertEqual(m.value("PS3_WINDOW_SIZE"), ("1280x800", "deck"))
+        self.assertEqual(m.shown(row, t), t.u("deck_by_arg"))
+        self.assertIn(t.u("deck_arg"), m.note(row, t))
+        ws = TABLE_ROWS["PS3_WINDOW_SIZE"]
+        self.assertIn(t.u("deck_value", m.shown(ws, t, "1280x800")), m.note(ws, t))
+        # the Deck's own value picked: written, so a start without "deck" has it too; "" over it: an empty value
+        m.choose("GT5_SPEED", "30")
+        self.assertIn("export GT5_SPEED=30\n", self.file())
+        m.choose("PS3_WINDOW_SIZE", "")
+        self.assertIn("export PS3_WINDOW_SIZE=\n", self.file())
+        # the row turned on as well: said by the row itself, no note about the start
+        m.choose("GT5_PRESET", "deck")
+        self.assertFalse(m.deck_by_arg_only())
+        self.assertEqual(m.shown(row, t), t.u("on"))
+        self.assertNotIn(t.u("deck_arg"), m.note(row, t))
+        # a start through GT5_PRESET=deck or without deck: nothing of play.sh deck
+        for first in ("[play.sh] Steam Deck settings: on (GT5_PRESET=deck).\n", "[play.sh] Not used on Linux: X\n", ""):
+            with open(err, "w", encoding="utf-8") as f:
+                f.write(first + "Gran Turismo 5\n")
+            self.assertFalse(self.reload().deck_arg, first)
+
     def test_deck_detected(self):
         d = os.path.join(self.dir, "dmi")
         os.makedirs(d)

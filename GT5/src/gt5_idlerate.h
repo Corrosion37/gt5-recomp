@@ -10,7 +10,7 @@ const long long kPollMs = 100;              // how often the watcher looks; kPol
 const long long kPollOnMs = 50;             // so a race that resumes is back at 60 within a few frames
 const long long kIdleOnAfterMs = 1000;      // a menu or the pause screen this long, all in a row, before 30
 const long long kViewGoneMs = 2000;         // no race view this long: not a race (a camera change is no reason)
-const long long kQuietMs = 10000;           // background: no pad, wheel or key this long
+const long long kQuietMs = 10000;           // background: no pad or key this long
 const long long kNetHoldMs = 10000;         // a packet received: nothing changes for this long after it
 const long long kLoadHoldMs = 1500;         // reading more than kLoadBytes within a second is a load: this long after
 const unsigned long long kLoadBytes = 1ull << 20;
@@ -117,7 +117,7 @@ struct Inputs {
     int replay = -1;
     int busy = 0;                 // Busy::update
     int front = 1;                // 1 this game's window is in front, 0 another one, -1 can't tell (as before)
-    long long quiet_ms = 0;       // since the last pad, wheel or key
+    long long quiet_ms = 0;       // since the last pad or key (a wheel never moves it)
 };
 
 struct Decider {

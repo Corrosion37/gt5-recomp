@@ -58,7 +58,9 @@
 // GT5_CARSTATS_LOG=1: every row the game reads, once ("[carstats] row CHASSIS len 68 id 0xB38: ..."), to work out
 // columns. Windows only for now (the database is read by gt5_volread.cpp).
 // GT5_CAR_LIST=1 [carlist]: the database is read with no mod on, only to write mods\car_codes.txt (each car's label
-// and number) for the launcher's Car collection window; it is written whenever car_labels.txt is.
+// and number) for the launcher's Car collection window; it is written whenever car_labels.txt is. Both it and
+// mods\car_colours.txt end with a line that says which game files they were made from; while both carry this
+// start's line the database is not read again for them (see carlist_current).
 // GT5_STD_COCKPIT=1 (experimental, not a mod): standard cars with a premium car's cockpit; see [stdcockpit] below.
 #include <stdint.h>
 #include <stdio.h>
@@ -85,6 +87,7 @@ extern "C" void ps3_on_loaded(void (*fn)(void));
 #ifdef _WIN32
 extern "C" int gt5_volread_specdb(void (*got)(const char*, const unsigned char*, unsigned), unsigned wait_ms);
 extern "C" void gt5_volread_specdb_more(int on);
+extern "C" size_t gt5_volread_files_line(char* out, size_t cap);   // [carlist] which game files the database is from
 #endif
 extern "C" int gt5_modfiles_count(void);   // gt5_modfiles.cpp: how many mod files replace the game's own
 extern "C" int gt5_grip_rows(const char** labels, int* pct, const char** keys, int max);   // [grip] gt5_grip.cpp
@@ -201,6 +204,10 @@ bool g_any, g_log;
 bool g_want;   // a mod that is on has a "cars" part, perhaps empty: the database is read (mods\car_labels.txt)
 bool g_drive_mod;   // [lapfile] a mod that is on changes more than a price or an engine's sound (set once at load)
 int g_logged;
+// [carlist] "# Made from the game's files: files <...>\n" (gt5_volread.cpp's files line), set at load when the
+// database may be read; "" when it can't be told (not Windows, no executable or volume found, or a mod's files
+// replace game files this start). The last line of car_codes.txt and car_colours.txt.
+std::string g_from;
 
 // A table's key: its row count, row length and row IDs (the head of the .dbt; the game reads its IDs from there too).
 uint64_t table_key(const unsigned char* p, uint64_t size)
@@ -370,6 +377,7 @@ void write_codes()
     std::string s = "# The cars of this game (its GENERIC_CAR table): label, a tab, its number (car_code in the save's\n"
                     "# garage and in db\\system.db). Written by the game when it reads its car database.\n";
     for (const auto& x : l) s += x.first + "\t" + std::to_string(x.second) + "\n";
+    s += g_from;   // last: a file cut short has no such line, so it is written again
     std::string old;
     if (gt5mod::read_file("mods/car_codes.txt", &old) && old == s) return;
     if (FILE* f = fopen("mods/car_codes.txt", "wb")) {
@@ -589,6 +597,7 @@ void write_colours()
             rows++;
         }
     }
+    if (rows) s += g_from;   // [carlist] last, as in car_codes.txt; a list with no colour is never taken as done
     std::string old;
     if (gt5mod::read_file("mods/car_colours.txt", &old) && old == s) return;
     if (FILE* f = fopen("mods/car_colours.txt", "wb")) {
@@ -1208,6 +1217,40 @@ void stdc_loaded()
 #endif
 }
 
+// [carlist] The line g_from holds for this start ("" when it can't be told: then the lists are always written again).
+// A mod's files can replace the game's own (gt5_modfiles.cpp), the database's perhaps too: such a start gets "", so a
+// list made while one was on is never taken as the game's own.
+std::string from_line()
+{
+#ifdef _WIN32
+    if (gt5_modfiles_count() > 0) return "";
+    char b[640];
+    if (!gt5_volread_files_line(b, sizeof b)) return "";
+    return std::string("# Made from the game's files: ") + b + "\n";
+#else
+    return "";
+#endif
+}
+
+#ifdef _WIN32
+// [carlist] mods\car_codes.txt and mods\car_colours.txt are this game's already: both end with this start's g_from
+// line (the same executable, disc volume and installed game mods as when they were written). Two small files read.
+bool carlist_current(const char** why)
+{
+    if (g_from.empty()) { *why = "which game files it would come from can't be told this start"; return false; }
+    for (const char* p : {"mods/car_codes.txt", "mods/car_colours.txt"}) {
+        std::string s;
+        if (!gt5mod::read_file(p, &s)) { *why = "a list isn't there yet"; return false; }
+        if (s.size() < g_from.size() || s.compare(s.size() - g_from.size(), g_from.size(), g_from) != 0) {
+            *why = "a list was made from other game files (another version, a game mod, or before this check)";
+            return false;
+        }
+    }
+    *why = "";
+    return true;
+}
+#endif
+
 void carstats_loaded()
 {
     const char* c = getenv("GT5_COLLECT");
@@ -1220,14 +1263,25 @@ void carstats_loaded()
     grip_add();   // [grip]
     stdc_loaded();
     // [carlist] GT5_CAR_LIST=1 (the launcher's Car collection window): the car database is read, as for a car-stats
-    // mod, only to write mods\car_codes.txt (and car_labels.txt). Nothing about the cars changes.
+    // mod, only to write mods\car_codes.txt (and car_labels.txt). Nothing about the cars changes. The box stays
+    // ticked, so a start whose two lists are already this game's (carlist_current) reads nothing for them: the
+    // whole database (up to 15 s at the first car row) only when a list is missing or the game's files changed.
     const char* cl = getenv("GT5_CAR_LIST");
-    if (cl && atoi(cl) != 0) {
-        g_want = true;
-        g_list = true;   // [carcolours] and mods\car_colours.txt
+    const bool list_on = cl && atoi(cl) != 0;
+    if (g_want || list_on) g_from = from_line();
+    if (list_on) {
 #ifdef _WIN32
-        fprintf(stderr, "[carlist] GT5_CAR_LIST=1: the game's list of cars goes to mods\\car_codes.txt once it reads "
-                        "its car database\n");
+        const char* why = "";
+        if (carlist_current(&why)) {
+            fprintf(stderr, "[carlist] GT5_CAR_LIST=1: mods\\car_codes.txt and mods\\car_colours.txt are already this "
+                            "game's (made from the same game files), so the car database is not read for them this "
+                            "time (delete them to have them written again)\n");
+        } else {
+            g_want = true;
+            g_list = true;   // [carcolours] and mods\car_colours.txt
+            fprintf(stderr, "[carlist] GT5_CAR_LIST=1: the game's list of cars goes to mods\\car_codes.txt once it "
+                            "reads its car database (%s)\n", why);
+        }
 #else
         fprintf(stderr, "[carlist] GT5_CAR_LIST works in the Windows build only for now: mods\\car_codes.txt is not "
                         "written\n");

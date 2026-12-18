@@ -264,9 +264,12 @@ your garage, and where to get each one. It only reads the save, so the game may 
 Everything comes from your own save and game files when the window opens (the garage, the prizes and the used
 cars you bought from the save; the cars, the used car lot and the gift lists from the game's `db\system.db`).
 Prizes, the used car lot and the gift lists name a car by its short name, the garage and the list of cars by
-a number. To match the two, tick **Let the game write its list of cars when it starts** and start the game
-once: it then writes `GT5\mods\car_codes.txt` (`GT5_CAR_LIST=1`; a mod with a car-stats part on writes it
-too). Until then those ways are at the end of the list by short name, marked **Not matched**. They are not
+a number. To match the two, tick **Let the game write its list of cars when it starts (only when it's missing
+or the game changed)** and start the game once: it then writes `GT5\mods\car_codes.txt` (`GT5_CAR_LIST=1`; a
+mod with a car-stats part on writes it too). Later starts with the box ticked read the car database again only
+when the list is missing or the game's files changed (another version, a game mod put in or taken out); to
+have it written again in any case, delete `car_codes.txt` and `car_colours.txt` in `GT5\mods`. Until then
+those ways are at the end of the list by short name, marked **Not matched**. They are not
 matched by guessing from names: that was tried, and it matched only part of the cars and some wrongly.
 
 Europe 1.00's own list of cars has only its 236 premium cars: the standard cars show once the game has

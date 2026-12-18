@@ -107,7 +107,8 @@ Expect about 25-30 fps in menus and 8-10 in races: the Deck's CPU is the limit. 
 **Steam Deck settings (optional):** the settings program (`bash GT5/play.sh settings`, Linux and Steam Deck page)
 turns them on and off and says so on a Deck, or inside the box `bash setup.sh --deck` turns them on for every start
 (it puts `export GT5_PRESET=deck` in `GT5/settings.sh`; `bash setup.sh --deck off` takes it out again), or
-add the word `deck` at the end of the launch options (`... GT5/play.sh deck`). The window opens at the
+add the word `deck` at the end of the launch options (`... GT5/play.sh deck`; after such a start the settings
+program shows the Deck's values and its Steam Deck row reads "On (play.sh deck)"). The window opens at the
 Deck's 1280x800, the game runs at 30 frames a second at its normal speed (as Frame rate 30 on Windows), and
 the Detail settings are those of the Windows launcher's "Very light" step. Their car, track and shadow parts
 need the build from `GT5_LINUX_FULL=1 bash setup.sh`. The picture's brightness sample is read without waiting for

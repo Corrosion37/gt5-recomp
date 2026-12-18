@@ -366,8 +366,8 @@ namespace Gt5Launcher
                                       "游戏菜单和比赛暂停画面以每秒 30 帧运行，速度不变，处理器负担减少三分之一。比赛一开始就恢复你自己的帧率。加载、播放视频或在局域网房间、在线派对中时不生效。随“降低发热”：从 1 级起为 30。" } },
             { "menufps.cool", new[] { "With Run cooler", "随“降低发热”" } },
             { "bglight", new[] { "Lighter in the background", "后台减负" } },
-            { "bglight.help", new[] { "When the game's window is behind other windows or minimized and no pad, wheel or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
-                                      "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄、方向盘或按键时，游戏以 30 帧运行并让其他程序优先。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。" } },
+            { "bglight.help", new[] { "When the game's window is behind other windows or minimized and no pad or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first: in menus, the pause screen and replays, never while a race runs. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
+                                      "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄或按键时，游戏以 30 帧运行并让其他程序优先：仅限菜单、暂停画面和回放，比赛进行中从不生效。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。" } },
             { "racecars", new[] { "Cars in a race", "比赛车辆数" } },
             { "racecars.help", new[] { "The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.",
                                        "一场比赛起步时最多有多少辆车：车越少，对慢速处理器的帮助越大。从下一场比赛起生效。驾照考试、任务等自带车辆名单的赛事保持原样。局域网对战中无效。" } },
@@ -490,6 +490,16 @@ namespace Gt5Launcher
             // After a freeze or a start that showed nothing, the same line (ProblemReport).
             { "rep.freeze", new[] { "The game stopped responding.", "游戏停止响应。" } },
             { "rep.nostart", new[] { "The game didn't start properly.", "游戏未能正常启动。" } },
+            // The report line's sentence when the log or this PC says for sure why a start went wrong (StartTrouble).
+            { "start.d3d12", new[] { "DirectX 12 couldn't start on this PC. The newest graphics driver usually fixes this.", "无法在此电脑上启动 DirectX 12。最新的显卡驱动程序通常可以解决。" } },
+            { "start.nodriver", new[] { "The graphics card has no driver yet. Install the one from its maker, then play again.", "显卡还没有驱动程序。请安装显卡厂商的驱动程序，然后再开始游戏。" } },
+            { "start.vulkan", new[] { "Vulkan couldn't start. Choose DirectX 12 under Renderer, or install the newest graphics driver.", "无法启动 Vulkan。请在“渲染器”中选择 DirectX 12，或安装最新的显卡驱动程序。" } },
+            { "start.window", new[] { "The game's window couldn't open. The newest graphics driver may help.", "游戏窗口未能打开。最新的显卡驱动程序可能会有帮助。" } },
+            { "start.vcrt", new[] { "Windows is missing {0}. Install Microsoft's Visual C++ Redistributable (x64), then play again.", "Windows 缺少 {0}。请安装 Microsoft Visual C++ 可再发行组件 (x64)，然后再开始游戏。" } },
+            { "start.dll", new[] { "Windows couldn't load a file the game needs (code 0xC0000135).", "Windows 无法加载游戏所需的文件（代码 0xC0000135）。" } },
+            { "start.overlay", new[] { "{0} was inside the game when it stopped. Turn its overlay off, or close it, then play again.", "游戏停止时 {0} 正在游戏中运行。请关闭它的覆盖层或关闭它，然后再开始游戏。" } },
+            { "start.defender", new[] { "Windows Security acted on a GT5 file. Its Protection history says which one.", "Windows 安全中心对一个 GT5 文件采取了操作。它的“保护历史记录”会显示是哪个。" } },
+            { "start.early", new[] { "The game was closed before its first picture. A first start can stay black for a few minutes.", "游戏在显示第一个画面之前被关闭了。首次启动时可能会黑屏几分钟。" } },
             { "rep.save", new[] { "Save a report", "保存报告" } },
             { "rep.page", new[] { "Open the report page", "打开报告页面" } },
             { "rep.hide", new[] { "Hide", "隐藏" } },
@@ -1334,7 +1344,15 @@ namespace Gt5Launcher
             { "ww.ffbbusy", new[] { "Another program is using the wheel; close it and try again.", "有其他程序正在使用方向盘；请关闭它后再试。" } },
             { "ww.ffbzero", new[] { "Force feedback strength is at 0%: the game sends the wheel no force.", "力反馈强度为 0%：游戏不会向方向盘发送任何力。" } },
             { "ww.nofx", new[] { "This wheel took no force from Windows (no force feedback driver?).", "此方向盘没有接受 Windows 发送的力（没有力反馈驱动？）。" } },
-            { "ww.psaved", new[] { "Saved as GT5\\controls\\{0}. Profiles, below on the Controls page, can share it (Export...).", "已保存为 GT5\\controls\\{0}。可在“控制”页下方的“配置文件”中分享（导出...）。" } },
+            { "ww.psaved", new[] { "Saved as GT5\\controls\\{0} with: {1}. Profiles, below on the Controls page, can share it (Export...).", "已保存为 GT5\\controls\\{0}，包含：{1}。可在“控制”页下方的“配置文件”中分享（导出...）。" } },
+            { "ww.psaved.feel", new[] { "For this wheel the profile's rotation and force feedback lines count, not the Controls page's rows.", "对这个方向盘，以配置中的转角和力反馈为准，而不是“控制”页上的对应项。" } },
+            { "ww.psaved.nofeel", new[] { "Wheel rotation and force feedback stay with the Controls page's rows.", "方向盘转角和力反馈仍以“控制”页上的对应项为准。" } },
+            { "ww.ph.steer", new[] { "steering axis", "转向轴" } },
+            { "ww.ph.pedals", new[] { "pedal axes", "踏板轴" } },
+            { "ww.ph.buttons", new[] { "buttons", "按键" } },
+            { "ww.ph.curves", new[] { "pedal curves", "踏板曲线" } },
+            { "ww.ph.range", new[] { "rotation", "转角" } },
+            { "ww.ph.ffb", new[] { "force feedback strength", "力反馈强度" } },
             { "ww.psavefail", new[] { "The profile couldn't be saved.", "无法保存配置。" } },
             { "ww.inprofile", new[] { "This wheel's profile ({0}) sets its own rotation and force feedback: changes to those two go into it.",
                                       "此方向盘的配置（{0}）设置了自己的转角和力反馈：对这两项的更改会写入该配置。" } },
@@ -1639,8 +1657,8 @@ namespace Gt5Launcher
             { "col.k1000.done", new[] { "Enough for the 1,000-car trophy.", "已达到 1000 辆车奖杯的数量。" } },
             { "col.known", new[] { "Cars of the game listed here: {0}. You have {1} of them ({2} %).", "此处列出的游戏车辆：{0} 辆。你拥有其中 {1} 辆（{2}%）。" } },
             { "col.nolist", new[] { "Prizes, the used car lot and the gift lists name cars in their own way. To match them to the cars, tick the box below and start the game once: it then writes its list of cars. Until then they are at the end of the list, by the game's short name.", "奖品、二手车行和礼物列表用游戏自己的方式命名车辆。要把它们对应到车辆上，请勾选下面的选项并启动一次游戏：游戏会写出它的车辆列表。在此之前，它们以游戏的简称列在列表末尾。" } },
-            { "col.listbox", new[] { "Let the game write its list of cars when it starts", "让游戏在启动时写出它的车辆列表" } },
-            { "col.listold", new[] { "The game's list of cars lacks {0} cars of this game version: start the game once more with the box ticked.", "游戏的车辆列表缺少此游戏版本的 {0} 辆车：请在勾选该选项的情况下再启动一次游戏。" } },
+            { "col.listbox", new[] { "Let the game write its list of cars when it starts (only when it's missing or the game changed)", "让游戏在启动时写出它的车辆列表（仅在列表缺失或游戏有变化时）" } },
+            { "col.listold", new[] { "The game's list of cars lacks {0} cars of this game version: delete GT5\\mods\\car_codes.txt, then start the game once more with the box ticked.", "游戏的车辆列表缺少此游戏版本的 {0} 辆车：请删除 GT5\\mods\\car_codes.txt，然后在勾选该选项的情况下再启动一次游戏。" } },
             { "col.premium", new[] { "Version 1.00's own list has only its premium cars; the standard cars you have are counted too.", "1.00 版本自身的列表只包含高级车；你拥有的标准车也已计入。" } },
             { "col.lot2xx", new[] { "Used car days on 2.xx are worked out from the game's code and not yet compared with a 2.xx save.", "2.xx 上二手车出现的日子是根据游戏代码推算的，尚未与 2.xx 存档对照。" } },
             { "col.find", new[] { "Find:", "查找：" } },
@@ -2525,6 +2543,8 @@ namespace Gt5Launcher
             { "uw.failed", new[] { "The update stopped", "更新已中止" } },
             { "uw.f.game", new[] { "Close the game, then update again.", "请关闭游戏后再次更新。" } },
             { "uw.f.net", new[] { "Couldn't connect. Check the internet connection and try again.", "无法连接。请检查网络连接后重试。" } },
+            { "uw.f.cert", new[] { "An antivirus or the network blocked GitHub's secure connection. Allow github.com in it, then try again.", "杀毒软件或网络拦截了 GitHub 的安全连接。请在其中允许 github.com，然后重试。" } },
+            { "uw.f.blocked", new[] { "GitHub didn't answer from this PC: it may be blocked on this network. A VPN may help.", "GitHub 没有响应：它可能在此网络上被屏蔽。使用 VPN 可能会有帮助。" } },
             { "uw.f.other", new[] { "It stopped before the end. Run Update now again to carry on.", "更新在完成前中断。再次点击“立即更新”即可继续。" } },
             { "uw.log", new[] { "The full text is under Details.", "完整内容见“详细信息”。" } },
             { "uw.details", new[] { "Details", "详细信息" } },
@@ -10349,6 +10369,7 @@ namespace Gt5Launcher
             tail.Add(l); if (tail.Count > 1500) tail.RemoveRange(0, 300); tailChanged = true;
             // The script's own lines are read for the steps, never shown under the bar (Details has them all).
             string t = l.Trim();
+            netKind = GitNetKind(t) ?? netKind;   // [net-why]
             Match m = NinjaLine.Match(t);
             if (m.Success)
             {
@@ -10456,12 +10477,27 @@ namespace Gt5Launcher
             {
                 // update.ps1's own words ("update: close the game first") are for the log; the window says it plainly.
                 string f = failMsg.ToLowerInvariant();
-                Fail(T.Get(f.Contains("close the game") ? "uw.f.game" : f.Contains("couldn't reach") || f.Contains("couldn't clone") ? "uw.f.net" : "uw.f.other"));
+                Fail(T.Get(f.Contains("close the game") ? "uw.f.game" : f.Contains("couldn't reach") || f.Contains("couldn't clone") ?
+                           (netKind == "cert" ? "uw.f.cert" : netKind == "blocked" ? "uw.f.blocked" : "uw.f.net") : "uw.f.other"));
                 return;
             }
             within = 1; shown = Math.Max(shown, 0.999);
             step = modsOnly ? T.Get("uw.mdone") : upToDate ? T.Get("uw.uptodate") : label != "" ? string.Format(T.Get(putBack ? "uw.backdone" : "uw.done"), label) : T.Get("uw.donegen");
             sub = T.Get("uw.opening");
+        }
+
+        // [net-why] What git said when it couldn't fetch: "cert" when something on the way replaced GitHub's certificate
+        // (an antivirus that scans encrypted connections, a company network), "blocked" when the connection was refused,
+        // cut or never answered, null for anything else (no address looked up: the plain "check the internet" line).
+        string netKind;
+        internal static string GitNetKind(string l)
+        {
+            string s = l.ToLowerInvariant();
+            if (s.Contains("ssl certificate problem") || s.Contains("sec_e_untrusted_root") || s.Contains("certificate verify failed") ||
+                s.Contains("server certificate verification failed") || s.Contains("cert_e_untrustedroot")) return "cert";
+            if (s.Contains("failed to connect to") || s.Contains("connection was reset") || s.Contains("connection reset by peer") ||
+                s.Contains("connection timed out") || s.Contains("recv failure") || s.Contains("could not connect to server")) return "blocked";
+            return null;
         }
 
         // Segoe UI has no Chinese: Windows then mixes fonts character by character.
@@ -18697,7 +18733,7 @@ namespace Gt5Launcher
             repOne = v.Note || v.Kind == RunEnd.Graphics;
             // Built again after its report was made (the language changed): the line as it was left.
             repSaved = v.Zip != null;
-            repText = !repSaved ? T.Get(LineKey(v)) : repOne ? MadeText(v) : T.Get("rep.saved");
+            repText = !repSaved ? (StartTrouble.Line(P, v, VulkanChosen(), Gpu) ?? T.Get(LineKey(v))) : repOne ? MadeText(v) : T.Get("rep.saved");
             status.Text = repText;
             repMake.Visible = repOne && !repSaved;
             repSave.Visible = !repOne && !repSaved;
@@ -18726,6 +18762,7 @@ namespace Gt5Launcher
             repRun = null;
             foreach (var b in new[] { repSave, repPage, repMake, repHide }) if (b != null && !b.IsDisposed) b.Visible = false;
             if (status != null && !status.IsDisposed && playButton != null) status.Width = Math.Max(100, playButton.Left - 48);
+            if (status != null && !status.IsDisposed && status.Height != 48) { status.Height = 48; status.Top = 18; }
         }
 
         // The buttons right after the sentence, the line's label no wider than its words (nothing under the buttons).
@@ -18741,6 +18778,11 @@ namespace Gt5Launcher
             int want = TextRenderer.MeasureText(status.Text, status.Font).Width + 8;
             int room = playButton == null ? 0 : playButton.Left - 16 - status.Left - buttons;
             status.Width = room >= 160 ? Math.Min(want, room) : want;   // (PLAY not placed yet: as before)
+            // A sentence that needs a third line at this width (why a start went wrong, a long translation): the
+            // label grows into the strip's height for it; HideReportLine puts it back.
+            int need = TextRenderer.MeasureText(status.Text, status.Font, new Size(status.Width, 1000), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height;
+            int high = need > 48 && status.Parent != null ? Math.Min(need + 4, status.Parent.Height - 8) : 48;
+            if (status.Height != high) { status.Height = high; status.Top = high > 48 ? (status.Parent.Height - high) / 2 : 18; }
             int x = status.Left + status.Width + 6;
             int y = status.Top + (status.Height - repSave.Height) / 2;
             foreach (var b in shown)
@@ -20043,6 +20085,7 @@ namespace Gt5Launcher
                                          // looked up when the report is made); else DateTime.MinValue
         public string Zip;               // the report made for it (file name only), once made
         public bool ZipDesk;             // ... on the desktop (else in GT5\logs\reports)
+        public readonly StartTrouble.Seen Start = new StartTrouble.Seen();   // what its log said about why it stopped
     }
 
     // One report file the game wrote itself (the freeze job, 10 Dec 2026): logs\freeze_<yyyymmdd-hhmmss>.txt or
@@ -20077,7 +20120,7 @@ namespace Gt5Launcher
         readonly string path;
         long at;
         string part = "";
-        bool open;
+        bool open, first;
         public HangWatch(string path) { this.path = path; }
         public int Poll()
         {
@@ -20103,6 +20146,10 @@ namespace Gt5Launcher
                         if (last >= 0)
                             foreach (var l in text.Substring(0, last).Split('\n'))
                             {
+                                // No picture 90 s after the start and nothing moving (the game's report "stopped
+                                // before the first picture"): the line too, until a first picture comes after all.
+                                if (StartTrouble.FirstStall(l)) { open = true; first = true; continue; }
+                                if (first && open && ProblemReport.PictureLine.IsMatch(l)) { open = false; first = false; continue; }
                                 if (!l.StartsWith("[HANG]", StringComparison.Ordinal)) continue;
                                 if (ProblemReport.HangLine.IsMatch(l)) open = true;
                                 else if (open && l.StartsWith("[HANG] flips again", StringComparison.Ordinal))
@@ -20121,6 +20168,121 @@ namespace Gt5Launcher
         }
     }
 
+    // Why a start went wrong, in plain words, when the run's log or this PC says so for sure (the install job, 17 Dec
+    // 2026: black screens and starts that end at once were the commonest first-start reports, and the line only said
+    // "didn't start"). The sentence replaces the report line's own for a run that showed no picture or crashed; the
+    // buttons stay. No sure sign, no sentence: nothing is guessed. Each one found goes to launcher.log once.
+    static class StartTrouble
+    {
+        // What one run's log said, line by line (ProblemReport.Classify).
+        internal class Seen
+        {
+            public bool D3d, Window;              // "[rsx] live-draw init FAILED: Direct3D 12 ...", "[rsx] backend init FAILED"
+            public string Card = "";              // "[gpu] <name>, N MB of its own memory": DirectX 12 had a card
+            public string CrashIn = "";           // "[CRASH] module=<address> <file> rva=...": the file it crashed in
+            public string Said;                   // the key last written to launcher.log
+        }
+        static readonly Regex CardLine = new Regex(@"^\[gpu\] (.+?), \d+ MB of its own memory", RegexOptions.CultureInvariant);
+        static readonly Regex CrashLine = new Regex(@"^\[CRASH\] module=\S+ (\S+) rva=", RegexOptions.CultureInvariant);
+        static readonly Regex WindowsIn = new Regex(@"crashed with exception 0x\S+ in (\S+?) at offset", RegexOptions.CultureInvariant);
+        // Overlays other programs put into every game (a frequent cause of crashes in other ports too): file, program.
+        static readonly string[,] Overlays = {
+            { "rtsshooks64.dll", "RivaTuner (RTSS)" }, { "graphics-hook64.dll", "OBS Studio" },
+            { "discordhook64.dll", "Discord" }, { "gameoverlayrenderer64.dll", "Steam" },
+            { "eosovh-win64-shipping.dll", "Epic Games Launcher" }, { "igo64.dll", "EA app" },
+            { "nahimicosd.dll", "Nahimic" }, { "nahimicmsiosd.dll", "Nahimic" }, { "reshade64.dll", "ReShade" },
+            { "specialk64.dll", "Special K" }, { "nvspcap64.dll", "NVIDIA app" } };
+        // The Microsoft C++ runtime files gt5.exe loads (it is built against them; Windows has them when any program
+        // installed Microsoft's Visual C++ Redistributable, else nothing starts at all: code 0xC0000135).
+        static readonly string[] Runtime = { "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll" };
+        const int DllNotFound = unchecked((int)0xC0000135);
+
+        internal static void Look(Seen s, string l)
+        {
+            if (l.StartsWith("[rsx] live-draw init FAILED: Direct3D 12", StringComparison.Ordinal)) s.D3d = true;
+            else if (l.StartsWith("[rsx] backend init FAILED", StringComparison.Ordinal)) s.Window = true;
+            else if (s.Card == "" && l.StartsWith("[gpu] ", StringComparison.Ordinal)) { var m = CardLine.Match(l); if (m.Success) s.Card = m.Groups[1].Value.Trim(); }
+            else if (s.CrashIn == "" && l.StartsWith("[CRASH] module=", StringComparison.Ordinal)) { var m = CrashLine.Match(l); if (m.Success) s.CrashIn = m.Groups[1].Value; }
+        }
+
+        // The game's report "stopped before the first picture" in play.err (runtime freeze_report.inc).
+        internal static bool FirstStall(string l)
+        {
+            return l.StartsWith("[freeze] report written", StringComparison.Ordinal) && l.IndexOf("(stopped before the first picture)", StringComparison.Ordinal) >= 0;
+        }
+
+        // The runtime files neither Windows nor gt5.exe's folder has ("" when all are there).
+        internal static string MissingRuntime(Paths p)
+        {
+            var miss = new List<string>();
+            try
+            {
+                // A 32-bit launcher sees SysWOW64 as System32: Sysnative is the 64-bit one gt5.exe uses.
+                string sys = Environment.Is64BitProcess || !Environment.Is64BitOperatingSystem ? Environment.SystemDirectory
+                           : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Sysnative");
+                string exeDir = Path.GetDirectoryName(p.Exe);
+                foreach (var f in Runtime)
+                    if (!File.Exists(Path.Combine(sys, f)) && !File.Exists(Path.Combine(exeDir, f))) miss.Add(f.ToUpperInvariant().Replace(".DLL", ".dll"));
+            }
+            catch { return ""; }
+            return string.Join(", ", miss.ToArray());
+        }
+
+        static string OverlayOf(string file)
+        {
+            string f = Path.GetFileName(file ?? "").ToLowerInvariant();
+            for (int i = 0; i < Overlays.GetLength(0); i++) if (f == Overlays[i, 0]) return Overlays[i, 1];
+            return null;
+        }
+
+        // The key and its {0} for a run, or null. vulkan: the Vulkan renderer is the one chosen; gpu: this PC's cards.
+        internal static string[] Why(Paths p, RunVerdict v, bool vulkan, GpuInfo gpu)
+        {
+            string test = Environment.GetEnvironmentVariable("GT5_LAUNCHER_START_TEST");   // screenshots: one sentence
+            if (!string.IsNullOrEmpty(test)) return new[] { "start." + test, test == "overlay" ? "RivaTuner (RTSS)" : test == "vcrt" ? "VCRUNTIME140_1.dll" : "" };
+            if (v == null || v.Kind == RunEnd.Fine || v.Kind == RunEnd.Graphics || (v.Kind == RunEnd.Freeze && v.Picture)) return null;
+            var s = v.Start;
+            bool noStart = v.Kind == RunEnd.NoStart || (v.Kind == RunEnd.Freeze && !v.Picture);
+            // Nothing started: the runtime files, else Windows' own "a file the game needs is missing".
+            string miss = noStart ? MissingRuntime(p) : "";
+            if (miss != "") return new[] { "start.vcrt", miss.Split(',')[0] };
+            if (v.Code == DllNotFound) return new[] { "start.dll", "" };
+            // The graphics: no driver at all (Windows lists only its own stand-in), DirectX 12, the window.
+            if (noStart && (s.D3d || s.Window || v.Code == 20))
+            {
+                bool driver = false;
+                if (gpu != null) foreach (var n in gpu.Names) if (n.IndexOf("Microsoft Basic", StringComparison.OrdinalIgnoreCase) < 0) driver = true;
+                if (gpu != null && gpu.Names.Count > 0 && !driver) return new[] { "start.nodriver", "" };
+                // (the card that answered, when one did, goes to launcher.log only)
+                if (s.D3d || v.Code == 20) return new[] { "start.d3d12", s.Card };
+                return new[] { vulkan ? "start.vulkan" : "start.window", "" };
+            }
+            // Another program's overlay was where it crashed.
+            string o = OverlayOf(s.CrashIn);
+            if (o == null) { var m = WindowsIn.Match(v.Windows ?? ""); if (m.Success) o = OverlayOf(m.Groups[1].Value); }
+            if (o != null) return new[] { "start.overlay", o };
+            if ((v.Windows ?? "").IndexOf("Microsoft Defender acted on", StringComparison.Ordinal) >= 0) return new[] { "start.defender", "" };
+            // The player closed the black window before the first picture (exit 0, a [quit] line, no note of a stall).
+            if (v.Kind == RunEnd.NoStart && v.Quit && !v.Picture && !v.Note && v.Code == 0) return new[] { "start.early", "" };
+            return null;
+        }
+
+        // The report line's sentence, or null (the line keeps its own).
+        internal static string Line(Paths p, RunVerdict v, bool vulkan, GpuInfo gpu)
+        {
+            string[] w = null;
+            try { w = Why(p, v, vulkan, gpu); } catch { }
+            if (w == null) return null;
+            if (v != null && v.Start.Said != w[0])
+            {
+                v.Start.Said = w[0];
+                try { ProblemReport.Log(p, "start: likely reason " + w[0] + (w[1] != "" ? " (" + w[1] + ")" : "")); } catch { }
+            }
+            string t = T.Get(w[0]);
+            return t.IndexOf("{0}", StringComparison.Ordinal) >= 0 ? string.Format(t, w[1]) : t;
+        }
+    }
+
     // The report the player saves (one ZIP of a few MB at most) and the page they open. Nothing is ever sent by the
     // launcher. Everything in the ZIP passes through Scrubber first: no Windows user name, no PC name and no folder
     // outside the game's own.
@@ -20130,7 +20292,7 @@ namespace Gt5Launcher
         static readonly Encoding Utf8Strict = new UTF8Encoding(false, true);
         // A picture reached the screen: the renderers' first-frame lines, their 5-second counts, or a freeze report
         // (one comes only after pictures).
-        static readonly Regex PictureLine = new Regex(@"^\[(live-draw\] (frame|flip) \d|present\] [1-9]|pacing\] |frame-time\] |stutter\] 5 s to t=\d+ s: [1-9]|framegen\] version|menu\] (settings|in-game) menu ready|HANG\] the game has asked|RSX vulkan\] (engine: async shaders|engine: depth read|\[slow-frame\]))", RegexOptions.CultureInvariant);
+        internal static readonly Regex PictureLine = new Regex(@"^\[(live-draw\] (frame|flip) \d|present\] [1-9]|pacing\] |frame-time\] |stutter\] 5 s to t=\d+ s: [1-9]|framegen\] version|menu\] (settings|in-game) menu ready|HANG\] the game has asked|RSX vulkan\] (engine: async shaders|engine: depth read|\[slow-frame\]))", RegexOptions.CultureInvariant);
         internal static readonly Regex HangLine = new Regex(@"^\[HANG\] .*\bno (flip|picture) for\b", RegexOptions.CultureInvariant);
         static readonly Regex AgainLine = new Regex(@"^\[HANG\] flips again .*\bafter (\d+) s\b", RegexOptions.CultureInvariant);
         // A freeze the game came back from still counts when the picture stood still this long (the game's report
@@ -20229,6 +20391,7 @@ namespace Gt5Launcher
                 }
                 if (v.Disc == "" && i < 5000) { var d = DiscId.Match(l); if (d.Success) v.Disc = d.Groups[1].Value; }
                 if (v.Cpu == 0 && i < 20) v.Cpu = CpuLine(l);
+                StartTrouble.Look(v.Start, l);
             }
             if (!v.Code.HasValue) v.Code = logged;
             if (crashAt >= 0)

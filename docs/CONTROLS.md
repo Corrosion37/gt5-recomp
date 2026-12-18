@@ -234,7 +234,9 @@ Press **Set** on a row (steering, throttle, brake, clutch, shifter, handbrake bu
 wheel, pedals and shifter may each be on their own USB. **What the game will read** shows each part as the
 game will get it, **Test force feedback** gives the wheel a gentle push each way, **Save as profile** keeps
 it all in `GT5\controls` to share, and **Back to how it was** undoes everything done since the window
-opened. It writes the same settings as the table further down. The first time a wheel is connected and
+opened. A profile's rotation or force feedback line counts over the Controls page's rows for that wheel, so
+**Save as profile** writes those two only when you picked them in the window (or the profile had them); the
+line it shows after saving says what the profile holds. It writes the same settings as the table further down. The first time a wheel is connected and
 nothing was set up, the Play page says so once, with a button to this window.
 
 <a id="wheel-models"></a>**Wheels players have used.** None of these was tried by the author; this is what

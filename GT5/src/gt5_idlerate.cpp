@@ -3,7 +3,7 @@
 //   GT5_MENU_FPS   menus and the race's pause screen at 30 fps: the game's own half rate (as Frame rate 30: real
 //                  speed, a third less work), after a second on such a screen; back to 60 the moment a race runs.
 //                  "" follows Run cooler (GT5_COOL 1 and up = on), "30" on, "60" off.
-//   GT5_BACKGROUND the game's window behind other windows (or minimized) and no pad, wheel or key for 10 s: the 30 fps
+//   GT5_BACKGROUND the game's window behind other windows (or minimized) and no pad or key for 10 s: the 30 fps
 //                  game and watch mode (lower priority; nothing is drawn while minimized, as already). "" follows Run
 //                  cooler, "1" on, "0" off. Never during a race on the screen (a replay aside): "no pad or key" can't
 //                  see a wheel or mouse steering, so a race driven with a wheel would have looked like nobody playing.
@@ -49,7 +49,7 @@ extern "C" void gt5_settings_on_change(const char* key,
                                        void* user);
 extern "C" long long gt5_race_view_age_ms(void);     // gt5_freecam.cpp: -1 = no race camera found
 extern "C" int cellPad_race_pause_state(void);       // cellPad.c: 1 paused, 0 running, -1 not known / no race driven
-extern "C" unsigned long long cellPad_last_activity_ms(void);   // cellPad.c: the last pad, wheel or key (0 = none)
+extern "C" unsigned long long cellPad_last_activity_ms(void);   // cellPad.c: the last pad or key (0 = none)
 extern "C" unsigned long long cellPad_now_ms(void);  // cellPad.c: its clock
 extern "C" int gt5_menu_is_open(void);               // menu/gt5_menu.cpp
 extern "C" int rsx_replay_on(void);                  // rsx_frame_rate.c: 1 a replay, 0 not, -1 can't tell

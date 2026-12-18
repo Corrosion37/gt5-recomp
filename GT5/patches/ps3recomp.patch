@@ -18916,10 +18916,10 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..22341bd214c762ef4e9a5321694580f6
      return ((u32)px[3] << 24) | ((u32)px[0] << 16) |
 diff --git a/libs/video/rsx_frame_rate.c b/libs/video/rsx_frame_rate.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..ce9922ebabab34a6b5c63d3dda2a918011fb5468
+index 0000000000000000000000000000000000000000..d72283b0da0a46a2e082cb15d8c46b932182512a
 --- /dev/null
 +++ b/libs/video/rsx_frame_rate.c
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,158 @@
 +/*
 + * rsx_frame_rate.c - the Frame rate setting: 60 or 30 (rsx_frame_rate.h). Sets the title's half-rate switch from
 + * GT5_SPEED, at the first vblank beat and whenever the setting changes (the in-game menu's row counts at once).
@@ -18988,11 +18988,14 @@ index 0000000000000000000000000000000000000000..ce9922ebabab34a6b5c63d3dda2a9180
 +void rsx_watch_request(int on) { rsx_rate_request(RSX_RATE_BSPEC, on); }
 +int  rsx_watch_requested(void) { return (rsx_rate_requests() & (RSX_RATE_BSPEC | RSX_RATE_BACKGROUND)) != 0; }
 +
-+/* [cool] A LAN room or an online party talks: a packet received in the last 10 s (sysNet.c counts them; looked at
-+ * here at every vblank beat). Run cooler 3's 30 fps game waits meanwhile, so nobody else's game waits on this one;
-+ * GT5_SPEED=30 chosen by the player is not touched. */
++/* [cool] A LAN room or an online party talks: a packet received in the last 5 minutes (sysNet.c counts them; looked
++ * at here at every vblank beat). Run cooler 3's 30 fps game waits meanwhile, so nobody else's game waits on this one;
++ * GT5_SPEED=30 chosen by the player, and the half-rate mod's own 30 (below), are not touched. The hold is long so a
++ * lobby whose traffic pauses now and then (a keep-alive every 10-60 s) stays at 60 instead of switching 30 <-> 60 at
++ * each pause; leaving a room can't be told from here, so Run cooler 3's 30 comes back 5 minutes after the last
++ * packet. A race started after a longer silence: the first packet brings 60 at the next beat. */
 +extern volatile unsigned ps3net_rx_count;   /* libs/network/sysNet.c */
-+#define NET_HOLD_MS 10000u
++#define NET_HOLD_MS 300000u
 +static volatile unsigned long long s_net_ms;   /* cellPad_now_ms of the last beat that saw the count move; 0 = never */
 +static void net_look(void)
 +{
@@ -19006,12 +19009,19 @@ index 0000000000000000000000000000000000000000..ce9922ebabab34a6b5c63d3dda2a9180
 +    return t && cellPad_now_ms() - t < NET_HOLD_MS;
 +}
 +
++/* [cool] The half-rate mod's own 30 fps (GT5_MOD_HALF_RATE=1: the switch was on before anything here set it), until
++ * a setting's 60 replaces it (as any Frame rate or Run cooler change does): -1 not looked yet, 0 no, 1 yes. Without
++ * Run cooler the mod's 30 stays in a LAN room; Run cooler 3 must not make that 60 (it would be warmer than off). */
++static volatile int s_mod30 = -1;
++static int mod30_kept(void) { return __atomic_load_n(&s_mod30, __ATOMIC_RELAXED) > 0; }
++
 +int rsx_frame_rate_chosen30(void)
 +{
 +    /* "30"; an older menu's "30fg" is 30 too (gt5_settings.c rewrites it). Anything else is 60. */
 +    if (gt5_setting_is("GT5_SPEED", "30") || gt5_setting_is("GT5_SPEED", "30fg")) return 1;
-+    /* [cool] Run cooler 3: the 30 fps game, unless Frame rate is set to something of its own or the network talks */
-+    return gt5_cool_level() >= 3 && gt5_setting_is("GT5_SPEED", "") && !net_talks();
++    /* [cool] Run cooler 3: the 30 fps game, unless Frame rate is set to something of its own or the network talks
++     * (the half-rate mod's own 30 stays then too) */
++    return gt5_cool_level() >= 3 && gt5_setting_is("GT5_SPEED", "") && (!net_talks() || mod30_kept());
 +}
 +
 +void rsx_frame_rate_apply(void)
@@ -19022,6 +19032,9 @@ index 0000000000000000000000000000000000000000..ce9922ebabab34a6b5c63d3dda2a9180
 +    static int req_found = -1; /* [bspec] the switch as the request found it, when the setting didn't put it there */
 +    static int net_seen;       /* [cool] net_talks() at the last look, only while Run cooler 3 can use it */
 +    const int req = rsx_rate_requests();
++    int* const sw = s_switch;
++    if (sw && s_mod30 < 0)   /* the first look, before anything here wrote the switch: the mod's own value */
++        __atomic_store_n(&s_mod30, __atomic_load_n(sw, __ATOMIC_RELAXED) != 0, __ATOMIC_RELAXED);
 +    net_look();
 +    const int net = gt5_cool_level() >= 3 ? net_talks() : 0;
 +    if (!s_switch || (gen == gt5_settings_gen() && req == req_seen && net == net_seen)) return;
@@ -19050,22 +19063,27 @@ index 0000000000000000000000000000000000000000..ce9922ebabab34a6b5c63d3dda2a9180
 +    applied = half;
 +    if (first && !half) return;   /* 60 at start: the switch stays as the mod set it (0, or GT5_MOD_HALF_RATE=1) */
 +    __atomic_store_n(s_switch, half, __ATOMIC_RELAXED);
++    if (!half) __atomic_store_n(&s_mod30, 0, __ATOMIC_RELAXED);   /* [cool] the setting's 60 replaced the mod's 30 */
 +    fprintf(stderr, "[frame-rate] %s\n",
 +            !half ? (net && gt5_setting_is("GT5_SPEED", "")
-+                         ? "60 fps: a LAN room or an online party talks, so Run cooler 3's 30 fps waits until it is quiet for 10 s"
++                         ? "60 fps: a LAN room or an online party talks, so Run cooler 3's 30 fps waits until it has been"
++                           " quiet for 5 minutes"
 +                         : "60 fps: the game's own pace")
-+            : set30 ? (gt5_setting_is("GT5_SPEED", "") ? "30 fps: Run cooler 3 (GT5_COOL), the game waits two refreshes a frame"
-+                                                         : "30 fps: the game waits two refreshes a frame (half rate)")
++            : set30 ? (gt5_setting_is("GT5_SPEED", "")
++                           ? (net && mod30_kept() ? "30 fps: Run cooler 3 (GT5_COOL) with the half-rate mod's own 30, kept in a"
++                                                    " LAN room or an online party as without Run cooler"
++                                                  : "30 fps: Run cooler 3 (GT5_COOL), the game waits two refreshes a frame")
++                           : "30 fps: the game waits two refreshes a frame (half rate)")
 +            : req & RSX_RATE_BSPEC ? "30 fps while nobody drives the race (GT5_BSPEC_LIGHT)"
 +            : req & RSX_RATE_BACKGROUND ? "30 fps while the window is in the background and nobody plays (GT5_BACKGROUND)"
 +            : "30 fps in a menu or on the pause screen (GT5_MENU_FPS)");
 +}
 diff --git a/libs/video/rsx_frame_rate.h b/libs/video/rsx_frame_rate.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..04dac37b3428cca6ce8e43c3801e0907d0143fcb
+index 0000000000000000000000000000000000000000..3ef7cf578f74e2225bd46b08e0b300116190013b
 --- /dev/null
 +++ b/libs/video/rsx_frame_rate.h
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,68 @@
 +/*
 + * rsx_frame_rate - the Frame rate setting (GT5_SPEED in settings.bat; the in-game menu's Performance page and
 + * the launcher's Display page): "" = 60 (the game's own pace, the default), "30" = half rate (the game waits two
@@ -19125,8 +19143,9 @@ index 0000000000000000000000000000000000000000..04dac37b3428cca6ce8e43c3801e0907
 +int  rsx_rate_requests(void);
 +
 +/* [cool] 1 when the settings choose the 30 fps game: Frame rate 30 (GT5_SPEED), or Run cooler 3 (GT5_COOL) with
-+ * Frame rate left at the game's own and no network packet received in the last 10 s (a LAN room or an online party:
-+ * 60 meanwhile, so nobody else's game waits on this one). Requests above are not counted. Any thread. */
++ * Frame rate left at the game's own and no network packet received in the last 5 minutes (a LAN room or an online
++ * party: 60 meanwhile, so nobody else's game waits on this one; the half-rate mod's own 30 from the start stays 30
++ * there, as without Run cooler). Requests above are not counted. Any thread. */
 +int  rsx_frame_rate_chosen30(void);
 +
 +#ifdef __cplusplus

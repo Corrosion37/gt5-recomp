@@ -12,6 +12,9 @@
 // GT5_TELEMETRY_ADDR  where to: "address" or "address:port"; unset = this PC only (127.0.0.1) and the format's
 //                     usual port (20777 for dirt, 4444 for outgauge). For gt7 it is where to listen for the
 //                     heartbeats: unset = this PC only, 0.0.0.0 = every network (a phone or another PC)
+// GT5_TELEMETRY_ANY   1 = with gt7, answer a heartbeat from any address. Unset: only from the player's own networks
+//                     (gt7::home_sender: private, link-local, this PC, 100.64/10), one line for the first one turned
+//                     down; a forged heartbeat could otherwise point 30 s of packets at any address on the internet
 // GT5_HUD_INPUTS      1 = the menu draws the pedals and the steering in a race (gt5_menu_ui.cpp)
 // GT5_HUD_DELTA       1 = the menu draws the lap time difference to the best whole lap of this drive
 // GT5_HUD_SECTORS     1 = the menu draws this lap's three sector times ([hudlay], gt5_hud_edit_ui.h)
@@ -1338,6 +1341,7 @@ std::atomic<unsigned> s_out_gen{0};     // +1 when the format or the address cha
 std::mutex s_out_mx;
 char s_out_addr[96];                    // GT5_TELEMETRY_ADDR as set
 std::atomic<bool> s_sender_started{false};
+std::atomic<bool> s_gt7_any{false};     // [gt7] GT5_TELEMETRY_ANY=1: heartbeats from any address are answered
 
 void put32(unsigned char* p, uint32_t v)
 {
@@ -1552,6 +1556,18 @@ void sender()
                 socklen_t fl = sizeof from;
                 const int got = (int)recvfrom(s, (char*)hb, sizeof hb, 0, (sockaddr*)&from, &fl);
                 if (got < 1) break;
+                if (!s_gt7_any.load(std::memory_order_relaxed) && !gt7::home_sender(ntohl(from.sin_addr.s_addr))) {
+                    static bool said_refused;   // once a session: a heartbeat from outside the player's own networks
+                    if (!said_refused) {
+                        said_refused = true;
+                        char ip[32];
+                        inet_ntop(AF_INET, &from.sin_addr, ip, sizeof ip);
+                        fprintf(stderr, "[telemetry] a GT7 program at %s asked for the car's data and was not answered:"
+                                        " only programs on your own networks are (addresses 10.x, 172.16-31.x, 192.168.x,"
+                                        " 169.254.x, 127.x, 100.64-127.x); GT5_TELEMETRY_ANY=1 answers any address\n", ip);
+                    }
+                    continue;
+                }
                 const double t = now_seconds();
                 int i = 0;
                 while (i < gt7n && gt7c[i].ip.s_addr != from.sin_addr.s_addr) i++;
@@ -1646,6 +1662,7 @@ void refresh()
         }
     }
     gt5_setting_str("GT5_TELEMETRY_ADDR", b, sizeof b);
+    s_gt7_any.store(gt5_setting_bool("GT5_TELEMETRY_ANY", 0) != 0);   // [gt7] the sender reads it at each heartbeat
     const bool hud = gt5_setting_bool("GT5_HUD_INPUTS", 0) != 0 || gt5_setting_bool("GT5_HUD_DELTA", 0) != 0 ||
                      gt5_setting_bool("GT5_HUD_SECTORS", 0) != 0 || gt5_setting_bool("GT5_HUD_FUEL", 0) != 0;   // [hudlay]
     // [radar] the radar needs the player's car (and the race's car list, which comes with it)
@@ -1747,6 +1764,7 @@ extern "C" void gt5_telemetry_start(void)
     refresh();
     gt5_settings_on_change("GT5_TELEMETRY", setting_changed, nullptr);
     gt5_settings_on_change("GT5_TELEMETRY_ADDR", setting_changed, nullptr);
+    gt5_settings_on_change("GT5_TELEMETRY_ANY", setting_changed, nullptr);   // [gt7]
     gt5_settings_on_change("GT5_HUD_INPUTS", setting_changed, nullptr);
     gt5_settings_on_change("GT5_HUD_DELTA", setting_changed, nullptr);
     gt5_settings_on_change("GT5_HUD_SECTORS", setting_changed, nullptr);   // [hudlay]

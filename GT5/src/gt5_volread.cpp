@@ -1333,4 +1333,19 @@ extern "C" int gt5_volread_specdb(void (*got)(const char*, const unsigned char*,
     return specdb_read(got, wait_ms);
 }
 
+// [carlist] gt5_carstats.cpp: which game files the car database comes from, as files_line() gives them (the
+// executable, the disc's volume, each installed game mod's marker: the line the shader collect pass and the launcher
+// tell a changed game by). 0 when neither the executable nor the volume is found: then nothing can be told.
+extern "C" size_t gt5_volread_files_line(char* out, size_t cap)
+{
+    if (!out || !cap) return 0;
+    out[0] = 0;
+    unsigned long long len, ft;
+    if (!file_stat("input\\EBOOT.elf", &len, &ft) && !file_stat("vfs\\PS3_GAME\\USRDIR\\GT.VOL", &len, &ft)) return 0;
+    const std::string s = files_line();
+    if (s.size() + 1 > cap) return 0;
+    memcpy(out, s.c_str(), s.size() + 1);
+    return s.size();
+}
+
 #endif  // _WIN32

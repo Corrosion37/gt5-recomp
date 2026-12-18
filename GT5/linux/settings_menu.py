@@ -252,6 +252,21 @@ def is_steam_deck(root="/sys/devices/virtual/dmi/id"):
     return read_text(os.path.join(root, "product_name")).strip() in DECK_PRODUCTS
 
 
+# play.sh's note at the top of logs/play.err when it was started as "bash GT5/play.sh deck" (its notes= line).
+PLAY_DECK_NOTE = "[play.sh] Steam Deck settings: on (play.sh deck)."
+
+
+def started_with_deck(gt5_dir):
+    """The last start was bash GT5/play.sh deck, which turns the Steam Deck settings on whatever settings.sh says
+    (and each start made the same way does again): play.sh's note at the top of logs/play.err says so."""
+    try:
+        with open(os.path.join(gt5_dir, "logs", "play.err"), encoding="utf-8", errors="replace") as f:
+            head = f.read(4096)
+    except OSError:
+        return False
+    return PLAY_DECK_NOTE in (line.strip() for line in head.splitlines())
+
+
 def build_options(gt5_dir):
     """What setup.sh built in (GT5/build-linux/CMakeCache.txt), as play.sh reads it."""
     cache = read_text(os.path.join(gt5_dir, "build-linux", "CMakeCache.txt"))
@@ -280,8 +295,10 @@ def lan_addresses():
 
 
 class Model:
-    def __init__(self, gt5_dir, table=None, deck=None, options=None, addresses=None):
+    def __init__(self, gt5_dir, table=None, deck=None, options=None, addresses=None, deck_arg=None):
         self.gt5_dir = gt5_dir
+        # the last start was play.sh deck (started_with_deck): the rows show what it used
+        self.deck_arg = started_with_deck(gt5_dir) if deck_arg is None else deck_arg
         if table is None:
             with open(TABLE, encoding="utf-8") as f:
                 table = json.load(f)
@@ -299,8 +316,16 @@ class Model:
         self.ladder = lad if lad.get("steps") else None
 
     # values
-    def deck_on(self):
+    def deck_file(self):
         return self.file.get("GT5_PRESET")[1] == "deck"
+
+    def deck_on(self):
+        """The Steam Deck block fills the rows: GT5_PRESET=deck in settings.sh, or the last start was play.sh deck."""
+        return self.deck_file() or self.deck_arg
+
+    def deck_by_arg_only(self):
+        """On only because the last start was play.sh deck: said at the top and under the Steam Deck row."""
+        return self.deck_arg and not self.deck_file()
 
     def base(self, key):
         """(value, source) without a line of the file: the Steam Deck block's, play.sh's, or the game's own."""
@@ -335,7 +360,8 @@ class Model:
             except ValueError:
                 pass
         b, src = self.base(key)
-        if value == b:
+        if value == b and (src != "deck" or self.deck_file()):
+            # (the Deck's value while only play.sh deck turns the block on is written: a plain start has it too)
             line = None
         elif value == "":
             # over play.sh's own line: unset it after; over the Steam Deck block, which fills only names that are not
@@ -418,6 +444,8 @@ class Model:
         """The value as the row shows it (v: that value instead of the current one)."""
         if v is None:
             v = self.value(item["key"])[0]
+            if item.get("deck") and self.deck_by_arg_only():
+                return texts.u("deck_by_arg")       # on at the last start, by play.sh deck, whatever the row's line
         kind = item["kind"]
         if kind == "tick":
             return texts.u("on") if v == item.get("on", "1") else texts.u("off")
@@ -443,6 +471,8 @@ class Model:
             out.append(texts.u("not_linux") + ". " + texts.u("why_" + (item.get("why") or "windows")))
         elif lin in ("detail", "native") and not self.options.get(lin):
             out.append(texts.u("needs_full"))
+        if item.get("deck") and self.deck_by_arg_only():
+            out.append(texts.u("deck_arg"))
         v, src = self.value(item["key"])
         if src == "deck":
             out.append(texts.u("deck_value", self.shown(item, texts)))
@@ -777,6 +807,10 @@ class CursesMenu:
             for line in wrap(self.t.u("deck_suggest"), w - 2):
                 self.put(scr, y, 0, line, self.c.A_BOLD)
                 y += 1
+        if self.m.deck_by_arg_only():
+            for line in wrap(self.t.u("deck_arg"), w - 2):
+                self.put(scr, y, 0, line, self.c.A_BOLD)
+                y += 1
         y += 1
         for i, p in enumerate(self.pages):
             self.put(scr, y + i, 2, self.t.t(p["title"]), self.c.A_REVERSE if i == self.page_sel else 0)
@@ -940,6 +974,8 @@ class PlainMenu:
             self.out(self.t.u("saved_note"))
             if self.m.is_deck and not self.m.deck_on():
                 self.out(self.t.u("deck_suggest"))
+            if self.m.deck_by_arg_only():
+                self.out(self.t.u("deck_arg"))
             for i, p in enumerate(pages, 1):
                 self.out("%3d  %s" % (i, self.t.t(p["title"])))
             a = self.ask("> ")
@@ -1052,6 +1088,8 @@ def main(argv=None):
             print("%s=%s (%s)" % (k, model.value(k)[0], model.value(k)[1]))
         return 0
     if a.list:
+        if model.deck_by_arg_only():
+            print(texts.u("deck_arg"))
         for p in model.table["pages"]:
             print("== " + texts.t(p["title"]))
             for it in p["items"]:

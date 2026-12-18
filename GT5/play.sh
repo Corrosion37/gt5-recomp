@@ -108,6 +108,8 @@ if [ "${1:-}" = deck ] || [ "${GT5_PRESET:-}" = deck ]; then
     # and three sessions on a Deck with it on without a fault (zarif98, #44). VK_RB_ASYNC=0 in settings.sh: off.
     deck VK_RB_ASYNC 1
     # The log shows it took: "[RSX vulkan] window 1280x800 (PS3_WINDOW_SIZE)".
+    # The settings program reads "[play.sh] Steam Deck settings: on (play.sh deck)." at the top of logs/play.err to
+    # show the Deck's values after such a start (linux/settings_menu.py PLAY_DECK_NOTE): keep the two the same.
     how="GT5_PRESET=deck"; [ "${1:-}" = deck ] && how="play.sh deck"
     notes="Steam Deck settings: on ($how)."
 fi

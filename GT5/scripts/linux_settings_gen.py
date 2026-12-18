@@ -215,6 +215,30 @@ UI = {
                               "Fenster schon als Vollbild."},
     "deck_sets": {"en": "What they set:", "zh": "包含：", "es": "Qué ajustan:", "pt-br": "O que definem:",
                   "fr": "Ce qu'ils règlent :", "it": "Cosa impostano:", "de": "Was sie setzen:"},
+    # [deckarg] the last start was "bash GT5/play.sh deck" (settings_menu.started_with_deck reads play.sh's note)
+    "deck_by_arg": {"en": "On (play.sh deck)", "zh": "开（play.sh deck）", "es": "Sí (play.sh deck)",
+                    "pt-br": "Ligado (play.sh deck)", "fr": "Oui (play.sh deck)", "it": "Sì (play.sh deck)",
+                    "de": "An (play.sh deck)"},
+    "deck_arg": {"en": "The Steam Deck settings were on at the last start, which was bash GT5/play.sh deck: that turns "
+                       "them on whatever the Steam Deck settings row says, and rows you set nothing for show the Deck's "
+                       "values. A start with bash GT5/play.sh follows the row.",
+                 "zh": "上次启动时 Steam Deck 设置是开启的，因为用的是 bash GT5/play.sh deck：无论“Steam Deck 设置”一项"
+                       "如何设置，它都会开启这些设置；你没有设置的项显示 Deck 的值。用 bash GT5/play.sh 启动时以该项为准。",
+                 "es": "Los Ajustes de Steam Deck estaban activos en el último inicio, que fue con bash GT5/play.sh deck: "
+                       "así se activan diga lo que diga la fila Ajustes de Steam Deck, y las filas que no has fijado "
+                       "muestran los valores de la Deck. Un inicio con bash GT5/play.sh sigue la fila.",
+                 "pt-br": "As Configurações do Steam Deck estavam ligadas no último início, que foi com bash GT5/play.sh "
+                          "deck: assim elas ligam não importa o que diga a linha Configurações do Steam Deck, e as linhas "
+                          "que você não definiu mostram os valores do Deck. Um início com bash GT5/play.sh segue a linha.",
+                 "fr": "Les Réglages Steam Deck étaient actifs au dernier lancement, fait avec bash GT5/play.sh deck : "
+                       "ainsi ils s'activent quoi que dise la ligne Réglages Steam Deck, et les lignes que vous n'avez pas "
+                       "réglées montrent les valeurs du Deck. Un lancement avec bash GT5/play.sh suit la ligne.",
+                 "it": "Le Impostazioni Steam Deck erano attive all'ultimo avvio, fatto con bash GT5/play.sh deck: così si "
+                       "attivano qualunque cosa dica la riga Impostazioni Steam Deck, e le righe che non hai impostato "
+                       "mostrano i valori del Deck. Un avvio con bash GT5/play.sh segue la riga.",
+                 "de": "Die Steam-Deck-Einstellungen waren beim letzten Start an, der mit bash GT5/play.sh deck war: so "
+                       "sind sie an, egal was die Zeile Steam-Deck-Einstellungen sagt, und Zeilen, die du nicht gesetzt "
+                       "hast, zeigen die Werte des Decks. Ein Start mit bash GT5/play.sh folgt der Zeile."},
     "rb": {"en": "Brightness readings without waiting", "zh": "亮度读取不等待", "es": "Lecturas de brillo sin esperar",
            "pt-br": "Leituras de brilho sem esperar", "fr": "Mesures de luminosité sans attente",
            "it": "Letture della luminosità senza attesa", "de": "Helligkeitsmessung ohne Warten"},

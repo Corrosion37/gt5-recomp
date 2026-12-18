@@ -27,7 +27,7 @@ Menu frame rate	Bildrate in Menüs
 The game's menus and a race's pause screen at 30 frames a second, still at real speed, with a third less work for the processor. Back to your own frame rate the moment a race runs. Not while the game loads, plays a video or is in a LAN room or online party. With Run cooler: 30 from level 1.	Die Menüs des Spiels und der Pausenbildschirm eines Rennens mit 30 Bildern pro Sekunde, weiter in echter Geschwindigkeit, mit einem Drittel weniger Arbeit für den Prozessor. Deine eigene Bildrate kommt zurück, sobald ein Rennen läuft. Nicht, während das Spiel lädt, ein Video zeigt oder in einem LAN-Raum oder einer Online-Gruppe ist. Mit Kühler laufen: 30 ab Stufe 1.
 With Run cooler	Mit Kühler laufen
 Lighter in the background	Leichter im Hintergrund
-When the game's window is behind other windows or minimized and no pad, wheel or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.	Wenn das Fenster des Spiels hinter anderen Fenstern liegt oder minimiert ist und 10 Sekunden lang kein Controller, kein Lenkrad und keine Taste benutzt wurde, läuft das Spiel mit 30 fps und lässt anderen Programmen den Vortritt. Wieder normal, sobald sein Fenster vorne ist oder du spielst. Nicht in einem LAN-Raum oder einer Online-Gruppe. Mit Kühler laufen: an ab Stufe 1.
+When the game's window is behind other windows or minimized and no pad or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first: in menus, the pause screen and replays, never while a race runs. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.	Wenn das Fenster des Spiels hinter anderen Fenstern liegt oder minimiert ist und 10 Sekunden lang kein Controller und keine Taste benutzt wurde, läuft das Spiel mit 30 fps und lässt anderen Programmen den Vortritt: in Menüs, auf dem Pausenbildschirm und in Wiederholungen, nie während eines Rennens. Wieder normal, sobald sein Fenster vorne ist oder du spielst. Nicht in einem LAN-Raum oder einer Online-Gruppe. Mit Kühler laufen: an ab Stufe 1.
 Cars in a race	Autos im Rennen
 The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.	Die Höchstzahl der Autos, mit denen ein Rennen startet: weniger Autos entlasten einen langsamen Prozessor am meisten. Ab dem nächsten Rennen. Lizenzprüfungen, Missionen und andere Veranstaltungen mit eigenen Autos behalten sie. Nicht im LAN-Spiel.
 Car detail	Autodetails
@@ -112,6 +112,15 @@ The game has closed.	Das Spiel wurde beendet.
 The game stopped unexpectedly.	Das Spiel wurde unerwartet beendet.
 The game stopped responding.	Das Spiel reagiert nicht mehr.
 The game didn't start properly.	Das Spiel ist nicht richtig gestartet.
+DirectX 12 couldn't start on this PC. The newest graphics driver usually fixes this.	DirectX 12 konnte auf diesem PC nicht starten. Der neueste Grafiktreiber behebt das meist.
+The graphics card has no driver yet. Install the one from its maker, then play again.	Die Grafikkarte hat noch keinen Treiber. Installiere den ihres Herstellers und spiele dann erneut.
+Vulkan couldn't start. Choose DirectX 12 under Renderer, or install the newest graphics driver.	Vulkan konnte nicht starten. Wähle DirectX 12 unter Renderer oder installiere den neuesten Grafiktreiber.
+The game's window couldn't open. The newest graphics driver may help.	Das Fenster des Spiels konnte nicht geöffnet werden. Der neueste Grafiktreiber kann helfen.
+Windows is missing {0}. Install Microsoft's Visual C++ Redistributable (x64), then play again.	Windows fehlt {0}. Installiere Microsofts Visual C++ Redistributable (x64) und spiele dann erneut.
+Windows couldn't load a file the game needs (code 0xC0000135).	Windows konnte eine Datei nicht laden, die das Spiel braucht (Code 0xC0000135).
+{0} was inside the game when it stopped. Turn its overlay off, or close it, then play again.	{0} war im Spiel, als es stehen blieb. Schalte sein Overlay aus oder schließe es und spiele dann erneut.
+Windows Security acted on a GT5 file. Its Protection history says which one.	Windows-Sicherheit hat bei einer GT5-Datei eingegriffen. Ihr Schutzverlauf zeigt, welche.
+The game was closed before its first picture. A first start can stay black for a few minutes.	Das Spiel wurde vor seinem ersten Bild geschlossen. Beim ersten Start kann es ein paar Minuten schwarz bleiben.
 Save a report	Bericht speichern
 Open the report page	Berichtsseite öffnen
 Hide	Ausblenden
@@ -1159,6 +1168,8 @@ Opening the launcher...	Launcher wird geöffnet...
 The update stopped	Das Update wurde unterbrochen
 Close the game, then update again.	Schließe das Spiel und aktualisiere dann erneut.
 Couldn't connect. Check the internet connection and try again.	Keine Verbindung möglich. Prüfe die Internetverbindung und versuche es erneut.
+An antivirus or the network blocked GitHub's secure connection. Allow github.com in it, then try again.	Ein Virenschutz oder das Netzwerk hat die sichere Verbindung zu GitHub blockiert. Erlaube dort github.com und versuche es erneut.
+GitHub didn't answer from this PC: it may be blocked on this network. A VPN may help.	GitHub hat von diesem PC aus nicht geantwortet: Es ist in diesem Netzwerk vielleicht gesperrt. Ein VPN kann helfen.
 It stopped before the end. Run Update now again to carry on.	Es wurde vor dem Ende unterbrochen. Klicke erneut auf "Jetzt aktualisieren", um weiterzumachen.
 The full text is under Details.	Der vollständige Text steht unter Details.
 Details	Details
@@ -2976,8 +2987,8 @@ In your garage: {0} cars, {1} different.	In deiner Garage: {0} Autos, {1} versch
 Enough for the 1,000-car trophy.	Genug für die Trophäe für 1000 Autos.
 Cars of the game listed here: {0}. You have {1} of them ({2} %).	Autos des Spiels in dieser Liste: {0}. Du hast {1} davon ({2} %).
 Prizes, the used car lot and the gift lists name cars in their own way. To match them to the cars, tick the box below and start the game once: it then writes its list of cars. Until then they are at the end of the list, by the game's short name.	Preise, der Gebrauchtwagenhändler und die Geschenklisten nennen Autos auf ihre eigene Art. Um sie den Autos zuzuordnen, setze unten das Häkchen und starte das Spiel einmal: Es schreibt dann seine Autoliste. Bis dahin stehen sie am Ende der Liste, unter dem Kurznamen des Spiels.
-Let the game write its list of cars when it starts	Das Spiel beim Start seine Autoliste schreiben lassen
-The game's list of cars lacks {0} cars of this game version: start the game once more with the box ticked.	In der Autoliste des Spiels fehlen {0} Autos dieser Version: Starte das Spiel noch einmal mit gesetztem Häkchen.
+Let the game write its list of cars when it starts (only when it's missing or the game changed)	Das Spiel beim Start seine Autoliste schreiben lassen (nur wenn sie fehlt oder das Spiel sich geändert hat)
+The game's list of cars lacks {0} cars of this game version: delete GT5\\mods\\car_codes.txt, then start the game once more with the box ticked.	In der Autoliste des Spiels fehlen {0} Autos dieser Version: Lösche GT5\\mods\\car_codes.txt und starte das Spiel noch einmal mit gesetztem Häkchen.
 Version 1.00's own list has only its premium cars; the standard cars you have are counted too.	Die eigene Liste der Version 1.00 hat nur die Premium-Autos; deine Standard-Autos werden mitgezählt.
 Used car days on 2.xx are worked out from the game's code and not yet compared with a 2.xx save.	Die Gebrauchtwagen-Tage unter 2.xx sind aus dem Code des Spiels berechnet und noch nicht mit einem 2.xx-Spielstand verglichen.
 All cars	Alle Autos
@@ -3230,7 +3241,15 @@ Gently pushing the wheel one way, then the other...	Das Lenkrad wird sanft zu ei
 Done. Felt nothing? The wheel's own software may have its force feedback turned off.	Fertig. Nichts gespürt? Vielleicht ist das Force Feedback in der Software des Lenkrads ausgeschaltet.
 Another program is using the wheel; close it and try again.	Ein anderes Programm benutzt das Lenkrad; schließe es und versuche es noch einmal.
 This wheel took no force from Windows (no force feedback driver?).	Dieses Lenkrad hat keine Kraft von Windows angenommen (kein Force-Feedback-Treiber?).
-Saved as GT5\\controls\\{0}. Profiles, below on the Controls page, can share it (Export...).	Gespeichert als GT5\\controls\\{0}. Profile, weiter unten auf der Seite Steuerung, kann es teilen (Exportieren...).
+Saved as GT5\\controls\\{0} with: {1}. Profiles, below on the Controls page, can share it (Export...).	Gespeichert als GT5\\controls\\{0} mit: {1}. Profile, weiter unten auf der Seite Steuerung, kann es teilen (Exportieren...).
+For this wheel the profile's rotation and force feedback lines count, not the Controls page's rows.	Für dieses Lenkrad zählen die Zeilen des Profils für Lenkwinkel und Force Feedback, nicht die Zeilen der Seite Steuerung.
+Wheel rotation and force feedback stay with the Controls page's rows.	Lenkwinkel und Force Feedback bleiben bei den Zeilen der Seite Steuerung.
+steering axis	Lenkachse
+pedal axes	Pedalachsen
+buttons	Tasten
+pedal curves	Pedalkurven
+rotation	Lenkwinkel
+force feedback strength	Force-Feedback-Stärke
 The profile couldn't be saved.	Das Profil konnte nicht gespeichert werden.
 This wheel's profile ({0}) sets its own rotation and force feedback: changes to those two go into it.	Das Profil dieses Lenkrads ({0}) legt eigenen Lenkwinkel und eigenes Force Feedback fest: Änderungen an diesen beiden gehen in das Profil.
 A wheel is connected ({0}). Wheel and pedals sets it up in one place.	Ein Lenkrad ist angeschlossen ({0}). Lenkrad und Pedale richtet es an einem Ort ein.
