@@ -25,37 +25,130 @@
 
 # GT5 Recomp
 
-An unofficial PC port of **Gran Turismo 5** (PS3), made by static recompilation. The game's PowerPC and
-SPU code is translated to C++ and compiled for x64; the PS3's graphics, sound, input and system calls are
-reimplemented (Direct3D 12 or Vulkan for the RSX). It runs on Windows, and a native [Linux build](docs/LINUX.md)
-is available.
+[Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-br.md) · [Français](docs/README.fr.md) · [Italiano](docs/README.it.md) · [Deutsch](docs/README.de.md) · [中文（简体）](docs/README.zh.md)
+
+An unofficial PC port of **Gran Turismo 5** (PS3), built on your PC from your own copy of the game. It runs on
+Windows 10 and 11, and a native [Linux build](docs/LINUX.md) is available. Not to be confused with
+[Project Tourline 5](https://github.com/mathewdouglas/Project-Tourline-5), another GT5 port, or with the
+GT5 Prologue ports.
+
+<a id="what-this-is"></a>
+
+## What this is, and what it isn't
+
+**It is a static recompilation.** The game's own code is translated once, on your PC, into a Windows program:
+
+- The code for the PS3's main processor (PowerPC) is translated into C++, and the code for its helper
+  processors (the SPUs) into C, by the tools of [ps3recomp](https://github.com/sp00nznet/ps3recomp). Clang then
+  compiles them for your x64 processor.
+- Everything around the game is written anew for the PC: the PS3's system libraries, its graphics chip (drawn
+  with Direct3D 12 or Vulkan), sound, controllers, files and saves. No PS3 system software file is needed.
+- No emulator runs the game. `gt5.exe` is the game, compiled. It starts no other program and loads nothing
+  from RPCS3. One small part stays an interpreter: helper-processor code that the translation did not find
+  ahead of time, or that the game writes while it runs, is run step by step until it reaches translated code
+  again. The game's log counts every such step; in the runs checked here the count stayed at zero.
+
+**Where RPCS3 comes in.** RPCS3 is the PS3 emulator. The port uses it in these places, and no others:
+
+- At install, the port's own unlocking tool reads Sony's decryption keys from two public files of RPCS3's
+  source code on GitHub, at one fixed version, checked by their SHA-256. This repository holds no keys.
+- RPCS3's community game patches (its `patch.yml` format) can be turned into mods on the launcher's
+  **Mods** page, if you ask for them ([RPCS3 patches](docs/MODS-AND-SAVES.md#rpcs3-patches)).
+- RPCS3 was read to learn how the PS3 behaves. Its code is not copied in: RPCS3 is GPL-2.0, and ps3recomp's
+  rule is to write its own.
+- Saves from RPCS3 can be copied over, because the folders have the same layout ([saves](docs/FAQ.md#saves)).
+
+**What it isn't.**
+
+- Not the game. You need your own disc dump; the game is built from it on your PC, and what is built must
+  never be shared. A download that comes with the game in it (on Telegram, Bilibili, Baidu, Yandex or
+  anywhere else) is not from this project.
+- Not finished. Most of the game works, but on many PCs the processor holds races below 60 frames a second:
+  [Will it run on my PC?](docs/WILL-IT-RUN.md)
+- Not made by, or with, Sony or Polyphony Digital.
 
 It is built on [ps3recomp](https://github.com/sp00nznet/ps3recomp) and borrows from the
-[GT5 Prologue port](https://github.com/sp00nznet/GT5P), both by Ned Heller (sp00nznet).
+[GT5 Prologue port](https://github.com/sp00nznet/GT5P), both by Ned Heller (sp00nznet). The rest of the
+credits are at the [end of this page](#credits).
 
-**You need your own GT5 disc.** Nothing from the game is in this repository: the installer builds the game
-on your PC from your own dump. The Europe (BCES00569), North America (BCUS98114) and Asia (BCAS20108)
-releases run, on the disc version 1.00 or with game updates up to 2.17. See
-[Which copy of GT5](docs/GAME-VERSIONS.md#which-copy-of-gt5).
+<a id="what-you-need"></a>
+
+## What you need
+
+- **Windows 10 or 11, 64-bit**, or a 64-bit Linux ([Linux](docs/LINUX.md)).
+- **Your own GT5 disc dump**: Europe (BCES00569), North America (BCUS98114) or Asia (BCAS20108), as a folder
+  with `PS3_GAME` in it or as a decrypted `.iso`. The disc version 1.00 is enough: game updates up to 2.17, and
+  the GT5 Master Mod on the European and North American copies, are added later from the launcher
+  ([what runs on which copy](docs/COMPATIBILITY.md#game-copies)).
+- **A 64-bit processor with SSE4.2** (Intel from 2008, AMD from 2011). In races the processor sets the pace,
+  not the graphics card: [Will it run on my PC?](docs/WILL-IT-RUN.md)
+- **A graphics card with Direct3D 12** (or Vulkan).
+- **8 GB of memory at the least**; the first build is quicker with 16 GB.
+- **About 25 GB free** on the drive you install to, and about 2 GB more while the build tools download on a PC
+  without Visual Studio.
+- **An internet connection** for the install: about 1.5 GB of build tools and the port's code, from the
+  places listed in [Is it safe?](docs/SAFETY.md#downloads)
+
+[`check-my-pc.ps1`](check-my-pc.ps1) reads your PC and says in plain words what to expect, before you install
+anything ([how to run it](docs/WILL-IT-RUN.md#check-my-pc)).
+
+<a id="how-long"></a>
+
+## How long it takes
+
+About an hour the first time on a recent desktop PC, longer on a laptop or an older 4-core processor. The
+installer works out an estimate for your PC and shows it at each step.
+
+| Step | Time |
+|---|---|
+| Build tools (about 1.5 GB; only on a PC without Visual Studio) | 10 to 30 minutes, once |
+| Copying your game (about 17 GB) | a few minutes |
+| Converting the game's code | about 10 minutes |
+| Building the game | 20 to 50 minutes the first time |
+
+Updates rebuild only what changed: often a few minutes, as long as a first build when the game's code has
+to be converted again.
+
+<a id="install"></a>
+
+## Install in three steps
+
+1. Download **[GT5-Installer.bat](https://github.com/MormonFTP-hub/gt5-recomp/releases/latest/download/GT5-Installer.bat)**
+   from this project's [Releases page](https://github.com/MormonFTP-hub/gt5-recomp/releases) and double-click it.
+   If Windows warns about a downloaded file, choose **More info**, then **Run anyway**
+   ([why it warns](docs/SAFETY.md#antivirus)).
+2. Pick your GT5 game (the folder of your disc dump with `PS3_GAME` in it, or an `.iso`) and a folder to
+   install to, read the licence line next to **Install**, and press **Install**.
+3. When it is done, double-click **Gran Turismo 5 (PC)** on the desktop and press **Play**.
+
+The game is also listed on [RecompLauncher](https://recomplauncher.com/game/gt5-recomp), which starts the same
+installer. This repository and RecompLauncher are the only official places to get it.
+
+<a id="help"></a>
+
+## Where to get help
+
+- **First:** [Questions and answers](docs/FAQ.md), [Will it run on my PC?](docs/WILL-IT-RUN.md),
+  [Is it safe?](docs/SAFETY.md) and the [known problems](STATUS.md#known-problems).
+- **Ask:** the [Workshop Discord](https://discord.gg/9cVPS7r5Ha) (#gt5-help) or the
+  [discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions).
+- **Report a problem:** the [problem form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
+  with the `.zip` from launcher > **Help** > **Save logs for a report** (your user name and folders are taken
+  out of it).
 
 ## Contents
 
-- **Start here:** [Install](#install) · [The launcher](#launcher) · [Updating](#updating) · [Feedback](#feedback) · [FAQ](#faq)
+- **Start here:** [What this is](#what-this-is) · [What you need](#what-you-need) · [Install](#install) · [Help](#help) · [The launcher](#launcher) · [Updating](#updating) · [Feedback](#feedback) · [FAQ](#faq)
+- **Before you install:** [Will it run on my PC?](docs/WILL-IT-RUN.md) · [Is it safe?](docs/SAFETY.md) · [Game versions, mods, wheels and pads](docs/COMPATIBILITY.md) · [Where it is going](docs/ROADMAP.md)
 - **Pages:** [The launcher](docs/LAUNCHER.md) · [Updating](docs/UPDATING.md) · [Controls and steering wheels](docs/CONTROLS.md) · [LAN play, online parties and ghost laps](docs/LAN.md) · [Questions and answers](docs/FAQ.md) · [Linux and the Steam Deck](docs/LINUX.md) · [Game versions, game updates and DLC](docs/GAME-VERSIONS.md) · [Mods and saves](docs/MODS-AND-SAVES.md) · [Requirements and setup by hand](docs/SETUP.md) · [Switches](docs/SETTINGS.md) · [What needs a tester](docs/TESTING.md)
 - **More:** [Status](STATUS.md) · [Changelog](CHANGELOG.md) · [Version history](VERSIONS.md) · [Modding guide](MODDING.md) · [Contributing](CONTRIBUTING.md)
 - **About:** [What this repository contains](#repo-contents) · [Modding](#modding) · [Credits](#credits) · [License](#license)
 
-<a id="install"></a>
+<a id="installer"></a>
 
-## Install
+## What the installer does
 
-On Windows 10 or 11:
-
-1. Download **[GT5-Installer.bat](https://github.com/MormonFTP-hub/gt5-recomp/releases/latest/download/GT5-Installer.bat)**
-   and double-click it. If Windows warns about a downloaded file, choose **More info**, then **Run anyway**.
-2. Pick your GT5 game (the folder of your disc dump with `PS3_GAME` in it, or an `.iso`) and press **Install**.
-
-The installer downloads this code and puts everything it needs in the install folder: Git (only if the
+The three steps are [at the top](#install). The installer downloads this code and puts everything it needs in the install folder: Git (only if the
 PC has none), Python and the compiler tools (about 1.5 GB). Nothing is installed into Windows, and Visual
 Studio is not installed or changed. It unlocks your game's executable with the port's own tool (no RPCS3,
 no PS3 system software file), builds the game (about an hour the first time), adds AMD FSR and, on an
@@ -170,7 +263,8 @@ Send a car from your garage to a friend the same way: [Cars for friends](docs/LA
   <img src="docs/status.png" alt="Playable: 45 to 58 fps in races on an i9-14900KF and RTX 4070 Ti SUPER" width="100%">
 </p>
 
-**Playable.** Most of the game's modes work. [STATUS.md](STATUS.md) has what works on each release of the
+**Playable.** Most of the game's modes work. The picture above is the development PC; what players got on
+other processors is in [Will it run on my PC?](docs/WILL-IT-RUN.md). [STATUS.md](STATUS.md) has what works on each release of the
 game, what doesn't and the known problems; [CHANGELOG.md](CHANGELOG.md) has every change with dates.
 [What needs a tester](docs/TESTING.md) lists the settings nobody has tried in a race yet. Releases are also
 posted in [Announcements](https://github.com/MormonFTP-hub/gt5-recomp/discussions/categories/announcements).
@@ -198,7 +292,12 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 
 | Question | Short answer |
 |---|---|
-| Steering wheels and force feedback? | Yes. Several wheels run ([more](docs/CONTROLS.md#wheels)). |
+| Is it just RPCS3 with a launcher? | No. The game's code is compiled for the PC; RPCS3 is only read for keys at install ([what this is](#what-this-is)). |
+| Is it faster than RPCS3? | Not on every PC yet. The processor sets the pace in races ([more](docs/FAQ.md#vs-rpcs3)). |
+| Will it run on my PC? | What players got on which processors: [Will it run on my PC?](docs/WILL-IT-RUN.md) |
+| Is it safe? Why does my antivirus complain? | What the installer downloads, and from where: [Is it safe?](docs/SAFETY.md) |
+| Where do I get the game? | From your own disc. Downloads with the game in them are not from this project ([more](docs/FAQ.md#get-the-game)). |
+| Steering wheels and force feedback? | Yes. Several wheels run ([which ones](docs/COMPATIBILITY.md#wheels-and-pads)). |
 | Ultrawide (21:9, 32:9)? | Yes: a wider 3D view, HUD kept 16:9 in the middle ([more](docs/FAQ.md#widescreen)). |
 | Resolution above 1080p? | Yes: up to 5K (launcher, Display, Resolution). |
 | Cockpit field of view, seat position, level horizon? | Yes: launcher, Game, Camera ([more](docs/FAQ.md#cockpit-view)). |
@@ -271,8 +370,10 @@ The Linux build runs on a Steam Deck in a distrobox: [Steam Deck](docs/LINUX.md#
 
 ## Requirements
 
-Windows 10 or 11 (x64) or a 64-bit Linux, a 64-bit processor with SSE4.2, 16 GB of RAM for the first build,
-about 25 GB free (30 GB on Linux) and your own GT5 disc dump: [Requirements](docs/SETUP.md#requirements).
+Windows 10 or 11 (x64) or a 64-bit Linux, a 64-bit processor with SSE4.2, 8 GB of RAM at the least (16 GB
+makes the first build quicker), about 25 GB free (30 GB on Linux) and your own GT5 disc dump:
+[Requirements](docs/SETUP.md#requirements). What to expect from your processor and graphics card:
+[Will it run on my PC?](docs/WILL-IT-RUN.md)
 
 <a id="older-processors"></a>
 
@@ -455,6 +556,11 @@ car-stats mods, RPCS3 patches, and the graphics, controller and sound code. [CON
 - [Dear ImGui](https://github.com/ocornut/imgui) by Omar Cornut, MIT licensed, unmodified in
   `GT5/third_party/imgui`: the in-game menu.
 - RPCS3, envytools and Mesa's nv30 driver were consulted as references for hardware behaviour.
+- [RPCS3](https://github.com/RPCS3/rpcs3): at install, the port's unlocking tool (`GT5/scripts/ps3_unlock.py`)
+  downloads two public files of its source, `rpcs3/Crypto/key_vault.cpp` and `key_vault.h`, at one pinned commit,
+  checks their SHA-256 and reads Sony's key tables out of them. Nothing of RPCS3 is copied into this repository.
+  RPCS3's community game patches can be turned into mods ([RPCS3 patches](docs/MODS-AND-SAVES.md#rpcs3-patches));
+  they stay their authors' work.
 
 <a id="license"></a>
 

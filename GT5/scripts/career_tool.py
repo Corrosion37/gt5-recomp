@@ -345,7 +345,7 @@ def cmd_new_game_plus(a):
             text += ", %d licence test(s) back to not done" % r["licences"]
         return text + "; the garage and the gifts stay."
 
-    return se.edit(a, change, said)
+    return se.edit(a, change, said, keep="before New Game+")   # kept: ten later edits would prune an automatic one
 
 
 # ---------------------------------------------------------------- the shuffled career
@@ -397,7 +397,8 @@ def cmd_shuffle(a):
             return {"prize_cars": moved, "of": len(rows)}
 
         r2, said = se.edit(a, change, lambda i: "Saved: %d of the %d prize cars still to be won now come with other "
-                                               "events." % (i["prize_cars"], i["of"]))
+                                               "events." % (i["prize_cars"], i["of"]),
+                           keep="before the prize cars were shuffled")   # --off doesn't move them back
         r.update(r2)
         text += " " + said
     folder.mkdir(parents=True, exist_ok=True)

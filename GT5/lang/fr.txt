@@ -2762,6 +2762,8 @@ This week's time trial: {0} with {1}	Contre-la-montre de la semaine : {0} avec {
 Best on the board: {0}	Meilleur du classement : {0}
 {0} cars	{0} voitures
 not the challenge track	pas le circuit du défi
+cars changed by a mod or tyre grip	voitures modifiées par un mod ou l'adhérence
+the autopilot drove	le pilote automatique a conduit
 # [wdrive] controls profiles, the wheel's keys, tyre grip
 Force feedback and vibration	Retour de force et vibrations
 For this wheel only, in place of the force feedback and rotation rows at the top of this page. A change made in the game's F1 menu while playing still counts.	Pour ce volant seulement, à la place des lignes retour de force et rotation en haut de cette page. Un changement fait dans le menu F1 du jeu en cours de partie compte toujours.

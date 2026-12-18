@@ -667,11 +667,13 @@ def with_numbers(raw, spans, numbers):
     return bytes(out)
 
 
-def edit(a, change, said):
+def edit(a, change, said, keep=""):
     """Back the whole save up, then change the game's copy and the -BKUP copy (2.xx) of the save with
     change(d, raw, spans, own): it changes the open database d, or raises Fail when it can't be done on that copy.
     Numbers of block 1 to change with it are left in the "numbers" it returns (path -> value), taken out again here.
-    The game's copy must take the change; a -BKUP copy that can't is left as it is (and said so)."""
+    The game's copy must take the change; a -BKUP copy that can't is left as it is (and said so).
+    keep: the reason for a backup that stays until the player deletes it (a change that can't be undone by hand, as
+    New Game+); without it the backup is an automatic one, and only the newest ten of those are kept."""
     import save_backup
     if save_backup.game_running() and not a.force:
         raise Fail("game", "Close the game first: it keeps the save in memory and writes it back")
@@ -707,7 +709,7 @@ def edit(a, change, said):
         out[path] = (data, info)
     r = {"title_id": tid, "backup": "", "second_copy": "none" if bkup is None else "changed"}
     try:
-        made = save_backup.backup(a.gt5, "before the save was edited", True)
+        made = save_backup.backup(a.gt5, keep or "before the save was edited", not keep)
     except save_backup.Fail as e:
         raise Fail("backup", "The save couldn't be backed up first (%s); nothing was changed" % e.text)
     r["backup"] = made["name"]

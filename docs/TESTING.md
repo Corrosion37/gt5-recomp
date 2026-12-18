@@ -2,8 +2,10 @@
 
 Part of the [GT5 Recomp README](../README.md#contents).
 
-These settings are in v0.1.221 and are off until you turn them on. They were not tried in a race here, and no
-player has said how they went yet. If you try one, say how it went in the Workshop Discord's #gt5-test-reports
+These settings came in up to v0.1.221 and are off until you turn them on. They were not tried in a race here,
+and no player has said how they went yet. The things added in v0.1.248, all off until you switch them on and none
+of them run in a game here, are listed in [STATUS.md](../STATUS.md#opt-in), with what players have confirmed so
+far. If you try one, say how it went in the Workshop Discord's #gt5-test-reports
 or in the [discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions), and add your logs: launcher >
 **Help** > **Save logs for a report** makes one `.zip` on the desktop, with your user name, PC name and folders
 removed. The lines named below are in `GT5\logs\play.err`.

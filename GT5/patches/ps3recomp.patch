@@ -7001,10 +7001,10 @@ diff --git a/libs/video/rsx_vulkan_backend.h b/libs/video/rsx_vulkan_backend.h
  void rsx_vulkan_backend_shutdown(void);
 diff --git a/libs/video/rsx_texpack.c b/libs/video/rsx_texpack.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..34c3a0f26bee9b84082db19d0875763b3b71ee1b
+index 0000000000000000000000000000000000000000..4e249ec7a6a3d7ad98d880fac719120c1ae8e736
 --- /dev/null
 +++ b/libs/video/rsx_texpack.c
-@@ -0,0 +1,881 @@
+@@ -0,0 +1,885 @@
 +/*
 + * ps3recomp - texture packs, the renderer-independent half. See rsx_texpack.h.
 + *
@@ -7466,6 +7466,10 @@ index 0000000000000000000000000000000000000000..34c3a0f26bee9b84082db19d0875763b
 +static const char* tp_load_png(tp_rec* r, const u8* buf, u32 len)
 +{
 +    int w = 0, h = 0, comp = 0;
++    /* [hunt] The size from the file's header first: a picture far over 8192 (a pack made at 16384, or a file
++     * made to be huge) was decoded whole before it was refused, a gigabyte or more on the file thread. */
++    if (!stbi_info_from_memory(buf, (int)len, &w, &h, &comp)) return "not a PNG this can read";
++    if (w < 1 || h < 1 || w > 8192 || h > 8192) return "bigger than 8192";
 +    u8* px = stbi_load_from_memory(buf, (int)len, &w, &h, &comp, 4);
 +    if (!px) return "not a PNG this can read";
 +    if (w < 1 || h < 1 || w > 8192 || h > 8192) { stbi_image_free(px); return "bigger than 8192"; }
@@ -18835,10 +18839,10 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..02730f5f36fbab83c0ae5c17c7186c35
      return ((u32)px[3] << 24) | ((u32)px[0] << 16) |
 diff --git a/libs/video/rsx_frame_rate.c b/libs/video/rsx_frame_rate.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..e0f41c7ebaab72683705caef5fa6eef4bb7f5e27
+index 0000000000000000000000000000000000000000..a86bb6aa4cc9736a1dd3695a5aaa0c97521a69d5
 --- /dev/null
 +++ b/libs/video/rsx_frame_rate.c
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,98 @@
 +/*
 + * rsx_frame_rate.c - the Frame rate setting: 60 or 30 (rsx_frame_rate.h). Sets the title's half-rate switch from
 + * GT5_SPEED, at the first vblank beat and whenever the setting changes (the in-game menu's row counts at once).
@@ -18905,12 +18909,28 @@ index 0000000000000000000000000000000000000000..e0f41c7ebaab72683705caef5fa6eef4
 +    static unsigned gen;
 +    static int applied = -1;   /* what the switch was set to here, -1 = nothing yet */
 +    static int req_seen;       /* [bspec] the watching request at the last look */
++    static int req_found = -1; /* [bspec] the switch as the request found it, when the setting didn't put it there */
 +    const int req = rsx_watch_requested();
 +    if (!s_switch || (gen == gt5_settings_gen() && req == req_seen)) return;
 +    gen = gt5_settings_gen();
++    const int began = req && !req_seen, ended = !req && req_seen;
 +    req_seen = req;
 +    /* "30"; an older menu's "30fg" is 30 too (gt5_settings.c rewrites it). Anything else is 60. */
 +    const int set30 = gt5_setting_is("GT5_SPEED", "30") || gt5_setting_is("GT5_SPEED", "30fg");
++    /* [bspec] The request ends with the setting at 60 and had found the switch on where this didn't put it (the mod's
++     * own 30 fps, GT5_MOD_HALF_RATE=1): that is put back, and the setting's 60 stands as at the start ("first" below).
++     * Without this the end of a race nobody drove turned the mod's 30 fps into 60 until the game was started again. */
++    if (began) req_found = !set30 && applied <= 0 ? __atomic_load_n(s_switch, __ATOMIC_RELAXED) : -1;
++    if (ended) {
++        const int found = req_found;
++        req_found = -1;
++        if (!set30 && found > 0) {
++            __atomic_store_n(s_switch, found, __ATOMIC_RELAXED);
++            applied = 0;
++            fprintf(stderr, "[frame-rate] 30 fps again, as the game's mod had it before the race nobody drove\n");
++            return;
++        }
++    }
 +    const int half = set30 || req;   /* [bspec] held at 30 while the request is on; the setting again after it */
 +    if (half == applied) return;
 +    const int first = applied < 0;

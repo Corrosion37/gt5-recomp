@@ -1,6 +1,6 @@
 # Current state
 
-What works, what doesn't, and what each release of the game has, as of v0.1.221 (10 December 2026). Every change,
+What works, what doesn't, and what each release of the game has, as of v0.1.251 (17 December 2026). Every change,
 with dates, is in [CHANGELOG.md](CHANGELOG.md); settings nobody has tried in a race yet are in
 [What needs a tester](docs/TESTING.md).
 
@@ -11,12 +11,13 @@ with dates, is in [CHANGELOG.md](CHANGELOG.md); settings nobody has tried in a r
 Gran Turismo 5 starts, plays and saves on PC, and most of the game works: A-Spec and B-Spec, licence tests,
 special events, Arcade with Time Trial and Drift Trial, replays, Photo Mode and Photo Travel, Course Maker, GT TV
 with sound, the Music Library, the dealerships, GT Auto, the tuning shop, the garage, the manual and the
-on-screen keyboard. Trophies are kept on the PC.
+on-screen keyboard. Trophies are kept on the PC. LAN play and online parties work on update 2.11 with the GT5
+Master Mod.
 
-On the tested PC below, races run at or close to 60 frames a second. On most PCs the processor sets the pace,
-not the graphics card: a player's i5-9400F with a GTX 1650 ran the first 85 seconds of a 12-car race at 20-21
-frames a second, and at 30 with **Cars cast no shadows**. The launcher's **Detail** page and **Frame rate 30**
-are for such PCs ([A slow PC or laptop](docs/FAQ.md#slow-pc)).
+In races the processor sets the pace, not the graphics card. On the tested PC below, races run at 45 to 60 frames
+a second. On a player's older 6-core processor (an i5-9400F) a full 16-car race ran at about 34 with the game's
+own settings and about 55 with the lighter ones; 4-core processors, laptops and the Steam Deck stay well under
+30 in races today. What players got on which PCs: [Will it run on my PC?](docs/WILL-IT-RUN.md)
 
 <a id="tested-pc"></a><a id="-results-on-that-rig"></a>
 
@@ -33,7 +34,10 @@ are for such PCs ([A slow PC or laptop](docs/FAQ.md#slow-pc)).
 | Controller | DualSense over Bluetooth |
 | Game | Europe BCES00569: the disc's 1.00, and 2.11 with the GT5 Master Mod |
 
-Slow PCs are tried on the same PC held to a few of its efficient cores.
+Slow PCs are tried on the same PC held to a few of its efficient cores. There is one PC here: no AMD or Intel
+graphics card, no laptop, no Steam Deck and no North American or Japanese copy of the game. Since early December
+most changes are built and checked with tests that run without the game, then released for players to try; each
+changelog entry says what was checked and what was not.
 
 <a id="releases"></a>
 
@@ -41,13 +45,15 @@ Slow PCs are tried on the same PC held to a few of its efficient cores.
 
 Which releases have been run:
 
-- **Europe** (BCES00569): 1.00 is tested here with every release; 2.11 with the GT5 Master Mod runs here; 2.17
-  reaches a 16-car Arcade race.
-- **North America** (BCUS98114): 1.00 is raced by players; 2.11 with the Master Mod by players; 2.17 runs menus,
-  GT Mode and a 16-car Arcade race (found by a contributor), and DLC.
+- **Europe** (BCES00569): 1.00 is the one most tried here; 2.11 with the GT5 Master Mod runs here; 2.17 reaches a
+  16-car Arcade race.
+- **North America** (BCUS98114): 1.00 is raced by players; 2.11 with the Master Mod by players (its code is the
+  same as Europe's 2.11); 2.17 runs menus, GT Mode and a 16-car Arcade race (found by a contributor), and DLC.
 - **Asia** (BCAS20108): 1.00 by a player, with the launcher and the game's own text in Chinese; 2.01 starts,
   loads a long-played career save and races in Arcade.
-- **Japan**: not tried.
+- **Japan** (BCJS30001): not tried.
+
+More on copies, updates, the Master Mod, other mods, wheels and pads: [Compatibility](docs/COMPATIBILITY.md).
 
 Most of the port works the same on every release, because it is made from your own copy of the game. A few
 features change the game's code in fixed places, and those places are only known for some releases:
@@ -69,6 +75,8 @@ features change the game's code in fixed places, and those places are only known
 | Guard against impossible script list sizes | yes | yes ¹ | yes | no | no |
 | Mods with their own copy of a game file, event changes | yes | yes ¹ | yes | yes ² | yes ² |
 | Radar; lap times and position in car data | yes | yes | yes | yes | no |
+| Tyre grip (v0.1.248) | yes | yes ² | yes | no | no |
+| Engine swaps (v0.1.248) | yes | no | yes | no | no |
 | LAN play and online parties | no | no | with the Master Mod | no | no |
 | 36 small functions as faster native code | yes | yes ¹ | no | no | no |
 
@@ -93,35 +101,111 @@ lists every such feature and whether your release has it; the game writes the sa
 - **Vulkan on Windows** (launcher > **Display** > **Renderer**) is slower than DirectX 12
   ([#38](https://github.com/MormonFTP-hub/gt5-recomp/issues/38)). The launcher greys what it lacks: the colour
   look rows, frame generation's Generator and Multiplier, Asynchronous shader loading, Prepare shaders before
-  playing and Save the game's textures. Screenshots (F8), recording a video, SMAA and HDR are DirectX 12 only.
-  Texture packs work with both.
+  playing, Save the game's textures and Car reflections 2x / 4x. Screenshots (F8), Photo Mode in any race,
+  recording a video, SMAA and HDR are DirectX 12 only. Texture packs work with both.
 - **Linux** is a native build with Vulkan and SDL2 ([Linux](docs/LINUX.md)). Players have raced on it. It has no
   launcher, installer or F1 menu, so nothing the F1 menu draws over the game: no radar, pedal display, lap time
   difference or colour looks. Also not on Linux: screenshots and recording, steering wheels, mouse and stick
   steering, monitor choice, ultrawide, Automatic detail and car-stats mods. The Detail settings and the parts
   that hook into the game's code (mirrors, reflections, the chase camera, mods that replace game files) need
   the build made with `GT5_LINUX_FULL=1 bash setup.sh`, which has not been tried in a race. `play.sh` names any
-  setting the Linux build doesn't use.
-- **Steam Deck**: the Linux build runs in a distrobox, at about 25-30 frames a second in menus and 8-10 in races.
-  The `deck` preset (`bash GT5/play.sh deck`) has not been tried on a Deck.
+  setting the Linux build doesn't use. v0.1.248 didn't build on Linux; v0.1.249 does again.
+- **Steam Deck**: the Linux build runs in a distrobox. A player's Deck gave 15 to 20 frames a second in races,
+  with pauses of up to 0.8 seconds ([#44](https://github.com/MormonFTP-hub/gt5-recomp/pull/44)); the car list
+  runs at about 60 since v0.1.166. `bash setup.sh --deck` (v0.1.248) turns the Deck settings on for every start;
+  it has not been tried on a Deck.
 
 <a id="opt-in"></a><a id="-being-worked-on"></a>
 
-## Off until you turn them on, and not tried in a race
+## Off until you turn them on, and not tried in a game
 
-These are in v0.1.221 and off by default. They were not tried in a race here, and no player has said how they
-went yet. [What needs a tester](docs/TESTING.md) says how to turn each on and what to send.
+v0.1.248 added about fifty things players asked for. **All of them are off until you switch them on, and none of
+them has been run in a game here**: each was checked with tests, copies of saves, stand-in servers or the
+launcher's windows, and its changelog entry says which. If you try one, say how it went
+([what players said so far](#confirmed)).
 
-- For slow PCs: car shadows for only your car and the nearest ones, simplest cars in shadows, far shadows
-  redrawn, Automatic detail (also on the 2.xx releases), Shadow layers Off, no rear-view mirror in the bumper view.
-- Picture: HDR, Detail distance, frame generation filling 30 back up to 60 with Vulkan, texture packs with Vulkan.
-- Sound: 5.1 and 7.1 speakers by ear, the three switches against sound gaps.
-- Controls: a profile for a real wheel (and its reconnect, [#34](https://github.com/MormonFTP-hub/gt5-recomp/issues/34)),
-  the launcher with a real controller and its big-screen layout, looking around with the right stick in the
-  bumper, cockpit and roof views.
-- Together and extras: online parties through the relay between two real PCs, a replay as a video file.
-- Tools: the garage editor on a real save, the installer on a Japanese or Chinese Windows.
-- Linux: the `GT5_LINUX_FULL` build and the Steam Deck preset.
+- **Settings help:** Find my best settings (Detail page), Watching B-Spec (a lighter game while nobody drives),
+  More speed options (draw distance, texture sharpness at an angle, Lighter detail on heavy tracks).
+- **Saves and career:** save profiles, real-world car prices, grid or rolling starts and the opponents' skill and
+  catch-up per event, the used car lot by day, paint items that aren't used up, horns as gifts, New Game+, a
+  shuffled career.
+- **Race display:** your own places for every piece of the display, display themes, sector times, fuel per lap,
+  a spotter (voice or beeps), drift angle and points.
+- **Together:** cars for friends (a code or a `.gt5car` file), pink slips, cruise parties, Who should host?,
+  posting laps to the Workshop Discord.
+- **Textures and cars:** an HD texture pack made on your PC with one button (x2 or x4; Real-ESRGAN since
+  v0.1.250), liveries, theme packs, loading big packs a little at a time, engine swaps, cockpits for standard
+  cars (experimental), original engine sounds with the Sound mod.
+- **Controls:** profiles you can export and import, keyboard keys for a wheel's +, -, dial and Enter, tyre grip
+  for Comfort, Sports and Racing tyres, wheel speeds in car data for SimHub.
+- **Mods:** updates and Remove in Find mods, mod profiles, the race code that LAN players compare.
+- **Photos and picture:** Photo Mode in any race from the free camera, framed copies, camera paths, colour looks
+  (Film, Dramatic, Faded, Vintage, Bleach bypass), film grain, darker corners, sharpen, your own colour table, sun
+  glare, sun shadow reach, Shadows: Ultra, fading car shadows, your own picture for a texture, music layouts,
+  What's new while updating.
+- **Linux:** `setup.sh --deck`.
+
+The faster helper-processor scheduling in v0.1.248 is **on** for everyone: one player measured 34.2 to 35.9 and
+34.4 to 35.6 frames a second at Rome on a slow PC; other PCs are still to be confirmed.
+
+Older settings that are off by default and still untried in a race are in [What needs a tester](docs/TESTING.md).
+
+<a id="confirmed"></a>
+
+## Confirmed, still waiting, reported broken
+
+This goes through the "to be confirmed by players" lines since v0.1.212 and what players have said since, on
+GitHub and in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
+
+**Confirmed by players:**
+
+- Controls: DualSense tilt steering and trigger resistance (v0.1.240), steadier tilt steering (v0.1.242),
+  vibration with stick steering and on both sides ([#154](https://github.com/MormonFTP-hub/gt5-recomp/issues/154),
+  v0.1.239 and v0.1.241), two PlayStation controllers in split screen (v0.1.238), G29 buttons with Wheel the game
+  sees: Driving Force GT (v0.1.225), paddles on their own USB cable
+  ([#120](https://github.com/MormonFTP-hub/gt5-recomp/issues/120), v0.1.212), looking around with the right stick
+  in the bumper, cockpit and roof views (v0.1.206), the launcher's own keys (v0.1.244).
+- Picture: no copies of the car on the road and no second tail light with DLSS and frame generation (v0.1.236,
+  v0.1.237), a sharper cockpit view with DLSS (v0.1.235), frame generation only in replays and the sky on 2.11
+  (v0.1.237), the car no longer mixing with the road in made frames and the round dials (v0.1.232), FSR 4 shown on
+  a Radeon RX 9060 XT (v0.1.233), ultrawide text in lists (v0.1.231), car lamps after a photo
+  ([#128](https://github.com/MormonFTP-hub/gt5-recomp/issues/128), v0.1.219), helmet and suit colours on 2.xx
+  (v0.1.219), rainbow paint after a long session (v0.1.210), Shadow layers Off and no mirror in the bumper view
+  (v0.1.215).
+- Game and saves: car stats on North America 2.11 (v0.1.213), Arcade Time Trial with One Make Race ticked
+  (v0.1.213), the notice for a save from a later version (v0.1.226), licence results and Select all in the
+  launcher's save windows (v0.1.228, v0.1.229), B-Spec driver names (v0.1.231), Original in the Detail list
+  (v0.1.224), a failed game version change going back by itself
+  ([#144](https://github.com/MormonFTP-hub/gt5-recomp/issues/144), v0.1.232).
+- Sound and music: the GT5 Sound mod on the Master Mod (v0.1.235), your own music in the GT Mode shops, with and
+  without the Sound mod (v0.1.215, v0.1.239), at the B-Spec finish and after a race (v0.1.214).
+- Together and extras: LAN rooms open without a current car (v0.1.244), online parties through the relay between
+  two networks, the replay recorder (F10), the autopilot, B-Spec included (v0.1.245; it doesn't rev the engine
+  at the start of a grid race), the Master Mod on Linux in one command (v0.1.245), the faster helper-processor
+  scheduling on one slow PC (v0.1.248), a first livery painted by a player (v0.1.248).
+
+**Fixed, still waiting for a player's word:**
+
+- Levels you set in the save stay set (v0.1.251), the Real-ESRGAN button (v0.1.250), car reflections 2x and 4x
+  ([#164](https://github.com/MormonFTP-hub/gt5-recomp/issues/164), v0.1.247), the installer trying a broken
+  download from Microsoft again ([#162](https://github.com/MormonFTP-hub/gt5-recomp/issues/162), v0.1.246),
+  vibration strength ([#159](https://github.com/MormonFTP-hub/gt5-recomp/issues/159), v0.1.243), wheel buttons
+  for your own music (v0.1.231), FSR 4 on a Radeon RX 6000 or 7000 (v0.1.234), Vulkan with DLSS no longer going
+  black (v0.1.233), the graphics stopping on AMD cards at 1440p and up or with FSR
+  ([#129](https://github.com/MormonFTP-hub/gt5-recomp/issues/129), v0.1.230;
+  [#140](https://github.com/MormonFTP-hub/gt5-recomp/issues/140) was closed by its reporter without a word),
+  vibration on a DualSense over Bluetooth ([#114](https://github.com/MormonFTP-hub/gt5-recomp/issues/114),
+  v0.1.207), a DualShock 4 over Bluetooth ([#58](https://github.com/MormonFTP-hub/gt5-recomp/issues/58)), the
+  Genius wheel reconnecting mid-race ([#34](https://github.com/MormonFTP-hub/gt5-recomp/issues/34)), split screen
+  with DLSS ([#50](https://github.com/MormonFTP-hub/gt5-recomp/issues/50)), the install on Japanese Windows
+  ([#66](https://github.com/MormonFTP-hub/gt5-recomp/issues/66)), the profile name
+  ([#78](https://github.com/MormonFTP-hub/gt5-recomp/issues/78)), car data for SimHub
+  ([#94](https://github.com/MormonFTP-hub/gt5-recomp/issues/94)), vibration on both sides with an Xbox 360
+  Speed Wheel (v0.1.241), Linux on AMD (RADV) after v0.1.208
+  ([#82](https://github.com/MormonFTP-hub/gt5-recomp/issues/82),
+  [#99](https://github.com/MormonFTP-hub/gt5-recomp/issues/99)), and most of [v0.1.248](#opt-in).
+
+**Reported broken or not yet fixed:** the [known problems](#known-problems) below.
 
 <a id="not-supported"></a><a id="-not-supported-yet"></a>
 
@@ -130,75 +214,91 @@ went yet. [What needs a tester](docs/TESTING.md) says how to turn each on and wh
 - Sony's online services: PlayStation Network, rankings, online races other than LAN play and online parties,
   voice and text chat.
 - The Japanese release, Proton and Wine: not tried.
+- Encrypted disc images (a "Redump" `.iso`): decrypt it first, or use a folder dump of the disc.
 - The game's own "export as a video": it needs the PS3's recorder. The port's own recorder makes the video
   instead ([A replay as a video file](docs/FAQ.md#replay-video)).
 - Event results can't be changed in a save, and the garage editor can't pick a car's colour.
+- VR, new car models and the Spec II career: not planned now ([Roadmap](docs/ROADMAP.md#not-planned)).
 - A ready-made download: there can't be one ([why](docs/FAQ.md#download)).
 
 <a id="known-problems"></a>
 
 ## Known problems
 
-- **Freezes with no cause found yet:** [#10](https://github.com/MormonFTP-hub/gt5-recomp/issues/10),
-  [#74](https://github.com/MormonFTP-hub/gt5-recomp/issues/74), [#83](https://github.com/MormonFTP-hub/gt5-recomp/issues/83),
-  [#93](https://github.com/MormonFTP-hub/gt5-recomp/issues/93), [#95](https://github.com/MormonFTP-hub/gt5-recomp/issues/95),
-  [#130](https://github.com/MormonFTP-hub/gt5-recomp/issues/130).
-  When the game stops for 12 seconds, crashes or loses the graphics card, it now writes one report file
-  (`GT5\logs\freeze_<date>-<time>.txt`, or `crash_...`), and the launcher's **Make a report** puts it in a zip to
-  attach. After a start where the graphics card stopped responding, the next start records more by itself.
+- **Races are slow on most processors.** The processor sets the pace in races, and full grids are the hardest
+  case: [Will it run on my PC?](docs/WILL-IT-RUN.md) Known slow places: Rome near the Colosseum
+  ([#158](https://github.com/MormonFTP-hub/gt5-recomp/issues/158)), the Le Mans finish, the Steam Deck
+  ([#44](https://github.com/MormonFTP-hub/gt5-recomp/pull/44)). Several players report a hot processor in races.
+- **Freezes with no cause found yet:** at the start or after the logo
+  ([#74](https://github.com/MormonFTP-hub/gt5-recomp/issues/74), [#146](https://github.com/MormonFTP-hub/gt5-recomp/issues/146)),
+  in a race ([#83](https://github.com/MormonFTP-hub/gt5-recomp/issues/83)), in the menus
+  ([#93](https://github.com/MormonFTP-hub/gt5-recomp/issues/93)), after buying a car or an oil change
+  ([#95](https://github.com/MormonFTP-hub/gt5-recomp/issues/95)), and [#10](https://github.com/MormonFTP-hub/gt5-recomp/issues/10).
+  None of these came with a log. When the game stops for 12 seconds, crashes or loses the graphics card, it writes
+  one report file (`GT5\logs\freeze_<date>-<time>.txt`, or `crash_...`), and the launcher's **Make a report** puts
+  it in a zip to attach.
+- **Intel built-in graphics (Iris Xe):** the game stopped or froze for several players
+  ([#130](https://github.com/MormonFTP-hub/gt5-recomp/issues/130), [#165](https://github.com/MormonFTP-hub/gt5-recomp/issues/165));
+  one laptop closed at the first frame with screen-recording or frame-counter overlays loaded (OBS, RivaTuner;
+  [#40](https://github.com/MormonFTP-hub/gt5-recomp/issues/40)). Cause not found.
+- **Intel Arc:** an Arc A380 stops when the car lists are scrolled fast
+  ([#143](https://github.com/MormonFTP-hub/gt5-recomp/issues/143)).
+- **Black building walls** at Madrid and on the Fuji bridge, with DirectX 12 and Vulkan
+  ([#157](https://github.com/MormonFTP-hub/gt5-recomp/issues/157)).
+- **Frame generation** is not yet even on a 180 Hz G-Sync screen for one player, with DLSS's and the built-in
+  generator; on 60 Hz screens it can switch off or halve the rate
+  ([#53](https://github.com/MormonFTP-hub/gt5-recomp/issues/53)).
+- **Steering wheels:** a Simagic shifter and pedals were no longer seen after an update, and full throttle put the
+  car in neutral (one player, open). Weaker vibration with one player's Asian save
+  ([#69](https://github.com/MormonFTP-hub/gt5-recomp/issues/69)).
+- **Other picture faults reported by one player each:** the second attempt at a race overexposed
+  ([#69](https://github.com/MormonFTP-hub/gt5-recomp/issues/69)), bright lights at Special Stage Route 7 at night in
+  the rain ([#14](https://github.com/MormonFTP-hub/gt5-recomp/issues/14)), PlayStation symbols on two dealership
+  buttons with an Xbox controller ([#69](https://github.com/MormonFTP-hub/gt5-recomp/issues/69)), the picture
+  jittering a pixel or two sideways (the game's own *Reduce flickering* option helps), the Live Timing Monitor off
+  centre on an ultrawide screen, split screen looking soft at 4K, shadows flickering with **Sun shadows
+  redrawn** below every frame.
+- **Other:** one A-Spec race crashed on its third lap; sound crackles when the processor is fully busy; the LAN
+  room list doesn't scroll with the Unlock FPS mod on; an update from the launcher failed for one player.
 - **Linux on AMD (RADV):** the road and cars missing ([#82](https://github.com/MormonFTP-hub/gt5-recomp/issues/82)),
   or a black picture late in a long session ([#99](https://github.com/MormonFTP-hub/gt5-recomp/issues/99)).
   The most likely cause, a full table of graphics pipelines, is handled since v0.1.208; to be confirmed by
   players.
 - **Vulkan is slower than DirectX 12 on Windows** ([#38](https://github.com/MormonFTP-hub/gt5-recomp/issues/38)).
-- **An Intel Iris Xe laptop where the game closed at the first frame** ([#40](https://github.com/MormonFTP-hub/gt5-recomp/issues/40)):
-  seen with screen-recording or frame-counter overlays loaded (OBS, RivaTuner); try without them.
 - **The first visit to a car or track** can stutter briefly while its shaders are made. Prepare shaders before
   playing and Asynchronous shader loading (both on by default with DirectX 12) keep it short.
 - **Some graphics glitches remain.** If a track looks wrong,
   [report it](https://github.com/MormonFTP-hub/gt5-recomp/issues/new/choose) with the track, its time and
   weather, and a screenshot.
-- **Fixed, waiting for a player's word:** the graphics stopping on AMD cards at 1440p and up, or with FSR
-  ([#140](https://github.com/MormonFTP-hub/gt5-recomp/issues/140),
-  [#129](https://github.com/MormonFTP-hub/gt5-recomp/issues/129), v0.1.230), car lamps after a photo in Photo Travel
-  ([#128](https://github.com/MormonFTP-hub/gt5-recomp/issues/128), v0.1.219), helmet and suit colours on 2.xx
-  (v0.1.219), car stats on North America 2.11 (v0.1.213), rainbow paint on the car select screen after a long
-  session (v0.1.210), vibration on a DualSense over Bluetooth (v0.1.207).
-
-Confirmed by players since v0.1.212: paddles on their own USB cable
-([#120](https://github.com/MormonFTP-hub/gt5-recomp/issues/120)), Arcade Time Trial with One Make Race ticked,
-your own music at the B-Spec finish and after a race, and your own music in the GT Mode shops.
 
 <a id="-recent-changes"></a>
 
 ## Recent changes
 
-The last few releases; all of them are in [CHANGELOG.md](CHANGELOG.md) and [VERSIONS.md](VERSIONS.md).
+The last releases; all of them are in [CHANGELOG.md](CHANGELOG.md) and [VERSIONS.md](VERSIONS.md).
 
-- **v0.1.223** (11 Dec): the game's log is written by a thread of its own, so a busy drive no longer freezes the game; the driving signal holds after a hitch; log lines for Hide the HUD (F7)
-- **v0.1.222** (10 Dec): the PC check catches processors that calculate wrongly under load, and the game keeps off them; no false freeze report during a slow start; car shadows "yours and the nearest" go to the cars you can see first; a benchmark log line (`GT5_BENCH=1`); much smaller update and game logs; the README split into pages under `docs/`.
-- **v0.1.221** (10 Dec): a report file when the game freezes or crashes; update channels (Newest, Weekly,
-  Stable) and **Back to** the version before; the launcher with a controller, a big-screen layout, a Basics
-  page and search; an installer that checks the folder and the PC first; profiles for a wheel or controller;
-  5.1 and 7.1 speakers; HDR; Detail distance; two more shadow settings; shaders prepared for other settings
-  too; Frame rate 30 beside frame generation, which now fills 30 up to 60 with Vulkan too; the online parties'
-  relay takes over sooner; mods in an order, a garage editor, texture packs with Vulkan; what your game
-  version has; a Steam Deck preset.
-- **v0.1.220** (10 Dec): car shadows for only your car and the nearest ones; Automatic detail; shader
-  compiles step back during a race on small processors.
-- **v0.1.219** (10 Dec): car lamps no longer show an old photo (#128); helmet and suit colours on 2.xx;
-  more is recorded after the graphics card stops responding (#129).
-- **v0.1.218** (9 Dec): smoother music in the GT Mode shops; the help of **Sun shadows redrawn** says what
-  fewer redraws do in a race.
-- **v0.1.217** (9 Dec): the second half of the fix for flicker with **Sun shadows redrawn** below every frame.
-- **v0.1.216** (9 Dec): **Smooth the final picture (test)**, for blocky rain drops on the windscreen.
-- **v0.1.215** (9 Dec): No rear-view mirror also in the bumper view; Shadow layers can be Off; your own music
-  in the GT Mode shops.
-- **v0.1.214** (8 Dec): your own music after a finished race and at the B-Spec finish, and **F5** for the next
-  song; the game's 720p mode can be picked again, for ultrawide screens (#64).
-- **v0.1.213** (8 Dec): Arcade Time Trial and Drift Trial start with One Make Race ticked; car stats on North
-  America 2.11.
-- **v0.1.212** (8 Dec): paddles on their own USB cable (#120).
+- **v0.1.251** (17 Dec): levels set in the save stay set.
+- **v0.1.250** (17 Dec): the Real-ESRGAN button of the HD pack maker works.
+- **v0.1.249** (17 Dec): Linux and the Steam Deck build again.
+- **v0.1.248** (17 Dec): a little faster on slow processors; about fifty things players asked for, all off until
+  you switch them on ([list](#opt-in)).
+- **v0.1.247** (17 Dec): car reflections at 2x or 4x (#164).
+- **v0.1.246** (16 Dec): the installer tries a broken download from Microsoft again (#162).
+- **v0.1.245** (16 Dec): the autopilot (the game's AI drives your car); frame generation paced by the graphics
+  card's time in races.
+- **v0.1.244** (16 Dec): LAN rooms open without a current car; more room for textures; the port's keys in the
+  launcher.
+- **v0.1.243** (16 Dec): vibration strength (#159); one music fade; more even frame generation in races.
+- **v0.1.240 to v0.1.242** (15 Dec): DualSense tilt steering and trigger resistance; vibration on both sides
+  (#154).
+- **v0.1.238 and v0.1.239** (14-15 Dec): two PlayStation controllers in split screen; vibration with stick
+  steering; own shop music with the Sound mod.
+- **v0.1.232 to v0.1.237** (13-14 Dec): cleaner made frames and DLSS; FSR 4; the GT5 Sound mod; the sky on 2.11;
+  frame generation only in replays.
+- **v0.1.224 to v0.1.231** (11-12 Dec): Original in the Detail list; G29 and G923 buttons; save notices and the
+  launcher's save windows; the AMD graphics stop (#140, #129); ultrawide list text; B-Spec driver names.
+- **v0.1.222 and v0.1.223** (10-11 Dec): the PC check for processors that calculate wrongly; a benchmark log line
+  (`GT5_BENCH=1`); the game's log on a thread of its own.
 
 ---
 

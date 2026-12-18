@@ -224,7 +224,7 @@ seconds the log has draft profile lines to copy into a file in `GT5\controls`.
 Your PC wheel appears to the game as a Logitech G27 (900°, three pedals, paddles, H-shifter), and the
 game's force feedback is played on it through DirectInput. Plug the wheel in before starting the game; it
 is found automatically. Players have used a Logitech G923, a Logitech Driving Force Pro, a Thrustmaster
-T-GT and a Genius Speed Wheel 3. Buttons and pedals are preset for Logitech G29 / G923 / G920;
+T-GT and a Genius Speed Wheel 3 ([which wheels and pads players have reported](COMPATIBILITY.md#wheels-and-pads)). Buttons and pedals are preset for Logitech G29 / G923 / G920;
 Thrustmaster wheels get Thrustmaster's pedal layout. A wheel without a d-pad moves through the menus with
 the rim (left / right) and pedals (down / up).
 

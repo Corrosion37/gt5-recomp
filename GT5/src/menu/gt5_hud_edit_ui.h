@@ -12,6 +12,7 @@
 // a 16:9 picture, so about): GT5's pause screen, which the menu opens in a race, may hide the display itself meanwhile.
 
 extern "C" float ps3_display_aspect(void);
+extern "C" uint32_t gt5_hud_pieces_reach(void);   // gt5_hud.cpp: the pieces of the game's this executable lets us reach
 
 namespace {
 
@@ -64,7 +65,8 @@ ImRect kept_on(float x, float y, float w, float h, float W, float H)
 }
 ImRect inputs_box(const PortPlace& p, float W, float H)
 {
-    const float w = floorf(S(220) * p.k), h = floorf(S(52) * p.k), m = S(24);
+    // width and height not rounded (only the corner, in kept_on): with no layout, the box the pedals always had
+    const float w = S(220) * p.k, h = S(52) * p.k, m = S(24);
     return kept_on(W - m - w + p.dx, H - m - h + p.dy, w, h, W, H);
 }
 float delta_px(const PortPlace& p) { return floorf(base_px() * 1.5f * p.k); }
@@ -148,6 +150,10 @@ void lap_watch(const Gt5CarState& st)
     const bool dist = (st.valid & GT5T_DISTANCE) != 0;
     const bool gap = w.prev_host > 0.0 && st.host_time - w.prev_host > 0.5;
     const bool fuel = (st.valid & GT5T_FUEL) && st.fuel_capacity > 0.0f;
+    // The same lap number with its clock gone back: the race was started again, or it is another race that began at
+    // the lap the last one was left at (as gt5_telemetry.cpp's derive tells a new drive). Nothing of the last one
+    // counts: not its lap length (the sectors' marks), its best sectors or its fuel per lap.
+    if (w.lap >= 0 && st.lap == w.lap && st.lap_time_ms + 1000 < w.prev_t) w.lap = -1;
     if (st.lap != w.lap) {
         const bool next = w.lap > 0 && st.lap == w.lap + 1 && w.followed && !gap;
         if (next && w.prev_d > 50.0f) {
@@ -378,7 +384,7 @@ const char* piece_label(int i, void*)
 bool piece_ok(int i, void*)
 {
     const Gt5HudPieceInfo* in = gt5_hudlay_info(i);
-    return in && (in->kind == GT5_HUDP_PORT || (gt5_hud_found() & 4));
+    return in && (in->kind == GT5_HUDP_PORT || ((gt5_hud_found() & 4) && i < 32 && ((gt5_hud_pieces_reach() >> i) & 1)));
 }
 bool piece_sizes(int i)
 {

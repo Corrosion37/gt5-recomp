@@ -208,13 +208,16 @@ undoes it.
   done, and their prizes (cars and credits) can be won again. The garage, the gifts, the credits, the levels
   and the licences stay, unless **Licences too** (the licence tests back to not done, their prizes to be won
   again) or **Levels back to 0** (A-Spec and B-Spec level and experience). Without the launcher:
-  `career_tool.py new-game-plus [--licences] [--levels] [--credits N]`.
+  `career_tool.py new-game-plus [--licences] [--levels] [--credits N]`. The backup made first is kept until you
+  delete it in **Save backups** (not one of the ten automatic ones, which later changes push out).
 - **Shuffled career:** the A-Spec and B-Spec events change places, among places with the same number of races
   and a required level close by (the same band of five levels). Every event keeps its own rules and is there
   once, so the career can still be finished; the same **Number** gives the same career. **Make the shuffled
   career** saves it as the mod `shuffled-career` (from the next start of the game; the **Mods** page turns it
   off). Results stay with the places, so it suits a new career best (**New Game+**, or a new save). **Shuffle the prize cars too** also
-  mixes the prize cars still to be won among the A-Spec and B-Spec events, in the save (backed up first).
+  mixes the prize cars still to be won among the A-Spec and B-Spec events, in the save (backed up first, and that
+  backup is kept until you delete it). Turning the shuffle off doesn't move the prize cars back: restoring that
+  backup does.
   Without the launcher: `career_tool.py shuffle --seed 1234 [--prize-cars]`, `career_tool.py shuffle --off`.
   How it works: [MODDING.md](../MODDING.md#3-game-code-mods-gt5mods), **Events**, `shuffle`.
 

@@ -7,7 +7,8 @@ Part of the [GT5 Recomp README](../README.md#contents).
 ## Which copy of GT5
 
 Use your disc's own executable (`PS3_GAME\USRDIR\EBOOT.BIN`, version 01.00 in `PARAM.SFO`), or a game
-update's executable together with its data (see [Game updates](#game-updates)).
+update's executable together with its data (see [Game updates](#game-updates)). What has been run on which copy, and
+with which mods: [Compatibility](COMPATIBILITY.md).
 
 | Release | Title ID | Status | SHA-1 |
 |---|---|---|---|

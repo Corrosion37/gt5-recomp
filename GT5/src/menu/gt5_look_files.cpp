@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -44,10 +45,15 @@ struct Files {
     std::string file;               // GT5_LOOK_FILE as last read
     std::string vals[k_nkeys];      // its lines (only GT5_LOOK* keys), "" = not in the file
     bool file_ok = false;
+    std::string text;               // the file's text as last read (its "in use" line only when it changes)
+    ULONGLONG read_at = 0;          // when it was last read (GetTickCount64)
     std::string lut;                // the table in use (its name), "" = none
     std::string said;               // the last line written about the extras, to write it once
 };
 Files f;
+// read_settings is called by gt5_menu.cpp's refresh_settings, which runs on the render thread (each frame) and on the
+// window's thread (a key pressed while the menu is closed): one at a time, or the strings above could be torn.
+std::mutex g_read_mx;
 
 bool name_ok(const char* n)
 {
@@ -83,15 +89,25 @@ bool read_file(const std::string& path, std::string* out, size_t cap)
 // A look file's lines: KEY=VALUE (or set "KEY=VALUE", as settings.bat has them), # or REM for notes.
 void load_look_file(const char* name)
 {
+    // The same saved look again (any setting changed, maybe every frame while a slider moves or a HUD piece is
+    // dragged): the file is read at most once a second, and said in the log only when it changed.
+    const bool same = f.file_ok && f.file == name;
+    const ULONGLONG now = GetTickCount64();
+    if (same && now - f.read_at < 1000) return;
+    std::string text;
+    const bool read = *name && name_ok(name) && read_file(looks_dir() + "\\" + name + ".txt", &text, 64 * 1024);
+    if (same && read && text == f.text) { f.read_at = now; return; }
     f.file = name;
     f.file_ok = false;
+    f.text.clear();
     for (std::string& v : f.vals) v.clear();
     if (!*name) return;
-    std::string text;
-    if (!name_ok(name) || !read_file(looks_dir() + "\\" + name + ".txt", &text, 64 * 1024)) {
+    if (!read) {
         fprintf(stderr, "[look] saved look \"%s\" isn't in the looks folder: the look settings are used\n", name);
         return;
     }
+    f.text = text;
+    f.read_at = now;
     size_t at = 0;
     while (at < text.size()) {
         size_t e = text.find('\n', at);
@@ -221,6 +237,7 @@ bool parse_cube(const char* text, size_t len, std::vector<float>* rgb, unsigned*
 
 bool read_settings(Params* out)
 {
+    std::lock_guard<std::mutex> lk(g_read_mx);
     char b[160];
     gt5_setting_str("GT5_LOOK_FILE", b, sizeof b);
     if (f.file != b || f.file_ok) load_look_file(b);   // read again at each change: the file may have been saved again

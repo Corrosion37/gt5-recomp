@@ -204,6 +204,16 @@ void look_say()   // [look] one line in the log when the colour look goes on or 
                            s.look.sat, s.look.contrast, s.look.bright, s.look.gain[0], s.look.gain[2], (int)s.look.rows);
     else fprintf(stderr, "[look] colour look off\n");
 }
+// [look] A look chosen where the renderer in use can't draw it (Vulkan, or Direct3D 12 drawing the menu itself): one
+// line, once, so a look set in the launcher isn't silently missing.
+void look_not_here()
+{
+    static bool said;
+    if (said || !s.inited || s.look_can || !s.look_on) return;
+    said = true;
+    fprintf(stderr, "[look] the colour look (and its grain, darker corners, sharpen and colour table) is drawn only by the"
+                    " DirectX 12 renderer: not in this run\n");
+}
 
 void refresh_settings()
 {
@@ -356,6 +366,7 @@ void refresh_settings()
         const bool was = s.look_on;
         s.look_on = gt5look::read_settings(&s.look);
         if (s.look_on != was && s.look_can) look_say();
+        look_not_here();
     }
     s.notices_allowed = gt5_setting_bool("GT5_NOTICES", 1) != 0;
     // Menu size: Normal is no value at all. The first menu had an "Automatic" (no value) next to a
@@ -1222,6 +1233,7 @@ void core_finish(void (*renderer_new_frame)(), const char* what)
     gt5_setting_str("GT5_MENU_KEY", key, sizeof key);
     fprintf(stderr, "[menu] settings menu ready: %s opens it (%s %ux%u, window %dx%d at %u dpi, settings in %s)\n", key[0] ? key : "F1",
             what, s.w, s.h, s.client_w, s.client_h, s.dpi, gt5_settings_path());
+    look_not_here();   // [look] chosen, but this renderer doesn't draw it
 }
 
 bool core_inited() { return s.inited; }

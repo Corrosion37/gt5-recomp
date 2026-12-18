@@ -94,6 +94,11 @@ extern "C" const uint64_t function_table_count;
 extern "C" size_t gt5_setting_str(const char* key, char* buf, size_t cap);
 extern "C" int gt5_setting_bool(const char* key, int if_unset);
 extern "C" void cellPad_drive_feel(int brake_slip, int wheelspin);   // [dstrig] the DualSense's triggers
+// [lapfile] what marks a lap in the lap file: gt5_carstats.cpp (a car mod that changes more than prices or sounds),
+// gt5_grip.cpp (the race being driven takes GT5_GRIP_*), gt5_autopilot.cpp (2 = the AI drives the player's car).
+extern "C" int gt5_cars_mod_changes(void);
+extern "C" int gt5_grip_now(void);
+extern "C" int gt5_autopilot_state(void);
 // gt5_discord.cpp: 1 when the game is shown on the player's Discord profile, which wants the lap and the position.
 extern "C" int gt5_discord_wanted(void);
 // gt5_music.cpp: 1 when your own music has a folder for the race finish, which wants the lap record's finished flag.
@@ -394,6 +399,7 @@ struct Track {
     uint32_t prev_lap_time = 0;
     double dist = 0.0, total = 0.0;
     bool whole = false;             // this lap was followed from its start
+    bool ai = false;                // [lapfile] the autopilot drove at some moment of this lap
     std::vector<uint32_t> cur, ref; // lap time (ms) every kStep metres
     uint32_t ref_ms = 0;
     void new_car(uint32_t v)
@@ -407,7 +413,7 @@ struct Track {
     void new_drive()                // another race, or this one started again
     {
         steer_max = 1.0f;           // the steering line's end: the most the wheel turned in this race (#86)
-        lap = -1; prev_lap_time = 0; dist = 0.0; whole = false;
+        lap = -1; prev_lap_time = 0; dist = 0.0; whole = false; ai = false;
         cur.clear(); ref.clear(); ref_ms = 0;
     }
 } s_trk;
@@ -649,10 +655,13 @@ void read_race(uint32_t vehicle, Gt5CarState* st)
 // A lap followed from the line to the line (as the lap time difference's reference is) is appended to laps\laps.txt,
 // relative to the folder the game runs in (play.bat starts it in the GT5 folder):
 //   <UTC time>\t<lap ms>\tcourse=<code>\tcars=<cars in the race>\tlaps=<laps of the race>\tmetres=<driven>
+//   [\tchanged=1][\tai=1]
 // (course, cars, laps only when known). The launcher's Laps to Discord window reads it; the game sends nothing.
+// changed=1: a car mod that changes more than prices or sounds was on (an engine swap, power, weight...), or this
+// race took the tyre grip settings; ai=1: the autopilot drove at some moment of the lap. The launcher posts neither.
 // A replay that shows a lap again writes it again (the car's data doesn't tell a replay apart): the launcher leaves
 // out a time it already lists. Written on a short thread of its own, so the game's update never waits for the disk.
-struct LapLine { uint32_t ms; int cars, laps, metres; uint64_t course; };
+struct LapLine { uint32_t ms; int cars, laps, metres; uint64_t course; bool changed, ai; };
 
 void lap_write(LapLine l)
 {
@@ -691,6 +700,8 @@ void lap_write(LapLine l)
     if (l.cars > 0) n += snprintf(line + n, sizeof line - n, "\tcars=%d", l.cars);
     if (l.laps > 0) n += snprintf(line + n, sizeof line - n, "\tlaps=%d", l.laps);
     if (l.metres > 0) n += snprintf(line + n, sizeof line - n, "\tmetres=%d", l.metres);
+    if (l.changed) n += snprintf(line + n, sizeof line - n, "\tchanged=1");
+    if (l.ai) n += snprintf(line + n, sizeof line - n, "\tai=1");
     snprintf(line + n, sizeof line - n, "\r\n");
     fputs(line, f);
     fclose(f);
@@ -698,10 +709,12 @@ void lap_write(LapLine l)
 }
 
 // Under s_mx, as the line is crossed: the values are copied and written elsewhere.
-void lap_note(uint32_t lap_ms, double metres, const Gt5CarState* st)
+void lap_note(uint32_t lap_ms, double metres, const Gt5CarState* st, bool ai)
 {
     LapLine l;
     l.ms = lap_ms;
+    l.changed = gt5_cars_mod_changes() != 0 || gt5_grip_now() != 0;
+    l.ai = ai;
     l.cars = (st->valid & GT5T_POSITION) ? st->cars : 0;
     l.laps = (st->valid & GT5T_LAPS_TOTAL) ? st->laps_total : 0;
     l.metres = metres > 0.0 && metres < 1e6 ? (int)(metres + 0.5) : 0;
@@ -752,6 +765,7 @@ void derive(uint32_t vehicle, double now, Gt5CarState* st)
     }
     const int lap = st->lap;
     const uint32_t lt = st->lap_time_ms;
+    const bool ai_now = gt5_autopilot_state() == 2;   // [lapfile]
     if (t.lap < 0) {
         // first sight of this drive: this lap wasn't seen from its start
         t.lap = lap; t.prev_lap_time = lt; t.dist = 0.0; t.whole = false; t.cur.clear();
@@ -766,7 +780,8 @@ void derive(uint32_t vehicle, double now, Gt5CarState* st)
         // [lapfile] a whole lap (followed from its start) for the launcher
         if (lap == t.lap + 1 && t.whole && lap_ms > 5000 && lap_ms < 30u * 60000u && t.dist > 300.0 &&
             s_lapf_want.load(std::memory_order_relaxed))
-            lap_note(lap_ms, t.dist, st);
+            lap_note(lap_ms, t.dist, st, t.ai || ai_now);
+        t.ai = false;   // the new lap starts with what the update below sees
         if (lap == t.lap + 1 && t.whole && t.cur.size() >= 25 && lap_ms > 5000 && (t.ref.empty() || lap_ms < t.ref_ms)) {
             t.ref.swap(t.cur);
             t.ref_ms = lap_ms;
@@ -785,6 +800,7 @@ void derive(uint32_t vehicle, double now, Gt5CarState* st)
         }
         t.prev_lap_time = lt;
     }
+    if (ai_now) t.ai = true;   // [lapfile]
     if (t.whole) {
         while (t.cur.size() < kTraceMax && (double)t.cur.size() * kStep <= t.dist) t.cur.push_back(lt);
         st->lap_distance_m = (float)t.dist;

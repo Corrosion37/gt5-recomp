@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for trying the port! These answers tell me what to fix next. Most are quick picks.
+        Thanks for trying the port! These answers tell us what to fix next, and your PC's numbers go into
+        [Will it run on my PC?](https://github.com/MormonFTP-hub/gt5-recomp/blob/main/docs/WILL-IT-RUN.md)
+        (without your name). Most are quick picks.
         Please don't attach or link game files, builds (`gt5.exe`) or the generated code.
         Rather chat? Post it in #gt5-test-reports on the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
   - type: dropdown
@@ -16,9 +18,29 @@ body:
       options:
         - Europe, BCES00569
         - North America, BCUS98114
+        - Asia, BCAS20108
+        - Japan, BCJS30001
         - Something else (say which below)
     validations:
       required: true
+  - type: dropdown
+    id: game_version
+    attributes:
+      label: Which game version?
+      description: The launcher's Help > Game version and DLC shows it.
+      options:
+        - 1.00 (the disc)
+        - 2.11 with the GT5 Master Mod
+        - 2.11 without mods
+        - 2.17
+        - Another update (say which below)
+        - Not sure
+  - type: input
+    id: version
+    attributes:
+      label: Which version of the port?
+      description: The launcher's Updates page shows it.
+      placeholder: e.g. v0.1.251
   - type: dropdown
     id: how_far
     attributes:
@@ -28,8 +50,7 @@ body:
         - Played, but with problems
         - Reached the menus
         - It started, then froze or crashed
-        - It didn't build
-        - setup.ps1 or relift.ps1 failed
+        - The installer or an update stopped
     validations:
       required: true
   - type: checkboxes
@@ -42,12 +63,25 @@ body:
         - label: Licence tests or special events
         - label: Replays or Photo Mode
         - label: Course Maker or GT TV
+        - label: LAN play or an online party
   - type: dropdown
     id: fps
     attributes:
-      label: Frame rate in races (the window title shows FPS)
+      label: Frame rate in a full race (16 cars)
+      description: "`GT5_BENCH=1` writes it to the log for you: see Will it run on my PC?, Send your numbers."
       options:
-        - Didn't get to a race
+        - Didn't get to a full race
+        - Under 20
+        - 20 to 30
+        - 30 to 45
+        - 45 to 55
+        - Steady 60
+  - type: dropdown
+    id: fps_few
+    attributes:
+      label: Frame rate with fewer cars, or in a time trial
+      options:
+        - Didn't try
         - Under 20
         - 20 to 30
         - 30 to 45
@@ -56,22 +90,28 @@ body:
   - type: input
     id: cpu
     attributes:
-      label: CPU
-      placeholder: e.g. Ryzen 7 5800X3D, Core i5-12400
+      label: Processor
+      placeholder: e.g. Ryzen 5 3600, Core i5-9400F
     validations:
       required: true
   - type: input
     id: gpu
     attributes:
       label: Graphics card
-      placeholder: e.g. RTX 3060, RX 6700 XT
+      placeholder: e.g. GTX 1650, RX 6700 XT
     validations:
       required: true
   - type: input
+    id: settings
+    attributes:
+      label: Resolution and settings
+      description: The launcher's Detail step, Resolution, anti-aliasing (DLSS, FSR ...), DirectX 12 or Vulkan.
+      placeholder: e.g. 1440p, Lighter, DLSS Quality, DirectX 12
+  - type: input
     id: system
     attributes:
-      label: RAM and Windows version (optional)
-      placeholder: e.g. 32 GB, Windows 11 24H2
+      label: Memory and Windows version (optional)
+      placeholder: e.g. 16 GB, Windows 11 24H2
   - type: dropdown
     id: controller
     attributes:
@@ -79,22 +119,22 @@ body:
       options:
         - DualSense or DualShock 4
         - Xbox or other XInput pad
-        - Keyboard
+        - Keyboard and mouse
         - Wheel or something else (say which below)
   - type: textarea
     id: problems
     attributes:
       label: Anything wrong?
-      description: Graphics, sound, controls, speed, freezes. Where it happened (mode, track and its time or weather, car) helps a lot. Screenshots are welcome, and so is `GT5\logs\play.err` (rename it to `play.err.txt` first, GitHub refuses `.err` files).
+      description: Graphics, sound, controls, speed, freezes. Where it happened (mode, track and its time or weather, car) helps a lot. Screenshots are welcome, and so is the `.zip` from the launcher's Help > Save logs for a report (your user name and folders are taken out of it).
   - type: textarea
     id: change
     attributes:
       label: What would you change or add?
   - type: textarea
-    id: version_addrs
+    id: benchmark
     attributes:
-      label: version_addrs output (optional, needed for the US release)
-      description: The lines relift.ps1 prints first, starting with "EBOOT.elf SHA-1".
+      label: The [benchmark] line (optional)
+      description: With `GT5_BENCH=1` set, the line `GT5\logs\play.err` writes after each drive.
       render: text
   - type: checkboxes
     id: own_copy

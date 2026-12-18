@@ -1,12 +1,13 @@
 name: Something's broken
-description: A crash, freeze, wrong picture or sound, a setup or build step that fails.
+description: A crash, freeze, wrong picture or sound, an install or update that stops.
 title: "[Problem] "
 labels: ["bug", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Sorry it broke! The more exact, the faster it gets fixed.
+        Sorry it broke! The more exact, the faster it gets fixed. Known problems are listed in
+        [STATUS.md](https://github.com/MormonFTP-hub/gt5-recomp/blob/main/STATUS.md#known-problems).
         Please don't attach or link game files, builds (`gt5.exe`) or the generated code.
   - type: dropdown
     id: release
@@ -15,21 +16,36 @@ body:
       options:
         - Europe, BCES00569
         - North America, BCUS98114
+        - Asia, BCAS20108
+        - Japan, BCJS30001
         - Something else (say which below)
     validations:
       required: true
+  - type: dropdown
+    id: game_version
+    attributes:
+      label: Which game version?
+      description: The launcher's Help > Game version and DLC shows it.
+      options:
+        - 1.00 (the disc)
+        - 2.11 with the GT5 Master Mod
+        - 2.11 without mods
+        - 2.17
+        - Another update (say which below)
+        - Not sure
   - type: dropdown
     id: step
     attributes:
       label: Where did it go wrong?
       options:
-        - setup.ps1
-        - relift.ps1 (generating the code)
-        - build.cmd (building)
+        - Installing (GT5-Installer.bat)
+        - Updating
+        - The launcher
         - Starting the game
         - In the menus
         - In a race
         - Replays, Photo Mode or another mode
+        - LAN play or an online party
         - Saving or loading
     validations:
       required: true
@@ -37,8 +53,8 @@ body:
     id: version
     attributes:
       label: Which version of the port?
-      description: "`update.ps1 -List` shows it, or the release you downloaded the installer from."
-      placeholder: e.g. v0.1.13
+      description: "The launcher's Updates page shows it (or `update.ps1 -List`), or the release you downloaded the installer from."
+      placeholder: e.g. v0.1.251
   - type: textarea
     id: what
     attributes:
@@ -70,16 +86,25 @@ body:
     attributes:
       label: Or paste the log
       description: |
-        For setup, lift or build problems: the error lines from the window.
+        For install or update problems: the error lines from the window.
         For the game: the last 60 lines of `GT5\logs\play.err` (open it in Notepad, copy from the bottom).
       render: text
   - type: input
     id: hardware
     attributes:
-      label: CPU, graphics card, Windows version
+      label: Processor, graphics card, Windows version
       placeholder: e.g. Ryzen 5 5600, RTX 3060, Windows 11
     validations:
       required: true
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer
+      options:
+        - DirectX 12 (the default)
+        - Vulkan on Windows
+        - Linux or Steam Deck
+        - Not sure
   - type: checkboxes
     id: own_copy
     attributes:

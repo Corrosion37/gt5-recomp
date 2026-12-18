@@ -2,12 +2,122 @@
 
 Part of the [GT5 Recomp README](../README.md#contents).
 
+- **First questions:** [Faster than RPCS3?](#vs-rpcs3) · [Just RPCS3 inside?](#is-it-rpcs3) · [Tourline 5?](#tourline) · [Will my PC run it?](#will-it-run) · [My wheel or pad?](#my-controller) · [2.11, Master Mod, saves?](#my-copy) · [Why does it build for an hour?](#why-build) · [Is it safe?](#is-it-safe) · [120 fps?](#120-fps) · [Where do I get the game?](#get-the-game) · [Is it still worked on?](#still-worked-on)
 - **The picture:** [Widescreen and ultrawide](#widescreen) · [More than one monitor](#monitors) · [Resolution](#resolution) · [Vulkan](#vulkan) · [Colour look](#colour-look) · [A slow PC or laptop](#slow-pc)
 - **Cameras, screenshots and video:** [The cockpit view](#cockpit-view) · [Head tracking](#head-tracking) · [Free camera](#free-camera) · [Photos with a blurred background](#photo-mode) · [Borders and captions](#photo-looks) · [Camera paths](#camera-path) · [Autopilot](#autopilot) · [Hiding the HUD](#hide-hud) · [Screenshots](#screenshots) · [A replay as a video file](#replay-video) · [Photo Mode pictures](#photo-export)
 - **In a race:** [Pedals, lap time difference, radar, sector times, fuel, spotter](#race-displays) · [Speedometer and race display on a wide screen](#game-hud) · [Moving the race display, themes](#hud-layout) · [Car data for other programs](#car-data) · [Discord](#discord)
 - **Sound:** [Your own music](#own-music) · [5.1 and 7.1 sound](#surround) · [Sound gaps on a busy processor](#sound-gaps)
 - **The game and its files:** [Game updates, DLC and the Master Mod](#update-dlc) · [A ready-made download](#download) · [Moving the game to another drive](#move) · [Clearing the shader cache](#shader-cache) · [Preparing shaders and asynchronous shader loading](#shaders) · [HP, CV, kW and kgf-m](#units) · [Player name](#player-name) · [Trophies](#trophies) · [Saves, and saves from RPCS3](#saves)
 - **Problems:** [Setup errors](#setup-errors) · [A black window](#black-window) · [The picture froze](#picture-froze) · [Attaching a log](#attach-log)
+
+<a id="first-questions"></a>
+
+## First questions
+
+<a id="vs-rpcs3"></a>
+**Q: Is it faster than RPCS3?**
+
+Not on every PC yet. RPCS3 has run GT5 for years, and on a strong processor it can be as fast or faster in races;
+players with older 6-core processors have reported it both ways. In races the processor sets the pace for both,
+and making the port lighter on ordinary processors is its [first aim](ROADMAP.md#aims). Where the port is ahead,
+players name fewer crashes, no shader build-up and its settings; no side-by-side measurement on the same PC has
+been published yet.
+
+<a id="is-it-rpcs3"></a>
+**Q: Is it just RPCS3 with a launcher? Is it really native?**
+
+No. The game's code is translated into C++ and compiled into a Windows program on your PC, and the PS3's system
+libraries, graphics, sound and controllers are written anew for the PC; no emulator runs while you play. RPCS3's
+public key files are read once at install, and its patch format can be read on the Mods page:
+[what this is, and what it isn't](../README.md#what-this-is).
+
+<a id="tourline"></a>
+**Q: Is this Project Tourline 5? Or the GT5 Prologue port?**
+
+No. [Project Tourline 5](https://github.com/mathewdouglas/Project-Tourline-5) is another GT5 port by another
+author, also built on ps3recomp, with its own installer and releases. This port has taken a few fixes from it,
+named in the [credits](../README.md#credits). The
+[GT5 Prologue port](https://github.com/sp00nznet/GT5P) is for the earlier game, Gran Turismo 5 Prologue, by
+ps3recomp's author; this port borrows from it.
+
+<a id="will-it-run"></a>
+**Q: Will my PC run it?**
+
+Almost any Windows 10 or 11 PC with a DirectX 12 card starts it, but races need a good processor: an older
+6-core gets about 30 to 35 in a full 16-car race. [Will it run on my PC?](WILL-IT-RUN.md) has what players got,
+and `check-my-pc.ps1` reads your PC before you install.
+
+<a id="my-controller"></a>
+**Q: Does my wheel, shifter or pad work?**
+
+Most do: Logitech, Thrustmaster T-GT, MOZA, PXN and Genius wheels, separate pedals and shifters, Xbox and
+PlayStation pads, and the keyboard and mouse. The list, with what is reported broken or not tried:
+[Wheels and pads](COMPATIBILITY.md#wheels-and-pads).
+
+<a id="my-copy"></a>
+**Q: Does it work with update 2.11, the Master Mod, my RPCS3 save?**
+
+Yes: the launcher brings the game to any update up to 2.17 and installs the Master Mod with one button, and
+saves from RPCS3 or a PS3 can be copied over ([saves](#saves)). Which copies and mods have been run:
+[Compatibility](COMPATIBILITY.md).
+
+<a id="why-build"></a>
+**Q: Why does it take an hour and need compiler tools? Do I need Visual Studio?**
+
+The game is built on your PC from your own disc, because a built game contains Sony's code and can't be shared:
+translating it takes about 10 minutes and compiling it 20 to 50. Visual Studio isn't needed: without it the
+installer fetches the same compiler tools (about 1.5 GB) into the install folder. Keep the tools (or Visual Studio,
+if you used it): every update compiles again. There is no official install video yet; the
+[three steps](../README.md#install) are all there is to do.
+
+<a id="is-it-safe"></a>
+**Q: Is it safe? My antivirus complains.**
+
+The installer is plain text you can read, downloads only from the places listed in
+[Is it safe?](SAFETY.md#downloads), checks each download, and installs nothing into Windows. Antivirus programs
+can warn about a script that downloads and compiles, and about a `gt5.exe` no other PC has: [why](SAFETY.md#antivirus).
+
+<a id="120-fps"></a>
+**Q: Can I get 120 frames a second?**
+
+On the screen, yes: frame generation (Display > **Frame generation**) makes a picture between each two, so a PC
+that runs the game at 60 shows 120 on a 120 Hz screen. The game itself runs at 60 as on the PS3: its clock counts
+frames, so a game running faster would race faster than real time.
+
+<a id="get-the-game"></a>
+**Q: Where do I get the game?**
+
+From your own disc: dump it with a PS3 (or a Blu-ray drive that can read PS3 discs) to a folder or a decrypted
+`.iso`. This project never hands out the game, and downloads that come with it are not from here
+([repacks](SAFETY.md#repacks)).
+
+<a id="still-worked-on"></a>
+**Q: Is it still worked on?**
+
+Yes: releases come out most days, and the [changelog](../CHANGELOG.md) and [Releases page](https://github.com/MormonFTP-hub/gt5-recomp/releases)
+show the newest. Where it is going: [the roadmap](ROADMAP.md).
+
+<a id="new-installer"></a>
+**Q: Do I need a new GT5-Installer.bat for each update?**
+
+No. Update from the launcher's **Updates** page, or double-click `Update.bat` in the install folder
+([Updating](UPDATING.md)). The installer is only for the first install, or to repair one.
+
+<a id="firmware"></a>
+**Q: Do I need the PS3's system software (firmware) or RPCS3?**
+
+No. Older guides asked for the PS3's firmware file; the port has its own code for every system function the game
+calls, and it installs game updates and unlocks the game's executable by itself.
+
+<a id="resolution-no-change"></a>
+**Q: I changed Resolution and the game looks the same, and the frame rate didn't change.**
+
+Resolution sets how sharp the picture is drawn. On a screen smaller than the picture it is scaled down, so the
+difference is small there. It costs only graphics-card time, so on a PC where the processor sets the pace the frame
+rate stays the same ([Resolution](#resolution)). DLSS and FSR draw the picture smaller first and then enlarge it:
+with them, *Quality* is the sharpest.
+
+## Everything else
 
 <a id="widescreen"></a>
 **Q: Widescreen and ultrawide?**

@@ -12,7 +12,8 @@
 
 What a profile holds is exactly what a save backup holds (save_backup.py): the save folders in
 gamedata/dev_hdd0/home/00000001/savedata and the save's folders in hdd0/game/<title>/USRDIR (garage pictures, replays,
-ghosts, tracks, db). The game's own data there (PDIPFS..., a mod's lists) stays where it is and is shared.
+ghosts, tracks, db). The game's own data there (PDIPFS..., a mod's lists, the update's EBOOT.BIN, the DLC vouchers)
+stays where it is and is shared; "repair" puts back any of those that an older version put aside with a save.
 
 GT5/save_profiles/
   profiles.json      {"active": "p1", "names": {"p1": "Main", "p2": "Testing"}, "made": {...}}: written whole, by
@@ -381,6 +382,9 @@ def repair(gt5, quiet_if_none=True):
             st["made"][o] = now_stamp()
         save_state(gt5, st)
         out["recovered"] = orphans
+    back = bring_back(gt5)                                 # the game's own files an older version put aside
+    if back:
+        out["back"] = back
     return out
 
 
@@ -392,6 +396,72 @@ def tidy(folder):
                 os.rmdir(root)                             # only when empty
             except OSError:
                 pass
+
+
+def newest(p):
+    try:
+        if p.is_dir():
+            return max([f.stat().st_mtime for f in p.rglob("*") if f.is_file()] or [p.stat().st_mtime])
+        return p.stat().st_mtime
+    except OSError:
+        return 0
+
+
+def game_files_aside(gt5):
+    """[(title, path)]: the game's own files (save_backup.game_child) that an older version put aside in a profile."""
+    out = []
+    d = pdir(gt5)
+    for c in sorted(d.iterdir()) if d.is_dir() else []:
+        ud = c / "usrdir"
+        if not (PID.match(c.name) and ud.is_dir()):
+            continue
+        for t in sorted(ud.iterdir()):
+            if t.is_dir():
+                out += [(t.name, x) for x in sorted(t.iterdir()) if sb.game_child(x.name)]
+    return out
+
+
+def bring_back(gt5):
+    """Older versions moved the update's EBOOT.BIN, the DLC vouchers and the add-on list with the save, so after a switch
+    to a new profile the game had none. Each goes back into the game where it has none (the newest copy first; for the
+    vouchers, each one the game hasn't got). -> [what went back]"""
+    found = game_files_aside(gt5)
+    if not found or sb.game_running():
+        return []
+    found.sort(key=lambda tx: newest(tx[1]), reverse=True)
+    back = []
+    for title, x in found:
+        game = Path(gt5) / "hdd0" / "game" / title
+        usr = game / "USRDIR"
+        live = usr / x.name
+        low = x.name.lower()
+        if not usr.is_dir():
+            continue                                       # that release isn't installed here
+        try:
+            if x.is_dir():
+                for f in sorted(x.rglob("*")):
+                    dst = live / f.relative_to(x)
+                    if f.is_file() and not dst.exists() and not dst.is_symlink():
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        os.rename(f, dst)
+                        back.append(rel(gt5, dst))
+                tidy(x)
+                try:
+                    os.rmdir(x)
+                except OSError:
+                    pass                                   # the game has those too: they stay where they are
+                continue
+            if live.exists() or live.is_symlink():
+                continue
+            if low == "eboot.bin" and not (game / "PARAM.SFO").is_file():
+                continue                                   # no update is installed now: it isn't the game's any more
+            if low.endswith("_installed.txt") and not (usr / ("PDIPFS_before_" + low[:-len("_installed.txt")])).exists():
+                continue                                   # that add-on came off since
+            os.rename(x, live)
+            back.append(rel(gt5, live))
+        except OSError:
+            pass                                           # tried again next time
+    return back
 
 
 # ------------------------------------------------------------------ the commands
@@ -409,8 +479,8 @@ def describe(gt5):
     for pid in sorted(st["names"], key=lambda k: int(k[1:])):
         if pid == st["active"]:
             parts = live
-        else:
-            parts = stored_parts(gt5, pid)
+        else:                                              # the game's own files an older version put aside aren't a save
+            parts = [(n, p) for n, p in stored_parts(gt5, pid) if not sb.game_part(n)]
         out["profiles"].append({"id": pid, "name": st["names"][pid], "active": pid == st["active"],
                                 "size": sum(tree_size(p) for _, p in parts), "has_save": bool(parts),
                                 "made": st.get("made", {}).get(pid, "")})
@@ -560,9 +630,20 @@ def cmd_switch(gt5, pid):
         raise Fail("noprofile", "There is no such profile")
     if pid == st["active"]:
         return {"id": pid, "name": st["names"][pid], "same": True}
+    if not st["active"]:
+        st = ensure_state(gt5)                             # none marked as in the game: the save there gets a profile first
     cur = st["active"]
     live, left = live_parts(gt5)
     want = stored_parts(gt5, pid)
+    # A folder too big for a backup (save_backup.MAX_PART) stays in the game, shared by all profiles; but when the other
+    # profile has its own copy of it (made while it was smaller), this one is put aside too, or that copy could never
+    # come in and the switch would be refused for good.
+    wanted = {n for n, _ in want}
+    for l in list(left):
+        if "usrdir/" + l in wanted:
+            g, c = l.split("/", 1)
+            live.append(("usrdir/" + l, Path(gt5) / "hdd0" / "game" / g / "USRDIR" / c))
+            left.remove(l)
     moves = []
     for n, p in live:                                      # 1: the save in the game, put aside in its profile
         moves.append((rel(gt5, p), rel(gt5, stored_path(gt5, cur, n))))
@@ -627,8 +708,9 @@ def main():
             fixed = repair(gt5)
             if a.what == "repair":
                 r = fixed
-                text = ("The unfinished switch is done." if fixed["repaired"] else "Nothing to repair.") + \
-                       (" Something that was in the way is kept in %s." % (pdir(gt5) / fixed["kept"]) if fixed.get("kept") else "")
+                text = ("The unfinished switch is done." if fixed["repaired"] else "Nothing to repair." if not fixed.get("back") else "") + \
+                       (" Something that was in the way is kept in %s." % (pdir(gt5) / fixed["kept"]) if fixed.get("kept") else "") + \
+                       (" The game's own files put back from a profile: %s." % ", ".join(fixed["back"]) if fixed.get("back") else "")
             elif a.what == "new":
                 r = cmd_new(gt5, a.args[0])
                 text = "Made %s (%s). Switch to it and the game starts a new save." % (r["name"], r["id"])

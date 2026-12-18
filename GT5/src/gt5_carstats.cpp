@@ -197,6 +197,7 @@ std::unordered_map<const Change*, std::vector<uint8_t>> g_donor;   // engine / e
 std::atomic<bool> g_done{false};                                 // the database has been read (or never will be)
 bool g_any, g_log;
 bool g_want;   // a mod that is on has a "cars" part, perhaps empty: the database is read (mods\car_labels.txt)
+bool g_drive_mod;   // [lapfile] a mod that is on changes more than a price or an engine's sound (set once at load)
 int g_logged;
 
 // A table's key: its row count, row length and row IDs (the head of the .dbt; the game reads its IDs from there too).
@@ -1120,6 +1121,8 @@ void carstats_loaded()
     const char* l = getenv("GT5_CARSTATS_LOG");
     g_log = l && atoi(l) != 0;
     read_mods();
+    for (const Change& c : g_changes)   // [lapfile] before the grip rows join them
+        if (c.kind != Price && c.kind != EngineSound) g_drive_mod = true;
     grip_add();   // [grip]
     stdc_loaded();
     if (g_want || g_log) hooks_said();
@@ -1141,6 +1144,12 @@ extern "C" void gt5_hook_specdb_row_index(ppu_context* ctx, uint64_t r3, uint64_
 {
     row_hook(ctx, (uint32_t)r3, (uint32_t)r4, (uint32_t)r5, true);
 }
+
+// [lapfile] For gt5_telemetry.cpp's lap file: 1 when a mod that is on changes the cars beyond a price or an engine's
+// sound (an engine swap, power, weight, any table field), on whichever car. A lap driven in this run is then marked,
+// and the launcher's Laps to Discord doesn't post it to a time trial. The tyre grip settings are not counted here:
+// gt5_grip_now() says whether the race being driven takes them.
+extern "C" int gt5_cars_mod_changes(void) { return g_drive_mod ? 1 : 0; }
 
 // [stdcockpit] For gt5_modfiles.cpp's path lookup hook (the game holds its device list's lock there: a look-up here,
 // no file work): whether anything can be answered, and the answer for a path (normalised: "car/interior/00030002").

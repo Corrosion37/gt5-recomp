@@ -489,8 +489,24 @@ def status(gt5):
 
 # ---- a mod as a zip or a folder -------------------------------------------------------------------------------------
 
+DEVICES = {"con", "prn", "aux", "nul", "conin$", "conout$"} | {p + c for p in ("com", "lpt") for c in "123456789\u00b9\u00b2\u00b3"}
+
+
+def plain_name(name):
+    """A file name that stays in the mod's own folder on Windows: no folder, no drive or stream (a colon: a zip's
+    "C:notes.txt" was written by pathlib to the current folder of drive C, outside GT5\\mods), no device (CON, NUL,
+    COM1 ...), no control characters, not hidden, no dot or space at the end (Windows drops them)."""
+    if not name or len(name) > 100 or name.startswith(".") or name[-1] in ". ":
+        return False
+    if any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name):
+        return False
+    return name.split(".")[0].rstrip(" ").lower() not in DEVICES
+
+
 def extra_ok(name, size):
     """A file beside mod.json that goes along: a text file or the preview picture, of a sane size."""
+    if not plain_name(name):
+        return False
     low = name.lower()
     if low in PICTURES:
         return size <= MAX_PICTURE

@@ -361,6 +361,12 @@ namespace GT5Link
         // burst is due (-1: not); what this PC measured of each member's burst (slot -> {jitter ms, loss %}, posted as
         // "upq"); what the others measured (from the lobby: receiver -> sender -> {jitter, loss}); the party's kind.
         uint checkRound; long checkAt = -100000, checkUntil = -100000, burstAt = -1; uint burstRound; bool checkDone;
+        // Since 17 Dec evening: this PC's burst runs one at a time (bursting), a member's "start a check" is taken at most
+        // once per PROBE_AGAIN_MS like the launcher's own, and what a check measured goes to the lobby with at most one
+        // extra check-in per 2 s (upqNew). Before, any member of a public party could make every other member start a new
+        // burst thread per frame it sent, and every burst piece with a new round number set off a check-in at once (an
+        // upload flood, and the lobby's daily request budget used up for everyone).
+        bool bursting, upqNew; long upqBeatAt = -100000, askLogAt = -100000;
         sealed class ProbeRx { public uint Round; public int Count, Got; public long LastAt; public readonly List<long> Transit = new List<long>(); }
         readonly Dictionary<int, ProbeRx> probeRx = new Dictionary<int, ProbeRx>();
         readonly Dictionary<int, int[]> upFrom = new Dictionary<int, int[]>();
@@ -1098,6 +1104,11 @@ namespace GT5Link
             if (pl.Length < 12) return;
             uint round = Util.R32(pl, 0); long at = Util.R32(pl, 4), total = Util.R32(pl, 8);
             if (round == 0 || round == checkRound || at > 120000 || total > 120000) return;
+            if (now - checkAt < PROBE_AGAIN_MS || bursting)
+            {
+                if (now - askLogAt >= 5000) { askLogAt = now; Util.Log("host check asked by slot {0}: one ran {1:0} s ago here, not again yet", p.Slot, (now - checkAt) / 1000.0); }
+                return;
+            }
             BeginCheck(round, now, total);
             burstAt = now + at; burstRound = round;
             Util.Log("host check started by slot {0}: this PC's turn in {1:0.0} s", p.Slot, at / 1000.0);
@@ -1110,24 +1121,28 @@ namespace GT5Link
             uint round = (uint)roundObj;
             long start = Util.Ms;
             int sentTo = 0;
-            for (int i = 0; i < PROBE_COUNT && !stopping; i++)
+            try
             {
-                lock (L)
+                for (int i = 0; i < PROBE_COUNT && !stopping; i++)
                 {
-                    long now = Util.Ms;
-                    foreach (var p in peers.Values)
+                    lock (L)
                     {
-                        if (!p.Direct(now)) continue;
-                        var b = new List<byte>(PROBE_BYTES);
-                        Util.U32(b, round); Util.U16(b, i); Util.U16(b, PROBE_COUNT); Util.U64(b, (ulong)Util.Us);
-                        while (b.Count < PROBE_BYTES) b.Add(0);
-                        RawSend(CryptFor(p, now).Make(T_PROBE, slot, p.Slot, ++seq, b.ToArray()), p.Active);
-                        if (i == 0) sentTo++;
+                        long now = Util.Ms;
+                        foreach (var p in peers.Values)
+                        {
+                            if (!p.Direct(now)) continue;
+                            var b = new List<byte>(PROBE_BYTES);
+                            Util.U32(b, round); Util.U16(b, i); Util.U16(b, PROBE_COUNT); Util.U64(b, (ulong)Util.Us);
+                            while (b.Count < PROBE_BYTES) b.Add(0);
+                            RawSend(CryptFor(p, now).Make(T_PROBE, slot, p.Slot, ++seq, b.ToArray()), p.Active);
+                            if (i == 0) sentTo++;
+                        }
                     }
+                    long next = start + (i + 1) * PROBE_EVERY_MS, wait = next - Util.Ms;
+                    if (wait > 0) Thread.Sleep((int)wait);
                 }
-                long next = start + (i + 1) * PROBE_EVERY_MS, wait = next - Util.Ms;
-                if (wait > 0) Thread.Sleep((int)wait);
             }
+            finally { lock (L) bursting = false; }
             Util.Log("host check: this PC's burst went to {0} member(s) in {1:0.0} s", sentTo, (Util.Ms - start) / 1000.0);
         }
         // Under L: a piece of a member's burst.
@@ -1159,7 +1174,7 @@ namespace GT5Link
             int lost = (int)Math.Round(100.0 * Math.Max(0, rx.Count - rx.Got) / rx.Count);
             upFrom[from] = new[] { Math.Max(0, Math.Min(10000, jitter)), Math.Max(0, Math.Min(100, lost)) };
             Util.Log("host check: slot {0}'s upload to this PC: {1} of {2} arrived, up to {3} ms uneven", from, rx.Got, rx.Count, jitter);
-            beatNow.Set();   // the others see it with the next check-in
+            upqNew = true;   // the others see it with the next check-in (CheckTick: soon, at most one extra every 2 s)
         }
         // Under L, every tick: the burst when it is due, bursts that went quiet, the end of the check.
         void CheckTick(long now)
@@ -1167,8 +1182,9 @@ namespace GT5Link
             if (burstAt >= 0 && now >= burstAt)
             {
                 burstAt = -1;
-                new Thread(Burst) { IsBackground = true, Name = "burst" }.Start(burstRound);
+                if (!bursting) { bursting = true; new Thread(Burst) { IsBackground = true, Name = "burst" }.Start(burstRound); }
             }
+            if (upqNew && now - upqBeatAt >= 2000) { upqNew = false; upqBeatAt = now; beatNow.Set(); }
             var quiet = new List<int>();
             foreach (var kv in probeRx) if (now - kv.Value.LastAt > 1500) quiet.Add(kv.Key);
             foreach (int s in quiet) { ProbeDone(s, probeRx[s]); probeRx.Remove(s); }

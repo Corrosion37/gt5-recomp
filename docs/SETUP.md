@@ -9,7 +9,9 @@ Part of the [GT5 Recomp README](../README.md#contents).
 - **Windows:** Windows 10 or 11 (x64), a Direct3D 12 graphics card.
 - **Linux:** x86-64 with FFmpeg 6.1 or newer (Ubuntu 24.04, Linux Mint 22 or similar) and a Vulkan driver.
 - A 64-bit processor with SSE4.2 (Intel from 2008, AMD from 2011; fastest with AVX2, see
-  [older processors](#older-processors)) and 16 GB of RAM for the first build.
+  [older processors](#older-processors)) and 8 GB of RAM at the least. The installer stops below 8 GB; with
+  16 GB or more the first build runs more jobs at once and is quicker. What to expect in races:
+  [Will it run on my PC?](WILL-IT-RUN.md)
 - About 25 GB free (30 GB on Linux), including about 17 GB of game files.
 - Your own GT5 disc dump. No PS3 system software file and no RPCS3 are needed.
 - Compiler: the installer fetches standalone tools ([no Visual Studio needed](#no-visual-studio)), or use an

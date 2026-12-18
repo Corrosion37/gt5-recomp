@@ -131,6 +131,8 @@ namespace GT5Tex
             if (args.Length == 0) { Console.WriteLine("GT5TexPack: make | estimate | remove | livery-new | livery-make | livery-zip | livery-install | theme-install | theme-remove | theme-list | selftest"); return 2; }
             var a = new Args(args, 1);
             var d = Dirs.From(a);
+            long tf;   // [hunt] --test-free <bytes>: the drive is taken to have this much free (tests of a full drive)
+            if (a.Has("test-free") && long.TryParse(a.Get("test-free", ""), out tf)) Files.TestFree = tf;
             switch (args[0].ToLowerInvariant())
             {
                 case "make": return PackMaker.Make(d, a);
@@ -252,12 +254,14 @@ namespace GT5Tex
             if (w < 1 || h < 1 || w > 16384 || h > 16384) throw new InvalidDataException("a DDS of an odd size");
             if ((pff & 4) != 0 && cc == Four('D', 'X', '1', '0'))
             {
+                if (b.Length < 148) throw new InvalidDataException("a cut-off DDS");
                 uint dxgi = Rd32(b, 128); off = 148;
                 if (dxgi == 71 || dxgi == 72) fmt = BC1;
                 else if (dxgi == 74 || dxgi == 75) fmt = BC2;
                 else if (dxgi == 77 || dxgi == 78) fmt = BC3;
                 else if (dxgi == 28 || dxgi == 29 || dxgi == 87 || dxgi == 91)
                 {
+                    if (off + (long)w * h * 4 > b.Length) throw new InvalidDataException("a cut-off DDS");   // [hunt] was read past its end
                     var o = new byte[w * h * 4];
                     Buffer.BlockCopy(b, off, o, 0, o.Length);
                     if (dxgi == 87 || dxgi == 91) for (int i = 0; i < o.Length; i += 4) { byte t = o[i]; o[i] = o[i + 2]; o[i + 2] = t; }
@@ -275,6 +279,7 @@ namespace GT5Tex
             else if ((pff & 0x40) != 0 && (bits == 32 || bits == 24))
             {
                 int bpp = (int)bits / 8;
+                if (off + (long)w * h * bpp > b.Length) throw new InvalidDataException("a cut-off DDS");   // [hunt] was read past its end
                 bool swap = rm == 0x00FF0000u, noA = (pff & 1) == 0 || am == 0 || bits == 24;
                 var o = new byte[w * h * 4];
                 for (int i = 0; i < w * h; i++)
@@ -292,10 +297,25 @@ namespace GT5Tex
             return Bc.Decode(b, off, w, h, fmt);
         }
 
-        public static byte[] LoadPng(string path, out int w, out int h)
+        // [hunt] The largest side read: a Real-ESRGAN picture of an 8192 texture's half is (4096 + 16) x 4 = 16448.
+        public const int MaxSide = 16448;
+
+        // maxSide: a picture with a longer side is refused from its header, before anything is decoded (a livery picture
+        // from someone else of 30000 x 30000 was decoded whole: out of memory).
+        public static byte[] LoadPng(string path, out int w, out int h, int maxSide = MaxSide)
         {
             using (var fs = File.OpenRead(path))
             using (var img = Image.FromStream(fs, false, false))
+            {
+                if (img is Metafile) throw new InvalidDataException("a drawing (EMF/WMF), not a picture");
+                if (img.Width < 1 || img.Height < 1 || img.Width > maxSide || img.Height > maxSide)
+                    throw new InvalidDataException("it is " + img.Width + "x" + img.Height + ": pictures up to " + maxSide + " a side are read");
+                return Draw(img, out w, out h);
+            }
+        }
+
+        static byte[] Draw(Image img, out int w, out int h)
+        {
             using (var bmp = new Bitmap(img.Width, img.Height, PixelFormat.Format32bppArgb))
             {
                 using (var g = Graphics.FromImage(bmp))
@@ -388,8 +408,34 @@ namespace GT5Tex
             var sb = new StringBuilder();
             foreach (char c in (s ?? "").Trim())
                 if (char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_' || c == '.' || c == '(' || c == ')') sb.Append(c);
-            string r = sb.ToString().Trim().TrimEnd('.');
-            return r.Length > 60 ? r.Substring(0, 60) : r;
+            string r = sb.ToString().Trim();
+            if (r.Length > 60) r = r.Substring(0, 60);
+            // [hunt] No dot or space at the end (also after the cut): Windows drops them, so ". ." (from a theme.json
+            // or livery.json) named the themes or liveries folder itself. And no device name (CON, NUL ...).
+            r = r.TrimEnd(' ', '.');
+            return Device(r) ? "_" + r : r;
+        }
+        // [hunt] A name Windows takes as a device (CON, NUL, COM1, LPT1 ..., also with an ending: "con.png").
+        static readonly HashSet<string> Devices = new HashSet<string>(new[] { "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$" }
+            .Concat(Enumerable.Range(1, 9).SelectMany(i => new[] { "COM" + i, "LPT" + i }))
+            .Concat(new[] { "COM\u00B9", "COM\u00B2", "COM\u00B3", "LPT\u00B9", "LPT\u00B2", "LPT\u00B3" }), StringComparer.OrdinalIgnoreCase);
+        public static bool Device(string name)
+        {
+            string stem = (name ?? "").Split('.')[0].TrimEnd(' ');
+            return Devices.Contains(stem);
+        }
+        // [hunt] Free bytes on the drive a path is on; -1 when it can't be told (a network path). TestFree: the selftest's.
+        public static long TestFree = -2;
+        public static long FreeBytes(string path)
+        {
+            if (TestFree != -2) return TestFree;
+            try
+            {
+                string root = Path.GetPathRoot(Path.GetFullPath(path));
+                if (string.IsNullOrEmpty(root) || root.StartsWith("\\\\")) return -1;
+                return new DriveInfo(root).AvailableFreeSpace;
+            }
+            catch { return -1; }
         }
         public static long DirBytes(string dir)
         {
@@ -1136,11 +1182,25 @@ namespace GT5Tex
                     {
                         if (!lines[i].StartsWith("done ")) continue;
                         var t = lines[i].Split(new[] { ' ' }, 3);
-                        if (t.Length == 3 && set.Contains(t[1])) { try { File.Delete(Path.Combine(pack, t[2])); } catch { } lines[i] = why + " " + t[1]; changed = true; }
+                        if (t.Length == 3 && set.Contains(t[1])) { DeleteOwn(pack, t[2]); lines[i] = why + " " + t[1]; changed = true; }
                     }
                     if (changed) File.WriteAllLines(man, lines);
                 }
             }
+        }
+
+        // [hunt] A file named in a pack.txt, in that pack's own folder: only a name of the kind this tool writes
+        // ("<hash>_<w>x<h>_<tag>.dds|png", Write). pack.txt is a text file anyone can edit, and a pack can come from
+        // someone else: a line naming "..\..\x" or "C:\x" was deleted outside the pack. Anything else: null.
+        static readonly Regex OwnOut = new Regex(@"^[0-9A-Fa-f]{16}_[0-9]{1,5}x[0-9]{1,5}_[A-Za-z0-9]{1,16}\.(dds|png)$", RegexOptions.IgnoreCase);
+        public static string OwnFile(string pack, string f)
+        {
+            return f != null && OwnOut.IsMatch(f) ? Path.Combine(pack, f) : null;
+        }
+        static void DeleteOwn(string pack, string f)
+        {
+            string p = OwnFile(pack, f);
+            if (p != null) { try { File.Delete(p); } catch { } }
         }
 
         // The hashes of every file in textures\replace (ticked packs and loose files) but this tool's HD packs and
@@ -1162,6 +1222,18 @@ namespace GT5Tex
                 add(Directory.EnumerateFiles(pack, "*", SearchOption.AllDirectories));
             }
             return h;
+        }
+
+        // [hunt] Room on the drive for the next textures (their files, and extra bytes of work files) with 1 GB to spare.
+        // -1 from FreeBytes (a network path): not told, so yes.
+        public const long KeepFree = 1L << 30;
+        public static bool Room(string dir, IEnumerable<Src> next, int scale, int max, double extra)
+        {
+            long free = Files.FreeBytes(dir);
+            if (free < 0) return true;
+            double need = extra;
+            foreach (var s in next) { double disk, vram; Cost(s, Scale(s, scale, max), out disk, out vram); need += disk; }
+            return free - need >= KeepFree;
         }
 
         public static int Scale(Src s, int scale, int max)
@@ -1269,7 +1341,7 @@ namespace GT5Tex
             if (man.Head != "" && man.Head != head)
             {
                 Console.WriteLine("This pack was made with other settings (" + man.Head.Substring(9) + "): it is made again.");
-                foreach (var f in man.Done.Values) { try { File.Delete(Path.Combine(dir, f)); } catch { } }
+                foreach (var f in man.Done.Values) DeleteOwn(dir, f);
                 man = new Manifest();
             }
             if (man.Head == "")
@@ -1281,8 +1353,9 @@ namespace GT5Tex
             var others = OtherPackHashes(d, name);
             int leftToOthers = 0;
             foreach (var kv in man.Done.ToList())
-                if (others.Contains(kv.Key)) { try { File.Delete(Path.Combine(dir, kv.Value)); } catch { } man.Done.Remove(kv.Key); }
+                if (others.Contains(kv.Key)) { DeleteOwn(dir, kv.Value); man.Done.Remove(kv.Key); }
             int done = 0, skipped = 0, failed = 0, fresh = 0;
+            bool full = false;
             double bytes = 0;
             var todo = new List<Src>();
             foreach (var s in list)
@@ -1290,7 +1363,7 @@ namespace GT5Tex
                 string outName;
                 if (others.Contains(s.Hash)) { leftToOthers++; continue; }
                 if (livery.Contains(s.Hash)) { skipped++; continue; }
-                if (man.Done.TryGetValue(s.Hash, out outName) && File.Exists(Path.Combine(dir, outName))) { done++; continue; }
+                if (man.Done.TryGetValue(s.Hash, out outName) && OwnFile(dir, outName) != null && File.Exists(OwnFile(dir, outName))) { done++; continue; }
                 todo.Add(s);
             }
             if (done > 0) Console.WriteLine(done + " made before: carrying on with the other " + todo.Count + ".");
@@ -1309,11 +1382,13 @@ namespace GT5Tex
                     double pct = 100.0 * at / Math.Max(1, total);
                     if ((int)pct != (int)lastPct) { lastPct = pct; Say.Add("make", pct * 0.99, "Making the pack: " + at + " of " + total); }
                 };
+                Func<IEnumerable<Src>, double, bool> room = delegate (IEnumerable<Src> next, double extra) { return Room(dir, next, scale, max, extra); };
                 if (upscaler == "esrgan")
-                    Esrgan.MakeAll(d, esrgan, todo, scale, max, dir, finished, ref failed);
+                    Esrgan.MakeAll(d, esrgan, todo, scale, max, dir, finished, ref failed, room, ref full);
                 else
                     foreach (var s in todo)
                     {
+                        if (!room(new[] { s }, 0)) { full = true; break; }
                         try
                         {
                             double len; string outName = MakeOne(s, scale, max, dir, null, out len);
@@ -1323,10 +1398,21 @@ namespace GT5Tex
                         }
                         catch (Exception e)
                         {
+                            if (!room(new Src[0], 0)) { full = true; break; }   // it failed as the drive filled up
                             failed++;
                             Console.WriteLine(s.Name + ": left as it is (" + e.Message + ")");
                         }
                     }
+            }
+            if (full)
+            {
+                // [hunt] The drive filled up: every texture after this failed one by one, and the pack still said "done".
+                Files.DeleteTmp(dir);
+                // (the launcher reads "not enough space" as its own sentence about disk space: fail.space)
+                Console.WriteLine("There's not enough space on the drive the game is on (less than " + Say.MB(KeepFree) + " free): the pack stopped after " + (done + fresh) +
+                                  " of " + (done + todo.Count) + " textures. Free some space (or make it with a smaller size) and make it again: it carries on from there.");
+                Say.Add("fail", -1, "The drive is full: stopped at " + (done + fresh) + " of " + (done + todo.Count));
+                return 1;
             }
             // One HD pack is used at a time: the other size's goes to textures\off (kept).
             foreach (int other2 in new[] { 2, 4 })
@@ -1441,14 +1527,17 @@ namespace GT5Tex
 
         const int Pad = 8;   // source texels around each picture (wrapped or held), cut off again afterwards
 
-        public static void MakeAll(Dirs d, string exe, List<Src> todo, int scale, int max, string dir, Action<Src, string, double> finished, ref int failed)
+        public static void MakeAll(Dirs d, string exe, List<Src> todo, int scale, int max, string dir, Action<Src, string, double> finished, ref int failed,
+                                   Func<IEnumerable<Src>, double, bool> room, ref bool full)
         {
             string work = Path.Combine(d.Tex, "esrgan_work");
-            for (int b0 = 0; b0 < todo.Count; b0 += 24)
+            for (int b0 = 0; b0 < todo.Count && !full; b0 += 24)
             {
                 var batch = new List<Src>();
                 for (int i = b0; i < Math.Min(todo.Count, b0 + 24); i++) batch.Add(todo[i]);
                 if (Directory.Exists(work)) Directory.Delete(work, true);
+                // [hunt] the batch's files and its work pictures (in at 1x, out at 4x as PNGs: about 40 bytes a texel)
+                if (!room(batch, batch.Sum(s => 40.0 * s.W * s.H))) { full = true; break; }
                 string inDir = Path.Combine(work, "in"), outDir = Path.Combine(work, "out");
                 Directory.CreateDirectory(inDir); Directory.CreateDirectory(outDir);
                 var meta = new Dictionary<string, int[]>();
@@ -1474,18 +1563,24 @@ namespace GT5Tex
                     }
                     catch (Exception e) { Console.WriteLine(s.Name + ": not handed to Real-ESRGAN (" + e.Message + ")"); }
                 }
+                bool esrOk = false;
                 if (meta.Count > 0)
                 {
                     var psi = new ProcessStartInfo(exe, "-i \"" + inDir + "\" -o \"" + outDir + "\" -n realesrgan-x4plus -s 4 -f png")
                     { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = Path.GetDirectoryName(exe) };
-                    using (var p = Process.Start(psi))
-                    {
-                        p.OutputDataReceived += delegate { };
-                        p.ErrorDataReceived += delegate { };
-                        p.BeginOutputReadLine(); p.BeginErrorReadLine();
-                        p.WaitForExit();
-                        if (p.ExitCode != 0) Console.WriteLine("Real-ESRGAN stopped with code " + p.ExitCode + ": this batch goes the built-in way.");
-                    }
+                    Process p = null;
+                    try { p = Process.Start(psi); }
+                    catch (Exception e) { Console.WriteLine("Real-ESRGAN couldn't be started (" + e.Message + "): this batch goes the built-in way."); }   // [hunt] was "Stopped" for the whole pack
+                    if (p != null)
+                        using (p)
+                        {
+                            p.OutputDataReceived += delegate { };
+                            p.ErrorDataReceived += delegate { };
+                            p.BeginOutputReadLine(); p.BeginErrorReadLine();
+                            p.WaitForExit();
+                            esrOk = p.ExitCode == 0;
+                            if (p.ExitCode != 0) Console.WriteLine("Real-ESRGAN stopped with code " + p.ExitCode + ": this batch goes the built-in way.");
+                        }
                 }
                 foreach (var s in batch)
                 {
@@ -1494,10 +1589,17 @@ namespace GT5Tex
                         byte[] rgb = null;
                         int[] m;
                         string o = Path.Combine(outDir, s.Hash + ".png");
-                        if (meta.TryGetValue(s.Hash, out m) && File.Exists(o))
+                        // [hunt] Its pictures only when it finished (one that stopped may have left a half-written one), and
+                        // one that can't be read goes the built-in way: it was "left as it is", not made at all.
+                        byte[] big = null;
+                        int ow = 0, oh = 0;
+                        if (esrOk && meta.TryGetValue(s.Hash, out m) && File.Exists(o))
                         {
-                            int ow, oh;
-                            byte[] big = Pic.LoadPng(o, out ow, out oh);
+                            try { big = Pic.LoadPng(o, out ow, out oh); }
+                            catch (Exception e) { Console.WriteLine(s.Name + ": Real-ESRGAN's picture can't be read (" + e.Message + "): the built-in upscaler makes it"); }
+                        }
+                        if (big != null && meta.TryGetValue(s.Hash, out m))
+                        {
                             int w = m[0], h = m[1];
                             if (ow == (w + 2 * Pad) * 4 && oh == (h + 2 * Pad) * 4)
                             {
@@ -1510,7 +1612,11 @@ namespace GT5Tex
                         double len; string outName = PackMaker.MakeOne(s, scale, max, dir, rgb, out len);
                         finished(s, outName, len);
                     }
-                    catch (Exception e) { failed++; Console.WriteLine(s.Name + ": left as it is (" + e.Message + ")"); }
+                    catch (Exception e)
+                    {
+                        if (!room(new Src[0], 0)) { full = true; break; }   // [hunt] it failed as the drive filled up
+                        failed++; Console.WriteLine(s.Name + ": left as it is (" + e.Message + ")");
+                    }
                 }
             }
             if (Directory.Exists(work)) { try { Directory.Delete(work, true); } catch { } }
@@ -1587,28 +1693,34 @@ namespace GT5Tex
                 "4. Launcher > Mods > Make liveries. The game shows it from its next start.\r\n" +
                 "What is clear in your picture stays the game's own. Share the livery with Share a livery: only your\r\n" +
                 "pictures and livery.json go in the zip.\r\n");
-            int n = 0;
+            int n = 0, ok = 0;
             foreach (var s in pick)
             {
                 string id; own.Car.TryGetValue(s.Hash, out id);
                 string sub = id != null ? Path.Combine(tdir, "car " + id) : tdir;
                 Directory.CreateDirectory(sub);
-                int w, h, fmt;
-                byte[] px = Pic.Load(s.Path, out w, out h, out fmt);
-                if (scale > 1)
+                try
                 {
-                    bool wx = Kind.Tiles(px, w, h, true), wy = Kind.Tiles(px, w, h, false);
-                    int alpha = Kind.Alpha(px, w, h);
-                    px = Up.Builtin(px, w, h, scale, wx, wy, Kind.Normal(px, w, h), alpha, true, true);
-                    w *= scale; h *= scale;
+                    int w, h, fmt;
+                    byte[] px = Pic.Load(s.Path, out w, out h, out fmt);
+                    int k = TemplateScale(w, h, scale);   // [hunt] never over what the game takes
+                    if (k > 1)
+                    {
+                        bool wx = Kind.Tiles(px, w, h, true), wy = Kind.Tiles(px, w, h, false);
+                        int alpha = Kind.Alpha(px, w, h);
+                        px = Up.Builtin(px, w, h, k, wx, wy, Kind.Normal(px, w, h), alpha, true, true);
+                        w *= k; h *= k;
+                    }
+                    Pic.SavePng(Path.Combine(sub, s.Hash + "_" + s.W + "x" + s.H + ".png"), px, w, h);
+                    ok++;
                 }
-                Pic.SavePng(Path.Combine(sub, s.Hash + "_" + s.W + "x" + s.H + ".png"), px, w, h);
+                catch (Exception e) { Console.WriteLine(s.Name + ": no template (" + e.Message + ")"); }   // [hunt] one bad file doesn't stop the rest
                 n++;
                 Say.Add("make", 100.0 * n / pick.Count * 0.99, "Templates: " + n + " of " + pick.Count);
             }
-            Console.WriteLine(n + " templates in " + tdir);
+            Console.WriteLine(ok + " templates in " + tdir);
             Console.WriteLine("LIVERY_DIR " + dir);
-            Say.Add("done", 100, n + " templates");
+            Say.Add("done", 100, ok + " templates");
             return 0;
         }
 
@@ -1640,10 +1752,10 @@ namespace GT5Tex
                     {
                         int w, h, fmt, ow, oh;
                         byte[] baseP = Pic.Load(s.Path, out w, out h, out fmt);
-                        byte[] over = Pic.LoadPng(f, out ow, out oh);
+                        byte[] over = Pic.LoadPng(f, out ow, out oh, StoreMax);
+                        string why = SizeProblem(w, h, ow, oh);
+                        if (why != null) throw new InvalidDataException(why);
                         int k = ow / w;
-                        if (k < 1 || k > 8 || (k & (k - 1)) != 0 || ow != w * k || oh != h * k)
-                            throw new InvalidDataException("it is " + ow + "x" + oh + ": it has to be the texture's size " + w + "x" + h + " or 2, 4 or 8 times it");
                         int alpha = Kind.Alpha(baseP, w, h);
                         if (k > 1) baseP = Up.Builtin(baseP, w, h, k, Kind.Tiles(baseP, w, h, true), Kind.Tiles(baseP, w, h, false), false, alpha, s.Dds, true);
                         Over(baseP, over);
@@ -1665,6 +1777,26 @@ namespace GT5Tex
             Console.WriteLine(made.Count + " textures with a livery" + (missing > 0 ? ", " + missing + " waiting for the game to save their texture" : "") + (bad > 0 ? ", " + bad + " not used (above)" : "") + ".");
             Say.Add("done", 100, made.Count + " livery textures");
             return 0;
+        }
+
+        // [hunt] The game's texture store takes textures up to 8192 a side (rsx_texpack.c refuses a bigger file: "bigger
+        // than 8192"), so a livery made 8 times a 2048 texture, or a template 4 times a 4096 one, never showed.
+        public const int StoreMax = 8192;
+        public static string SizeProblem(int w, int h, int ow, int oh)
+        {
+            int k = w > 0 ? ow / w : 0;
+            if (k < 1 || k > 8 || (k & (k - 1)) != 0 || ow != w * k || oh != h * k)
+                return "it is " + ow + "x" + oh + ": it has to be the texture's size " + w + "x" + h + " or 2, 4 or 8 times it";
+            if (ow > StoreMax || oh > StoreMax)
+                return "it is " + ow + "x" + oh + ": the game takes textures up to " + StoreMax + " a side (" + (StoreMax / Math.Max(w, h)) + " times this one at most)";
+            return null;
+        }
+        // The size a template is made at: scale times the texture's, halved until it fits the store.
+        public static int TemplateScale(int w, int h, int scale)
+        {
+            int k = scale;
+            while (k > 1 && ((long)w * k > StoreMax || (long)h * k > StoreMax)) k /= 2;
+            return k;
         }
 
         // The livery picture over the game's: straight alpha "over" on the colour; the texture's own alpha stays (it may be
@@ -1707,11 +1839,13 @@ namespace GT5Tex
             using (var z = ZipFile.OpenRead(zip))
             {
                 var js = z.Entries.FirstOrDefault(e => e.Name.Equals("livery.json", StringComparison.OrdinalIgnoreCase));
-                if (js != null) { using (var r = new StreamReader(js.Open())) { string n2 = Files.Clean(Json.Str(r.ReadToEnd(), "name")); if (n2 != "") name = n2; } }
+                if (js != null) { string n2 = Files.Clean(Json.Str(ReadSmall(js), "name")); if (n2 != "") name = n2; }
                 if (name == "") name = "Livery";
                 string dir = Path.Combine(d.Liveries, name);
                 if (Directory.Exists(dir)) { Console.WriteLine("A livery named " + name + " is there already: remove it first or rename the zip."); Say.Add("fail", -1, "A livery of that name is there"); return 1; }
-                int n = Unpack(z, "", dir, new[] { ".png", ".json", ".txt" }, false);
+                int n;
+                try { n = Unpack(z, "", dir, new[] { ".png", ".json", ".txt" }, false); }
+                catch { try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { } throw; }   // [hunt] nothing half-installed
                 if (n == 0) { Directory.Delete(dir, true); Console.WriteLine("This zip has no livery pictures in it."); Say.Add("fail", -1, "No livery in the zip"); return 1; }
                 Console.WriteLine("Installed " + n + " files in " + dir);
             }
@@ -1737,13 +1871,70 @@ namespace GT5Tex
                 if (!ext.Any(x => p.EndsWith(x, StringComparison.OrdinalIgnoreCase))) continue;
                 string rel = keepTree ? p.Replace('/', '\\') : Path.GetFileName(p);
                 if (rel.Contains("..") || rel.Contains(":")) continue;
+                if (rel.Split('\\').Any(Files.Device)) continue;   // [hunt] CON.png, nul\x.png: Windows' devices
                 string to = Path.GetFullPath(Path.Combine(dir, rel));
                 if (!to.StartsWith(full, StringComparison.OrdinalIgnoreCase)) continue;
                 Directory.CreateDirectory(Path.GetDirectoryName(to));
-                e.ExtractToFile(to, true);
+                Extract(e, to);
                 n++;
             }
             return n;
+        }
+
+        // [hunt] What one zip (a livery, a theme) may put on the disk in a run: 20,000 files, 8 GB, and 2 GB of the drive
+        // always left free. A file is copied up to the size its entry says and no further: .NET Framework's ZipArchive
+        // doesn't hold a deflated entry to it, so a few MB made to unpack to gigabytes (a "zip bomb") filled the drive.
+        // Any of these stops the install with a plain reason (the caller takes out what it had put in).
+        public const int MaxFiles = 20000;
+        public const long MaxBytes = 8L << 30, KeepFree = 2L << 30;
+        static int s_files;
+        static long s_bytes;
+        static void Extract(ZipArchiveEntry e, string to)
+        {
+            if (++s_files > MaxFiles) throw new InvalidDataException("the zip has more than " + MaxFiles + " files: nothing more is unpacked");
+            if (s_bytes + e.Length > MaxBytes) throw new InvalidDataException("the zip unpacks to more than " + (MaxBytes >> 30) + " GB: nothing more is unpacked");
+            long free = Files.FreeBytes(to);
+            if (free >= 0 && free - e.Length < KeepFree)
+                throw new IOException("not enough space on the drive (it would have less than " + (KeepFree >> 30) + " GB free): nothing more is unpacked");
+            string tmp = to + ".tmp";
+            try
+            {
+                using (var src = e.Open())
+                using (var dst = new FileStream(tmp, FileMode.Create, FileAccess.Write))
+                {
+                    var buf = new byte[1 << 16];
+                    long got = 0;
+                    int k;
+                    while ((k = src.Read(buf, 0, buf.Length)) > 0)
+                    {
+                        got += k;
+                        if (got > e.Length) throw new InvalidDataException(e.FullName + " holds more than the zip says (a damaged or made-up zip): nothing more is unpacked");
+                        dst.Write(buf, 0, k);
+                    }
+                    if (got != e.Length) throw new InvalidDataException(e.FullName + " is cut short in the zip");
+                }
+                Files.Replace(tmp, to);
+                s_bytes += e.Length;
+            }
+            catch { try { File.Delete(tmp); } catch { } throw; }
+        }
+
+        // [hunt] A small text file of a zip (livery.json, theme.json): at most 1 MB, or an error.
+        public static string ReadSmall(ZipArchiveEntry e)
+        {
+            if (e.Length > (1L << 20)) throw new InvalidDataException(e.Name + " in the zip is bigger than 1 MB: not a livery or theme file");
+            using (var s = e.Open())
+            {
+                var ms = new MemoryStream();
+                var buf = new byte[1 << 16];
+                int k;
+                while ((k = s.Read(buf, 0, buf.Length)) > 0)
+                {
+                    if (ms.Length + k > (1L << 20)) throw new InvalidDataException(e.Name + " in the zip is bigger than 1 MB: not a livery or theme file");
+                    ms.Write(buf, 0, k);
+                }
+                return new StreamReader(new MemoryStream(ms.ToArray()), Encoding.UTF8, true).ReadToEnd();
+            }
         }
     }
 
@@ -1772,15 +1963,45 @@ namespace GT5Tex
                 var js = z.Entries.FirstOrDefault(e => e.Name.Equals("theme.json", StringComparison.OrdinalIgnoreCase));
                 if (js == null) { Console.WriteLine("This zip has no theme.json: it isn't a theme pack (MODDING.md, Theme packs)."); Say.Add("fail", -1, "Not a theme pack"); return 1; }
                 string root = js.FullName.Substring(0, js.FullName.Length - js.Name.Length);
-                string json; using (var r = new StreamReader(js.Open())) json = r.ReadToEnd();
+                string json = Liveries.ReadSmall(js);
                 string name = Files.Clean(Json.Str(json, "name"));
                 if (name == "") name = Files.Clean(Path.GetFileNameWithoutExtension(zip));
                 string dir = Path.Combine(d.Themes, name);
                 if (Directory.Exists(dir)) { Console.WriteLine("A theme named " + name + " is there already: remove it first."); Say.Add("fail", -1, "That theme is there already"); return 1; }
-                Directory.CreateDirectory(dir);
-                File.WriteAllText(Path.Combine(dir, "theme.json"), json);
                 string texDir = Path.Combine(d.Replace, "Theme - " + name);
-                int tex = Liveries.Unpack(z, root + "textures/", texDir, new[] { ".png", ".dds" }, true);
+                int tex = 0, liv = 0, songs = 0;
+                var lnames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var music = new List<string>();
+                var had = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // folders there before: never taken out below
+                if (Directory.Exists(texDir)) had.Add(Path.GetFullPath(texDir));
+                if (Directory.Exists(d.Liveries)) foreach (var l in Directory.GetDirectories(d.Liveries)) had.Add(Path.GetFullPath(l));
+                try
+                {
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllText(Path.Combine(dir, "theme.json"), json);
+                    tex = Liveries.Unpack(z, root + "textures/", texDir, new[] { ".png", ".dds" }, true);
+                    foreach (var e in z.Entries)
+                    {
+                        string p = e.FullName.Replace('\\', '/');
+                        if (e.Name == "" || !p.StartsWith(root + "liveries/", StringComparison.OrdinalIgnoreCase)) continue;
+                        var parts = p.Substring(root.Length).Split('/');
+                        if (parts.Length == 3) lnames.Add(parts[1]);
+                    }
+                    foreach (var ln in lnames)
+                        liv += Liveries.Unpack(z, root + "liveries/" + ln + "/", Path.Combine(d.Liveries, Files.Clean(name + " - " + ln)), new[] { ".png", ".json", ".txt" }, false);
+                    foreach (var s in Situations)
+                    {
+                        int n = Liveries.Unpack(z, root + "music/" + s + "/", Path.Combine(dir, "music", s), Music, false);
+                        if (n > 0) { songs += n; music.Add(s); }
+                    }
+                }
+                catch
+                {
+                    // [hunt] A zip refused half way (too big, a zip bomb, the drive full): nothing of it stays.
+                    foreach (var f in new[] { dir, texDir }.Concat(lnames.Select(ln => Path.Combine(d.Liveries, Files.Clean(name + " - " + ln)))))
+                        try { if (Directory.Exists(f) && !had.Contains(Path.GetFullPath(f))) Directory.Delete(f, true); } catch { }
+                    throw;
+                }
                 if (tex > 0)
                 {
                     // The theme's pictures win over a made-bigger copy of the same texture (PackMaker.LeaveTo).
@@ -1792,23 +2013,7 @@ namespace GT5Tex
                     }
                     PackMaker.LeaveTo(d, hs, "theme");
                 }
-                int liv = 0;
-                var lnames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var e in z.Entries)
-                {
-                    string p = e.FullName.Replace('\\', '/');
-                    if (e.Name == "" || !p.StartsWith(root + "liveries/", StringComparison.OrdinalIgnoreCase)) continue;
-                    var parts = p.Substring(root.Length).Split('/');
-                    if (parts.Length == 3) lnames.Add(parts[1]);
-                }
-                foreach (var ln in lnames)
-                    liv += Liveries.Unpack(z, root + "liveries/" + ln + "/", Path.Combine(d.Liveries, Files.Clean(name + " - " + ln)), new[] { ".png", ".json", ".txt" }, false);
-                int songs = 0;
-                foreach (var s in Situations)
-                {
-                    int n = Liveries.Unpack(z, root + "music/" + s + "/", Path.Combine(dir, "music", s), Music, false);
-                    if (n > 0) { songs += n; Console.WriteLine("THEME_MUSIC " + s + " " + Path.Combine(dir, "music", s)); }
-                }
+                foreach (var s in music) Console.WriteLine("THEME_MUSIC " + s + " " + Path.Combine(dir, "music", s));
                 File.WriteAllText(Path.Combine(dir, "installed.txt"), "textures " + tex + "\r\nliveries " + liv + "\r\nsongs " + songs + "\r\n");
                 Console.WriteLine("Theme " + name + ": " + tex + " pictures, " + liv + " livery files, " + songs + " songs.");
                 if (tex == 0 && liv == 0 && songs == 0) { Directory.Delete(dir, true); Console.WriteLine("Nothing in it this port uses."); Say.Add("fail", -1, "Nothing usable in it"); return 1; }
@@ -2099,11 +2304,180 @@ namespace GT5Tex
             Check(Directory.Exists(foreign), "remove leaves a pack it didn't make");
             Check(PackMaker.Remove(d, new Args(new[] { "remove", "--gt5", gt5, "--pack", "HD pack x4" }, 1)) == 0 && !Directory.Exists(p4), "remove takes out its own pack");
 
+            // 7. [hunt] a pack.txt (a text file, maybe from someone else) naming files outside its own pack
+            {
+                string victim = Path.Combine(gt5, "victim.txt"), victim2 = Path.Combine(root, "victim2.txt");
+                File.WriteAllText(victim, "keep me"); File.WriteAllText(victim2, "keep me");
+                string shared = Path.Combine(d.Replace, "Shared HD");
+                Directory.CreateDirectory(shared);
+                File.WriteAllText(Path.Combine(shared, "pack.txt"), "settings scale 2 only all upscaler builtin max 1 tool GT5TexPack 0\r\n" +
+                                  "done " + HU + " ..\\..\\..\\victim.txt\r\ndone " + HT + " " + victim2 + "\r\n");
+                PackMaker.LeaveTo(d, new[] { HU, HT }, "theme");
+                Check(File.Exists(victim) && File.Exists(victim2), "a pack.txt naming a file outside its pack (..\\ or a whole path) deletes nothing there");
+                File.WriteAllText(Path.Combine(shared, "pack.txt"), "settings scale 2 only all upscaler builtin max 1 tool GT5TexPack 0\r\n" +
+                                  "done " + HU + " ..\\..\\..\\victim.txt\r\ndone " + HT + " " + victim2 + "\r\n");
+                PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2", "--pack", "Shared HD" }, 1));
+                Check(File.Exists(victim) && File.Exists(victim2), "making that pack again with other settings deletes nothing outside it either");
+                Check(PackMaker.OwnFile(shared, HT + "_512x512_hd.dds") != null && PackMaker.OwnFile(shared, "..\\" + HT + "_1x1_hd.dds") == null &&
+                      PackMaker.OwnFile(shared, victim2) == null && PackMaker.OwnFile(shared, "") == null, "pack.txt names: only files of the tool's own kind");
+                Directory.Delete(shared, true);
+            }
+
+            // 8. [hunt] zips from someone else: a file that unpacks to more than the zip says (a "zip bomb"), a device name,
+            // a theme.json too big to be one
+            {
+                Func<string, Dictionary<string, byte[]>, string> mkzip = delegate (string file, Dictionary<string, byte[]> files)
+                {
+                    using (var z = ZipFile.Open(file, ZipArchiveMode.Create))
+                        foreach (var kv in files) { var e = z.CreateEntry(kv.Key); using (var s = e.Open()) s.Write(kv.Value, 0, kv.Value.Length); }
+                    return file;
+                };
+                var big = new byte[3 << 20];   // zeros: a few KB once deflated
+                string bomb = mkzip(Path.Combine(root, "bomb.zip"), new Dictionary<string, byte[]> {
+                    { "Bomb/theme.json", Encoding.UTF8.GetBytes("{\"name\": \"Bomb\"}") }, { "Bomb/music/menu/song.mp3", big } });
+                var zb = File.ReadAllBytes(bomb);
+                int madeUp = 0;
+                for (int i = 0; i + 30 < zb.Length; i++)
+                {   // the uncompressed size in the local header (offset 22) and the central directory (24): 1000
+                    uint sig = BitConverter.ToUInt32(zb, i);
+                    int at = sig == 0x04034b50 ? i + 22 : sig == 0x02014b50 ? i + 24 : -1;
+                    if (at > 0 && BitConverter.ToUInt32(zb, at) == (uint)big.Length) { Array.Copy(BitConverter.GetBytes(1000u), 0, zb, at, 4); madeUp++; }
+                }
+                File.WriteAllBytes(bomb, zb);
+                string why = "";
+                try { Themes.Install(d, new Args(new[] { "theme-install", bomb, "--gt5", gt5 }, 1)); }
+                catch (InvalidDataException e) { why = e.Message; }
+                Check(madeUp == 2 && why != "", "a zip whose file unpacks to more than it says is refused: " + why);
+                Check(!Directory.Exists(Path.Combine(d.Themes, "Bomb")) && !File.Exists(Path.Combine(d.Themes, "Bomb", "music", "menu", "song.mp3")), "and nothing of it stays");
+
+                string dz = mkzip(Path.Combine(root, "Devices.zip"), new Dictionary<string, byte[]> {
+                    { "livery/livery.json", Encoding.UTF8.GetBytes("{\"name\": \"Devices\"}") },
+                    { "livery/CON.png", File.ReadAllBytes(Path.Combine(liv, HT + "_sticker.png")) },
+                    { "livery/nul.txt", new byte[] { 1 } },
+                    { "livery/" + HT + "_sticker.png", File.ReadAllBytes(Path.Combine(liv, HT + "_sticker.png")) } });
+                Liveries.Install(d, new Args(new[] { "livery-install", dz, "--gt5", gt5 }, 1));
+                string dl = Path.Combine(d.Liveries, "Devices");
+                var got = Directory.Exists(dl) ? Directory.GetFiles(dl).Select(f => Path.GetFileName(f)).OrderBy(f => f).ToArray() : new string[0];
+                Check(got.Length == 2 && got.Contains(HT + "_sticker.png") && got.Contains("livery.json"), "device names (CON.png, nul.txt) are left out of a livery: " + string.Join(", ", got));
+                Check(Files.Device("con") && Files.Device("CON.png") && Files.Device("Com1.txt") && Files.Device("aux .md") && !Files.Device("console.png") && !Files.Device(HT + "_x.png"), "device names told apart");
+                try { Directory.Delete(dl, true); } catch { }
+
+                string hj = mkzip(Path.Combine(root, "hugejson.zip"), new Dictionary<string, byte[]> {
+                    { "Huge/theme.json", Encoding.UTF8.GetBytes("{\"name\": \"Huge\", \"x\": \"" + new string('a', 2 << 20) + "\"}") } });
+                why = "";
+                try { Themes.Install(d, new Args(new[] { "theme-install", hj, "--gt5", gt5 }, 1)); }
+                catch (InvalidDataException e) { why = e.Message; }
+                Check(why != "" && !Directory.Exists(Path.Combine(d.Themes, "Huge")), "a theme.json over 1 MB is refused: " + why);
+            }
+
+            // 9. [hunt] pictures that lie: DDS files cut short, a PNG wider than asked for (refused from its header)
+            {
+                Func<int, int, int, byte[]> ddsHead = delegate (int w, int h, int extra)
+                {   // a 32-bit DDS header (legacy, or DX10 when extra > 0) with no pixels after it
+                    var b = new byte[128 + extra];
+                    Array.Copy(BitConverter.GetBytes(0x20534444u), 0, b, 0, 4); Array.Copy(BitConverter.GetBytes(124u), 0, b, 4, 4);
+                    Array.Copy(BitConverter.GetBytes((uint)h), 0, b, 12, 4); Array.Copy(BitConverter.GetBytes((uint)w), 0, b, 16, 4);
+                    if (extra > 0) { Array.Copy(BitConverter.GetBytes(4u), 0, b, 80, 4); Array.Copy(BitConverter.GetBytes(0x30315844u), 0, b, 84, 4); if (b.Length >= 132) Array.Copy(BitConverter.GetBytes(28u), 0, b, 128, 4); }
+                    else { Array.Copy(BitConverter.GetBytes(0x41u), 0, b, 80, 4); Array.Copy(BitConverter.GetBytes(32u), 0, b, 88, 4); Array.Copy(BitConverter.GetBytes(0xFFu), 0, b, 92, 4); }
+                    return b;
+                };
+                Func<byte[], string> loadDds = delegate (byte[] b)
+                {
+                    int w, h, f;
+                    try { Pic.LoadDds(b, out w, out h, out f); return "read"; }
+                    catch (InvalidDataException e) { return e.Message; }
+                    catch (Exception e) { return "crashed: " + e.GetType().Name; }
+                };
+                string r1 = loadDds(ddsHead(64, 64, 20)), r2 = loadDds(ddsHead(64, 64, 0)), r3 = loadDds(ddsHead(64, 64, 2));
+                Check(r1 == "a cut-off DDS" && r2 == "a cut-off DDS" && r3 == "a cut-off DDS", "DDS files cut short are refused, not read past their end: " + r1 + " / " + r2 + " / " + r3);
+                string wide = Path.Combine(root, "wide.png"), wider = Path.Combine(root, "wider.png");
+                ZeroPng(wide, 9000, 16); ZeroPng(wider, 20000, 16);
+                int pw, ph; string r4 = "read", r5 = "read", r6 = "";
+                try { Pic.LoadPng(wide, out pw, out ph, 8192); } catch (InvalidDataException e) { r4 = e.Message; }
+                try { Pic.LoadPng(wider, out pw, out ph); } catch (InvalidDataException e) { r5 = e.Message; }
+                try { var px = Pic.LoadPng(wide, out pw, out ph); r6 = pw + "x" + ph + " " + px.Length; } catch (Exception e) { r6 = e.Message; }
+                Check(r4.StartsWith("it is 9000x16") && r5.StartsWith("it is 20000x16") && r6 == "9000x16 " + (9000 * 16 * 4),
+                      "a PNG wider than asked for is refused from its header; one within it is read: " + r4 + " / " + r5 + " / " + r6);
+            }
+
+            // 10. [hunt] liveries never bigger than the game's texture store (8192 a side)
+            Check(Liveries.SizeProblem(256, 256, 2048, 2048) == null && Liveries.SizeProblem(1024, 512, 8192, 4096) == null &&
+                  Liveries.SizeProblem(2048, 2048, 16384, 16384) != null && Liveries.SizeProblem(4096, 1024, 16384, 4096) != null &&
+                  Liveries.SizeProblem(256, 256, 300, 300) != null && Liveries.SizeProblem(256, 256, 4096, 4096) != null,
+                  "livery pictures: 1, 2, 4 or 8 times the texture and at most 8192 a side (" + Liveries.SizeProblem(2048, 2048, 16384, 16384) + ")");
+            Check(Liveries.TemplateScale(4096, 4096, 4) == 2 && Liveries.TemplateScale(2048, 1024, 4) == 4 && Liveries.TemplateScale(8192, 64, 2) == 1 &&
+                  Liveries.TemplateScale(256, 256, 4) == 4, "templates are made at most 8192 a side");
+
+            // 11. [hunt] the drive fills up while a pack is made: it stops and says so, and carries on next time
+            {
+                string fp = Path.Combine(d.Replace, "Full test");
+                Files.TestFree = PackMaker.KeepFree + 100000;   // room for a texture or two of these, not all
+                int r = PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2", "--pack", "Full test" }, 1));
+                int part = Directory.Exists(fp) ? Directory.GetFiles(fp, "*_hd.*").Length : -1;
+                Files.TestFree = 0;
+                int r0 = PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2", "--pack", "Full test" }, 1));
+                Files.TestFree = -2;
+                int r2 = PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2", "--pack", "Full test" }, 1));
+                int all = Directory.Exists(fp) ? Directory.GetFiles(fp, "*_hd.*").Length : -1;
+                Check(r == 1 && r0 == 1 && part >= 0 && r2 == 0 && all > part, "a full drive stops the pack (" + part + " made) with exit 1; with room it carries on to all " + all);
+                try { Directory.Delete(fp, true); } catch { }
+            }
+
+            // 12. [hunt] names from other people's theme.json / livery.json: always a folder of its own, never the one above
+            {
+                string top = Path.Combine(root, "names");
+                Directory.CreateDirectory(top);
+                var bad = new List<string>();
+                foreach (string x in new[] { ". .", " . ", ". . .", "..", "...", "a .", "a. .", "CON", "nul.png", "Com1", "a/../b", "..\\x",
+                                             new string('a', 59) + " b", new string('b', 59) + ".c", "Blue Menus" })
+                {
+                    string c = Files.Clean(x);
+                    if (c == "") continue;   // the callers use a name of their own then
+                    string full;
+                    try { full = Path.GetFullPath(Path.Combine(top, c)); }
+                    catch (Exception e) { bad.Add("\"" + x + "\" -> \"" + c + "\" (" + e.Message + ")"); continue; }
+                    if (!string.Equals(Path.GetDirectoryName(full), top, StringComparison.OrdinalIgnoreCase) || Path.GetFileName(full) != c || Files.Device(c))
+                        bad.Add("\"" + x + "\" -> \"" + c + "\"");
+                }
+                Check(bad.Count == 0 && Files.Clean("Blue Menus") == "Blue Menus", "a cleaned name is always a folder of its own: " + (bad.Count == 0 ? "yes" : string.Join(", ", bad)));
+            }
+
             Console.WriteLine((fails == 0 ? "ALL PASSED" : fails + " FAILED") + " in " + sw.Elapsed.TotalSeconds.ToString("0.0") + " s; files in " + root);
             if (!a.Has("keep")) { try { Directory.Delete(root, true); } catch { } }
             return fails == 0 ? 0 : 1;
         }
         static string Sha2(byte[] b) { using (var s = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(s.ComputeHash(b)); }
+        // [hunt] A PNG of w x h black RGBA texels written straight (rows of zeros deflate to almost nothing).
+        static void ZeroPng(string path, int w, int h)
+        {
+            Func<byte[], uint> crc = delegate (byte[] data)
+            {
+                uint c = 0xFFFFFFFFu;
+                foreach (byte x in data) { c ^= x; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; }
+                return ~c;
+            };
+            Func<uint, byte[]> be = delegate (uint v) { return new[] { (byte)(v >> 24), (byte)(v >> 16), (byte)(v >> 8), (byte)v }; };
+            var ms = new MemoryStream();
+            Action<string, byte[]> chunk = delegate (string type, byte[] data)
+            {
+                var td = Encoding.ASCII.GetBytes(type).Concat(data).ToArray();
+                ms.Write(be((uint)data.Length), 0, 4); ms.Write(td, 0, td.Length); ms.Write(be(crc(td)), 0, 4);
+            };
+            ms.Write(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }, 0, 8);
+            chunk("IHDR", be((uint)w).Concat(be((uint)h)).Concat(new byte[] { 8, 6, 0, 0, 0 }).ToArray());
+            var z = new MemoryStream();
+            z.WriteByte(0x78); z.WriteByte(0x01);
+            long n = (long)h * (1 + (long)w * 4);
+            using (var df = new DeflateStream(z, CompressionMode.Compress, true))
+            {
+                var row = new byte[1 + w * 4];
+                for (int y = 0; y < h; y++) df.Write(row, 0, row.Length);
+            }
+            z.Write(be((uint)((n % 65521) << 16 | 1)), 0, 4);   // Adler-32 of n zeros: a = 1, b = n
+            chunk("IDAT", z.ToArray());
+            chunk("IEND", new byte[0]);
+            File.WriteAllBytes(path, ms.ToArray());
+        }
         static double Cover(byte[] p) { long c = 0, n = p.Length / 4; for (long i = 0; i < n; i++) if (p[i * 4 + 3] >= 128) c++; return (double)c / n; }
     }
 }

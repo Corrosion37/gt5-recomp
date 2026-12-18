@@ -9,6 +9,37 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 17 Dec 2026
 
+🏷️ Released as **v0.1.252**
+
+🔧 **Fixes for the new things in v0.1.248**
+Found by reading all of that code again, piece by piece. Still not run in a game here.
+
+- **Save profiles (if you made a second profile, read this).** Switching to a new profile also put aside three of the game's own files with the save: a game update's EBOOT.BIN, the DLC vouchers and the add-on list. After the switch the game could start without its update or its DLC. Profiles and backups now leave those files alone, and the launcher puts back any that were put aside the next time it starts or before Play. Nothing was deleted: they were inside the other profile.
+- Save profiles: a switch is no longer refused for good once a replay folder grew past the backup limit, and a profile or mod profile name that starts with a dash works.
+- **New Game+** and **Shuffle the prize cars too** now keep their save backup until you delete it. Before, ten later changes could push it out.
+- **Pink slips:** a player who joins into the seat of the winner who left can't see or take the car's code; a second "Give my car" after a failed post can't give away another car; the driver who lost sees the car code while it waits to be taken; changing the car means both say again who won. Give my car also works when the car is still the one you raced with: the launcher asks you to pick another car in the game first.
+- **Cars by code:** a made-up file can no longer take over the code of a car other players share.
+- **Laps to Discord** no longer posts a lap driven with a car mod that changes how cars drive (engine swap, power, weight), with your own tyre grip settings, or by the autopilot. Those laps are still listed, greyed, with the reason.
+- **Mod, livery and theme zips, and texture packs** from other people are read more carefully: only plain file names inside the mod's own folder, a limit on unpacked size, pictures checked before they are read, liveries no bigger than the game takes (8192 a side), nothing half installed when a zip is bad.
+- **HD pack maker:** stops cleanly with a plain sentence when the drive fills up, and a failed Real-ESRGAN run goes the built-in way as the window says.
+- **Wide HUD** works again on game versions where some of the race display's parts aren't found.
+- Sector times and fuel per lap start fresh when you restart or start another race. The pedals display is exactly where it used to be when you haven't moved it.
+- Saved picture looks are read safely, and the log no longer fills while you drag HUD pieces. A colour look chosen with Vulkan now says in the log that it needs DirectX 12; the framed-copy rows are greyed with Vulkan.
+- Watching a B-Spec race with the light mode no longer turns the 30 fps mod's frame rate into 60 afterwards.
+- **Find my best settings:** Undo goes back to before the first Apply and keeps what you changed later.
+- Career window: if the paint setting can't be saved, its tick goes back. Engine swap window: a weight written into the mod by hand (like "x0.9") is kept.
+- Texts of the new windows that didn't fit in some languages now fit.
+- Online parties: a member can't make the others' helpers check in over and over.
+
+📖 **New pages for the first questions**
+- The README starts with what this is and what it isn't (where RPCS3 is used and where not), what you need, how long it takes and three install steps. That start is also in Spanish, Portuguese (Brazil), French, Italian, German and Chinese.
+- [Will it run on my PC?](docs/WILL-IT-RUN.md) lists what players got on their hardware, and `check-my-pc.ps1` reads your PC and says what to expect. It installs nothing and doesn't use the internet.
+- [Is it safe?](docs/SAFETY.md) lists every download and where it comes from, and says that a download with the game inside is not from this project.
+- [Compatibility](docs/COMPATIBILITY.md): game copies, mods, wheels and pads, with "not tried" where nobody has said.
+- [Where it is going](docs/ROADMAP.md): the aims in the order players ask for them, what 1.0 would mean and what is not planned.
+- STATUS.md is current again, the FAQ starts with short answers to the questions asked first, and the issue forms ask for your game version and settings.
+- The numbers and device states on these pages come from players' reports and the changelog, not from runs here.
+
 🏷️ Released as **v0.1.251**
 
 🏆 **Levels you set in the save stay set** (Giovana 575)

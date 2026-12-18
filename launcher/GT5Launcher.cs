@@ -1037,6 +1037,8 @@ namespace Gt5Launcher
             { "lp.best", new[] { "Best on the board: {0}", "排行榜最佳：{0}" } },
             { "lp.cars", new[] { "{0} cars", "{0} 辆车" } },
             { "lp.other", new[] { "not the challenge track", "不是挑战赛道" } },
+            { "lp.changed", new[] { "cars changed by a mod or tyre grip", "车辆被模组或轮胎抓地力改动过" } },
+            { "lp.ai", new[] { "the autopilot drove", "自动驾驶开过车" } },
             // Controls
             { "triggers", new[] { "Triggers", "扳机键" } },
             { "triggers.drive", new[] { "Throttle and brake", "油门和刹车" } },
@@ -3851,11 +3853,13 @@ namespace Gt5Launcher
                     var s = new Swap();
                     if (f3.TryGetValue("engine", out o) && o is string) s.Engine = (string)o;
                     if (f3.TryGetValue("engine_sound", out o) && o is string) s.OwnSound = (string)o == kv.Key;
-                    if (f3.TryGetValue("weight", out o) && o != null) s.Weight = Convert.ToString(o, CultureInfo.InvariantCulture);
+                    // A weight in kg is the window's; "x0.9", "+50" or "-50" (written by hand) stays as it is, with the rest:
+                    // the window saves only kg and would drop it.
+                    if (f3.TryGetValue("weight", out o) && o != null && !(o is string)) s.Weight = Convert.ToString(o, CultureInfo.InvariantCulture);
                     var rest = new List<string>();
                     foreach (var fv in f3)
                     {
-                        bool shown = fv.Key == "engine" && s.Engine != "" || fv.Key == "weight" || fv.Key == "engine_sound" && s.OwnSound;
+                        bool shown = fv.Key == "engine" && s.Engine != "" || fv.Key == "weight" && s.Weight != "" || fv.Key == "engine_sound" && s.OwnSound;
                         if (!shown && fv.Value != null)
                             rest.Add(Quote(fv.Key) + ": " + (fv.Value is string ? Quote((string)fv.Value) : Convert.ToString(fv.Value, CultureInfo.InvariantCulture)));
                     }
@@ -3936,6 +3940,8 @@ namespace Gt5Launcher
             if (w != "" && !(double.TryParse(w, NumberStyles.Float, CultureInfo.InvariantCulture, out wd) && wd >= 1 && wd <= 65535))
             { state.Text = string.Format(T.Get("es.badweight"), weight.Text); return; }
             if (e == "" && w == "" && !others.ContainsKey(k)) { state.Text = T.Get("es.empty"); return; }
+            List<string> kept;   // a weight in kg here takes the place of a hand-written one kept with the rest
+            if (w != "" && others.TryGetValue(k, out kept)) kept.RemoveAll(x => x.StartsWith("\"weight\":", StringComparison.Ordinal));
             swaps[k] = new Swap { Engine = e, Weight = w, OwnSound = e != "" && ownSound.Checked };
             Fill();
             state.Text = string.Format(T.Get("cs.added"), k);
@@ -4311,7 +4317,8 @@ namespace Gt5Launcher
         }
 
         // Runs a tool; done gets its answer when it says ok, else the window says why. False: not started.
-        bool Run(List<string> args, bool change, Action<Dictionary<string, object>> done)
+        // failed: the tool ran and refused or failed (the state line says why), for a part whose look ran ahead of it.
+        bool Run(List<string> args, bool change, Action<Dictionary<string, object>> done, Action failed = null)
         {
             if (busy) return false;
             if (change && gameRunning != null && gameRunning()) { state.Text = T.Get("fail.game"); return false; }
@@ -4323,7 +4330,7 @@ namespace Gt5Launcher
             {
                 busy = false;
                 var r = ModTools.Json(o);
-                if (code != 0 || r == null || !ModTools.True(r, "ok")) { state.Text = Why(r, o, e); return; }
+                if (code != 0 || r == null || !ModTools.True(r, "ok")) { state.Text = Why(r, o, e); if (failed != null) failed(); return; }
                 state.Text = "";
                 done(r);
             });
@@ -4455,7 +4462,7 @@ namespace Gt5Launcher
             {
                 Saved(r);
                 quiet = true; paint.Checked = ModTools.True(r, "keep_paint"); quiet = false;
-            });
+            }, delegate { quiet = true; paint.Checked = !on; quiet = false; ReadPaint(); });   // the tool refused: as the save has it
             if (!started) { quiet = true; paint.Checked = !on; quiet = false; }   // refused before it ran
         }
 
@@ -5276,6 +5283,32 @@ namespace Gt5Launcher
         {
             try { return File.Exists(Path.Combine(Folder(P), "switch.json")); } catch { return false; }
         }
+        // The game's own files (the update's EBOOT.BIN, the DLC vouchers, the add-on list) that an older version put aside
+        // in a profile with the save while the game has none: the script's "repair" puts them back.
+        public static bool GameFilesAside(Paths P)
+        {
+            try
+            {
+                if (!Directory.Exists(Folder(P))) return false;
+                foreach (string pd in Directory.GetDirectories(Folder(P), "p*"))
+                {
+                    string ud = Path.Combine(pd, "usrdir");
+                    if (!Directory.Exists(ud)) continue;
+                    foreach (string t in Directory.GetDirectories(ud))
+                    {
+                        string live = Path.Combine(P.Gt5, "hdd0", "game", Path.GetFileName(t), "USRDIR");
+                        if (!Directory.Exists(live)) continue;
+                        if (File.Exists(Path.Combine(t, "EBOOT.BIN")) && !File.Exists(Path.Combine(live, "EBOOT.BIN"))) return true;
+                        if (Directory.Exists(Path.Combine(t, "vou")) && !Directory.Exists(Path.Combine(live, "vou"))) return true;
+                        // addon_installed.txt, mod_installed.txt (Master Mod): save_backup.game_child's "*_installed.txt"
+                        foreach (string f in Directory.GetFiles(t, "*_installed.txt"))
+                            if (!File.Exists(Path.Combine(live, Path.GetFileName(f)))) return true;
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
         // How many profiles there are, and the name of the one in the game (0 and "" before the first one is made).
         public static int Read(Paths P, out string active)
         {
@@ -5438,8 +5471,8 @@ namespace Gt5Launcher
             if (gameRunning != null && gameRunning()) { state.Text = T.Get("fail.game"); return; }
             busy = true; Draw();
             state.Text = T.Get("sp.working");
-            args.Insert(0, SaveProfiles.Script(P));
-            args.Add("--json");
+            // "--" first: a name that starts with "-" ("-Testing-") is a name, not an option the script refuses.
+            args.InsertRange(0, new[] { SaveProfiles.Script(P), "--json", "--" });
             ModTools.Run(this, P, args, delegate (int code, string o, string e)
             {
                 busy = false;
@@ -5535,14 +5568,19 @@ namespace Gt5Launcher
         {
             var line = new Label { ForeColor = Look.Dim, AutoSize = true, Location = new Point(x, y), MaximumSize = new Size(700 - x, 0),
                                    Font = Look.F(10f, FontStyle.Regular), Visible = false };
-            var open = new FlatButton(T.Get("sp.button"), Look.Panel, Look.NavHot) { Location = new Point(x, y + 26), Size = new Size(170, 32), Visible = false };
+            var open = new FlatButton(T.Get("sp.button"), Look.Panel, Look.NavHot) { Location = new Point(x, y + 26), Size = new Size(200, 32), Visible = false };
             open.Click += delegate { OpenSaveProfiles(); };
             p.Controls.Add(line); p.Controls.Add(open);
             return delegate
             {
                 string active;
                 bool show = SaveProfiles.Read(P, out active) > 1;
-                if (show) line.Text = string.Format(T.Get("sp.play"), active);
+                if (show)
+                {
+                    line.Text = string.Format(T.Get("sp.play"), active);
+                    // A long name (32 letters) or a longer language takes two lines: the button goes under them.
+                    open.Top = y + Math.Max(26, line.GetPreferredSize(new Size(700 - x, 0)).Height + 6);
+                }
                 line.Visible = open.Visible = show;
             };
         }
@@ -5551,7 +5589,23 @@ namespace Gt5Launcher
         // launcher's start and before Play (then: what to do once it is done). Never while the game runs on it.
         void FinishProfileSwitch(Action then)
         {
-            if (!SaveProfiles.Unfinished(P)) { if (then != null) then(); return; }
+            if (!SaveProfiles.Unfinished(P))
+            {
+                // At the start: the game's own files an older version put aside with a save go back, quietly (a line in
+                // the problem report's log).
+                if (then == null && !GameRunning() && !running && SaveProfiles.GameFilesAside(P) && ModTools.Ready(P, SaveProfiles.Script(P)))
+                    ModTools.Run(this, P, new List<string> { SaveProfiles.Script(P), "repair", "--json" }, delegate (int code, string o, string e)
+                    {
+                        var r = ModTools.Json(o);
+                        object b;
+                        var list = new List<string>();
+                        if (r != null && r.TryGetValue("back", out b) && b is System.Collections.IEnumerable && !(b is string))
+                            foreach (object x in (System.Collections.IEnumerable)b) list.Add(Convert.ToString(x, CultureInfo.InvariantCulture));
+                        if (list.Count > 0) ProblemReport.Log(P, "save profiles: the game's own files put back from a profile: " + string.Join(", ", list.ToArray()));
+                    });
+                if (then != null) then();
+                return;
+            }
             if (GameRunning() || running || !ModTools.Ready(P, SaveProfiles.Script(P))) { status.Text = T.Get("sp.unfinished"); return; }
             status.Text = T.Get("sp.working");
             ModTools.Run(this, P, new List<string> { SaveProfiles.Script(P), "repair", "--json" }, delegate (int code, string o, string e)
@@ -6144,7 +6198,7 @@ namespace Gt5Launcher
             y += 44;
             Controls.Add(new Label { Text = T.Get("mp.friend"), AutoSize = true, ForeColor = Look.Text, Location = new Point(x, y + 4) });
             friend = new TextBox { MaxLength = 4000, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle,
-                                   Location = new Point(x + 200, y), Width = 390 };
+                                   Location = new Point(x + 215, y), Width = 375 };   // 215: German's label is 205 px
             Controls.Add(friend);
             compare = new FlatButton(T.Get("mp.compare"), Look.Panel, Look.NavHot) { Location = new Point(x + 600, y - 2), Size = new Size(120, 30) };
             compare.Click += delegate { Compare(); };
@@ -6169,10 +6223,11 @@ namespace Gt5Launcher
             y += 128;
             Controls.Add(new Label { Text = T.Get("mp.name"), AutoSize = true, ForeColor = Look.Text, Location = new Point(x, y + 4) });
             name = new TextBox { MaxLength = 40, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle,
-                                 Location = new Point(x + 200, y), Width = 260 };
+                                 Location = new Point(x + 215, y), Width = 215 };
             name.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Save(); } };
             Controls.Add(name);
-            save = new FlatButton(T.Get("mp.save"), Look.Panel, Look.NavHot) { Location = new Point(x + 470, y - 2), Size = new Size(250, 30) };
+            // 280: French's "Save the mods that are on now" is 255 px
+            save = new FlatButton(T.Get("mp.save"), Look.Panel, Look.NavHot) { Location = new Point(x + 440, y - 2), Size = new Size(280, 30) };
             save.Click += delegate { Save(); };
             Controls.Add(save);
             y += 36;
@@ -6191,15 +6246,17 @@ namespace Gt5Launcher
 
         string Script() { return Path.Combine(P.Gt5, "scripts", "mod_profile.py"); }
 
-        // mod_profile.py with the mods that are on now as the launcher has them (--on, one each; --on "" for none).
-        void Run(List<string> args, Action<Dictionary<string, object>, string> done)
+        // mod_profile.py with the mods that are on now as the launcher has them (--on=<folder>, one each; --on= for none),
+        // then "--" and the command: a profile name or a folder that starts with "-" is not taken for an option.
+        void Run(List<string> args, Action<Dictionary<string, object>, string> done, params string[] opts)
         {
-            var a = new List<string> { Script() };
-            a.AddRange(args);
-            a.Add("--json");
+            var a = new List<string> { Script(), "--json" };
+            a.AddRange(opts);
             var on = host.ModsOn();
-            if (on.Count == 0) { a.Add("--on"); a.Add(""); }
-            foreach (string f in on) { a.Add("--on"); a.Add(f); }
+            if (on.Count == 0) a.Add("--on=");
+            foreach (string f in on) a.Add("--on=" + f);
+            a.Add("--");
+            a.AddRange(args);
             working++;
             Action<int, string, string> cb = delegate (int c, string o, string e)
             {
@@ -6315,7 +6372,7 @@ namespace Gt5Launcher
         {
             if (profiles.SelectedIndex < 0 || profiles.SelectedIndex >= rows.Count) return;
             string n = ModTools.Str(rows[profiles.SelectedIndex], "name");
-            Run(new List<string> { "use", n, "--no-settings" }, delegate (Dictionary<string, object> r, string err)
+            Run(new List<string> { "use", n }, delegate (Dictionary<string, object> r, string err)
             {
                 if (r == null) { state.Text = string.Format(T.Get("mp.fail"), err); return; }
                 object sw;
@@ -6330,7 +6387,7 @@ namespace Gt5Launcher
                     foreach (object x in (System.Collections.IEnumerable)o) missing.Add(Convert.ToString(x, CultureInfo.InvariantCulture));
                 Again();
                 state.Text = string.Format(T.Get("mp.used"), n) + (missing.Count > 0 ? " " + string.Format(T.Get("mp.used.missing"), string.Join(", ", missing.ToArray())) : "");
-            });
+            }, "--no-settings");
         }
 
         void Delete()
@@ -6949,7 +7006,9 @@ namespace Gt5Launcher
         public static string LapFile(Paths p) { return Path.Combine(p.Gt5, "laps", "laps.txt"); }
         static string Dir(Paths p) { return Path.Combine(p.Root ?? p.Gt5, ".gt5", "laps"); }
 
-        public class Lap { public DateTime When; public int Ms, Cars; public string Course = "", Line = ""; }
+        // Changed / Ai: the game marked the lap (changed=1: a car mod or the tyre grip settings; ai=1: the autopilot
+        // drove): it is listed but never posted.
+        public class Lap { public DateTime When; public int Ms, Cars; public bool Changed, Ai; public string Course = "", Line = ""; }
         class Course { public string Label = "", Name = ""; public bool Reverse; }
 
         readonly Paths P;
@@ -7066,17 +7125,29 @@ namespace Gt5Launcher
                 string f = LapFile(p);
                 if (!File.Exists(f)) return o;
                 string[] lines = File.ReadAllLines(f, Encoding.UTF8);
+                // A mark on any line of a time holds for the time: a replay writes the lap again, unmarked.
+                var changedMs = new HashSet<string>();
+                var aiMs = new HashSet<string>();
+                foreach (string line in lines)
+                {
+                    string[] c = line.Trim().Split('\t');
+                    if (c.Length < 2) continue;
+                    if (Array.IndexOf(c, "changed=1") >= 2) changedMs.Add(c[1]);
+                    if (Array.IndexOf(c, "ai=1") >= 2) aiMs.Add(c[1]);
+                }
                 for (int i = lines.Length - 1; i >= 0 && o.Count < max; i--)
                 {
                     string[] c = lines[i].Trim().Split('\t');
                     DateTime when; int ms;
                     if (c.Length < 2 || !DateTime.TryParse(c[0], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out when) ||
                         !int.TryParse(c[1], NumberStyles.None, CultureInfo.InvariantCulture, out ms) || ms < 5000 || ms > 30 * 60000 || !seen.Add(ms)) continue;
-                    var l = new Lap { When = when, Ms = ms, Line = lines[i].Trim() };
+                    var l = new Lap { When = when, Ms = ms, Line = lines[i].Trim(), Changed = changedMs.Contains(c[1]), Ai = aiMs.Contains(c[1]) };
                     for (int k = 2; k < c.Length; k++)
                     {
                         if (c[k].StartsWith("course=", StringComparison.Ordinal)) l.Course = c[k].Substring(7);
                         else if (c[k].StartsWith("cars=", StringComparison.Ordinal)) int.TryParse(c[k].Substring(5), out l.Cars);
+                        else if (c[k] == "changed=1") l.Changed = true;
+                        else if (c[k] == "ai=1") l.Ai = true;
                     }
                     o.Add(l);
                 }
@@ -7155,9 +7226,11 @@ namespace Gt5Launcher
                 string where = l.Course != "" && courses.TryGetValue(l.Course, out c) ? c.Name : "";
                 if (OtherTrack(l)) where += (where == "" ? "" : " · ") + T.Get("lp.other");
                 if (l.Cars > 1) where += (where == "" ? "" : " · ") + string.Format(T.Get("lp.cars"), l.Cars);
+                if (l.Changed) where += (where == "" ? "" : " · ") + T.Get("lp.changed");
+                if (l.Ai) where += (where == "" ? "" : " · ") + T.Get("lp.ai");
                 it.SubItems.Add(where);
                 it.SubItems.Add(posted.Contains(l.Line) ? T.Get("lp.posted") : "");
-                if (OtherTrack(l)) it.ForeColor = Look.Dim;
+                if (OtherTrack(l) || l.Changed || l.Ai) it.ForeColor = Look.Dim;
                 list.Items.Add(it);
             }
             if (list.Items.Count > 0) list.Items[0].Selected = true;
@@ -7181,7 +7254,7 @@ namespace Gt5Launcher
         void Enable()
         {
             var l = Selected();
-            post.Enabled = busy == 0 && token != "" && l != null && challenge != null && sure.Checked && !OtherTrack(l);
+            post.Enabled = busy == 0 && token != "" && l != null && challenge != null && sure.Checked && !OtherTrack(l) && !l.Changed && !l.Ai;
             linkBtn.Enabled = unlinkBtn.Enabled = busy == 0;
         }
 
@@ -7314,7 +7387,7 @@ namespace Gt5Launcher
         void Post()
         {
             var l = Selected();
-            if (l == null || challenge == null || OtherTrack(l)) return;
+            if (l == null || challenge == null || OtherTrack(l) || l.Changed || l.Ai) return;
             var body = new Dictionary<string, object> { { "ms", l.Ms }, { "track", PS(challenge, "track") }, { "car", PS(challenge, "car") } };
             Course c;
             if (l.Course != "" && courses.TryGetValue(l.Course, out c) && c.Label != "") body["course"] = c.Label;
@@ -7951,11 +8024,16 @@ namespace Gt5Launcher
         readonly FlatButton offer, put, agree, iWon, theyWon, give, take, off, clear;
         readonly System.Windows.Forms.Timer timer;
         readonly List<Dictionary<string, object>> cars = new List<Dictionary<string, object>>();
+        // Every car in the garage (cars: only those that can be given away now). The car put up is usually the one
+        // raced, so the game's current car by the time it is given: Give looks for it here, and car_share.py then says
+        // to pick another car in the game first (before 17 Dec evening: "isn't in your garage any more. Call it off").
+        readonly List<Dictionary<string, object>> garage = new List<Dictionary<string, object>>();
         List<Dictionary<string, object>> members = new List<Dictionary<string, object>>();
         Dictionary<string, object> slip;
         string release = "", shown = "";
         int me, pending;
         bool asking, oldLobby, haveSave, lobbySaid;
+        string codeLine = "";   // the line with the car code the loser's car left as, while it shows
         public bool Ready { get { return pending == 0 && !asking; } }
         string Script { get { return Path.Combine(P.Gt5, "scripts", "car_share.py"); } }
 
@@ -8097,12 +8175,12 @@ namespace Gt5Launcher
             Run(new List<string> { "list" }, delegate (int c, Dictionary<string, object> r, string o, string e)
             {
                 haveSave = Ok(c, r);
-                cars.Clear();
+                cars.Clear(); garage.Clear();
                 if (!haveSave) { state.Text = Why(r, o, e); }
                 else
                 {
                     release = ModTools.Str(r, "release");
-                    foreach (var car in ModTools.Rows(r, "cars")) if (ModTools.True(car, "can_give")) cars.Add(car);
+                    foreach (var car in ModTools.Rows(r, "cars")) { garage.Add(car); if (ModTools.True(car, "can_give")) cars.Add(car); }
                 }
                 string keep = mine.SelectedItem is KeyValuePair<string, string> ? ((KeyValuePair<string, string>)mine.SelectedItem).Key : MyCar();
                 mine.BeginUpdate();
@@ -8144,6 +8222,32 @@ namespace Gt5Launcher
         void KeepMyCar(string id, string name)
         {
             try { File.WriteAllText(mineFile, new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "slip", ModTools.Str(slip, "id") }, { "car", id }, { "name", name } })); }
+            catch { }
+        }
+        // What this PC did with a car for this slip, written the moment it happened (pinkslip.json "given": the code its
+        // car left as; "took": the code it took a car from), or "". With it Give and Take only tell the lobby again:
+        // before 17 Dec evening a second Give after a failed post packed another car of the same name, and a second Take
+        // after the car came only said the code was used up, so the slip never finished.
+        string Noted(string key)
+        {
+            try
+            {
+                var d = new JavaScriptSerializer().DeserializeObject(File.ReadAllText(mineFile)) as Dictionary<string, object>;
+                if (slip != null && ModTools.Str(d, "slip") != "" && ModTools.Str(d, "slip") == ModTools.Str(slip, "id")) return ModTools.Str(d, key);
+            }
+            catch { }
+            return "";
+        }
+        void Note(string slipId, string key, string value)
+        {
+            try
+            {
+                Dictionary<string, object> d = null;
+                try { d = new JavaScriptSerializer().DeserializeObject(File.ReadAllText(mineFile)) as Dictionary<string, object>; } catch { }
+                if (d == null || ModTools.Str(d, "slip") != slipId) d = new Dictionary<string, object> { { "slip", slipId } };
+                d[key] = value;
+                File.WriteAllText(mineFile, new JavaScriptSerializer().Serialize(d));
+            }
             catch { }
         }
 
@@ -8233,18 +8337,29 @@ namespace Gt5Launcher
         void Give()
         {
             var my = Sub("cars", me);
+            string winner = NameOf(SlotOf("winner"));
+            string given = Noted("given");
+            if (given.Length == 6)
+            {   // the car left already: only the code goes to the lobby again
+                state.Text = "";
+                Lobby("handover", new Dictionary<string, object> { { "car_code", given } },
+                      ok => { if (!ok) state.Text = string.Format(T.Get("slip.nopost"), given, winner); });
+                return;
+            }
             string id = MyCar(), name = ModTools.Str(my, "name");
-            var car = cars.Find(c => ModTools.Str(c, "id") == id && ModTools.Str(c, "name") == name) ?? cars.Find(c => ModTools.Str(c, "name") == name);
+            // By the name alone only when this PC has no note of which car it put up (another PC, a fresh install).
+            var car = garage.Find(c => ModTools.Str(c, "id") == id && ModTools.Str(c, "name") == name) ?? (id == "" ? cars.Find(c => ModTools.Str(c, "name") == name) ?? garage.Find(c => ModTools.Str(c, "name") == name) : null);
             if (my == null || car == null) { state.Text = T.Get("slip.notmine"); return; }
             if (gameRunning != null && gameRunning()) { state.Text = T.Get("fc.game"); return; }
-            string winner = NameOf(SlotOf("winner"));
             if (!Sure(string.Format(T.Get("slip.ask.give"), name, winner))) return;
             state.Text = T.Get("gh.sending");
+            string slipId = ModTools.Str(slip, "id");
             Run(new List<string> { "upload", ModTools.Str(car, "id"), "--give" }, delegate (int c, Dictionary<string, object> r, string o, string e)
             {
                 string carCode = Ok(c, r) ? ModTools.Str(r, "code") : "";
                 if (carCode.Length != 6) { state.Text = Why(r, o, e); return; }
                 state.Text = "";
+                Note(slipId, "given", carCode);
                 Lobby("handover", new Dictionary<string, object> { { "car_code", carCode } },
                       ok => { if (!ok) state.Text = string.Format(T.Get("slip.nopost"), carCode, winner); });
                 Fill();
@@ -8256,11 +8371,15 @@ namespace Gt5Launcher
             var their = Sub("cars", Other());
             string carCode = ModTools.Str(slip, "code");
             if (their == null || carCode.Length != 6) return;
+            if (Noted("took") == carCode) { Lobby("got", null, null); return; }   // the car came already: only tell the lobby
             if (gameRunning != null && gameRunning()) { state.Text = T.Get("fc.game"); return; }
             state.Text = T.Get("fc.fetching");
+            string slipId = ModTools.Str(slip, "id");
             Run(new List<string> { "download", carCode, "--expect", ModTools.Str(their, "name") }, delegate (int c, Dictionary<string, object> r, string o, string e)
             {
-                if (!Ok(c, r)) { state.Text = Why(r, o, e); return; }
+                // "again": this PC took this very car already (its got didn't reach the lobby): say so to the lobby now
+                if (!Ok(c, r)) { state.Text = Why(r, o, e); if (ModTools.Str(r, "why") == "again") Lobby("got", null, null); return; }
+                Note(slipId, "took", carCode);
                 var car = r.ContainsKey("car") ? r["car"] as Dictionary<string, object> : null;
                 state.Text = string.Format(T.Get("slip.took"), ModTools.Str(car, "name"), ModTools.Str(r, "id"));
                 Lobby("got", null, null);
@@ -8310,10 +8429,18 @@ namespace Gt5Launcher
                 said.Text = saidIt ? string.Format(T.Get("slip.st.said"), NameOf(s), NameOf(other)) : T.Get("slip.st.racing");
             }
             else if (st == "decided") said.Text = winner == me ? string.Format(T.Get("slip.st.won"), NameOf(other)) : string.Format(T.Get("slip.st.lost"), NameOf(winner));
-            else if (st == "handed") said.Text = winner == me ? string.Format(T.Get("slip.st.handed"), NameOf(other)) : string.Format(T.Get("slip.st.gave"), NameOf(winner));
+            else if (st == "handed")
+            {
+                said.Text = winner == me ? string.Format(T.Get("slip.st.handed"), NameOf(other)) : string.Format(T.Get("slip.st.gave"), NameOf(winner));
+                // The loser has the code too: the lobby shows it only to the member who won, and one who dropped out of the
+                // party for more than 2 minutes comes back as a new member without it (17 Dec): it can go to them another way.
+                string given = winner != me ? Noted("given") : "";
+                if (given.Length == 6 && state.Text == "") state.Text = codeLine = string.Format(T.Get("fc.line"), ModTools.Str(Sub("cars", me), "name"), given);
+            }
             else if (st == "done") said.Text = string.Format(T.Get("slip.st.done"), NameOf(winner));
             else if (st == "off") said.Text = ModTools.Str(slip, "why") == "left" ? string.Format(T.Get("slip.st.left"), NameOf(SlotOf("by"))) : T.Get("slip.st.off");
             else if (st == "disputed") said.Text = T.Get("slip.st.disputed");
+            if (st != "handed" && codeLine != "" && state.Text == codeLine) state.Text = "";
             bool racingSaid = st == "racing" && Sub2("said") != null && Sub2("said").ContainsKey(me.ToString(CultureInfo.InvariantCulture));
             Vis(offer, live && Finished, !busy && haveSave);
             Vis(put, live && Mine && (st == "offered" || st == "set"), !busy && haveSave);
@@ -8322,7 +8449,7 @@ namespace Gt5Launcher
             Vis(theyWon, live && Mine && st == "racing", !busy && !racingSaid);
             Vis(give, live && Mine && st == "decided" && winner != me, !busy);
             Vis(take, live && Mine && st == "handed" && winner == me, !busy);
-            Vis(off, live && Mine && !Finished && st != "handed", !busy);
+            Vis(off, live && Mine && !Finished && st != "handed" && !(st == "decided" && winner != me && Noted("given") != ""), !busy);   // not once the car left
             Vis(clear, live && slip != null && Finished && Mine, !busy);
             who.Enabled = live && Finished && !busy;
             mine.Enabled = live && (Finished || (Mine && (st == "offered" || st == "set"))) && !busy;
@@ -11222,7 +11349,9 @@ namespace Gt5Launcher
         // the Vulkan menu's first stage); take a key out when Vulkan gains that feature.
         static readonly string[] VulkanLacks = { "LD_FG_METHOD", "GT5_FSR_UP_VERSION", "LD_FRAMEGEN_MULT", "LD_SHADERS", "GT5_PREPARE_SHADERS", "LD_REFLECTIONS",
                                                  "GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM", "GT5_LOOK_PIXELS",
-                                                 "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX", "GT5_LOOK_FILE" };
+                                                 "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX", "GT5_LOOK_FILE",
+                                                 // [hunt] framed copies: of Photo Mode's photos and F8 screenshots, both DirectX 12 only
+                                                 "GT5_PHOTO_CROP", "GT5_PHOTO_BORDER", "GT5_PHOTO_CAPTION" };
         // New shaders (LD_SHADERS) when not chosen ("" = this): false = wait for them, true = build in the background.
         // The game has the same constant (gt5_settings.h, GT5_SHADERS_BG_DEFAULT): flip both together.
         static readonly bool ShadersBgDefault = true;
@@ -18796,6 +18925,51 @@ namespace Gt5Launcher
             return a;
         }
 
+        // Undo's file (GT5\..\.gt5\tune-undo.txt): a line per setting Apply may write, tab separated: its name, its value
+        // before the window's first Apply, and the value Apply left.
+        public static string UndoText(IEnumerable<string> keys, Func<string, string> before, Func<string, string> after, string when)
+        {
+            var sb = new StringBuilder("# GT5 launcher: the settings before Find my best settings, " + when + " (name, before, after)\r\n");
+            foreach (string k in keys) sb.Append(k).Append('\t').Append(before(k) ?? "").Append('\t').Append(after(k) ?? "").Append("\r\n");
+            return sb.ToString();
+        }
+
+        // The values before, from Undo's file (a second Apply in the same window keeps them).
+        public static Dictionary<string, string> UndoBefore(IEnumerable<string> lines)
+        {
+            var d = new Dictionary<string, string>();
+            foreach (string raw in lines)
+            {
+                if (raw.StartsWith("#")) continue;
+                string[] f = raw.TrimEnd('\r').Split('\t');
+                if (f.Length >= 2 && f[0] != "") d[f[0]] = f[1];
+            }
+            return d;
+        }
+
+        // What Undo puts back: each setting as it was before, except one changed since Apply (on a page here or in the
+        // game's menu), which stays as it is now (kept lists those). The Detail step always goes back: the launcher then
+        // works out again whether it still holds. A file with no "after" values (the first launcher with this window)
+        // puts everything back.
+        public static List<KeyValuePair<string, string>> UndoPlan(IEnumerable<string> lines, ICollection<string> keys,
+                                                                   Func<string, string> now, List<string> kept)
+        {
+            var l = new List<KeyValuePair<string, string>>();
+            foreach (string raw in lines)
+            {
+                if (raw.StartsWith("#")) continue;
+                string[] f = raw.TrimEnd('\r').Split('\t');
+                if (f.Length < 2 || !keys.Contains(f[0])) continue;
+                if (f.Length >= 3 && f[0] != "GT5_DETAIL" && (now(f[0]) ?? "") != f[2])
+                {
+                    if (kept != null) kept.Add(f[0]);
+                    continue;
+                }
+                l.Add(new KeyValuePair<string, string>(f[0], f[1]));
+            }
+            return l;
+        }
+
         // The list: every suggested value that differs from what is set now, in the order of Keys.
         public static List<TuneChange> Changes(TuneAdvice a, Func<string, string> cur)
         {
@@ -19309,10 +19483,11 @@ namespace Gt5Launcher
         int AddTuneButton(Panel p, int y)
         {
             var b = new FlatButton(T.Get("tune.button"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(0, y), Size = new Size(230, 34) };
+            b.Width = Math.Min(330, Math.Max(230, b.GetPreferredSize(Size.Empty).Width + 12));   // pt-br's name is longer
             b.Click += delegate { OpenTune(); };
             p.Controls.Add(b);
             var l = new Label { Text = T.Get("tune.button.help"), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular),
-                                Location = new Point(244, y + 1), MaximumSize = new Size(700 - 244, 0), AutoSize = true };
+                                Location = new Point(b.Right + 14, y + 1), MaximumSize = new Size(700 - b.Right - 14, 0), AutoSize = true };
             p.Controls.Add(l);
             return y + Math.Max(34, l.PreferredHeight) + 14;
         }
@@ -19335,8 +19510,11 @@ namespace Gt5Launcher
             return pc;
         }
 
+        bool tuneApplied;   // the open window has applied something: a second Apply keeps Undo's values from before the first
+
         TuneForm TuneWindow()
         {
+            tuneApplied = false;
             string log = Path.Combine(P.Logs, "play.err");
             TuneRun run = TuneLog.ReadFile(log);
             // The drive belongs to the settings it ran with: settings.bat written after the game last wrote its log
@@ -19373,10 +19551,11 @@ namespace Gt5Launcher
         {
             if (shots) return;
             var keys = TuneTouched();
-            var before = new StringBuilder("# GT5 launcher: the settings before Find my best settings, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + "\r\n");
-            foreach (string k in keys) before.Append(k).Append('\t').Append(S.Get(k)).Append("\r\n");
             var old = new Dictionary<string, string>();
             foreach (string k in keys) old[k] = S.Get(k);
+            // A second Apply in the same window (the rows left, or the other list): Undo still goes back to before the first.
+            Dictionary<string, string> first = null;
+            if (tuneApplied) try { first = TuneRules.UndoBefore(File.ReadAllLines(TuneUndoFile(), Encoding.UTF8)); } catch { }
             // A Detail step first (it writes its own rows, as the Detail list does), then each ticked change; a row the
             // step wrote whose change was left unticked goes back to what it was (the step then shows as Custom).
             TuneChange det = ticked.Find(delegate (TuneChange c) { return c.Key == "GT5_DETAIL"; });
@@ -19403,7 +19582,11 @@ namespace Gt5Launcher
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(TuneUndoFile()));
-                File.WriteAllText(TuneUndoFile(), before.ToString(), new UTF8Encoding(false));
+                string text = TuneRules.UndoText(keys, delegate (string k) { return first != null && first.ContainsKey(k) ? first[k] : old[k]; },
+                                                 delegate (string k) { return S.Get(k); },
+                                                 DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+                File.WriteAllText(TuneUndoFile(), text, new UTF8Encoding(false));
+                tuneApplied = true;
             }
             catch { }
             ProblemReport.Log(P, "tune: applied " + string.Join(", ", ticked.ConvertAll<string>(delegate (TuneChange c) { return c.Key + "=" + c.To; }).ToArray()));
@@ -19417,17 +19600,14 @@ namespace Gt5Launcher
             try
             {
                 if (!File.Exists(f)) return false;
-                foreach (string raw in File.ReadAllLines(f, Encoding.UTF8))
-                {
-                    if (raw.StartsWith("#")) continue;
-                    int t = raw.IndexOf('\t');
-                    if (t <= 0) continue;
-                    string k = raw.Substring(0, t);
-                    if (TuneTouched().Contains(k)) S.Set(k, raw.Substring(t + 1));
-                }
+                // A setting changed since Apply (on a page here, or in the game's menu) stays as it is now.
+                var kept = new List<string>();
+                foreach (var kv in TuneRules.UndoPlan(File.ReadAllLines(f, Encoding.UTF8), TuneTouched(), delegate (string k) { return S.Get(k); }, kept))
+                    S.Set(kv.Key, kv.Value);
                 SaveQuiet();
                 File.Delete(f);
-                ProblemReport.Log(P, "tune: undone");
+                tuneApplied = false;
+                ProblemReport.Log(P, "tune: undone" + (kept.Count > 0 ? " (changed since, kept as they are: " + string.Join(", ", kept.ToArray()) + ")" : ""));
                 RefreshControls();
                 return true;
             }
@@ -22616,8 +22796,8 @@ namespace Gt5Launcher
             if (lbl == null || lbl.IsDisposed) return;
             var a = new List<string> { ProfileScript(), "code", "--json" };
             var on = ModsOn();
-            if (on.Count == 0) { a.Add("--on"); a.Add(""); }
-            foreach (var f in on) { a.Add("--on"); a.Add(f); }
+            if (on.Count == 0) a.Add("--on=");
+            foreach (var f in on) a.Add("--on=" + f);   // =: a folder that starts with "-" is not taken for an option
             Action<int, string, string> cb = delegate (int c, string o, string e)
             {
                 if (lbl.IsDisposed) return;

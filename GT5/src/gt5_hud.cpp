@@ -305,7 +305,7 @@ void make_targets()
         int root = -1;
         for (int r = 0; r < kRoots; r++)
             if (!strcmp(k_root_name[r], in->widget)) root = r;
-        if (root < 0) continue;
+        if (root < 0 || !s_root_at[root]) continue;   // not found in this executable: that piece stays as the game has it
         if (!in->child[0]) add_target(root, nullptr, 0, p);
         for (const char* c : in->child)
             if (c) add_target(root, c, 0, p);
@@ -391,6 +391,7 @@ Gt5HudEdit s_edit[HUDLAY_PIECES_MAX];   // [hudlay] what is in force (copied whe
 uint32_t s_edit_gen;
 std::atomic<uint32_t> s_seen{0};         // [hudlay] the pieces whose widget was there at the last update
 std::atomic<uint32_t> s_seen_any{0};     // ... at any update so far
+uint32_t s_reach;                        // [hudlay] the pieces whose widget this executable lets us reach (set at start)
 
 // In the implementation object: bytes, the same on every release.
 const uint32_t kImplDisplay = 4;         // the race display's shared state (a handle: *handle = the state)
@@ -588,7 +589,7 @@ void place_pieces(ppu_context* ctx, uint32_t self)
     const bool lay = one && s_lay_any.load(std::memory_order_relaxed);
     if (!(shift > 0.0f) && !lay && !s_active) return;
     uint32_t root[kRoots], child[48];
-    for (int r = 0; r < kRoots; r++) root[r] = rd32(impl + s_root_at[r]);
+    for (int r = 0; r < kRoots; r++) root[r] = s_root_at[r] ? rd32(impl + s_root_at[r]) : 0;   // 0: not in this executable
     int n_row = 0;
     uint32_t widget[sizeof s_t / sizeof s_t[0]];
     uint32_t seen = 0;
@@ -599,7 +600,8 @@ void place_pieces(ppu_context* ctx, uint32_t self)
         else if (t.name_ea && ptr_ok(root[t.root])) {
             call_ui(ctx, s_find_child, root[t.root], t.name_ea);
             widget[i] = (uint32_t)ctx->gpr[3];
-            if (t.root == R_PARETTE && ptr_ok(widget[i]) && n_row < 48) child[n_row++] = widget[i];
+            // the row's parts the edges move, as before ([hudlay]'s G bar may sit deeper: not used to find the parent)
+            if (t.root == R_PARETTE && t.side && ptr_ok(widget[i]) && n_row < 48) child[n_row++] = widget[i];
         }
         if (t.piece >= 0 && ptr_ok(widget[i])) seen |= 1u << t.piece;
     }
@@ -713,11 +715,16 @@ uint32_t toc_with(uint32_t ea, uint32_t value)
 // with lis / addi), a call of the game's search for a widget by name, its answer stored (stw r3,at(rX)). "InfoRight"
 // is named once in the executable, the others are asked for a few instructions before and after it (all seven in the
 // five executables: Panel, Parette, Info, InfoLeft, InfoRight, MapClip, WongWay, in that order).
+// The edges (GT5_HUD_WIDE) need only the four they always needed (InfoLeft, InfoRight, MapClip, Parette): a release
+// where Info, Panel or WongWay isn't found keeps GT5_HUD_WIDE as before, and [hudlay] leaves those pieces alone.
+bool root_needed(int r) { return r == R_INFOLEFT || r == R_INFORIGHT || r == R_MAPCLIP || r == R_PARETTE; }
 bool find_places()
 {
     const uint32_t name = gt5_find_string("InfoRight", 0);
     uint32_t ref[64];
     const int n = name ? gt5_find_refs(name, ref, 64) : 0;
+    uint32_t enough[kRoots] = {};             // the first answer with the four the edges need, if none has all seven
+    Lifted enough_find = nullptr;
     for (int i = 0; i < n && i < 64; i++) {
         const uint32_t toc = (rd32(ref[i]) >> 26) == 32 ? toc_with(ref[i], name) : 0;
         uint32_t find = 0;
@@ -740,12 +747,26 @@ bool find_places()
             }
         }
         s_find_child = lifted(find);
-        bool all = s_find_child != nullptr;
-        for (int r = 0; r < kRoots; r++) all &= s_root_at[r] != 0;
+        bool all = s_find_child != nullptr, needed = s_find_child != nullptr;
+        for (int r = 0; r < kRoots; r++) {
+            all &= s_root_at[r] != 0;
+            if (root_needed(r)) needed &= s_root_at[r] != 0;
+        }
         if (all) return true;
+        if (needed && !enough_find) {
+            memcpy(enough, s_root_at, sizeof enough);
+            enough_find = s_find_child;
+        }
         memset(s_root_at, 0, sizeof s_root_at);
     }
-    return false;
+    if (!enough_find) return false;
+    memcpy(s_root_at, enough, sizeof s_root_at);
+    s_find_child = enough_find;
+    for (int r = 0; r < kRoots; r++)
+        if (!s_root_at[r])
+            fprintf(stderr, "[hudlay] the race display's \"%s\" isn't found in this executable: that piece stays as the game has it\n",
+                    k_root_name[r]);
+    return true;
 }
 
 // Finds all of it; what is missing, or nullptr.
@@ -761,6 +782,10 @@ const char* find_wide()
         t.name_ea = name_or_tail(t.child);
         if (!t.name_ea && t.side) return t.child;   // one the edges move: as before, all of them or nothing
     }
+    // [hudlay] the pieces that can be reached: their widget is kept by the object, or its name was found
+    s_reach = 0;
+    for (int i = 0; i < s_nt; i++)
+        if (s_t[i].piece >= 0 && s_t[i].piece < 32 && (!s_t[i].child || s_t[i].name_ea)) s_reach |= 1u << s_t[i].piece;
     ppu_register_function(s_face_opd, face_update);
     ppu_register_function(s_page_opd, page_draw);
     return nullptr;
@@ -826,6 +851,10 @@ extern "C" int gt5_hud_found(void)
 // [hudlay] The layout's pieces of the game's whose widget was there at the last update of the race display (bit = piece
 // index), and those seen at any update since the start (the menu greys the others).
 extern "C" uint32_t gt5_hud_pieces_seen(int ever) { return ever ? s_seen_any.load() : s_seen.load(); }
+
+// [hudlay] The layout's pieces of the game's that this executable lets us reach (bit = piece index); 0 when the race
+// display itself isn't found. The menu offers only these.
+extern "C" uint32_t gt5_hud_pieces_reach(void) { return s_face_opd && !s_wide_missing ? s_reach : 0; }
 
 // Called once when the executable is loaded (gt5_cockpit.cpp).
 extern "C" void gt5_hud_start(void)

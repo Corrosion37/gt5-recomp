@@ -8,7 +8,8 @@
 The save is in two places, and a backup holds both, so they always match:
   GT5/gamedata/dev_hdd0/home/00000001/savedata/<title>-GAME (and -BKUP)   the save file the game shows on its screen
   GT5/hdd0/game/<title>/USRDIR/db, replay, car, pace, course, ...          the garage, replays, ghosts, tracks
-The game's own data in USRDIR (PDIPFS..., a mod's lists) is not part of the save and is left out and left alone.
+The game's own data in USRDIR (PDIPFS..., a mod's lists, the update's EBOOT.BIN, the DLC vouchers in vou) is not part
+of the save and is left out and left alone.
 
 "backup" is safe while the game runs (it only reads). install_mod.ps1 makes one with --auto before a mod for the
 game's files goes on or comes off, since a save made with a mod may not load without it. Backups made with --auto
@@ -48,6 +49,15 @@ def skip_child(name):
             or ".backup-" in low or low.endswith((".restoring", ".old-restore")))
 
 
+def game_child(name):
+    """A child of USRDIR itself that is the game's, shared by every save: the update's executable (EBOOT.BIN, which
+    update_exe.ps1 makes the game from), the DLC vouchers (vou) and the add-on list (addon_installed.txt, which
+    install_mod.ps1 and the game read). Older versions took them into backups and save profiles with the save, so a
+    switch to a new profile took them out of the game. Only at the top of USRDIR: deeper down a name is the save's."""
+    low = name.lower()
+    return low in ("eboot.bin", "vou") or low.endswith("_installed.txt")
+
+
 def tree_size(p):
     return sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.is_dir() else p.stat().st_size
 
@@ -68,7 +78,7 @@ def save_parts(gt5):
             if not usr.is_dir():
                 continue
             for c in sorted(usr.iterdir()):
-                if skip_child(c.name):
+                if skip_child(c.name) or game_child(c.name):
                     continue
                 if tree_size(c) > MAX_PART:
                     left.append(f"{g.name}/{c.name}")
@@ -170,9 +180,15 @@ def target_of(gt5, name):
     gt5 = Path(gt5)
     if len(bits) == 2 and bits[0] == "savedata":
         return gt5 / "gamedata" / "dev_hdd0" / "home" / "00000001" / "savedata" / bits[1]
-    if len(bits) == 3 and bits[0] == "usrdir" and not skip_child(bits[2]):
+    if len(bits) == 3 and bits[0] == "usrdir" and not skip_child(bits[2]) and not game_child(bits[2]):
         return gt5 / "hdd0" / "game" / bits[1] / "USRDIR" / bits[2]
     return None
+
+
+def game_part(name):
+    """A part's name in an older backup's note that is one of the game's own files (game_child): left as it is."""
+    bits = str(name).split("/")
+    return len(bits) == 3 and bits[0] == "usrdir" and game_child(bits[2])
 
 
 def restore(gt5, src):
@@ -184,6 +200,8 @@ def restore(gt5, src):
         raise Fail("game", "Close the game first")
     wanted = {}
     for name in note["parts"]:
+        if game_part(name):
+            continue                                   # a backup made by an older version holds the game's own files
         t = target_of(gt5, str(name))
         if t is None:
             raise Fail("notbackup", "That file isn't a save backup made by this port")
