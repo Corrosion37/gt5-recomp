@@ -132,7 +132,10 @@ void scan_files()
         if (ec) break;
         const std::filesystem::path p = de.path();
         if (!de.is_regular_file(ec) || p.extension() != ".txt") continue;
-        const std::string id = p.stem().string();
+        // [hunt] not stem().string(): it throws on Windows for a letter outside the ANSI code page (a layout file
+        // named in Japanese), which stopped the game; id_ok leaves such a name out.
+        const auto u8 = p.stem().u8string();
+        const std::string id(reinterpret_cast<const char*>(u8.data()), u8.size());
         bool builtin = false;
         for (const Builtin& b : k_builtin) builtin |= !strcmp(b.id, id.c_str());
         if (!builtin && id_ok(id.c_str())) s_files.push_back(id);

@@ -153,7 +153,8 @@ game saved.
    The README there says the rest.
 3. In a paint program, paint on a new layer over the template, then export just your layer, with its
    transparency, as a PNG into the livery's folder (not into `template`), named with the same 16 characters
-   at the start. It may be 1, 2, 4 or 8 times the texture's size. Clear parts keep the game's own texture.
+   at the start. It may be 1, 2, 4 or 8 times the texture's size, up to 8192 pixels a side (the most the
+   game takes). Clear parts keep the game's own texture.
 4. **Make liveries** puts every livery into `GT5\textures\replace\(Liveries made here)`. The game uses it
    from its next start.
 

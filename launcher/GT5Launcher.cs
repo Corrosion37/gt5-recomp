@@ -9472,7 +9472,9 @@ namespace Gt5Launcher
         DateTime atSwitch = DateTime.MinValue;   // the file's time then: with the version not known, only a newer file
         readonly string file;
         DateTime seen = DateTime.MinValue, nextLook = DateTime.MinValue;
-        DateTime t0 = DateTime.Now;
+        // [hunt] Times in UTC: the local clock going back (summer time ending) made the point's number negative, and
+        // Items[-1] threw in the update window's paint, every frame, while the update ran.
+        DateTime t0 = DateTime.UtcNow;
         RectangleF card = RectangleF.Empty;
         static readonly Regex Released = new Regex(@"Released as \*\*(v\d+\.\d+\.\d+)\*\*");
         static readonly Regex Heading = new Regex(@"^(\S+)\s+\*\*(.+?)\*\*");
@@ -9493,8 +9495,8 @@ namespace Gt5Launcher
         // Read again when the file changed (the update's checkout brings the new one); at most every 2 s.
         public void Refresh()
         {
-            if (!known || DateTime.Now < nextLook) return;
-            nextLook = DateTime.Now.AddSeconds(2);
+            if (!known || DateTime.UtcNow < nextLook) return;
+            nextLook = DateTime.UtcNow.AddSeconds(2);
             try
             {
                 if (!File.Exists(file)) return;
@@ -9505,7 +9507,7 @@ namespace Gt5Launcher
                 seen = w;
                 int before = Items.Count;
                 Parse(File.ReadAllLines(file, Encoding.UTF8), From, Items);
-                if (before == 0 && Items.Count > 0) t0 = DateTime.Now;   // from the first point
+                if (before == 0 && Items.Count > 0) t0 = DateTime.UtcNow;   // from the first point
             }
             catch { }
         }
@@ -9549,7 +9551,7 @@ namespace Gt5Launcher
         }
 
         // The points start again from the first (the test's picture: seconds into it).
-        public void Restart(double secondsIn) { t0 = DateTime.Now.AddSeconds(-secondsIn); }
+        public void Restart(double secondsIn) { t0 = DateTime.UtcNow.AddSeconds(-secondsIn); }
 
         public bool Showing { get { return known && !Hidden && Items.Count > 0; } }
 
@@ -9568,7 +9570,7 @@ namespace Gt5Launcher
             float w = Math.Min(420, W * 0.44f), h = 160, x = W - 24 - w, y = 52;
             if (y + h > H - 220) h = Math.Max(90, H - 220 - y);
             card = new RectangleF(x, y, w, h);
-            double t = (DateTime.Now - t0).TotalSeconds;
+            double t = Math.Max(0.0, (DateTime.UtcNow - t0).TotalSeconds);   // [hunt] never before the first point
             int n = Items.Count, i = (int)(t / Each) % n;
             double into = t % Each;
             // In: the first Slide seconds of a point; out: its last Slide seconds (only when there is another).
@@ -21027,7 +21029,7 @@ namespace Gt5Launcher
         void HdpOwners(string own, Dictionary<string, string> car, HashSet<string> prem)
         {
             if (File.Exists(own))
-                foreach (var line in File.ReadAllLines(own))
+                foreach (var line in HdpSharedLines(own))
                 {
                     var t = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                     if (t.Length >= 3 && t[0] == "T" && t[1].Length == 16) car[t[1]] = t[2];
@@ -21037,8 +21039,22 @@ namespace Gt5Launcher
             {
                 string v = Path.Combine(Path.Combine(Path.Combine(P.Gt5, "scratch"), "shader_keys"), name);
                 if (!File.Exists(v)) continue;
-                foreach (var line in File.ReadAllLines(v))
+                foreach (var line in HdpSharedLines(v))
                     if (line.StartsWith("/car/interior/")) prem.Add(line.Substring(14).Trim());
+            }
+        }
+
+        // [hunt] The game keeps owners.txt open for writing while it saves textures: File.ReadAllLines (which lets no one
+        // else write) failed then, and the Mods page's estimate with it (GT5TexPack's Files.SharedLines).
+        static string[] HdpSharedLines(string path)
+        {
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var r = new StreamReader(fs, Encoding.UTF8, true))
+            {
+                var l = new List<string>();
+                string s;
+                while ((s = r.ReadLine()) != null) l.Add(s);
+                return l.ToArray();
             }
         }
     }

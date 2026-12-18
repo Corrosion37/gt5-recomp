@@ -154,13 +154,13 @@ void moddata_loaded()
     const auto folders = gt5mod::mod_folders();
     if (folders.size() > 1 && std::filesystem::is_regular_file("mods/order.txt", ec)) {
         std::string order;   // [order] the launcher's Mods page list, top first: it decides who wins
-        for (const auto& f : folders) order += (order.empty() ? "" : ", ") + f.filename().string();
+        for (const auto& f : folders) order += (order.empty() ? "" : ", ") + gt5mod::name_of(f);
         fprintf(stderr, "[mods] order (mods\\order.txt, the first wins where two change the same thing): %s\n",
                 order.c_str());
     }
     for (const auto& f : folders) {
         const auto mj = f / "mod.json";
-        if (std::filesystem::is_regular_file(mj, ec)) apply_mod(mj, f.filename().string());
+        if (std::filesystem::is_regular_file(mj, ec)) apply_mod(mj, gt5mod::name_of(f));
     }
 }
 

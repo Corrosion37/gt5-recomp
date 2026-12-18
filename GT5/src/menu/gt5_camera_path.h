@@ -36,12 +36,11 @@ struct Point {
 
 inline double clampd(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
 
-// The angle b moved by whole turns to within half a turn of a.
+// The angle b moved by whole turns to within half a turn of a. [hunt] In one step: a file's angle may be up to
+// 1e7 degrees (parse takes that), and a turn at a time was some 30000 steps for each point of it, every frame.
 inline double near_angle(double a, double b)
 {
-    while (b - a > kPi) b -= 2.0 * kPi;
-    while (b - a < -kPi) b += 2.0 * kPi;
-    return b;
+    return a + remainder(b - a, 2.0 * kPi);
 }
 
 class Path {

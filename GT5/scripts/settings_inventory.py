@@ -33,7 +33,7 @@ DEV = os.path.dirname(os.path.dirname(HERE))          # GT5/scripts -> the dev t
 KEY_RE = re.compile(r"^[A-Z][A-Z0-9]*_[A-Z0-9_]*[A-Z0-9]$")
 # Names that look like switches but are not ours: other programs' variables, folder names in the docs.
 NOT_SWITCHES = {"LD_LIBRARY_PATH", "LD_PRELOAD", "PS3_GAME", "PS3_UPDATE", "GIT_ASK_YESNO", "GIT_TERMINAL_PROMPT",
-                "USRDIR", "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS", "PROGRAMFILES", "LOCALAPPDATA", "USERPROFILE",
+                "USRDIR", "PROCESSOR_ARCHITECTURE", "PROCESSOR_ARCHITEW6432", "NUMBER_OF_PROCESSORS", "PROGRAMFILES", "LOCALAPPDATA", "USERPROFILE",
                 "SYSTEMROOT", "WINDIR", "COMSPEC", "PROCESSOR_IDENTIFIER", "XDG_RUNTIME_DIR", "XDG_DATA_HOME",
                 "GCM_INTERACTIVE"}
 # F1 rows that act at once and are never saved: a row's key, not a switch.

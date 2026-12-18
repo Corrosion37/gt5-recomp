@@ -9,6 +9,17 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 17 Dec 2026
 
+🏷️ Released as **v0.1.253**
+
+🧩 **Mods and packs named in any language, and safer shared files**
+- A mod folder named in Japanese, Russian or any other language outside the PC's own could stop the game at start. It no longer does, and the mod order follows such names. The same goes for HUD layout files, texture packs and menu themes.
+- Removing a menu theme no longer deletes liveries you made yourself whose names started the same way.
+- Shared camera paths with extreme values no longer freeze the game.
+- Mod zips no longer carry links along, and theme and livery names can't point at another folder.
+- New livery, Make and the size estimate of the HD pack maker work while the game is running and saving textures.
+- Liveries for textures the game reads dot by dot are only taken at their own size.
+- The update window no longer fails if the PC clock goes back.
+- Found by reading; not run in a game here.
 🏷️ Released as **v0.1.252**
 
 🔧 **Fixes for the new things in v0.1.248**

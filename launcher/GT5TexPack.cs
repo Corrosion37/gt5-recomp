@@ -424,6 +424,20 @@ namespace GT5Tex
             string stem = (name ?? "").Split('.')[0].TrimEnd(' ');
             return Devices.Contains(stem);
         }
+        // [hunt] The lines of a text file the game may have open for writing: it keeps owners.txt open while it saves
+        // textures, and File.ReadAllLines (which lets no one else write) then failed with "being used by another
+        // process", so New livery, Make and the estimate stopped while the game ran.
+        public static string[] SharedLines(string path)
+        {
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var r = new StreamReader(fs, Encoding.UTF8, true))
+            {
+                var l = new List<string>();
+                string s;
+                while ((s = r.ReadLine()) != null) l.Add(s);
+                return l.ToArray();
+            }
+        }
         // [hunt] Free bytes on the drive a path is on; -1 when it can't be told (a network path). TestFree: the selftest's.
         public static long TestFree = -2;
         public static long FreeBytes(string path)
@@ -1110,7 +1124,7 @@ namespace GT5Tex
             var o = new Owners();
             string f = Path.Combine(d.Dump, "owners.txt");
             if (File.Exists(f))
-                foreach (var line in File.ReadAllLines(f))
+                foreach (var line in Files.SharedLines(f))
                 {
                     var t = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                     if (t.Length >= 3 && t[0] == "T" && t[1].Length == 16) o.Car[t[1]] = t[2];
@@ -1120,7 +1134,7 @@ namespace GT5Tex
             {
                 string v = Path.Combine(d.Gt5, "scratch", "shader_keys", name);
                 if (!File.Exists(v)) continue;
-                foreach (var line in File.ReadAllLines(v))
+                foreach (var line in Files.SharedLines(v))
                     if (line.StartsWith("/car/interior/")) { o.Premium.Add(line.Substring(14).Trim()); o.PremiumListKnown = true; }
             }
             return o;
@@ -1689,7 +1703,7 @@ namespace GT5Tex
                 "1. Open the one to change (a car's body: the big one with the car's sides on it) in a paint program.\r\n" +
                 "2. Add a new layer and paint your stickers on it. Hide the template layer.\r\n" +
                 "3. Export the new layer alone, with its transparency, as a PNG in THIS folder (not in template), named as the\r\n" +
-                "   template is (the first 16 characters must stay), at the template's size (or 1, 2, 4 or 8 times the game's size).\r\n" +
+                "   template is (the first 16 characters must stay), at the template's size (or 1, 2, 4 or 8 times the game's size, up to 8192 a side).\r\n" +
                 "4. Launcher > Mods > Make liveries. The game shows it from its next start.\r\n" +
                 "What is clear in your picture stays the game's own. Share the livery with Share a livery: only your\r\n" +
                 "pictures and livery.json go in the zip.\r\n");
@@ -1756,6 +1770,8 @@ namespace GT5Tex
                         string why = SizeProblem(w, h, ow, oh);
                         if (why != null) throw new InvalidDataException(why);
                         int k = ow / w;
+                        // [hunt] the game draws a texel-read texture's file only at its own size (rsx_live_draw.c ld_tp_take)
+                        if (s.Rect && k != 1) throw new InvalidDataException("it is " + ow + "x" + oh + ": the game reads this texture by texel, so only its own size " + w + "x" + h + " shows");
                         int alpha = Kind.Alpha(baseP, w, h);
                         if (k > 1) baseP = Up.Builtin(baseP, w, h, k, Kind.Tiles(baseP, w, h, true), Kind.Tiles(baseP, w, h, false), false, alpha, s.Dds, true);
                         Over(baseP, over);
@@ -2014,7 +2030,11 @@ namespace GT5Tex
                     PackMaker.LeaveTo(d, hs, "theme");
                 }
                 foreach (var s in music) Console.WriteLine("THEME_MUSIC " + s + " " + Path.Combine(dir, "music", s));
-                File.WriteAllText(Path.Combine(dir, "installed.txt"), "textures " + tex + "\r\nliveries " + liv + "\r\nsongs " + songs + "\r\n");
+                // [hunt] The livery folders it made, by name, so theme-remove takes out those and no others (it took every
+                // "<theme> - *" folder: a player's own livery named that way, or another theme's whose name starts so).
+                var made = lnames.Select(ln => Files.Clean(name + " - " + ln)).Where(n => n != "" && !had.Contains(Path.GetFullPath(Path.Combine(d.Liveries, n))))
+                                 .Distinct(StringComparer.OrdinalIgnoreCase).Select(n => "livery " + n + "\r\n");
+                File.WriteAllText(Path.Combine(dir, "installed.txt"), "textures " + tex + "\r\nliveries " + liv + "\r\nsongs " + songs + "\r\nliveries listed\r\n" + string.Concat(made));
                 Console.WriteLine("Theme " + name + ": " + tex + " pictures, " + liv + " livery files, " + songs + " songs.");
                 if (tex == 0 && liv == 0 && songs == 0) { Directory.Delete(dir, true); Console.WriteLine("Nothing in it this port uses."); Say.Add("fail", -1, "Nothing usable in it"); return 1; }
                 if (liv > 0) Liveries.Make(d, a);
@@ -2032,6 +2052,18 @@ namespace GT5Tex
             string dir = Path.Combine(d.Themes, name);
             if (!File.Exists(Path.Combine(dir, "theme.json"))) { Console.WriteLine("No theme " + name); Say.Add("skip", -1, "No such theme"); return 2; }
             foreach (var s in Situations) Console.WriteLine("THEME_MUSIC_GONE " + s + " " + Path.Combine(dir, "music", s));
+            // [hunt] The livery folders the install made (installed.txt), read before the theme's folder goes.
+            bool listed = false;
+            var mine = new List<string>();
+            try
+            {
+                foreach (var l in File.ReadAllLines(Path.Combine(dir, "installed.txt")))
+                {
+                    if (l.Trim() == "liveries listed") listed = true;
+                    else if (l.StartsWith("livery ")) { string n = Files.Clean(l.Substring(7)); if (n != "") mine.Add(n); }
+                }
+            }
+            catch { }
             Directory.Delete(dir, true);
             foreach (var root in new[] { d.Replace, d.Off })
             {
@@ -2040,7 +2072,12 @@ namespace GT5Tex
             }
             bool liv = false;
             if (Directory.Exists(d.Liveries))
-                foreach (var l in Directory.GetDirectories(d.Liveries, Files.Clean(name + " - ") + "*")) { Directory.Delete(l, true); liv = true; }
+            {
+                // a theme installed before the list was kept (v0.1.248): its "<theme> - *" folders, as then
+                var gone = listed ? mine.Select(n => Path.Combine(d.Liveries, n)).Where(Directory.Exists).ToList()
+                                  : Directory.GetDirectories(d.Liveries, Files.Clean(name + " - ") + "*").ToList();
+                foreach (var l in gone) { Directory.Delete(l, true); liv = true; }
+            }
             if (liv) Liveries.Make(d, a);
             Say.Add("done", 100, "Theme removed");
             return 0;
@@ -2267,6 +2304,21 @@ namespace GT5Tex
                 Check(z.Entries.Count == 2 && z.Entries.Any(e => e.Name == "livery.json") && z.Entries.Any(e => e.Name.StartsWith(HT)), "the zip holds only livery.json and the sticker picture");
             Directory.Delete(liv, true);
             Check(Liveries.Install(d, new Args(new[] { "livery-install", zip, "--gt5", gt5 }, 1)) == 0 && File.Exists(Path.Combine(liv, HT + "_sticker.png")), "livery-install puts it back and makes it");
+            {   // [hunt] a texel-read texture: a livery picture of another size is refused (the game would never show it)
+                string rl = Path.Combine(d.Liveries, "Rect livery");
+                Directory.CreateDirectory(rl);
+                var red = Make(128, 64, delegate (int x, int y, byte[] o, int i) { o[i] = 255; o[i + 3] = 255; });
+                Pic.SavePng(Path.Combine(rl, HR + "_big.png"), red, 128, 64);
+                Liveries.Make(d, new Args(new[] { "livery-make", "--gt5", gt5 }, 1));
+                bool refused = Directory.GetFiles(lp, HR + "*").Length == 0;
+                File.Delete(Path.Combine(rl, HR + "_big.png"));
+                Pic.SavePng(Path.Combine(rl, HR + "_own.png"), Make(64, 32, delegate (int x, int y, byte[] o, int i) { o[i] = 255; o[i + 3] = 255; }), 64, 32);
+                Liveries.Make(d, new Args(new[] { "livery-make", "--gt5", gt5 }, 1));
+                bool own = Directory.GetFiles(lp, HR + "*").Length == 1;
+                Directory.Delete(rl, true);
+                Liveries.Make(d, new Args(new[] { "livery-make", "--gt5", gt5 }, 1));
+                Check(refused && own && Directory.GetFiles(lp, HR + "*").Length == 0, "a texel-read texture's livery: 2x refused, its own size made");
+            }
 
             // 5. a theme pack
             string tz = Path.Combine(root, "theme.zip");
@@ -2283,6 +2335,8 @@ namespace GT5Tex
             string x2 = Path.Combine(d.Replace, "HD pack x2");
             Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2" }, 1)) == 0 && Directory.GetFiles(x2, HU + "*").Length == 1,
                   "before the theme, the HD pack (all textures) has its own copy of the menu texture");
+            string mineLiv = Path.Combine(d.Liveries, "Blue Menus - mine");   // [hunt] the player's own, named like the theme's
+            Directory.CreateDirectory(mineLiv); File.WriteAllText(Path.Combine(mineLiv, "notes.txt"), "mine");
             Check(Themes.Install(d, new Args(new[] { "theme-install", tz, "--gt5", gt5 }, 1)) == 0, "theme-install ran");
             Check(File.Exists(Path.Combine(d.Replace, "Theme - Blue Menus", HU + "_menu.png")), "its picture is a pack of its own");
             Check(Directory.GetFiles(x2, HU + "*").Length == 0 && File.ReadAllLines(Path.Combine(x2, "pack.txt")).Contains("theme " + HU),
@@ -2294,6 +2348,15 @@ namespace GT5Tex
             Check(!File.Exists(Path.Combine(root, "evil.png")) && !File.Exists(Path.Combine(gt5, "evil.png")), "nothing is written outside its folders");
             Check(Themes.Remove(d, new Args(new[] { "theme-remove", "--gt5", gt5, "--name", "Blue Menus" }, 1)) == 0 && !Directory.Exists(Path.Combine(d.Themes, "Blue Menus")) &&
                   !Directory.Exists(Path.Combine(d.Replace, "Theme - Blue Menus")) && !Directory.Exists(Path.Combine(d.Liveries, "Blue Menus - Stickers")), "theme-remove takes all of it out");
+            Check(File.Exists(Path.Combine(mineLiv, "notes.txt")), "[hunt] theme-remove leaves the player's own livery named \"Blue Menus - mine\"");
+            {   // [hunt] a theme installed by v0.1.248 (installed.txt without the list): its "<name> - *" folders go, as then
+                Check(Themes.Install(d, new Args(new[] { "theme-install", tz, "--gt5", gt5 }, 1)) == 0, "theme-install again ran");
+                string inst = Path.Combine(d.Themes, "Blue Menus", "installed.txt");
+                File.WriteAllLines(inst, File.ReadAllLines(inst).Where(l => l != "liveries listed" && !l.StartsWith("livery ")).ToArray());
+                Check(Themes.Remove(d, new Args(new[] { "theme-remove", "--gt5", gt5, "--name", "Blue Menus" }, 1)) == 0 && !Directory.Exists(Path.Combine(d.Liveries, "Blue Menus - Stickers")),
+                      "[hunt] a theme from before the list: its livery still goes");
+                if (Directory.Exists(mineLiv)) Directory.Delete(mineLiv, true);
+            }
             Check(PackMaker.Make(d, new Args(new[] { "make", "--gt5", gt5, "--scale", "2" }, 1)) == 0 && Directory.GetFiles(x2, HU + "*").Length == 1,
                   "with the theme gone, making the HD pack again brings its own copy back");
 
@@ -2421,6 +2484,18 @@ namespace GT5Tex
                 int all = Directory.Exists(fp) ? Directory.GetFiles(fp, "*_hd.*").Length : -1;
                 Check(r == 1 && r0 == 1 && part >= 0 && r2 == 0 && all > part, "a full drive stops the pack (" + part + " made) with exit 1; with room it carries on to all " + all);
                 try { Directory.Delete(fp, true); } catch { }
+            }
+
+            // 13. [hunt] the game running with textures being saved: it keeps owners.txt open for writing (fopen "ab")
+            {
+                string why = "";
+                int r = -1;
+                using (var held = new FileStream(Path.Combine(d.Dump, "owners.txt"), FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+                {
+                    try { r = PackMaker.Estimate(d, new Args(new[] { "estimate", "--gt5", gt5 }, 1)); }
+                    catch (Exception e) { why = e.Message; }
+                }
+                Check(r == 0 && why == "", "owners.txt is read while the game has it open for writing" + (why != "" ? ": " + why : ""));
             }
 
             // 12. [hunt] names from other people's theme.json / livery.json: always a folder of its own, never the one above

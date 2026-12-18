@@ -258,7 +258,7 @@ void read_mods()
         const JVal* cars = doc.get("cars");
         if (!cars || cars->kind != JVal::Obj) continue;
         const JVal* nm = doc.get("name");
-        const std::string folder = f.filename().string();
+        const std::string folder = gt5mod::name_of(f);
         const std::string name = nm && nm->kind == JVal::Str && !nm->s.empty() ? nm->s : folder;
         std::string env;
         if (!gt5mod::mod_on(name, doc, &env)) {

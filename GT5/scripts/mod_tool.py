@@ -529,7 +529,8 @@ def read_package(src):
         for p in sorted(mj.parent.iterdir()):
             if p.name == "mod.json":
                 continue
-            if p.is_file() and extra_ok(p.name, p.stat().st_size) and len(extras) < MAX_EXTRA:
+            # (a link is left out: Share would have put the file it points at, anywhere on the PC, in the zip)
+            if p.is_file() and not p.is_symlink() and extra_ok(p.name, p.stat().st_size) and len(extras) < MAX_EXTRA:
                 extras[p.name] = p.read_bytes()
             else:
                 left.append(p.name)

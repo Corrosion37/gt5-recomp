@@ -163,7 +163,7 @@ void collect()
         const JVal* ev = doc.get("events");
         if (!ev) continue;
         const JVal* nm = doc.get("name");
-        const std::string name = nm && nm->kind == JVal::Str && !nm->s.empty() ? nm->s : folder.filename().string();
+        const std::string name = nm && nm->kind == JVal::Str && !nm->s.empty() ? nm->s : gt5mod::name_of(folder);
         if (ev->kind != JVal::Obj) {
             fprintf(stderr, "[events] %s: \"events\" holds an event file (or \"*\") with its values, such as "
                             "{\"*\": {\"prize\": \"x2\"}} (left out)\n", name.c_str());

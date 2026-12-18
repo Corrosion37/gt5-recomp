@@ -211,6 +211,15 @@ inline bool mod_on(const std::string& name, const JVal& doc, std::string* env)
     return d && d->kind == JVal::Bool && d->b;
 }
 
+// [hunt] A mod folder's name as text (UTF-8). path::string() throws std::system_error on Windows for a letter outside
+// the ANSI code page ("No mapping for the Unicode character ..."), so one mod folder copied in by hand with a Japanese
+// or Cyrillic name stopped the game at start (the order, the data, files, cars and events parts all asked for it).
+inline std::string name_of(const std::filesystem::path& p)
+{
+    const auto u = p.filename().u8string();   // std::string in C++17, std::u8string in C++20
+    return std::string(reinterpret_cast<const char*>(u.data()), u.size());
+}
+
 inline bool same_name(const std::string& a, const std::string& b)
 {
     if (a.size() != b.size()) return false;
@@ -251,7 +260,7 @@ inline std::vector<std::filesystem::path> mod_folders()
         line.erase(0, s);
         if (line.empty() || line[0] == '#') continue;
         for (size_t i = 0; i < folders.size(); i++)
-            if (!taken[i] && same_name(folders[i].filename().string(), line)) {
+            if (!taken[i] && same_name(name_of(folders[i]), line)) {
                 taken[i] = 1;
                 out.push_back(folders[i]);
                 break;

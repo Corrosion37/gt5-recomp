@@ -542,11 +542,11 @@ void collect()
         JVal doc;
         if (!std::filesystem::is_regular_file(mj, ec) || !gt5mod::read_json(mj, &doc)) {
             fprintf(stderr, "[modfiles] %s: a files folder without a mod.json that can be read (left out)\n",
-                    f.filename().string().c_str());
+                    gt5mod::name_of(f).c_str());
             continue;
         }
         const JVal* nm = doc.get("name");
-        const std::string folder = f.filename().string();
+        const std::string folder = gt5mod::name_of(f);
         const std::string name = nm && nm->kind == JVal::Str && !nm->s.empty() ? nm->s : folder;
         std::string env;
         if (!gt5mod::mod_on(name, doc, &env)) {
