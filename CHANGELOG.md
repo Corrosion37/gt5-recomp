@@ -9,6 +9,13 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 18 Dec 2026
 
+🏷️ Released as **v0.1.261**
+
+⏩ **RPCS3's Unlock FPS patch can be added again** (Keroppi)
+- v0.1.255 greyed it in **Mods** > **Add patches from RPCS3**, saying it gained nothing. That was wrong: a race you drive stays at 60 fps, but B-Spec races and the menus before and after a race go from 30 to 60 fps with it.
+- The window now says so under the patch, and that with it on the lists in a LAN room stop scrolling, so take it out before LAN play.
+- Checked here with a test program (10 of 10). Not tried in a game.
+
 🏷️ Released as **v0.1.260**
 
 🧩 **No game update over the GT5 Master Mod** (#170, OneCheekyDevil)

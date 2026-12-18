@@ -355,20 +355,31 @@ def check_value(v, text):
 
 
 # Patches that fit but do nothing good in this port, by RPCS3's name for them (lower case): greyed with the reason,
-# and --add refuses them. "Unlock FPS" sets the game's wait for the screen refresh to 0. The port shows a frame at
-# most 60 times a second whatever the game asks (MODDING.md, measured 17 Nov 2026; Keroppi's 2.11 log of 17 Dec
-# with it on: 60.0 every 5 s), so it gains nothing here, and with it on the lists of a LAN room (the cars to pick,
-# the room's messages) stop scrolling or stop half way (Keroppi, Europe 2.11; they scroll with it off).
-NO_GOOD_HERE = {
-    "unlock fps": "does nothing good in this port: the game is shown at most 60 times a second whatever it is told "
-                  "(for more on a fast screen use Frame rate multiplier), and with it on the lists in a LAN room "
-                  "stop scrolling",
+# and --add refuses them. None now.
+NO_GOOD_HERE = {}
+
+# Patches that fit and work, with something to know first: added to RPCS3's own notes in the list and in the mod's
+# description. "Unlock FPS" sets the game's wait for the screen refresh to 0. The port shows a frame at most 60 times
+# a second, so a race stays at 60 (MODDING.md, measured 17 Nov 2026), but the screens where GT5 halves its own rate,
+# B-Spec races and the menus before and after a race, go from 30 to 60 (Keroppi, Europe 2.11, 18 Dec 2026). With it
+# on, the lists of a LAN room (the cars to pick, the room's messages) stop scrolling or stop half way (Keroppi,
+# 17 Dec; they scroll with it off). v0.1.255 greyed it for that; v0.1.261 lets it be added again, with this note.
+PORT_NOTES = {
+    "unlock fps": "In this port: a race you drive stays at 60 fps, but B-Spec races and the menus before and after "
+                  "a race go from 30 to 60 fps. With it on, the lists in a LAN room stop scrolling, so take it out "
+                  "(and let the game build again) before LAN play.",
 }
 
 
 def no_good_here(name):
     """The reason a patch that fits is still left out (NO_GOOD_HERE), or None."""
     return NO_GOOD_HERE.get((name or "").strip().lower())
+
+
+def notes_of(name, p):
+    """RPCS3's notes for a patch, with this port's note (PORT_NOTES) after them."""
+    mine = PORT_NOTES.get((name or "").strip().lower(), "")
+    return " ".join(t for t in (p.get("notes") or "", mine) if t)
 
 
 def convert(patch, elf, chosen=None):
@@ -524,7 +535,7 @@ def main():
             p = patches[name]
             mj = Path(a.mods) / slug(name) / "mod.json"
             cur = current_values(mj)
-            out.append({"name": name, "author": p["author"], "notes": p["notes"], "fits": why is None, "why": why or "",
+            out.append({"name": name, "author": p["author"], "notes": notes_of(name, p), "fits": why is None, "why": why or "",
                         "code": len(swaps or []), "data": sum(len(n) for _, _, n in runs or []), "mod": slug(name),
                         "added": mj.exists(),
                         "values": [dict(v, current=cur.get(v["name"], v["value"])) for v in p.get("values", [])]})
@@ -581,7 +592,7 @@ def main():
             status = 1
             continue
         desc = f"{name}: RPCS3 patch" + (f" by {p['author']}" if p["author"] else "") + \
-               (f". {p['notes']}" if p["notes"] else "")
+               (f". {notes_of(name, p)}" if notes_of(name, p) else "")
         doc = {"name": mod, "description": desc, "default": True, "source": "rpcs3", "title": name,
                "author": p["author"]}
         if vals:
