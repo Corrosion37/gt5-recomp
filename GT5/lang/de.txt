@@ -1426,6 +1426,7 @@ turn "Steer by tilting the controller" on first	schalte zuerst "Durch Neigen des
 the steering wheel is switched off above	das Lenkrad ist oben ausgeschaltet
 not used while the stick steers the wheel	nicht genutzt, solange der Stick das Lenkrad lenkt
 not in LAN play	nicht im LAN-Spiel
+not with frame generation	nicht mit Frame Generation
 only with a picture wider than 16:9	nur bei einem Bild breiter als 16:9
 turn the radar on first	zuerst das Radar einschalten
 only for "Own place" above	nur für „Eigene Stelle“ oben

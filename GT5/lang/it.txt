@@ -1426,6 +1426,7 @@ turn "Steer by tilting the controller" on first	prima attiva "Sterza inclinando 
 the steering wheel is switched off above	il volante è disattivato qui sopra
 not used while the stick steers the wheel	non usato mentre la levetta sterza il volante
 not in LAN play	non nel gioco in LAN
+not with frame generation	non con la generazione di fotogrammi
 only with a picture wider than 16:9	solo con un'immagine più larga di 16:9
 turn the radar on first	attiva prima il radar
 only for "Own place" above	solo per "Posizione libera" sopra

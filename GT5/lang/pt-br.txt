@@ -1426,6 +1426,7 @@ turn "Steer by tilting the controller" on first	ative "Dirigir inclinando o cont
 the steering wheel is switched off above	o volante está desativado acima
 not used while the stick steers the wheel	não é usado enquanto o analógico controla o volante
 not in LAN play	não no jogo em LAN
+not with frame generation	não com a geração de quadros
 only with a picture wider than 16:9	só com uma imagem mais larga que 16:9
 turn the radar on first	ative o radar primeiro
 only for "Own place" above	só para "Lugar próprio" acima

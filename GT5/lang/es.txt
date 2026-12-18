@@ -1426,6 +1426,7 @@ turn "Steer by tilting the controller" on first	activa primero "Conducir inclina
 the steering wheel is switched off above	el volante está desactivado arriba
 not used while the stick steers the wheel	no se usa mientras el joystick dirige el volante
 not in LAN play	no en partidas LAN
+not with frame generation	no con la generación de fotogramas
 only with a picture wider than 16:9	solo con una imagen más ancha que 16:9
 turn the radar on first	activa primero el radar
 only for "Own place" above	solo para "Lugar propio" arriba

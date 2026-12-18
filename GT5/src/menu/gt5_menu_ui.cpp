@@ -1090,6 +1090,29 @@ struct RowState { bool first = true; bool any_focus = false; int count = 0; };
 RowState g_rows;
 float g_help_needs = 0.0f;      // the height the help text took in the last frame
 bool g_inline_help = false;     // the focused row shows its help itself, there is no box
+int  g_scroll_restore = 0;      // [scrollmem] frames left that give the page area its remembered place again
+
+// [mousetip] A row's help for the mouse: a tooltip after the pointer has rested on the row's control for half a
+// second. It floats and takes no clicks, so nothing under the pointer moves.
+char  g_tip_key[64] = "";
+int   g_tip_frame = -10;
+float g_tip_time = 0.0f;
+void mouse_help_tip(const char* key, const char* text)
+{
+    const int f = ImGui::GetFrameCount();
+    if (g_tip_frame != f - 1 || strcmp(g_tip_key, key)) { snprintf(g_tip_key, sizeof g_tip_key, "%s", key); g_tip_time = 0.0f; }
+    g_tip_frame = f;
+    g_tip_time += ImGui::GetIO().DeltaTime;
+    if (g_tip_time < 0.5f || !text || !*text) return;
+    ImGui::PushFont(nullptr, help_px());
+    if (ImGui::BeginTooltip()) {
+        ImGui::PushTextWrapPos(S(460));
+        ImGui::TextUnformatted(text);
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
+    }
+    ImGui::PopFont();
+}
 bool g_show_heading = true;     // room for the page's name above its rows
 
 // How a page's rows are laid out, from its width: the label on the left and the value beside it, or
@@ -1330,6 +1353,12 @@ const char* row_idle_reason(const char* key)
             return T("not used while the mouse steers", "鼠标转向时不使用");
         if (gt5_setting_bool("PS3_PAD_STEER", 0) || gt5_setting_bool("PS3_TILT_STEER", 0))
             return T("not used while the stick steers the wheel", "摇杆转向时不使用");
+    } else if (!strncmp(key, "GT5_LOOK", 8)) {
+        // [look] The look is drawn by the menu's overlay pass, which the renderer leaves out on the frames frame
+        // generation makes (rsx_live_draw.c, fg_real): with it always on the look never shows (Desturno). Frame
+        // generation in replays only leaves races as they were.
+        gt5_setting_stored("LD_FRAMEGEN", v, sizeof v);
+        if (fg_is_on() && _stricmp(v, "replay")) return T("not with frame generation", "开启帧生成时无效");
     } else if (!strncmp(key, "GT5_AUTOPILOT", 13)) {    // [autopilot]
         if (gt5_autopilot_lan()) return T("not in LAN play", "局域网联机时不可用");
     } else if (!strcmp(key, "GT5_HUD_WIDE")) {          // [gamehud]
@@ -1624,7 +1653,12 @@ void setting_row(const gt5_setting_def* d, const PadEdges& pad)
     // In a low window there is no box for the help under the page: the row with the focus shows its
     // help itself, under its label and value.
     // (Whether it waits for a restart, or isn't there yet, the small line under the label says.)
-    if (g_inline_help && focused && help_of(d)) {
+    // [mousetip] Only while the keyboard or a pad moves the focus. With the mouse, the help appeared under the row a
+    // click had just focused and left the row focused before it, so the rows moved while the button was down and
+    // the click landed on something else, or on the help (JohnnyGusta: half the clicks needed a second one). The
+    // mouse gets the help as a tooltip.
+    if (!ui.keyboard_last && hovered && help_of(d) && !ImGui::IsAnyItemActive()) mouse_help_tip(d->key, help_of(d));
+    if (g_inline_help && focused && ui.keyboard_last && help_of(d)) {
         ImGui::SetCursorScreenPos(ImVec2(at_screen.x, bottom + S(6)));
         ImGui::PushFont(nullptr, help_px());
         ImGui::PushTextWrapPos(at.x + g_row.full);
@@ -3024,10 +3058,19 @@ void ui_build(const PadEdges& pad)
 
     // the page
     ImGui::SameLine(0.0f, S(tight ? 8 : 12));
-    if (ui.page != ui.shown_page || ui.sub != ui.shown_sub) {      // another page or map: from its top
-        ImGui::SetNextWindowScroll(ImVec2(0.0f, 0.0f));
+    // [scrollmem] Another page, or the menu opened again: a page opens where it was left (JohnnyGusta: the lists
+    // grew long enough that scrolling down again every time was a nuisance); a map screen from its top. The page
+    // area is one window for every page, still the size of the page before for a frame or two, which would cut a
+    // longer page's place short: so the place is given again until the page has been laid out, and only kept
+    // from then on.
+    if (ui.page != ui.shown_page || ui.sub != ui.shown_sub) {
         ui.shown_page = ui.page; ui.shown_sub = ui.sub;
         ui.scrolled_to[0] = 0;
+        g_scroll_restore = 3;
+    }
+    if (g_scroll_restore > 0) {
+        ImGui::SetNextWindowScroll(ImVec2(0.0f, ui.sub == SUB_NONE ? ui.page_scroll[ui.page] : 0.0f));
+        g_scroll_restore--;
     }
     if (tight) ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(S(14), S(12)));
     ImGui::BeginChild("##page", ImVec2(0, body_h), ImGuiChildFlags_AlwaysUseWindowPadding, 0);
@@ -3046,6 +3089,7 @@ void ui_build(const PadEdges& pad)
     ui.focus_content = false;          // asked for and nothing took it (an empty page): don't carry it over
     ui.focus_row = -1;
     if (pad.ry != 0.0f) ImGui::SetScrollY(ImGui::GetScrollY() + pad.ry * S(1100) * io.DeltaTime);
+    if (g_scroll_restore == 0 && ui.sub == SUB_NONE) ui.page_scroll[ui.page] = ImGui::GetScrollY();   // [scrollmem]
     ImGui::NavMoveRequestTryWrapping(ImGui::GetCurrentWindow(), ImGuiNavMoveFlags_LoopY);
     ImGui::EndChild();
 

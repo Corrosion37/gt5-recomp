@@ -9,6 +9,16 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 18 Dec 2026
 
+🏷️ Released as **v0.1.259**
+
+🖱️ **F1 menu: clicks land the first time, and pages open where you left them** (JohnnyGusta)
+- With the mouse, about half the clicks on a switch or a list needed a second one. A row's help appeared under the row you clicked, and the help of the row before disappeared, so everything moved while the button was down. With the mouse the help is now a tooltip that shows after half a second and moves nothing; with the keyboard or a controller it stays under the row.
+- Each page of the F1 menu opens again where you scrolled it to, also after closing and opening the menu.
+
+🎨 **Colour looks say that they don't work with frame generation** (Desturno)
+- A colour look, film grain, darker corners, sharpening and your own colour table are drawn where frame generation's frames don't pass, so with frame generation always on they never showed and nothing said so. F1 now greys those rows with the reason, and the launcher leaves them out. With frame generation in replays only, races keep the look.
+- Checked here: both compile. Not tried in the game; to be confirmed by players.
+
 🏷️ Released as **v0.1.258**
 
 🧩 **The game starts on a PC without Microsoft's Visual C++ Redistributable**

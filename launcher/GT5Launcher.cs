@@ -12275,6 +12275,9 @@ namespace Gt5Launcher
         bool RowIdle(string key)
         {
             if (FoldHides(key)) return true;   // [fold] in a closed box
+            // [look] The colour look is drawn where frame generation's frames don't pass: with it always on the look
+            // never shows (Desturno). In replays only, races keep it. The game's menu greys the same rows.
+            if (key.StartsWith("GT5_LOOK", StringComparison.Ordinal) && FgOn() && S.Get("LD_FRAMEGEN") != "replay") return true;
             switch (key)
             {
                 case "renderer.note": return !VulkanChosen();

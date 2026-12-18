@@ -1426,6 +1426,7 @@ turn "Steer by tilting the controller" on first	activez d'abord « Diriger en in
 the steering wheel is switched off above	le volant est désactivé ci-dessus
 not used while the stick steers the wheel	inutilisé tant que le stick dirige le volant
 not in LAN play	pas en jeu LAN
+not with frame generation	pas avec la génération d'images
 only with a picture wider than 16:9	seulement avec une image plus large que 16:9
 turn the radar on first	activez d'abord le radar
 only for "Own place" above	seulement pour « Position libre » au-dessus

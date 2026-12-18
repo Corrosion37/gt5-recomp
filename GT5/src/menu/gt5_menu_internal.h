@@ -53,6 +53,7 @@ struct Ui {
     float scale = 1.0f;             // the size of everything in the window's pixels: 1 = 100 % scaling, Normal size
     char scrolled_to[64] = "";      // the row the page last scrolled to show whole (once per focus change)
     int  shown_page = -1, shown_sub = -1;   // what the page area showed last frame: another starts at its top
+    float page_scroll[GT5_PAGE_COUNT] = {}; // [scrollmem] where each page was scrolled to: it opens there again
     // waiting for a key or a wheel button
     int  bind = BIND_NONE;
     int  bind_row = 0;
