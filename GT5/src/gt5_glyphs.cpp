@@ -784,6 +784,24 @@ void log_texture(const rsx_dsp_texture& t, uint64_t hash)
             t.location == RSX_LOCATION_LOCAL ? "local" : "main", t.offset);
 }
 
+// [glyph-new] (#69) The help bars' symbols are 36 texels tall (Cross, Circle, Square, Triangle above), and the
+// Dealership car screen's "Switch Scene" (the d-pad up/down) and "Demo" (START) pictures are not in the table: no
+// log or dump of that screen was ever taken, so their hashes are unknown. While the symbols are swapped, a picture
+// 36 texels tall and at most 64 wide that is not in the table is named once in the log, in the order the game first
+// draws it, at most 48 of them: a player's report from that screen gives the lines to add. Log lines only.
+bool help_tall(uint32_t w, uint32_t h) { return h == 36u && w && w <= 64u && g_style != STYLE_GAME && !g_log; }
+void note_unlisted(const rsx_dsp_texture& t, uint64_t hash)
+{
+    static uint64_t seen[48];
+    static int n;
+    if (n >= 48) return;
+    for (int i = 0; i < n; i++) if (seen[i] == hash) return;
+    seen[n++] = hash;
+    fprintf(stderr, "[glyphs] a %ux%u picture of the help bars' height is not in the table (a symbol not swapped yet?): "
+                    "%016llX format 0x%02X remap 0x%04X at %s 0x%08X\n", t.width, t.height, (unsigned long long)hash,
+            t.format, t.remap & 0xFFFFu, t.location == RSX_LOCATION_LOCAL ? "local" : "main", t.offset);
+}
+
 void handle(const rsx_dsp_texture& t)
 {
     Shape s;
@@ -806,7 +824,10 @@ void handle(const rsx_dsp_texture& t)
         for (const Art& a : x.art) if (a.hash == h && !a.bytes.empty()) { e = &x; break; }
         if (e) break;
     }
-    if (!e) return;
+    if (!e) {
+        if (help_tall(t.width, t.height)) note_unlisted(t, h);   // [glyph-new]
+        return;
+    }
     if (is_orig && e->orig.empty()) {
         e->orig.assign(p, p + s.span);
         e->orig_fmt = t.format; e->orig_remap = t.remap; e->orig_pitch = s.pitch; e->orig_levels = s.levels;
@@ -860,7 +881,7 @@ void draw_hook(const rsx_dispatch* rsx)
         const uint32_t base = 0x1A00u + unit * 0x20u;
         if (!(rsx_dsp_reg(rsx, base + 0x0Cu) >> 31)) continue;          // TEX_ENABLE
         const uint32_t wh = rsx_dsp_reg(rsx, base + 0x18u);              // width << 16 | height
-        if (!g_log && !size_listed(wh)) continue;
+        if (!g_log && !size_listed(wh) && !help_tall(wh >> 16, wh & 0xFFFFu)) continue;   // [glyph-new]
         if (g_log && ((wh >> 16) > 512 || (wh & 0xFFFF) > 512)) continue;
         rsx_dsp_texture t;
         rsx_dsp_get_texture(rsx, unit, &t);

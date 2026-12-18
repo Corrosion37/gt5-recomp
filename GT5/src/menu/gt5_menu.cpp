@@ -105,6 +105,7 @@ struct State {
     float user_scale = 1.0f;
     // window mode
     volatile LONG apply_mode = 0, apply_size = 0;
+    const char* window_by = nullptr;          // [win-why] set while F11 / Alt+Enter changes the window mode (the log line)
     volatile LONG64 save_due = 0;             // GetTickCount64 at which the changes are written, 0 = none waiting
     WINDOWPLACEMENT windowed_place = {};
     bool have_windowed_place = false;
@@ -832,9 +833,16 @@ void window_apply(bool mode_changed)
     SetWindowPos(s.hwnd, nullptr, x, y, ww, wh, SWP_NOZORDER | SWP_FRAMECHANGED | SWP_NOACTIVATE);
 }
 
-void on_window_setting(const char* key, const char*, const char*, void*)
+void on_window_setting(const char* key, const char* old_v, const char* new_v, void*)
 {
-    if (!_stricmp(key, "GT5_LAUNCH_WINDOW")) InterlockedExchange(&s.apply_mode, 1);
+    if (!_stricmp(key, "GT5_LAUNCH_WINDOW")) {
+        // [win-why] Keroppi (Discord, 8 Dec): once, after an update, the window was no longer borderless; nothing
+        // said what had changed it. One line per change while the game runs, with where it came from (the start's
+        // mode is in the "[win] ..." line rsx_null_backend.c writes).
+        fprintf(stderr, "[win] window mode %s -> %s (%s)\n", old_v && *old_v ? old_v : "not set", new_v && *new_v ? new_v : "not set",
+                s.window_by ? s.window_by : "the F1 menu, or settings.bat changed while the game ran");
+        InterlockedExchange(&s.apply_mode, 1);
+    }
     else InterlockedExchange(&s.apply_size, 1);
 }
 
@@ -1447,11 +1455,13 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
                 static char back[32] = "windowed";      // what to return to: a window, or a maximised one
                 char mode[32];
                 gt5_setting_stored("GT5_LAUNCH_WINDOW", mode, sizeof mode);
+                s.window_by = wp == VK_F11 ? "F11" : "Alt+Enter";   // [win-why] for the log line
                 if (!_stricmp(mode, "borderless")) gt5_setting_set("GT5_LAUNCH_WINDOW", back);
                 else {
                     snprintf(back, sizeof back, "%s", mode[0] ? mode : "windowed");
                     gt5_setting_set("GT5_LAUNCH_WINDOW", "borderless");
                 }
+                s.window_by = nullptr;
                 s.swallow_up_vk = (int)wp;
             }
             return 1;

@@ -309,6 +309,8 @@ Yes: **F1** > **Game** > **Autopilot**. The game's own AI then drives your car, 
 until you switch it off: you can take over and hand back at any moment. It starts a moment after the start of
 the race. It stays on for the next races, and is off again the next time you start the game.
 
+- At a standing start the car is yours until the lights go: it doesn't rev on the grid by itself. Rev and get
+  away yourself, and the AI takes over a moment later.
 - A key for it: *Autopilot key* in the same place, or launcher > **Controls** > **Other keys**. There is none
   unless you choose one.
 - `set "GT5_AUTOPILOT=1"` in `settings.bat` has it on from the start. On Linux that is the way to use it

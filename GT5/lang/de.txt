@@ -569,6 +569,7 @@ Your music: next song	Eigene Musik: nächster Titel
 Your music: previous song	Eigene Musik: voriger Titel
 Profiles for a wheel or controller	Profile für ein Lenkrad oder einen Controller
 A profile changes one device only: its buttons, its axes and how its sticks, pedals or rim respond. Nothing changes until you save one. Profiles are small text files in GT5\\controls that you can share.	Ein Profil ändert nur ein Gerät: seine Tasten, seine Achsen und wie seine Sticks, Pedale oder sein Lenkradkranz reagieren. Nichts ändert sich, bis du eines speicherst. Profile sind kleine Textdateien in GT5\\controls, die du teilen kannst.
+Pedals, wheel buttons or a shifter with their own USB cable are set in the game instead: F1 > Controls > Wheel buttons and pedals. A wheel profile only reaches the device the game uses as the wheel.	Pedale, Lenkradtasten oder eine Schaltung mit eigenem USB-Kabel stellst du im Spiel ein: F1 > Steuerung > Lenkradtasten und Pedale. Ein Lenkradprofil gilt nur für das Gerät, das das Spiel als Lenkrad nimmt.
 Device	Gerät
 Look again	Erneut suchen
 It is a	Es ist ein

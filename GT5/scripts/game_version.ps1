@@ -178,6 +178,7 @@ foreach ($r in $need) {
     for ($try = 1; $try -le 4 -and -not $ok; $try++) {
         $have = if (Test-Path -LiteralPath $part) { (Get-Item -LiteralPath $part).Length } else { 0 }
         if ($have -ge $r.Size) { Remove-Item -LiteralPath $part -Force; $have = 0 }
+        if ($have -gt 0) { Say ("  going on from {0:0} MB, kept from an earlier try" -f ($have / 1MB)) }
         try {
             $req = [Net.HttpWebRequest]::Create($r.Url)
             $req.UserAgent = "gt5-pc-game-version"; $req.Timeout = 60000; $req.ReadWriteTimeout = 60000
@@ -196,7 +197,14 @@ foreach ($r in $need) {
                     }
                 }
             } finally { $out.Close(); $in.Close(); $resp.Close() }
-            if ((Get-Item -LiteralPath $part).Length -eq $r.Size) { $ok = $true }
+            $now = (Get-Item -LiteralPath $part).Length
+            if ($now -eq $r.Size) { $ok = $true }
+            else {
+                # The server closed the connection before the end without an error: said, and a pause before the next
+                # try, as after an error (it was retried at once and without a word; Day_dreamer1217's stop at 513 MB).
+                Say ("  the download stopped early at {0:0} of {1:0} MB; trying again" -f ($now / 1MB), ($r.Size / 1MB)) Yellow
+                Start-Sleep -Seconds ([math]::Min(30, 5 * $try))
+            }
         } catch {
             Say "  the download stopped ($($_.Exception.Message)); trying again" Yellow
             Start-Sleep -Seconds ([math]::Min(30, 5 * $try))

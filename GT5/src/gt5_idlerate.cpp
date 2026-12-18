@@ -5,7 +5,8 @@
 //                  "" follows Run cooler (GT5_COOL 1 and up = on), "30" on, "60" off.
 //   GT5_BACKGROUND the game's window behind other windows (or minimized) and no pad, wheel or key for 10 s: the 30 fps
 //                  game and watch mode (lower priority; nothing is drawn while minimized, as already). "" follows Run
-//                  cooler, "1" on, "0" off.
+//                  cooler, "1" on, "0" off. Never during a race on the screen (a replay aside): "no pad or key" can't
+//                  see a wheel or mouse steering, so a race driven with a wheel would have looked like nobody playing.
 // Both off by default: with GT5_COOL, GT5_MENU_FPS and GT5_BACKGROUND unset nothing here runs.
 //
 // Never while a LAN room or an online party talks (a packet received in the last 10 s: sysNet.c ps3net_rx_count), so

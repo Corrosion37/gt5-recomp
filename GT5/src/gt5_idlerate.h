@@ -136,10 +136,14 @@ struct Decider {
         o.idle = idle_hold.step(idle_cond, in.now, kIdleOnAfterMs);
         o.idle_why = !in.want_menu ? "" : in.f1_open ? "the in-game menu is open" : in.busy ? busy_why
                    : sc == SCREEN_RACE ? "a race" : sc == SCREEN_UNKNOWN ? "can't tell" : "";
-        // the window in the background with nobody at the controls
-        bool bg_cond = in.want_bg && !in.f1_open && !in.busy && !front && in.quiet_ms >= kQuietMs;
+        // the window in the background with nobody at the controls. Never in a race on the screen (a replay aside) or
+        // where the screen can't be told: quiet_ms counts pads and keys only, a wheel or mouse steering never moves
+        // it, so a race driven with a wheel while another window has the focus looked like nobody playing (rev2).
+        const bool race_on = (sc == SCREEN_RACE && in.replay != 1) || sc == SCREEN_UNKNOWN;
+        bool bg_cond = in.want_bg && !in.f1_open && !in.busy && !race_on && !front && in.quiet_ms >= kQuietMs;
         o.background = bg_hold.step(bg_cond, in.now, 0);
         o.bg_why = !in.want_bg ? "" : in.f1_open ? "the in-game menu is open" : in.busy ? busy_why
+                 : race_on ? (sc == SCREEN_UNKNOWN ? "can't tell a race from a menu" : "a race")
                  : front ? "the window is in front" : in.quiet_ms < kQuietMs ? "someone plays" : "";
         return o;
     }

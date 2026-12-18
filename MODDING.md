@@ -281,7 +281,9 @@ second the game fell to 8-18 frames a second and never reached the race. So the 
 harmless example, off by default (its own description in the launcher's mod list still promises more;
 that text changes with the next version that re-lifts, since a changed `mod.json` means a re-lift). For
 more frames on a fast screen use the launcher's **Frame rate multiplier** (frame generation), which
-leaves the game at 60.
+leaves the game at 60. RPCS3's own *Unlock FPS* patch (Europe and North America 2.11 and 2.17) is greyed
+in **Add patches from RPCS3** for the same reason, and because with it on the lists in a LAN room (the
+cars to pick, the room's messages) stop scrolling (Europe 2.11, December 2026; they scroll with it off).
 
 Checked on v0.1.100 (17 Nov 2026): `half-rate` gives 29.97 game frames a second at the unmodded race
 clock's speed with about 40% less CPU, and 60 frames on screen with frame generation; the in-game

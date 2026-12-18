@@ -354,6 +354,23 @@ def check_value(v, text):
     return None
 
 
+# Patches that fit but do nothing good in this port, by RPCS3's name for them (lower case): greyed with the reason,
+# and --add refuses them. "Unlock FPS" sets the game's wait for the screen refresh to 0. The port shows a frame at
+# most 60 times a second whatever the game asks (MODDING.md, measured 17 Nov 2026; Keroppi's 2.11 log of 17 Dec
+# with it on: 60.0 every 5 s), so it gains nothing here, and with it on the lists of a LAN room (the cars to pick,
+# the room's messages) stop scrolling or stop half way (Keroppi, Europe 2.11; they scroll with it off).
+NO_GOOD_HERE = {
+    "unlock fps": "does nothing good in this port: the game is shown at most 60 times a second whatever it is told "
+                  "(for more on a fast screen use Frame rate multiplier), and with it on the lists in a LAN room "
+                  "stop scrolling",
+}
+
+
+def no_good_here(name):
+    """The reason a patch that fits is still left out (NO_GOOD_HERE), or None."""
+    return NO_GOOD_HERE.get((name or "").strip().lower())
+
+
 def convert(patch, elf, chosen=None):
     """(instruction swaps [(addr, orig, new)], data runs [(addr, orig bytes, new bytes)], None) when the patch fits;
     (None, None, reason) when it doesn't. chosen: {configurable value name: value}, the rest at their defaults."""
@@ -498,6 +515,9 @@ def main():
     elf = Elf(Path(a.elf), a.functions)
     patches = parse_patches(Path(a.patch_yml), elf.ppu)
     results = {name: convert(p, elf) for name, p in patches.items()}
+    # Left out though it fits: what it would change is kept (an added one's "code" count tells the launcher that
+    # taking it away needs the game built again).
+    results = {name: (r[0], r[1], no_good_here(name) or r[2]) for name, r in results.items()}
     if a.json:
         out = []
         for name, (swaps, runs, why) in sorted(results.items(), key=lambda kv: kv[0].lower()):
@@ -544,7 +564,10 @@ def main():
             print(f"'{name}': {'; '.join(bad)}")
             status = 1
             continue
-        swaps, runs, why = convert(p, elf, mine)
+        why = no_good_here(name)
+        swaps, runs = None, None
+        if why is None:
+            swaps, runs, why = convert(p, elf, mine)
         if why is not None:
             print(f"'{name}' doesn't fit: {why}")
             status = 1

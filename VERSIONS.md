@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.255](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.255) | 18 Dec 2026 | Fixes for v0.1.254's new things; freeze and crash reports say more |
 | [v0.1.254](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.254) | 17 Dec 2026 | Wheel and pedals window, Run cooler, car collection and progress, race maker and Seasonal Events, GT7 car data, Linux settings |
 | [v0.1.253](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.253) | 17 Dec 2026 | Mods and packs named in any language, safer shared files |
 | [v0.1.252](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.252) | 17 Dec 2026 | Fixes for the new things in v0.1.248 (save profiles, pink slips, car codes, mod zips, HUD) |

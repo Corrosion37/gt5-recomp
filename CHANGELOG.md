@@ -7,6 +7,22 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 18 Dec 2026
+
+🏷️ Released as **v0.1.255**
+
+🔧 **Fixes for v0.1.254's new things, and reports that say more**
+- **Lighter in the background** (and Run cooler) no longer drops a race you're driving to 30 fps when the game's window is behind another one: wheel and mouse steering weren't counted as someone playing. Menus, the pause screen and replays still get lighter.
+- Automatic detail with Run cooler 3 aims at the right frame rate after a LAN room or an online party.
+- A rare overrun in the wheel's pedals log line with very long controller names is fixed.
+- Freeze and crash reports now say what held the game up: the graphics driver, the drawing thread, a save being written, or a program such as RivaTuner or OBS hooked into the game. The launcher's "Send to GitHub" keeps more of that line.
+- Game version and DLC: if Sony's server cuts a download short, the window says so, waits, and goes on from where it stopped.
+- Add patches from RPCS3: "Unlock FPS" is greyed out. It gains nothing here and stops the LAN room's lists from scrolling.
+- Car data to other programs: a packet Windows turns down is said once in the log, with the error, in place of "the first packet went out".
+- New test switch `LD_NAN_SHOW=1` for the black-walls report (#157). Off unless you set it.
+- More detail in the log for vibration, exposure, wheel stalls, frame generation, the upscaler, window-mode changes and the autopilot.
+- Found by reading and with test programs; not run in a game here.
+
 ## 17 Dec 2026
 
 🏷️ Released as **v0.1.254**

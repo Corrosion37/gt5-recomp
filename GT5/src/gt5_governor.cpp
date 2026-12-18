@@ -71,6 +71,7 @@ extern "C" uint32_t cellGcm_flip_present_count(void);   // cellGcmSys.c (u32): f
 extern "C" int rsx_frame_rate_has_switch(void);          // rsx_frame_rate.c: 1 = this build has the 30 fps switch
 extern "C" int rsx_frame_rate_chosen30(void);            // rsx_frame_rate.c: [cool] Frame rate 30, or Run cooler 3
 extern "C" int rsx_rate_requests(void);                  // rsx_frame_rate.c: [idle] who holds the game at 30 for a while
+extern "C" int gt5_cool_level(void);                     // gt5_settings.c: [cool] Run cooler, 0 = off
 // gt5_carlod.cpp
 extern "C" int gt5_car_detail_found(void);
 extern "C" int gt5_car_passes_found(void);
@@ -1084,7 +1085,12 @@ extern "C" void gt5_governor_pass(double now_us, double beat_us, int held)
     if (!s_tid) s_tid = me;
     if (me != s_tid) return;
 #endif
-    if (g_gt5_settings_gen != s_gen) {
+    // [cool] Run cooler 3's 30 fps game goes to 60 while a LAN room or an online party talks and back after it
+    // (rsx_frame_rate_chosen30), with no setting changing: the frame rate this aims at is read again then too, or a
+    // setting changed during a LAN room left it aiming at 60 for a game at 30 (all detail taken away). rev2.
+    const bool half_moved = (s_on || s_heavy_lvl) && gt5_cool_level() >= 3 &&
+                            (rsx_frame_rate_has_switch() && rsx_frame_rate_chosen30() != 0) != s_half;
+    if (g_gt5_settings_gen != s_gen || half_moved) {
         read_settings();
         if (s_attached) {
             build_list();

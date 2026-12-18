@@ -1122,6 +1122,10 @@ namespace Gt5Launcher
             // Profiles for one wheel or controller (GT5\controls\*.txt, read by the game's input layer)
             { "prof.title", new[] { "Profiles for a wheel or controller", "方向盘或手柄的配置文件" } },
             { "prof.help", new[] { "A profile changes one device only: its buttons, its axes and how its sticks, pedals or rim respond. Nothing changes until you save one. Profiles are small text files in GT5\\controls that you can share.", "配置文件只改变一个设备：它的按键、轴，以及摇杆、踏板或方向盘的响应。保存之前不会有任何改变。配置文件是 GT5\\controls 中的小文本文件，可以分享。" } },
+            // FH/6 (Discord, 17 Dec 2026): Simagic pedals and shifter would not map here, the F1 page mapped them. A wheel
+            // profile reaches only the device the game takes as the wheel (wheel_host_win.c dev_open), this page reads one
+            // device through winmm (32 buttons), and it has no Pedals from / Shifter from.
+            { "prof.apart", new[] { "Pedals, wheel buttons or a shifter with their own USB cable are set in the game instead: F1 > Controls > Wheel buttons and pedals. A wheel profile only reaches the device the game uses as the wheel.", "单独插 USB 线的踏板、方向盘按钮或排挡杆请在游戏中设置：F1 > 控制 > 方向盘按钮和踏板。方向盘配置文件只作用于游戏当作方向盘的那个设备。" } },
             { "prof.device", new[] { "Device", "设备" } },
             { "prof.rescan", new[] { "Look again", "重新查找" } },
             { "prof.kind", new[] { "It is a", "类型" } },
@@ -13535,6 +13539,7 @@ namespace Gt5Launcher
         {
             y = AddHeading(p, T.Get("prof.title"), y);
             y = AddHelp(p, T.Get("prof.help"), y - 4, 0);
+            y = AddHelp(p, T.Get("prof.apart"), y - 4, 0);   // FH/6: separate pedals / shifter go in F1
             p.Controls.Add(new Label { Text = T.Get("prof.device"), AutoSize = true, Location = new Point(0, y + 4), ForeColor = Look.Text });
             profDevBox = ProfCombo(250, y, 300);
             p.Controls.Add(profDevBox);
@@ -20797,7 +20802,9 @@ namespace Gt5Launcher
                 {
                     string val = Regex.Replace(sc.Apply(r.Get(k)), @"[\x00-\x1F\x7F]", " ");
                     val = Regex.Replace(PathWord.Replace(val, "<path>"), @"\s+", " ");
-                    val = Clip(val, k == "summary" || k == "where" ? 200 : 60);
+                    // [fzlead] "where" may now start with the renderer, the FIFO walker or the drawing thread before
+                    // guest thread 1: 280 keeps both in (kind + summary + where + renderer + release stay under 600).
+                    val = Clip(val, k == "where" ? 280 : k == "summary" ? 200 : 60);
                     if (val != "") sb.Append(k).Append(": ").Append(val).Append('\n');
                 }
                 string s = sb.ToString();

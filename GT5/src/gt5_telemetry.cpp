@@ -68,8 +68,10 @@
 typedef SOCKET tm_socket;
 #define TM_BAD INVALID_SOCKET
 #define tm_close closesocket
+#define tm_error() ((int)WSAGetLastError())
 #else
 #include <arpa/inet.h>
+#include <errno.h>
 #include <sys/stat.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -77,6 +79,7 @@ typedef SOCKET tm_socket;
 typedef int tm_socket;
 #define TM_BAD (-1)
 #define tm_close close
+#define tm_error() errno
 #endif
 
 #include "ppu_context.h"
@@ -1475,7 +1478,8 @@ void sender()
     uint32_t last_seq = 0;
     double session_start = 0.0, last_sent = 0.0;
     int top_gear = 0;
-    bool said_first = false;
+    bool said_first = false, said_fail = false;
+    char to_shown[112] = "";
     Gt7Client gt7c[4];                  // [gt7]
     int gt7n = 0;
     uint32_t gt7_id = 0, gt7_seed = 0x9E3779B9u;
@@ -1485,7 +1489,7 @@ void sender()
             gen = g;
             fmt = s_fmt.load();
             if (s != TM_BAD) { tm_close(s); s = TM_BAD; }
-            said_first = false;
+            said_first = said_fail = false;
             gt7n = 0;
             if (fmt != FMT_OFF) {
                 char addr[96], shown[112] = "";
@@ -1529,6 +1533,7 @@ void sender()
                     } else {
                         int yes = 1;
                         setsockopt(s, SOL_SOCKET, SO_BROADCAST, (const char*)&yes, sizeof yes);
+                        snprintf(to_shown, sizeof to_shown, "%s", shown);
                         fprintf(stderr, "[telemetry] the car's data goes to %s (%s format) while you drive\n", shown,
                                 fmt == FMT_DIRT ? "DiRT Rally" : "OutGauge");
                     }
@@ -1558,8 +1563,11 @@ void sender()
                 gt7c[i].ip = from.sin_addr;
                 gt7c[i].beat = hb[0];
                 gt7c[i].last = t;
-                if (!gt7c[i].said) {
+                static unsigned said_n;   // rev2: at most 32 such lines: heartbeats from ever new addresses (listening
+                                          // on 0.0.0.0, or forged) would otherwise grow the log without end
+                if (!gt7c[i].said && said_n < 32) {
                     gt7c[i].said = true;
+                    said_n++;
                     char ip[32];
                     inet_ntop(AF_INET, &from.sin_addr, ip, sizeof ip);
                     fprintf(stderr, "[telemetry] a GT7 program at %s asked for the car's data (%d-byte packets)\n", ip,
@@ -1599,7 +1607,17 @@ void sender()
         } else {
             const int n = fmt == FMT_DIRT ? build_dirt(st, now - session_start, top_gear, pkt)
                                           : build_outgauge(st, now - session_start, pkt);
-            sendto(s, (const char*)pkt, n, 0, (const sockaddr*)&to, sizeof to);
+            // #94: the send's result was not looked at, so "the first packet went out" was said even when Windows
+            // turned the packet down (a firewall, an address on no network here): one line with the error instead.
+            const int out = (int)sendto(s, (const char*)pkt, n, 0, (const sockaddr*)&to, sizeof to);
+            if (out != n) {
+                if (!said_fail) {
+                    said_fail = true;
+                    fprintf(stderr, "[telemetry] a packet to %s did not go out (error %d): check the address and that"
+                                    " nothing blocks it; trying on\n", to_shown, out < 0 ? tm_error() : 0);
+                }
+                continue;
+            }
         }
         if (!said_first && sent) {
             said_first = true;

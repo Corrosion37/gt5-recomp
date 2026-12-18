@@ -569,6 +569,7 @@ Your music: next song	La tua musica: brano successivo
 Your music: previous song	La tua musica: brano precedente
 Profiles for a wheel or controller	Profili per un volante o un controller
 A profile changes one device only: its buttons, its axes and how its sticks, pedals or rim respond. Nothing changes until you save one. Profiles are small text files in GT5\\controls that you can share.	Un profilo cambia un solo dispositivo: i suoi pulsanti, i suoi assi e come rispondono levette, pedali o corona. Non cambia nulla finché non ne salvi uno. I profili sono piccoli file di testo in GT5\\controls che puoi condividere.
+Pedals, wheel buttons or a shifter with their own USB cable are set in the game instead: F1 > Controls > Wheel buttons and pedals. A wheel profile only reaches the device the game uses as the wheel.	Pedali, pulsanti del volante o un cambio con un proprio cavo USB si impostano nel gioco: F1 > Controlli > Pulsanti e pedali del volante. Un profilo del volante vale solo per il dispositivo che il gioco usa come volante.
 Device	Dispositivo
 Look again	Cerca di nuovo
 It is a	È un

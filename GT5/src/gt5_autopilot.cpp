@@ -77,6 +77,8 @@ struct Driver {
     double seen = 0.0;               // its last step
     double pad_since = 0.0;          // since when the controller has had it (0 = it hasn't)
     bool ours = false;               // the AI drives it because of us
+    double hold_since = 0.0;         // [ap-grid] since when the game has held it or driven it (0 = it hasn't)
+    bool was_held = false, was_auto = false;   // [ap-grid] which of the two, until the controller gets it
 };
 std::mutex s_mx;                     // s_drv; never held over a call into the game
 Driver s_drv[4];                     // one a player on this PC; two with split screen
@@ -114,7 +116,10 @@ Driver* driver_of(uint32_t self, double now)     // s_mx held
     Driver* old = &s_drv[0];
     for (Driver& d : s_drv) {
         if (d.self == self) {
-            if (now - d.seen > kGoneS) { d.ours = false; d.pad_since = 0.0; }   // another race's driver at this address
+            if (now - d.seen > kGoneS) {   // another race's driver at this address
+                d.ours = false; d.pad_since = 0.0;
+                d.hold_since = 0.0; d.was_held = d.was_auto = false;
+            }
             return &d;
         }
         if (d.seen < old->seen) old = &d;
@@ -150,13 +155,26 @@ void step(ppu_context* ctx, uint32_t self)
     const long long view = gt5_race_view_age_ms();
     const bool may = s_want.load(std::memory_order_relaxed) != 0 && !s_lan && rsx_replay_on() != 1 && view < 1000;
     int call = -1;
+    double grid_s = -1.0;                            // [ap-grid] the controller just got the car back from a hold
+    bool grid_auto = false;
     {
         std::lock_guard<std::mutex> lk(s_mx);
         Driver* d = driver_of(self, now);
         d->seen = now;
         if (d->ours && !is_auto) d->ours = false;    // not ours any more: another race's driver, or the game changed it
-        if (is_auto || held) d->pad_since = 0.0;
-        else if (d->pad_since == 0.0) d->pad_since = now;
+        if (is_auto || held) {
+            d->pad_since = 0.0;
+            if (!d->ours) {                          // [ap-grid] the game's hold or the game's AI, not ours
+                if (d->hold_since == 0.0) d->hold_since = now;
+                d->was_held |= held;
+                d->was_auto |= is_auto;
+            }
+        }
+        else if (d->pad_since == 0.0) {
+            d->pad_since = now;
+            if (d->was_held && may) { grid_s = now - d->hold_since; grid_auto = d->was_auto; }
+            d->hold_since = 0.0; d->was_held = d->was_auto = false;
+        }
         if (d->ours) {
             if (!may && !locked) { call = 0; d->ours = false; }
         } else if (may && !is_auto && !held && !locked && now - d->pad_since >= kSettleS) {
@@ -166,6 +184,12 @@ void step(ppu_context* ctx, uint32_t self)
         if (d->ours) s_drive_us.store((int64_t)(now * 1e6), std::memory_order_relaxed);
         else if (call == 0) s_drive_us.store(0, std::memory_order_relaxed);
     }
+    // [ap-grid] Keroppi (Discord, 17 Dec): at a standing start nobody revs the car, so the AI takes it standing at
+    // idle. Whether the game's AI had the car while it was held on the grid says what a fix can be (hand it over
+    // on the grid, or rev it ourselves): one line each time the controller gets the car back from a hold.
+    if (grid_s >= 0.0)
+        fprintf(stderr, "[autopilot] the car is yours after being held %.1f s (the game's AI had it then: %s); the AI "
+                        "takes it in %.1f s, from where it stands\n", grid_s, grid_auto ? "yes" : "no", kSettleS);
     if (call < 0) return;
     set_auto(ctx, self, call);
     const bool is = rd8(self + kAuto) != 0;
