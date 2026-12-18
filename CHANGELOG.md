@@ -9,6 +9,46 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 17 Dec 2026
 
+🏷️ Released as **v0.1.254**
+
+All of this is new and off unless you choose it. It was checked with test programs and by reading; none of it
+was run in a game here, so each part is to be confirmed by players.
+
+🛞 **Wheel and pedals: one place to set up a wheel**
+- The launcher's Controls page has **Wheel and pedals...**: every game controller Windows sees, each axis and button moving live. Press **Set** on a row and move that part: steering, throttle, brake, clutch, the shifter's gears, the handbrake button. The wheel, pedals and shifter may each be on their own USB. **Test force feedback** gives a gentle push each way, **Save as profile** keeps it in `GT5\controls`, and **Back to how it was** undoes everything since the window opened.
+- The first time a wheel is connected and nothing was set up, the Play page says so once.
+- Pedals on their own USB: a clutch that was never set no longer reads the throttle's axis (full throttle dropped into neutral on a Simagic set).
+- Force feedback: the wheel's own centring spring is now switched off after the game resets the wheel, not before. `play.err` says whether it took.
+- [The controls page](docs/CONTROLS.md#wheel-models) lists the wheels players have used and the settings that helped.
+- Not tried on a real wheel: there is none here.
+
+🌡️ **Run cooler**
+- For PCs that run hot or loud: launcher Detail > **Run cooler** (also F1 > Performance).
+  - 1: threads that wait rest instead of spinning; menus and the pause screen run at 30 fps; the game gets lighter while its window is behind others and nobody plays.
+  - 2: the game's own short waits rest too, and frames are timed less tightly.
+  - 3: the whole game at 30 fps at real speed, except in a LAN room or an online party.
+- **Menu frame rate** and **Lighter in the background** are also rows of their own.
+- With Run cooler on, the log and F1 show how busy the processor is and its clock speed. Windows gives programs no processor temperature, so the game can't show one.
+- No heat or frame rate was measured yet. Please send your log (the `[cool]`, `[idle]`, `[background]` and `[cpu]` lines) and your temperatures from your own tool, with it off and on.
+
+🚗 **Car collection, progress and trophies** (launcher Mods > Save backups)
+- **Car collection...**: every car of the game against your garage, and where to get each one: the dealer and the level it needs, the used car lot and the first of the next 30 days it is there, which event or licence gives it, gift lists. Tick "Let the game write its list of cars" and start the game once so prizes and the used lot match up.
+- **Progress and trophies...**: medals in every licence and special event, places in every A-Spec and B-Spec series, and for each trophy what your save says is left. Trophies about things the save doesn't keep say "Can't tell".
+- Both read only the save. Checked on copies of 1.00 and 2.11 test saves.
+
+🏁 **Your own races, and GT5's Seasonal Events offline**
+- Launcher > Mods > **Race maker...**: pick a track, laps, weather and time of day where the track has them, the start, prize money, the cars you race against and the rules for your car. Your race takes the place of an A-Spec event you choose (untick its mod and the game's event is back), or goes in My Game with the GT5 Master Mod. Share it as a GT5R- code or a .gt5race file.
+- Launcher > Mods > **Seasonal Events...**: six packs with the original online seasonal events' rules and prize money, one a week or any whenever you like. Results stay on your PC; win every race of a pack for its prize car.
+- The event files were compared with the game's own on Europe 1.00. No race made this way was run yet.
+
+📡 **Car data in the Gran Turismo 7 format** (launcher Game > In a race > Send car data)
+- Programs made for GT7 can read GT5: pick the format, and in the program give this PC's address as the PlayStation's. It sends revs, speed, gear, pedals, boost, fuel, shift light, laps and lap times; GT7's other fields are zero. Not tried with a real program.
+
+🐧 **Linux and Steam Deck**
+- Settings without Windows: `bash GT5/play.sh settings` shows the launcher's setting pages in the terminal, in your language, and saves to `GT5/settings.sh`. Settings Linux doesn't use are greyed with the reason. Not yet tried on Linux or a Deck.
+- The Steam Deck settings (`GT5_PRESET=deck`) now also read the picture's brightness without waiting: about 14 % more frames a second on a Deck's starting grid (thanks AlexWooz, #44; zarif98 ran it on a Deck).
+- Optional faster build of your own: `bash GT5/scripts/pgo_linux.sh` (thanks AlexWooz and zarif98). Each build takes an hour or more on a Deck.
+
 🏷️ Released as **v0.1.253**
 
 🧩 **Mods and packs named in any language, and safer shared files**

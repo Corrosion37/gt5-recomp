@@ -39,9 +39,19 @@ The first build takes 20 to 60 minutes and makes `GT5/build-linux/gt5`. With Cla
 large generated file (`wgen_w018CAD00.c`) is built at `-O1`, since Clang 23 stalled on it at `-O2`. If it
 still takes too long, `cmake -B GT5/build-linux -DGT5_WGEN_CAD00_OPT=-O0` and then `bash setup.sh` again.
 
-**Play:** `bash GT5/play.sh`. Logs are in `GT5/logs`. Put your own settings in `GT5/settings.sh` as
-`export NAME=value` lines; they survive updates. Full screen: `echo 'export PS3RECOMP_VK_FULLSCREEN=1' >> GT5/settings.sh`.
-Any controller SDL2 knows works, and the keyboard as on Windows.
+**Play:** `bash GT5/play.sh`. Logs are in `GT5/logs`. Any controller SDL2 knows works, and the keyboard as on
+Windows.
+
+<a id="linux-settings"></a>
+
+**Settings:** `bash GT5/play.sh settings` shows the Windows launcher's setting pages in the terminal (Display,
+Detail, Controls, Game, LAN play, and a Linux and Steam Deck page with full screen and the Steam Deck settings).
+Move with the arrow keys, change with Enter or left/right, go back with Esc; a controller works too where Linux lets
+the program read it. Each change is saved at once in `GT5/settings.sh` and counts from the next start. Settings the
+Linux build doesn't use are greyed with the reason instead of hidden, and those that need the full build (below) are
+marked `*`. It needs only Python 3; `--plain` gives numbered menus, and `--set NAME=value`, `--get NAME`, `--list` and
+`--deck on`/`off` work without a menu. You can still edit `GT5/settings.sh` by hand (`export NAME=value` lines, they
+survive updates): the program keeps your own lines. New on 17 Dec and not yet tried on a Linux PC or a Deck.
 
 **Update:** `git pull`, then `bash setup.sh`.
 
@@ -60,7 +70,7 @@ If an update doesn't install, the game goes back to the version it was at. Your 
 or comes off. Going back to an older version, the Debug Cam add-on and the Sound mod are only in the Windows launcher
 so far. New on 16 Dec and not yet tried on a Linux PC: please report how it goes.
 
-**Not on Linux yet:** the launcher and installer, the F1 menu and what it draws over the game (radar, inputs,
+**Not on Linux yet:** the launcher window (its settings are in the settings program above) and installer, the F1 menu and what it draws over the game (radar, inputs,
 lap delta), screenshots and recording, steering wheels, monitor choice, ultrawide. Movies and the on-screen
 keyboard are untried. Please report picture bugs with a screenshot. `play.sh` names any setting in
 `settings.sh` that the Linux build doesn't use, at the start and at the top of `GT5/logs/play.err`.
@@ -94,13 +104,33 @@ To play from Game Mode: Steam > *Add a Non-Steam Game* > `/usr/bin/distrobox-ent
 Expect about 25-30 fps in menus and 8-10 in races: the Deck's CPU is the limit. Watch mode
 (`export LD_WATCH=1`) suits B-Spec races and replays.
 
-**Steam Deck settings (optional):** inside the box, `bash setup.sh --deck` turns them on for every start
+**Steam Deck settings (optional):** the settings program (`bash GT5/play.sh settings`, Linux and Steam Deck page)
+turns them on and off and says so on a Deck, or inside the box `bash setup.sh --deck` turns them on for every start
 (it puts `export GT5_PRESET=deck` in `GT5/settings.sh`; `bash setup.sh --deck off` takes it out again), or
 add the word `deck` at the end of the launch options (`... GT5/play.sh deck`). The window opens at the
 Deck's 1280x800, the game runs at 30 frames a second at its normal speed (as Frame rate 30 on Windows), and
 the Detail settings are those of the Windows launcher's "Very light" step. Their car, track and shadow parts
-need the build from `GT5_LINUX_FULL=1 bash setup.sh`. Anything else in `GT5/settings.sh` still wins. Untried
-on a Deck so far.
+need the build from `GT5_LINUX_FULL=1 bash setup.sh`. The picture's brightness sample is read without waiting for
+the graphics chip, as the Windows build does by default (`VK_RB_ASYNC=1`): AlexWooz measured about 14 % more frames a
+second with it on a Deck's starting grid (GitHub #44). Anything else in `GT5/settings.sh` still wins. The settings
+together are untried on a Deck so far.
+
+- **The Deck's graphics clock:** Quick Access > Performance > Manual GPU Clock at 1100 MHz (with "Use per-game
+  profile"). A race is limited by the processor, and on the Deck's 15 W chip a lower graphics clock leaves the
+  processor more of the power: AlexWooz measured 1100 MHz as fast as 1600 or a little faster (GitHub #44).
+
+- **A faster build of your own (optional, long):** `bash GT5/scripts/pgo_linux.sh gen`, then `record`, play menus
+  and a race and quit with Esc, then `use` and `install`. The game is built a second time from what your play used
+  most: AlexWooz measured 107 against 92 ms a frame on a Deck's starting grid (GitHub #44), and zarif98's Deck ran it
+  end to end. Each build takes an hour or more on a Deck, and it needs LLVM's `llvm-profdata` (Ubuntu: `sudo apt
+  install llvm`). `bash GT5/scripts/pgo_linux.sh normal` puts the normal build back. Not tried on this side.
+
+- **The settings program on the Deck:** in desktop mode, in Konsole: `distrobox enter gt5`, then
+  `bash GT5/play.sh settings` in the `gt5-recomp` folder. From Game Mode it needs a terminal around it: add Konsole as
+  a non-Steam game with the launch options
+  `-e distrobox-enter -n gt5 -- bash /home/deck/gt5-recomp/GT5/play.sh settings`. It reads the Deck's controls as a
+  controller (D-pad, A, B, Start) where Linux lets it open `/dev/input/js*`; if they do nothing, pick a Steam Input
+  layout that puts the D-pad on the arrow keys and A on Enter. Untried on a Deck so far.
 
 - **Refresh rate:** in the Deck's Performance menu, leave the refresh rate at 60 Hz (on the OLED model 60 or
   90 Hz) and the frame limit off. The game shows 30 or 60 pictures a second and nothing in between, so at

@@ -69,6 +69,8 @@ extern "C" void gt5_settings_on_change(const char* key,
                                        void* user);
 extern "C" uint32_t cellGcm_flip_present_count(void);   // cellGcmSys.c (u32): frames put on the display (any renderer)
 extern "C" int rsx_frame_rate_has_switch(void);          // rsx_frame_rate.c: 1 = this build has the 30 fps switch
+extern "C" int rsx_frame_rate_chosen30(void);            // rsx_frame_rate.c: [cool] Frame rate 30, or Run cooler 3
+extern "C" int rsx_rate_requests(void);                  // rsx_frame_rate.c: [idle] who holds the game at 30 for a while
 // gt5_carlod.cpp
 extern "C" int gt5_car_detail_found(void);
 extern "C" int gt5_car_passes_found(void);
@@ -923,7 +925,8 @@ void read_settings()
     const double st = gt5_setting_float("GT5_AUTO_DETAIL_START", -1.0);
     s_start_set = st == st && st >= 0.0 ? clampi((int)st, 0, kNSteps - 1) : -1;
     s_log = gt5_setting_float("GT5_AUTO_DETAIL_LOG", 0.0) > 0.5;
-    const bool half = rsx_frame_rate_has_switch() && (gt5_setting_is("GT5_SPEED", "30") || gt5_setting_is("GT5_SPEED", "30fg"));
+    // Frame rate 30 (GT5_SPEED), or [cool] Run cooler 3 with Frame rate unset: rsx_frame_rate.c decides both.
+    const bool half = rsx_frame_rate_has_switch() && rsx_frame_rate_chosen30() != 0;
     if (half != s_half) s_hn = 0;          // windows of the other frame rate say nothing now
     s_half = half;
     // The player's own values, clamped as gt5_carlod.cpp (carlod_refresh, world_refresh), gt5_carshadow.cpp
@@ -1126,8 +1129,15 @@ extern "C" void gt5_governor_pass(double now_us, double beat_us, int held)
     w.cpu = c1 >= 0.0 && s_w_cpu0 >= 0.0 ? (float)(c1 - s_w_cpu0) : -1.0f;
     s_aim = (float)(1e6 / beat_us / (s_half ? 2.0 : 1.0));
     const bool held_most = s_w_held * 2 > s_w_passes;
+    // [idle] The game held at 30 for a while at either end of this window (the window in the background,
+    // GT5_BACKGROUND; menus and the pause screen, GT5_MENU_FPS: rsx_frame_rate.h bits 2 and 4): its frames say nothing
+    // about this PC at the player's frame rate. 0 unless the player chose one of those.
+    static int s_w_req0;
+    const int req_now = rsx_rate_requests() & 6, req_then = s_w_req0;
     window_start(now_us);
+    s_w_req0 = req_now;
     if (span > 2e6) { s_hn = 0; return; }  // the thread stood still (a load, a stall): no verdict, nothing before counts
+    if (req_now || req_then) { s_hn = 0; return; }
     window_done(w, held_most, now_us);
 }
 

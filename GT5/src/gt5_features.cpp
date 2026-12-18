@@ -82,6 +82,7 @@ extern "C" int gt5_envshadow_found(void);
 extern "C" int gt5_governor_found(void);
 extern "C" int gt5_heavy_found(void);   // gt5_governor.cpp [heavy]
 extern "C" int gt5_bspeclight_found(void);   // [bspec-light]
+extern "C" int gt5_idlerate_menu_found(void);   // [idle] gt5_idlerate.cpp
 #endif
 
 namespace {
@@ -176,7 +177,15 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_heavy_found(), w); }},
     {"bspec_light", "Watching B-Spec", "player", "GT5_BSPEC_LIGHT",
      [](const char** w) { return pull_found(gt5_bspeclight_found(), w); }},
+    // [idle] gt5_idlerate.cpp: menus need the 30 fps switch; the background only watch mode (any build)
+    {"menu_fps", "Menus and the pause screen at 30 fps", "player", "GT5_MENU_FPS",
+     [](const char** w) { *w = gt5_idlerate_menu_found() ? "" : "this build has no 30 fps switch"; return gt5_idlerate_menu_found(); }},
+    {"background", "Lighter in the background", "player", "GT5_BACKGROUND",
+     [](const char** w) { *w = kNothingToFind; return 1; }},
 #endif
+    // [cool] Run cooler: the runtime's own waits, nothing in the game's code to look for
+    {"run_cooler", "Run cooler", "player", "GT5_COOL",
+     [](const char** w) { *w = kNothingToFind; return 1; }},
     {"no_mirror", "No rear-view mirror", "player", "PS3_NO_MIRROR",
      [](const char** w) { return pull_found(gt5_mirror_found(), w); }},
     {"no_interior", "No car interiors", "player", "PS3_NO_INTERIOR",

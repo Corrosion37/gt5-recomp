@@ -351,6 +351,7 @@ done
 [ "$built" = 0 ] || stop "the build failed (see above). Please report it with that output: https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml"
 echo
 echo "${G}Done! Play with: bash GT5/play.sh${N}"
+echo "Settings (the Windows launcher's pages, in this terminal): bash GT5/play.sh settings"
 if [ -n "${CONTAINER_ID:-}" ]; then
     # In a distrobox (the Steam Deck route): how to start it from Steam, where the Deck's controls work.
     echo "To play from Steam (Game Mode): Add a Non-Steam Game > /usr/bin/distrobox-enter, then set its"

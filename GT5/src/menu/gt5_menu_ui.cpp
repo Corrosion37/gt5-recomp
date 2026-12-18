@@ -16,6 +16,7 @@
 #include "gt5_photo.h"   // [photo] [campath] their rows on the Game page
 #include "../gt5_telemetry.h"
 #include "../gt5_hud_layout.h"   // [hudlay]
+#include "../gt5_cpuline.h"      // [cpu] the whole PC's processor use, clock, thermal zone
 
 #include <math.h>
 #include <stdio.h>
@@ -62,6 +63,7 @@ extern "C" int gt5_envshadow_found(void);
 extern "C" int gt5_interior_found(void);
 extern "C" int gt5_governor_found(void);   // gt5_governor.cpp [gov]
 extern "C" int gt5_bspeclight_found(void);   // gt5_bspeclight.cpp [bspec-light]
+extern "C" int gt5_idlerate_menu_found(void);   // gt5_idlerate.cpp [idle]: the 30 fps switch is in this build
 extern "C" const char* inl_profile_in_use(int kind);   // runtime libs\input\input_layer.c [inl]: 1 = the wheel's profile file, "" = none
 
 namespace gt5m {
@@ -168,6 +170,7 @@ const gt5_choice k_ch_telemetry[] = {       /* (launcher) tele */
     { "",         "Off", "关", 0 },
     { "dirt",     "DiRT Rally format (SimHub, port 20777)", "DiRT Rally 格式（SimHub，端口 20777）", 0 },
     { "outgauge", "OutGauge format (rev lights, port 4444)", "OutGauge 格式（转速灯，端口 4444）", 0 },
+    { "gt7",      "Gran Turismo 7 format (programs made for GT7)", "Gran Turismo 7 格式（为 GT7 制作的程序）", 0 },   // [gt7]
 };
 const gt5_setting_def k_carhud_rows[] = {
     { "GT5_HUD_INPUTS", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
@@ -525,6 +528,43 @@ const gt5_setting_def k_bspec_light_row = {
     "While a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows, and lets other programs go first. Your own settings come back the moment you drive. Replays stay as they are.",
     "当屏幕上是无人驾驶的比赛（B-Spec，或你冲线后的那一圈）时，游戏以 30 帧运行，车辆、赛道和阴影更简单，并让其他程序优先。你一开始驾驶，你自己的设置就立即恢复。回放保持原样。",
     "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
+
+// [cool] Run cooler, Menu frame rate and Lighter in the background, under Watching B-Spec. GT5_COOL is read by the
+// runtime (gt5_cool_level) and gt5_idlerate.cpp, the other two by gt5_idlerate.cpp, all at once. Menu frame rate is
+// shown only when the build has the 30 fps switch (gt5_idlerate_menu_found).
+const gt5_choice k_ch_cool[] = {
+    { "",  "Off", "关", 0 },
+    { "1", "1: a little cooler", "1：稍凉一些", 0 },
+    { "2", "2: cooler", "2：更凉", 0 },
+    { "3", "3: coolest (30 fps game)", "3：最凉（30 帧游戏）", 0 },
+};
+const gt5_choice k_ch_menu_fps[] = {
+    { "",   "With Run cooler", "随“降低发热”", 0 },
+    { "30", "30 fps", "30 fps", 0 },
+    { "60", "60 fps", "60 fps", 0 },
+};
+const gt5_choice k_ch_background[] = {
+    { "",  "With Run cooler", "随“降低发热”", 0 },
+    { "1", "On", "开", 0 },
+    { "0", "Off", "关", 0 },
+};
+const gt5_setting_def k_cool_rows[] = {
+    { "GT5_COOL", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
+      "Run cooler", "降低发热",
+      "For a PC that runs hot or loud: while the game waits for something, the processor rests instead of spinning. 1: waiting threads nap, menus and the pause screen run at 30 fps, and the game gets lighter while its window is behind others; on big processors this cost about 1 % of the frame rate in a test, often nothing. 2: also the game's own short waits nap and frames are timed less tightly; not measured yet, it may cost a few frames a second and now and then a frame shown a little late. 3: also the whole game at 30 fps at real speed, as Frame rate 30, except in a LAN room or online party: the most saved; turn on Frame generation to see 60. Menu frame rate, Lighter in the background and Frame rate, when you set them yourself, win over this.",
+      "适合发热或噪音大的电脑：游戏等待时，处理器休息而不是空转。1：等待中的线程会小睡，菜单和暂停画面以 30 帧运行，窗口在其他窗口后面时游戏更轻；在强处理器上的一次测试中约损失 1% 帧率，往往没有影响。2：游戏自身的短暂等待也会小睡，帧的定时不那么紧；尚未测量，可能损失几帧，偶尔有一帧稍晚显示。3：整个游戏也以 30 帧、真实速度运行（同帧率 30），局域网房间或在线派对中除外：节省最多；打开帧生成可看到 60 帧。你自己设置的菜单帧率、后台减负和帧率优先于这里。",
+      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_cool, (int)(sizeof k_ch_cool / sizeof k_ch_cool[0]) },
+    { "GT5_MENU_FPS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
+      "Menu frame rate", "菜单帧率",
+      "The game's menus and a race's pause screen at 30 frames a second, still at real speed, with a third less work for the processor. Back to your own frame rate the moment a race runs. Not while the game loads, plays a video or is in a LAN room or online party. With Run cooler: 30 from level 1.",
+      "游戏菜单和比赛暂停画面以每秒 30 帧运行，速度不变，处理器负担减少三分之一。比赛一开始就恢复你自己的帧率。加载、播放视频或在局域网房间、在线派对中时不生效。随“降低发热”：从 1 级起为 30。",
+      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_menu_fps, (int)(sizeof k_ch_menu_fps / sizeof k_ch_menu_fps[0]) },
+    { "GT5_BACKGROUND", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
+      "Lighter in the background", "后台减负",
+      "When the game's window is behind other windows or minimized and no pad, wheel or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
+      "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄、方向盘或按键时，游戏以 30 帧运行并让其他程序优先。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。",
+      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_background, (int)(sizeof k_ch_background / sizeof k_ch_background[0]) },
+};
 
 // [world] Track detail, under Car detail: the same percentage for the track's own objects (PS3_WORLD_DETAIL,
 // gt5_carlod.cpp, at once). Shown only when the executable has the call it wraps.
@@ -1633,6 +1673,17 @@ void stats_lines(const gt5_menu_stats& st, bool compact)
     if (st.display_hz > 0) ADD(T("Screen %d Hz", "屏幕 %d Hz"), st.display_hz);
     if (st.draws >= 0) ADD(T("%d draws", "%d 次绘制"), st.draws);
     if (n) ImGui::TextColored(kDim, "%s", line);
+    // [cpu] what Windows tells of the whole PC: use, average clock, and a thermal zone only once it has moved (a zone
+    // that keeps one value is no sensor; Windows has no processor temperature for programs, gt5_cpuline.h).
+    cpuline::Numbers c;
+    if (gt5_cpuline_get(&c)) {
+        n = 0; line[0] = 0;
+        if (c.pc_pct >= 0) ADD(T("Whole PC %.0f%% busy", "整机处理器占用 %.0f%%"), c.pc_pct);
+        if (c.ghz > 0) ADD(T("Clock %.1f GHz", "频率 %.1f GHz"), c.ghz);
+        if (c.zones && c.zone_moved) ADD(T("Thermal zone %.0f C", "温度区 %.0f C"), c.zone_c);
+        if (c.passive_pct >= 0 && c.passive_pct < 99.5f) ADD(T("Held to %.0f%% for heat", "因发热限制在 %.0f%%"), c.passive_pct);
+        if (n) ImGui::TextColored(kDim, "%s", line);
+    }
     #undef ADD
 }
 
@@ -1775,6 +1826,11 @@ void settings_page(int page, const PadEdges& pad)
         setting_row(&k_auto_detail_row, pad);
     if (page == GT5_PAGE_PERFORMANCE && gt5_bspeclight_found())   // [bspec-light]
         setting_row(&k_bspec_light_row, pad);
+    if (page == GT5_PAGE_PERFORMANCE) {                           // [cool] Run cooler, Menu frame rate, background
+        setting_row(&k_cool_rows[0], pad);
+        if (gt5_idlerate_menu_found()) setting_row(&k_cool_rows[1], pad);
+        setting_row(&k_cool_rows[2], pad);
+    }
     if (page == GT5_PAGE_PERFORMANCE && gt5_car_detail_found())   // [carlod]
         setting_row(&k_car_detail_row, pad);
     if (page == GT5_PAGE_PERFORMANCE && gt5_world_detail_found()) // [world]

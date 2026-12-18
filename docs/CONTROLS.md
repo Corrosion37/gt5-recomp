@@ -228,6 +228,34 @@ T-GT and a Genius Speed Wheel 3 ([which wheels and pads players have reported](C
 Thrustmaster wheels get Thrustmaster's pedal layout. A wheel without a d-pad moves through the menus with
 the rim (left / right) and pedals (down / up).
 
+<a id="wheel-window"></a>**Wheel and pedals** (the launcher's Controls page, with the game closed) sets up a
+wheel in one place. It lists every game controller Windows sees, with each axis and button moving live.
+Press **Set** on a row (steering, throttle, brake, clutch, shifter, handbrake button) and move that part: the
+wheel, pedals and shifter may each be on their own USB. **What the game will read** shows each part as the
+game will get it, **Test force feedback** gives the wheel a gentle push each way, **Save as profile** keeps
+it all in `GT5\controls` to share, and **Back to how it was** undoes everything done since the window
+opened. It writes the same settings as the table further down. The first time a wheel is connected and
+nothing was set up, the Play page says so once, with a button to this window.
+
+<a id="wheel-models"></a>**Wheels players have used.** None of these was tried by the author; this is what
+players reported.
+
+| Wheel | What players reported | Settings that helped |
+|---|---|---|
+| Logitech G29, G923, G920 | Works | For +, -, the red dial and Enter: **Wheel the game sees** = **Driving Force GT** |
+| Logitech G923 (PlayStation, G HUB) | Works; the clutch is found on a slider | None |
+| Logitech G27 | Works; a brake stopped working because of a `PS3_WHEEL_PEDALS` line typed by hand | Remove the line (or **Start over** in Wheel and pedals) |
+| Logitech Driving Force Pro | Works; hard braking used to drop into neutral | None (no clutch pedal is read on it) |
+| Thrustmaster T-GT | Works; force feedback once felt too heavy, and pedals read a little pressed at rest | **Pedal dead zone** 5-10; **Force feedback strength** |
+| Thrustmaster T300 with a TH8A shifter | The shifter didn't work; no report back | The shifter on its own USB: **Shifter** in Wheel and pedals |
+| MOZA R5, R16 | Works, with force feedback | None |
+| Simagic base with Simagic pedals and shifter | Full throttle dropped to neutral when the clutch wasn't set (the clutch read the throttle's axis) | Each pedal and the shifter set in Wheel and pedals |
+| PD HM base with SIMSONN pedals | Works with the pedals on their own USB | Each pedal set in Wheel and pedals (or F1) |
+| PXN VD4 with an ODDOR shifter | Works | **Shifter** in Wheel and pedals (or F1) |
+| DimSim paddles on their own USB | Works as paddles | **Shifter** in Wheel and pedals: a device with 3 buttons or fewer is paddles |
+| Genius Speed Wheel 3 Vibration | Works; throttle and brake share one axis, split by the game | None |
+| Xbox 360 Wireless Speed Wheel | Windows sees it as a controller, not a wheel | [Stick steering without delay](#stick-steering), `PAD_STICK_DEADZONE`, `PAD_STICK_RANGE`, [Vibration on both sides](#vibration-both-sides) |
+
 GT5 reads the +, - and Enter buttons, the red dial and the PS button only from a Logitech Driving Force
 GT, and the clutch and H-shifter only from a G27. With the wheel shown as a G27 (the default), the + / -
 buttons and the dial of a G29 or G923 reach the game only as four extra G27 buttons, not as + / - and a
@@ -235,7 +263,7 @@ dial, and Enter and PS not at all. To use them, set **F1** > **Controls** > **Wh
 the launcher's Controls page) to **Driving Force GT** (or `set "PS3_WHEEL_MODEL=dfgt"`) and restart the game; the clutch and the H-shifter
 then do nothing, as on a real Driving Force GT. Each click of the dial is one step.
 
-Most fixes are in the game's menu: **F1** > **Controls** > **Wheel buttons and pedals** (pedals and buttons
+The game's menu has the same: **F1** > **Controls** > **Wheel buttons and pedals** (pedals and buttons
 on separate USB devices, per-pedal devices, a shifter on its own USB, a reverse button). For a gear, pick its
 row and put the shifter in that gear. Otherwise add a line to `GT5\settings.bat`:
 

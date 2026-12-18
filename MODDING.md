@@ -528,6 +528,51 @@ other, `GT5\mods\event-changes\mod.json`, and you can write the same part by han
   shuffled career in the game. 2.11's scripts load the same `textdata\gt5\<folder>\r<number>.xml` files (read in its
   scripts, not tried in the game).
 
+**Races of your own and Seasonal Events packs.** `GT5\scripts\race_maker.py` (the launcher's **Race maker...**)
+writes whole event files with the **Files** part above, and `GT5\scripts\seasonal.py` (**Seasonal Events...**)
+puts packs of such races in the game ([player's guide](docs/MODS-AND-SAVES.md#own-races)).
+
+- A race is a small JSON file, `.gt5race` (`"format": "gt5-race"`, version 1): a `name`, up to six `races`
+  (`track` as the game's course table names it, `reverse`, `laps` or `minutes`, `time`, `clock`, `weather`
+  `dry` / `changing` / `rain`, `start` `grid` / `rolling`, `prize` first place first, `experience`), a `field`
+  (the opponents' `cars` by label, `count` with you included, `skill`, `grid` `back` / `middle` / `front`),
+  `rules` for your car (`max_power`, `max_pp`, `tyres` the softest allowed, `drive`, `turbo`, `year_from`,
+  `year_to`, `countries`, `cars`) and `options` (`penalty`, `pit`, `damage`, `tyre_wear`, `fuel`, `catch_up`).
+  `race_maker.py`'s first lines have an example; anything it doesn't know is refused with the reason.
+- The event file it writes has the layout of the game's own A-Spec files (`<GameParameter version="106">`, the
+  same tags in the same order; opponents as a shuffled list of plain car labels, as some of the game's own
+  events have). The prize table is filled to 16 places from the first along the game's usual curve when fewer
+  are given.
+- **In place of an A-Spec event:** a mod `GT5\mods\race-<name>` with `files\textdata\gt5\aspec_race\r<file>.xml`
+  for the event at that place of `gamelist.xml`, and `"custom_race"` in its `mod.json` (what it was made from;
+  other tools leave the key alone). Only a place with the same number of races and the same kind (championship or
+  not) is offered, the new file is never bigger than the game's own (the room the game sets aside for it is not
+  known), and a place another mod's files already replace is refused. The game reads the event's name, picture,
+  results and prize car by its place, so those stay as they were. With `shuffled-career` on, the file follows
+  its event to its new place: the tool says so. The places come from the European 1.00 lists, or from the game's
+  own `gamelist.xml` once `GT5_MODS_DUMP=1` has written it to `GT5\mods_dump`.
+- **My Game (2.11 with the GT5 Master Mod):** the Master Mod reads `/APP_DATA_RAW/mygame/000.xml` to `999.xml`
+  (`GT5\hdd0\game\<title ID>\USRDIR\mygame` here), one race each (`SINGLE_RACE`, the allowed cars under
+  `<constraint>`). The tool takes the lowest free numbers and keeps `mygame\gt5recomp_races.json`, so it only
+  ever removes or moves its own files, and never one you changed since. The title is left empty (its format is
+  not known).
+- **Share code:** `GT5R-`, then base 32 (Crockford's letters: O and I/L read as 0 and 1, dashes and spaces
+  ignored) of a version byte, the race's JSON without its default values, packed with deflate and a fixed
+  dictionary, and a CRC-32 check. A mistyped code is refused, not misread.
+- **A pack** (`GT5\seasonal\<pack>.txt`) is plain text: `pack`, `title`, `ran`, `source` lines, `rules`,
+  `field`, `cars`, `prize-car`, a `choice` line naming every value the port chose itself, then a `race:` block per
+  race (`laps`, `prize`, `reverse`, `weather` ...). `seasonal.py`'s first lines have the format; `seasonal.py
+  build my-pack.txt` checks one. The week's pack: the packs in name order, one a week from Monday 5 January 2026,
+  the same on every PC.
+- **What is still missing for true extra events** (a new event next to the game's own, on 1.00 and on 2.11 without
+  the Master Mod): a new line in `gamelist.xml` and a title for it (both could come from the **Files** part), result
+  rows for the new place in each save's `t_aspec_race` (a save tool could write them), and an event screen that
+  shows more places than the game's own: that last part is not found yet, so the tools replace a place instead.
+- Europe 1.00 and 2.11, US 2.11, with or without the Master Mod (My Game needs it). Checked here: the tests in
+  `GT5\scripts\tests\test_race_maker.py` and `test_seasonal.py`, every tag written against the 220 event files of
+  the European 1.00 game. Not tried in the game: any race written this way, PP limits on 2.11, and whether a
+  place's result 0 is a win (the packs read it so).
+
 **Order and overlaps.** The mods have an order: the list on the launcher's Mods page, top first, kept in
 `GT5\mods\order.txt` (one mod folder a line; lines starting with `#` are notes; folders it doesn't name come
 after, in name order). The ▲ and ▼ beside a mod move it. When two mods that are on change the same thing,

@@ -69,7 +69,7 @@ if(GT5_CHECK_ONLY)
     endif()
     # The sources the Windows build compiles that this list leaves out on purpose (ship.ps1's $notOnLinux, less the
     # three GT5_LINUX_DETAIL brings): any other src/gt5_*.cpp of GT5/CMakeLists.txt missing here stops the check.
-    set(GT5_WINDOWS_ONLY gt5_governor.cpp gt5_bspeclight.cpp gt5_threadstats.cpp gt5_ticks.cpp gt5_volread.cpp gt5_rigstate.cpp gt5_texcars.cpp)
+    set(GT5_WINDOWS_ONLY gt5_governor.cpp gt5_bspeclight.cpp gt5_idlerate.cpp gt5_cpuline.cpp gt5_threadstats.cpp gt5_ticks.cpp gt5_volread.cpp gt5_rigstate.cpp gt5_texcars.cpp)
     if(EXISTS "${GT5_DIR}/CMakeLists.txt")
         file(READ "${GT5_DIR}/CMakeLists.txt" _chk_win)
         file(READ "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt" _chk_lin)

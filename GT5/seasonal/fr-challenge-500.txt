@@ -1,0 +1,26 @@
+# The original seasonal event's rules and prize money (sources below); the rest is the port's choice.
+pack: fr-challenge-500
+title: 500PP FR Challenge
+ran: 2012-06
+source: https://www.gtplanet.net/gt5s-fr-challenge-seasonal-event-brings-five-new-races/
+source: https://www.gtplanet.net/forum/threads/255495/
+rules: max_pp 500, max_power 400, drive FR
+field: count 12, skill 100, grid back
+cars: s15_silvia_specr_aero_02 rx7_spiritr_a_02 supra_rz_97 _350z_03 m3_04 s2000_06 rx8_types_07 roadster_rs_07 altezza_rs200_98 soarer_430scv_01 fairlady_z_s_07 s14_silvia_ks_aero_93
+choice: max_power (the 1.00 game has no PP), the opponents' cars, field, experience, 2nd and 3rd prizes of races 3 and 4, the fifth race (not found) left out
+
+race: autumn
+laps: 5
+prize: 135,600 74,580 54,240
+
+race: akasaka
+laps: 5
+prize: 201,700 110,935 80,680
+
+race: cape_ring_inner_periphery
+laps: 7
+prize: 151,000
+
+race: highspeedring
+laps: 5
+prize: 177,000

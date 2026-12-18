@@ -1,0 +1,18 @@
+# The original seasonal event's rules and prize money (sources below); the rest is the port's choice.
+pack: japanese-80s-420
+title: 420PP Japanese 80's Festival
+ran: 2012-08
+source: https://www.gtplanet.net/japanese-80s-festival-in-new-gt5-seasonal-events/
+rules: max_pp 420, max_power 300, year_from 1980, year_to 1989, countries JP
+field: count 12, skill 100, grid back
+cars: r30_skyline_ht2000_turbo_rs_83 r31_skyline_gtsr_87 r32_skyline_gtst_m_89 s13_silvia_qs_88 rx7_gt_lim_85 supra_30gt_turbo_a_88 celica_2000gt_four_86 mr2_1600_g_86 levin_gt_apex_83 trueno_gt_apex_83 fairlady_z_300zx_83 silvia_240rs_83 z32_300zx_2seat_tt_89 roadster_89
+choice: max_power (the 1.00 game has no PP), the opponents' cars, field, experience; only the two races found are here
+
+race: tsukuba
+laps: 5
+prize: 139,000 76,450 55,600
+
+race: deepforest
+reverse: yes
+laps: 5
+prize: 170,000 93,500 68,000

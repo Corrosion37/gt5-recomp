@@ -62,6 +62,8 @@ backups/
 # Build output and fetched dependencies
 GT5/build/
 GT5/build-linux/
+GT5/build-pgo-gen/
+GT5/build-pgo-use/
 GT5/build-check/
 build/
 ps3recomp/

@@ -310,6 +310,8 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | Real-world car prices? | Yes, as a mod you tick: launcher, Mods, Real-world car prices ([more](docs/MODS-AND-SAVES.md#real-prices)). |
 | Several saves side by side (one to play, one to test)? | Yes: launcher, Mods, Save profiles ([more](docs/MODS-AND-SAVES.md#save-profiles)). |
 | A profile picture of my own? | Yes: launcher, Mods, Profile pictures ([more](docs/MODS-AND-SAVES.md#profile-pictures)). |
+| My own races? | Yes, in place of an A-Spec event you choose, or in My Game with the Master Mod: launcher, Mods, Race maker ([more](docs/MODS-AND-SAVES.md#own-races)). Not tried in the game yet. |
+| The Seasonal Events offline? | Their rules and prize money, one pack a week: launcher, Mods, Seasonal Events ([more](docs/MODS-AND-SAVES.md#seasonal-events)). Not tried in the game yet. |
 | Show the game on my Discord profile? | Yes, as an option, with an application ID of your own ([more](docs/FAQ.md#discord)). |
 | SimHub dashboards, rev lights, bass shakers? | Yes, as an option: car data over UDP ([more](docs/FAQ.md#car-data)). |
 | Pedal display, lap time difference, radar? | Yes, as options ([more](docs/FAQ.md#race-displays)). |
@@ -329,7 +331,7 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 
 Every answer in full: [Questions and answers](docs/FAQ.md). Where the longer answers are:
 
-- <a id="wheels"></a>**Steering wheels:** found automatically; fixes in **F1** > **Controls** or `settings.bat` ([more](docs/CONTROLS.md#wheels)).
+- <a id="wheels"></a>**Steering wheels:** found automatically; set up a wheel, pedals and shifter in the launcher's **Controls** > **Wheel and pedals**, or in **F1** > **Controls** ([more](docs/CONTROLS.md#wheels)).
 - <a id="cockpit-view"></a>**Cockpit view:** field of view, seat, height, level horizon, chase camera ([more](docs/FAQ.md#cockpit-view)).
 - <a id="head-tracking"></a>**Head tracking:** OpenTrack, TrackIR, a webcam or a phone, in the cockpit view ([more](docs/FAQ.md#head-tracking)).
 - <a id="free-camera"></a>**Free camera:** **F6** in a race or replay ([more](docs/FAQ.md#free-camera)).
@@ -476,6 +478,18 @@ Add a car as a gift, take one out, more paint items: [Garage and gifts](docs/MOD
 Which cars the used car lot has today and on the next days, paint items that are not used up, any of the game's horns on any car, New Game+
 (a new career that keeps your garage), a shuffled career: [Career](docs/MODS-AND-SAVES.md#career).
 
+<a id="car-collection"></a>
+
+### Car collection
+
+Every car of the game against your garage, and where to get each one (dealer, used car lot and when, which prize): [Car collection](docs/MODS-AND-SAVES.md#car-collection).
+
+<a id="progress"></a>
+
+### Progress and trophies
+
+Your medals in every licence, special event and series, and each trophy with what the save says is left for it: [Progress and trophies](docs/MODS-AND-SAVES.md#progress).
+
 <a id="profile-pictures"></a>
 
 ### Profile pictures of your own
@@ -493,6 +507,12 @@ RPCS3's community patches for your copy of the game: [RPCS3 patches](docs/MODS-A
 ### Course Maker tracks
 
 Export and import the tracks you made in the game's Course Maker: [Course Maker tracks](docs/MODS-AND-SAVES.md#course-maker-tracks).
+
+<a id="own-races"></a>
+
+### Your own races and Seasonal Events
+
+A race of your own in place of an A-Spec event, shared as a code: [Your own races](docs/MODS-AND-SAVES.md#own-races). The original Seasonal Events' rules and prize money, one pack a week: [Seasonal Events](docs/MODS-AND-SAVES.md#seasonal-events).
 
 <a id="setup"></a>
 

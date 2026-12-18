@@ -4,12 +4,19 @@
 #   bash GT5/play.sh
 #   bash GT5/play.sh deck        the Steam Deck settings (below; or GT5_PRESET=deck, which bash setup.sh --deck
 #                                puts in GT5/settings.sh)
+#   bash GT5/play.sh settings    the settings, page by page as in the Windows launcher (GT5/linux/settings_menu.py;
+#                                it writes GT5/settings.sh)
 # Keyboard while no controller is connected:
 #   Z = Cross (OK)   X = Circle   A = Square   S = Triangle   Q/W = L1/R1   1/2 = L2/R2
 #   arrows = D-pad   Enter = Start   Tab = Select   Esc = quit
 #   (other keys: PS3_KEYS, near the end of this file)
 # Controllers (DualSense, DualShock 4, Xbox, Steam Deck through Steam Input) go through SDL2.
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ "${1:-}" = settings ]; then
+    shift
+    py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
+    exec "$py" "$HERE/linux/settings_menu.py" "$@"
+fi
 GAME="$HERE/build-linux/gt5"
 if [ ! -x "$GAME" ]; then
     echo "No $GAME yet: run setup.sh in $(dirname "$HERE") first." >&2
@@ -96,6 +103,10 @@ if [ "${1:-}" = deck ] || [ "${GT5_PRESET:-}" = deck ]; then
     deck PS3_CAR_DETAIL 35;  deck PS3_WORLD_DETAIL 35;  deck PS3_SHADOW_DIST 50;  deck PS3_SHADOW_CASCADES 2
     deck PS3_LIGHT_SHADOWS 1;  deck PS3_NO_CROWD 1;  deck PS3_NO_WINDOW_FX 1;  deck PS3_ENVMAP_RATE 4
     deck LD_SHADOWS standard;  deck PS3_CAR_NO_REFLECT 1;  deck PS3_CAR_NO_SHADOW 1;  deck LD_TEX_DETAIL half
+    # The picture's brightness sample read without waiting for the GPU, as the Windows build does by default: on a
+    # Deck about 14 % more frames a second on the starting grid with the same brightness (AlexWooz, GitHub #44),
+    # and three sessions on a Deck with it on without a fault (zarif98, #44). VK_RB_ASYNC=0 in settings.sh: off.
+    deck VK_RB_ASYNC 1
     # The log shows it took: "[RSX vulkan] window 1280x800 (PS3_WINDOW_SIZE)".
     how="GT5_PRESET=deck"; [ "${1:-}" = deck ] && how="play.sh deck"
     notes="Steam Deck settings: on ($how)."

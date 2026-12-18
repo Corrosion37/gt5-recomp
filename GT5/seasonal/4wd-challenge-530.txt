@@ -1,0 +1,26 @@
+# The original seasonal event's rules and prize money (sources below); the rest is the port's choice.
+pack: 4wd-challenge-530
+title: 530PP 4WD Challenge
+ran: 2013
+source: https://www.gtplanet.net/4wd-cars-featured-in-latest-gt5-seasonal-events/
+rules: max_pp 530, max_power 450, drive 4WD, tyres sports_hard
+field: count 12, skill 100, grid back
+cars: r32_skyline_gtr_89 r33_skyline_gtr_95 r34_gtr_v_99 lancer_evo8_gsr_03 lancer_evo9_gsr_05 lancer_evo10_gsr_premium_07 impreza_wrx_sti_07 impreza_22b_98 impreza_sedan_wrx_sti_10 celica_gt_four_98 galant_vr4_89 quattro_82
+choice: max_power (the 1.00 game has no PP), the opponents' cars, field, experience, Fuji's layout (F), the ASO race (a Course Maker track) left out
+
+race: nurburgring_GP
+laps: 5
+prize: 288,000 158,400 115,200
+
+race: new_fisco
+laps: 5
+prize: 288,000 158,400 115,200
+
+race: madrid
+laps: 5
+prize: 288,000 158,400 115,200
+
+race: autumn
+reverse: yes
+laps: 5
+prize: 288,000 158,400 115,200

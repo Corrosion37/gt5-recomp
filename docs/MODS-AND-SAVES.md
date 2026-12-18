@@ -228,6 +228,65 @@ the shuffled career's mod and prize cars; the shuffle itself against the 1.00 ga
 yet: painting a car with the rule on, fitting a horn from Gifts, a career after New Game+ (the event list and its prizes), and a
 shuffled career.
 
+<a id="car-collection"></a>
+## Car collection
+
+Launcher > **Mods** > **Save backups** > **Car collection...** lists every car of the game against the cars in
+your garage, and where to get each one. It only reads the save, so the game may be running.
+
+- At the top: the cars in your garage (the count the 1,000-car trophy goes by: two of the same car count
+  twice) and how many different ones, and how many of the game's cars you have.
+- **Find** takes words of a car's name, maker or short name. The lists beside it narrow it down: cars you
+  have or don't have, a maker or a country (each with how many you have of how many), premium or standard, and
+  the way to get it.
+- **Where to get it**, and all of it in the box under the list when you click a car: the new car dealer and
+  the level it needs; the used car lot and the first of the next 30 days the car is there, with its
+  kilometres and price (worked out as [Career](#career)'s used car lot is); prizes, with which A-Spec or B-Spec
+  event, level, licence or special event gives it and whether you had that prize; the game's lists of random
+  gift cars (by their names in the game, in your language where the game has it); codes from special
+  editions and offers, and downloadable cars.
+
+Everything comes from your own save and game files when the window opens (the garage, the prizes and the used
+cars you bought from the save; the cars, the used car lot and the gift lists from the game's `db\system.db`).
+Prizes, the used car lot and the gift lists name a car by its short name, the garage and the list of cars by
+a number. To match the two, tick **Let the game write its list of cars when it starts** and start the game
+once: it then writes `GT5\mods\car_codes.txt` (`GT5_CAR_LIST=1`; a mod with a car-stats part on writes it
+too). Until then those ways are at the end of the list by short name, marked **Not matched**. They are not
+matched by guessing from names: that was tried, and it matched only part of the cars and some wrongly.
+
+Europe 1.00's own list of cars has only its 236 premium cars: the standard cars show once the game has
+written its list (the ones you have are counted either way). On 2.11 the list has every car.
+Without the launcher: `save_tracker.py cars [--missing] [--find "skyline gt-r"]`.
+
+Checked here on copies of a 1.00 and a 2.11 save, with a made-up car list. Not tried yet: the game writing
+`car_codes.txt` (a game run), and a save with many cars.
+
+<a id="progress"></a>
+## Progress and trophies
+
+Launcher > **Mods** > **Save backups** > **Progress and trophies...** shows what your save says about your
+progress. It only reads the save, so the game may be running.
+
+- Your A-Spec and B-Spec levels, wins, races finished and credits.
+- **Medals and places**: for each licence and each special event, how many tests or races have gold, silver,
+  bronze or nothing yet; for each A-Spec and B-Spec series, how many races you won, finished 2nd, 3rd or
+  further back, or haven't done.
+- **Trophies**: each trophy of the game (its name and text from the game's own trophy file), whether you have
+  earned it in this port, and what the save says is left for it: the licence tests and special event races
+  without a medal, the races of a series without bronze or better, levels, first wins, the 1,000 cars, the
+  oldest car and the decades of cars you have, and for "gold everywhere" the races, tests and special event
+  races without gold. Hidden trophies stay hidden until you tick **Show hidden trophies**.
+
+Some trophies are about things the save does not keep: photos, top speeds, the distance you have driven, money
+spent on tuning, how close a finish was, B-Spec drivers' class, paint colours collected and the like. Those say
+**Can't tell**. A series and "gold everywhere" are judged on the A-Spec races (B-Spec is shown beside them), so
+the window never says "done" for them early.
+Without the launcher: `save_tracker.py progress`.
+
+Works with saves of Europe 1.00 and 2.xx (the same tables). Checked here on copies of a 1.00 and a 2.11 save,
+with made-up medals written by `save_edit.py` and a made-up trophy file. Not tried yet: a save far into the
+game.
+
 <a id="profile-pictures"></a>
 ## Profile pictures of your own
 
@@ -269,3 +328,61 @@ more) can be built on a track you made: **GT5 Course Maker > File > New from a r
 `course_tracks.py circuit <id> <slot>`. Their shapes come from OpenStreetMap (map data © OpenStreetMap
 contributors, ODbL); [coursemaker/README.md](../coursemaker/README.md#real-circuits) has the list and how they
 are made.
+
+<a id="own-races"></a>
+## Your own races
+
+Launcher > **Mods** > **Race maker...** makes a race of your own: the track (from your game's own track list),
+reverse, laps, the weather and time of day where the track has them, a grid or rolling start, the prize money,
+the cars you race against (typed, or **Pick by power** from the cars' figures) and how many, where you start,
+and the rules for your car (most power, most PP, softest tyres, drive). Up to six races make one event.
+
+The game can't take new events yet, so your race takes the place of one A-Spec event you choose
+(**Takes the place of** lists the events with the same number of races). **Put it in the game** saves it as a mod,
+`GT5\mods\race-<name>`: from the next start the game loads your races instead of that event's. In the menus the
+event keeps its old name and picture, its results stay with it, and any prize car the game gives for it is still
+given. Untick the mod on the **Mods** page and the game's own event is back.
+
+With the GT5 Master Mod, **Add to My Game** puts each race in the Master Mod's **My Game** list as a new event
+instead (`USRDIR\mygame\NNN.xml`), and takes no career event's place.
+
+**Copy race code** puts the race on the clipboard as a code that starts with `GT5R-` (a few hundred letters) to
+paste to a friend; **Open a race code** opens one. **Save as a file...** and **Open a file...** do the same with a
+`.gt5race` file. Without the launcher: `race_maker.py tracks`, `places`, `check my.gt5race`, `install my.gt5race
+--place 106`, `mygame my.gt5race`, `code my.gt5race`, `open GT5R-...`, `list`, `remove <name>`
+(`GT5\scripts\race_maker.py`; its first lines say more).
+
+- A PP limit needs game version 2.00 or later; on 1.00 use the power limit.
+- Weather and night: only on the tracks that have a wet or day-and-night version in the game.
+- Close the game before you put a race in or take one out.
+- Europe 1.00 and 2.11, US 2.11, and with the Master Mod. Checked here: every event file it writes against the
+  game's own 220 event files of the European 1.00 game (each tag it writes is one the game's files use, in their
+  order), the mods and My Game files it writes, and the share codes. Not tried in the game yet: a race made this
+  way, on any version. To be confirmed by players.
+
+<a id="seasonal-events"></a>
+## Seasonal Events
+
+Gran Turismo 5's Seasonal Events were online-only and ended when its servers closed. Launcher > **Mods** >
+**Seasonal Events...** brings back their rules and prize money as packs (`GT5\seasonal\*.txt`): each pack is a set
+of races with the rules for your car, prize money and, for some, a prize car. One pack is this week's (marked
+with *, the same week on every PC, a new one each Monday), and you can play any of them whenever you like.
+
+- **Put it in the game** puts the pack's races in place of A-Spec events of your level that aren't championships
+  (as the Race maker does, one mod per event), or with the GT5 Master Mod as new **My Game** events.
+  **Take it out** brings the game's own events back.
+- Your results stay on this PC (`.gt5\seasonal\results.json` in the install folder): a race counts as won when
+  the save says you won the event it took the place of. If you had already won that event before, mark it with
+  **Won / not won**. Your best lap on each race's track since you put the pack in is shown when **Note my laps
+  for Discord** is ticked on the **Game** page (the game then writes `GT5\laps\laps.txt`). **Laps to Discord...**
+  opens that window, which posts a lap to the Workshop Discord's weekly time trial when the lap is on that week's
+  track and car; there is no separate Seasonal Events board.
+- Win every race of a pack and **Get the prize car** gives its prize car once, as a Special Car Coupon in GT
+  Mode's **Gifts** (the save is backed up first, as in [Garage and gifts](#garage-edit)).
+- The first six packs are written from public lists of the original events' rules and prize money; the sources are
+  in each pack's file, with a `choice:` line naming what the port had to choose itself (the opponents, for one).
+  A pack is a plain text file that you can write too (the first lines of `GT5\scripts\seasonal.py` give the
+  format), and `seasonal.py build my-pack.txt` checks one.
+- Without the launcher: `seasonal.py list`, `week`, `show <pack>`, `install <pack> [--places 106,203]`,
+  `remove <pack>`, `results`, `mark <pack> <race> won`, `claim <pack>`.
+- Versions and checks as for [Your own races](#own-races): not tried in the game yet.

@@ -1,0 +1,24 @@
+# The original seasonal event's rules and prize money (sources below); the rest is the port's choice.
+pack: lamborghini-550
+title: 550PP Lamborghini Exclusive
+ran: 2013
+source: https://www.gtplanet.net/lamborghini-exclusive-gt5-seasonal-event-now-available/
+source: https://community.eu.playstation.com/t5/Gran-Turismo/GT5-550PP-Lamborghini-Exclusive-Notice/td-p/19977567
+rules: max_pp 550, tyres sports_soft, cars countach_25th_88 countach_lp400_74 gallardo_lp560_4_08 miura_p400_proto_67 murcielago_lp640_09 murcielago_lp670_4_sv_09
+field: count 12, skill 100, grid back
+cars: countach_25th_88 countach_lp400_74 gallardo_lp560_4_08 murcielago_lp640_09 murcielago_lp670_4_sv_09
+prize-car: miura_p400_proto_67
+choice: which Lamborghinis are allowed (the game's own labels), the opponents' cars, field, experience, the prize money of races 2 and 3, the Spa (DLC) and Toscana (Course Maker) races left out
+
+race: monza
+laps: 5
+prize: 367,000 201,850 146,800
+
+race: akasaka
+laps: 5
+prize: 367,000 201,850 146,800
+
+race: madrid
+reverse: yes
+laps: 5
+prize: 367,000 201,850 146,800

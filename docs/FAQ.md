@@ -418,6 +418,7 @@ drive and sends it over UDP in a format those programs already know:
 |---|---|---|
 | DiRT Rally format | 264 bytes, the "extradata 3" packet, to port 20777 | DiRT Rally 2.0 (in SimHub: that game, UDP port 20777) |
 | OutGauge format | 92 bytes, Live for Speed's OutGauge packet, to port 4444 | Live for Speed / OutGauge |
+| Gran Turismo 7 format | GT7's own packet (296, 316 or 344 bytes, encrypted as GT7's is), to each program that asks | Gran Turismo 7, with this PC's address as the PlayStation's |
 
 It carries revs, speed, gear, the pedals, steering, sideways and forward acceleration, the shift light and
 its revs, fuel, and in a race the lap, lap times and position. In the DiRT Rally format it also carries the
@@ -431,10 +432,23 @@ race, in a replay or in B-Spec, and with the setting off nothing is read and no 
 It goes to this PC unless **Send it to** names another address on your network (a second PC, a phone or
 tablet with a dashboard app): `192.168.1.20`, or `192.168.1.20:20777` for another port.
 
+The Gran Turismo 7 format works the other way round, as GT7 does: the other program asks for the data
+(it sends a small "heartbeat" to UDP port 33739) and the game answers it on its port 33740 for 30 seconds
+after each heartbeat, up to four programs at once. In the program, choose Gran Turismo 7 and give this PC's
+address as the PlayStation's (`127.0.0.1` on this PC). With **Send it to** empty only programs on this PC
+are answered; `0.0.0.0` answers programs anywhere on your network (Windows may then ask whether the game
+may use the network). The packet carries what GT5 has: revs, speed, gear, the pedals, boost, oil pressure,
+fuel, the shift light and its revs, the handbrake, the lap and lap count, best and last lap times, and the
+car's speed in each direction. GT7's other fields (the car's place and rotation, tyre temperatures, the
+suspension, the gear ratios, the car's GT7 number) are zero, and fuel shows a full tank when the race uses no
+fuel, as GT7 sends it. The layout and its encryption follow what the GT7 community published (MacManley's
+gt7-udp and the GTPlanet thread "Overview of GT7 Telemetry Software"); the port's code is its own. Checked
+here with a test that decodes the packets as those programs do; not tried with a real GT7 program yet.
+
 | `settings.bat` | Effect |
 |---|---|
-| `set "GT5_TELEMETRY=dirt"` | Send the DiRT Rally format; `outgauge` for OutGauge; unset = off |
-| `set "GT5_TELEMETRY_ADDR=192.168.1.20"` | Where to (unset = this PC, the format's usual port) |
+| `set "GT5_TELEMETRY=dirt"` | Send the DiRT Rally format; `outgauge` for OutGauge; `gt7` for Gran Turismo 7's; unset = off |
+| `set "GT5_TELEMETRY_ADDR=192.168.1.20"` | Where to (unset = this PC, the format's usual port); with `gt7`, where to listen: unset = this PC, `0.0.0.0` = every network |
 
 `logs\play.err` has `[telemetry]` lines: whether the car's data was found in your game version, where it
 goes, and the first packet. Lap times and position are not there on the Asian 2.01 game. Not tried with

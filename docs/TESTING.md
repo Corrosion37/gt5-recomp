@@ -26,6 +26,9 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 | Far shadows redrawn | Detail > **Far shadows redrawn** (`PS3_SHADOW_FAR_RATE=2`, `3` or `4`) | the `[envshadow] far shadow layers` lines; whether far shadows trail |
 | Automatic detail | Detail > **Automatic detail** (`GT5_AUTO_DETAIL=1`) | the `[gov]` lines: one per step and one per race |
 | Watching B-Spec | Detail > **Watching B-Spec** (`GT5_BSPEC_LIGHT=1`), then a B-Spec race, and the lap after one of your own races | the `[bspec-light]` lines; whether it ever came on while you were driving |
+| Run cooler | Detail > **Run cooler** 1, 2 or 3 (`GT5_COOL`), then a race and some time in the menus; for a before-and-after, the same race once with it off and `GT5_CPU_LOG=30` in `settings.bat` | the `[cool]`, `[idle]`, `[background]` and `[cpu]` lines; the processor's temperature and the frame rate with and without it |
+| Menus at 30 fps | Detail > **Menu frame rate** 30 fps (`GT5_MENU_FPS=30`), then menus, a race's pause screen and a LAN room | the `[idle]` lines; whether a menu, a loading screen or a video ever felt slow |
+| Lighter in the background | Detail > **Lighter in the background** (`GT5_BACKGROUND=1`), then another window in front for more than 10 s | the `[background]` lines; whether the sound stayed right |
 | Find my best settings | Detail > **Find my best settings**, before and after one race | what it suggested, and whether the next race ran better (the `tune:` lines in `GT5\logs\launcher.log`) |
 | Shadow layers: Off | Detail > **Shadow layers** > Off (`PS3_SHADOW_CASCADES=0`) | the `[envshadow] sun shadows off` line |
 | No rear-view mirror in the bumper view | Detail > **No rear-view mirror** (`PS3_NO_MIRROR=1`), then race in the bumper view | the `[mirror]` lines |

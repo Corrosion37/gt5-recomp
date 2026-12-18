@@ -8,6 +8,8 @@ param([switch]$Shortcut)
 $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot -Parent
 $src = Join-Path $PSScriptRoot "GT5Launcher.cs"
+# Windows of their own files (GT5Launcher.<name>.cs, parts of the same classes) are built into the same exe.
+$srcs = @($src) + @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter "GT5Launcher.*.cs" -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 $exe = Join-Path $root "GT5Launcher.exe"
 $csc = @("$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe", "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe") |
        Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -89,7 +91,7 @@ foreach ($langDir in @((Join-Path $root "GT5\lang"), (Join-Path (Split-Path $roo
         ForEach-Object { $cscArgs += ("/resource:" + $_.FullName + ",lang." + $_.Name.ToLowerInvariant()) }
     break
 }
-$out = & $csc @cscArgs $src 2>&1
+$out = & $csc @cscArgs $srcs 2>&1
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tmp)) {
     Write-Host "launcher: building it failed (GT5\play.bat still works):" -ForegroundColor Yellow
     $out | ForEach-Object { Write-Host "  $_" }

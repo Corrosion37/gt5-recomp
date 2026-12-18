@@ -119,6 +119,8 @@ add_executable(gt5
     src/gt5_envshadow.cpp
     src/gt5_governor.cpp
     src/gt5_bspeclight.cpp
+    src/gt5_idlerate.cpp
+    src/gt5_cpuline.cpp
     src/gt5_racecars.cpp
     src/gt5_arrayguard.cpp
     src/gt5_ehcatch.cpp

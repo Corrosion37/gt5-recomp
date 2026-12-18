@@ -5,9 +5,13 @@
 // GT5_TELEMETRY       dirt = send in the DiRT Rally format ("extradata 3": 264 bytes, 66 little-endian floats),
 //                         which SimHub and most dashboard, shaker and motion programs read
 //                     outgauge = send in Live for Speed's OutGauge format (92 bytes): rev lights, simple dashboards
+//                     gt7 = answer programs made for Gran Turismo 7 as GT7 does ([gt7], gt5_gt7.h): they send a
+//                         heartbeat to UDP port 33739, the car's data goes back to them (port 33740), encrypted as
+//                         GT7's is, for 30 seconds after their last heartbeat
 //                     unset / 0 = nothing is sent and no socket is opened
 // GT5_TELEMETRY_ADDR  where to: "address" or "address:port"; unset = this PC only (127.0.0.1) and the format's
-//                     usual port (20777 for dirt, 4444 for outgauge)
+//                     usual port (20777 for dirt, 4444 for outgauge). For gt7 it is where to listen for the
+//                     heartbeats: unset = this PC only, 0.0.0.0 = every network (a phone or another PC)
 // GT5_HUD_INPUTS      1 = the menu draws the pedals and the steering in a race (gt5_menu_ui.cpp)
 // GT5_HUD_DELTA       1 = the menu draws the lap time difference to the best whole lap of this drive
 // GT5_HUD_SECTORS     1 = the menu draws this lap's three sector times ([hudlay], gt5_hud_edit_ui.h)
@@ -77,6 +81,10 @@ typedef int tm_socket;
 
 #include "ppu_context.h"
 #include "gt5_telemetry.h"
+#include "gt5_gt7.h"   // [gt7]
+#ifndef _WIN32
+#include <fcntl.h>     // [gt7] a socket that doesn't wait for heartbeats
+#endif
 
 extern "C" unsigned char* vm_base;
 extern "C" void ppu_register_function(uint64_t addr, void (*fn)(ppu_context*));
@@ -1320,7 +1328,7 @@ void find_all()
 // ---------------------------------------------------------------------------------------------------------------
 // The UDP output
 
-enum { FMT_OFF = 0, FMT_DIRT = 1, FMT_OUTGAUGE = 2 };
+enum { FMT_OFF = 0, FMT_DIRT = 1, FMT_OUTGAUGE = 2, FMT_GT7 = 3 };
 
 std::atomic<int> s_fmt{FMT_OFF};
 std::atomic<unsigned> s_out_gen{0};     // +1 when the format or the address changed
@@ -1412,6 +1420,30 @@ int build_outgauge(const Gt5CarState& st, double session_s, unsigned char* out)
     return 92;
 }
 
+// [gt7] The car in Gran Turismo 7's terms (gt5_gt7.h): what GT5 doesn't have stays zero there.
+gt7::Car gt7_car(const Gt5CarState& st)
+{
+    gt7::Car c;
+    memset(&c, 0, sizeof c);
+    if (st.valid & GT5T_VELOCITY) { c.vel[0] = st.vel[0]; c.vel[1] = st.vel[1]; c.vel[2] = st.vel[2]; }
+    c.rpm = st.rpm; c.speed_ms = st.speed_ms; c.boost = st.boost; c.oil_pressure = st.oil_pressure;
+    c.fuel_pct = (st.valid & GT5T_FUEL) && st.fuel_capacity > 0.0f ? 100.0f * st.fuel / st.fuel_capacity : 100.0f;
+    const bool lap = (st.valid & GT5T_LAP) != 0;
+    c.lap = lap ? st.lap : 0;
+    c.laps_total = (st.valid & GT5T_LAPS_TOTAL) ? st.laps_total : 0;
+    c.best_ms = lap && st.best_lap_ms ? (int)st.best_lap_ms : -1;
+    c.last_ms = lap && st.last_lap_ms ? (int)st.last_lap_ms : -1;
+    c.alert_rpm = (st.valid & GT5T_REDLINE) && st.rpm_redline > 0.0f && st.rpm_redline < 32767.0f ? (int)st.rpm_redline : 0;
+    c.gear = st.gear;
+    c.throttle = st.throttle; c.accel = st.accel; c.brake = st.brake;
+    c.shift_light = st.shift_light != 0;
+    c.handbrake = st.handbrake > 0.5f;
+    return c;
+}
+
+// [gt7] The programs that sent a heartbeat: their address, the packet they asked for, when.
+struct Gt7Client { in_addr ip; int beat; double last; bool said; };
+
 // "address" or "address:port" (IPv4). Returns false when it can't be read.
 bool parse_addr(const char* text, int default_port, sockaddr_in* out, char* shown, size_t shown_cap)
 {
@@ -1444,6 +1476,9 @@ void sender()
     double session_start = 0.0, last_sent = 0.0;
     int top_gear = 0;
     bool said_first = false;
+    Gt7Client gt7c[4];                  // [gt7]
+    int gt7n = 0;
+    uint32_t gt7_id = 0, gt7_seed = 0x9E3779B9u;
     for (;;) {
         const unsigned g = s_out_gen.load();
         if (g != gen) {
@@ -1451,6 +1486,7 @@ void sender()
             fmt = s_fmt.load();
             if (s != TM_BAD) { tm_close(s); s = TM_BAD; }
             said_first = false;
+            gt7n = 0;
             if (fmt != FMT_OFF) {
                 char addr[96], shown[112] = "";
                 {
@@ -1464,9 +1500,28 @@ void sender()
                     started = WSAStartup(MAKEWORD(2, 2), &w) == 0;
                 }
 #endif
-                if (!parse_addr(addr, fmt == FMT_DIRT ? 20777 : 4444, &to, shown, sizeof shown)) {
+                if (!parse_addr(addr, fmt == FMT_DIRT ? 20777 : fmt == FMT_GT7 ? 33739 : 4444, &to, shown, sizeof shown)) {
                     fprintf(stderr, "[telemetry] GT5_TELEMETRY_ADDR=%s isn't an address like 192.168.1.20 or"
                                     " 192.168.1.20:20777: nothing is sent\n", addr);
+                } else if (fmt == FMT_GT7) {   // [gt7] listen for the heartbeats of GT7 programs
+                    s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+                    if (s != TM_BAD && bind(s, (const sockaddr*)&to, sizeof to) != 0) {
+                        tm_close(s);
+                        s = TM_BAD;
+                        fprintf(stderr, "[telemetry] can't listen on %s for GT7 programs (is another program"
+                                        " using it?): nothing is sent\n", shown);
+                    } else if (s == TM_BAD) {
+                        fprintf(stderr, "[telemetry] no UDP socket: nothing is sent\n");
+                    } else {
+#ifdef _WIN32
+                        u_long nb = 1;
+                        ioctlsocket(s, FIONBIO, &nb);
+#else
+                        fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) | O_NONBLOCK);
+#endif
+                        fprintf(stderr, "[telemetry] waiting on %s for programs made for GT7: the car's data goes to"
+                                        " each one that asks (Gran Turismo 7 format) while you drive\n", shown);
+                    }
                 } else {
                     s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
                     if (s == TM_BAD) {
@@ -1485,6 +1540,33 @@ void sender()
             continue;
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(4));
+        if (fmt == FMT_GT7) {   // [gt7] heartbeats: one byte, which packet the program wants
+            unsigned char hb[64];
+            sockaddr_in from;
+            for (int k = 0; k < 16; k++) {
+                socklen_t fl = sizeof from;
+                const int got = (int)recvfrom(s, (char*)hb, sizeof hb, 0, (sockaddr*)&from, &fl);
+                if (got < 1) break;
+                const double t = now_seconds();
+                int i = 0;
+                while (i < gt7n && gt7c[i].ip.s_addr != from.sin_addr.s_addr) i++;
+                if (i == gt7n) {
+                    if (gt7n < 4) gt7n++;
+                    else { i = 0; for (int j = 1; j < 4; j++) if (gt7c[j].last < gt7c[i].last) i = j; }
+                    gt7c[i].said = false;
+                }
+                gt7c[i].ip = from.sin_addr;
+                gt7c[i].beat = hb[0];
+                gt7c[i].last = t;
+                if (!gt7c[i].said) {
+                    gt7c[i].said = true;
+                    char ip[32];
+                    inet_ntop(AF_INET, &from.sin_addr, ip, sizeof ip);
+                    fprintf(stderr, "[telemetry] a GT7 program at %s asked for the car's data (%d-byte packets)\n", ip,
+                            gt7::size_for(hb[0]));
+                }
+            }
+        }
         Gt5CarState st;
         if (!gt5_car_state_read(&st)) {
             if (last_seq && now_seconds() - last_sent > 5.0) { last_seq = 0; top_gear = 0; }   // the next drive starts at 0
@@ -1497,11 +1579,29 @@ void sender()
         last_seq = st.seq;
         last_sent = now;
         if (st.gear > top_gear) top_gear = st.gear;
-        unsigned char pkt[264];
-        const int n = fmt == FMT_DIRT ? build_dirt(st, now - session_start, top_gear, pkt)
-                                      : build_outgauge(st, now - session_start, pkt);
-        sendto(s, (const char*)pkt, n, 0, (const sockaddr*)&to, sizeof to);
-        if (!said_first) {
+        unsigned char pkt[gt7::SIZE_T];
+        bool sent = fmt != FMT_GT7;
+        if (fmt == FMT_GT7) {   // [gt7] to each program whose last heartbeat is less than 30 s old, port 33740
+            const gt7::Car car = gt7_car(st);
+            gt7_id++;
+            for (int i = 0; i < gt7n; i++) {
+                if (now - gt7c[i].last > 30.0) continue;
+                gt7_seed ^= gt7_seed << 13; gt7_seed ^= gt7_seed >> 17; gt7_seed ^= gt7_seed << 5;
+                const int n = gt7::build(car, gt7::size_for(gt7c[i].beat), gt7_id, gt7_seed, pkt);
+                sockaddr_in dst;
+                memset(&dst, 0, sizeof dst);
+                dst.sin_family = AF_INET;
+                dst.sin_addr = gt7c[i].ip;
+                dst.sin_port = htons(33740);
+                sendto(s, (const char*)pkt, n, 0, (const sockaddr*)&dst, sizeof dst);
+                sent = true;
+            }
+        } else {
+            const int n = fmt == FMT_DIRT ? build_dirt(st, now - session_start, top_gear, pkt)
+                                          : build_outgauge(st, now - session_start, pkt);
+            sendto(s, (const char*)pkt, n, 0, (const sockaddr*)&to, sizeof to);
+        }
+        if (!said_first && sent) {
             said_first = true;
             fprintf(stderr, "[telemetry] the first packet went out: %.0f rpm, %.0f km/h, gear %d%s\n", st.rpm,
                     st.speed_ms * 3.6f, st.gear, (st.valid & GT5T_LAP) ? ", with lap times" : ", no lap times");
@@ -1519,11 +1619,12 @@ void refresh()
     int fmt = FMT_OFF;
     if (!strcmp(b, "dirt") || !strcmp(b, "1")) fmt = FMT_DIRT;
     else if (!strcmp(b, "outgauge")) fmt = FMT_OUTGAUGE;
+    else if (!strcmp(b, "gt7")) fmt = FMT_GT7;   // [gt7]
     else if (b[0] && strcmp(b, "0")) {
         static bool said;
         if (!said) {
             said = true;
-            fprintf(stderr, "[telemetry] GT5_TELEMETRY=%s isn't dirt or outgauge: nothing is sent\n", b);
+            fprintf(stderr, "[telemetry] GT5_TELEMETRY=%s isn't dirt, outgauge or gt7: nothing is sent\n", b);
         }
     }
     gt5_setting_str("GT5_TELEMETRY_ADDR", b, sizeof b);

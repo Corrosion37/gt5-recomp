@@ -18,6 +18,16 @@ Automatic detail	Detalle automático
 While you drive, the game lowers the least noticeable detail for a while when your PC can't keep up, and brings it back when it can. Your own settings stay as they are.	Mientras conduces, el juego reduce durante un rato el detalle que menos se nota cuando tu PC no da abasto, y lo recupera cuando puede. Tus propios ajustes no cambian.
 Watching B-Spec	Ver B-Spec
 While a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows, and lets other programs go first. Your own settings come back the moment you drive. Replays stay as they are.	Mientras en pantalla hay una carrera que nadie conduce (B-Spec, o la vuelta después de tu llegada), el juego va a 30 fps con coches, circuito y sombras más sencillos, y deja pasar primero a otros programas. Tus propios ajustes vuelven en cuanto conduces. Las repeticiones se quedan como están.
+Run cooler	Menos calor
+For a PC that runs hot or loud: while the game waits for something, the processor rests instead of spinning. 1: waiting threads nap, menus and the pause screen run at 30 fps, and the game gets lighter while its window is behind others; on big processors this cost about 1 % of the frame rate in a test, often nothing. 2: also the game's own short waits nap and frames are timed less tightly; not measured yet, it may cost a few frames a second and now and then a frame shown a little late. 3: also the whole game at 30 fps at real speed, as Frame rate 30, except in a LAN room or online party: the most saved; turn on Frame generation to see 60. Menu frame rate, Lighter in the background and Frame rate, when you set them yourself, win over this.	Para un PC que se calienta o hace ruido: mientras el juego espera algo, el procesador descansa en lugar de dar vueltas. 1: los hilos que esperan duermen un poco, los menús y la pantalla de pausa van a 30 fps, y el juego se aligera mientras su ventana está detrás de otras; en procesadores grandes costó alrededor del 1 % de la tasa de fotogramas en una prueba, a menudo nada. 2: además las esperas cortas del propio juego duermen y los fotogramas se cronometran con menos rigor; aún sin medir, puede costar unos fotogramas por segundo y de vez en cuando un fotograma mostrado un poco tarde. 3: además todo el juego a 30 fps a velocidad real, como Tasa de fotogramas 30, salvo en una sala LAN o un grupo en línea: lo que más ahorra; activa Generación de fotogramas para ver 60. Tasa de fotogramas de menús, Más ligero en segundo plano y Tasa de fotogramas, si los eliges tú, mandan sobre esto.
+1: a little cooler	1: un poco menos
+2: cooler	2: menos
+3: coolest (30 fps game)	3: lo mínimo (juego a 30 fps)
+Menu frame rate	Tasa de fotogramas de menús
+The game's menus and a race's pause screen at 30 frames a second, still at real speed, with a third less work for the processor. Back to your own frame rate the moment a race runs. Not while the game loads, plays a video or is in a LAN room or online party. With Run cooler: 30 from level 1.	Los menús del juego y la pantalla de pausa de una carrera a 30 fotogramas por segundo, a velocidad real, con un tercio menos de trabajo para el procesador. Tu propia tasa de fotogramas vuelve en cuanto corre una carrera. No mientras el juego carga, reproduce un vídeo o está en una sala LAN o un grupo en línea. Con Menos calor: 30 desde el nivel 1.
+With Run cooler	Con Menos calor
+Lighter in the background	Más ligero en segundo plano
+When the game's window is behind other windows or minimized and no pad, wheel or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.	Cuando la ventana del juego está detrás de otras ventanas o minimizada y no se ha usado ningún mando, volante ni tecla en 10 segundos, el juego va a 30 fps y deja pasar primero a otros programas. Vuelve a la normalidad en cuanto su ventana está delante o juegas. No en una sala LAN ni en un grupo en línea. Con Menos calor: activado desde el nivel 1.
 Cars in a race	Coches en carrera
 The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.	El máximo de coches con que empieza una carrera: menos coches es el mayor ahorro para un procesador lento. Desde la próxima carrera. Las pruebas de licencia, las misiones y otros eventos con sus propios coches los conservan. No en el juego en LAN.
 Car detail	Detalle de vehículos
@@ -1419,6 +1429,10 @@ Shown %.0f	Mostrados %.0f
 Drawn %.0f	Dibujados %.0f
 Made %.0f	Generados %.0f
 CPU %.1f cores busy	CPU %.1f núcleos ocupados
+Whole PC %.0f%% busy	PC entero %.0f%% ocupado
+Clock %.1f GHz	Reloj %.1f GHz
+Thermal zone %.0f C	Zona térmica %.0f C
+Held to %.0f%% for heat	Limitado al %.0f%% por calor
 GPU %.1f ms a frame	GPU %.1f ms por fotograma
 Frame %d x %d	Imagen %d x %d
 Screen %d Hz	Pantalla %d Hz
@@ -2953,3 +2967,270 @@ Kept	Guardado
 {0} other car(s)	{0} coche(s) más
 Not yet	Aún no
 {0} car(s) ticked, {1} engine sound(s), {2} kept so far.	{0} coche(s) marcado(s), {1} sonido(s) de motor, {2} guardado(s) hasta ahora.
+Car collection...	Colección de coches...
+Car collection	Colección de coches
+Every car of the game against the cars in your garage, and where to get each one. Read from your save and the game's own files; nothing is changed, so the game may be running.	Todos los coches del juego frente a los de tu garaje, y dónde conseguir cada uno. Se lee de tu partida guardada y de los archivos del propio juego; no se cambia nada, así que el juego puede estar en marcha.
+In your garage: {0} cars, {1} different.	En tu garaje: {0} coches, {1} distintos.
+{0} more for the 1,000-car trophy.	Faltan {0} para el trofeo de 1000 coches.
+Enough for the 1,000-car trophy.	Suficientes para el trofeo de 1000 coches.
+Cars of the game listed here: {0}. You have {1} of them ({2} %).	Coches del juego en esta lista: {0}. Tienes {1} ({2} %).
+Prizes, the used car lot and the gift lists name cars in their own way. To match them to the cars, tick the box below and start the game once: it then writes its list of cars. Until then they are at the end of the list, by the game's short name.	Los premios, el concesionario de usados y las listas de regalo nombran los coches a su manera. Para relacionarlos con los coches, marca la casilla de abajo e inicia el juego una vez: escribirá su lista de coches. Hasta entonces aparecen al final de la lista, con el nombre corto del juego.
+Let the game write its list of cars when it starts	Que el juego escriba su lista de coches al iniciarse
+The game's list of cars lacks {0} cars of this game version: start the game once more with the box ticked.	A la lista de coches del juego le faltan {0} coches de esta versión: inicia el juego otra vez con la casilla marcada.
+Version 1.00's own list has only its premium cars; the standard cars you have are counted too.	La lista propia de la versión 1.00 solo tiene sus coches premium; los estándar que tienes también se cuentan.
+Used car days on 2.xx are worked out from the game's code and not yet compared with a 2.xx save.	Los días de los usados en 2.xx se calculan a partir del código del juego y aún no se han comparado con una partida 2.xx.
+All cars	Todos los coches
+Cars I don't have	Coches que no tengo
+Cars I have	Coches que tengo
+Every maker	Todos los fabricantes
+Every country	Todos los países
+Premium and standard	Premium y estándar
+Premium	Premium
+Any way	Cualquier forma
+New car dealer	Concesionario de nuevos
+Prizes	Premios
+Gift lists	Listas de regalo
+Codes and DLC	Códigos y DLC
+No way found	Sin forma conocida
+Maker	Fabricante
+Country	País
+Year	Año
+Kind	Tipo
+Have	Tengo
+Where to get it	Dónde conseguirlo
+{0} ({1} of {2})	{0} ({1} de {2})
+{0} shown	{0} mostrados
+Not matched	Sin relacionar
+The save couldn't be read: {0}	No se pudo leer la partida guardada: {0}
+(you have {0})	(tienes {0})
+The game's short name: {0}	Nombre corto del juego: {0}
+Not matched to the list of cars yet (see above), so it may also be one you have.	Aún no relacionado con la lista de coches (ver arriba), así que puede ser uno que ya tienes.
+Not in the game's dealer, used car, prize or gift lists	No está en el concesionario, los usados, los premios ni las listas de regalo del juego
+{0} (+{1} more)	{0} (+{1} más)
+New car dealer, from level {0}	Concesionario de nuevos, desde el nivel {0}
+Used car lot {0}: {1} km, {2} cr	Concesionario de usados {0}: {1} km, {2} cr
+today	hoy
+in {0} days	dentro de {0} días
+Used car lot (not in the next {0} days)	Concesionario de usados (no en los próximos {0} días)
+(you bought that one)	(ese ya lo compraste)
+A code (voucher) from a special edition or offer	Un código (vale) de una edición especial u oferta
+Downloadable content	Contenido descargable
+Random gift car list: {0}	Lista de coches de regalo al azar: {0}
+Random gift car list: {0} (given for: {1})	Lista de coches de regalo al azar: {0} (se da por: {1})
+Gift at A-Spec level {0}	Regalo al nivel {0} de A-Spec
+Gift at B-Spec level {0}	Regalo al nivel {0} de B-Spec
+Prize of A-Spec {0}, event {1}	Premio de A-Spec {0}, prueba {1}
+Prize of B-Spec {0}, event {1}	Premio de B-Spec {0}, prueba {1}
+Every A-Spec {0} event done	Todas las pruebas A-Spec {0} hechas
+Every B-Spec {0} event done	Todas las pruebas B-Spec {0} hechas
+Licence {0}: {1} in every test	Licencia {0}: {1} en todas las pruebas
+{0}: the {1} prize	{0}: el premio {1}
+{0}, part {1}: the {2} prize	{0}, parte {1}: el premio {2}
+GT Academy gift	Regalo de GT Academy
+Gift of a game update	Regalo de una actualización del juego
+A prize	Un premio
+(you had it)	(ya lo tuviste)
+Beginner	Principiante
+Amateur	Aficionado
+Professional	Profesional
+Expert	Experto
+Extreme	Extremo
+Endurance	Resistencia
+Karting	Karting
+Grand Tour	Grand Tour
+AMG Academy	AMG Academy
+Top Gear Test Track	Pista de pruebas de Top Gear
+NASCAR School	Escuela NASCAR
+Rally School (Loeb)	Escuela de rally (Loeb)
+Gran Turismo Rally	Rally Gran Turismo
+Vettel X1 Challenge	Desafío X1 de Vettel
+Australia	Australia
+Belgium	Bélgica
+Canada	Canadá
+Germany	Alemania
+Spain	España
+France	Francia
+United Kingdom	Reino Unido
+Italy	Italia
+Japan	Japón
+South Korea	Corea del Sur
+Netherlands	Países Bajos
+Sweden	Suecia
+United States	Estados Unidos
+Progress and trophies...	Progreso y trofeos...
+Progress and trophies	Progreso y trofeos
+Your medals and progress from the save, and each trophy with what is left for it. Read only, so the game may be running. Some trophies are about things the save does not keep (photos, top speeds, distance driven, money spent and the like): those say so. Series and "gold everywhere" are judged on the A-Spec races; B-Spec is shown beside them.	Tus medallas y tu progreso según la partida guardada, y cada trofeo con lo que le falta. Solo lectura, así que el juego puede estar en marcha. Algunos trofeos tratan de cosas que la partida no guarda (fotos, velocidades máximas, distancia recorrida, dinero gastado y similares): esos lo indican. Las series y el "oro en todo" se juzgan por las carreras A-Spec; B-Spec se muestra al lado.
+A-Spec level {0}, B-Spec level {1}. Wins: A-Spec {2}, B-Spec {3}. Races finished: A-Spec {4}, B-Spec {5}. Credits: {6}.	Nivel A-Spec {0}, nivel B-Spec {1}. Victorias: A-Spec {2}, B-Spec {3}. Carreras terminadas: A-Spec {4}, B-Spec {5}. Créditos: {6}.
+Medals and places	Medallas y puestos
+Event	Prueba
+Gold / 1st	Oro / 1.º
+Silver / 2nd	Plata / 2.º
+Bronze / 3rd	Bronce / 3.º
+Further back	Más atrás
+Licence {0}	Licencia {0}
+Trophy	Trofeo
+Grade	Tipo
+Earned here	Ganado aquí
+The save says	Según la partida
+What is left	Lo que falta
+Done	Hecho
+Can't tell	No se sabe
+Trophy {0}	Trofeo {0}
+Show hidden trophies	Mostrar trofeos ocultos
+A-Spec races without a win: {0} (B-Spec: {1}). Licence tests without gold: {2}. Special event races without gold: {3}.	Carreras A-Spec sin victoria: {0} (B-Spec: {1}). Pruebas de licencia sin oro: {2}. Carreras de eventos especiales sin oro: {3}.
+Level {0} of 40.	Nivel {0} de 40.
+The save marks it as seen.	La partida lo marca como visto.
+Races without bronze or better: A-Spec {0}, B-Spec {1}.	Carreras sin bronce o mejor: A-Spec {0}, B-Spec {1}.
+{0} of {1} tests without a medal.	{0} de {1} pruebas sin medalla.
+{0} of {1} races without a medal.	{0} de {1} carreras sin medalla.
+Wins so far: {0}.	Victorias hasta ahora: {0}.
+{0} of 1,000 cars in the garage.	{0} de 1000 coches en el garaje.
+Your oldest car: {0}.	Tu coche más antiguo: {0}.
+No car with a year in the garage yet.	Aún no hay coches con año en el garaje.
+Missing: {0}.	Faltan: {0}.
+The save doesn't keep this.	La partida no guarda esto.
+Earned in this port: {0} of {1}. From the save: {2} done, {3} not yet, {4} it can't tell.	Ganados en este port: {0} de {1}. Según la partida: {2} hechos, {3} aún no, {4} no se sabe.
+The game's trophy file wasn't found, so the trophies are shown by number.	No se encontró el archivo de trofeos del juego, así que los trofeos se muestran por número.
+The progress couldn't be read: {0}	No se pudo leer el progreso: {0}
+Gran Turismo 7 format (programs made for GT7)	Formato de Gran Turismo 7 (programas hechos para GT7)
+With the Gran Turismo 7 format, set the other program's PlayStation address to this PC's. Empty here: only programs on this PC get the data; 0.0.0.0: programs anywhere on your network too.	Con el formato de Gran Turismo 7, pon en el otro programa la dirección de este PC como dirección de la PlayStation. Vacío aquí: solo los programas de este PC reciben los datos; 0.0.0.0: también los programas de cualquier lugar de tu red.
+# [races] Race maker and Seasonal Events (launcher)
+Race maker...	Creador de carreras...
+Seasonal Events...	Eventos de temporada...
+Race maker	Creador de carreras
+Make a race of your own: the track, laps, weather, the cars you race against and the rules for your car. The game can't add new events yet, so your race takes the place of an A-Spec event you choose. It is a mod on the Mods page: tick it off and the game's own event is back. With the GT5 Master Mod it can also go in My Game as a new event. Share a race as a code or a .gt5race file.	Crea tu propia carrera: el circuito, las vueltas, el tiempo, los coches contra los que corres y las reglas para tu coche. El juego aún no puede añadir eventos nuevos, así que tu carrera ocupa el lugar de un evento A-Spec que eliges. Es un mod en la página Mods: quita la marca y vuelve el evento del juego. Con el GT5 Master Mod también puede ir en My Game como evento nuevo. Comparte una carrera como código o como archivo .gt5race.
+Weather	Tiempo
+Dry	Seco
+May rain	Puede llover
+Rain	Lluvia
+Time of day	Hora del día
+Prize for 1st	Premio para el 1.º
+Add this race	Añadir esta carrera
+Races	Carreras
+Remove race	Quitar carrera
+Opponents' cars	Coches rivales
+Pick by power	Elegir por potencia
+Cars	Coches
+You start	Sales
+At the back	Al final
+In the middle	En el medio
+At the front	Delante
+Most power (PS)	Potencia máxima (CV)
+Most PP	PP máximos
+Softest tyres	Neumáticos más blandos
+Any	Cualquiera
+0 = no limit. These are the rules for your car. A PP limit needs game version 2.00 or later: on 1.00 use the power limit.	0 = sin límite. Son las reglas para tu coche. Un límite de PP necesita la versión 2.00 del juego o posterior: en la 1.00 usa el límite de potencia.
+Takes the place of	Ocupa el lugar de
+Place {0}, level {1}: {2}	Lugar {0}, nivel {1}: {2}
+championship	campeonato
+Put it in the game	Ponerlo en el juego
+Add to My Game	Añadir a My Game
+Copy race code	Copiar código de carrera
+Open a race code	Abrir un código de carrera
+Open a file...	Abrir un archivo...
+GT5 race	Carrera de GT5
+Reading the tracks, places and cars of your game...	Leyendo los circuitos, los lugares y los coches de tu juego...
+Six races at most.	Seis carreras como máximo.
+The game hasn't written its car list yet: start the game once, then open this again.	El juego aún no ha escrito su lista de coches: inicia el juego una vez y luego vuelve a abrir esto.
+No car with a known power figure fits these limits. Type the cars' labels in the box instead.	Ningún coche con potencia conocida cumple estos límites. Escribe tú las etiquetas de los coches en el cuadro.
+Add a race first.	Añade antes una carrera.
+Saved as the mod {0} in place {1}. It is in the game from the next start.	Guardado como el mod {0} en el lugar {1}. Estará en el juego desde el próximo inicio.
+Added to My Game: {0}. It is in the game from the next start.	Añadido a My Game: {0}. Estará en el juego desde el próximo inicio.
+The race code is copied: paste it to a friend.	El código de la carrera está copiado: pégaselo a un amigo.
+Copy a race code (it starts with GT5R-) first, then press this.	Copia antes un código de carrera (empieza por GT5R-) y luego pulsa esto.
+Opened. Change what you like, then put it in the game.	Abierto. Cambia lo que quieras y luego ponlo en el juego.
+{0} laps	{0} vueltas
+{0} minutes	{0} minutos
+Seasonal Events	Eventos de temporada
+Gran Turismo 5's Seasonal Events ended when its servers closed. These packs bring back their rules and prize money: one pack a week (marked *), and any of them whenever you like. Putting a pack in the game takes the place of A-Spec events at your level (with the GT5 Master Mod: new My Game events); taking it out brings them back. Your results stay on this PC. Win every race of a pack for its prize car.	Los eventos de temporada de Gran Turismo 5 terminaron cuando cerraron sus servidores. Estos paquetes recuperan sus reglas y sus premios: un paquete por semana (marcado con *), y cualquiera de ellos cuando quieras. Poner un paquete en el juego ocupa el lugar de eventos A-Spec de tu nivel (con el GT5 Master Mod: eventos nuevos en My Game); quitarlo los devuelve. Tus resultados se quedan en este PC. Gana todas las carreras de un paquete para llevarte su coche de premio.
+This week: {0}	Esta semana: {0}
+in the game	en el juego
+first ran {0}	se celebró por primera vez en {0}
+Prize car for winning every race: {0}	Coche de premio por ganar todas las carreras: {0}
+No prize car.	Sin coche de premio.
+The rules and prize money come from public lists of the original events. What the port had to choose itself is named in the pack's file.	Las reglas y los premios vienen de listas públicas de los eventos originales. Lo que la adaptación tuvo que elegir por su cuenta se indica en el archivo del paquete.
+won	ganada
+best lap {0}	mejor vuelta {0}
+Take it out	Quitarlo
+Won / not won	Ganada / no ganada
+Get the prize car	Recibir el coche de premio
+Open the packs folder	Abrir la carpeta de paquetes
+There are no packs in GT5\\seasonal.	No hay paquetes en GT5\\seasonal.
+It is in the game from the next start.	Estará en el juego desde el próximo inicio.
+Taken out: the game's own events are back from the next start.	Quitado: los eventos del juego vuelven desde el próximo inicio.
+The prize car is in GT Mode under Gifts as a Special Car Coupon. Your save was backed up first.	El coche de premio está en el Modo GT, en Regalos, como vale de coche (Special Car Coupon). Antes se hizo una copia de seguridad de tu partida.
+The prize car of this pack has been given.	El coche de premio de este paquete ya se entregó.
+Pick a race in the list first.	Elige antes una carrera de la lista.
+Wheel and pedals...	Volante y pedales...
+One place for a wheel, its pedals and a shifter: move each part to tell the game what it is, and see what the game will read.	Un solo lugar para un volante, sus pedales y una palanca de cambios: mueve cada parte para decirle al juego qué es y mira lo que leerá el juego.
+Wheel and pedals	Volante y pedales
+Every game controller Windows sees is listed on the left: pick one to watch its axes and buttons. To tell the game which part is which, press Set on a row, then move that part. Each change is saved at once. Back to how it was puts everything as it was when this window opened. Close the game before using this window.	A la izquierda aparecen todos los mandos que ve Windows: elige uno para ver sus ejes y botones. Para decirle al juego qué parte es cuál, pulsa Asignar en una fila y mueve esa parte. Cada cambio se guarda al momento. Volver a como estaba deja todo como estaba al abrir esta ventana. Cierra el juego antes de usar esta ventana.
+Game controllers Windows sees	Mandos que ve Windows
+Your wheel, pedals and shifter	Tu volante, pedales y palanca de cambios
+What the game will read	Lo que leerá el juego
+Shifter	Palanca de cambios
+Handbrake button	Botón del freno de mano
+Set	Asignar
+Pedal dead zone (%)	Zona muerta de los pedales (%)
+Test force feedback	Probar force feedback
+Profile name	Nombre del perfil
+Save as profile	Guardar como perfil
+Back to how it was	Volver a como estaba
+Start over	Empezar de nuevo
+Press Set on a row, then move that part.	Pulsa Asignar en una fila y mueve esa parte.
+No game controller is connected. Plug the wheel in: it shows up here within a few seconds.	No hay ningún mando conectado. Conecta el volante: aparecerá aquí en unos segundos.
+Windows' game controller service (DirectInput) didn't start, so nothing can be listed here.	El servicio de mandos de Windows (DirectInput) no se inició, así que aquí no se puede mostrar nada.
+Pick a controller on the left.	Elige un mando a la izquierda.
+This controller can't be read just now (another program may be using it).	Este mando no se puede leer ahora (puede que otro programa lo esté usando).
+No axes.	Sin ejes.
+D-pad:	Cruceta:
+centred	centrada
+Gear	Marcha
+not connected	no conectado
+No wheel found: the game won't use one	No se encontró ningún volante: el juego no usará ninguno
+{0} of {1}	{0} de {1}
+None (it was on the throttle's or the brake's axis)	Ninguno (estaba en el eje del acelerador o del freno)
+None (that axis rests in the middle, so it is no pedal)	Ninguno (ese eje reposa en el centro, así que no es un pedal)
+None (that controller has no such axis)	Ninguno (ese mando no tiene ese eje)
+shared with the other pedal	compartido con el otro pedal
+(as the game picks it)	(como lo elige el juego)
+(the profile's curve)	(la curva del perfil)
+buttons {0}	botones {0}
+gears as the game has them	marchas como las tiene el juego
+Not set: Circle stays as the game has it	Sin asignar: Círculo queda como lo tiene el juego
+Button {0}, as Circle (GT5's handbrake; Back in menus)	Botón {0}, como Círculo (el freno de mano de GT5; Atrás en los menús)
+button {0} of {1}	botón {0} de {1}
+the game's wheel	el volante del juego
+pedals	pedales
+shifter	palanca de cambios
+wheel	volante
+controller	mando
+other	otro
+force feedback	force feedback
+Close the game first: it holds the wheel while it runs.	Cierra primero el juego: mientras se ejecuta, usa el volante.
+Turn the wheel a quarter turn to either side... (Esc stops)	Gira el volante un cuarto de vuelta hacia cualquier lado... (Esc para)
+Push that pedal all the way down... (Esc stops)	Pisa ese pedal hasta el fondo... (Esc para)
+Put the shifter in 1st gear... (Esc stops)	Pon la palanca en 1.ª... (Esc para)
+Now gear {0}... (Esc stops)	Ahora la marcha {0}... (Esc para)
+reverse	marcha atrás
+Press the button you want as the handbrake... (Esc stops)	Pulsa el botón que quieras como freno de mano... (Esc para)
+Nothing moved, so nothing was changed.	No se movió nada, así que no se cambió nada.
+Stopped: nothing was changed.	Detenido: no se cambió nada.
+{0}: {1}. Saved.	{0}: {1}. Guardado.
+That was "{0}": the gears all come from "{1}". Use the same shifter.	Ese era "{0}": todas las marchas vienen de "{1}". Usa la misma palanca.
+All gears are set. Saved.	Todas las marchas asignadas. Guardado.
+"{0}" has 3 buttons or fewer, so the game reads it as paddles: button 1 shifts up, button 2 down. Saved.	"{0}" tiene 3 botones o menos, así que el juego lo lee como levas: el botón 1 sube de marcha y el 2 baja. Guardado.
+That button is on "{0}", which the game doesn't read buttons from. Use a button on the wheel or the shifter.	Ese botón está en "{0}", del que el juego no lee botones. Usa un botón del volante o de la palanca.
+Cleared. Saved.	Borrado. Guardado.
+Every wheel and pedal setting is as the game has it with nothing set. Saved.	Todos los ajustes de volante y pedales están como los tiene el juego sin nada ajustado. Guardado.
+Put every wheel and pedal setting back to how the game has it with nothing set? A profile in GT5\\controls stays, and Back to how it was still undoes this.	¿Dejar todos los ajustes de volante y pedales como los tiene el juego sin nada ajustado? Un perfil en GT5\\controls se queda, y Volver a como estaba aún lo deshace.
+Everything is as it was when this window opened.	Todo está como estaba al abrir esta ventana.
+Gently pushing the wheel one way, then the other...	Empujando el volante suavemente hacia un lado y luego hacia el otro...
+Done. Felt nothing? The wheel's own software may have its force feedback turned off.	Hecho. ¿No notaste nada? Puede que el programa del propio volante tenga el force feedback apagado.
+Another program is using the wheel; close it and try again.	Otro programa está usando el volante; ciérralo y vuelve a intentarlo.
+This wheel took no force from Windows (no force feedback driver?).	Este volante no aceptó ninguna fuerza de Windows (¿sin controlador de force feedback?).
+Saved as GT5\\controls\\{0}. Profiles, below on the Controls page, can share it (Export...).	Guardado como GT5\\controls\\{0}. Perfiles, más abajo en la página Controles, puede compartirlo (Exportar...).
+The profile couldn't be saved.	No se pudo guardar el perfil.
+This wheel's profile ({0}) sets its own rotation and force feedback: changes to those two go into it.	El perfil de este volante ({0}) tiene su propia rotación y force feedback: los cambios en esos dos van a él.
+A wheel is connected ({0}). Wheel and pedals sets it up in one place.	Hay un volante conectado ({0}). Volante y pedales lo configura en un solo lugar.
+Force feedback strength is at 0%: the game sends the wheel no force.	La intensidad del force feedback está al 0%: el juego no envía ninguna fuerza al volante.

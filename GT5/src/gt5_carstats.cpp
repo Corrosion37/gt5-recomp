@@ -57,6 +57,8 @@
 //
 // GT5_CARSTATS_LOG=1: every row the game reads, once ("[carstats] row CHASSIS len 68 id 0xB38: ..."), to work out
 // columns. Windows only for now (the database is read by gt5_volread.cpp).
+// GT5_CAR_LIST=1 [carlist]: the database is read with no mod on, only to write mods\car_codes.txt (each car's label
+// and number) for the launcher's Car collection window; it is written whenever car_labels.txt is.
 // GT5_STD_COCKPIT=1 (experimental, not a mod): standard cars with a premium car's cockpit; see [stdcockpit] below.
 #include <stdint.h>
 #include <stdio.h>
@@ -352,6 +354,28 @@ void write_labels()
     if (FILE* f = fopen("mods/car_labels.txt", "wb")) {
         fwrite(s.data(), 1, s.size(), f);
         fclose(f);
+    }
+}
+
+// [carlist] mods\car_codes.txt: every car label with its number (its GENERIC_CAR row ID, which the save's garage and
+// the game's db\system.db call car_code), for the launcher's Car collection window (scripts\save_tracker.py): the
+// game's prize, used car and gift lists name a car by its label, the garage and its car list by this number.
+// Written with car_labels.txt, and with GT5_CAR_LIST=1 (the database is then read for this alone).
+void write_codes()
+{
+    auto it = g_db.find("GENERIC_CAR");
+    if (it == g_db.end() || it->second.ids.empty()) return;
+    std::vector<std::pair<std::string, uint32_t>> l(it->second.ids.begin(), it->second.ids.end());
+    std::sort(l.begin(), l.end());
+    std::string s = "# The cars of this game (its GENERIC_CAR table): label, a tab, its number (car_code in the save's\n"
+                    "# garage and in db\\system.db). Written by the game when it reads its car database.\n";
+    for (const auto& x : l) s += x.first + "\t" + std::to_string(x.second) + "\n";
+    std::string old;
+    if (gt5mod::read_file("mods/car_codes.txt", &old) && old == s) return;
+    if (FILE* f = fopen("mods/car_codes.txt", "wb")) {
+        fwrite(s.data(), 1, s.size(), f);
+        fclose(f);
+        fprintf(stderr, "[carlist] mods\\car_codes.txt written: %zu cars\n", l.size());
     }
 }
 
@@ -725,6 +749,7 @@ void finish()
     if (dropped) fprintf(stderr, ", %zu left to a mod that comes first", dropped);
     fprintf(stderr, "\n");
     write_labels();
+    write_codes();   // [carlist]
     write_specs();
     if (g_stdc) build_std_cockpits();
 }
@@ -1125,6 +1150,19 @@ void carstats_loaded()
         if (c.kind != Price && c.kind != EngineSound) g_drive_mod = true;
     grip_add();   // [grip]
     stdc_loaded();
+    // [carlist] GT5_CAR_LIST=1 (the launcher's Car collection window): the car database is read, as for a car-stats
+    // mod, only to write mods\car_codes.txt (and car_labels.txt). Nothing about the cars changes.
+    const char* cl = getenv("GT5_CAR_LIST");
+    if (cl && atoi(cl) != 0) {
+        g_want = true;
+#ifdef _WIN32
+        fprintf(stderr, "[carlist] GT5_CAR_LIST=1: the game's list of cars goes to mods\\car_codes.txt once it reads "
+                        "its car database\n");
+#else
+        fprintf(stderr, "[carlist] GT5_CAR_LIST works in the Windows build only for now: mods\\car_codes.txt is not "
+                        "written\n");
+#endif
+    }
     if (g_want || g_log) hooks_said();
     if (g_any || g_stdc || gt5_modfiles_count() > 0) tag_name();   // gt5_modfiles.cpp: a mod's files replace the game's own
 }

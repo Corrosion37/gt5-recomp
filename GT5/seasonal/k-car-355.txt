@@ -1,0 +1,28 @@
+# The original seasonal event's rules and prize money (sources below); the rest is the port's choice.
+pack: k-car-355
+title: 355PP Lightweight K-Car Cup
+ran: 2013-11
+source: https://community.eu.playstation.com/t5/Gran-Turismo/GT5-355-PP-Lightweight-K-Car-Cup-Notice/td-p/20056205
+source: https://www.gtplanet.net/lightweight-k-cup-gt5-seasonal-event-now-available/
+rules: max_pp 355, max_power 80, tyres comfort_soft
+field: count 12, skill 100, grid back
+cars: beat_91 beat_f_92 cappuccino_91 cappuccino_95 copen_activetop_02 az1_92 altoworks_rsz_97 today_g_85 minica_dungun_zz_89 mira_tr_xx_avar_97 wagon_r_rr_98 kei_works_4wd_02 move_srxx_2wd_97
+prize-car: s800_rsc_68
+choice: max_power (the 1.00 game has no PP), the opponents' cars, field, experience, the prize money of races 1, 2 and 4 (only Tsukuba's was found), the Eifel kart race (a Course Maker track) left out
+
+race: suzuka_east
+laps: 4
+prize: 313,000
+
+race: deepforest
+laps: 3
+prize: 313,000
+
+race: tsukuba
+laps: 5
+prize: 313,000
+
+race: mini
+reverse: yes
+laps: 5
+prize: 313,000

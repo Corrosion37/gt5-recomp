@@ -355,6 +355,19 @@ namespace Gt5Launcher
             { "bspeclight", new[] { "Watching B-Spec", "观看 B-Spec" } },
             { "bspeclight.help", new[] { "While a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows, and lets other programs go first. Your own settings come back the moment you drive. Replays stay as they are.",
                                          "当屏幕上是无人驾驶的比赛（B-Spec，或你冲线后的那一圈）时，游戏以 30 帧运行，车辆、赛道和阴影更简单，并让其他程序优先。你一开始驾驶，你自己的设置就立即恢复。回放保持原样。" } },
+            { "cool", new[] { "Run cooler", "降低发热" } },
+            { "cool.help", new[] { "For a PC that runs hot or loud: while the game waits for something, the processor rests instead of spinning. 1: waiting threads nap, menus and the pause screen run at 30 fps, and the game gets lighter while its window is behind others; on big processors this cost about 1 % of the frame rate in a test, often nothing. 2: also the game's own short waits nap and frames are timed less tightly; not measured yet, it may cost a few frames a second and now and then a frame shown a little late. 3: also the whole game at 30 fps at real speed, as Frame rate 30, except in a LAN room or online party: the most saved; turn on Frame generation to see 60. Menu frame rate, Lighter in the background and Frame rate, when you set them yourself, win over this.",
+                                   "适合发热或噪音大的电脑：游戏等待时，处理器休息而不是空转。1：等待中的线程会小睡，菜单和暂停画面以 30 帧运行，窗口在其他窗口后面时游戏更轻；在强处理器上的一次测试中约损失 1% 帧率，往往没有影响。2：游戏自身的短暂等待也会小睡，帧的定时不那么紧；尚未测量，可能损失几帧，偶尔有一帧稍晚显示。3：整个游戏也以 30 帧、真实速度运行（同帧率 30），局域网房间或在线派对中除外：节省最多；打开帧生成可看到 60 帧。你自己设置的菜单帧率、后台减负和帧率优先于这里。" } },
+            { "cool.1", new[] { "1: a little cooler", "1：稍凉一些" } },
+            { "cool.2", new[] { "2: cooler", "2：更凉" } },
+            { "cool.3", new[] { "3: coolest (30 fps game)", "3：最凉（30 帧游戏）" } },
+            { "menufps", new[] { "Menu frame rate", "菜单帧率" } },
+            { "menufps.help", new[] { "The game's menus and a race's pause screen at 30 frames a second, still at real speed, with a third less work for the processor. Back to your own frame rate the moment a race runs. Not while the game loads, plays a video or is in a LAN room or online party. With Run cooler: 30 from level 1.",
+                                      "游戏菜单和比赛暂停画面以每秒 30 帧运行，速度不变，处理器负担减少三分之一。比赛一开始就恢复你自己的帧率。加载、播放视频或在局域网房间、在线派对中时不生效。随“降低发热”：从 1 级起为 30。" } },
+            { "menufps.cool", new[] { "With Run cooler", "随“降低发热”" } },
+            { "bglight", new[] { "Lighter in the background", "后台减负" } },
+            { "bglight.help", new[] { "When the game's window is behind other windows or minimized and no pad, wheel or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
+                                      "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄、方向盘或按键时，游戏以 30 帧运行并让其他程序优先。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。" } },
             { "racecars", new[] { "Cars in a race", "比赛车辆数" } },
             { "racecars.help", new[] { "The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.",
                                        "一场比赛起步时最多有多少辆车：车越少，对慢速处理器的帮助越大。从下一场比赛起生效。驾照考试、任务等自带车辆名单的赛事保持原样。局域网对战中无效。" } },
@@ -989,6 +1002,8 @@ namespace Gt5Launcher
             { "tele.off", new[] { "Off", "关" } },
             { "tele.dirt", new[] { "DiRT Rally format (SimHub, port 20777)", "DiRT Rally 格式（SimHub，端口 20777）" } },
             { "tele.og", new[] { "OutGauge format (rev lights, port 4444)", "OutGauge 格式（转速灯，端口 4444）" } },
+            { "tele.gt7", new[] { "Gran Turismo 7 format (programs made for GT7)", "Gran Turismo 7 格式（为 GT7 制作的程序）" } },   // [gt7]
+            { "teleaddr.gt7", new[] { "With the Gran Turismo 7 format, set the other program's PlayStation address to this PC's. Empty here: only programs on this PC get the data; 0.0.0.0: programs anywhere on your network too.", "使用 Gran Turismo 7 格式时，把另一个程序中的 PlayStation 地址设为本机的地址。此处留空：只有本机上的程序能收到数据；0.0.0.0：网络中任何地方的程序也能收到。" } },
             { "lpixels", new[] { "Old-console picture", "老主机画面" } },
             { "lpixels.help", new[] { "Big square pixels and fewer colours, like a late-1990s console. Only a look: the game does not run faster with it. Not with frame generation.",
                                       "大方块像素、较少颜色，像 1990 年代末的主机。仅是画面风格：游戏不会因此变快。开启帧生成时无效。" } },
@@ -1229,6 +1244,97 @@ namespace Gt5Launcher
                                                  "已为 {0} 导入为 {1}；之前保存的保留为 {2}。游戏启动时读取。" } },
             { "prof.state.notprof", new[] { "That file isn't a controls profile: it needs a \"device = wheel\" or \"device = pad\" line.",
                                             "该文件不是控制配置文件：需要一行 “device = wheel” 或 “device = pad”。" } },
+            // [wheelwin] the Wheel and pedals window (GT5Launcher.Wheel.cs)
+            { "ww.open", new[] { "Wheel and pedals...", "方向盘和踏板..." } },
+            { "ww.open.help", new[] { "One place for a wheel, its pedals and a shifter: move each part to tell the game what it is, and see what the game will read.",
+                                      "在一个地方设置方向盘、踏板和排挡杆：动一下每个部件来告诉游戏它是什么，并查看游戏会读到什么。" } },
+            { "ww.title", new[] { "Wheel and pedals", "方向盘和踏板" } },
+            { "ww.intro", new[] { "Every game controller Windows sees is listed on the left: pick one to watch its axes and buttons. To tell the game which part is which, press Set on a row, then move that part. Each change is saved at once. Back to how it was puts everything as it was when this window opened. Close the game before using this window.",
+                                  "左侧列出 Windows 识别到的所有游戏控制器：选中一个即可查看它的轴和按钮。要告诉游戏哪个部件是什么，请点击某一行的“设置”，然后动一下那个部件。每次更改都会立即保存。“恢复原样”会把一切恢复到打开此窗口时的样子。使用此窗口前请先关闭游戏。" } },
+            { "ww.devices", new[] { "Game controllers Windows sees", "Windows 识别到的游戏控制器" } },
+            { "ww.setup", new[] { "Your wheel, pedals and shifter", "你的方向盘、踏板和排挡杆" } },
+            { "ww.sees", new[] { "What the game will read", "游戏会读到的" } },
+            { "ww.steer", new[] { "Steering", "转向" } },
+            { "ww.throttle", new[] { "Throttle", "油门" } },
+            { "ww.brake", new[] { "Brake", "刹车" } },
+            { "ww.clutch", new[] { "Clutch", "离合" } },
+            { "ww.shifter", new[] { "Shifter", "排挡杆" } },
+            { "ww.handbrake", new[] { "Handbrake button", "手刹按钮" } },
+            { "ww.set", new[] { "Set", "设置" } },
+            { "ww.auto", new[] { "Automatic", "自动" } },
+            { "ww.none", new[] { "None", "无" } },
+            { "ww.inv", new[] { "Reversed", "反向" } },
+            { "ww.dz", new[] { "Pedal dead zone (%)", "踏板死区（%）" } },
+            { "ww.test", new[] { "Test force feedback", "测试力反馈" } },
+            { "ww.pname", new[] { "Profile name", "配置名称" } },
+            { "ww.psave", new[] { "Save as profile", "保存为配置" } },
+            { "ww.back", new[] { "Back to how it was", "恢复原样" } },
+            { "ww.clear", new[] { "Start over", "重新开始" } },
+            { "ww.close", new[] { "Close", "关闭" } },
+            { "ww.ready", new[] { "Press Set on a row, then move that part.", "点击某一行的“设置”，然后动一下那个部件。" } },
+            { "ww.nodevices", new[] { "No game controller is connected. Plug the wheel in: it shows up here within a few seconds.",
+                                      "没有连接游戏控制器。请插上方向盘：几秒内就会出现在这里。" } },
+            { "ww.nodi", new[] { "Windows' game controller service (DirectInput) didn't start, so nothing can be listed here.",
+                                 "Windows 的游戏控制器服务（DirectInput）未能启动，因此这里无法列出任何设备。" } },
+            { "ww.pick", new[] { "Pick a controller on the left.", "请在左侧选择一个控制器。" } },
+            { "ww.noread", new[] { "This controller can't be read just now (another program may be using it).", "暂时无法读取此控制器（可能有其他程序正在使用它）。" } },
+            { "ww.noaxes", new[] { "No axes.", "没有轴。" } },
+            { "ww.btns", new[] { "Buttons", "按钮" } },
+            { "ww.hat", new[] { "D-pad:", "方向键：" } },
+            { "ww.hat.none", new[] { "centred", "居中" } },
+            { "ww.gear", new[] { "Gear", "挡位" } },
+            { "ww.notconn", new[] { "not connected", "未连接" } },
+            { "ww.nowheel", new[] { "No wheel found: the game won't use one", "未找到方向盘：游戏不会使用方向盘" } },
+            { "ww.axisof", new[] { "{0} of {1}", "{1} 的 {0}" } },
+            { "ww.clutchsame", new[] { "None (it was on the throttle's or the brake's axis)", "无（它与油门或刹车在同一个轴上）" } },
+            { "ww.clutchmid", new[] { "None (that axis rests in the middle, so it is no pedal)", "无（该轴静止时位于中间，所以不是踏板）" } },
+            { "ww.noaxis", new[] { "None (that controller has no such axis)", "无（该控制器没有这个轴）" } },
+            { "ww.split", new[] { "shared with the other pedal", "与另一个踏板共用" } },
+            { "ww.bydefault", new[] { "(as the game picks it)", "（游戏自动选择）" } },
+            { "ww.curve", new[] { "(the profile's curve)", "（使用配置中的曲线）" } },
+            { "ww.buttons", new[] { "buttons {0}", "按钮 {0}" } },
+            { "ww.gearsdefault", new[] { "gears as the game has them", "挡位按游戏默认" } },
+            { "ww.hbnone", new[] { "Not set: Circle stays as the game has it", "未设置：圆圈键保持游戏默认" } },
+            { "ww.hbset", new[] { "Button {0}, as Circle (GT5's handbrake; Back in menus)", "按钮 {0}，作为圆圈键（GT5 的手刹；菜单中为返回）" } },
+            { "ww.button", new[] { "button {0} of {1}", "{1} 的按钮 {0}" } },
+            { "ww.role.wheel", new[] { "the game's wheel", "游戏使用的方向盘" } },
+            { "ww.role.pedals", new[] { "pedals", "踏板" } },
+            { "ww.role.shifter", new[] { "shifter", "排挡杆" } },
+            { "ww.kind.wheel", new[] { "wheel", "方向盘" } },
+            { "ww.kind.pad", new[] { "controller", "手柄" } },
+            { "ww.kind.other", new[] { "other", "其他" } },
+            { "ww.ff", new[] { "force feedback", "力反馈" } },
+            { "ww.gamerunning", new[] { "Close the game first: it holds the wheel while it runs.", "请先关闭游戏：游戏运行时会占用方向盘。" } },
+            { "ww.wait.steer", new[] { "Turn the wheel a quarter turn to either side... (Esc stops)", "把方向盘向任意一侧转四分之一圈……（Esc 停止）" } },
+            { "ww.wait.pedal", new[] { "Push that pedal all the way down... (Esc stops)", "把那个踏板踩到底……（Esc 停止）" } },
+            { "ww.wait.gear1", new[] { "Put the shifter in 1st gear... (Esc stops)", "把排挡杆挂到 1 挡……（Esc 停止）" } },
+            { "ww.wait.gearn", new[] { "Now gear {0}... (Esc stops)", "现在挂 {0} 挡……（Esc 停止）" } },
+            { "ww.reverse", new[] { "reverse", "倒挡" } },
+            { "ww.wait.hb", new[] { "Press the button you want as the handbrake... (Esc stops)", "按下你想用作手刹的按钮……（Esc 停止）" } },
+            { "ww.timeout", new[] { "Nothing moved, so nothing was changed.", "没有检测到动作，因此没有更改。" } },
+            { "ww.cancelled", new[] { "Stopped: nothing was changed.", "已停止：没有更改。" } },
+            { "ww.got", new[] { "{0}: {1}. Saved.", "{0}：{1}。已保存。" } },
+            { "ww.gearother", new[] { "That was \"{0}\": the gears all come from \"{1}\". Use the same shifter.", "这是“{0}”：所有挡位都来自“{1}”。请使用同一个排挡杆。" } },
+            { "ww.gearsdone", new[] { "All gears are set. Saved.", "所有挡位已设置。已保存。" } },
+            { "ww.paddles", new[] { "\"{0}\" has 3 buttons or fewer, so the game reads it as paddles: button 1 shifts up, button 2 down. Saved.",
+                                    "“{0}”只有 3 个或更少的按钮，所以游戏把它当作换挡拨片：按钮 1 升挡，按钮 2 降挡。已保存。" } },
+            { "ww.hbother", new[] { "That button is on \"{0}\", which the game doesn't read buttons from. Use a button on the wheel or the shifter.",
+                                    "这个按钮在“{0}”上，游戏不会从它读取按钮。请使用方向盘或排挡杆上的按钮。" } },
+            { "ww.cleared", new[] { "Cleared. Saved.", "已清除。已保存。" } },
+            { "ww.cleared.all", new[] { "Every wheel and pedal setting is as the game has it with nothing set. Saved.", "所有方向盘和踏板设置都已恢复为游戏的默认状态。已保存。" } },
+            { "ww.clear.ask", new[] { "Put every wheel and pedal setting back to how the game has it with nothing set? A profile in GT5\\controls stays, and Back to how it was still undoes this.",
+                                      "把所有方向盘和踏板设置恢复为游戏的默认状态吗？GT5\\controls 中的配置会保留，“恢复原样”仍可撤销此操作。" } },
+            { "ww.backdone", new[] { "Everything is as it was when this window opened.", "一切已恢复到打开此窗口时的样子。" } },
+            { "ww.testing", new[] { "Gently pushing the wheel one way, then the other...", "正在轻轻地把方向盘推向一侧，然后推向另一侧……" } },
+            { "ww.tested", new[] { "Done. Felt nothing? The wheel's own software may have its force feedback turned off.", "完成。没有感觉？方向盘自带的软件中可能关闭了力反馈。" } },
+            { "ww.ffbbusy", new[] { "Another program is using the wheel; close it and try again.", "有其他程序正在使用方向盘；请关闭它后再试。" } },
+            { "ww.ffbzero", new[] { "Force feedback strength is at 0%: the game sends the wheel no force.", "力反馈强度为 0%：游戏不会向方向盘发送任何力。" } },
+            { "ww.nofx", new[] { "This wheel took no force from Windows (no force feedback driver?).", "此方向盘没有接受 Windows 发送的力（没有力反馈驱动？）。" } },
+            { "ww.psaved", new[] { "Saved as GT5\\controls\\{0}. Profiles, below on the Controls page, can share it (Export...).", "已保存为 GT5\\controls\\{0}。可在“控制”页下方的“配置文件”中分享（导出...）。" } },
+            { "ww.psavefail", new[] { "The profile couldn't be saved.", "无法保存配置。" } },
+            { "ww.inprofile", new[] { "This wheel's profile ({0}) sets its own rotation and force feedback: changes to those two go into it.",
+                                      "此方向盘的配置（{0}）设置了自己的转角和力反馈：对这两项的更改会写入该配置。" } },
+            { "ww.hint", new[] { "A wheel is connected ({0}). Wheel and pedals sets it up in one place.", "已连接方向盘（{0}）。可在“方向盘和踏板”中一次设置好。" } },
             { "kb.wheel", new[] { "A wheel's +, -, dial and Enter: these keys work only while the game sees a Driving Force GT (Wheel the game sees, on the Controls page), a real wheel or one steered by a controller or the mouse.",
                                   "方向盘的 +、-、旋钮和 Enter：这些按键仅在游戏识别为 Driving Force GT 时有效（见“控制”页的“游戏识别的方向盘”），可以是真实方向盘，也可以是用手柄或鼠标操控的方向盘。" } },
             { "kb.a.wheel_plus", new[] { "In-race car settings: +", "赛中车辆设定：+" } },
@@ -1467,6 +1573,140 @@ namespace Gt5Launcher
             { "ge.inuse", new[] { "That is the car you drive (or lend online). Pick another car in the game first.", "这是你当前驾驶（或在线出借）的车辆。请先在游戏中选择另一辆车。" } },
             { "ge.last", new[] { "That is the last car in the garage.", "这是车库中的最后一辆车。" } },
             { "ge.full", new[] { "Gifts is full.", "礼物已满。" } },
+            // [tracker] Progress and trophies (GT5Launcher.Progress.cs, scripts\save_tracker.py progress).
+            { "pg.open", new[] { "Progress and trophies...", "进度与奖杯..." } },
+            { "pg.title", new[] { "Progress and trophies", "进度与奖杯" } },
+            { "pg.intro", new[] { "Your medals and progress from the save, and each trophy with what is left for it. Read only, so the game may be running. Some trophies are about things the save does not keep (photos, top speeds, distance driven, money spent and the like): those say so. Series and \"gold everywhere\" are judged on the A-Spec races; B-Spec is shown beside them.", "存档中的奖牌与进度，以及每个奖杯还差什么。只读取，因此游戏运行时也可以使用。有些奖杯涉及存档不记录的内容（照片、最高速度、行驶距离、花费的金钱等）：这些会如实注明。系列赛和“全部金牌”按 A-Spec 赛事判断；B-Spec 列在旁边。" } },
+            { "pg.sum", new[] { "A-Spec level {0}, B-Spec level {1}. Wins: A-Spec {2}, B-Spec {3}. Races finished: A-Spec {4}, B-Spec {5}. Credits: {6}.", "A-Spec 等级 {0}，B-Spec 等级 {1}。胜场：A-Spec {2}，B-Spec {3}。完成比赛：A-Spec {4}，B-Spec {5}。资金：{6}。" } },
+            { "pg.medals", new[] { "Medals and places", "奖牌与名次" } },
+            { "pg.c.part", new[] { "Event", "项目" } },
+            { "pg.c.gold", new[] { "Gold / 1st", "金 / 第1" } },
+            { "pg.c.silver", new[] { "Silver / 2nd", "银 / 第2" } },
+            { "pg.c.bronze", new[] { "Bronze / 3rd", "铜 / 第3" } },
+            { "pg.c.other", new[] { "Further back", "更靠后" } },
+            { "pg.c.none", new[] { "Not done", "未完成" } },
+            { "pg.lic", new[] { "Licence {0}", "{0} 驾照" } },
+            { "pg.t.c.name", new[] { "Trophy", "奖杯" } },
+            { "pg.t.c.grade", new[] { "Grade", "等级" } },
+            { "pg.t.c.earned", new[] { "Earned here", "在此获得" } },
+            { "pg.t.c.save", new[] { "The save says", "存档显示" } },
+            { "pg.t.c.left", new[] { "What is left", "还差什么" } },
+            { "pg.st.done", new[] { "Done", "已完成" } },
+            { "pg.st.left", new[] { "Not yet", "尚未" } },
+            { "pg.st.unknown", new[] { "Can't tell", "无法判断" } },
+            { "pg.tnum", new[] { "Trophy {0}", "奖杯 {0}" } },
+            { "pg.hidden.show", new[] { "Show hidden trophies", "显示隐藏奖杯" } },
+            { "pg.k.gold", new[] { "A-Spec races without a win: {0} (B-Spec: {1}). Licence tests without gold: {2}. Special event races without gold: {3}.", "未获胜的 A-Spec 赛事：{0}（B-Spec：{1}）。未获金牌的驾照测试：{2}。未获金牌的特别赛事：{3}。" } },
+            { "pg.k.level", new[] { "Level {0} of 40.", "等级 {0} / 40。" } },
+            { "pg.k.ending", new[] { "The save marks it as seen.", "存档标记为已观看。" } },
+            { "pg.k.series", new[] { "Races without bronze or better: A-Spec {0}, B-Spec {1}.", "未获铜牌或更好成绩的赛事：A-Spec {0}，B-Spec {1}。" } },
+            { "pg.k.licence", new[] { "{0} of {1} tests without a medal.", "{1} 项测试中有 {0} 项未获奖牌。" } },
+            { "pg.k.special", new[] { "{0} of {1} races without a medal.", "{1} 场比赛中有 {0} 场未获奖牌。" } },
+            { "pg.k.win", new[] { "Wins so far: {0}.", "目前胜场：{0}。" } },
+            { "pg.k.garage", new[] { "{0} of 1,000 cars in the garage.", "车库中有 {0} / 1000 辆车。" } },
+            { "pg.k.old", new[] { "Your oldest car: {0}.", "你最老的车：{0} 年。" } },
+            { "pg.k.old.none", new[] { "No car with a year in the garage yet.", "车库里还没有标有年份的车。" } },
+            { "pg.k.decades", new[] { "Missing: {0}.", "缺少：{0}。" } },
+            { "pg.k.unknown", new[] { "The save doesn't keep this.", "存档不记录这一项。" } },
+            { "pg.count", new[] { "Earned in this port: {0} of {1}. From the save: {2} done, {3} not yet, {4} it can't tell.", "在本移植版中已获得：{0} / {1}。根据存档：{2} 个已完成，{3} 个尚未，{4} 个无法判断。" } },
+            { "pg.notrp", new[] { "The game's trophy file wasn't found, so the trophies are shown by number.", "未找到游戏的奖杯文件，因此奖杯以编号显示。" } },
+            { "pg.fail", new[] { "The progress couldn't be read: {0}", "无法读取进度：{0}" } },
+            // [tracker] Car collection (GT5Launcher.Tracker.cs, scripts\save_tracker.py cars).
+            { "col.open", new[] { "Car collection...", "车辆收藏..." } },
+            { "col.title", new[] { "Car collection", "车辆收藏" } },
+            { "col.intro", new[] { "Every car of the game against the cars in your garage, and where to get each one. Read from your save and the game's own files; nothing is changed, so the game may be running.", "游戏中的每一辆车与你车库中的车辆对照，以及每辆车的获得方式。内容读取自你的存档和游戏自身的文件；不会作任何更改，因此游戏运行时也可以使用。" } },
+            { "col.sum", new[] { "In your garage: {0} cars, {1} different.", "你的车库：{0} 辆车，{1} 种不同车型。" } },
+            { "col.k1000", new[] { "{0} more for the 1,000-car trophy.", "距离 1000 辆车的奖杯还差 {0} 辆。" } },
+            { "col.k1000.done", new[] { "Enough for the 1,000-car trophy.", "已达到 1000 辆车奖杯的数量。" } },
+            { "col.known", new[] { "Cars of the game listed here: {0}. You have {1} of them ({2} %).", "此处列出的游戏车辆：{0} 辆。你拥有其中 {1} 辆（{2}%）。" } },
+            { "col.nolist", new[] { "Prizes, the used car lot and the gift lists name cars in their own way. To match them to the cars, tick the box below and start the game once: it then writes its list of cars. Until then they are at the end of the list, by the game's short name.", "奖品、二手车行和礼物列表用游戏自己的方式命名车辆。要把它们对应到车辆上，请勾选下面的选项并启动一次游戏：游戏会写出它的车辆列表。在此之前，它们以游戏的简称列在列表末尾。" } },
+            { "col.listbox", new[] { "Let the game write its list of cars when it starts", "让游戏在启动时写出它的车辆列表" } },
+            { "col.listold", new[] { "The game's list of cars lacks {0} cars of this game version: start the game once more with the box ticked.", "游戏的车辆列表缺少此游戏版本的 {0} 辆车：请在勾选该选项的情况下再启动一次游戏。" } },
+            { "col.premium", new[] { "Version 1.00's own list has only its premium cars; the standard cars you have are counted too.", "1.00 版本自身的列表只包含高级车；你拥有的标准车也已计入。" } },
+            { "col.lot2xx", new[] { "Used car days on 2.xx are worked out from the game's code and not yet compared with a 2.xx save.", "2.xx 上二手车出现的日子是根据游戏代码推算的，尚未与 2.xx 存档对照。" } },
+            { "col.find", new[] { "Find:", "查找：" } },
+            { "col.show.all", new[] { "All cars", "全部车辆" } },
+            { "col.show.missing", new[] { "Cars I don't have", "我没有的车" } },
+            { "col.show.have", new[] { "Cars I have", "我拥有的车" } },
+            { "col.maker.all", new[] { "Every maker", "所有厂商" } },
+            { "col.country.all", new[] { "Every country", "所有国家" } },
+            { "col.kind.all", new[] { "Premium and standard", "高级车和标准车" } },
+            { "col.kind.premium", new[] { "Premium", "高级车" } },
+            { "col.kind.standard", new[] { "Standard", "标准车" } },
+            { "col.way.all", new[] { "Any way", "任何方式" } },
+            { "col.way.dealer", new[] { "New car dealer", "新车经销商" } },
+            { "col.way.used", new[] { "Used car lot", "二手车行" } },
+            { "col.way.prize", new[] { "Prizes", "奖品" } },
+            { "col.way.gift", new[] { "Gift lists", "礼物列表" } },
+            { "col.way.code", new[] { "Codes and DLC", "兑换码和 DLC" } },
+            { "col.way.none", new[] { "No way found", "未找到获得方式" } },
+            { "col.c.car", new[] { "Car", "车辆" } },
+            { "col.c.maker", new[] { "Maker", "厂商" } },
+            { "col.c.country", new[] { "Country", "国家" } },
+            { "col.c.year", new[] { "Year", "年份" } },
+            { "col.c.kind", new[] { "Kind", "类型" } },
+            { "col.c.have", new[] { "Have", "拥有" } },
+            { "col.c.ways", new[] { "Where to get it", "获得方式" } },
+            { "col.of", new[] { "{0} ({1} of {2})", "{0}（{1}/{2}）" } },
+            { "col.count", new[] { "{0} shown", "显示 {0} 辆" } },
+            { "col.apart", new[] { "Not matched", "未对应" } },
+            { "col.fail", new[] { "The save couldn't be read: {0}", "无法读取存档：{0}" } },
+            { "col.d.have", new[] { "(you have {0})", "（你有 {0} 辆）" } },
+            { "col.d.label", new[] { "The game's short name: {0}", "游戏中的简称：{0}" } },
+            { "col.d.apart", new[] { "Not matched to the list of cars yet (see above), so it may also be one you have.", "尚未与车辆列表对应（见上方），所以也可能是你已拥有的车。" } },
+            { "col.w.none", new[] { "Not in the game's dealer, used car, prize or gift lists", "不在游戏的经销商、二手车、奖品或礼物列表中" } },
+            { "col.w.more", new[] { "{0} (+{1} more)", "{0}（另有 {1} 种）" } },
+            { "col.w.dealer", new[] { "New car dealer", "新车经销商" } },
+            { "col.w.dealer.lv", new[] { "New car dealer, from level {0}", "新车经销商，等级 {0} 起" } },
+            { "col.w.used", new[] { "Used car lot {0}: {1} km, {2} cr", "二手车行 {0}：{1} km，{2} cr" } },
+            { "col.w.today", new[] { "today", "今天" } },
+            { "col.w.days", new[] { "in {0} days", "{0} 天后" } },
+            { "col.w.used.later", new[] { "Used car lot (not in the next {0} days)", "二手车行（未来 {0} 天内没有）" } },
+            { "col.w.sold", new[] { "(you bought that one)", "（那辆你已买下）" } },
+            { "col.w.voucher", new[] { "A code (voucher) from a special edition or offer", "特别版或优惠活动的兑换码" } },
+            { "col.w.dlc", new[] { "Downloadable content", "可下载内容" } },
+            { "col.w.gift", new[] { "Random gift car list: {0}", "随机礼物车列表：{0}" } },
+            { "col.w.giftby", new[] { "Random gift car list: {0} (given for: {1})", "随机礼物车列表：{0}（获得条件：{1}）" } },
+            { "col.w.alevel", new[] { "Gift at A-Spec level {0}", "A-Spec 等级 {0} 的礼物" } },
+            { "col.w.blevel", new[] { "Gift at B-Spec level {0}", "B-Spec 等级 {0} 的礼物" } },
+            { "col.w.aspec", new[] { "Prize of A-Spec {0}, event {1}", "A-Spec {0} 第 {1} 项赛事的奖品" } },
+            { "col.w.bspec", new[] { "Prize of B-Spec {0}, event {1}", "B-Spec {0} 第 {1} 项赛事的奖品" } },
+            { "col.w.aclear", new[] { "Every A-Spec {0} event done", "完成全部 A-Spec {0} 赛事" } },
+            { "col.w.bclear", new[] { "Every B-Spec {0} event done", "完成全部 B-Spec {0} 赛事" } },
+            { "col.w.licence", new[] { "Licence {0}: {1} in every test", "驾照 {0}：所有测试均获{1}" } },
+            { "col.w.special", new[] { "{0}: the {1} prize", "{0}：{1}奖" } },
+            { "col.w.specialpart", new[] { "{0}, part {1}: the {2} prize", "{0} 第 {1} 部分：{2}奖" } },
+            { "col.w.academy", new[] { "GT Academy gift", "GT Academy 礼物" } },
+            { "col.w.update", new[] { "Gift of a game update", "游戏更新的礼物" } },
+            { "col.w.other", new[] { "A prize", "奖品" } },
+            { "col.w.had", new[] { "(you had it)", "（已获得）" } },
+            { "col.cat0", new[] { "Beginner", "初级" } },
+            { "col.cat1", new[] { "Amateur", "业余" } },
+            { "col.cat2", new[] { "Professional", "专业" } },
+            { "col.cat3", new[] { "Expert", "专家" } },
+            { "col.cat4", new[] { "Extreme", "极限" } },
+            { "col.cat5", new[] { "Endurance", "耐力" } },
+            { "col.sp1", new[] { "Karting", "卡丁车" } },
+            { "col.sp2", new[] { "Grand Tour", "Grand Tour" } },
+            { "col.sp3", new[] { "AMG Academy", "AMG 学院" } },
+            { "col.sp4", new[] { "Top Gear Test Track", "Top Gear 测试赛道" } },
+            { "col.sp5", new[] { "NASCAR School", "NASCAR 学校" } },
+            { "col.sp6", new[] { "Rally School (Loeb)", "拉力学校（勒布）" } },
+            { "col.sp7", new[] { "Gran Turismo Rally", "Gran Turismo 拉力赛" } },
+            { "col.sp8", new[] { "Vettel X1 Challenge", "维特尔 X1 挑战" } },
+            { "col.cty.AU", new[] { "Australia", "澳大利亚" } },
+            { "col.cty.BE", new[] { "Belgium", "比利时" } },
+            { "col.cty.CA", new[] { "Canada", "加拿大" } },
+            { "col.cty.DE", new[] { "Germany", "德国" } },
+            { "col.cty.ES", new[] { "Spain", "西班牙" } },
+            { "col.cty.FR", new[] { "France", "法国" } },
+            { "col.cty.GB", new[] { "United Kingdom", "英国" } },
+            { "col.cty.IT", new[] { "Italy", "意大利" } },
+            { "col.cty.JP", new[] { "Japan", "日本" } },
+            { "col.cty.KR", new[] { "South Korea", "韩国" } },
+            { "col.cty.NL", new[] { "Netherlands", "荷兰" } },
+            { "col.cty.SE", new[] { "Sweden", "瑞典" } },
+            { "col.cty.US", new[] { "United States", "美国" } },
             // Licences (scripts\save_edit.py licences / set-licences).
             { "mods.saves.lic", new[] { "Licences...", "驾照..." } },
             { "mods.saves.drv", new[] { "B-Spec drivers...", "B-Spec 车手..." } },
@@ -1564,6 +1804,91 @@ namespace Gt5Launcher
             { "mod.real-prices.about", new[] { "Cars cost what they do in the real world, one credit to the US dollar: new cars their list price, older and collector cars what a good one sells for now. Cars it has no price for keep the game's. Every price, with notes: prices.txt in the mod's folder.", "车价与真实世界一致，1 点数等于 1 美元：新车按官方售价，老车和收藏车按如今一辆好车的成交价。没有价格的车保持游戏原价。所有价格及说明见模组文件夹中的 prices.txt。" } },
             { "mods.events", new[] { "Events...", "赛事..." } },
             { "mods.evpart", new[] { "Changes the game's events (prize money, experience, laps).", "修改游戏的赛事（奖金、经验、圈数）。" } },
+            // [races] the Race maker and Seasonal Events windows (GT5Launcher.Races.cs; race_maker.py, seasonal.py)
+            { "mods.racemaker", new[] { "Race maker...", "自制赛事..." } },
+            { "mods.seasonal", new[] { "Seasonal Events...", "季节赛事..." } },
+            { "rm.title", new[] { "Race maker", "自制赛事" } },
+            { "rm.intro", new[] { "Make a race of your own: the track, laps, weather, the cars you race against and the rules for your car. The game can't add new events yet, so your race takes the place of an A-Spec event you choose. It is a mod on the Mods page: tick it off and the game's own event is back. With the GT5 Master Mod it can also go in My Game as a new event. Share a race as a code or a .gt5race file.",
+                                  "制作你自己的比赛：赛道、圈数、天气、对手的车以及你的车需要满足的规则。游戏暂时还不能加入新的赛事，所以你的比赛会替换一项由你选择的 A-Spec 赛事。它是模组页面上的一个模组：取消勾选后，游戏原来的赛事就会回来。装有 GT5 Master Mod 时，它也可以作为新赛事放进 My Game。比赛可以用代码或 .gt5race 文件分享。" } },
+            { "rm.name", new[] { "Name", "名称" } },
+            { "rm.track", new[] { "Track", "赛道" } },
+            { "rm.reverse", new[] { "Reverse", "反向" } },
+            { "rm.laps", new[] { "Laps", "圈数" } },
+            { "rm.weather", new[] { "Weather", "天气" } },
+            { "rm.w.dry", new[] { "Dry", "晴天" } },
+            { "rm.w.changing", new[] { "May rain", "可能下雨" } },
+            { "rm.w.rain", new[] { "Rain", "雨天" } },
+            { "rm.time", new[] { "Time of day", "时间" } },
+            { "rm.start", new[] { "Start", "起步" } },
+            { "rm.s.grid", new[] { "Grid start", "发车格起步" } },
+            { "rm.s.rolling", new[] { "Rolling start", "滚动起步" } },
+            { "rm.prize", new[] { "Prize for 1st", "冠军奖金" } },
+            { "rm.add", new[] { "Add this race", "加入这场比赛" } },
+            { "rm.races", new[] { "Races", "比赛" } },
+            { "rm.remove", new[] { "Remove race", "移除比赛" } },
+            { "rm.cars", new[] { "Opponents' cars", "对手的车" } },
+            { "rm.pick", new[] { "Pick by power", "按马力挑选" } },
+            { "rm.count", new[] { "Cars", "车辆数" } },
+            { "rm.grid", new[] { "You start", "你的起步位置" } },
+            { "rm.g.back", new[] { "At the back", "最后" } },
+            { "rm.g.middle", new[] { "In the middle", "中间" } },
+            { "rm.g.front", new[] { "At the front", "最前" } },
+            { "rm.maxpower", new[] { "Most power (PS)", "最大马力 (PS)" } },
+            { "rm.maxpp", new[] { "Most PP", "最高 PP" } },
+            { "rm.tyres", new[] { "Softest tyres", "最软轮胎" } },
+            { "rm.any", new[] { "Any", "不限" } },
+            { "rm.drive", new[] { "Drive", "驱动方式" } },
+            { "rm.rules.help", new[] { "0 = no limit. These are the rules for your car. A PP limit needs game version 2.00 or later: on 1.00 use the power limit.",
+                                       "0 = 不限。这些是对你的车的规则。PP 限制需要游戏版本 2.00 或更高：1.00 版请使用马力限制。" } },
+            { "rm.place", new[] { "Takes the place of", "替换" } },
+            { "rm.placeline", new[] { "Place {0}, level {1}: {2}", "位置 {0}，等级 {1}：{2}" } },
+            { "rm.champ", new[] { "championship", "锦标赛" } },
+            { "rm.install", new[] { "Put it in the game", "放进游戏" } },
+            { "rm.mygame", new[] { "Add to My Game", "加入 My Game" } },
+            { "rm.code", new[] { "Copy race code", "复制比赛代码" } },
+            { "rm.paste", new[] { "Open a race code", "打开比赛代码" } },
+            { "rm.save", new[] { "Save as a file...", "保存为文件..." } },
+            { "rm.load", new[] { "Open a file...", "打开文件..." } },
+            { "rm.filter", new[] { "GT5 race", "GT5 比赛" } },
+            { "rm.wait", new[] { "Reading the tracks, places and cars of your game...", "正在读取你游戏中的赛道、赛事位置和车辆..." } },
+            { "rm.working", new[] { "Working...", "处理中..." } },
+            { "rm.fail", new[] { "That didn't work: {0}", "没有成功：{0}" } },
+            { "rm.six", new[] { "Six races at most.", "最多六场比赛。" } },
+            { "rm.nocars", new[] { "The game hasn't written its car list yet: start the game once, then open this again.", "游戏还没有写出它的车辆列表：请先启动一次游戏，然后再打开这里。" } },
+            { "rm.nopick", new[] { "No car with a known power figure fits these limits. Type the cars' labels in the box instead.", "没有已知马力的车辆符合这些限制。请直接在框中输入车辆标签。" } },
+            { "rm.noraces", new[] { "Add a race first.", "请先加入一场比赛。" } },
+            { "rm.installed", new[] { "Saved as the mod {0} in place {1}. It is in the game from the next start.", "已保存为模组 {0}，位于位置 {1}。下次启动游戏时生效。" } },
+            { "rm.added", new[] { "Added to My Game: {0}. It is in the game from the next start.", "已加入 My Game：{0}。下次启动游戏时生效。" } },
+            { "rm.copied", new[] { "The race code is copied: paste it to a friend.", "比赛代码已复制：粘贴给朋友即可。" } },
+            { "rm.nocode", new[] { "Copy a race code (it starts with GT5R-) first, then press this.", "请先复制一个比赛代码（以 GT5R- 开头），然后再按这里。" } },
+            { "rm.saved", new[] { "Saved: {0}", "已保存：{0}" } },
+            { "rm.opened", new[] { "Opened. Change what you like, then put it in the game.", "已打开。按你的想法修改，然后放进游戏。" } },
+            { "rm.nlaps", new[] { "{0} laps", "{0} 圈" } },
+            { "rm.nmin", new[] { "{0} minutes", "{0} 分钟" } },
+            { "sea.title", new[] { "Seasonal Events", "季节赛事" } },
+            { "sea.intro", new[] { "Gran Turismo 5's Seasonal Events ended when its servers closed. These packs bring back their rules and prize money: one pack a week (marked *), and any of them whenever you like. Putting a pack in the game takes the place of A-Spec events at your level (with the GT5 Master Mod: new My Game events); taking it out brings them back. Your results stay on this PC. Win every race of a pack for its prize car.",
+                                   "GT5 的季节赛事在服务器关闭后就结束了。这些赛事包带回了它们的规则和奖金：每周一个（标有 *），其余的也随时可以玩。把一个赛事包放进游戏会替换你等级范围内的 A-Spec 赛事（装有 GT5 Master Mod 时：作为新的 My Game 赛事）；拿出来后原来的赛事就会回来。你的成绩保存在这台电脑上。赢下一个赛事包的所有比赛即可获得奖励车。" } },
+            { "sea.week", new[] { "This week: {0}", "本周：{0}" } },
+            { "sea.ingame", new[] { "in the game", "已在游戏中" } },
+            { "sea.ran", new[] { "first ran {0}", "首次举办于 {0}" } },
+            { "sea.car", new[] { "Prize car for winning every race: {0}", "赢下所有比赛的奖励车：{0}" } },
+            { "sea.nocar", new[] { "No prize car.", "没有奖励车。" } },
+            { "sea.sourcesnote", new[] { "The rules and prize money come from public lists of the original events. What the port had to choose itself is named in the pack's file.",
+                                         "规则和奖金来自原版赛事的公开资料。移植版自行决定的部分写在赛事包的文件里。" } },
+            { "sea.wonmark", new[] { "won", "已赢" } },
+            { "sea.best", new[] { "best lap {0}", "最快圈 {0}" } },
+            { "sea.install", new[] { "Put it in the game", "放进游戏" } },
+            { "sea.remove", new[] { "Take it out", "拿出游戏" } },
+            { "sea.won", new[] { "Won / not won", "已赢 / 未赢" } },
+            { "sea.claim", new[] { "Get the prize car", "领取奖励车" } },
+            { "sea.folder", new[] { "Open the packs folder", "打开赛事包文件夹" } },
+            { "sea.none", new[] { "There are no packs in GT5\\seasonal.", "GT5\\seasonal 中没有赛事包。" } },
+            { "sea.done.install", new[] { "It is in the game from the next start.", "下次启动游戏时生效。" } },
+            { "sea.done.remove", new[] { "Taken out: the game's own events are back from the next start.", "已拿出：下次启动游戏时恢复游戏原来的赛事。" } },
+            { "sea.done.claim", new[] { "The prize car is in GT Mode under Gifts as a Special Car Coupon. Your save was backed up first.", "奖励车已作为特别车辆兑换券放在 GT 模式的礼物中。你的存档已事先备份。" } },
+            { "sea.claimed", new[] { "The prize car of this pack has been given.", "这个赛事包的奖励车已经领取过了。" } },
+            { "sea.pickrace", new[] { "Pick a race in the list first.", "请先在列表中选择一场比赛。" } },
+            // [/races]
             { "ev.title", new[] { "Event changes", "赛事修改" } },
             { "ev.intro", new[] { "Change every event of the game's career at once: A-Spec, B-Spec and the special events. A number sets the value, x2 multiplies it, +1 or -1 adds to it, and an empty box keeps the game's own. Prize money and experience are what each finishing place pays; laps are for races counted in laps. The changes take effect the next time you start the game, and with the tick off on the Mods page every event is as it always was. A single event, or other numbers of an event, can be changed by hand: MODDING.md says how.",
                                   "一次修改游戏生涯中的所有赛事：A-Spec、B-Spec 和特别赛事。填数字是直接设定，x2 是乘以倍数，+1 或 -1 是加减，留空则保持游戏原值。奖金和经验是每个名次获得的数值；圈数只对按圈数计算的比赛有效。更改在下次启动游戏时生效；在模组页面取消勾选后，所有赛事恢复原样。单个赛事或赛事的其他数值可以手动修改，详见 MODDING.md。" } },
@@ -2587,11 +2912,12 @@ namespace Gt5Launcher
             new[] { "PS3_OUTSIDE_FOV", "" }, new[] { "PS3_CHASE_DIST", "" }, new[] { "PS3_CHASE_HEIGHT", "" }, new[] { "GT5_ORBIT_CAM", "" }, new[] { "PS3_USER_NAME", "" }, new[] { "GT5_DISCORD_APP", "" },
             // The Detail page (BuildDetailPage): for slow PCs. "" = the game's own.
             // <settings-gen launcher-keys detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
-            new[] { "GT5_DETAIL", "" }, new[] { "GT5_AUTO_DETAIL", "" }, new[] { "GT5_BSPEC_LIGHT", "" }, new[] { "PS3_RACE_CARS", "" }, new[] { "PS3_CAR_DETAIL", "" }, new[] { "PS3_WORLD_DETAIL", "" },
-            new[] { "PS3_DETAIL_DIST", "" }, new[] { "PS3_SHADOW_DIST", "" }, new[] { "PS3_SHADOW_CASCADES", "" }, new[] { "PS3_LIGHT_SHADOWS", "" }, new[] { "PS3_SHADOW_RATE", "" }, new[] { "PS3_SHADOW_FAR_RATE", "" },
-            new[] { "PS3_ENVMAP_RATE", "" }, new[] { "PS3_WORLD_ROUGHEST", "" }, new[] { "PS3_NO_MIRROR", "" }, new[] { "PS3_NO_CROWD", "" }, new[] { "PS3_NO_WINDOW_FX", "" }, new[] { "PS3_NO_INTERIOR", "" },
-            new[] { "PS3_CAR_NO_SHADOW", "" }, new[] { "PS3_CAR_SHADOW_NEAR", "" }, new[] { "PS3_CAR_SHADOW_DIST", "" }, new[] { "PS3_CAR_SHADOW_ROUGH", "" }, new[] { "PS3_CAR_NO_REFLECT", "" }, new[] { "LD_TEX_DETAIL", "" },
-            new[] { "LD_TEX_FILTER", "" }, new[] { "GT5_HEAVY_TRACKS", "" }, new[] { "PS3_DRAW_DIST", "" }, new[] { "LD_ANISO", "" },
+            new[] { "GT5_DETAIL", "" }, new[] { "GT5_AUTO_DETAIL", "" }, new[] { "GT5_BSPEC_LIGHT", "" }, new[] { "GT5_COOL", "" }, new[] { "GT5_MENU_FPS", "" }, new[] { "GT5_BACKGROUND", "" },
+            new[] { "PS3_RACE_CARS", "" }, new[] { "PS3_CAR_DETAIL", "" }, new[] { "PS3_WORLD_DETAIL", "" }, new[] { "PS3_DETAIL_DIST", "" }, new[] { "PS3_SHADOW_DIST", "" }, new[] { "PS3_SHADOW_CASCADES", "" },
+            new[] { "PS3_LIGHT_SHADOWS", "" }, new[] { "PS3_SHADOW_RATE", "" }, new[] { "PS3_SHADOW_FAR_RATE", "" }, new[] { "PS3_ENVMAP_RATE", "" }, new[] { "PS3_WORLD_ROUGHEST", "" }, new[] { "PS3_NO_MIRROR", "" },
+            new[] { "PS3_NO_CROWD", "" }, new[] { "PS3_NO_WINDOW_FX", "" }, new[] { "PS3_NO_INTERIOR", "" }, new[] { "PS3_CAR_NO_SHADOW", "" }, new[] { "PS3_CAR_SHADOW_NEAR", "" }, new[] { "PS3_CAR_SHADOW_DIST", "" },
+            new[] { "PS3_CAR_SHADOW_ROUGH", "" }, new[] { "PS3_CAR_NO_REFLECT", "" }, new[] { "LD_TEX_DETAIL", "" }, new[] { "LD_TEX_FILTER", "" }, new[] { "GT5_HEAVY_TRACKS", "" }, new[] { "PS3_DRAW_DIST", "" },
+            new[] { "LD_ANISO", "" },
             // </settings-gen launcher-keys detail>
             // LAN play (BuildLanPage; play.bat turns them into the game's network settings).
             new[] { "GT5_LAN", "" }, new[] { "GT5_LAN_IP", "" }, new[] { "GT5_LAN_PEERS", "" }, new[] { "GT5_LAN_ID", "" }, new[] { "GT5_LAN_PASSWORD", "" },
@@ -9127,6 +9453,7 @@ namespace Gt5Launcher
             { "music", "mymusic" }, { "finish_music", "musicfinishline" }, { "fix_script_arrays", "feat.fixarrays" },
             { "fix_script_errors", "feat.fixerrors" }, { "fix_one_make", "feat.fixonemake" },
             { "button_symbols", "symbols" }, { "lan", "nav.lan" },
+            { "run_cooler", "cool" }, { "menu_fps", "menufps" }, { "background", "bglight" },   // [cool]
         };
 
         // gt5_find_release_name()'s names; null = a release the game's list doesn't know
@@ -11366,6 +11693,9 @@ namespace Gt5Launcher
         {
             Directory.CreateDirectory(dir);
             TuneShots(dir);   // [tune] the Find my best settings window
+            TrackerShots(dir);   // [tracker] only with GT5_SHOT_SAVE (a test GT5 folder): GT5Launcher.Tracker.cs
+            ProgressShots(dir);   // [tracker] the same, GT5Launcher.Progress.cs
+            WheelShots(dir);  // [wheelwin] the Wheel and pedals window, with made-up controllers
             foreach (var k in new List<string>(pages.Keys))
             {
                 ShowPage(k); Application.DoEvents();
@@ -11516,6 +11846,8 @@ namespace Gt5Launcher
             }
             CarShareForm.Screenshot(P, dir);
             PinkSlipForm.Screenshot(P, dir);
+            RaceMakerForm.Screenshot(P, dir);   // [races] GT5Launcher.Races.cs
+            SeasonalForm.Screenshot(P, dir);
             PartyInScreenshot(dir);
             SavePlatShots(dir);   // Mods > Find mods and Mod profiles
             // And Play > Trophies, with this install's trophies.
@@ -12323,6 +12655,7 @@ namespace Gt5Launcher
             p.Controls.Add(troLine); p.Controls.Add(troBtn);
             Action cpu = AddPcCheckLine(p, y + 322);   // processors the PC's check left out (none: nothing shows)
             Action saveProfile = AddSaveProfileLine(p, 420, y);   // which save profile is in the game (only with two or more)
+            AddWheelHintLine(p, y + 412);   // [wheelwin] a wheel connected and nothing set up: said once (GT5Launcher.Wheel.cs)
             Action trophies = delegate
             {
                 TrophySet set = TrophySet.Load(P, T.Lang, false);
@@ -12641,6 +12974,12 @@ namespace Gt5Launcher
             DetailHook();
             y = AddCheck(p, "autodetail", "autodetail.help", "GT5_AUTO_DETAIL", "1", y + 2);
             y = AddCheck(p, "bspeclight", "bspeclight.help", "GT5_BSPEC_LIGHT", "1", y);
+            y = AddCombo(p, "cool", "cool.help", "GT5_COOL", new[] { new Choice("", T.Get("off")), new Choice("1", T.Get("cool.1")),
+                new Choice("2", T.Get("cool.2")), new Choice("3", T.Get("cool.3")) }, y + 2);
+            y = AddCombo(p, "menufps", "menufps.help", "GT5_MENU_FPS", new[] { new Choice("", T.Get("menufps.cool")),
+                new Choice("30", T.Get("speed.30")), new Choice("60", T.Get("speed.full")) }, y);
+            y = AddCombo(p, "bglight", "bglight.help", "GT5_BACKGROUND", new[] { new Choice("", T.Get("menufps.cool")), new Choice("1", T.Get("on")),
+                new Choice("0", T.Get("off")) }, y);
             y = BeginBox(p, T.Get("detail.parts"), y);
             y = AddCombo(p, "racecars", "racecars.help", "PS3_RACE_CARS", new[] { new Choice("", T.Get("cockpit.game")), new Choice("12", "12"),
                 new Choice("8", "8"), new Choice("6", "6"), new Choice("4", "4") }, y + 6);
@@ -12915,6 +13254,7 @@ namespace Gt5Launcher
             y = AddCombo(p, "wmodel", "wmodel.help", "PS3_WHEEL_MODEL", new[] { new Choice("", T.Get("wmodel.g27")), new Choice("dfgt", T.Get("wmodel.dfgt")) }, y);
             // [pedaldz] The first part of each pedal's travel reads as released (wheel_host_win.c pedal(); "" = 2 %).
             y = AddNumber(p, "pedaldz", null, "PS3_WHEEL_PEDAL_DEADZONE", 0m, 30m, 1m, 2m, 0, "%", y);
+            y = AddWheelWindowRow(p, y + 6);   // [wheelwin] GT5Launcher.Wheel.cs
             y = AddCheck(p, "mouse", "mouse.help", "PS3_MOUSE_STEER", "1", y + 10);
             y = AddNumber(p, "msens", "msens.help", "PS3_MOUSE_STEER_SENS", 1m, 1000m, 0.5m, 100m, 1, "%", y);
             y = AddCombo(p, "mcenter", "mcenter.help", "PS3_MOUSE_STEER_CENTER", new[] { new Choice("", T.Get("off")), new Choice("50", T.Get("mcenter.slow")), new Choice("100", T.Get("mcenter.mid")), new Choice("200", T.Get("mcenter.fast")) }, y);
@@ -14214,8 +14554,9 @@ namespace Gt5Launcher
             y = WlookDriftRow(p, y);   // [wlook] drift angle and points
             y = AddSpotterRows(p, y);       // [spotter]
             y = AddCombo(p, "tele", "tele.help", "GT5_TELEMETRY", new[] { new Choice("", T.Get("tele.off")), new Choice("dirt", T.Get("tele.dirt")),
-                new Choice("outgauge", T.Get("tele.og")) }, y + 4);
+                new Choice("outgauge", T.Get("tele.og")), new Choice("gt7", T.Get("tele.gt7")) }, y + 4);   // [gt7]
             y = AddText(p, "teleaddr", "teleaddr.help", "GT5_TELEMETRY_ADDR", 40, y);
+            y = AddHelp(p, T.Get("teleaddr.gt7"), y - 4, 250);   // [gt7] where GT7 programs find the game
             // [lapfile] Laps to Discord: the game writes whole laps to GT5\laps\laps.txt (gt5_telemetry.cpp); the window
             // posts one to the Workshop Discord's time trial when the player presses Post it (LapsForm).
             y = AddCheck(p, "lappost", "lappost.help", "GT5_LAP_POST", "1", y + 4);
@@ -15414,6 +15755,11 @@ namespace Gt5Launcher
             mpb.Click += delegate { OpenModProfiles(); };
             var esb = PageButton(p, T.Get("mods.engineswap"), 500, y, 200);
             esb.Click += delegate { OpenEngineSwap(); };
+            y += 40;
+            var rmk = PageButton(p, T.Get("mods.racemaker"), 0, y, 260);   // [races] GT5Launcher.Races.cs
+            rmk.Click += delegate { OpenRaceWindow(false); };
+            var sea = PageButton(p, T.Get("mods.seasonal"), 270, y, 220);
+            sea.Click += delegate { OpenRaceWindow(true); };
             y = AddHelp(p, T.Get("mods.add.help"), y + 42, 0);
 
             // Course Maker tracks high on the page, so both buttons show without scrolling.
@@ -15492,6 +15838,10 @@ namespace Gt5Launcher
             y += 42;
             var career = PageButton(p, T.Get("car.open"), 0, y, 260);   // the Career window (class CareerForm)
             career.Click += delegate { OpenCareer(); };
+            var collection = PageButton(p, T.Get("col.open"), 270, y, 220);   // [tracker] GT5Launcher.Tracker.cs
+            collection.Click += delegate { OpenCollection(); };
+            var progress = PageButton(p, T.Get("pg.open"), 500, y, 220);   // [tracker] GT5Launcher.Progress.cs
+            progress.Click += delegate { OpenProgress(); };
             y += 46;
 
             // Ghost laps: off unless ticked (GT5_GHOSTS); ticked, the Ghosts window's button shows.
