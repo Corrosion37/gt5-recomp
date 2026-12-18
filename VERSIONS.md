@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.251](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.251) | 17 Dec 2026 | Levels you set in the save stay set (Giovana 575) |
 | [v0.1.250](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.250) | 17 Dec 2026 | HD texture packs: the Real-ESRGAN button works |
 | [v0.1.249](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.249) | 17 Dec 2026 | Linux and Steam Deck build again |
 | [v0.1.248](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.248) | 17 Dec 2026 | A little faster on slow processors, and about fifty things players asked for (all optional) |

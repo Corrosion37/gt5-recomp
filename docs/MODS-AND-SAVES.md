@@ -106,8 +106,8 @@ Launcher > **Mods** > **Save backups** > **Credits and levels...** shows the cre
 B-Spec levels in your save and lets you change them, with the game closed: credits up to 20,000,000 (the
 most the game lets you hold), levels from 0 to 40. The whole save is backed up first and the window names
 the zip, so **Restore a backup...** undoes it. With a higher level in the save, the game tells you level by
-level what it opens the next time you go into GT Mode, with its own messages. The experience points are
-left as they are. Licence results are in [Licences](#licence-edit), cars and paint in
+level what it opens the next time you go into GT Mode, with its own messages. A level also gets the
+experience points it needs, because the game works the level out from the points after every race. Licence results are in [Licences](#licence-edit), cars and paint in
 [Garage and gifts](#garage-edit); event results can't be changed yet.
 
 Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_edit.py show`, and

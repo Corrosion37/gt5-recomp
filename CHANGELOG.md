@@ -9,6 +9,13 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 17 Dec 2026
 
+🏷️ Released as **v0.1.251**
+
+🏆 **Levels you set in the save stay set** (Giovana 575)
+- A B-Spec or A-Spec level set in Launcher > **Mods** > **Save backups** > **Credits and levels...** went back down after a few races. The game works the level out from the experience points whenever a race adds some, and the points were left as they were. A level now also gets the points it needs (500 for level 1, then 1.28 times the step before: 34,634,713 for level 40).
+- If your level dropped back, open **Credits and levels...**, set it again and save: that repairs the save.
+- Checked here: on a copy of a save, levels 0, 5, 12 and 40, and a save already broken this way; a real save's level and points follow the same rule. Not tried: a race after it. To be confirmed by players.
+
 🏷️ Released as **v0.1.250**
 
 🖼️ **HD texture packs: the Real-ESRGAN button works**

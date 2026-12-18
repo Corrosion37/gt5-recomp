@@ -61,9 +61,10 @@ Options:
   --json           One line of JSON instead of sentences (the launcher's window).
 
 With a higher level in the save, the game tells you level by level what it opens the next time you go into
-GT Mode, with its own messages. The experience points stay as they are unless you set them too. Points
-alone do not change the level the game shows. What the game does with a level set here the next time you
-earn points has not been tried.
+GT Mode, with its own messages. The game works the level out from the experience points again whenever a
+race adds some, so a level set here also gets the points it needs (500 for level 1, then 1.28 times the
+step before: 34,634,713 for level 40), and points set alone also set the level they give. Saving the same
+level again repairs a save whose level was set without its points (before v0.1.251).
 
 How the file works (found in the file itself): savedata\<title>-GAME\GT5.0 is a 32-byte header (two words
 that depend on the game's version, then the sizes of two blocks) followed by the two blocks. A block is
@@ -109,6 +110,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 CREDITS_MAX = 20000000
 EXP_MAX = 99999999
 LEVEL_MAX = 40
+
+
+def level_floor(level):
+    """The fewest experience points a level needs. GT5 asks 500 for level 1 and 1.28 times the step before for each
+    next one, rounded: 34,634,713 in all for level 40. A save fits it (A-Spec 33,349 points = level 12), and the game
+    works the level out from the points again whenever a race adds some, so a level needs its points."""
+    total, step = 0, 500
+    for _ in range(level):
+        total += step
+        step = int(step * 1.28 + 0.5)
+    return total
+
+
+def level_for(points):
+    """The level a number of experience points gives, 0 to LEVEL_MAX."""
+    level = 0
+    while level < LEVEL_MAX and level_floor(level + 1) <= points:
+        level += 1
+    return level
+
+
+def fit_levels(want, before):
+    """A level set without its points gets the fewest points it needs (when the save's own points don't fit it);
+    points set without a level get the level they give. Both set: both kept as asked."""
+    for spec in ("aspec", "bspec"):
+        lv, pts = want.get(spec + "_level"), want.get(spec + "_exp")
+        if lv is not None and pts is None:
+            if level_for(before[spec + "_exp"]) != lv:
+                want[spec + "_exp"] = level_floor(lv)
+        elif pts is not None and lv is None:
+            want[spec + "_level"] = level_for(pts)
+
+
 FIELDS = {"credits": "user_profile/cash", "aspec_exp": "user_profile/aspec_point", "bspec_exp": "user_profile/bspec_point",
           "aspec_level": "user_profile/aspec_lv", "bspec_level": "user_profile/bspec_lv"}
 FMT = {1: ">b", 2: ">h", 3: ">i", 4: ">q", 0x0C: ">B", 0x0D: ">H", 0x0E: ">I", 0x0F: ">Q"}
@@ -290,6 +324,7 @@ def cmd_set(a):
     tid, game, bkup = save_folders(a.gt5, a.title_id)
     raw, spans = read_file(game)
     before = values(raw, spans)
+    fit_levels(want, before)
     changed = {k: v for k, v in want.items() if before[k] != v}
     r = dict(before)
     r.update({"title_id": tid, "changed": sorted(changed), "backup": ""})
