@@ -121,6 +121,7 @@ Windows couldn't load a file the game needs (code 0xC0000135).	Windows konnte ei
 {0} was inside the game when it stopped. Turn its overlay off, or close it, then play again.	{0} war im Spiel, als es stehen blieb. Schalte sein Overlay aus oder schließe es und spiele dann erneut.
 Windows Security acted on a GT5 file. Its Protection history says which one.	Windows-Sicherheit hat bei einer GT5-Datei eingegriffen. Ihr Schutzverlauf zeigt, welche.
 The game was closed before its first picture. A first start can stay black for a few minutes.	Das Spiel wurde vor seinem ersten Bild geschlossen. Beim ersten Start kann es ein paar Minuten schwarz bleiben.
+The game is at update {0}, but its game mod was made for another update: a game update went over the mod. Remove the mod (Help > GT5 Master Mod > Remove it), set the version the mod needs (Help > Game version and DLC), then install the mod again.	Das Spiel ist auf Update {0}, aber seine Spiel-Mod wurde für ein anderes Update gemacht: Ein Spiel-Update wurde über die Mod installiert. Entferne die Mod (Hilfe > GT5 Master Mod > Entfernen), stelle die Version ein, die die Mod braucht (Hilfe > Spielversion und DLC), und installiere die Mod dann erneut.
 Save a report	Bericht speichern
 Open the report page	Berichtsseite öffnen
 Hide	Ausblenden

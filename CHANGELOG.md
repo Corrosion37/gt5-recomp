@@ -9,6 +9,14 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 18 Dec 2026
 
+🏷️ Released as **v0.1.260**
+
+🧩 **No game update over the GT5 Master Mod** (#170, OneCheekyDevil)
+- The Master Mod and the GT5 Sound mod only work on update 2.11. The launcher's **Install game updates** could still put 2.12-2.17 on top of the mod, and the Sound mod could be turned on over that. The game then closed about 20 seconds after every start. The launcher now refuses both and says why.
+- If your game already has both, the launcher says so after the game stops, with the way back: remove the mod (**Help** > **GT5 Master Mod** > **Remove it**), set the version back to 2.11 (**Help** > **Game version and DLC**), then install the mod again.
+- Problem reports now include the mod's install logs, and a script error in the log says what went wrong. North America 2.17 now catches such errors the way the other versions do.
+- Checked here: test programs for the update and mod checks (32 of 32) and the launcher's message (15 of 15). Not tried on a North America 2.17 game.
+
 🏷️ Released as **v0.1.259**
 
 🖱️ **F1 menu: clicks land the first time, and pages open where you left them** (JohnnyGusta)

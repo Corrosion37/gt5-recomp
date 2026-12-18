@@ -26,6 +26,10 @@
 #   -Addon <name> puts one on: the mod's files it replaces are kept in USRDIR\PDIPFS_before_addon, and
 #   USRDIR\addon_installed.txt lists what it added and replaced; -Addon <name> -Off puts the mod's own files back.
 #   Removing or replacing the mod takes its add-on off first.
+# - The game's update stays the mod's: mod_installed.txt says which it went on ("game: 2.11"; before that, the update in
+#   the mod's name), and an add-on (or the Sound mod's zip) doesn't go on once a game update went over the mod; a zip
+#   named for another update than the game's is refused too (#170, 18 Dec 2026: 2.17 under the Master Mod's 2.11 files
+#   closed the game 20 seconds after it started). install_pkg.ps1 and game_version.ps1 refuse a newer update under a mod.
 # - Lunard's GT5 Sound mod goes over the Master Mod too, from a zip of its own (as downloaded: a folder for each release
 #   of the game, with the mod's zip and the Master Mod it was made over inside). Given that zip, this takes the part for
 #   the game here, checks that the installed Master Mod is the version it was made over, keeps that part in
@@ -63,6 +67,27 @@ function Game-Ver([string]$dir) {
     $s = Read-Sfo (Join-Path $dir "PARAM.SFO")
     if ($s -and $s["APP_VER"]) { return ([string]$s["APP_VER"]).Trim().TrimStart("0") }
     return ""
+}
+# The game update the installed mod was made for: its list's "game:" line (written since #170), else the update in the
+# mod's name (the Master Mod's zips: GT5_2.11_Master_Mod_...). "" when neither says.
+function Mod-GameVer([string]$usr) {
+    try { $l = [IO.File]::ReadAllLines((Join-Path $usr "mod_installed.txt")) } catch { return "" }
+    $g = $l | Where-Object { $_ -like "game: *" } | Select-Object -First 1
+    if ($g) { return ($g -replace '^game: ', '').Trim() }
+    $m = $l | Where-Object { $_ -like "mod: *" } | Select-Object -First 1
+    if ($m -match '^mod: GT5_(\d\.\d\d)_') { return $Matches[1] }
+    return ""
+}
+# An add-on goes on only while the game is still at the update its mod was made for. A newer update over the Master
+# Mod, then the GT5 Sound mod on top, ran the 2.17 executable with the mod's 2.11 file list: the game closed 20 seconds
+# after it started (18 Dec 2026, #170). The line starts as RunMod's "mod.nofit" mapping in the launcher reads it.
+function Check-ModFits($g, [string]$usr, [string]$modLine) {
+    $need = Mod-GameVer $usr
+    $gv = Game-Ver $g.FullName
+    if (-not $need -or -not $gv -or $gv -eq $need) { return }
+    Fail ("This mod doesn't fit the game that is installed here any more: the game is at update $gv, and the installed mod " +
+          "($($modLine -replace '^mod: ', '')) was made for $need, so a game update went over it. Remove the mod (Help > GT5 Master Mod > " +
+          "Remove it), set the game back to $need (Help > Game version and DLC), then install the mod again. Nothing was changed.")
 }
 # The save as it is now, kept as a zip in GT5\save_backups before a mod goes on or comes off (a save made with a mod
 # may not load without it). save_backup.py does it and keeps the newest 10 of these; a failure here stops nothing.
@@ -214,6 +239,7 @@ if ($Zip -and -not $Addon) {
                     Fail "The GT5 Sound mod needs the GT5 Master Mod first: install it with the launcher (Mods > GT5 Master Mod), then choose this zip again. Nothing was changed."
                 }
                 if (-not $parts.ContainsKey($g.Name)) { Fail "This mod doesn't fit the game that is installed here: the zip has no part for $($g.Name). Nothing was changed." }
+                Check-ModFits $g $usr $modLine
                 $need = 2.2 * $parts[$g.Name].Length + 200MB
                 $drive = (Get-Item -LiteralPath $usr).PSDrive
                 if ($drive -and $drive.Free -lt $need) { Fail ("Not enough free space on drive $($drive.Name): (the mod needs about {0:0.0} GB)." -f ($need / 1GB)) }
@@ -274,6 +300,8 @@ if ($Addon) {
         exit 0
     }
     if ($onName -eq $Addon) { Say "The add-on $Addon is on already." Green; exit 0 }
+    # (off always works: it only puts the mod's own files back)
+    Check-ModFits $g $usr $modLine
 
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
     $kept = Join-Path $usr "mod_addons\$Addon"
@@ -452,6 +480,12 @@ try {
     $keep = Join-Path $usr "PDIPFS_before_mod"
     $tv = Game-Ver $target.FullName
     Say "Game: $($target.Name) $(if ($tv) { $tv } else { '(an update whose version can''t be read: no PARAM.SFO)' })" White
+    # A zip named for another update than the game's (the Master Mod's for 2.11, the game at 2.17): its originals can
+    # still match, from PDIPFS_before_mod of a mod that was on before a game update went over it (#170).
+    if ($nameVer -and $tv -and $tv -ne $nameVer) {
+        Fail ("This mod doesn't fit the game that is installed here ($($target.Name) $tv): it was made for update $nameVer. " +
+              "Set the game to $nameVer first (Help > Game version and DLC; remove the mod that is installed before that). Nothing was changed.")
+    }
     Keep-Save "before installing $modName"
     # A mod already in this game is taken out first, so what gets kept below is the game's own files.
     if (Test-Path -LiteralPath (Join-Path $usr "mod_installed.txt")) {
@@ -461,6 +495,8 @@ try {
     $lines = New-Object Collections.Generic.List[string]
     $lines.Add("# Written by install_mod.ps1: what the mod added (+) and replaced (*) in PDIPFS. -Remove reads this.")
     $lines.Add("mod: $modName")
+    # The game update it went on (Check-ModFits reads it before an add-on goes on).
+    if ($tv) { $lines.Add("game: $tv") }
     $lines.Add("installed: " + (Get-Date).ToString("yyyy-MM-dd HH:mm"))
     # The list is written before the first file, and again complete at the end: a copy that is cut short can
     # still be taken out.

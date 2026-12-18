@@ -13,6 +13,9 @@
 # Until that build is done the version before is kept (version_change.ps1), and it comes back by itself when an update
 # doesn't install or the game can't be built for it (12 Dec 2026, #144: a build that stopped left no game to play).
 #
+# A game with a mod installed (USRDIR\mod_installed.txt: the Master Mod) gets no newer update: the mod works only on
+# the update it was made for (18 Dec 2026, #170). Remove the mod first, as for Help > Game version and DLC.
+#
 # DLC: a DLC package installs its voucher; the game still needs that licence's key in
 # GT5\hdd0\home\00000001\exdata (README, DLC). Nothing here makes or holds keys.
 #
@@ -91,6 +94,28 @@ function Installed-Ver([string]$title) {
     $s = Read-Sfo (Join-Path $hddGame "$title\PARAM.SFO")
     if ($s -and $s["APP_VER"]) { return ([string]$s["APP_VER"]).Trim() }
     return ""
+}
+
+# ---- No newer update under a game mod -----------------------------------------------------------------------
+# A mod's file list (PDIPFS\K\4D) takes the place of the game's, so the game runs the mod's scripts for the update it
+# was made for (the Master Mod: 2.11). A newer update brings an executable those scripts don't fit: 2.12-2.17 put on
+# top of the Master Mod from the launcher's Install game updates, then the GT5 Sound mod over that, and the game closed
+# 20 seconds after it started, every time (18 Dec 2026, #170: the mod's 2.11 scripts call the online service's
+# isOutOfService() without the argument 2.17's takes, a TypeError at h_object.cpp line 833). Help > Game
+# version and DLC (game_version.ps1) refuses this already; this does the same for packages picked by hand. DLC alone,
+# an update that is installed already and another game's updates go on as before.
+foreach ($t in $titles) {
+    $modList = Join-Path $hddGame "$t\USRDIR\mod_installed.txt"
+    if (-not (Test-Path -LiteralPath $modList)) { continue }
+    $have = Installed-Ver $t
+    $newer = @($pkgs | Where-Object { $_.IsUpdate -and $_.Title -eq $t -and (-not $have -or [double]$_.Ver -gt [double]$have) })
+    if (-not $newer) { continue }
+    $modName = ""
+    try { $modName = ([IO.File]::ReadAllLines($modList) | Where-Object { $_ -like "mod: *" } | Select-Object -First 1) -replace '^mod: ', '' } catch { }
+    Say ("A game mod is installed in $t$(if ($modName) { " ($modName)" }): it works only on the game update it was made for " +
+         "(the Master Mod: 2.11), and update $($newer[-1].Ver -replace '^0', '') would go over part of it. The game would close soon after it starts.") Yellow
+    Say "Remove the mod first (Help > GT5 Master Mod > Remove it). DLC needs 2.17, which the Master Mod doesn't work on: Help > Game version and DLC gets it." Yellow
+    Fail "Nothing was installed."
 }
 
 # ---- Updates go in order: a gap is said plainly before anything is written ----------------------------------

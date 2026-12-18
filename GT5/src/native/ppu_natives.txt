@@ -261,6 +261,14 @@
 # raise (00E11ABC): no row of gt5_ehcatch.cpp fits Asia 2.01, so it would do nothing there.
 009DCAA0 wrap:ehcatch_arm elf:400:04323fb5a850116d84943425a4b186b8487d7e24     # Europe 2.17 (as 2.11)
 00BE628C wrap:ehcatch_throw elf:163:d7437abb35385f7494179da1a56fabc2d3cc8a67   # Europe 2.17 (as 2.11)
+# North America 2.17 has Europe 2.17's code at the same addresses with its read-only data 0x60 further on (#170's log:
+# the widescreen constants at 0x01491420 / 0x014966AC against Europe's 0x014913C0 / 0x0149664C, the same pick code,
+# and its stack trace through 0x009DCDD8, 0x00587B34 and 0x00BEABA4, the 2.17 row's addresses). The 400 words above
+# hold such addresses, so there the throw hook was built and these two were not, and a script error ended the game.
+# The same as for North America 2.11: the words up to the first read-only data address (word 21 here, word 37 for the
+# top step below), and gt5_ehcatch.cpp checks the rest itself before it arms anything (its 2.17 row's checks read code
+# words only: tested on Europe 2.17's code, check1218\gh170\tools\ehtext_test.cpp; no North America 2.17 ELF here).
+009DCAA0 wrap:ehcatch_arm elf:21:0f7edf489b45c98f26b987b9d44f0a97b15f7c9c      # North America 2.17
 # [ehtop] The game's top-level task loop runs each step inside try { step(this) } catch (...): a script error no
 # script run takes (the Time Trial case after v0.1.204: the outer run throws it on as an HObject) ends there on a
 # PS3, so gt5_pre_ehcatch_top arms the step when the loop's caught call makes it, and the throw hook delivers to it
@@ -273,6 +281,7 @@
 # Asia 1.00's (00631E18): Asia 1.00 picks the 1.00 row, whose top-level addresses are 1.00's (Asia's are each +4), so
 # the wrap would only say "not recognised" there; it needs an Asia 1.00 row in kTop first.
 00587084 wrap:ehcatch_top elf:400:add2065fab038a4222590df96a6ea01084c10d89    # Europe 2.17 (as 2.11)
+00587084 wrap:ehcatch_top elf:37:db532a9bbd53c4966752d948f37c898890a93132     # North America 2.17, as above
 
 # The sun shadow map's layers (src/gt5_envshadow.cpp [far] PS3_SHADOW_FAR_RATE, [layers] GT5_SHADOW_PROBE=1): the
 # shadow object's per-layer viewport getter (obj r3, layer r4, &x r5, &y r6, &w r7, &h r8), which PassShadowBase's

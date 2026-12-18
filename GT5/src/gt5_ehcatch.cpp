@@ -701,10 +701,14 @@ extern "C" void gt5_hook_ehcatch_top(ppu_context*, uint64_t, uint64_t, uint64_t,
 // For the in-game menu / logs: whether catching is on.
 extern "C" int gt5_eh_catch_on(void) { return on() ? 1 : 0; }
 
-// [script-error] The game's script error helper (2.11 0x009C3048: kind r3 "FatalError", source file r4, line r5,
-// format r6, its argument r7), which builds the exception and throws it. Logged here, before the throw, so a report
-// says which error it was ("nil object cannot be used as MCarParameter.") and not only that one was thrown.
-// The helper always runs. wrap:script_error in ppu_natives.txt.
+// [script-error] The game's script error helper (2.11 0x009C3048, 2.17 0x009C518C: kind r3 "FatalError" /
+// "TypeError", source file r4, line r5, format r6, message r7), which builds the exception and throws it. Logged here,
+// before the throw, so a report says which error it was ("nil object cannot be used as MCarParameter.") and not only
+// that one was thrown. Every call of it in 2.11 and 2.17 (1114 each; check1218\gh170\tools\helpsites.py) passes the
+// message as the game's string object, whose first word points at the text, with an empty format (one passes a
+// function's name there, f_ErrorAbort's): until #170 the line printed that empty format, "[script-error]  (h_object.cpp,
+// line 833)". A "%s" format with a C string in r7 is still read as before. The helper always runs.
+// wrap:script_error in ppu_natives.txt.
 extern "C" int gt5_pre_script_error(ppu_context* ctx)
 {
     static std::atomic<int> said{0};
@@ -721,11 +725,19 @@ extern "C" int gt5_pre_script_error(ppu_context* ctx)
             }
         out[i] = 0;
     };
-    char file[64], fmt[160], arg[200];
+    char file[64], fmt[160], arg[400];
     text(ctx->gpr[4], file, sizeof file);
     text(ctx->gpr[6], fmt, sizeof fmt);
     arg[0] = 0;
-    if (strstr(fmt, "%s")) text(ctx->gpr[7], arg, sizeof arg);
+    if (strstr(fmt, "%s")) text(ctx->gpr[7], arg, 200);
+    else {
+        // The message object: its first word is the text's address (ok(): aligned and inside the guest range).
+        const uint32_t obj = (uint32_t)ctx->gpr[7];
+        char m[240];
+        m[0] = 0;
+        if (ok(obj, 4)) text(rd32(obj), m, sizeof m);
+        if (m[0]) snprintf(arg, sizeof arg, "%s%s%s", fmt, fmt[0] ? ": " : "", m);
+    }
     fprintf(stderr, "[script-error] %s (%s, line %d)%s\n", arg[0] ? arg : fmt, file, (int)(uint32_t)ctx->gpr[5],
             n == 19 ? "; more are not logged" : "");
     return 0;

@@ -500,6 +500,7 @@ namespace Gt5Launcher
             { "start.overlay", new[] { "{0} was inside the game when it stopped. Turn its overlay off, or close it, then play again.", "游戏停止时 {0} 正在游戏中运行。请关闭它的覆盖层或关闭它，然后再开始游戏。" } },
             { "start.defender", new[] { "Windows Security acted on a GT5 file. Its Protection history says which one.", "Windows 安全中心对一个 GT5 文件采取了操作。它的“保护历史记录”会显示是哪个。" } },
             { "start.early", new[] { "The game was closed before its first picture. A first start can stay black for a few minutes.", "游戏在显示第一个画面之前被关闭了。首次启动时可能会黑屏几分钟。" } },
+            { "start.modver", new[] { "The game is at update {0}, but its game mod was made for another update: a game update went over the mod. Remove the mod (Help > GT5 Master Mod > Remove it), set the version the mod needs (Help > Game version and DLC), then install the mod again.", "游戏现在是更新 {0}，但它的游戏模组是为另一个更新制作的：有游戏更新覆盖了模组。请移除模组（帮助 > GT5 Master Mod > 移除），设置模组需要的版本（帮助 > 游戏版本和 DLC），然后重新安装模组。" } },
             { "rep.save", new[] { "Save a report", "保存报告" } },
             { "rep.page", new[] { "Open the report page", "打开报告页面" } },
             { "rep.hide", new[] { "Hide", "隐藏" } },
@@ -17926,6 +17927,8 @@ namespace Gt5Launcher
                 }
                 string told = VersionChange.Told(l, "notin", ref from, ref rebuild);
                 if (told != null) return told;
+                // A newer update under the Master Mod (#170): refused, as Help > Game version and DLC does.
+                if (l.StartsWith("A game mod is installed")) return "ver.modon";
                 if (l.Contains("This install is missing a part")) return "pkg.nounpack";
                 if (l.StartsWith("Updates install only in order")) return "pkg.order";
                 if (l.Contains("None of those is a PS3 package") || l.Contains("No .pkg files")) return "pkg.notpkg";
@@ -20231,6 +20234,57 @@ namespace Gt5Launcher
             return string.Join(", ", miss.ToArray());
         }
 
+        // A string value of a PARAM.SFO ("" when it can't be read).
+        internal static string SfoValue(string path, string key)
+        {
+            try
+            {
+                byte[] b = File.ReadAllBytes(path);
+                if (b.Length < 20 || b[1] != (byte)'P' || b[2] != (byte)'S' || b[3] != (byte)'F') return "";
+                int keyT = BitConverter.ToInt32(b, 8), dataT = BitConverter.ToInt32(b, 12), n = BitConverter.ToInt32(b, 16);
+                for (int i = 0; i < n && 20 + i * 16 + 16 <= b.Length; i++)
+                {
+                    int e = 20 + i * 16, ko = BitConverter.ToUInt16(b, e), fmt = BitConverter.ToUInt16(b, e + 2);
+                    int len = BitConverter.ToInt32(b, e + 4), off = BitConverter.ToInt32(b, e + 12);
+                    int k0 = keyT + ko, k1 = k0;
+                    while (k1 < b.Length && b[k1] != 0) k1++;
+                    if (fmt == 0x0404 || Encoding.ASCII.GetString(b, k0, k1 - k0) != key || dataT + off + len > b.Length) continue;
+                    return Encoding.UTF8.GetString(b, dataT + off, len).TrimEnd('\0').Trim();
+                }
+            }
+            catch { }
+            return "";
+        }
+
+        // A game whose installed mod (USRDIR\mod_installed.txt) was made for another game update than the one it is at
+        // now: { the game's update, the mod's }, else null. The mod's update is its list's "game:" line (install_mod.ps1
+        // writes it since #170), else the one in its name (GT5_2.11_Master_Mod_...). Unknown on either side: null.
+        internal static string[] ModOtherVersion(Paths p)
+        {
+            try
+            {
+                string games = Path.Combine(p.Gt5, "hdd0", "game");
+                if (!Directory.Exists(games)) return null;
+                foreach (string g in Directory.GetDirectories(games))
+                {
+                    string f = Path.Combine(g, "USRDIR", "mod_installed.txt");
+                    if (!File.Exists(f)) continue;
+                    string need = "", mod = "";
+                    foreach (string l in File.ReadAllLines(f))
+                    {
+                        if (need == "" && l.StartsWith("game: ", StringComparison.Ordinal)) need = l.Substring(6).Trim();
+                        else if (mod == "" && l.StartsWith("mod: ", StringComparison.Ordinal)) mod = l.Substring(5).Trim();
+                    }
+                    if (need == "") { var m = ModNameVer.Match(mod); if (m.Success) need = m.Groups[1].Value; }
+                    string have = SfoValue(Path.Combine(g, "PARAM.SFO"), "APP_VER").TrimStart('0');
+                    if (need != "" && have != "" && have != need) return new[] { have, need };
+                }
+            }
+            catch { }
+            return null;
+        }
+        static readonly Regex ModNameVer = new Regex(@"^GT5_(\d\.\d\d)_", RegexOptions.CultureInvariant);
+
         static string OverlayOf(string file)
         {
             string f = Path.GetFileName(file ?? "").ToLowerInvariant();
@@ -20260,6 +20314,10 @@ namespace Gt5Launcher
                 if (s.D3d || v.Code == 20) return new[] { "start.d3d12", s.Card };
                 return new[] { vulkan ? "start.vulkan" : "start.window", "" };
             }
+            // A game update went over the installed mod: the game runs the mod's scripts for its own update with a newer
+            // executable and closes soon after it starts (#170: 2.17 under the Master Mod's 2.11 files, 20 s every time).
+            string[] mv = ModOtherVersion(p);
+            if (mv != null) return new[] { "start.modver", mv[0] };
             // Another program's overlay was where it crashed.
             string o = OverlayOf(s.CrashIn);
             if (o == null) { var m = WindowsIn.Match(v.Windows ?? ""); if (m.Success) o = OverlayOf(m.Groups[1].Value); }
@@ -20782,8 +20840,11 @@ namespace Gt5Launcher
             // The game version, DLC, Master Mod and rebuild jobs too: a black screen or a stop after one of those is
             // explained by them, not by the game's own log (#69, 2 Dec 2026: an update whose rebuild missed its code).
             // install.log: GT5-Installer.bat's own log, copied here when an install stops or ends.
+            // install_mod*.log: a mod, its add-on (the GT5 Sound mod) and taking them out (#170: the Sound mod went on after
+            // a game update had gone over the Master Mod, and no log in the report said when).
             foreach (var n in new[] { "launcher.log", "update.log", "prepare.log", "game_version.log", "install_pkg.log",
-                                      "master_mod.log", "setup.log", "setup-back.log", "version_change.log", "install.log" })
+                                      "master_mod.log", "install_mod.log", "install_mod-addon.log", "install_mod-remove.log",
+                                      "setup.log", "setup-back.log", "version_change.log", "install.log" })
             {
                 string f = Path.Combine(p.Logs, n);
                 if (File.Exists(f)) add(n + ".txt", Tail(f, 1500));

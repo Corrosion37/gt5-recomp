@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.260](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.260) | 18 Dec 2026 | No game update over the GT5 Master Mod (#170) |
 | [v0.1.259](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.259) | 18 Dec 2026 | F1 menu: clicks land the first time, pages open where you left them; colour looks say they need frame generation off |
 | [v0.1.258](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.258) | 18 Dec 2026 | The game starts on a PC without the Visual C++ Redistributable |
 | [v0.1.257](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.257) | 18 Dec 2026 | The launcher says why a start went wrong; the last loose ends of v0.1.254 |
