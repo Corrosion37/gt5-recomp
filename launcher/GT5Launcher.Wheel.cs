@@ -1028,6 +1028,17 @@ namespace Gt5Launcher
 
         string DevName(DiDevice d) { return d == null ? T.Get("ww.notconn") : "\"" + d.Name + "\""; }
 
+        // What a *_DEVICE switch names this controller by: its name, or its VID:PID (which the game matches as well)
+        // when the name is empty (the switch would be empty: the wheel's own) or can't go through settings.bat and the
+        // game's match unchanged (a letter outside plain ASCII; % " ! which a .bat line or the launcher's writer drops).
+        static string MatchOf(DiDevice d)
+        {
+            string n = (d.Name ?? "").Trim();
+            if (n == "") return d.VidPid;
+            foreach (char c in n) if (c < 0x20 || c > 0x7E || c == '%' || c == '"' || c == '!') return d.VidPid;
+            return n;
+        }
+
         DiDevice ShifterDev()
         {
             string sf = setup.ShifterFrom.Trim().ToLowerInvariant();
@@ -1207,8 +1218,13 @@ namespace Gt5Launcher
         {
             if (DateTime.Now >= nextScan)
             {
-                nextScan = DateTime.Now.AddSeconds(2);
+                // DirectInput's look for controllers runs on this window's thread and takes a second or more on some PCs
+                // (some USB devices' drivers): then the window would stand still that long every 2 s. The next look
+                // waits 20 times as long as this one took (2 s at least, 30 s at most).
+                var t0 = DateTime.UtcNow;
                 Rescan();
+                double took = (DateTime.UtcNow - t0).TotalSeconds;
+                nextScan = DateTime.Now.AddSeconds(Math.Max(2.0, Math.Min(30.0, took * 20)));
             }
             bool restNew = false;
             foreach (var d in devs) { bool had = d.Rest != null; DInput.Read(d); if (!had && d.Rest != null) restNew = true; }
@@ -1301,7 +1317,7 @@ namespace Gt5Launcher
             {
                 gearDev = on;
                 string bf = setup.ButtonsFrom.Trim().ToLowerInvariant();
-                Set("PS3_WHEEL_SHIFTER_DEVICE", on == wheel ? (bf != "" && bf != "wheel" ? "wheel" : "") : on.Name);
+                Set("PS3_WHEEL_SHIFTER_DEVICE", on == wheel ? (bf != "" && bf != "wheel" ? "wheel" : "") : MatchOf(on));
                 if (on != wheel && on.Buttons > 0 && on.Buttons <= 3)
                 {
                     // wheel_host_win.c xd_open: 3 buttons or fewer on a shifter of its own = paddles
@@ -1334,7 +1350,7 @@ namespace Gt5Launcher
             string where;   // the pedal's device switch: the wheel's own, the pedals' device already set, or a device of its own
             if (d == wheel) where = setup.PedalsFrom.Trim() != "" && setup.PedalsFrom.Trim().ToLowerInvariant() != "wheel" ? "wheel" : "";
             else if (setup.PedalsFrom.Trim() != "" && WheelMath.Find(devs, setup.PedalsFrom, wheel) == d) where = "";
-            else where = d.Name;
+            else where = MatchOf(d);
             Set(WheelSetup.PedalKey[p], where);
             setup.PedalAxis[p] = DInput.AxisNames[axis];
             if (p < 2 && WheelMath.RestsMid(rest))
@@ -1449,11 +1465,15 @@ namespace Gt5Launcher
             if (shot) return;
             if (wheel == null) { Say(T.Get("ww.nowheel")); return; }
             string name = Regex.Replace(nameBox.Text ?? "", @"[\r\n#]", " ").Trim();
-            if (name == "") name = wheel.Name;
+            if (name == "") name = Regex.Replace(wheel.Name ?? "", @"[\r\n#]", " ").Trim();
             string file = owner.WheelProfileFileOwn(wheel.Vid, wheel.Pid);
             string text = file != "" ? owner.WheelProfileText(file) : null;
             if (file == "") file = owner.WheelProfileNewName(wheel.Vid, wheel.Pid);
             if (!filesBefore.ContainsKey(file)) filesBefore[file] = text;
+            // A new profile of this wheel's own takes the place of the one for every wheel the game used for it until now
+            // (profFile): it starts as a copy of that one, so its other lines (buttons, curves) still count for this wheel.
+            if (text == null && profFile != "" && !string.Equals(profFile, file, StringComparison.OrdinalIgnoreCase))
+                text = owner.WheelProfileText(profFile);
             string t = text ?? "# GT5 Recomp: a profile made in the launcher's Wheel and pedals window. The game reads it when it starts.\n";
             t = WheelSetup.SetProfileLine(t, "device", string.Format("wheel {0:x4}:{1:x4}", wheel.Vid, wheel.Pid));
             t = WheelSetup.SetProfileLine(t, "name", name);
@@ -1625,6 +1645,9 @@ namespace Gt5Launcher
                 }
                 catch { }
                 if (found == null) return;
+                // The Play page is built in the launcher's constructor, before its window exists: BeginInvoke then
+                // throws (and the line was lost for good). Wait for the window, a minute at most.
+                for (int i = 0; i < 600 && !IsHandleCreated && !IsDisposed; i++) Thread.Sleep(100);
                 try
                 {
                     BeginInvoke((Action)delegate

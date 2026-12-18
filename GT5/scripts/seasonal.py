@@ -243,7 +243,11 @@ def load_packs(gt5):
     out, bad = {}, []
     d = pack_dir(gt5)
     for f in sorted(d.glob("*.txt")) if d.is_dir() else []:
+        if f.name.lower() == "readme.txt":     # the folder's own words, not a pack
+            continue
         try:
+            if f.stat().st_size > 4 * TEXT_MAX:   # not read whole: a pack is a page of text
+                raise Fail("A pack's text is at most 64 KB")
             p = parse(f.read_text(encoding="utf-8-sig"))
         except (OSError, UnicodeDecodeError) as e:
             bad.append((f.name, str(e)))
@@ -339,6 +343,8 @@ def laps(gt5):
         if len(p) < 3 or not p[1].isdigit():
             continue
         kv = dict(x.split("=", 1) for x in p[2:] if "=" in x)
+        if kv.get("ai") == "1":        # the autopilot drove part of it: not the player's lap
+            continue
         if kv.get("course", "").lstrip("-").isdigit():
             out.append((p[0], int(p[1]), int(kv["course"])))
     return out
@@ -382,8 +388,17 @@ def plan_places(n, place_list, level, taken):
     return best
 
 
+def of_pack(pk, pid, others=()):
+    """A race mod's "pack" belongs to pack pid: pid itself (one place) or pid-1, pid-2 ... (several places); not
+    another pack's own id that happens to look like that (packs "gt" and "gt-500")."""
+    pk = pk if isinstance(pk, str) else ""
+    return pk == pid or (pk not in others and re.fullmatch(re.escape(pid) + r"-\d+", pk) is not None)
+
+
 def install(gt5, pid, places_wanted=None, title=None, force=False):
     p = get_pack(gt5, pid)
+    if not force and rm.game_running():
+        raise Fail("Close the game first: a new event file is read at the next start", "game")
     d = p["race"]
     tid, version, mm, usr = rm.game_info(gt5)
     res = load_results(gt5)
@@ -393,15 +408,26 @@ def install(gt5, pid, places_wanted=None, title=None, force=False):
     if old:
         entry["won"], entry["claimed"] = old.get("won", {}), old.get("claimed", False)
     notes = []
+    others = set(res["packs"]) - {p["id"]}
     if mm and usr and not places_wanted:
+        # (mygame_install replaces this pack's earlier My Game files itself, after its checks: never two copies)
         r = rm.mygame_install(gt5, d, force, pack=p["id"])
         entry["where"] = [{"mygame": f, "race": i + 1} for i, f in enumerate(r["files"])]
         notes += r["notes"]
     else:
         plist, _ = rm.places(gt5)
         byno = {x["place"]: x for x in plist}
-        taken = {m["custom_race"].get("place") for m in rm.race_mods(gt5).values()
-                 if m["custom_race"].get("pack") != p["id"]}
+        mods = rm.race_mods(gt5)
+        own = {f for f, m in mods.items() if of_pack(m["custom_race"].get("pack", ""), p["id"], others)}
+        # free: not another race's place (this pack's own places are free again: it is put in anew), and not a
+        # place whose event file another mod's files folder replaces (rm.install would refuse it half-way)
+        taken = {m["custom_race"].get("place") for f, m in mods.items() if f not in own}
+        replaced = set()
+        md = Path(gt5) / "mods"
+        for mj in (md.glob("*/mod.json") if md.is_dir() else []):
+            if mj.parent.name not in own:
+                replaced |= rm.mod_files(mj.parent)
+        taken |= {x["place"] for x in plist if "textdata/gt5/aspec_race/r%d.xml" % x["file"] in replaced}
         if places_wanted:
             chosen = []
             for no in places_wanted:
@@ -420,17 +446,26 @@ def install(gt5, pid, places_wanted=None, title=None, force=False):
         remove(gt5, p["id"], force, keep_results=True)
         rows = place_results(gt5, title or tid) or {}
         k = 0
-        for i, pl in enumerate(chosen, 1):
-            part = dict(d)
-            part["races"] = d["races"][k:k + pl["races"]]
-            part["name"] = p["title"] if len(chosen) == 1 else "%s %d" % (p["title"][:rm.NAME_MAX - 3], i)
-            r = rm.install(gt5, part, pl["place"], title, True, force, pack="%s-%d" % (p["id"], i)
-                           if len(chosen) > 1 else p["id"])
-            for j in range(pl["races"]):
-                entry["where"].append({"place": pl["place"], "place_race": j + 1, "race": k + j + 1, "mod": r["mod"],
-                                       "before": rows.get(str(pl["place"]), {}).get(str(j + 1))})
-            notes += r["notes"]
-            k += pl["races"]
+        try:
+            for i, pl in enumerate(chosen, 1):
+                part = dict(d)
+                part["races"] = d["races"][k:k + pl["races"]]
+                part["name"] = p["title"] if len(chosen) == 1 else "%s %d" % (p["title"][:rm.NAME_MAX - 3], i)
+                r = rm.install(gt5, part, pl["place"], title, True, force, pack="%s-%d" % (p["id"], i)
+                               if len(chosen) > 1 else p["id"])
+                for j in range(pl["races"]):
+                    entry["where"].append({"place": pl["place"], "place_race": j + 1, "race": k + j + 1,
+                                           "mod": r["mod"], "before": rows.get(str(pl["place"]), {}).get(str(j + 1))})
+                notes += [n for n in r["notes"] if n not in notes]
+                k += pl["races"]
+        except Exception:
+            # a place refused half-way: the places already written come out again, so no part of the pack stays
+            # in the game without the window knowing (its "Take it out" goes by results.json)
+            try:
+                remove(gt5, p["id"], True)
+            except Exception:
+                pass
+            raise
     res["packs"][p["id"]] = entry
     save_results(gt5, res)
     return {"pack": p["id"], "where": entry["where"], "notes": notes}
@@ -440,11 +475,11 @@ def remove(gt5, pid, force=False, keep_results=False):
     """Take a pack's mods and My Game files out. -> what went."""
     gone = []
     import shutil
+    if not force and rm.game_running():        # before any file goes, My Game files too
+        raise Fail("Close the game first", "game")
+    others = set(load_results(gt5)["packs"]) - {pid}
     for folder, m in rm.race_mods(gt5).items():
-        pk = m["custom_race"].get("pack", "")
-        if pk == pid or re.fullmatch(re.escape(pid) + r"-\d+", pk or ""):
-            if not force and rm.game_running():
-                raise Fail("Close the game first", "game")
+        if of_pack(m["custom_race"].get("pack", ""), pid, others):
             shutil.rmtree(Path(gt5) / "mods" / folder)
             gone.append(folder)
     usr = rm.game_info(gt5)[3]
@@ -674,6 +709,10 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         text = "That didn't work (%s)" % (getattr(e, "strerror", None) or e)
         print(json.dumps({"ok": False, "why": "io", "text": text}) if a.json else text)
+        return 1
+    except Exception as e:       # never a bare traceback for the launcher: one line it can show
+        text = "Something unexpected went wrong (%s: %s)" % (type(e).__name__, e)
+        print(json.dumps({"ok": False, "why": "error", "text": text}) if a.json else text)
         return 1
     r["ok"] = True
     print(json.dumps(r, ensure_ascii=False) if a.json else text)

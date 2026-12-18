@@ -9,6 +9,17 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 18 Dec 2026
 
+🏷️ Released as **v0.1.256**
+
+🎨 **A car's colour, and a second round of fixes for v0.1.254's windows**
+- Launcher, Garage and gifts > **Colour...** (test feature): give a garage car another of the colours the game has for it, by name. The save is backed up first. It doesn't work while the game runs or on the car you drive. The colour list comes from the game: tick "Let the game write its list of cars" in the Car collection window and start the game once. Checked on a copy of a 1.00 test save; what the game shows afterwards was not seen yet, and 2.xx saves were not checked.
+- Wheel and pedals: pedals or a shifter on their own USB are set up right even when Windows gives them no name or one with accents. "Save as profile" keeps the buttons and curves of a profile you made for every wheel. The Play page's one-time wheel line now shows, and the window no longer stands still on PCs where finding controllers is slow.
+- Race maker and Seasonal Events: a race or pack you put in again is really on. Packs go in again at low levels and never only half. My Game gets no second copies. "Won" can't undo a prize claim. A bad race code gets a plain refusal.
+- Linux settings program: it no longer closes when you type with a controller connected (every Steam Deck). It starts without your language installed or over ssh, `~/Music` works, and PlayStation controllers work in it.
+- `pgo_linux.sh` can no longer break `settings.sh` or bring an old build back.
+- Car collection and Progress: an unexpected save gives a plain message.
+- Found by a second reader of the code and with test programs; not run in a game, on a wheel or on Linux here.
+
 🏷️ Released as **v0.1.255**
 
 🔧 **Fixes for v0.1.254's new things, and reports that say more**

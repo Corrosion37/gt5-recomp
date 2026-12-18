@@ -494,6 +494,7 @@ bool take_donor(const Change& c, const std::string& table)
 // mods\std_cockpit.txt lists each standard car and the cockpit it gets.
 struct StdCar { std::string label, code, from_label, from_code, meter_code, how; };
 std::atomic<bool> g_stdc{false};          // the setting is on and this build has the hooks
+bool g_list;                              // [carcolours] GT5_CAR_LIST=1: VARIATION and the strings are kept too
 std::atomic<bool> g_stdc_ready{false};    // the table below is made (then fixed)
 std::vector<uint8_t> g_strs;              // UnistrDB.sdb
 std::unordered_map<std::string, bool> g_int_files, g_meter_files;   // names in /car/interior, /car/meter
@@ -532,6 +533,69 @@ std::string db_string(uint32_t n)
     for (char c : s)
         if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_')) return "";
     return s;
+}
+
+// [carcolours] Any string n of UnistrDB.sdb (the colours' names have spaces): tabs and new lines made spaces. "" none.
+std::string db_text(uint32_t n)
+{
+    const std::vector<uint8_t>& b = g_strs;
+    if (b.size() < 16 || be32(b.data()) != 0x47545354u) return "";   // "GTST"
+    const uint32_t count = be32(b.data() + 4);
+    const uint64_t base = 16ull + 4ull * count;
+    if (n >= count || base > b.size()) return "";
+    const uint64_t at = base + be32(b.data() + 16 + 4 * n);
+    if (at + 2 > b.size()) return "";
+    const uint32_t l = (uint32_t)(b[at] << 8 | b[at + 1]);
+    if (at + 2 + l > b.size()) return "";
+    std::string s((const char*)b.data() + at + 2, l);
+    while (!s.empty() && s.back() == 0) s.pop_back();
+    for (char& c : s)
+        if (c == '\t' || c == '\n' || c == '\r') c = ' ';
+    return s;
+}
+
+// [carcolours] mods\car_colours.txt (GT5_CAR_LIST=1), for the launcher's car colour window (scripts\save_edit.py
+// set-colour): each car's colours from its VARIATION rows. Seen on Europe 1.00: a car has rows numbered 1..n (word +4,
+// all 1088 cars), the row's English name is string +12 of UnistrDB.sdb, and the save's colour number is that row
+// number less one (2 of 2 cars: a Silvia's 5 = row 6 "Deep Marine Blue Pearl", the paint item the game gave with it;
+// a BEAT's 0 = row 1).
+void write_colours()
+{
+    auto cars = g_db.find("GENERIC_CAR");
+    auto va = g_src.find("VARIATION");
+    if (cars == g_db.end() || cars->second.ids.empty() || va == g_src.end() || g_strs.empty()) {
+        if (g_list)
+            fprintf(stderr, "[carcolours] mods\\car_colours.txt not written: %s\n",
+                    va == g_src.end() ? "the VARIATION table was not read" : "the database's strings were not read");
+        return;
+    }
+    const gt5specdb::Dbt& t = va->second;
+    std::vector<std::pair<std::string, uint32_t>> l(cars->second.ids.begin(), cars->second.ids.end());
+    std::sort(l.begin(), l.end());
+    std::string s = "# The colours of each car of this game (its VARIATION rows): label, its number (car_code), the\n"
+                    "# colour's number as the save keeps it (the garage's colour), its name. Written by the game\n"
+                    "# (GT5_CAR_LIST=1).\n";
+    size_t rows = 0;
+    std::vector<uint8_t> v;
+    for (const auto& c : l) {
+        int64_t i = t.index_of(c.second);
+        if (i < 0) continue;
+        while (i > 0 && t.id_at((uint32_t)i - 1) == c.second) i--;
+        for (; i < (int64_t)t.count && t.id_at((uint32_t)i) == c.second; i++) {
+            if (!t.row_at((uint64_t)i, &v) || v.size() < 16) continue;
+            const uint32_t n = be32(v.data() + 4);
+            if (n < 1 || n > 255) continue;
+            s += c.first + "\t" + std::to_string(c.second) + "\t" + std::to_string(n - 1) + "\t" + db_text(be32(v.data() + 12)) + "\n";
+            rows++;
+        }
+    }
+    std::string old;
+    if (gt5mod::read_file("mods/car_colours.txt", &old) && old == s) return;
+    if (FILE* f = fopen("mods/car_colours.txt", "wb")) {
+        fwrite(s.data(), 1, s.size(), f);
+        fclose(f);
+        fprintf(stderr, "[carcolours] mods\\car_colours.txt written: %zu colours\n", rows);
+    }
 }
 
 void write_std_list()
@@ -750,6 +814,7 @@ void finish()
     fprintf(stderr, "\n");
     write_labels();
     write_codes();   // [carlist]
+    write_colours();   // [carcolours]
     write_specs();
     if (g_stdc) build_std_cockpits();
 }
@@ -762,10 +827,13 @@ void got_file(const char* path, const unsigned char* p, unsigned size)
         g_done = true;
         return;
     }
-    if (g_stdc) {   // [stdcockpit] the volume's lists, the database's strings, two more tables decoded here
+    if (g_stdc || g_list) {   // [stdcockpit] the volume's lists, the database's strings, two more tables decoded here
         const std::string pa = path;
-        if (pa.compare(0, 14, "/car/interior/") == 0) { g_int_files[pa.substr(14)] = true; return; }
-        if (pa.compare(0, 11, "/car/meter/") == 0) { g_meter_files[pa.substr(11)] = true; return; }
+        if (pa.compare(0, 5, "/car/") == 0) {   // [carcolours] names only; kept for the cockpits alone
+            if (g_stdc && pa.compare(0, 14, "/car/interior/") == 0) g_int_files[pa.substr(14)] = true;
+            else if (g_stdc && pa.compare(0, 11, "/car/meter/") == 0) g_meter_files[pa.substr(11)] = true;
+            return;
+        }
         if (pa.size() > 12 && pa.compare(pa.size() - 12, 12, "UnistrDB.sdb") == 0) { g_strs.assign(p, p + size); return; }
     }
     std::string file = path;
@@ -781,7 +849,8 @@ void got_file(const char* path, const unsigned char* p, unsigned size)
         t.key = table_key(p, size);
         if (!t.key) return;
         if (name == "ENGINE" || name == "CHASSIS" || name == "DRIVETRAIN" ||   // rows decoded here (engine swaps)
-            (g_stdc && (name == "GENERIC_CAR" || name == "VARIATION"))) {    // [stdcockpit]
+            (g_stdc && (name == "GENERIC_CAR" || name == "VARIATION")) ||    // [stdcockpit]
+            (g_list && name == "VARIATION")) {                               // [carcolours]
             gt5specdb::Dbt d;
             if (d.open(p, size)) g_src[name] = std::move(d);
         }
@@ -801,7 +870,7 @@ void read_db()
 #ifdef _WIN32
         fprintf(stderr, "[carstats] the game reads its first car database row: the database is read now (at most "
                         "15 s)\n");
-        gt5_volread_specdb_more(g_stdc ? 1 : 0);   // [stdcockpit]
+        gt5_volread_specdb_more(g_stdc || g_list ? 1 : 0);   // [stdcockpit] [carcolours] the strings
         if (gt5_volread_specdb(got_file, 15000) < 0) g_done = true;   // not read: the cars stay as they are
 #else
         fprintf(stderr, "[carstats] car stats work in the Windows build only for now: the cars are as they were\n");
@@ -1155,6 +1224,7 @@ void carstats_loaded()
     const char* cl = getenv("GT5_CAR_LIST");
     if (cl && atoi(cl) != 0) {
         g_want = true;
+        g_list = true;   // [carcolours] and mods\car_colours.txt
 #ifdef _WIN32
         fprintf(stderr, "[carlist] GT5_CAR_LIST=1: the game's list of cars goes to mods\\car_codes.txt once it reads "
                         "its car database\n");

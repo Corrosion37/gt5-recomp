@@ -73,6 +73,16 @@ namespace Gt5Launcher
             return string.Format(CultureInfo.InvariantCulture, "{0}:{1:00.000}", ms / 60000, (ms % 60000) / 1000.0);
         }
         public static string Credits(int n) { return n.ToString("N0", CultureInfo.InvariantCulture); }
+        // The race mods a script's answer names (put in: "mod", "where"[].mod; taken out: "removed"), so the Mods page's
+        // switch of each can be cleared (LauncherForm.OpenRaceWindow).
+        public static void NoteMods(List<string> into, Dictionary<string, object> r)
+        {
+            var names = new List<string> { ModTools.Str(r, "mod") };
+            object o;
+            if (r != null && r.TryGetValue("removed", out o)) { if (o is string) names.Add((string)o); else names.AddRange(Strings(r, "removed")); }
+            foreach (var w in ModTools.Rows(r, "where")) names.Add(ModTools.Str(w, "mod"));
+            foreach (string n in names) if (n.StartsWith("race-", StringComparison.Ordinal) && !into.Contains(n)) into.Add(n);
+        }
         public static void Dark(Form f)
         {
             f.StartPosition = FormStartPosition.CenterParent;
@@ -119,6 +129,7 @@ namespace Gt5Launcher
         int skill = 100;
         bool masterMod, busy;
         public bool Ready, Changed;
+        public readonly List<string> Mods = new List<string>();   // race mods put in or taken out here
 
         static readonly string[] Tyres = { "", "comfort_hard", "comfort_medium", "comfort_soft", "sports_hard", "sports_medium", "sports_soft",
                                            "sports_super_soft", "racing_hard", "racing_medium", "racing_soft", "racing_super_soft" };
@@ -456,6 +467,7 @@ namespace Gt5Launcher
             Tool(new List<string> { RaceUi.Maker(P), "install", WriteTemp(), "--place", it.Key, "--replace", "--json" }, delegate (Dictionary<string, object> r)
             {
                 Changed = true;
+                RaceUi.NoteMods(Mods, r);
                 Say(string.Format(T.Get("rm.installed"), ModTools.Str(r, "mod"), ModTools.Str(r, "place")) + "\n" + Notes(r));
             });
         }
@@ -476,6 +488,7 @@ namespace Gt5Launcher
             Tool(new List<string> { RaceUi.Maker(P), "remove", name.Text.Trim(), "--json" }, delegate (Dictionary<string, object> r)
             {
                 Changed = true;
+                RaceUi.NoteMods(Mods, r);
                 Say(T.Get("sea.done.remove"));
             });
         }
@@ -587,6 +600,7 @@ namespace Gt5Launcher
         string thisWeek = "";
         bool busy;
         public bool Changed;
+        public readonly List<string> Mods = new List<string>();   // race mods put in or taken out here
 
         public SeasonalForm(Paths p)
         {
@@ -740,6 +754,7 @@ namespace Gt5Launcher
                     return;
                 }
                 Changed = true;
+                RaceUi.NoteMods(Mods, r);
                 if (what == "install") Say(T.Get("sea.done.install") + "\n" + string.Join("\n", RaceUi.Strings(r, "notes").ToArray()));
                 else if (what == "remove") Say(T.Get("sea.done.remove"));
                 else Say(T.Get("sea.done.claim"));
@@ -751,11 +766,14 @@ namespace Gt5Launcher
         {
             var it = packList.SelectedItem as RaceItem;
             if (it == null || raceList.SelectedIndex < 0) { Say(T.Get("sea.pickrace")); return; }
+            // one script at a time: a mark written while "Get the prize car" runs could put "claimed" back to false
+            if (busy) return;
+            busy = true;
             var res = ResultOf(it.Key);
             var rr = res != null ? ModTools.Rows(res, "races") : null;
             bool now = rr != null && raceList.SelectedIndex < rr.Count && ModTools.True(rr[raceList.SelectedIndex], "won");
             ModTools.Run(this, P, new List<string> { RaceUi.Seasonal(P), "mark", it.Key, (raceList.SelectedIndex + 1).ToString(CultureInfo.InvariantCulture),
-                                                     now ? "clear" : "won", "--json" }, delegate (int code, string o, string e) { Read(it.Key); });
+                                                     now ? "clear" : "won", "--json" }, delegate (int code, string o, string e) { busy = false; Read(it.Key); });
         }
 
         // The launcher's --screenshot: this window off-screen with made-up packs (no script runs), as launcher_seasonal.png.
@@ -786,9 +804,18 @@ namespace Gt5Launcher
         {
             if (strip.Busy) { status.Text = T.Get("busy"); return; }
             bool changed;
-            if (seasonal) using (var f = new SeasonalForm(P)) { f.ShowDialog(this); changed = f.Changed; }
-            else using (var f = new RaceMakerForm(P)) { f.ShowDialog(this); changed = f.Changed; }
+            List<string> mods;
+            if (seasonal) using (var f = new SeasonalForm(P)) { f.ShowDialog(this); changed = f.Changed; mods = f.Mods; }
+            else using (var f = new RaceMakerForm(P)) { f.ShowDialog(this); changed = f.Changed; mods = f.Mods; }
             if (!changed) return;
+            // A race mod put in here is on, as its mod.json says: a Mods page untick of the same name before
+            // (GT5_MOD_RACE_...=0, left in settings.bat when the scripts delete the folder) would keep it off unseen.
+            // One taken out loses its switch as the Mods page's own Remove does.
+            if (mods.Count > 0)
+            {
+                foreach (string n in mods) S.V.Remove("GT5_MOD_" + n.Replace("-", "_").ToUpperInvariant());
+                SaveQuiet();
+            }
             RebuildModsPage();
             status.Text = T.Get("mods.val.done");
         }

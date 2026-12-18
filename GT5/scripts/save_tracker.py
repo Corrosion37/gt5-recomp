@@ -617,6 +617,10 @@ def main():
         text = "The save couldn't be read (%s)" % (e.strerror or e)
         print(json.dumps({"ok": False, "why": "io", "text": text}) if a.json else text)
         return 1
+    except Exception as e:   # a save or game file laid out unexpectedly (a NULL where a number was): one line, no traceback
+        text = "The save couldn't be read as expected (%s: %s)" % (type(e).__name__, e)
+        print(json.dumps({"ok": False, "why": "error", "text": text}) if a.json else text)
+        return 1
     r["ok"] = True
     print(json.dumps(r) if a.json else text)
     return 0

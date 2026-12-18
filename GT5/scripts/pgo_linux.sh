@@ -22,8 +22,10 @@ CACHE="$GT5/build-linux/CMakeCache.txt"
 have() { command -v "$1" > /dev/null 2>&1; }
 stop() { echo "pgo_linux.sh: $*" >&2; exit 1; }
 NINJA=ninja; have ninja || NINJA=ninja-build
-mem_gb=$(( $(awk '/MemAvailable/ {print $2}' /proc/meminfo) / 1048576 ))
-JOBS="${JOBS:-$(nproc)}"; [ $((mem_gb / 2)) -lt "$JOBS" ] && JOBS=$((mem_gb / 2)); [ "$JOBS" -lt 1 ] && JOBS=1
+mem_kb="$(awk '/MemAvailable/ {print $2}' /proc/meminfo 2> /dev/null || true)"
+JOBS="${JOBS:-$(nproc)}"
+if [ -n "$mem_kb" ] && [ $(( mem_kb / 2097152 )) -lt "$JOBS" ]; then JOBS=$(( mem_kb / 2097152 )); fi
+[ "$JOBS" -lt 1 ] && JOBS=1
 # llvm-profdata of clang's own version first (Ubuntu installs only llvm-profdata-18 and the like), else the plain name.
 PROFDATA=""
 for p in "llvm-profdata-$(clang -dumpversion 2> /dev/null | cut -d. -f1)" llvm-profdata; do
@@ -41,16 +43,35 @@ cfg() {   # cfg <dir> <flags> [more cmake args]
         -DGT5_CPU="$(opt GT5_CPU)" -DGT5_LINUX_DETAIL="$(opt GT5_LINUX_DETAIL)" -DGT5_PPU_NATIVE="$(opt GT5_PPU_NATIVE)" \
         "-DCMAKE_C_FLAGS=$2" "-DCMAKE_CXX_FLAGS=$2" "${@:3}"
 }
+MARK="$GT5/build-linux/gt5.pgo"    # the checksum of the build this script last put in build-linux/gt5
 put() {   # put <binary>: becomes build-linux/gt5, also while the game runs (a copy over a running program fails
           # with "Text file busy"; a rename does not)
-    cp -p "$1" "$GT5/build-linux/gt5.new" && mv -f "$GT5/build-linux/gt5.new" "$GT5/build-linux/gt5"
+    cp -p "$1" "$GT5/build-linux/gt5.new" || stop "copying $1 failed (disk full?); build-linux/gt5 is as it was."
+    mv -f "$GT5/build-linux/gt5.new" "$GT5/build-linux/gt5" || stop "putting $1 in build-linux/gt5 failed."
+    cksum < "$GT5/build-linux/gt5" > "$MARK"
 }
-drop_record_lines() {
-    [ -f "$GT5/settings.sh" ] && sed -i "/pgo_linux.sh record/d; /LLVM_PROFILE_FILE/d" "$GT5/settings.sh"
+keep_release() {   # build-linux/gt5 is setup.sh's own build (not one put there by this script): it is the normal
+                   # build to go back to. After an update setup.sh builds a new one; the old gt5.release must not
+                   # come back over it.
+    [ -f "$GT5/build-linux/gt5" ] || return 0
+    if [ -f "$MARK" ] && [ "$(cksum < "$GT5/build-linux/gt5")" = "$(cat "$MARK")" ]; then
+        return 0          # one this script put there: gt5.release (when there is one) is the normal build
+    fi
+    cp -p "$GT5/build-linux/gt5" "$GT5/build-linux/gt5.release" || stop "keeping the normal build as gt5.release failed."
+}
+drop_record_lines() {   # only the two lines record writes
+    [ -f "$GT5/settings.sh" ] && sed -i '/^# pgo_linux\.sh record (for a while)$/d; /^export LLVM_PROFILE_FILE=/d' "$GT5/settings.sh"
     return 0
+}
+no_blanks() {   # clang's -fprofile-use path goes into CMAKE_C_FLAGS, which the build splits at blanks
+    case "$GT5" in
+    *[[:space:]]*) stop "the folder's path has a space in it ($GT5): the profile-guided build can't use that path." \
+                        "Move the game's folder to a path without spaces (or rename the folder), then run this again." ;;
+    esac
 }
 case "${1:-}" in
 gen)
+    no_blanks
     need_profdata
     cfg build-pgo-gen "-fprofile-generate" -DCMAKE_EXE_LINKER_FLAGS=-fprofile-generate
     "$NINJA" -C "$GT5/build-pgo-gen" -j "$JOBS" gt5
@@ -58,16 +79,21 @@ gen)
 record)
     [ -x "$GT5/build-pgo-gen/gt5" ] || stop "run gen first."
     mkdir -p "$PROF"; rm -f "$PROF"/*.profraw
-    [ -f "$GT5/build-linux/gt5.release" ] || cp -p "$GT5/build-linux/gt5" "$GT5/build-linux/gt5.release"
+    keep_release
     put "$GT5/build-pgo-gen/gt5"
     drop_record_lines
-    printf '# pgo_linux.sh record (for a while)\nexport LLVM_PROFILE_FILE=%s/gt5-%%p.profraw\n' "$PROF" >> "$GT5/settings.sh"
+    # The player's last line may have no line break: the comment would be joined onto it (a bash error that skips
+    # the whole file), and drop_record_lines would later delete it. The path quoted for bash (%q).
+    if [ -s "$GT5/settings.sh" ] && [ -n "$(tail -c 1 "$GT5/settings.sh")" ]; then echo >> "$GT5/settings.sh"; fi
+    printf '# pgo_linux.sh record (for a while)\nexport LLVM_PROFILE_FILE=%q\n' "$PROF/gt5-%p.profraw" >> "$GT5/settings.sh"
     echo "Play menus and a race, quit the game itself (Esc), then: bash GT5/scripts/pgo_linux.sh use" ;;
 use)
+    no_blanks
     need_profdata
     ls "$PROF"/gt5-*.profraw > /dev/null 2>&1 || stop "no counts in $PROF yet: record, play, quit with Esc."
     "$PROFDATA" merge -o "$PROF/gt5.profdata" "$PROF"/gt5-*.profraw
     drop_record_lines
+    keep_release
     if [ -f "$GT5/build-linux/gt5.release" ]; then put "$GT5/build-linux/gt5.release"; fi
     cfg build-pgo-use "-fprofile-use=$PROF/gt5.profdata -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date"
     # ninja doesn't track the profile: with the same flags and sources a new profile would be ignored ("no work to
@@ -77,13 +103,15 @@ use)
     echo "Next: bash GT5/scripts/pgo_linux.sh install" ;;
 install)
     [ -x "$GT5/build-pgo-use/gt5" ] || stop "run use first."
-    [ -f "$GT5/build-linux/gt5.release" ] || cp -p "$GT5/build-linux/gt5" "$GT5/build-linux/gt5.release"
+    keep_release
     put "$GT5/build-pgo-use/gt5"
     echo "build-linux/gt5 is now the profile-guided build (the normal one: build-linux/gt5.release;" \
          "bash GT5/scripts/pgo_linux.sh normal puts it back)." ;;
 normal)
-    [ -f "$GT5/build-linux/gt5.release" ] || stop "no build-linux/gt5.release: build-linux/gt5 is already the normal build."
     drop_record_lines
+    keep_release
+    [ -f "$GT5/build-linux/gt5.release" ] || stop "no build-linux/gt5.release to go back to: bash setup.sh builds the" \
+        "normal build again."
     put "$GT5/build-linux/gt5.release"
     echo "build-linux/gt5 is the normal build again." ;;
 *) sed -n '2,17p' "$0"; exit 1 ;;

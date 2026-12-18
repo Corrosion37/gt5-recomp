@@ -99,6 +99,7 @@ class Texts:
 ASSIGN = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$")
 UNSET = re.compile(r"^\s*unset\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:#.*)?$")
 SAFE = re.compile(r"^[A-Za-z0-9_.,:/+@%=-]+$")
+NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 HEADER = "# Your own settings for play.sh, one \"export NAME=value\" a line; they win over play.sh's."
 
 
@@ -143,6 +144,12 @@ def shell_word(s):
 
 
 def shell_quote(v):
+    # A path typed as ~/Music: the ~ and its / stay outside the quotes, so that bash turns them into the home folder
+    # (the game itself doesn't; inside quotes it would get a folder named "~").
+    if v == "~" or v == "~/":
+        return v
+    if v.startswith("~/"):
+        return "~/" + shell_quote(v[2:])
     return v if SAFE.match(v) else "'" + v.replace("'", "'\\''") + "'"
 
 
@@ -151,13 +158,22 @@ class SettingsFile:
 
     def __init__(self, path):
         self.path = path
+        self.reload()
+
+    def reload(self):
+        """The file as it is now. Bytes that are not UTF-8 (a line from a Windows settings.bat, an editor's Latin-1)
+        are kept as they are and written back unchanged."""
         try:
-            with open(path, encoding="utf-8-sig") as f:
-                self.lines = f.read().split("\n")
-            if self.lines and self.lines[-1] == "":
-                self.lines.pop()
+            with open(self.path, "rb") as f:
+                data = f.read()
         except OSError:
             self.lines = []
+            return
+        if data.startswith(b"\xef\xbb\xbf"):
+            data = data[3:]
+        self.lines = data.decode("utf-8", "surrogateescape").replace("\r\n", "\n").split("\n")
+        if self.lines and self.lines[-1] == "":
+            self.lines.pop()
 
     def _parse(self, line):
         """("set", key, value) / ("unset", key, None) / None (a line of the player's own)."""
@@ -201,10 +217,25 @@ class SettingsFile:
         self.lines = keep
 
     def save(self):
-        tmp = self.path + ".new"
-        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(self.lines) + ("\n" if self.lines else ""))
-        os.replace(tmp, self.path)
+        """Written whole to a new file, then put in its place: a crash or a power cut leaves the old file or the new
+        one, never half of one. A link (settings.sh kept elsewhere) stays a link; the file's permissions stay."""
+        path = os.path.realpath(self.path)
+        tmp = path + ".new"
+        try:
+            mode = os.stat(path).st_mode & 0o7777
+        except OSError:
+            mode = None
+        data = ("\n".join(self.lines) + ("\n" if self.lines else "")).encode("utf-8", "surrogateescape")
+        with open(tmp, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        if mode is not None:
+            try:
+                os.chmod(tmp, mode)
+            except OSError:
+                pass
+        os.replace(tmp, path)
 
 
 # ---- the model --------------------------------------------------------------------------------------------------
@@ -358,7 +389,9 @@ class Model:
             self.set(key, "custom", save=False, sync=False)
 
     def choose(self, key, value):
-        """A change from the menu: a Detail step also writes its settings."""
+        """A change from the menu: a Detail step also writes its settings. The file is read again first, so that a
+        line changed meanwhile (an editor, setup.sh --deck) is not written back as it was when the menu opened."""
+        self.file.reload()
         if self.ladder and key == self.ladder["key"] and value in self.ladder["steps"]:
             self.set(key, value, save=False, sync=False)
             self.detail_apply(self.ladder["steps"].index(value))
@@ -372,8 +405,9 @@ class Model:
         if src == "ui_langs":
             return [("", texts.u("lang_system"))] + [(c, n) for c, n in self.table["langs"]]
         if src == "lan_addresses":
-            addrs = self._addresses if self._addresses is not None else lan_addresses()
-            return [(a, a) for a in addrs] or [("", texts.u("no_address"))]
+            if self._addresses is None:     # once: the rows are drawn again up to 10 times a second
+                self._addresses = lan_addresses()
+            return [(a, a) for a in self._addresses] or [("", texts.u("no_address"))]
         out = []
         for c in item.get("choices", []):
             lab = texts.t(c["label"], c["arg"]) if "arg" in c else texts.t(c["label"])
@@ -436,24 +470,53 @@ class Model:
 
 class Pad:
     """Joystick events (linux/joystick.h: struct js_event {u32 time; s16 value; u8 type; u8 number}) as menu keys.
-    Steam Input's and the xpad driver's layout: A=0 B=1 X=2 Y=3 ... Start=7; the D-pad as axes 6/7, or as buttons
-    11-14 (left, right, up, down); the left stick on axes 0/1. Nothing happens when no device can be read."""
+    Buttons go by what the driver says each one is (JSIOCGBTNMAP: A / cross = BTN_SOUTH enter, B / circle =
+    BTN_EAST back, Start / Options = BTN_START quit, BTN_DPAD_*, xpad's D-pad buttons BTN_TRIGGER_HAPPY1-4), so the
+    PlayStation drivers' order (cross, circle, triangle, square, L1, R1, L2, R2, share, options) works as Steam
+    Input's and xpad's (A, B, X, Y, LB, RB, back, start) does. Without that answer, or on a pad with no BTN_SOUTH:
+    xpad's numbers (A=0 B=1 Start=7, D-pad buttons 11-14). The D-pad as axes 6/7, the left stick on axes 0/1.
+    Nothing happens when no device can be read."""
     EV = struct.Struct("IhBB")
+    FIXED = {0: "enter", 1: "back", 7: "quit", 11: "left", 12: "right", 13: "up", 14: "down"}
+    BY_CODE = {0x130: "enter", 0x131: "back", 0x13b: "quit", 0x220: "up", 0x221: "down", 0x222: "left",
+               0x223: "right", 0x2c0: "left", 0x2c1: "right", 0x2c2: "up", 0x2c3: "down"}
+    JSIOCGBTNMAP = 0x84006A34          # _IOR('j', 0x34, __u16[KEY_MAX - BTN_MISC + 1]), KEY_MAX 0x2ff
 
     def __init__(self, paths=None):
-        self.fds, self.axis = [], {}
+        self.fds, self.axis, self.maps = [], {}, {}
         for p in sorted(glob.glob("/dev/input/js*")) if paths is None else paths:
             try:
-                self.fds.append(os.open(p, os.O_RDONLY | os.O_NONBLOCK))
+                fd = os.open(p, os.O_RDONLY | os.O_NONBLOCK)
             except OSError:
-                pass
+                continue
+            self.fds.append(fd)
+            self.maps[fd] = self.buttons(self.button_codes(fd))
 
-    def event(self, data):
+    @staticmethod
+    def button_codes(fd):
+        """The key code of each button number, or None when the driver doesn't say."""
+        try:
+            import array
+            import fcntl
+            buf = array.array("H", [0] * 512)
+            fcntl.ioctl(fd, Pad.JSIOCGBTNMAP, buf, True)
+            return list(buf)
+        except (ImportError, OSError, ValueError, OverflowError):
+            return None
+
+    @classmethod
+    def buttons(cls, codes):
+        """Button number -> menu key, from the codes (FIXED when there are none, or no A / cross among them)."""
+        if not codes or 0x130 not in codes:
+            return cls.FIXED
+        return {i: cls.BY_CODE[c] for i, c in enumerate(codes) if c in cls.BY_CODE}
+
+    def event(self, data, bmap=None):
         _, value, typ, num = self.EV.unpack(data)
         if typ & 0x80:          # the device's starting state
             return None
         if typ & 0x01 and value == 1:
-            return {0: "enter", 1: "back", 7: "quit", 11: "left", 12: "right", 13: "up", 14: "down"}.get(num)
+            return (self.FIXED if bmap is None else bmap).get(num)
         if typ & 0x02:
             old = self.axis.get(num, 0)
             now = -1 if value < -16000 else 1 if value > 16000 else 0
@@ -475,7 +538,7 @@ class Pad:
                     break
                 if len(data) < self.EV.size:
                     break
-                a = self.event(data)
+                a = self.event(data, self.maps.get(fd))
                 if a:
                     out.append(a)
         return out
@@ -570,6 +633,23 @@ def step_choice(model, texts, item, d):
     return True
 
 
+def number_text(item, typed):
+    """A typed number as the row stores it (kept within its min and max, with its decimals, as the launcher's box
+    does); "" stays "" (not set). None: not a number."""
+    typed = typed.strip().replace(",", ".")
+    if typed == "":
+        return ""
+    try:
+        x = float(typed)
+    except ValueError:
+        return None
+    if x != x or x in (float("inf"), float("-inf")):
+        return None
+    x = min(float(item.get("max", x)), max(float(item.get("min", x)), x))
+    dec = int(item.get("decimals", 0) or 0)
+    return ("%." + str(dec) + "f") % x if dec else str(int(round(x)))
+
+
 def clean_text(item, v):
     v = "".join(c for c in v if c != '"' and unicodedata.category(c) != "Cc")
     if item.get("plain"):
@@ -591,7 +671,8 @@ class CursesMenu:
         except Exception:
             pass
         scr.keypad(True)
-        scr.timeout(100 if self.pad and self.pad.fds else -1)
+        self.wait_ms = 100 if self.pad and self.pad.fds else -1     # with a controller: look at it 10 times a second
+        scr.timeout(self.wait_ms)
         rows = None
         while True:
             if rows is None:
@@ -660,8 +741,15 @@ class CursesMenu:
     def put(self, scr, y, x, s, attr=0):
         h, w = scr.getmaxyx()
         if 0 <= y < h and x < w - 1:
+            s = clip(s, w - 1 - x)
             try:
-                scr.addstr(y, x, clip(s, w - 1 - x), attr)
+                scr.addstr(y, x, s, attr)
+            except UnicodeError:
+                # a terminal whose language setting can't show these letters (LC_ALL=C ...): ? in their place
+                try:
+                    scr.addstr(y, x, s.encode("ascii", "replace").decode("ascii"), attr)
+                except (UnicodeError, self.c.error):
+                    pass
             except self.c.error:
                 pass
 
@@ -768,15 +856,14 @@ class CursesMenu:
         typed = self.ask(scr, it, self.m.value(it["key"])[0])
         if typed is None:
             return
-        if kind == "number" and typed != "":
-            try:
-                x = float(typed)
-            except ValueError:
+        if kind == "number":
+            typed = number_text(it, typed)
+            if typed is None:
                 self.c.beep()
                 return
-            x = min(float(it.get("max", x)), max(float(it.get("min", x)), x))
-            typed = ("%." + str(int(it.get("decimals", 0) or 0)) + "f") % x if it.get("decimals") else str(int(round(x)))
-        self.m.choose(it["key"], clean_text(it, typed) if kind != "number" else typed)
+            self.m.choose(it["key"], typed)
+        else:
+            self.m.choose(it["key"], clean_text(it, typed))
 
     def ask(self, scr, it, cur):
         """A line typed in; None on Esc."""
@@ -786,6 +873,9 @@ class CursesMenu:
             c.curs_set(1)
         except Exception:
             pass
+        # Typing waits for the keyboard: in the menus' timed mode (a controller connected) get_wch raises an error
+        # each time the time runs out with no key, where getch returns -1.
+        scr.timeout(-1)
         try:
             while True:
                 h, w, nf = self.frame(scr, self.t.t(it["label"]))
@@ -793,9 +883,15 @@ class CursesMenu:
                     self.put(scr, 2 + i, 0, line)
                 s = "".join(buf)
                 self.put(scr, 5, 0, "> " + s[-(w - 4):])
-                scr.move(5, min(w - 2, 2 + width(s[-(w - 4):])))
+                try:
+                    scr.move(5, min(w - 2, 2 + width(s[-(w - 4):])))
+                except c.error:          # a terminal too small for the line
+                    pass
                 scr.refresh()
-                ch = scr.get_wch() if hasattr(scr, "get_wch") else scr.getch()
+                try:
+                    ch = scr.get_wch() if hasattr(scr, "get_wch") else scr.getch()
+                except c.error:
+                    continue
                 if ch in (27,) or ch == "\x1b":
                     return None
                 if ch in (10, 13, c.KEY_ENTER) or ch in ("\n", "\r"):
@@ -808,6 +904,7 @@ class CursesMenu:
                 elif isinstance(ch, int) and 32 <= ch < 127:
                     buf.append(chr(ch))
         finally:
+            scr.timeout(getattr(self, "wait_ms", -1))
             try:
                 c.curs_set(0)
             except Exception:
@@ -825,6 +922,15 @@ class PlainMenu:
             return self.inp(prompt).strip()
         except EOFError:
             return "q"
+
+    def ask_value(self, prompt):
+        """A value typed in; None (keep the setting as it is) on Esc or the end of the input, where ask's "q" would
+        be written as the value."""
+        try:
+            v = self.inp(prompt)
+        except EOFError:
+            return None
+        return None if "\x1b" in v else v.strip()
 
     def run(self):
         pages = self.m.table["pages"]
@@ -887,16 +993,21 @@ class PlainMenu:
                 self.m.choose(it["key"], ch[int(a) - 1][0])
             elif a.isdigit() and int(a) == len(ch) + 1:
                 self.out("    " + self.t.u("type_value"))
-                self.m.choose(it["key"], clean_text(it, self.ask("    > ")))
+                v = self.ask_value("    > ")
+                if v is not None:
+                    self.m.choose(it["key"], clean_text(it, v))
             return
         self.out("    " + self.t.u("type_value"))
-        v = self.ask("    > ")
-        if kind == "number" and v:
-            try:
-                float(v)
-            except ValueError:
+        v = self.ask_value("    > ")
+        if v is None:
+            return
+        if kind == "number":
+            v = number_text(it, v)
+            if v is None:
                 return
-        self.m.choose(it["key"], clean_text(it, v) if kind == "text" else v)
+            self.m.choose(it["key"], v)
+        else:
+            self.m.choose(it["key"], clean_text(it, v))
 
 
 # ---- start ------------------------------------------------------------------------------------------------------
@@ -912,6 +1023,11 @@ def main(argv=None):
     ap.add_argument("--set", metavar="NAME=VALUE", action="append")
     ap.add_argument("--deck", choices=("on", "off"), help="the Steam Deck settings on or off")
     a = ap.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        try:      # a terminal that can't show a letter gets an escape for it, not a crash
+            stream.reconfigure(errors="backslashreplace")
+        except (AttributeError, ValueError):
+            pass
     model = Model(a.gt5)
     lang = a.lang or model.value("GT5_LAUNCHER_LANG")[0] or system_lang()
     texts = Texts(model.table, lang, os.path.join(a.gt5, "lang"))
@@ -925,6 +1041,10 @@ def main(argv=None):
                 print("--set wants NAME=VALUE: " + s)
                 return 2
             k, v = s.split("=", 1)
+            if not NAME.match(k) or any(unicodedata.category(c) == "Cc" for c in v):
+                # a name bash can't export (the line would fail each start) or a line break in the value
+                print("--set wants NAME=VALUE (letters, digits and _ in the name, the value on one line): " + s)
+                return 2
             item = model.rows.get(k)
             if item is not None and item.get("linux") == "no":
                 print("%s: %s. %s" % (k, texts.u("not_linux"), texts.u("why_" + (item.get("why") or "windows"))))
@@ -947,14 +1067,35 @@ def main(argv=None):
         except ImportError:
             curses_mod = None
     if curses_mod is None:
-        PlainMenu(model, texts).run()
+        try:
+            PlainMenu(model, texts).run()
+        except KeyboardInterrupt:      # Ctrl-C: every change is saved already
+            print()
         return 0
     import locale
-    locale.setlocale(locale.LC_ALL, "")
+    try:
+        locale.setlocale(locale.LC_ALL, "")
+    except locale.Error:
+        # LANG names a language this system (or distrobox container) doesn't have installed: the letters as UTF-8
+        # anyway, else the C library's own (put() shows ? for what that can't draw)
+        try:
+            locale.setlocale(locale.LC_CTYPE, "C.UTF-8")
+        except locale.Error:
+            pass
     os.environ.setdefault("ESCDELAY", "25")
     pad = Pad()
     try:
         curses_mod.wrapper(CursesMenu(model, texts, curses_mod, pad).run)
+    except KeyboardInterrupt:          # Ctrl-C: every change is saved already; curses has put the terminal back
+        pass
+    except curses_mod.error as e:
+        # A terminal curses can't drive (TERM names one this system has no description of, e.g. xterm-kitty over
+        # ssh: "setupterm: could not find terminal"): the numbered menus instead. Changes made so far are saved.
+        print("curses: %s" % e)
+        try:
+            PlainMenu(model, texts).run()
+        except KeyboardInterrupt:
+            print()
     finally:
         pad.close()
     return 0

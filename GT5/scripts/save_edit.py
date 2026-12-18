@@ -38,6 +38,11 @@ Commands:
   add-horn    --horn N [--count K]: put horn item No.N (1 to 278, the numbers the game's own horn prizes have) into
               Gifts. In GT Mode, with the car you want it on as your car, pick it in Gifts: the game plays the horn
               and fits it, as with a horn you won (cars that have no horn can't take one).
+  colours     --id N: the colours car N can have, as the game lists them (from GT5\mods\car_colours.txt, which the
+              game writes with GT5_CAR_LIST=1), and the one it has.
+  set-colour  --id N --colour C [--any]: give car N colour C (a number from `colours`), as if it came in that colour.
+              Not the car you drive (pick another car in the game first). --any also takes a number the game does
+              not list for that car (0 to 30); what the game shows then is not known.
   Every change backs the whole save up first, like set.
 
 Options:
@@ -57,6 +62,8 @@ Options:
   --count N        add-car: 1 to 10 coupons; add-paint, add-horn: 1 to 20 copies.
   --horn N         add-horn: the horn's number, 1 to 278.
   --on, --off      keep-paint: on or off.
+  --colour C       set-colour: the colour's number in `colours`.
+  --any            set-colour: allow a number the game does not list for that car.
   --force          Change the save even though gt5.exe is running (the game writes its own copy back later).
   --json           One line of JSON instead of sentences (the launcher's window).
 
@@ -667,6 +674,119 @@ def with_numbers(raw, spans, numbers):
     return bytes(out)
 
 
+# [paint] A car's colour: t_garage.color and the byte at +0x90 of its carparameter data (seen equal on 3 of 3 cars).
+# The number is the car's VARIATION row number less one (seen on 1.00 for 2 of 2 cars: the paint item the game gave
+# with the car names the same colour); the game lists each car's colours in mods\car_colours.txt (gt5_carstats.cpp,
+# GT5_CAR_LIST=1). With --any a number up to ANY_COLOURS - 1 (the most colours a car of 1.00 has) is taken too.
+ANY_COLOURS = 31
+
+
+def car_colours(gt5):
+    """{car_code: [(colour, name), ...]} from GT5\mods\car_colours.txt, or None when the game hasn't written it."""
+    path = os.path.join(gt5, "mods", "car_colours.txt")
+    if not os.path.isfile(path):
+        return None
+    out = {}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if line.startswith("#"):
+                continue
+            p = line.rstrip("\r\n").split("\t")
+            if len(p) < 3 or not p[1].isdigit() or not p[2].isdigit():
+                continue
+            out.setdefault(int(p[1]), []).append((int(p[2]), p[3] if len(p) > 3 else ""))
+    return out
+
+
+def _car_data_at(blob):
+    """Where the 640-byte data of a carparameter blob starts in the blob (its colour is +0x90 from there), or -1."""
+    try:
+        off = struct.unpack_from(">I", blob, 1)[0]
+        tab, _ = _names(blob, off)
+        v, _ = _decode(blob, 5, tab)
+        d = v.get("data") if isinstance(v, dict) else None
+        if not isinstance(d, bytes) or len(d) < 0x94:
+            return -1
+        at = blob.find(d)
+        return at if at >= 0 and blob.find(d, at + 1) < 0 else -1
+    except (Layout, IndexError, struct.error, TypeError, AttributeError):
+        return -1
+
+
+def _garage_car(d, cid):
+    rows = d.rows("SELECT garage_id, car_code, color, name_EN, carparameter FROM t_garage WHERE garage_id = ?", (cid,))
+    if not rows:
+        raise Fail("id", "There's no car %d in the garage; nothing was changed" % cid)
+    return rows[0]
+
+
+def cmd_colours(a):
+    if a.id is None:
+        raise Fail("nothing", "Name the car with --id (its number in save_edit.py garage)")
+    tid, game, _ = save_folders(a.gt5, a.title_id)
+    raw, spans, d = open_copy(game)
+    try:
+        row = _garage_car(d, a.id)
+    finally:
+        d.close()
+    known = car_colours(a.gt5)
+    cols = (known or {}).get(row["car_code"], [])
+    r = {"title_id": tid, "id": a.id, "name": row.get("name_EN") or "", "code": row["car_code"], "colour": row["color"],
+         "list": known is not None, "listed": bool(cols), "in_use": a.id == _num(raw, spans, RIDING, -1),
+         "colours": [{"n": n, "name": nm} for n, nm in sorted(cols)], "any_max": ANY_COLOURS - 1}
+    lines = ["Car %d %s: colour %s" % (a.id, r["name"], row["color"])]
+    if known is None:
+        lines.append("The game's list of colours isn't there yet: start the game once with GT5_CAR_LIST=1.")
+    elif not cols:
+        lines.append("The game's list of colours has none for this car.")
+    for c in r["colours"]:
+        lines.append("  %2d %s%s" % (c["n"], c["name"], "  (now)" if c["n"] == row["color"] else ""))
+    return r, "\n".join(lines)
+
+
+def cmd_set_colour(a):
+    if a.id is None or a.colour is None:
+        raise Fail("nothing", "Name the car with --id and the colour with --colour (save_edit.py colours --id N)")
+    known = car_colours(a.gt5)
+    if not a.any and known is None:
+        raise Fail("nolist", "The game's list of colours isn't there yet: start the game once with GT5_CAR_LIST=1 "
+                             "(or use --any); nothing was changed")
+    if not 0 <= a.colour < ANY_COLOURS:
+        raise Fail("range", "colour has to be between 0 and %d; nothing was changed" % (ANY_COLOURS - 1))
+    first = {}
+
+    def change(d, raw, spans, own):
+        row = _garage_car(d, a.id)
+        if own:
+            first.update({k: row[k] for k in ("garage_id", "car_code", "color")})
+        elif {k: row[k] for k in ("garage_id", "car_code", "color")} != first:
+            raise Fail("id", "the second copy has another car there")
+        if a.id == _num(raw, spans, RIDING, -1):
+            raise Fail("in_use", "Car %d is the car you drive: pick another car in the game first; nothing was changed"
+                       % a.id)
+        names = dict((known or {}).get(row["car_code"], []))
+        if not a.any and a.colour not in names:
+            raise Fail("colour", "The game doesn't list colour %d for this car (save_edit.py colours --id %d); nothing "
+                                 "was changed" % (a.colour, a.id))
+        blob = row.get("carparameter")
+        cp = car_data(blob) if isinstance(blob, bytes) else None
+        at = _car_data_at(blob) if cp else -1
+        if not cp or at < 0 or cp["code"] != row["car_code"] or cp["colour"] != row["color"]:
+            raise Fail("layout", "This car's data is not laid out as this tool knows; nothing was changed")
+        new = bytearray(blob)
+        new[at + 0x90] = a.colour
+        new = bytes(new)
+        cq = car_data(new)
+        if not cq or cq["code"] != cp["code"] or cq["colour"] != a.colour or len(new) != len(blob):
+            raise Fail("layout", "This car's data couldn't be changed safely; nothing was changed")
+        d.con.execute("UPDATE t_garage SET color = ?, carparameter = ? WHERE garage_id = ?", (a.colour, new, a.id))
+        return {"id": a.id, "name": row.get("name_EN") or "", "colour": a.colour, "was": row["color"],
+                "colour_name": names.get(a.colour, ""), "listed": a.colour in names}
+
+    return edit(a, change, lambda i: "Saved: car %d (%s) is now colour %d%s (it was %d)." % (
+        i["id"], i["name"], i["colour"], " " + i["colour_name"] if i["colour_name"] else "", i["was"]))
+
+
 def edit(a, change, said, keep=""):
     """Back the whole save up, then change the game's copy and the -BKUP copy (2.xx) of the save with
     change(d, raw, spans, own): it changes the open database d, or raises Fail when it can't be done on that copy.
@@ -1168,7 +1288,7 @@ def cmd_name_drivers(a):
 
 
 COMMANDS = {"show": cmd_show, "set": cmd_set, "drivers": cmd_drivers, "name-drivers": cmd_name_drivers, "licences": cmd_licences, "set-licences": cmd_set_licences, "garage": cmd_garage, "cars": cmd_cars, "add-car": cmd_add_car,
-            "remove-car": cmd_remove_car, "add-paint": cmd_add_paint, "remove-gift": cmd_remove_gift,
+            "remove-car": cmd_remove_car, "colours": cmd_colours, "set-colour": cmd_set_colour, "add-paint": cmd_add_paint, "remove-gift": cmd_remove_gift,
             "keep-paint": cmd_keep_paint, "add-horn": cmd_add_horn}
 
 
@@ -1189,6 +1309,8 @@ def main():
     ap.add_argument("--count", type=int)
     ap.add_argument("--horn", type=int)
     ap.add_argument("--on", action="store_true")
+    ap.add_argument("--colour", type=int)
+    ap.add_argument("--any", action="store_true")
     ap.add_argument("--off", action="store_true")
     ap.add_argument("--gt5", default=str(ROOT))
     ap.add_argument("--title-id")

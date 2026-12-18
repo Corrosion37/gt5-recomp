@@ -1577,6 +1577,21 @@ namespace Gt5Launcher
             { "ge.inuse", new[] { "That is the car you drive (or lend online). Pick another car in the game first.", "这是你当前驾驶（或在线出借）的车辆。请先在游戏中选择另一辆车。" } },
             { "ge.last", new[] { "That is the last car in the garage.", "这是车库中的最后一辆车。" } },
             { "ge.full", new[] { "Gifts is full.", "礼物已满。" } },
+            // [paint] A garage car's colour (GT5Launcher.Paint.cs, scripts\save_edit.py set-colour).
+            { "pt.button", new[] { "Colour...", "颜色..." } },
+            { "pt.title", new[] { "Car colour", "车辆颜色" } },
+            { "pt.intro", new[] { "Give this car another of the colours the game has for it, as if it came in that colour. The save is backed up first. Not the car you drive, and not while the game is running.", "把这辆车换成游戏为它准备的另一种颜色，就像它出厂就是这个颜色。会先备份存档。不能用于你正在驾驶的车，游戏运行时也不能使用。" } },
+            { "pt.car", new[] { "{0}: colour {1} now", "{0}：当前颜色 {1}" } },
+            { "pt.nolist", new[] { "The game's list of colours isn't there yet: tick \"Let the game write its list of cars\" in the Car collection window and start the game once.", "游戏的颜色列表还没有生成：请在“车辆收藏”窗口中勾选“让游戏在启动时写出它的车辆列表”，然后启动一次游戏。" } },
+            { "pt.none", new[] { "The game's list has no colours for this car.", "游戏的列表中没有这辆车的颜色。" } },
+            { "pt.c.n", new[] { "No.", "编号" } },
+            { "pt.c.name", new[] { "Colour", "颜色" } },
+            { "pt.now", new[] { "(now)", "（当前）" } },
+            { "pt.any", new[] { "Any colour number, also one the game doesn't list for this car:", "任意颜色编号，包括游戏没有为这辆车列出的：" } },
+            { "pt.any.help", new[] { "Not known: what the game shows for a number it doesn't list for the car (another colour, the first one, or something else). The backup puts it back.", "未知：对于没有为这辆车列出的编号，游戏会显示什么（另一种颜色、第一种颜色或其他）。可以用备份恢复。" } },
+            { "pt.save", new[] { "Save colour", "保存颜色" } },
+            { "pt.notlisted", new[] { "The game doesn't list that colour for this car. Nothing was changed.", "游戏没有为这辆车列出该颜色。未作任何更改。" } },
+            { "pt.saved", new[] { "Saved: car {0} is now colour {1}. The save as it was is in {2} (GT5\\save_backups).", "已保存：车辆 {0} 现在是颜色 {1}。原来的存档在 {2}（GT5\\save_backups）。" } },
             // [tracker] Progress and trophies (GT5Launcher.Progress.cs, scripts\save_tracker.py progress).
             { "pg.open", new[] { "Progress and trophies...", "进度与奖杯..." } },
             { "pg.title", new[] { "Progress and trophies", "进度与奖杯" } },
@@ -4970,7 +4985,7 @@ namespace Gt5Launcher
     // The garage's cars (take one out), the gifts waiting in GT Mode (one more of a paint item; take out a car coupon or
     // a paint item), and a car added by its label from the game's own car list, as a Special Car Coupon in Gifts.
     // save_edit.py backs the whole save up before every change and refuses while the game runs; the window checks too.
-    class GarageForm : Form
+    partial class GarageForm : Form   // [paint] the colour button and window: GT5Launcher.Paint.cs
     {
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
         readonly Paths P;
@@ -5029,6 +5044,7 @@ namespace Gt5Launcher
             y += 218;
             removeCar = new FlatButton(T.Get("ge.remove"), Look.Panel, Look.NavHot) { Location = new Point(x, y), Size = new Size(220, 32), Enabled = false };
             removeCar.Click += delegate { RemoveCar(); };
+            AddPaintButton(x + 230, y);   // [paint] GT5Launcher.Paint.cs
             selectAll = new FlatButton(T.Get("ge.selall"), Look.Panel, Look.NavHot) { Location = new Point(460, y), Size = new Size(130, 32), Font = Look.F(9f, FontStyle.Regular), Enabled = false };
             selectAll.Click += delegate { SelectAllGifts(); };
             more = new FlatButton(T.Get("ge.more"), Look.Panel, Look.NavHot) { Location = new Point(596, y), Size = new Size(110, 32), Font = Look.F(9f, FontStyle.Regular), Enabled = false };
@@ -5117,6 +5133,7 @@ namespace Gt5Launcher
         {
             var c = Picked(cars);
             removeCar.Enabled = !busy && c != null && !ModTools.True(c, "in_use") && !ModTools.True(c, "friend") && cars.Items.Count > 1;
+            PaintButton(c);   // [paint]
             var g = Picked(gifts);
             more.Enabled = !busy && g != null && ModTools.Str(g, "kind") == "paint";
             removeGift.Enabled = !busy && PickedGifts().Count > 0;
@@ -11699,6 +11716,7 @@ namespace Gt5Launcher
             TuneShots(dir);   // [tune] the Find my best settings window
             TrackerShots(dir);   // [tracker] only with GT5_SHOT_SAVE (a test GT5 folder): GT5Launcher.Tracker.cs
             ProgressShots(dir);   // [tracker] the same, GT5Launcher.Progress.cs
+            PaintShots(dir);      // [paint] the same, GT5Launcher.Paint.cs
             WheelShots(dir);  // [wheelwin] the Wheel and pedals window, with made-up controllers
             foreach (var k in new List<string>(pages.Keys))
             {

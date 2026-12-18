@@ -172,8 +172,23 @@ undoes any change. Without the launcher: `save_edit.py garage`, `cars`, `add-car
 `remove-car --id <n>`, `add-paint --gift <n>` and `remove-gift --id <n>` (several: `--ids 3,7-900`).
 
 Not tried in the game yet: whether the game opens a coupon written this way, and the game after a car was
-taken out. A colour of your choice, repainting a car, and paint of a new colour are not worked out. If the
+taken out. A car's colour from the game's own list: [below](#car-colour). Painting with a paint item's colour
+and paint of a new colour are not worked out. If the
 game does something odd after a change, put the backup back and please report it.
+
+<a id="car-colour"></a>
+**A car's colour.** In **Garage and gifts**, pick a car and **Colour...**: the window lists the colours the game
+has for that car (their names as the game has them) and saves the one you pick, as if the car came in it. The
+save is backed up first, nothing is written while the game runs, and the car you drive keeps its colour (pick
+another car in the game first). The list comes from the game itself: tick **Let the game write its list of
+cars** in the [Car collection](#car-collection) window and start the game once (it writes
+`GT5\mods\car_colours.txt`). **Any colour number** also takes a number the game doesn't list for that car (0 to
+30); what the game shows then is not known, and the backup puts it back. Without the launcher:
+`save_edit.py colours --id N`, `save_edit.py set-colour --id N --colour C [--any]`.
+What is known: the colour is kept twice in the save (the garage's colour and the car's own data), and it is the
+car's colour row in the game's car database less one (seen on Europe 1.00 with two cars, whose paint items, given
+with them, name the same colour). Checked here on a copy of a 1.00 save with a made-up colour list. Not tried
+yet: a car in the game after its colour was changed, 2.xx saves, the game writing its colour list.
 
 <a id="career"></a>
 ## Career

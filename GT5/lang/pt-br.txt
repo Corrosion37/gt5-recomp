@@ -3235,3 +3235,15 @@ The profile couldn't be saved.	Não foi possível salvar o perfil.
 This wheel's profile ({0}) sets its own rotation and force feedback: changes to those two go into it.	O perfil deste volante ({0}) tem sua própria rotação e force feedback: mudanças nesses dois vão para ele.
 A wheel is connected ({0}). Wheel and pedals sets it up in one place.	Um volante está conectado ({0}). Volante e pedais configura tudo em um só lugar.
 Force feedback strength is at 0%: the game sends the wheel no force.	A intensidade do force feedback está em 0%: o jogo não envia força ao volante.
+Colour...	Cor...
+Car colour	Cor do carro
+Give this car another of the colours the game has for it, as if it came in that colour. The save is backed up first. Not the car you drive, and not while the game is running.	Dá a este carro outra das cores que o jogo tem para ele, como se tivesse vindo nessa cor. O save é copiado antes. Não vale para o carro que você dirige nem com o jogo aberto.
+{0}: colour {1} now	{0}: agora cor {1}
+The game's list of colours isn't there yet: tick "Let the game write its list of cars" in the Car collection window and start the game once.	A lista de cores do jogo ainda não existe: marque "Deixar o jogo escrever sua lista de carros ao iniciar" na janela Coleção de carros e inicie o jogo uma vez.
+The game's list has no colours for this car.	A lista do jogo não tem cores para este carro.
+(now)	(agora)
+Any colour number, also one the game doesn't list for this car:	Qualquer número de cor, também um que o jogo não lista para este carro:
+Not known: what the game shows for a number it doesn't list for the car (another colour, the first one, or something else). The backup puts it back.	Não se sabe o que o jogo mostra com um número que ele não lista para o carro (outra cor, a primeira ou outra coisa). A cópia desfaz.
+Save colour	Salvar cor
+The game doesn't list that colour for this car. Nothing was changed.	O jogo não lista essa cor para este carro. Nada foi alterado.
+Saved: car {0} is now colour {1}. The save as it was is in {2} (GT5\\save_backups).	Salvo: o carro {0} agora tem a cor {1}. O save como estava está em {2} (GT5\\save_backups).

@@ -210,7 +210,11 @@ class Fail(Exception):
 
 # ------------------------------------------------------------------ the race description
 def _int(v, name, lo, hi):
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != int(v):
+    try:
+        whole = not isinstance(v, bool) and isinstance(v, (int, float)) and v == int(v)
+    except (OverflowError, ValueError):     # Infinity, NaN (JSON allows them)
+        whole = False
+    if not whole:
         raise Fail("%s has to be a whole number" % name)
     v = int(v)
     if not lo <= v <= hi:
@@ -303,7 +307,7 @@ def normalize(obj):
             raise Fail(n + "time has to be a time of day such as 12:00 or 21:40")
         if d["weather"] not in WEATHERS:
             raise Fail(n + "weather has to be one of " + ", ".join(WEATHERS))
-        if d["start"] not in STARTS:
+        if not isinstance(d["start"], str) or d["start"] not in STARTS:
             raise Fail(n + "start has to be grid or rolling")
         prize = d["prize"]
         if isinstance(prize, (int, float)) and not isinstance(prize, bool):
@@ -375,7 +379,7 @@ def load_text(text):
         return decode(t)
     try:
         obj = json.loads(t)
-    except ValueError as e:
+    except (ValueError, RecursionError) as e:
         raise Fail("This is neither a race file nor a race code (%s)" % e)
     return normalize(obj)
 
@@ -466,7 +470,7 @@ def decode(code):
         raise Fail("This race code has a mistake in it: copy it again")
     try:
         obj = json.loads(raw.decode("utf-8"))
-    except ValueError:
+    except (ValueError, RecursionError):
         raise Fail("This race code has a mistake in it: copy it again")
     return normalize(obj)
 
@@ -804,6 +808,11 @@ def problems(desc, track_list=None, car_list=None, version="01.00"):
         for c in desc["field"]["cars"] + desc["rules"]["cars"]:
             if c not in known:
                 stop.append("%s is not a car of this game" % c)
+    else:
+        notes.append("The cars' labels were not checked: this game hasn't written its list of cars yet "
+                     "(GT5\\mods\\car_labels.txt; Car collection's \"Let the game write its list of cars when it "
+                     "starts\", then start the game once). Make sure each label is right: the event file names them "
+                     "as they are")
     if desc["rules"]["max_pp"] and version == "01.00":
         notes.append("PP came with update 2.0: on this 1.00 game the PP limit is left out" +
                      ("" if desc["rules"]["max_power"] else " (add a power limit for a rule that counts here)"))
@@ -853,7 +862,13 @@ def race_mods(gt5):
                 m = json.loads(mj.read_text(encoding="utf-8-sig"))
             except (OSError, ValueError):
                 continue
-            if isinstance(m, dict) and isinstance(m.get("custom_race"), dict):
+            cr = m.get("custom_race") if isinstance(m, dict) else None
+            if not isinstance(cr, dict):
+                continue
+            place = cr.get("place")
+            # a downloaded mod's mod.json is not to be trusted: the fields read below have to be what this tool writes
+            if isinstance(cr.get("race") or {}, dict) and isinstance(cr.get("pack", ""), str) and \
+                    (place is None or (isinstance(place, int) and not isinstance(place, bool))):
                 out[mj.parent.name] = m
     return out
 
@@ -959,10 +974,13 @@ def mygame_install(gt5, desc, force=False, pack=None):
     if stop:
         raise Fail("; ".join(stop))
     d = mygame_dir(usr)
+    who = pack or desc["name"]
+    # the same race (or pack) again takes the place of this tool's earlier files of it, not a second copy
+    if any(isinstance(e, dict) and e.get("race") == who for e in mygame_record(usr)["files"].values()):
+        mygame_remove(usr, who)
     rec = mygame_record(usr)
     taken = {int(m.group(1)) for m in (re.fullmatch(r"(\d{3})\.xml", p.name) for p in d.glob("*.xml")) if m} \
         if d.is_dir() else set()
-    who = pack or desc["name"]
     written = []
     for i, r in enumerate(desc["races"]):
         n = next((k for k in range(1000) if k not in taken), None)
@@ -983,9 +1001,10 @@ def mygame_remove(usr, who):
     d = mygame_dir(usr)
     rec = mygame_record(usr)
     gone, kept = [], []
-    for num, e in sorted(rec["files"].items()):
-        if e.get("race") != who:
-            continue
+    mine = [(num, e) for num, e in sorted(rec["files"].items()) if isinstance(e, dict) and e.get("race") == who]
+    if not d.is_dir() or not mine:
+        return gone, kept       # nothing of this race here: no file touched, and no mygame folder made (1.00 games)
+    for num, e in mine:
         p = d / (num + ".xml")
         try:
             same = hashlib.sha1(p.read_bytes()).hexdigest() == e.get("sha1")
@@ -1189,6 +1208,10 @@ def main(argv=None):
     except OSError as e:
         text = "A file couldn't be read or written (%s)" % (e.strerror or e)
         print(json.dumps({"ok": False, "why": "io", "text": text}) if a.json else text)
+        return 1
+    except Exception as e:       # never a bare traceback for the launcher: one line it can show
+        text = "Something unexpected went wrong (%s: %s)" % (type(e).__name__, e)
+        print(json.dumps({"ok": False, "why": "error", "text": text}) if a.json else text)
         return 1
     r["ok"] = True
     print(json.dumps(r, ensure_ascii=False) if a.json else text)

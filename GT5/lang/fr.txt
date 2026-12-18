@@ -3235,3 +3235,15 @@ The profile couldn't be saved.	Le profil n'a pas pu être enregistré.
 This wheel's profile ({0}) sets its own rotation and force feedback: changes to those two go into it.	Le profil de ce volant ({0}) a sa propre rotation et son propre retour de force : les changements de ces deux réglages y vont.
 A wheel is connected ({0}). Wheel and pedals sets it up in one place.	Un volant est branché ({0}). Volant et pédales le règle en un seul endroit.
 Force feedback strength is at 0%: the game sends the wheel no force.	L'intensité du retour de force est à 0% : le jeu n'envoie aucune force au volant.
+Colour...	Couleur...
+Car colour	Couleur de la voiture
+Give this car another of the colours the game has for it, as if it came in that colour. The save is backed up first. Not the car you drive, and not while the game is running.	Donne à cette voiture une autre des couleurs que le jeu a pour elle, comme si elle était venue de cette couleur. La sauvegarde est copiée d'abord. Pas pour la voiture que vous conduisez, ni pendant que le jeu tourne.
+{0}: colour {1} now	{0} : couleur {1} actuellement
+The game's list of colours isn't there yet: tick "Let the game write its list of cars" in the Car collection window and start the game once.	La liste des couleurs du jeu n'est pas encore là : cochez « Laisser le jeu écrire sa liste de voitures au démarrage » dans la fenêtre Collection de voitures et lancez le jeu une fois.
+The game's list has no colours for this car.	La liste du jeu n'a pas de couleurs pour cette voiture.
+(now)	(actuelle)
+Any colour number, also one the game doesn't list for this car:	N'importe quel numéro de couleur, même un que le jeu n'a pas pour cette voiture :
+Not known: what the game shows for a number it doesn't list for the car (another colour, the first one, or something else). The backup puts it back.	Inconnu : ce que le jeu affiche pour un numéro qu'il n'a pas pour la voiture (une autre couleur, la première, ou autre chose). La copie remet tout comme avant.
+Save colour	Enregistrer la couleur
+The game doesn't list that colour for this car. Nothing was changed.	Le jeu n'a pas cette couleur pour cette voiture. Rien n'a été changé.
+Saved: car {0} is now colour {1}. The save as it was is in {2} (GT5\\save_backups).	Enregistré : la voiture {0} a maintenant la couleur {1}. La sauvegarde d'avant est dans {2} (GT5\\save_backups).

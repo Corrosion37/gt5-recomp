@@ -100,6 +100,64 @@ class FileTest(Scratch):
         self.assertIn("export PAD_RUMBLE_STRENGTH=60", self.file())
 
 
+class FileSafetyTest(Scratch):
+    """rev1 (18 Dec): what a player's own file may hold, and paths typed with ~."""
+
+    def write_bytes(self, data):
+        with open(os.path.join(self.dir, "settings.sh"), "wb") as f:
+            f.write(data)
+
+    def read_bytes(self):
+        with open(os.path.join(self.dir, "settings.sh"), "rb") as f:
+            return f.read()
+
+    def test_not_utf8_bytes_kept(self):
+        # a Latin-1 name (a line copied from a Windows settings.bat): no crash at start, the bytes come back unchanged
+        self.write_bytes(b"# mine\nexport PS3_USER_NAME=Jos\xe9\nexport GT5_SPEED=30\n")
+        m = self.reload()
+        self.assertEqual(m.value("GT5_SPEED"), ("30", "file"))
+        m.choose("PS3_VIDEO_MODE", "1080")
+        self.assertEqual(self.read_bytes(), b"# mine\nexport PS3_USER_NAME=Jos\xe9\nexport GT5_SPEED=30\n"
+                                            b"export PS3_VIDEO_MODE=1080\n")
+
+    def test_bom_and_crlf(self):
+        self.write_bytes(b"\xef\xbb\xbfexport GT5_SPEED=30\r\nexport LD_ANISO=4\r\n")
+        m = self.reload()
+        self.assertEqual(m.value("GT5_SPEED"), ("30", "file"))
+        m.choose("LD_ANISO", "8")
+        self.assertEqual(self.read_bytes(), b"export GT5_SPEED=30\nexport LD_ANISO=8\n")
+
+    def test_tilde_path_reaches_the_home_folder(self):
+        for typed, line in (("~/My Music", "export GT5_MUSIC_DIR=~/'My Music'"), ("~/Music", "export GT5_MUSIC_DIR=~/Music"),
+                            ("~", "export GT5_MUSIC_DIR=~")):
+            self.m.choose("GT5_MUSIC_DIR", typed)
+            self.assertIn(line + "\n", self.file())
+            self.assertEqual(self.reload().value("GT5_MUSIC_DIR"), (typed, "file"))
+            if BASH:
+                out = subprocess.run([BASH, "-c", '. ./settings.sh; printf "%s" "$GT5_MUSIC_DIR"'], cwd=self.dir,
+                                     capture_output=True, env=dict(os.environ, HOME="/home/deck")).stdout.decode("utf-8")
+                self.assertEqual(out, "/home/deck" + typed[1:])
+        self.m.choose("GT5_MUSIC_DIR", "/a/~b")                # a ~ further on is the folder's own name
+        self.assertIn("export GT5_MUSIC_DIR='/a/~b'\n", self.file())
+
+    def test_change_made_elsewhere_is_kept(self):
+        m = self.reload()
+        m.choose("LD_ANISO", "4")
+        with open(os.path.join(self.dir, "settings.sh"), "a", encoding="utf-8") as f:
+            f.write("export GT5_PRESET=deck\n")                # setup.sh --deck while the menu is open
+        m.choose("LD_ANISO", "8")
+        self.assertIn("export GT5_PRESET=deck\n", self.file())
+
+    def test_number_text(self):
+        row = {"min": 0, "max": 100, "decimals": 0}
+        self.assertEqual(sm.number_text(row, "150"), "100")
+        self.assertEqual(sm.number_text(row, " 42 "), "42")
+        self.assertEqual(sm.number_text(row, ""), "")
+        for bad in ("abc", "inf", "nan", "-inf"):
+            self.assertIsNone(sm.number_text(row, bad), bad)
+        self.assertEqual(sm.number_text({"min": 0, "max": 5, "decimals": 1}, "2,5"), "2.5")
+
+
 class DeckTest(Scratch):
     def test_deck_block_values_and_own_wins(self):
         self.m.choose("GT5_PRESET", "deck")
@@ -244,6 +302,28 @@ class PadTest(unittest.TestCase):
         self.assertEqual(p.event(self.ev(32767, 2, 1)), "down")      # left stick
         self.assertEqual(p.event(self.ev(1, 1, 14)), "down")         # D-pad as buttons
 
+    def test_buttons_by_what_the_driver_says(self):
+        # joydev numbers buttons in key-code order; JSIOCGBTNMAP gives the codes (linux/input-event-codes.h)
+        xpad = [0x130, 0x131, 0x133, 0x134, 0x136, 0x137, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e,
+                0x2c0, 0x2c1, 0x2c2, 0x2c3]                           # Steam Input / xpad, D-pad as buttons
+        dualsense = [0x130, 0x131, 0x133, 0x134, 0x136, 0x137, 0x138, 0x139, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e]
+        deck = [0x130, 0x131, 0x133, 0x134, 0x136, 0x137, 0x138, 0x139, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e,
+                0x220, 0x221, 0x222, 0x223]                           # hid-steam: the D-pad as BTN_DPAD_*
+        self.assertEqual(sm.Pad.buttons(xpad), sm.Pad.FIXED)
+        ds = sm.Pad.buttons(dualsense)
+        self.assertEqual((ds.get(0), ds.get(1), ds.get(9)), ("enter", "back", "quit"))   # cross, circle, options
+        self.assertNotIn(7, ds)                                       # R2 doesn't quit
+        self.assertNotIn(11, ds)                                      # L3 doesn't move
+        dk = sm.Pad.buttons(deck)
+        self.assertEqual([dk.get(i) for i in (9, 13, 14, 15, 16)], ["quit", "up", "down", "left", "right"])
+        self.assertNotIn(7, dk)
+        generic = [0x120, 0x121, 0x122, 0x123, 0x124, 0x125, 0x126, 0x127, 0x128, 0x129]   # BTN_TRIGGER ...
+        self.assertEqual(sm.Pad.buttons(generic), sm.Pad.FIXED)
+        self.assertEqual(sm.Pad.buttons(None), sm.Pad.FIXED)
+        p = sm.Pad(paths=[])
+        self.assertEqual(p.event(self.ev(1, 1, 7), ds), None)
+        self.assertEqual(p.event(self.ev(1, 1, 9), ds), "quit")
+
 
 class PlainMenuTest(Scratch):
     def test_pick_frame_rate(self):
@@ -263,6 +343,36 @@ class PlainMenuTest(Scratch):
         answers = iter([str(pages.index("display") + 1), str(rows.index("LD_AA") + 1), "2", "", "q"])
         sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=lambda s: None).run()
         self.assertFalse(os.path.exists(os.path.join(self.dir, "settings.sh")))
+
+    def name_prompt(self, last):
+        """The Game page's Player name row, then `last` at its value prompt (a text, or an exception to raise)."""
+        self.m.choose("PS3_USER_NAME", "Kaz")
+        pages = [p["id"] for p in TABLE["pages"]]
+        rows = [it["key"] for it in TABLE["pages"][pages.index("game")]["items"] if "key" in it]
+        answers = [str(pages.index("game") + 1), str(rows.index("PS3_USER_NAME") + 1), last]
+
+        def inp(prompt):
+            a = answers.pop(0) if answers else "q"
+            if isinstance(a, type) and issubclass(a, BaseException):
+                raise a()
+            return a
+        sm.PlainMenu(self.m, self.t, inp=inp, out=lambda s: None).run()
+        return self.reload().value("PS3_USER_NAME")[0]
+
+    def test_value_prompt_end_of_input_keeps(self):
+        self.assertEqual(self.name_prompt(EOFError), "Kaz")      # Ctrl-D: was written as the name "q"
+
+    def test_value_prompt_esc_keeps(self):
+        self.assertEqual(self.name_prompt("\x1b"), "Kaz")        # "Esc: keep it as it is": was an empty name
+
+    def test_value_prompt_number_clamped(self):
+        pages = [p["id"] for p in TABLE["pages"]]
+        ctl = [it for it in TABLE["pages"][pages.index("controls")]["items"] if "key" in it]
+        n = [it["key"] for it in ctl].index("PAD_RUMBLE_STRENGTH")
+        answers = iter([str(pages.index("controls") + 1), str(n + 1), "100000", "", "q"])
+        sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=lambda s: None).run()
+        self.assertEqual(self.m.value("PAD_RUMBLE_STRENGTH")[0], sm.number_text(ctl[n], "100000"))
+        self.assertNotIn("100000", self.file())
 
 
 class FakeCurses:
@@ -355,6 +465,52 @@ class CursesMenuTest(Scratch):
                 keys += [10] + [c.KEY_DOWN] * 80 + [27, c.KEY_DOWN]
             self.run_keys(keys + [ord("q")], lang=code, h=14, w=50)
 
+    def test_typing_with_a_controller_connected(self):
+        # With a controller the menus wait 100 ms for a key; curses' get_wch raises "no input" when that time runs out
+        # (getch returns -1). Typing a value must not end the program.
+        class TimedScreen(FakeScreen):
+            ms = -1
+
+            def timeout(self, ms):
+                self.ms = ms
+
+            def get_wch(self):
+                if self.ms >= 0:
+                    raise FakeCurses.error("no input")
+                return FakeScreen.get_wch(self)
+
+        class OnePad:
+            fds = [99]
+
+            def poll(self):
+                return []
+        c = FakeCurses()
+        pages = [p["id"] for p in TABLE["pages"]]
+        game = TABLE["pages"][pages.index("game")]["items"]
+        keyed = [i for i, it in enumerate(game) if "key" in it]
+        down = keyed.index(next(i for i in keyed if game[i]["key"] == "PS3_USER_NAME"))
+        scr = TimedScreen([c.KEY_DOWN] * pages.index("game") + [10] + [c.KEY_DOWN] * down + [10] + list("Kaz") +
+                          [10, 27, ord("q")])
+        menu = sm.CursesMenu(self.m, self.t, c, OnePad())
+        menu.run(scr)
+        self.assertIn("export PS3_USER_NAME=Kaz", self.file())
+        self.assertEqual(scr.ms, 100)                             # the menus' own wait is back afterwards
+
+    def test_terminal_that_cannot_show_the_letters(self):
+        # LC_ALL=C: curses encodes as ASCII, and addstr raises UnicodeEncodeError on "…", "°", Chinese ...
+        class AsciiScreen(FakeScreen):
+            def addstr(self, y, x, s, attr=0):
+                s.encode("ascii")
+                FakeScreen.addstr(self, y, x, s, attr)
+        c = FakeCurses()
+        for code in ("zh", "fr"):
+            keys = []
+            for i in range(len(TABLE["pages"])):
+                keys += [10] + [c.KEY_DOWN] * 80 + [27, c.KEY_DOWN]
+            scr = AsciiScreen(keys + [ord("q")])
+            sm.CursesMenu(self.m, sm.Texts(TABLE, code, os.path.join(GT5, "lang")), c).run(scr)
+            self.assertTrue(any("?" in line for f in scr.frames for line in f))
+
     def test_language_row_redraws(self):
         c = FakeCurses()
         langs = [x for x, _ in TABLE["langs"]]
@@ -380,6 +536,34 @@ class CommandLineTest(Scratch):
         self.assertIn("GT5_SPEED", r.stdout)
         r = self.run_cli("--deck", "off")
         self.assertNotIn("GT5_PRESET", self.file())
+        before = self.file()
+        for bad in ("BAD-NAME=1", "GT5 SPEED=1", "PS3_USER_NAME=a\nb"):
+            r = self.run_cli("--set", bad)
+            self.assertEqual(r.returncode, 2, bad)
+        self.assertEqual(self.file(), before)
+
+    def test_terminal_curses_cannot_drive(self):
+        # TERM=xterm-kitty over ssh, no terminfo for it: curses' setupterm fails before anything is drawn
+        from unittest import mock
+
+        class FakeMod:
+            class error(Exception):
+                pass
+
+            @staticmethod
+            def wrapper(fn):
+                raise FakeMod.error("setupterm: could not find terminal")
+        import io
+
+        class Tty(io.StringIO):
+            def isatty(self):
+                return True
+        real_pad, out = sm.Pad, Tty()
+        with mock.patch.dict(sys.modules, {"curses": FakeMod}), mock.patch.object(sys, "stdin", Tty("")), \
+                mock.patch.object(sys, "stdout", out), mock.patch.object(sm, "Pad", lambda: real_pad(paths=[])):
+            self.assertEqual(sm.main(["--gt5", self.dir]), 0)
+        self.assertIn("could not find terminal", out.getvalue())
+        self.assertIn("GT5 Recomp", out.getvalue())                    # the numbered menus came up
 
     def test_plain_menu_without_a_terminal(self):
         r = subprocess.run([sys.executable, os.path.join(GT5, "linux", "settings_menu.py"), "--gt5", self.dir],
