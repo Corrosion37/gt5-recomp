@@ -7,6 +7,43 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 19 Dec 2026
+
+🏷️ Released as **v0.1.264**
+
+🧱 **Fewer short stutters while the game loads textures** (#157, gaznik80; JohnnyGusta, LeshaSche)
+- On DirectX 12 every texture got its own piece of graphics card memory from the driver, which takes about half a millisecond each in the logs players sent. At Madrid 1,118 of them in five seconds cost 511 ms. Textures now come out of larger blocks that are made once and used again.
+- Vulkan already works this way.
+- `LD_TEX_POOL=0` brings the old way back.
+- Checked here with a test program on an RTX 4070 Ti SUPER: 9,093 textures made, 4,900 read back, none wrong, 0.02 ms each instead of 0.25 ms. Not tried in a game.
+
+🖥️ **Graphics stops on slower cards at high resolution** (#176, LeshaSche)
+- While a new shader is being made, the port can draw with a general stand-in shader, which is slow on older cards. On a GTX 1070 at 5120x2880 one frame took so long that Windows reset the card. The stand-in is now only used as far as the card can draw it in time: fast cards keep it as it was, and slower ones at high resolution leave the object out for a moment instead.
+- If a card still stops in one of those draws, the next 20 starts go without the stand-in and the log says so.
+- `LD_STANDIN_BUDGET=0` takes the limit away.
+- The estimate comes from the report's numbers. Not tried on a slow card.
+
+☀️ **The flickering glow around the sun on AMD cards** (Suzuka, Laguna Seca; JohnnyGusta)
+- The sky and the glow lie at exactly the same distance, and AMD cards round that differently, so single pieces of the glow were missing in every frame. That sky is now drawn a tiny bit further back, on DirectX 12 and Vulkan.
+- `LD_SKY_TIE=0` puts it back.
+- Not tried on an AMD card, to be confirmed by players.
+
+🌳 **Shadows on the track no longer switch between two looks** (JohnnyGusta)
+- The sharp tree and fence shadows he caught between the flickers are not what the game draws on the road. The game leaves them off the track on purpose, as the track has soft shadows of its own, and only puts them on the cars.
+- With **Sun shadows redrawn** or **Far shadows redrawn** set to anything but every frame, the port sometimes let them through and sometimes not, which looked like flicker. With those settings they are now on the track in every frame.
+- New, off by default: **Scenery shadows on the track** (launcher **Display**, F1 menu Display) gives that look at any rate, with no extra drawing. `PS3_TRACK_SHADOWS=1` in `settings.bat`.
+- The shadows of moving cars still jump a little at low redraw rates.
+- Checked here with a test program on the code of five game versions (25 of 25 each). Not tried in a game, to be confirmed by players.
+
+🎡 **Set up wheel and pedals no longer takes the launcher down** (#177, WhisperST13)
+- The launcher now reads controllers in a small helper. If a controller's driver crashes, only the helper stops: that controller is left out and named in the launcher's log, and the window stays open.
+- Any other error in the launcher now shows one plain message, and the launcher stays open.
+- Checked here with a stand-in that crashes while opening, reading, looking for controllers and pushing the wheel: the window stayed open each time. Not tried with the controller from the report.
+
+📳 **Suspension for haptic pads and shakers** (Sgt. Bilko)
+- **Send car data to other programs** in the DiRT Rally format now fills the suspension too. It's an estimate from how the car's body moves over bumps and kerbs, the same for all four wheels.
+- Not tried with a pad.
+
 ## 18 Dec 2026
 
 🏷️ Released as **v0.1.263**

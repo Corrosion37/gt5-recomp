@@ -1354,11 +1354,40 @@ void putf(unsigned char* p, float f)
     put32(p, u);
 }
 
+// [bounce] (Sgt. Bilko, Discord 19 Dec 2026: an HF8 pad gets everything but the suspension.) GT5 keeps no plain
+// number for how far a spring is pressed, but it has the body's own speed up and down: what is left of it without
+// the slow part (hills, the grade of the road: two 0.1 s high-passes) is the body moving on its springs over bumps and
+// kerbs. Its speed in mm/s and, added up and let back to the middle, its travel in mm; one number for all four wheels.
+struct BodyBounce {
+    double t = 0.0;                 // the state's time, 0 = none yet
+    float up = 0.0f, once = 0.0f, fast = 0.0f;   // m/s: as read, after the first high-pass, after both
+    float travel = 0.0f;            // m
+};
+void body_bounce(BodyBounce& b, const Gt5CarState& st, float* travel_mm, float* speed_mms)
+{
+    const float up = (st.valid & GT5T_VELOCITY) ? st.vel[1] : 0.0f;
+    const double gap = st.host_time - b.t;
+    if (b.t == 0.0 || gap <= 0.0 || gap > 0.2 || !(st.valid & GT5T_VELOCITY) || fabsf(up - b.up) > 8.0f) {
+        b.once = b.fast = b.travel = 0.0f;   // the first one, a pause, or the car was put somewhere else
+    } else {
+        const float dt = (float)gap, keep = 0.1f / (0.1f + dt);
+        const float once = keep * (b.once + up - b.up);
+        b.fast = keep * (b.fast + once - b.once);
+        b.once = once;
+        b.travel = (b.travel + b.fast * dt) * (0.25f / (0.25f + dt));
+    }
+    b.t = st.host_time;
+    b.up = up;
+    *speed_mms = fminf(fmaxf(b.fast * 1000.0f, -3000.0f), 3000.0f);
+    *travel_mm = fminf(fmaxf(b.travel * 1000.0f, -150.0f), 150.0f);
+}
+
 // The DiRT Rally / DiRT Rally 2.0 "extradata 3" packet: 66 floats. What the game doesn't give stays zero (the
-// car's place on the track and which way it points, suspension, tyres). [wheels] The wheels' speeds (25..28: rear
+// car's place on the track and which way it points, tyres). Suspension travel and speed (17..20, 21..24): the
+// estimate above. [wheels] The wheels' speeds (25..28: rear
 // left, rear right, front left, front right, m/s) once read_wheels has checked them against the car's speed on a
 // straight; zero before. As speeds, like f[7].
-int build_dirt(const Gt5CarState& st, double session_s, int top_gear, unsigned char* out)
+int build_dirt(const Gt5CarState& st, double session_s, int top_gear, BodyBounce& bounce, unsigned char* out)
 {
     float f[66];
     memset(f, 0, sizeof f);
@@ -1370,6 +1399,9 @@ int build_dirt(const Gt5CarState& st, double session_s, int top_gear, unsigned c
     if (st.valid & GT5T_VELOCITY) { f[8] = st.vel[0]; f[9] = st.vel[1]; f[10] = st.vel[2]; }
     f[11] = 1.0f;                           // "right" and "forward": a level car pointing along z, so that a
     f[16] = 1.0f;                           // program that divides by their length has something
+    body_bounce(bounce, st, &f[17], &f[21]);   // [bounce]
+    f[18] = f[19] = f[20] = f[17];
+    f[22] = f[23] = f[24] = f[21];
     if (st.valid & GT5T_WHEELS) {   // [wheels]
         f[25] = fabsf(st.wheel_ms[2]); f[26] = fabsf(st.wheel_ms[3]);
         f[27] = fabsf(st.wheel_ms[0]); f[28] = fabsf(st.wheel_ms[1]);
@@ -1591,6 +1623,7 @@ void sender()
                 }
             }
         }
+        static BodyBounce bounce;   // [bounce] this thread's only
         Gt5CarState st;
         if (!gt5_car_state_read(&st)) {
             if (last_seq && now_seconds() - last_sent > 5.0) { last_seq = 0; top_gear = 0; }   // the next drive starts at 0
@@ -1621,7 +1654,7 @@ void sender()
                 sent = true;
             }
         } else {
-            const int n = fmt == FMT_DIRT ? build_dirt(st, now - session_start, top_gear, pkt)
+            const int n = fmt == FMT_DIRT ? build_dirt(st, now - session_start, top_gear, bounce, pkt)
                                           : build_outgauge(st, now - session_start, pkt);
             // #94: the send's result was not looked at, so "the first packet went out" was said even when Windows
             // turned the packet down (a firewall, an address on no network here): one line with the error instead.

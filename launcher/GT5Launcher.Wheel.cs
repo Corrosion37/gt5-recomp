@@ -12,8 +12,11 @@
 // and force feedback over them (so those two are changed in the profile when it has them).
 // "Back to how it was" puts every switch and profile file back as they were when the window opened.
 // Force feedback is only ever sent when the player presses Test: a gentle push one way, then the other.
+// DirectInput runs in a helper process, never in the launcher ([wheelreader] below): a wheel driver that fails can't
+// close the launcher (#177).
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
@@ -98,10 +101,17 @@ namespace Gt5Launcher
         public bool Ok;              // the last read worked
         public int[] Rest;           // where the axes rest: the first reading that isn't every axis in the middle (as the game)
         public bool Made;            // made up (the screenshot, the tests): never opened
+        public bool Skipped;         // [wheelreader] reading it stopped the helper, so it is listed and left alone
         public string VidPid { get { return string.Format("{0:x4}:{1:x4}", Vid, Pid); } }
         public bool Driving { get { return (Type & 0xFF) == 0x16; } }
         public bool Gamepad { get { return (Type & 0xFF) == 0x15; } }
         public override string ToString() { return Name; }
+        // What a newer list says of the same controller (its readings and its rest stay).
+        public void Take(DiDevice n)
+        {
+            Name = n.Name; Vid = n.Vid; Pid = n.Pid; Type = n.Type; FF = n.FF; Skipped = n.Skipped; Buttons = n.Buttons; Povs = n.Povs;
+            Array.Copy(n.Present, Present, 8); Array.Copy(n.AxisName, AxisName, 8);
+        }
     }
 
     static class DInput
@@ -112,7 +122,7 @@ namespace Gt5Launcher
 
         public const int StateSize = 176;   // DIJOYSTATE2 up to its buttons: 8 axes, 4 POVs, 128 buttons
         public static readonly string[] AxisNames = { "X", "Y", "Z", "RX", "RY", "RZ", "S0", "S1" };
-        static IDirectInput8W di;            // made and used on the window's (UI) thread only
+        static IDirectInput8W di;            // made and used in the helper only, on its one thread ([wheelreader])
         static IntPtr format, state;
         public static string Error = "";
 
@@ -348,6 +358,355 @@ namespace Gt5Launcher
                 Marshal.FreeHGlobal(axes); Marshal.FreeHGlobal(dir); Marshal.FreeHGlobal(prm);
                 if (eff != IntPtr.Zero) Marshal.FreeHGlobal(eff);
             }
+        }
+    }
+
+    // ---- The controllers are read in a process of their own ([wheelreader], #177) ------------------------------------
+    // A wheel's own driver runs inside whichever program reads the wheel, and a driver that fails takes that program
+    // with it: for WhisperST13 the launcher closed each time this window opened (v0.1.263). So the window never calls
+    // DirectInput itself. GT5Launcher.exe --wheel-reader (WheelReaderHost) does, with no window, and writes what it
+    // reads as lines; WheelReader is the window's side of it. When the helper stops, launcher.log names its exit code
+    // and the device it was at, that device is left out, and a new helper reads the others.
+    //
+    // The helper's lines (UTF-8, tabs between the fields):
+    //   at <scan|open|read|push> <instance> <vid:pid "name">    what it is about to do, sent before it does it
+    //   err <text>                                             DirectInput didn't start
+    //   dev <instance> <vid> <pid> <type> <ff> <skipped> <buttons> <povs> <axes present, 8 bits> <8 axis names, |> <name>
+    //   list                                                   the dev lines since the last "list" are every controller
+    //   s <instance> <ok> <8 axes,> <4 hats,> <128 buttons, hex>
+    //   pushed <result>                                        Test's push has ended ("" = it went)
+    // The window's lines: push <instance> <percent>. The end of its input ends the helper.
+    static class WheelReaderHost
+    {
+        [DllImport("kernel32.dll")] static extern uint SetErrorMode(uint mode);
+        static StreamWriter o;
+        static IntPtr hwnd;
+        static readonly List<DiDevice> devs = new List<DiDevice>();
+        static readonly Dictionary<Guid, string> sent = new Dictionary<Guid, string>();
+        static readonly Queue<string> cmds = new Queue<string>();
+        static readonly List<string> skip = new List<string>();
+        static bool slow, listed;                   // slow: one new controller every 2 s, after a stop nobody could place
+        static string newest = "\t";                // the controller opened last (instance, name), for "at read"
+        static string error = "";
+        static DateTime nextScan = DateTime.MinValue, nextAll = DateTime.MinValue;
+
+        public static void Run(string[] args)
+        {
+            SetErrorMode(0x0001 | 0x0002);          // a stop here shows no Windows box: the window says it in its own words
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+            for (int i = 1; i < args.Length; i++)
+                if (args[i] == "slow") slow = true; else skip.Add(args[i].ToLowerInvariant());
+            o = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false));
+            o.NewLine = "\n";
+            var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
+            var t = new Thread(delegate()
+            {
+                try { string l; while ((l = input.ReadLine()) != null) lock (cmds) cmds.Enqueue(l); } catch { }
+                Environment.Exit(0);                // the window has closed (or the launcher is gone)
+            });
+            t.IsBackground = true;
+            t.Start();
+            var f = new Form();                     // never shown: DirectInput wants a window of this process
+            hwnd = f.Handle;
+            var tick = new System.Windows.Forms.Timer { Interval = 30 };
+            tick.Tick += delegate { Tick(); };
+            tick.Start();
+            Application.Run();
+            GC.KeepAlive(f);
+        }
+
+        static string Clean(string s) { return Regex.Replace(s ?? "", @"[\x00-\x1F|]", " ").Trim(); }
+        static string Label(DiDevice d) { return d.Inst.ToString("D") + "\t" + d.VidPid + " \"" + Clean(d.Name) + "\""; }
+        static void Send(string line)
+        {
+            try { o.WriteLine(line); o.Flush(); } catch { Environment.Exit(0); }
+        }
+        static void At(string what, string who) { Send("at\t" + what + "\t" + who); }
+
+        static void Tick()
+        {
+            for (;;)
+            {
+                string c = null;
+                lock (cmds) if (cmds.Count > 0) c = cmds.Dequeue();
+                if (c == null) break;
+                Command(c.TrimStart('\uFEFF'));
+            }
+            if (DateTime.Now >= nextScan)
+            {
+                // DirectInput's look for controllers takes a second or more on some PCs (some USB devices' drivers): the
+                // next look waits 20 times as long as this one took (2 s at least, 30 s at most).
+                var t0 = DateTime.UtcNow;
+                Scan();
+                nextScan = DateTime.Now.AddSeconds(Math.Max(2.0, Math.Min(30.0, (DateTime.UtcNow - t0).TotalSeconds * 20)));
+            }
+            bool all = DateTime.Now >= nextAll;
+            if (all) nextAll = DateTime.Now.AddSeconds(1);
+            var sb = new StringBuilder();
+            foreach (var d in devs)
+            {
+                if (d.Skipped) continue;
+                DInput.Read(d);
+                string line = StateLine(d), was;
+                if (!all && sent.TryGetValue(d.Inst, out was) && was == line) continue;
+                sent[d.Inst] = line;
+                sb.Append(line).Append('\n');
+            }
+            if (sb.Length > 0) { try { o.Write(sb.ToString()); o.Flush(); } catch { Environment.Exit(0); } }
+        }
+
+        static string StateLine(DiDevice d)
+        {
+            var hex = new StringBuilder(32);
+            for (int i = 0; i < 128; i += 4)
+                hex.Append("0123456789abcdef"[(d.Btn[i] ? 1 : 0) | (d.Btn[i + 1] ? 2 : 0) | (d.Btn[i + 2] ? 4 : 0) | (d.Btn[i + 3] ? 8 : 0)]);
+            return "s\t" + d.Inst.ToString("D") + "\t" + (d.Ok ? "1" : "0") + "\t" + Join(d.Axis) + "\t" + Join(d.Pov) + "\t" + hex;
+        }
+        static string Join(int[] v)
+        {
+            var s = new string[v.Length];
+            for (int i = 0; i < v.Length; i++) s[i] = v[i].ToString(CultureInfo.InvariantCulture);
+            return string.Join(",", s);
+        }
+
+        static void Scan()
+        {
+            At("scan", "\t");
+            var now = DInput.Enumerate();
+            if (DInput.Error != error) { error = DInput.Error; Send("err\t" + Clean(error)); }
+            bool changed = !listed || now.Count != devs.Count;
+            if (!changed) for (int i = 0; i < now.Count; i++) if (now[i].Inst != devs[i].Inst) changed = true;
+            if (changed)
+            {
+                var keep = new Dictionary<Guid, DiDevice>();
+                foreach (var d in devs) keep[d.Inst] = d;
+                devs.Clear();
+                bool opened = false;
+                foreach (var n in now)
+                {
+                    DiDevice d;
+                    if (keep.TryGetValue(n.Inst, out d)) { keep.Remove(n.Inst); devs.Add(d); continue; }
+                    if (slow && opened) continue;   // the next look takes it
+                    if (skip.Contains(n.Inst.ToString("D"))) { n.Skipped = true; devs.Add(n); continue; }
+                    At("open", Label(n));
+                    DInput.Open(n, hwnd);
+                    newest = Label(n);
+                    opened = true;
+                    devs.Add(n);
+                }
+                foreach (var gone in keep.Values) { DInput.Close(gone); sent.Remove(gone.Inst); }
+                foreach (var d in devs)
+                {
+                    string bits = "";
+                    for (int a = 0; a < 8; a++) bits += d.Present[a] ? "1" : "0";
+                    var names = new string[8];
+                    for (int a = 0; a < 8; a++) names[a] = Clean(d.AxisName[a]);
+                    Send(string.Join("\t", new[] { "dev", d.Inst.ToString("D"), d.Vid.ToString(CultureInfo.InvariantCulture), d.Pid.ToString(CultureInfo.InvariantCulture),
+                         d.Type.ToString(CultureInfo.InvariantCulture), d.FF ? "1" : "0", d.Skipped ? "1" : "0", d.Buttons.ToString(CultureInfo.InvariantCulture),
+                         d.Povs.ToString(CultureInfo.InvariantCulture), bits, string.Join("|", names), Clean(d.Name) }));
+                }
+                Send("list");
+                listed = true;
+                nextAll = DateTime.MinValue;
+            }
+            At("read", newest);
+        }
+
+        static void Command(string c)
+        {
+            string[] w = c.Split('\t');
+            if (w.Length < 3 || w[0] != "push") return;
+            foreach (var d in devs)
+                if (d.Inst.ToString("D") == w[1] && !d.Skipped)
+                {
+                    int pct;
+                    if (!int.TryParse(w[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out pct)) pct = 3;
+                    At("push", Label(d));
+                    string r = DInput.Push(d, hwnd, pct);
+                    Send("pushed\t" + Clean(r));
+                    At("read", newest);
+                    return;
+                }
+            Send("pushed\tnofx");
+        }
+    }
+
+    // The window's side: starts the helper, keeps what it last said, starts another when it stops.
+    class WheelReader
+    {
+        public static string ExeForTest;            // the tests' stand-in for the helper
+        const int MaxStops = 5;                     // after that many stops the window gives up reading
+        readonly Action<string> log;
+        readonly object gate = new object();
+        readonly Dictionary<Guid, DiDevice> last = new Dictionary<Guid, DiDevice>();   // the newest readings, under gate
+        readonly List<string> skip = new List<string>();
+        readonly AutoResetEvent pushed = new AutoResetEvent(false);
+        List<DiDevice> list = new List<DiDevice>();
+        volatile int listNo;
+        volatile bool closing, failed;
+        volatile string error = "";
+        string pushResult = "";
+        Process proc;                               // under gate
+        string atWhat = "", atInst = "", atName = "";
+        int stops;
+
+        public WheelReader(Action<string> log) { this.log = log; }
+        public int ListNo { get { return listNo; } }        // 0 = nothing listed yet; changes with every new list
+        public bool Failed { get { return failed; } }
+        public string Error { get { return error; } }
+
+        public void Start()
+        {
+            var t = new Thread(Work);
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        public void Stop()
+        {
+            closing = true;
+            Process p;
+            lock (gate) p = proc;
+            pushed.Set();
+            if (p == null) return;
+            try { p.StandardInput.Close(); } catch { }
+            try { if (!p.WaitForExit(700)) p.Kill(); } catch { }
+        }
+
+        void Work()
+        {
+            while (!closing && !failed)
+            {
+                Process p = null;
+                int code = 0;
+                atWhat = "start"; atInst = atName = "";
+                try
+                {
+                    string args = "--wheel-reader" + (stops > 0 ? " slow" : "");
+                    foreach (string s in skip) args += " " + s;
+                    var si = new ProcessStartInfo(ExeForTest ?? typeof(WheelReader).Assembly.Location, args);
+                    si.UseShellExecute = false; si.CreateNoWindow = true;
+                    si.RedirectStandardInput = true; si.RedirectStandardOutput = true;
+                    si.StandardOutputEncoding = new UTF8Encoding(false);
+                    p = Process.Start(si);
+                    lock (gate) proc = p;
+                    if (closing) { Stop(); return; }
+                    var next = new List<DiDevice>();
+                    string l;
+                    while ((l = p.StandardOutput.ReadLine()) != null)
+                    {
+                        try { Line(l, next); } catch (Exception e) { if (!closing) log("wheel window: a line of the controller reader wasn't understood (" + e.Message + ")"); }
+                    }
+                    p.WaitForExit();
+                    code = p.ExitCode;
+                }
+                catch (Exception e)
+                {
+                    if (closing) return;
+                    log("wheel window: the controller reader didn't run: " + e.Message);
+                    failed = true;
+                    lock (gate) { proc = null; }
+                    pushed.Set();
+                    return;
+                }
+                lock (gate) { proc = null; foreach (var d in last.Values) d.Ok = false; }
+                if (closing) return;
+                stops++;
+                // Blamed: the controller it was opening, or, when it opens them one at a time, the newest one it read.
+                bool leave = atInst != "" && (atWhat == "open" || (atWhat == "read" && stops > 1)) && !skip.Contains(atInst);
+                if (leave) skip.Add(atInst);
+                log("wheel window: the controller reader stopped by itself (exit code 0x" + code.ToString("X8") + ") at \"" + atWhat + "\"" +
+                    (atName != "" ? ", " + (atWhat == "read" ? "the controller opened last: " : "") + atName : "") + (leave ? "; that controller is left out" : ""));
+                pushResult = "stopped";
+                pushed.Set();
+                if (stops >= MaxStops) { failed = true; return; }
+                for (int i = 0; i < 5 && !closing; i++) Thread.Sleep(100);
+            }
+        }
+
+        void Line(string l, List<DiDevice> next)
+        {
+            string[] w = l.Split('\t');
+            if (w[0] == "at" && w.Length >= 4) { atWhat = w[1]; atInst = w[2]; atName = w[3]; return; }
+            if (w[0] == "err" && w.Length >= 2) { error = w[1]; return; }
+            if (w[0] == "pushed") { pushResult = w.Length > 1 ? w[1] : ""; pushed.Set(); return; }
+            if (w[0] == "dev" && w.Length >= 12)
+            {
+                var d = new DiDevice();
+                d.Inst = new Guid(w[1]);
+                d.Vid = Num(w[2]); d.Pid = Num(w[3]); d.Type = Num(w[4]);
+                d.FF = w[5] == "1"; d.Skipped = w[6] == "1";
+                d.Buttons = Num(w[7]); d.Povs = Num(w[8]);
+                string[] names = w[10].Split('|');
+                for (int a = 0; a < 8; a++) { d.Present[a] = a < w[9].Length && w[9][a] == '1'; d.AxisName[a] = a < names.Length ? names[a] : ""; }
+                d.Name = w[11];
+                next.Add(d);
+                return;
+            }
+            if (w[0] == "list")
+            {
+                lock (gate)
+                {
+                    list = new List<DiDevice>(next);
+                    var ids = new Dictionary<Guid, bool>();
+                    foreach (var d in next) { ids[d.Inst] = true; if (!last.ContainsKey(d.Inst)) last[d.Inst] = new DiDevice(); }
+                    foreach (var g in new List<Guid>(last.Keys)) if (!ids.ContainsKey(g)) last.Remove(g);
+                }
+                next.Clear();
+                listNo++;
+                return;
+            }
+            if (w[0] == "s" && w.Length >= 6)
+            {
+                lock (gate)
+                {
+                    DiDevice d;
+                    if (!last.TryGetValue(new Guid(w[1]), out d)) return;
+                    string[] ax = w[3].Split(','), pv = w[4].Split(',');
+                    for (int a = 0; a < 8 && a < ax.Length; a++) d.Axis[a] = Num(ax[a]);
+                    for (int i = 0; i < 4 && i < pv.Length; i++) d.Pov[i] = Num(pv[i]);
+                    for (int i = 0; i < 128 && i / 4 < w[5].Length; i++) d.Btn[i] = (Convert.ToInt32(w[5].Substring(i / 4, 1), 16) & (1 << (i % 4))) != 0;
+                    d.Ok = w[2] == "1";
+                }
+            }
+        }
+        static int Num(string s) { int v; return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out v) ? v : 0; }
+
+        // The controllers of the newest list, each a copy of its own for the window.
+        public List<DiDevice> Devices()
+        {
+            lock (gate) return new List<DiDevice>(list);
+        }
+
+        // The newest reading of d into d.
+        public bool Read(DiDevice d)
+        {
+            if (d.Made) return d.Ok;
+            lock (gate)
+            {
+                DiDevice n;
+                if (d.Skipped || !last.TryGetValue(d.Inst, out n) || !n.Ok) { d.Ok = false; return false; }
+                Array.Copy(n.Axis, d.Axis, 8); Array.Copy(n.Pov, d.Pov, 4); Array.Copy(n.Btn, d.Btn, 128);
+                d.Ok = true;
+            }
+            if (d.Rest == null) WheelMath.TakeRest(d);
+            return true;
+        }
+
+        // Test's push (DInput.Push, in the helper): waits for its end.
+        public string Push(DiDevice d, int pct)
+        {
+            Process p;
+            lock (gate) p = proc;
+            if (p == null || d.Skipped) return "stopped";
+            pushed.Reset();
+            try
+            {
+                p.StandardInput.WriteLine("push\t" + d.Inst.ToString("D") + "\t" + pct.ToString(CultureInfo.InvariantCulture));
+                p.StandardInput.Flush();
+            }
+            catch { return "stopped"; }
+            return pushed.WaitOne(6000) ? pushResult : "stopped";
         }
     }
 
@@ -805,7 +1164,9 @@ namespace Gt5Launcher
         string profFile = "";                  // the profile the game takes for the wheel ("" = none)
         Dictionary<string, string> prof;      // its lines
         PedalRead[] reads = { new PedalRead(), new PedalRead(), new PedalRead() };
-        DateTime nextScan = DateTime.MinValue;
+        readonly WheelReader reader;           // null in the screenshot
+        int listSeen;                          // the reader's list shown now (0: none yet)
+        bool readEnded;
         bool quiet;
         string rangePick, ffbPick;             // the rotation / force feedback strength the player picked in this window (null: none)
         int waiting = -1, gearStep;           // a part waiting to be moved: 0 steering, 1-3 pedals, 4 shifter, 5 handbrake
@@ -922,16 +1283,21 @@ namespace Gt5Launcher
                 if (e.KeyCode == System.Windows.Forms.Keys.Escape && waiting >= 0) { e.Handled = true; e.SuppressKeyPress = true; StopWait(T.Get("ww.cancelled")); }
             };
             Shown += delegate { try { int on = 1; DwmSetWindowAttribute(Handle, 20, ref on, 4); } catch { } };
-            if (shot) MadeUp();
+            if (shot) { MadeUp(); listSeen = 1; }
             Reread();
             Say(T.Get("ww.ready"));
             timer = new System.Windows.Forms.Timer { Interval = 30 };
             timer.Tick += delegate { Tick(); };
-            if (!shot) timer.Start();
+            if (!shot)
+            {
+                reader = new WheelReader(delegate(string line) { owner.WheelLog(line); });
+                reader.Start();
+                timer.Start();
+            }
             FormClosed += delegate
             {
                 timer.Stop();
-                foreach (var d in devs) DInput.Close(d);
+                if (reader != null) reader.Stop();
                 fSmall.Dispose(); fTiny.Dispose(); fBold.Dispose();
             };
         }
@@ -1128,7 +1494,8 @@ namespace Gt5Launcher
             using (var bar = new SolidBrush(Look.Blue))
             using (var line = new SolidBrush(Look.Line))
             {
-                if (d == null) { g.DrawString(devs.Count == 0 ? T.Get("ww.nodevices") : T.Get("ww.pick"), fSmall, dim, new RectangleF(12, 12, live.Width - 24, 60)); return; }
+                if (d == null) { if (listSeen != 0) g.DrawString(devs.Count == 0 ? T.Get("ww.nodevices") : T.Get("ww.pick"), fSmall, dim, new RectangleF(12, 12, live.Width - 24, 60)); return; }
+                if (d.Skipped) { g.DrawString(T.Get("ww.skipped"), fSmall, dim, new RectangleF(12, 12, live.Width - 24, 120)); return; }
                 if (!d.Ok) { g.DrawString(T.Get("ww.noread"), fSmall, dim, new RectangleF(12, 12, live.Width - 24, 60)); return; }
                 int y = 10;
                 for (int a = 0; a < 8; a++)
@@ -1220,43 +1587,29 @@ namespace Gt5Launcher
             }
         }
 
-        // ---- reading every 30 ms; looking for controllers every 2 s (one plugged in or out shows up) ----
+        // ---- showing every 30 ms what the helper read last ([wheelreader]); one plugged in or out shows up in its next list ----
         void Tick()
         {
-            if (DateTime.Now >= nextScan)
-            {
-                // DirectInput's look for controllers runs on this window's thread and takes a second or more on some PCs
-                // (some USB devices' drivers): then the window would stand still that long every 2 s. The next look
-                // waits 20 times as long as this one took (2 s at least, 30 s at most).
-                var t0 = DateTime.UtcNow;
-                Rescan();
-                double took = (DateTime.UtcNow - t0).TotalSeconds;
-                nextScan = DateTime.Now.AddSeconds(Math.Max(2.0, Math.Min(30.0, took * 20)));
-            }
+            if (reader.ListNo != listSeen) { listSeen = reader.ListNo; NewList(); }
             bool restNew = false;
-            foreach (var d in devs) { bool had = d.Rest != null; DInput.Read(d); if (!had && d.Rest != null) restNew = true; }
+            foreach (var d in devs) { bool had = d.Rest != null; reader.Read(d); if (!had && d.Rest != null) restNew = true; }
             if (restNew) Reread();   // a split or a middle-resting clutch is decided where the axes rest
+            if (reader.Failed && !readEnded) { readEnded = true; waiting = -1; Say(T.Get("ww.readend")); }
             if (waiting >= 0) Watch();
             live.Invalidate();
             foreach (var p in partSee) p.Invalidate();
         }
 
-        void Rescan()
+        void NewList()
         {
-            var now = DInput.Enumerate();
-            bool changed = now.Count != devs.Count;
-            if (!changed) for (int i = 0; i < now.Count; i++) if (now[i].Inst != devs[i].Inst) changed = true;
-            if (!changed) return;
             var keep = new Dictionary<Guid, DiDevice>();
             foreach (var d in devs) keep[d.Inst] = d;
             var next = new List<DiDevice>();
-            foreach (var n in now)
+            foreach (var n in reader.Devices())
             {
                 DiDevice d;
-                if (keep.TryGetValue(n.Inst, out d)) { keep.Remove(n.Inst); next.Add(d); }
-                else { DInput.Open(n, Handle); next.Add(n); }
+                if (keep.TryGetValue(n.Inst, out d)) { d.Take(n); next.Add(d); } else next.Add(n);
             }
-            foreach (var gone in keep.Values) DInput.Close(gone);
             var sel = list.SelectedItem as DiDevice;
             devs.Clear(); devs.AddRange(next);
             list.Items.Clear();
@@ -1266,7 +1619,7 @@ namespace Gt5Launcher
             if (at < 0 && wheel != null) at = devs.IndexOf(wheel);
             if (at < 0 && devs.Count > 0) at = 0;
             list.SelectedIndex = at;
-            if (devs.Count == 0 && waiting < 0) Say(DInput.Error != "" ? T.Get("ww.nodi") : T.Get("ww.nodevices"));
+            if (devs.Count == 0 && waiting < 0) Say(reader.Error != "" ? T.Get("ww.nodi") : T.Get("ww.nodevices"));
         }
 
         // ---- "Set": wait for that part to move ----
@@ -1456,13 +1809,14 @@ namespace Gt5Launcher
         {
             if (shot || wheel == null) return;
             if (owner.GameIsRunning()) { Say(T.Get("ww.gamerunning")); return; }
+            if (wheel.Skipped) { Say(T.Get("ww.skipped")); return; }
             // gentle: 15 % of the wheel's full force at most (a direct-drive base's full force is a lot), less with a lower strength
             int set, pct = 15;
             if (int.TryParse(Feel("PS3_WHEEL_FFB", "ffb"), out set)) pct = Math.Max(3, Math.Min(15, set * 15 / 100));
             if (set <= 0 && Feel("PS3_WHEEL_FFB", "ffb") != "") { Say(T.Get("ww.ffbzero")); return; }   // the game sends nothing then
             Say(T.Get("ww.testing")); status.Refresh();
-            string r = DInput.Push(wheel, Handle, pct);
-            Say(r == "" ? T.Get("ww.tested") : r == "busy" ? T.Get("ww.ffbbusy") : r == "nofx" ? T.Get("ww.nofx") : T.Get("ww.nofx") + " (" + r + ")");
+            string r = reader.Push(wheel, pct);
+            Say(r == "" ? T.Get("ww.tested") : r == "busy" ? T.Get("ww.ffbbusy") : r == "nofx" ? T.Get("ww.nofx") : r == "stopped" ? T.Get("ww.pushstop") : T.Get("ww.nofx") + " (" + r + ")");
         }
 
         // The wheel's setup as its profile in GT5\controls (Controls > Profiles' format, which shares it with Export... and
@@ -1552,6 +1906,7 @@ namespace Gt5Launcher
     {
         // [wheelwin] The Wheel and pedals window's way to the switches (written at once, as every row) and to the profiles.
         internal string WheelGet(string k) { return S != null ? S.Get(k) : ""; }
+        internal void WheelLog(string line) { ProblemReport.Log(P, line); }
         internal void WheelSet(string k, string v)
         {
             if (S == null || S.Get(k) == (v ?? "")) return;

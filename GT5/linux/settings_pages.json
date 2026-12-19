@@ -703,6 +703,20 @@
      "linux": "detail"
     },
     {
+     "help": {
+      "en": "Trees, fences and other scenery cast their sharp sun shadows on the track too, as they already do on the cars. The game leaves them off the track, which only has soft shadows of its own, so shaded places get darker. Always so while Sun shadows redrawn or Far shadows redrawn is not at every frame.",
+      "zh": "树木、围栏等景物的清晰阳光阴影也会投在赛道上，就像它们已经投在车上那样。游戏原本不把它们投在赛道上（赛道只有自己的柔和阴影），所以阴影处会更暗。当“太阳阴影重绘”或“远处阴影重绘”不是每帧时，始终如此。"
+     },
+     "key": "PS3_TRACK_SHADOWS",
+     "kind": "tick",
+     "label": {
+      "en": "Scenery shadows on the track",
+      "zh": "景物阴影投在赛道上"
+     },
+     "linux": "native",
+     "on": "1"
+    },
+    {
      "choices": [
       {
        "label": {

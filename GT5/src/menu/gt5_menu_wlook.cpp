@@ -1,7 +1,7 @@
 // gt5_menu_wlook.cpp - the F1 menu's rows for job wlook's settings (17 Dec): the drift display, the look's new parts,
-// sun glare, sun shadow reach and the car shadows' fade. gt5_menu_ui.cpp's settings_page calls wlook_rows() at two
-// places with its own row drawer; each row is shown only where what it switches was found. Not in the settings
-// registry: in settings.bat, read at once by the files named at each row. UTF-8.
+// sun glare, sun shadow reach, the scenery's shadows on the track and the car shadows' fade. gt5_menu_ui.cpp's
+// settings_page calls wlook_rows() at two places with its own row drawer; each row is shown only where what it
+// switches was found. Not in the settings registry: in settings.bat, read at once by the files named at each row. UTF-8.
 #include "gt5_menu_internal.h"
 #include "gt5_look_files.h"
 
@@ -11,6 +11,7 @@
 extern "C" int gt5_radar_found(void);          // gt5_telemetry.cpp: the drift display reads the car's heading there
 extern "C" int gt5_sunglare_found(void);       // gt5_sunglare.cpp
 extern "C" int gt5_world_shadow_found(void);   // gt5_carlod.cpp: the track's per-view call (shadow reach goes there)
+extern "C" int gt5_envshadow_found(void);      // gt5_envshadow.cpp: bit 4 the scenery's shadows on the track ([track])
 extern "C" int gt5_carshadow_found(void);      // gt5_carshadow.cpp [near] (the fade lives there)
 extern "C" int gt5_car_passes_found(void);     // gt5_carlod.cpp
 
@@ -137,6 +138,14 @@ const gt5_setting_def k_shadow_reach_row = {
     "更远：阳光阴影延伸到离镜头更远的地方，远处的更柔和。近处更清晰：你附近的阴影更精细，远处的更柔和。配合“阴影：极高”效果最好。较短的“阴影距离”优先于“更远”。",
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_shadow_reach, (int)(sizeof k_ch_shadow_reach / sizeof k_ch_shadow_reach[0]) };
 
+// [track] Display page, under the shadow reach (gt5_envshadow.cpp reads it at once).
+const gt5_setting_def k_track_shadow_row = {
+    "PS3_TRACK_SHADOWS", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    "Scenery shadows on the track", "景物阴影投在赛道上",
+    "Trees, fences and other scenery cast their sharp sun shadows on the track too, as they already do on the cars. The game leaves them off the track, which only has soft shadows of its own, so shaded places get darker. Always so while Sun shadows redrawn or Far shadows redrawn is not at every frame.",
+    "树木、围栏等景物的清晰阳光阴影也会投在赛道上，就像它们已经投在车上那样。游戏原本不把它们投在赛道上（赛道只有自己的柔和阴影），所以阴影处会更暗。当“太阳阴影重绘”或“远处阴影重绘”不是每帧时，始终如此。",
+    "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
+
 // [fade] Performance page, under the car shadow rows (gt5_carshadow.cpp reads it at once). Only with Car shadows or
 // Car shadow distance set does a shadow come and go at all; "lighter" is DirectX 12's (elsewhere it shrinks).
 const gt5_choice k_ch_shadow_fade[] = {     /* (launcher) shadowfade */
@@ -170,6 +179,7 @@ void wlook_rows(int page, int where, void (*row)(const gt5_setting_def*, const P
     if (page == GT5_PAGE_DISPLAY && where == 1) {
         if (gt5_sunglare_found()) row(&k_sun_glare_row, pad);                    // [glare]
         if (gt5_world_shadow_found() & 1) row(&k_shadow_reach_row, pad);         // [reach]
+        if (gt5_envshadow_found() & 16) row(&k_track_shadow_row, pad);           // [track]
     }
     if (page == GT5_PAGE_GAME && where == 1 && gt5_radar_found()) row(&k_drift_row, pad);   // [drift]
     // [fade] last on the Performance page, right under the car shadow rows

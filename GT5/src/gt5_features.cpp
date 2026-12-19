@@ -157,6 +157,8 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_envshadow_found() & 1, w); }},
     {"shadow_far_rate", "Far shadows redrawn less often", "player", "PS3_SHADOW_FAR_RATE",
      [](const char** w) { return pull_found((gt5_envshadow_found() & 8) ? 1 : 0, w); }},
+    {"track_shadows", "Scenery shadows on the track", "player", "PS3_TRACK_SHADOWS",
+     [](const char** w) { return pull_found((gt5_envshadow_found() & 16) ? 1 : 0, w); }},
     {"reflection_rate", "Reflections redrawn less often", "player", "PS3_ENVMAP_RATE",
      [](const char** w) { return pull_hook((gt5_envshadow_found() & 4) != 0, w); }},
     {"no_crowd", "No spectators", "player", "PS3_NO_CROWD",

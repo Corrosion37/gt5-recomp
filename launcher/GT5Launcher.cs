@@ -43,6 +43,11 @@ namespace Gt5Launcher
             // at the screen's scaling and keeps the text sharp (Windows 10 1809 and later; older versions
             // stretch it, or lack the call and stay unaware, which also fits).
             try { SetProcessDpiAwarenessContext(new IntPtr(-5)); } catch { }
+            // [wheelreader] The "Wheel and pedals" window's helper (GT5Launcher.Wheel.cs): reads the controllers, no window.
+            if (args.Length >= 1 && args[0] == "--wheel-reader") { WheelReaderHost.Run(args); return; }
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { Oops(e.Exception, true); };
+            AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e) { Oops(e.ExceptionObject as Exception, false); };
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             if (args.Length >= 2 && args[0] == "--screenshot")
@@ -93,6 +98,23 @@ namespace Gt5Launcher
             if (Array.IndexOf(args, "--play") >= 0) form.Shown += delegate { form.PlayNow(); };
             Application.Run(form);
             GC.KeepAlive(one);
+        }
+
+        // An error nothing in the launcher caught: launcher.log gets it (a report takes the log along), and the launcher
+        // stays open (before, Windows' own error box, or the launcher just closed). Each error is shown once.
+        static readonly List<string> oopsSaid = new List<string>();
+        static void Oops(Exception e, bool goesOn)
+        {
+            string what = e == null ? "unknown error" : e.GetType().Name + ": " + e.Message;
+            string all = e == null ? what : e.ToString();
+            if (all.Length > 6000) all = all.Substring(0, 6000);
+            bool first;
+            lock (oopsSaid) { first = !oopsSaid.Contains(what) && oopsSaid.Count < 20; if (first) oopsSaid.Add(what); }
+            if (!first) return;
+            try { var p = new Paths(); if (File.Exists(p.PlayBat)) ProblemReport.Log(p, "launcher error" + (goesOn ? "" : " (the launcher closes)") + ": " + all); } catch { }
+            if (Screenshot) { Environment.Exit(3); return; }
+            if (!goesOn) return;
+            try { MessageBox.Show(string.Format(T.Get("oops"), what), T.Get("oops.t"), MessageBoxButtons.OK, MessageBoxIcon.None); } catch { }
         }
 
         // The install folder was moved (to an SSD, another drive): the desktop shortcut the installer made still points
@@ -1260,6 +1282,9 @@ namespace Gt5Launcher
             { "prof.state.notprof", new[] { "That file isn't a controls profile: it needs a \"device = wheel\" or \"device = pad\" line.",
                                             "该文件不是控制配置文件：需要一行 “device = wheel” 或 “device = pad”。" } },
             // [wheelwin] the Wheel and pedals window (GT5Launcher.Wheel.cs)
+            { "oops.t", new[] { "GT5 Launcher", "GT5 启动器" } },
+            { "oops", new[] { "That didn't work: {0}\n\nThe launcher stays open and your saves and settings are safe. Help > Report a problem sends the details.",
+                              "操作没有成功：{0}\n\n启动器会保持打开，您的存档和设置没有受影响。“帮助 > 报告问题”会发送详细信息。" } },
             { "ww.open", new[] { "Wheel and pedals...", "方向盘和踏板..." } },
             { "ww.open.help", new[] { "One place for a wheel, its pedals and a shifter: move each part to tell the game what it is, and see what the game will read.",
                                       "在一个地方设置方向盘、踏板和排挡杆：动一下每个部件来告诉游戏它是什么，并查看游戏会读到什么。" } },
@@ -1293,6 +1318,11 @@ namespace Gt5Launcher
                                  "Windows 的游戏控制器服务（DirectInput）未能启动，因此这里无法列出任何设备。" } },
             { "ww.pick", new[] { "Pick a controller on the left.", "请在左侧选择一个控制器。" } },
             { "ww.noread", new[] { "This controller can't be read just now (another program may be using it).", "暂时无法读取此控制器（可能有其他程序正在使用它）。" } },
+            { "ww.skipped", new[] { "This controller's driver stopped when the launcher read it, so it is left out here. The game reads controllers on its own and may still work with it. Report a problem (Help page) sends what stopped.",
+                                    "启动器读取此控制器时，它的驱动程序停止了，因此这里不再读取它。游戏会自行读取控制器，仍可能可以使用它。“帮助”页的“报告问题”会附上停止的原因。" } },
+            { "ww.readend", new[] { "Reading the controllers stopped several times, so nothing moves here. Your settings are safe. Report a problem (Help page) sends what stopped.",
+                                    "读取控制器多次停止，因此这里不会再有变化。您的设置没有受影响。“帮助”页的“报告问题”会附上停止的原因。" } },
+            { "ww.pushstop", new[] { "The wheel's driver stopped during the push. The launcher starts reading it again in a moment.", "推动测试时方向盘的驱动程序停止了。启动器稍后会重新读取它。" } },
             { "ww.noaxes", new[] { "No axes.", "没有轴。" } },
             { "ww.btns", new[] { "Buttons", "按钮" } },
             { "ww.hat", new[] { "D-pad:", "方向键：" } },
@@ -2767,6 +2797,9 @@ namespace Gt5Launcher
             { "reach.sharp", new[] { "Sharper close up", "近处更清晰" } },
             { "reach.long", new[] { "Longer", "更远" } },
             { "reach.longer2", new[] { "Much longer", "远得多" } },
+            { "trackshadows", new[] { "Scenery shadows on the track", "景物阴影投在赛道上" } },
+            { "trackshadows.help", new[] { "Trees, fences and other scenery cast their sharp sun shadows on the track too, as they already do on the cars. The game leaves them off the track, which only has soft shadows of its own, so shaded places get darker. Always so while Sun shadows redrawn or Far shadows redrawn is not at every frame.",
+                                           "树木、围栏等景物的清晰阳光阴影也会投在赛道上，就像它们已经投在车上那样。游戏原本不把它们投在赛道上（赛道只有自己的柔和阴影），所以阴影处会更暗。当“太阳阴影重绘”或“远处阴影重绘”不是每帧时，始终如此。" } },
             { "sunglare", new[] { "Sun glare", "阳光眩光" } },
             { "sunglare.help", new[] { "How strongly the sun and other bright lights glow and flare over the picture. Softer if the sun washes out the scenery. The game's brightness is not changed.",
                                        "阳光和其他强光在画面上的光晕和光斑强度。如果阳光让景物发白，可以调柔和些。游戏的亮度不变。" } },
@@ -2946,9 +2979,9 @@ namespace Gt5Launcher
             new[] { "GT5_LOOK", "" }, new[] { "GT5_LOOK_COLOUR", "" }, new[] { "GT5_LOOK_CONTRAST", "" }, new[] { "GT5_LOOK_BRIGHT", "" }, new[] { "GT5_LOOK_WARM", "" }, new[] { "GT5_LOOK_PIXELS", "" },
             new[] { "GT5_MUSIC", "" }, new[] { "GT5_MUSIC_DIR", "" }, new[] { "GT5_MUSIC_SHUFFLE", "" }, new[] { "GT5_MUSIC_MENU_DIR", "" }, new[] { "GT5_MUSIC_RACE_DIR", "" }, new[] { "GT5_MUSIC_SLIDESHOW_DIR", "" }, new[] { "GT5_MUSIC_PRERACE_DIR", "" }, new[] { "GT5_MUSIC_POSTRACE_DIR", "" }, new[] { "GT5_MUSIC_FINISH_DIR", "" }, new[] { "GT5_MUSIC_DEALER_DIR", "" }, new[] { "GT5_MUSIC_DEALER_KEEP", "" }, new[] { "GT5_MUSIC_USEDCAR_DIR", "" }, new[] { "GT5_MUSIC_USEDCAR_KEEP", "" }, new[] { "GT5_MUSIC_GTAUTO_DIR", "" }, new[] { "GT5_MUSIC_GTAUTO_KEEP", "" }, new[] { "GT5_MUSIC_TUNING_DIR", "" }, new[] { "GT5_MUSIC_TUNING_KEEP", "" }, new[] { "GT5_MUSIC_REWARD_DIR", "" }, new[] { "GT5_MUSIC_REWARD_KEEP", "" }, new[] { "GT5_PHOTO_DIR", "" }, new[] { "GT5_PHOTO_CROP", "" }, new[] { "GT5_PHOTO_BORDER", "" }, new[] { "GT5_PHOTO_CAPTION", "" }, new[] { "GT5_CAMERA_PATH", "" }, new[] { "GT5_UPDATE_NEWS", "" },
             new[] { "GT5_UNIT_POWER", "" }, new[] { "GT5_UNIT_TORQUE", "" }, new[] { "GT5_HUD_METER", "" }, new[] { "GT5_HUD_WIDE", "" }, new[] { "GT5_HUD_INPUTS", "" }, new[] { "GT5_HUD_DELTA", "" }, new[] { "GT5_HUD_RADAR", "" }, new[] { "GT5_HUD_RADAR_RANGE", "" }, new[] { "GT5_HUD_RADAR_POS", "" }, new[] { "GT5_HUD_RADAR_SIZE", "" }, new[] { "GT5_HUD_RADAR_STYLE", "" }, new[] { "GT5_HUD_RADAR_X", "" }, new[] { "GT5_HUD_RADAR_Y", "" }, new[] { "GT5_TELEMETRY", "" }, new[] { "GT5_TELEMETRY_ADDR", "" }, new[] { "GT5_LAP_POST", "" },
-            // [wlook] the look's new parts, sun glare and shadow reach, the car shadows' fade, the drift display
+            // [wlook] the look's new parts, sun glare and shadow reach, the car shadows' fade, the drift display; [track]
             new[] { "GT5_LOOK_GRAIN", "" }, new[] { "GT5_LOOK_VIGNETTE", "" }, new[] { "GT5_LOOK_SHARPEN", "" }, new[] { "GT5_LOOK_LUT", "" }, new[] { "GT5_LOOK_LUT_MIX", "" }, new[] { "GT5_LOOK_FILE", "" },
-            new[] { "PS3_SUN_GLARE", "" }, new[] { "PS3_SHADOW_REACH", "" }, new[] { "PS3_CAR_SHADOW_FADE", "" }, new[] { "GT5_HUD_DRIFT", "" },
+            new[] { "PS3_SUN_GLARE", "" }, new[] { "PS3_SHADOW_REACH", "" }, new[] { "PS3_TRACK_SHADOWS", "" }, new[] { "PS3_CAR_SHADOW_FADE", "" }, new[] { "GT5_HUD_DRIFT", "" },
             new[] { "PS3_OUTSIDE_FOV", "" }, new[] { "PS3_CHASE_DIST", "" }, new[] { "PS3_CHASE_HEIGHT", "" }, new[] { "GT5_ORBIT_CAM", "" }, new[] { "PS3_USER_NAME", "" }, new[] { "GT5_DISCORD_APP", "" },
             // The Detail page (BuildDetailPage): for slow PCs. "" = the game's own.
             // <settings-gen launcher-keys detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
@@ -9487,7 +9520,7 @@ namespace Gt5Launcher
             { "speedometer", "hmeter" }, { "hud_wide", "hwide" }, { "units", "feat.units" }, { "car_hud", "feat.hud" }, { "radar", "hradar" }, { "telemetry", "tele" },
             { "hud_layout", "hudt" }, { "lap_hud", "hsect" }, { "spotter", "spot" },
             { "car_detail", "cardetail" }, { "world_detail", "worlddetail" }, { "shadows", "shadowdist" }, { "draw_distance", "drawdist" }, { "heavy_tracks", "heavytracks" },
-            { "shadow_rate", "shadowrate" }, { "shadow_far_rate", "farshadowrate" }, { "reflection_rate", "envrate" },
+            { "shadow_rate", "shadowrate" }, { "shadow_far_rate", "farshadowrate" }, { "track_shadows", "trackshadows" }, { "reflection_rate", "envrate" },
             { "no_crowd", "nocrowd" }, { "no_window_fx", "noglassfx" }, { "car_no_shadow", "carnoshadow" },
             { "car_no_reflect", "carnoreflect" }, { "car_shadow_near", "carshadownear" }, { "car_shadow_rough", "carshadowrough" },
             { "auto_detail", "autodetail" }, { "bspec_light", "bspeclight" }, { "no_mirror", "nomirror" }, { "no_interior", "nointerior" },
@@ -12856,7 +12889,7 @@ namespace Gt5Launcher
             if (fsr != null) y = AddCombo(p, "fsrver", "fsrver.help", "GT5_FSR_UP_VERSION", new[] { new Choice("", "FSR 3.1"), new Choice("auto", T.Get("fsrver.newest")) }, y);
             // Shadows: DirectX 12 draws the sun's shadow map at 2x (High, the default) or 4x with soft edges.
             y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")), new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);
-            y = WlookShadowRows(p, y);   // [wlook] sun shadow reach, sun glare, car shadows' fade
+            y = WlookShadowRows(p, y);   // [wlook] sun shadow reach, scenery shadows on the track, sun glare, car shadows' fade
             // Car reflections: DirectX 12 draws the reflection cube in the cars' paint at 2x or 4x a side (#164; rsx_live_draw.c
             // [refl]). Off by default; greyed with Vulkan (VulkanLacks).
             y = AddCombo(p, "refl", "refl.help", "LD_REFLECTIONS", new[] { new Choice("", T.Get("refl.game")), new Choice("2", T.Get("refl.2")), new Choice("4", T.Get("refl.4")) }, y);
@@ -23475,8 +23508,8 @@ namespace Gt5Launcher
     // ---- [wlook] Job wlook's rows (17 Dec): the look's new parts and saved looks (Display, Colours), sun shadow reach and
     // sun glare (Display, under Shadows), the drift display (Game, In a race). The game reads them at once: the looks in
     // GT5\src\menu\gt5_look_files.cpp (DirectX 12), PS3_SUN_GLARE in gt5_sunglare.cpp, PS3_SHADOW_REACH in
-    // gt5_shadowreach.cpp through gt5_carlod.cpp, GT5_HUD_DRIFT in gt5_drift_ui.cpp. Their texts are in class T under
-    // "[wlook]". A saved look is GT5\looks\<name>.txt with the GT5_LOOK* lines only; a colour table is a .cube there.
+    // gt5_shadowreach.cpp through gt5_carlod.cpp, PS3_TRACK_SHADOWS in gt5_envshadow.cpp, GT5_HUD_DRIFT in
+    // gt5_drift_ui.cpp. Their texts are in class T under "[wlook]". A saved look is GT5\looks\<name>.txt with the GT5_LOOK* lines only; a colour table is a .cube there.
     partial class LauncherForm
     {
         static readonly string[] WlookLookKeys = { "GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM",
@@ -23524,6 +23557,7 @@ namespace Gt5Launcher
         {
             y = AddCombo(p, "shadowreach", "shadowreach.help", "PS3_SHADOW_REACH", new[] { new Choice("", T.Get("cockpit.game")),
                 new Choice("sharp", T.Get("reach.sharp")), new Choice("long", T.Get("reach.long")), new Choice("longer2", T.Get("reach.longer2")) }, y);
+            y = AddCheck(p, "trackshadows", "trackshadows.help", "PS3_TRACK_SHADOWS", "1", y);   // [track] gt5_envshadow.cpp
             y = AddCombo(p, "sunglare", "sunglare.help", "PS3_SUN_GLARE", new[] { new Choice("", T.Get("cockpit.game")),
                 new Choice("75", T.Get("glare.75")), new Choice("50", T.Get("glare.50")), new Choice("25", T.Get("glare.25")),
                 new Choice("0", T.Get("off")) }, y);

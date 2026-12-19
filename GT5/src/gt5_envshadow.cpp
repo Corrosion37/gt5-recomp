@@ -88,6 +88,26 @@
 //   for that layer only; both are put back at the next layer, and after the pass. The getter is a direct call, so
 //   src/native/ppu_natives.txt wraps it at build time (wrap:shadow_layer, pinned by the game's code on all five
 //   releases); without that line in the build the setting is ignored. Never seen in a race when written.
+// [track] The scenery's shadows on the track (JohnnyGusta, 18 Dec 2026: with PS3_SHADOW_RATE or PS3_SHADOW_FAR_RATE above
+//   1 the track flickered between two kinds of shadows). Why [V for the code, all five executables; Europe 2.11
+//   addresses]: the scene's pass list (Scene::render 0x008A1B78 walks it: entries at scene + 0x18, 0x14 bytes each =
+//   {pass, its count, category, type, 2 flags}, count at scene + 0x298) holds TWO shadow passes for the ONE depth map:
+//   PassShadow (category 0x80) clears the map and draws the casters of level 0 (this + 0x1C), then the track is drawn
+//   (category 8), then PassShadowLV (category 0x100; this + 0x18 = 0: no clear, + 0x1C = 1) adds the casters of level 1,
+//   then the cars are drawn (category 0x10). The level is a filter on each model's shapes (0x008CC6D8, 0x008C949C). So the
+//   game's track gets level 0 only: the scenery that is level 1 (trees, fences: INFERRED from his pictures) shadows the
+//   cars, not the road, whose own shadows are baked in. On a frame with PassShadow left out the track met the map of
+//   the last frame's END, with both levels in it. The far layers [far] keeps have both in them too.
+//   Now, where the pass is left out at times (either rate above 1, automatic detail's too), PassShadowLV's entry stands
+//   right behind PassShadow's in the list (the scene's own loop then draws it there, with its category, type and target),
+//   and it is left out together with PassShadow (and draws nothing into a layer [far] keeps): the track meets level 0 + 1
+//   on every frame. The map after both passes is the same as before, so nothing changes for the cars; one draw less for
+//   the scenery on the frames left out, none more. The game's own look on the frames left out would need a second map
+//   with level 0 only.
+//   PS3_TRACK_SHADOWS=1 (default off = the game's order): the same order at any rate, as a look of its own. The entry
+//   goes back to its place when nothing asks for it any more. The list is filled when the scene is built, and only its
+//   own loops read it. The entry and its index are the loop's r31 and r30 in all five executables; anything that does
+//   not fit leaves the list alone (one log line). Test: wip_v0102\shad1219\test. Never seen in a race when written.
 // [layers] GT5_SHADOW_PROBE=1: once a second during runs with layers, per layer the time from its getter call to the
 //   next one (its clear, matrices and casters), the cars' shadow calls in it and their time (gt5_carlod.cpp), and the
 //   rest of the pass (its fits before the loop, its end after it): the scenery's share = layer time - cars' time.
@@ -95,8 +115,9 @@
 //   inside one race ("[ab] on|off" lines).
 //
 // Settings: PS3_SHADOW_RATE (1..8), PS3_ENVMAP_RATE (1..8, where the wrap line applies): at most 60/N runs a second;
-// PS3_SHADOW_CASCADES=0: sun shadows off. They are read again when they change (the settings' callbacks, and the
-// shadow wrapper looks at the settings' change counter once a frame: the runtime keeps at most 32 callbacks).
+// PS3_SHADOW_CASCADES=0: sun shadows off; PS3_TRACK_SHADOWS=1: [track]. They are read again when they change (the
+// settings' callbacks, and the shadow wrapper looks at the settings' change counter once a frame: the runtime keeps only
+// so many callbacks).
 // GT5_ENVSHADOW_PROBE=1: a line a second with the pass counts, the context's cascade count and its pass type; with
 // PS3_SHADOW_RATE above 1 also what a frame without the pass found and put back ([ctx], [steady]).
 
@@ -251,6 +272,11 @@ uint32_t s_tex_toc;                    // PassShadowBase's TOC (the setter is a 
 uint32_t s_tex_state;                  // the render state it is called on (0x01939F30)
 uint32_t s_tex_slot;                   // the sampler's word in it (+0xB10)
 uint32_t s_tex_none;                   // the game's "no shadow map" texture (what 0x00CC853C returns), 0 = not known
+// [track] PassShadowLV has PassShadowBase's own slot 2, through one descriptor that no direct call uses (PassShadow calls
+// the base's code itself), so wrapping it reaches PassShadowLV only.
+uint32_t s_lv_vt;                      // what a PassShadowLV object's first word holds, 0 = not found
+uint32_t s_lv_opd;                     // that descriptor
+void (*s_lv_fn)(ppu_context*);
 
 // ---- settings and state ----------------------------------------------------------------------------------------
 volatile int s_shadow_rate = 1, s_env_rate = 1;
@@ -259,6 +285,8 @@ volatile bool s_shadow_off;            // [off] PS3_SHADOW_CASCADES=0 and the se
 bool s_skip_test;                      // GT5_SHADOW_SKIP=1
 bool s_shadow_wrapped;
 bool s_probe;
+volatile bool s_track;                 // [track] PS3_TRACK_SHADOWS=1 and the scenery's pass is found
+volatile bool s_gov_set;               // [track][gov] automatic detail or lighter heavy tracks is set
 double s_env_last;
 long s_n_shadow_run, s_n_shadow_skip, s_n_env_run, s_n_env_skip, s_n_shadow_kept, s_n_shadow_off;
 unsigned s_gen_seen;                   // g_gt5_settings_gen when the settings were last read
@@ -431,6 +459,151 @@ void probe_space_line(uint32_t impl)
                     " %.3f %.3f %.3f\n", n, lv, mv, vw, rdf(impl + 0x74), rdf(impl + 0x78), rdf(impl + 0x7C));
 }
 
+// ---- [track]: the scenery's shadow pass in the scene's pass list --------------------------------------------------
+const uint32_t kListAt = 0x18, kEntrySize = 0x14, kListCount = 0x298;   // in the scene's data
+const uint32_t kListMax = 32;          // (0x298 - 0x18) / 0x14
+struct Moved {                         // a scene whose list was changed: where the pass was
+    uint32_t scene, count, at, from;
+};
+Moved s_moved[kRuns];
+int s_n_moved;                         // how many places were ever used; the oldest is used again
+uint32_t s_gov_scene;                  // [gov] the scene automatic detail has held the shadows down in: keeps the order
+                                       // until the next one, so the track's look does not come and go with its steps
+struct LvNext {                        // what PassShadow's call says about the PassShadowLV call right behind it
+    uint32_t pass;                     // its object, 0 = nothing to say
+    bool skip;                         // leave it out
+    unsigned kept;                     // bit k: draw nothing into layer k ([far] kept it, with both levels in it)
+};
+LvNext s_lv_next;
+uint32_t s_lv_run;                     // the PassShadowLV call in progress, when it has kept layers
+unsigned s_lv_kept;
+bool s_lv_held;                        // its caster list is empty for the layer being drawn
+uint32_t s_lv_list;
+long s_n_lv_skip;
+
+// The scene whose loop is calling PassShadow::render(pass), 0 when it does not look like it. i = PassShadow's index, n =
+// the number of passes.
+uint32_t scene_of(const ppu_context* ctx, uint32_t pass, uint32_t* i, uint32_t* n)
+{
+    const uint32_t entry = (uint32_t)ctx->gpr[31], k = (uint32_t)ctx->gpr[30];
+    if (k >= kListMax || !heap_ptr(entry) || rd32(entry) != pass) return 0;
+    const uint32_t scene = entry - kListAt - k * kEntrySize;
+    if (!heap_ptr(scene)) return 0;
+    const uint32_t count = rd32(scene + kListCount);
+    if (count > kListMax || k >= count) return 0;
+    *i = k;
+    *n = count;
+    return scene;
+}
+
+void list_move(uint32_t scene, uint32_t from, uint32_t to)
+{
+    unsigned char* const a = vm_base + scene + kListAt;
+    unsigned char e[kEntrySize];
+    memcpy(e, a + from * kEntrySize, kEntrySize);
+    if (from > to) memmove(a + (to + 1) * kEntrySize, a + to * kEntrySize, (from - to) * kEntrySize);
+    else memmove(a + from * kEntrySize, a + (from + 1) * kEntrySize, (to - from) * kEntrySize);
+    memcpy(a + to * kEntrySize, e, kEntrySize);
+}
+
+// On the render thread, while the scene's loop stands at PassShadow (index i): it reads the entries behind i afresh for
+// each pass. early: PassShadowLV right behind PassShadow; else back where the game has it. Returns PassShadowLV's object
+// when its call comes next, else 0.
+uint32_t track_order(const ppu_context* ctx, bool early, bool gov)
+{
+    static int lines;
+    uint32_t i = 0, n = 0, lv = 0, obj = 0;
+    const uint32_t scene = scene_of(ctx, (uint32_t)ctx->gpr[3], &i, &n);
+    for (uint32_t k = i + 1; scene && k < n && !lv; k++) {
+        const uint32_t p = rd32(scene + kListAt + k * kEntrySize);
+        if (heap_ptr(p) && rd32(p) == s_lv_vt) { lv = k; obj = p; }
+    }
+    if (gov) s_gov_scene = scene;
+    else if (!s_gov_set) s_gov_scene = 0;
+    if (scene && scene == s_gov_scene) early = true;
+    if (!lv) {
+        static bool said;
+        if (early && !said) {
+            said = true;
+            fprintf(stderr, "[envshadow] track shadows: the scenery's shadow pass isn't in the scene's list as expected"
+                            " (scene 0x%08X, %u passes): left as it is (PS3_TRACK_SHADOWS ignored)\n", scene, n);
+        }
+        return 0;
+    }
+    Moved* m = nullptr;
+    for (Moved& x : s_moved)
+        if (x.scene == scene) m = &x;
+    if (early && lv != i + 1) {
+        if (!m) m = &s_moved[s_n_moved++ % kRuns];
+        *m = Moved{scene, n, i + 1, lv};
+        list_move(scene, lv, i + 1);
+        if (lines < 20) {
+            lines++;
+            fprintf(stderr, "[envshadow] track shadows: the scenery's shadow pass comes before the track now (scene 0x%08X,"
+                            " place %u -> %u of %u): the track shows the scenery's shadows on every frame (%s)\n", scene,
+                    lv, i + 1, n, s_track ? "PS3_TRACK_SHADOWS=1" : "the shadow map is not redrawn every frame");
+        }
+    } else if (!early && lv == i + 1 && m && m->count == n && m->at == lv && m->from < n) {
+        list_move(scene, lv, m->from);
+        if (lines < 20) {
+            lines++;
+            fprintf(stderr, "[envshadow] track shadows: as in the game again (scene 0x%08X, place %u -> %u)\n", scene, lv,
+                    m->from);
+        }
+        *m = Moved{};
+        return 0;
+    }
+    return early ? obj : 0;
+}
+
+void lv_release()
+{
+    if (s_lv_held && rd32(s_lv_run + 4) == 0) wr32(s_lv_run + 4, s_lv_list);
+    s_lv_held = false;
+}
+
+// PassShadowLV's layer k starts (PassShadowBase's loop is the same code for both passes).
+void lv_layer_begin(int k)
+{
+    lv_release();
+    if (k < 0 || k >= 32 || !(s_lv_kept & (1u << k))) return;
+    s_lv_list = rd32(s_lv_run + 4);
+    wr32(s_lv_run + 4, 0);
+    s_lv_held = true;
+}
+
+// PassShadowLV::render(this r3, context r4) = PassShadowBase slot 2 through its descriptor.
+void lv_render(ppu_context* ctx)
+{
+    const uint32_t self = (uint32_t)ctx->gpr[3];
+    const LvNext next = s_lv_next;
+    s_lv_next = LvNext{};
+    if (self && self == next.pass) {
+        if (next.skip) { s_n_lv_skip++; return; }   // the map still holds its casters from the last run
+        if (next.kept) {
+            s_lv_run = self;
+            s_lv_kept = next.kept;
+        }
+    }
+    s_lv_fn(ctx);
+    drain(ctx);
+    if (s_lv_run) {
+        lv_release();
+        s_lv_run = 0;
+        s_lv_kept = 0;
+    }
+}
+
+// The two shadow passes' descriptors pointed at shadow_render and lv_render (one aligned word each). Once repointed they
+// stay: with nothing to do the wrappers only call the game's passes.
+void wrap_passes()
+{
+    if (s_shadow_wrapped) return;
+    if (s_lv_opd) wr32(s_lv_opd, s_lv_opd);
+    wr32(s_shadow_opd, s_shadow_opd);
+    s_shadow_wrapped = true;
+}
+
 void probe_line(ppu_context* ctx)
 {
     static double s_next;
@@ -443,9 +616,12 @@ void probe_line(ppu_context* ctx)
     const uint32_t impl = heap_ptr(c) ? rd32(c) : 0;
     fprintf(stderr, "[envshadow-probe] shadow passes run %ld, left out %ld (map put back %ld), off %ld | env cubes run"
                     " %ld, left out %ld | context cascades %d | between redraws: context put back %ld"
-                    " (its shadow object was 0 in %ld), sampler held another texture %ld | pass objects %d\n",
+                    " (its shadow object was 0 in %ld), sampler held another texture %ld | pass objects %d | scenery's"
+                    " pass left out %ld\n",
             s_n_shadow_run, s_n_shadow_skip, s_n_shadow_kept, s_n_shadow_off, s_n_env_run, s_n_env_skip,
-            heap_ptr(impl) ? (int)rd32(impl + 0x28) : -1, s_n_ctx_put, s_n_ctx_was0, s_n_tex_differs, s_n_runs);
+            heap_ptr(impl) ? (int)rd32(impl + 0x28) : -1, s_n_ctx_put, s_n_ctx_was0, s_n_tex_differs, s_n_runs,
+            s_n_lv_skip);
+    s_n_lv_skip = 0;
     s_n_shadow_run = s_n_shadow_skip = s_n_env_run = s_n_env_skip = s_n_shadow_kept = s_n_shadow_off = 0;
     s_n_ctx_put = s_n_ctx_was0 = s_n_tex_differs = 0;
 }
@@ -503,6 +679,7 @@ struct Kept {                          // [far] what a layer's band was last dra
 };
 Kept s_kept[kLayers];
 long s_n_layer_drawn, s_n_layer_kept;
+unsigned s_run_kept;                   // [track] bit k: this run kept layer k
 // [layers] probe sums over a second.
 uint64_t s_lp_t0;                      // the current layer's start (ns), 0 = none
 uint64_t s_lp_run_t0;
@@ -600,6 +777,7 @@ void layer_begin(uint32_t obj, int k)
         wr8(s_run_this + 0x18, 0);                        // its band is not cleared ...
         wr32(s_run_this + 4, 0);                          // ... and no caster is drawn into it
         s_held = true;
+        s_run_kept |= 1u << k;
         s_n_layer_kept++;
         if (s_layer_probe) s_lp_kept[k]++;
         static bool said;
@@ -648,6 +826,7 @@ void layers_run_start(ppu_context* ctx)
     s_run_this = (uint32_t)ctx->gpr[3];
     s_run_impl = ctx_impl(ctx);
     s_run_layer = -1;
+    s_run_kept = 0;
     s_held = false;
     s_run_n++;
     if (s_layer_probe) s_lp_run_t0 = now_ns();
@@ -678,6 +857,7 @@ void shadow_render(ppu_context* ctx)
         envshadow_refresh();
     }
     if (s_probe) probe_line(ctx);
+    s_lv_next = LvNext{};
     if (s_skip_test) { s_n_shadow_skip++; return; }
     if (s_shadow_off) {               // [off] as the game's own PassShadow with its shadow object disabled
         static bool said;
@@ -693,6 +873,11 @@ void shadow_render(ppu_context* ctx)
     int rate = s_shadow_rate;         // the menu can change it on another thread
     const int grate = s_gov_rate.load(std::memory_order_relaxed);   // [gov] the longer interval of the two
     if (grate > rate) rate = grate;
+    uint32_t lv = 0;                  // [track] PassShadowLV's object, when its call comes right after this one
+    if (s_lv_fn) {
+        const bool gov = grate > 1 || (s_layer_hook && s_gov_far.load(std::memory_order_relaxed) > 1);
+        lv = track_order(ctx, s_track || rate > 1 || s_far_rate > 1 || (s_far_ab && s_layer_hook) || gov, gov);
+    }
     const double t = rate > 1 ? now_s() : 0.0;
     ShadowRun* r = rate > 1 ? run_of((uint32_t)ctx->gpr[3], t) : nullptr;
     const uint32_t impl = r ? ctx_impl(ctx) : 0;  // [ctx] read before the call: r4 does not survive it
@@ -719,6 +904,7 @@ void shadow_render(ppu_context* ctx)
             set_shadow_tex(ctx, r->tex);
         }
         if (s_probe) probe_skip_line(r, impl, obj_before, casc_before, tex_before);
+        if (lv) s_lv_next = LvNext{lv, true, 0};  // [track] the map has its casters too
         return;
     }
     if (r) r->last = t;
@@ -729,6 +915,7 @@ void shadow_render(ppu_context* ctx)
     s_shadow_fn(ctx);
     drain(ctx);
     layers_run_end();
+    if (lv && s_run_kept) s_lv_next = LvNext{lv, false, s_run_kept};   // [track][far]
     if (r) {
         r->tex = rd32(s_tex_state + s_tex_slot);   // what the pass's end (or its own early return) left there
         r->have_tex = true;
@@ -889,6 +1076,24 @@ void find_layer_getter(uint32_t bcode)
                 s_layer_hook ? (how ? " (pinned by the game's code)" : " (pinned by the lifted text)") : "");
 }
 
+// [track] PassShadowLV: the vtable whose slot 2 is PassShadowBase's (bopd -> bcode).
+void find_lv_pass(uint32_t bopd, uint32_t bcode)
+{
+    uint32_t vts[4];
+    const int n = find_vtables("N8PDIScene12PassShadowLVE", vts, 4);
+    void (*fn)(ppu_context*) = lifted(bcode);
+    for (int k = 0; k < n && fn && !s_lv_fn; k++) {
+        if (rd32(vts[k] + 8 + 4 * 2) != bopd) continue;
+        s_lv_vt = vts[k] + 8;
+        s_lv_opd = bopd;
+        s_lv_fn = fn;
+        ppu_register_function(bopd, lv_render);   // as below: nothing calls it until wrap_passes
+    }
+    if (s_probe)
+        fprintf(stderr, "[envshadow-probe] scenery's shadow pass: vtable 0x%08X, descriptor 0x%08X (code 0x%08X)\n", s_lv_vt,
+                s_lv_opd, bcode);
+}
+
 bool find_shadow_pass()
 {
     uint32_t vts[4], vb[4];
@@ -900,12 +1105,13 @@ bool find_shadow_pass()
     // of them holds junk: both are tried.
     const int nb = find_vtables("N8PDIScene14PassShadowBaseE", vb, 4);
     bool base_call = false;
-    uint32_t bcode = 0, btoc = 0;
+    uint32_t bopd_found = 0, bcode = 0, btoc = 0;
     for (int k = 0; k < nb && !base_call; k++) {
         const uint32_t bopd = rd32(vb[k] + 8 + 4 * 2);
         if (!in_image(bopd) || !in_image(rd32(bopd))) continue;
         for (uint32_t i = 0; i < 0x400 && !base_call; i++) base_call = call_target(code + 4 * i) == rd32(bopd);
         if (base_call) {
+            bopd_found = bopd;
             bcode = rd32(bopd);
             btoc = rd32(bopd + 4);
         }
@@ -914,6 +1120,7 @@ bool find_shadow_pass()
     if (!base_call || !fn) return false;
     find_shadow_tex(bcode, btoc);   // [steady] [off]
     find_layer_getter(bcode);       // [far] [layers]
+    find_lv_pass(bopd_found, bcode);   // [track]
     if (s_probe) find_space_bits(bcode, btoc);
     s_shadow_opd = opd;
     s_shadow_code = code;
@@ -971,7 +1178,21 @@ void envshadow_refresh()
         fprintf(stderr, "[envshadow] far shadow layers: %s\n", far_n == 1 ? "drawn every run" : "the nearest layer every run,"
                 " each farther one every few runs (kept between)");
     s_far_rate = far_n;
-    const bool want = rate != 1 || off || s_skip_test || s_probe || far_n != 1 || s_layer_probe || (s_far_ab && s_layer_hook);
+    // [track]
+    const bool track_set = gt5_setting_float("PS3_TRACK_SHADOWS", 0.0) > 0.5;
+    const bool track = track_set && s_shadow_opd && s_lv_fn;
+    if (track_set && !track) {
+        static bool said;
+        if (!said) {
+            said = true;
+            fprintf(stderr, "[envshadow] track shadows: the scenery's shadow pass isn't found here: PS3_TRACK_SHADOWS"
+                            " ignored\n");
+        }
+    }
+    s_track = track;
+    s_gov_set = gt5_setting_float("GT5_AUTO_DETAIL", 0.0) > 0.5 || gt5_setting_float("GT5_HEAVY_TRACKS", 0.0) >= 0.5;
+    const bool want = rate != 1 || off || s_skip_test || s_probe || far_n != 1 || s_layer_probe ||
+                      (s_far_ab && s_layer_hook) || track;
     if (want && !s_shadow_opd) {
         static bool said;
         if (!said) { said = true; fprintf(stderr, "[envshadow] the shadow pass isn't found here: PS3_SHADOW_RATE ignored\n"); }
@@ -984,8 +1205,7 @@ void envshadow_refresh()
                     s_shadow_code, s_shadow_opd, s_tex_set, s_tex_state, s_tex_slot);
         s_shadow_rate = rate;
         s_shadow_off = off;
-        // Once repointed it stays: at rate 1 the wrapper only calls the game's pass.
-        if (!s_shadow_wrapped) { wr32(s_shadow_opd, s_shadow_opd); s_shadow_wrapped = true; }
+        wrap_passes();
     }
     if (erate != 1 && !s_env_pinned) {
         static bool said;
@@ -1022,6 +1242,7 @@ void race_envshadow_loaded()
     gt5_settings_on_change("PS3_SHADOW_RATE", envshadow_setting_changed, nullptr);
     gt5_settings_on_change("PS3_ENVMAP_RATE", envshadow_setting_changed, nullptr);
     gt5_settings_on_change("PS3_SHADOW_FAR_RATE", envshadow_setting_changed, nullptr);   // [far]
+    gt5_settings_on_change("PS3_TRACK_SHADOWS", envshadow_setting_changed, nullptr);   // [track]
 }
 
 const int s_registered = (ps3_on_loaded(race_envshadow_loaded), 0);
@@ -1029,12 +1250,13 @@ const int s_registered = (ps3_on_loaded(race_envshadow_loaded), 0);
 }  // namespace
 
 // For the in-game menu: bit 0 the shadow rate can be set here, bit 1 sun shadows can be switched off
-// (PS3_SHADOW_CASCADES=0), bit 2 the reflection rate, bit 3 the far layers' rate ([far]).
+// (PS3_SHADOW_CASCADES=0), bit 2 the reflection rate, bit 3 the far layers' rate ([far]), bit 4 the scenery's shadows on
+// the track ([track]).
 extern "C" int gt5_envshadow_found(void)
 {
     const bool tex = s_shadow_opd && s_tex_set_fn;
     return (tex ? 1 : 0) | (tex && s_tex_none ? 2 : 0) | (s_env_pinned ? 4 : 0) |
-           (s_shadow_opd && s_layer_hook ? 8 : 0);
+           (s_shadow_opd && s_layer_hook ? 8 : 0) | (s_shadow_opd && s_lv_fn ? 16 : 0);
 }
 
 // For gt5_carlod.cpp's PS3_SHADOW_CASCADES callback: read the settings again ([off]; that key has no callback here).
@@ -1047,8 +1269,7 @@ extern "C" int gt5_envshadow_gov_attach(void)
 {
     if (!s_shadow_opd || !s_tex_set_fn) return 0;
     if (!s_shadow_wrapped) {
-        wr32(s_shadow_opd, s_shadow_opd);
-        s_shadow_wrapped = true;
+        wrap_passes();
         fprintf(stderr, "[envshadow] automatic detail: the sun shadow pass is wrapped (pass 0x%08X, descriptor 0x%08X)\n",
                 s_shadow_code, s_shadow_opd);
     }
@@ -1068,8 +1289,7 @@ extern "C" int gt5_envshadow_gov_far(int n)
     if (!s_shadow_opd || !s_layer_hook) return 0;
     n = n < 1 ? 1 : (n > 4 ? 4 : n);
     if (n > 1 && !s_shadow_wrapped) {
-        wr32(s_shadow_opd, s_shadow_opd);
-        s_shadow_wrapped = true;
+        wrap_passes();
         fprintf(stderr, "[envshadow] automatic detail: the sun shadow pass is wrapped (pass 0x%08X, descriptor 0x%08X)\n",
                 s_shadow_code, s_shadow_opd);
     }
@@ -1090,6 +1310,7 @@ extern "C" void gt5_envshadow_car_end(uint64_t t0)
 // shadow object's layers (one caller: PassShadowBase's layer loop). Always 0: the getter runs as it is.
 extern "C" int gt5_pre_shadow_layer(ppu_context* ctx)
 {
+    if (s_lv_run) lv_layer_begin((int)(int32_t)(uint32_t)ctx->gpr[4]);   // [track] PassShadowLV's run of the loop
     if (!s_run_this) return 0;       // not inside a wrapped run of the pass
     layer_begin((uint32_t)ctx->gpr[3], (int)(int32_t)(uint32_t)ctx->gpr[4]);
     return 0;

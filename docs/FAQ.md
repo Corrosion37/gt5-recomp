@@ -426,9 +426,10 @@ It carries revs, speed, gear, the pedals, steering, sideways and forward acceler
 its revs, fuel, and in a race the lap, lap times and position. In the DiRT Rally format it also carries the
 four wheels' speeds (for wheel-slip effects on a haptic pad or shaker) once the port has checked them against
 the car's speed: found on Europe 1.00, and the log's `[telemetry] the wheels' speeds are read` line says
-whether your version has them. The game keeps no plain numbers for the car's place on the track, the road
-surface or kerbs, or the suspension, so those stay zero: dashboards, rev lights and engine or gear shakers
-have what they need, motion rigs only the accelerations. Nothing is sent outside a
+whether your version has them. The suspension in that format is an estimate: the game keeps no plain number
+for it, so the port takes how the car's body moves up and down over bumps and kerbs (hills left out) and sends
+it for all four wheels alike. The game keeps no plain numbers for the car's place on the track or the road
+surface, so those stay zero: motion rigs have only the accelerations and that estimate. Nothing is sent outside a
 race, in a replay or in B-Spec, and with the setting off nothing is read and no socket is opened.
 
 It goes to this PC unless **Send it to** names another address on your network (a second PC, a phone or
