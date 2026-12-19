@@ -9,6 +9,14 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 18 Dec 2026
 
+🏷️ Released as **v0.1.263**
+
+🌑 **Black walls and trackside boards are lit again** (#157, gaznik80, JohnnyGusta)
+- Walls, billboards and distance boards that face away from the sun were drawn black at Madrid, on every graphics card and renderer. JohnnyGusta saw the same at Spa, Fuji, Le Mans, Twin Ring, the Nürburgring, Indy and Tokyo R246. The game limits the sunlight on a surface to between 0 and 1. The port didn't read that limit, so a surface turned away from the sun got negative light, which cancelled the rest. The shader traces gaznik80 and JohnnyGusta sent showed it.
+- About a third of the game's known pixel shaders use the same limit, also for highlights and for reflections at the edge of a shape, so other things can look a little different: shaded sides brighter, no highlights on the side away from the light.
+- The shaders are made again once after this update.
+- Checked here: all 1214 known shaders translate and compile, 456 of them changed, and the translator's own tests pass (120 of 120). Not tried in a game; to be confirmed by players.
+
 🏷️ Released as **v0.1.262**
 
 🔎 **A helper for black or wrong parts of the picture** (JohnnyGusta, #157)

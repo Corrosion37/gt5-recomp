@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.263](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.263) | 18 Dec 2026 | Black walls and trackside boards fixed: shader operands are read through their clamp (#157, gaznik80, JohnnyGusta) |
 | [v0.1.262](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.262) | 18 Dec 2026 | LD_PICK helper for wrong parts of the picture; texture lines kept in reports (JohnnyGusta, #157) |
 | [v0.1.261](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.261) | 18 Dec 2026 | RPCS3 Unlock FPS can be added again, with a note (Keroppi) |
 | [v0.1.260](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.260) | 18 Dec 2026 | No game update over the GT5 Master Mod (#170) |

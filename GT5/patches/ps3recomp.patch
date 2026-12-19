@@ -19509,7 +19509,7 @@ diff --git a/libs/video/rsx_vp_decompiler.c b/libs/video/rsx_vp_decompiler.c
      int has_flow = 0;
      {
 diff --git a/libs/video/rsx_fp_decompiler.c b/libs/video/rsx_fp_decompiler.c
-index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b8536e4bb61b 100644
+index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..12c73338ddb57f07489a779cdd92c407e9984131 100644
 --- a/libs/video/rsx_fp_decompiler.c
 +++ b/libs/video/rsx_fp_decompiler.c
 @@ -14,6 +14,7 @@
@@ -19520,7 +19520,73 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
  
  /* ---- DWORD 0 (OPDEST) --------------------------------------------------- */
  #define FP_END              (1u << 0)
-@@ -488,6 +489,45 @@ static void fp_shadow_helper(Out* p, u32 unit, u32 cube_mask,
+@@ -28,6 +29,7 @@
+ #define FP_TEX_UNIT_MASK    (15u << 17)
+ #define FP_OPCODE_SHIFT     24
+ #define FP_OPCODE_MASK      (0x3Fu << 24)
++#define FP_OUT_PREC_SHIFT   22         /* result format: 0 fp32, 1 fp16, 2 fixed12 (-2..2), 3 fixed9 (-1..1) */
+ #define FP_OUT_NONE         (1u << 30)
+ #define FP_OUT_SAT          (1u << 31)
+ 
+@@ -44,6 +46,12 @@
+ #define FP_SRC_NEGATE       (1u << 17)
+ #define FP_SRC0_ABS         (1u << 29) /* in DWORD1 */
+ #define FP_SRC1_ABS         (1u << 18) /* in DWORD2 */
++/* [srcmod] How each operand is read, three bits apiece in DWORD2 (SRC0 @19, SRC1 @22, SRC2 @25):
++ * 0 as it is, 1 fp16, 2 clamped to -2..2, 3 to -1..1, 4 to 0..1; 5 changes nothing. */
++#define FP_SRC_MOD_SHIFT(i) (19 + 3 * (i))
++#define   FP_MOD_FIXED12    2u
++#define   FP_MOD_FIXED9     3u
++#define   FP_MOD_SATURATE   4u
+ #define FP_BRANCH           (1u << 31) /* DWORD2 bit31: instruction is a branch */
+ 
+ /* ---- Execution-condition / condition-code fields (SRC0 = DWORD1) ---------
+@@ -315,10 +323,11 @@ typedef struct {
+     int half;
+     int negate;
+     int abs;
++    u32 mod;        /* [srcmod] FP_MOD_*: the clamp its value is read through */
+     char swz[5];    /* e.g. "xyzw" */
+ } Src;
+ 
+-static void decode_src(u32 w, int abs_bit, Src* s)
++static void decode_src(u32 w, int abs_bit, u32 mod, Src* s)
+ {
+     static const char comp[4] = {'x','y','z','w'};
+     s->type   = (w & FP_REG_TYPE_MASK) >> FP_REG_TYPE_SHIFT;
+@@ -326,6 +335,7 @@ static void decode_src(u32 w, int abs_bit, Src* s)
+     s->half   = (w & FP_SRC_HALF) ? 1 : 0;
+     s->negate = (w & FP_SRC_NEGATE) ? 1 : 0;
+     s->abs    = abs_bit ? 1 : 0;
++    s->mod    = mod & 7u;
+     for (int i = 0; i < 4; i++)
+         s->swz[i] = comp[(w >> (FP_SRC_SWZ_SHIFT + 2 * i)) & 3];
+     s->swz[4] = '\0';
+@@ -391,9 +401,22 @@ static void emit_src(const Src* s, u32 input_src, int persp, const float* k, int
+     char swz[160];
+     snprintf(swz, sizeof(swz), "(%s).%s", base, s->swz);
+ 
++    /* [srcmod] GT5's world shaders light a surface with MUL(sat(N.L), sun colour) + ambient, and their
++     * highlights are exp2(n * log2(sat(N.H))). Read without the clamp, N.L < 0 is light taken away from the
++     * ambient term: every board and wall that faces away from the sun drew black (#157), and a highlight
++     * showed on the side away from it. The order is the RSX's (RPCS3 GetSRC, tested there with a game):
++     * 0..1 before abs, the signed ranges after it, negate last. A colour input is clamped already, and
++     * the face sign takes no clamp. */
++    u32 mod = s->mod;
++    if (s->type == FP_REG_TYPE_INPUT && (input_src == 0x1 || input_src == 0x2 || input_src > 0xD)) mod = 0;
+     const char* pre = "";
+     const char* post = "";
+-    if (s->abs)    { pre = "abs("; post = ")"; }
++    if (mod == FP_MOD_SATURATE) {
++        pre = s->abs ? "abs(saturate(" : "saturate("; post = s->abs ? "))" : ")";
++    } else if (mod == FP_MOD_FIXED12 || mod == FP_MOD_FIXED9) {
++        pre = s->abs ? "clamp(abs(" : "clamp((";
++        post = mod == FP_MOD_FIXED12 ? "), -2.0, 2.0)" : "), -1.0, 1.0)";
++    } else if (s->abs) { pre = "abs("; post = ")"; }
+     if (s->negate) snprintf(buf, bufsz, "-(%s%s%s)", pre, swz, post);
+     else           snprintf(buf, bufsz, "%s%s%s", pre, swz, post);
+ }
+@@ -488,6 +511,45 @@ static void fp_shadow_helper(Out* p, u32 unit, u32 cube_mask,
      const char* cmp[] = { "0.0", "depth < reference", "depth == reference",
          "depth <= reference", "depth > reference", "depth != reference",
          "depth >= reference", "1.0" };
@@ -19566,7 +19632,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
      snprintf(text, sizeof text,
          "float _rsx_shadow_cmp%u(float reference, float depth) { return (float)(%s); }\n"
          "float4 _rsx_shadow%u(float3 coordinate) {\n"
-@@ -499,8 +539,10 @@ static void fp_shadow_helper(Out* p, u32 unit, u32 cube_mask,
+@@ -499,8 +561,10 @@ static void fp_shadow_helper(Out* p, u32 unit, u32 cube_mask,
              "    float2 size = float2(width, height);\n", tex);
          out_puts(p, text);
      }
@@ -19579,7 +19645,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
      if (!d->linear) {
          snprintf(text, sizeof text,
              "    float depth = %s.SampleLevel(rsx_samp[%u], uv, 0.0).r;\n"
-@@ -618,13 +660,119 @@ static void fp_expand_helper(Out* out)
+@@ -618,13 +682,119 @@ static void fp_expand_helper(Out* out)
          "                  (mask & 8u) ? e.a : v.a);\n}\n");
  }
  
@@ -19700,7 +19766,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
      /* Cube and volume units are declared on their own t-register; with none
       * the 2D array keeps every 2D-only program byte-identical. */
      const u32 tex_sep_mask = tex_cube_mask | tex_vol_mask;
-@@ -640,7 +788,8 @@ static int rsx_fp_decompile_internal(
+@@ -640,7 +810,8 @@ static int rsx_fp_decompile_internal(
      if (shadow) for (u32 u = 0; u < 16; u++)
          if ((sampled_units & (1u << u)) && shadow[u].enabled &&
              (shadow[u].enabled != 1 || shadow[u].func > 7 ||
@@ -19710,7 +19776,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
               (tex_sep_mask & (1u << u)))) {
              static u32 n_layout_errors;
              if (PS3_LOG_FIRST(n_layout_errors, 32))
-@@ -667,12 +816,14 @@ static int rsx_fp_decompile_internal(
+@@ -667,12 +838,14 @@ static int rsx_fp_decompile_internal(
      Out o = { out, out_size, 0, 1 };
      out[0] = '\0';
      int uses_pack = 0;   /* a pack or unpack opcode was decoded: the preamble gets its helpers */
@@ -19730,7 +19796,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
          /* Condition-code registers for exec_if predication / set_cond. Reset
           * to 0 (NV40 CC power-up state). Dead in non-predicated programs. */
          "    float4 cc0 = (float4)0; float4 cc1 = (float4)0;\n");
-@@ -716,6 +867,7 @@ static int rsx_fp_decompile_internal(
+@@ -716,6 +889,7 @@ static int rsx_fp_decompile_internal(
      u32 blk_else[FP_MAX_BLOCKS], blk_end[FP_MAX_BLOCKS];
      int blk_loop[FP_MAX_BLOCKS];
      int n_blk = 0, n_loop = 0, loops_open = 0;
@@ -19738,7 +19804,20 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
  
      while (off + 16 <= max_bytes) {
          /* Close blocks ending here, innermost first, then open an else. Ends
-@@ -858,6 +1010,7 @@ static int rsx_fp_decompile_internal(
+@@ -777,9 +951,9 @@ static int rsx_fp_decompile_internal(
+         else                         cmp_op = "==";  /* exec_eq only */
+ 
+         Src s0, s1, s2;
+-        decode_src(w1, w1 & FP_SRC0_ABS, &s0);
+-        decode_src(w2, w2 & FP_SRC1_ABS, &s1);
+-        decode_src(w3, 0,                &s2);
++        decode_src(w1, w1 & FP_SRC0_ABS, w2 >> FP_SRC_MOD_SHIFT(0), &s0);
++        decode_src(w2, w2 & FP_SRC1_ABS, w2 >> FP_SRC_MOD_SHIFT(1), &s1);
++        decode_src(w3, 0,                w2 >> FP_SRC_MOD_SHIFT(2), &s2);
+ 
+         /* Inline constant: any CONST source pulls the next 16 bytes as a
+          * float4 literal and advances past it. */
+@@ -858,6 +1032,7 @@ static int rsx_fp_decompile_internal(
                      loops_open++;
                  }
                  blk_end[n_blk++] = end_at;
@@ -19746,7 +19825,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
                  out_puts(&o, line);
                  break;
              case 0x00: /* BRK */
-@@ -905,7 +1058,7 @@ static int rsx_fp_decompile_internal(
+@@ -905,7 +1080,7 @@ static int rsx_fp_decompile_internal(
          case OP_MAX: snprintf(rhs, sizeof(rhs), "max((%s), (%s))", a, b); break;
          case OP_FRC: snprintf(rhs, sizeof(rhs), "frac(%s)", a); break;
          case OP_FLR: snprintf(rhs, sizeof(rhs), "floor(%s)", a); break;
@@ -19755,7 +19834,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
          /* Pack/unpack (RPCS3 FragmentProgramDecompiler PK/UP cases and the pkg/upg
           * builtins): the packed word is a scalar that replicates. */
          case OP_PK4UB: uses_pack = 1; snprintf(rhs, sizeof(rhs), "asfloat(_rsx_pk4ub(%s))", a); break;
-@@ -925,13 +1078,17 @@ static int rsx_fp_decompile_internal(
+@@ -925,13 +1100,17 @@ static int rsx_fp_decompile_internal(
           * pixels, median -0.0078) and poisoned the whole lighting chain — the
           * s25-s27 black/blue character class (scratch/s26_fp_bisect.md s27
           * part 4; two independent shader pairs confirmed). */
@@ -19777,7 +19856,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
          /* Real RSX DIVSQ shares RSQ's sign-ignoring sqrt on the denominator
           * (oracle: RPCS3 FragmentProgramDecompiler.cpp's _builtin_sqrt macro,
           * reused by _builtin_divsq) AND forces the result to exactly 0,
-@@ -956,6 +1113,15 @@ static int rsx_fp_decompile_internal(
+@@ -956,6 +1135,15 @@ static int rsx_fp_decompile_internal(
              snprintf(rhs, sizeof(rhs),
                       "float4(1.0, (%s).y, (%s).y > 0.0 ? exp2((%s).w) : 0.0, 1.0)", a, a, a);
              break;
@@ -19793,7 +19872,28 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
          /* Texture/branch fences: ordering hints with no result -- no-op. */
          case OP_FENCT: case OP_FENCB: rhs[0] = '\0'; handled = 0; break;
          case OP_SLT: snprintf(rhs, sizeof(rhs), "(float4)((%s) <  (%s))", a, b); break;
-@@ -1218,11 +1384,18 @@ static int rsx_fp_decompile_internal(
+@@ -1092,6 +1280,20 @@ static int rsx_fp_decompile_internal(
+             dest_mask(w0, m);
+ 
+             const char* sat = (w0 & FP_OUT_SAT) ? " _v = saturate(_v);" : "";
++            /* [srcmod] A result kept in a fixed-point format holds -2..2 (fixed12) or -1..1 (fixed9), after
++             * the scale below. Not for the operations the hardware computes at full precision whatever the
++             * flag (RPCS3 SetDst), nor for a half-to-half move. */
++            const u32 prec = (w0 >> FP_OUT_PREC_SHIFT) & 3u;
++            if (!(w0 & FP_OUT_SAT) && prec >= 2u) {
++                int full = 0;
++                switch (opcode) {
++                case OP_NRM: case OP_MAX: case OP_MIN: case OP_COS: case OP_SIN: case OP_RFL:
++                case OP_FRC: case OP_LIT: case OP_LIF: case OP_LG2: full = 1; break;
++                case OP_MOV: full = dst_half && s0.type == FP_REG_TYPE_TEMP && s0.half; break;
++                default: break;
++                }
++                if (!full) sat = prec == 2u ? " _v = clamp(_v, -2.0, 2.0);" : " _v = clamp(_v, -1.0, 1.0);";
++            }
+             /* NV40 per-instruction result-scale modifier (SRC1 word bits
+              * 28-30): 1/2/3 = *2/*4/*8, 5/6/7 = /2//4//8; applied to the
+              * result BEFORE saturate (RPCS3 FragmentProgramDecompiler.cpp
+@@ -1218,11 +1420,18 @@ static int rsx_fp_decompile_internal(
              out_puts(&o, "    { float4 _d = _rsx_dbg; _d.w = 1.0;"
                           " r[0] = _d; h[0] = _d; }\n");
      }
@@ -19816,7 +19916,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
          out_puts(&o, tail);
      } else {
          /* Multiple render targets. The NaN guard is per target: a poisoned
-@@ -1231,11 +1404,19 @@ static int rsx_fp_decompile_internal(
+@@ -1231,11 +1440,19 @@ static int rsx_fp_decompile_internal(
          out_puts(&o, "    PSOutput _out;\n");
          for (u32 t = 0; t < targets; t++) {
              char line[192];
@@ -19841,7 +19941,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
              out_puts(&o, line);
          }
          if (depth_export)
-@@ -1288,6 +1469,12 @@ static int rsx_fp_decompile_internal(
+@@ -1288,6 +1505,12 @@ static int rsx_fp_decompile_internal(
              ? "#define _rsx_wpos(p) float4((p).x + fp_alpha.z, "
                "(fp_alpha.y != 0.0 ? fp_alpha.y - (p).y : (p).y) + fp_alpha.z, (p).z, (p).w)\n"
              : "#define _rsx_wpos(p) (p)\n");
@@ -19854,7 +19954,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
      /* Texture bank. With no cube units (the default) emit the exact legacy
       * array declaration so 2D-only programs are byte-identical. When any unit
       * is a cubemap, declare each unit individually at its t-register so the
-@@ -1356,10 +1543,28 @@ static int rsx_fp_decompile_internal(
+@@ -1356,10 +1579,28 @@ static int rsx_fp_decompile_internal(
                       "PSOutput main(PSInput input) {\n");
      }
  
@@ -19886,7 +19986,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
      return count;
  }
  
-@@ -1367,7 +1572,7 @@ int rsx_fp_decompile_ex(const u8* ucode, u32 max_bytes, u32 ctrl,
+@@ -1367,7 +1608,7 @@ int rsx_fp_decompile_ex(const u8* ucode, u32 max_bytes, u32 ctrl,
                          u32 tex_cube_mask, char* out, u32 out_size)
  {
      return rsx_fp_decompile_internal(
@@ -19895,7 +19995,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
  }
  
  int rsx_fp_decompile_buffered_ex(
-@@ -1375,7 +1580,7 @@ int rsx_fp_decompile_buffered_ex(
+@@ -1375,7 +1616,7 @@ int rsx_fp_decompile_buffered_ex(
      char* out, u32 out_size, u32* out_constant_count)
  {
      return rsx_fp_decompile_internal(
@@ -19904,7 +20004,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
          out_constant_count);
  }
  
-@@ -1385,7 +1590,7 @@ int rsx_fp_decompile_buffered_shadow_ex(
+@@ -1385,7 +1626,7 @@ int rsx_fp_decompile_buffered_shadow_ex(
      char* out, u32 out_size, u32* out_constant_count)
  {
      return rsx_fp_decompile_internal(ucode, max_bytes, ctrl, tex_cube_mask, 0,
@@ -19913,7 +20013,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
  }
  
  int rsx_fp_decompile_buffered_shadow_color_ex(
-@@ -1394,7 +1599,7 @@ int rsx_fp_decompile_buffered_shadow_color_ex(
+@@ -1394,7 +1635,7 @@ int rsx_fp_decompile_buffered_shadow_color_ex(
      char* out, u32 out_size, u32* out_constant_count)
  {
      return rsx_fp_decompile_internal(ucode, max_bytes, ctrl, tex_cube_mask, 0,
@@ -19922,7 +20022,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
  }
  
  int rsx_fp_decompile_buffered_shadow_color_expand_ex(
-@@ -1404,7 +1609,7 @@ int rsx_fp_decompile_buffered_shadow_color_expand_ex(
+@@ -1404,7 +1645,7 @@ int rsx_fp_decompile_buffered_shadow_color_expand_ex(
      char* out, u32 out_size, u32* out_constant_count)
  {
      return rsx_fp_decompile_internal(ucode, max_bytes, ctrl, tex_cube_mask, 0,
@@ -19931,7 +20031,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
  }
  
  int rsx_fp_decompile_buffered_shadow_color_expand_vol_ex(
-@@ -1414,7 +1619,17 @@ int rsx_fp_decompile_buffered_shadow_color_expand_vol_ex(
+@@ -1414,7 +1655,17 @@ int rsx_fp_decompile_buffered_shadow_color_expand_vol_ex(
      char* out, u32 out_size, u32* out_constant_count)
  {
      return rsx_fp_decompile_internal(ucode, max_bytes, ctrl, tex_cube_mask, tex_vol_mask,
@@ -19950,7 +20050,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
  }
  
  static float fp_half_to_float(u16 h)
-@@ -1485,6 +1700,8 @@ int rsx_fp_apply_alpha_test(char* hlsl, u32 out_size, u32 func, float ref)
+@@ -1485,6 +1736,8 @@ int rsx_fp_apply_alpha_test(char* hlsl, u32 out_size, u32 func, float ref)
      if (!hlsl || out_size == 0)
          return -1;
  
@@ -19959,7 +20059,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
      const u32 cmp = func >= 0x0200u && func <= 0x0207u ? func - 0x0200u : 7u;
      if (cmp == 7u)
          return 0;
-@@ -1523,15 +1740,68 @@ int rsx_fp_apply_alpha_test(char* hlsl, u32 out_size, u32 func, float ref)
+@@ -1523,15 +1776,68 @@ int rsx_fp_apply_alpha_test(char* hlsl, u32 out_size, u32 func, float ref)
      return 1;
  }
  
@@ -20029,7 +20129,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
          return 0;
  
      char* marker = NULL;
-@@ -1548,24 +1818,73 @@ int rsx_fp_apply_alpha_test_buffered(
+@@ -1548,24 +1854,73 @@ int rsx_fp_apply_alpha_test_buffered(
      char output[96];
      memcpy(output, expression, (size_t)(terminator - expression));
      output[terminator - expression] = '\0';
@@ -20108,7 +20208,7 @@ index cfb9685ba57e6c2ff3f425a05a6fa70c275c5534..f6d773b802fd441be7bd5cb74848b853
      return 1;
  }
  
-@@ -1858,5 +2177,5 @@ int rsx_fp_decompile_buffered_color_ex(
+@@ -1858,5 +2213,5 @@ int rsx_fp_decompile_buffered_color_ex(
      const u8 gamma_masks[16], char* out, u32 out_size, u32* out_constant_count)
  {
      return rsx_fp_decompile_internal(ucode, max_bytes, ctrl, tex_cube_mask, 0,
@@ -20217,9 +20317,10 @@ index e55bcc198e228b002191b9f0b9b1fa10b5d25a6e..0bda9ebd9dc90a046363f51783457768
      const u8* ucode, u32 max_bytes, u32 ctrl, u32 tex_cube_mask,
      const rsx_fp_shadow_desc shadow[16], const u8 gamma_masks[16],
 diff --git a/libs/video/tests/test_fp_decompiler.c b/libs/video/tests/test_fp_decompiler.c
+index 033d2528314a0330b86820bc921c1d05aa5ae579..45df86f84265055372789a19afb607c24727850b 100644
 --- a/libs/video/tests/test_fp_decompiler.c
 +++ b/libs/video/tests/test_fp_decompiler.c
-@@ -591,6 +591,89 @@
+@@ -591,6 +591,129 @@ int main(void)
  
      }
  
@@ -20304,6 +20405,46 @@ diff --git a/libs/video/tests/test_fp_decompiler.c b/libs/video/tests/test_fp_de
 +        check("ddy_plain", hlsl, "#define _rsx_ddy(v) ddy(v)\n");
 +        rsx_fp_decompile_buffered_ex(prog, sizeof prog, CTRL_32BIT, 0, hlsl, sizeof hlsl, &nk);
 +        check("ddy_origin", hlsl, "(ddy(v) * (fp_alpha.y != 0.0 ? -1.0 : 1.0))");
++    }
++
++    /* [srcmod] The clamp an operand is read through (DWORD2 bits 19-27, three a source) and the fixed-point
++     * result formats (OPDEST bits 22-23). The first is GT5's sunlight: MUL h3.xyz, sat(h3.w), const. */
++    {
++        u8 prog[32];
++        #define MODS(a, b, c) (((u32)(a) << 19) | ((u32)(b) << 22) | ((u32)(c) << 25))
++        #define WWWW ((3u<<9)|(3u<<11)|(3u<<13)|(3u<<15))
++        #define SRC_HALF (1u << 8)
++        #define NEG (1u << 17)
++        #define ONE(d, w1, w2, w3) do { put_word(prog, (d) | END); put_word(prog + 4, (w1) | EXEC_ALWAYS); \
++            put_word(prog + 8, (w2)); put_word(prog + 12, (w3)); memset(prog + 16, 0, 16); \
++            rsx_fp_decompile(prog, sizeof prog, CTRL_32BIT, hlsl, sizeof hlsl); } while (0)
++        const u32 mul = OPC(0x02) | (7u << 9), h3 = T_TEMP | REG(3) | SRC_HALF, r1 = T_TEMP | REG(1) | SWZ_IDENT;
++        ONE(mul, h3 | WWWW, T_CONST | SWZ_IDENT | MODS(4, 0, 0), 0);
++        check("srcmod_sat0", hlsl, "(saturate((h[3]).wwww)) * ((float4(0,0,0,0)).xyzw)");
++        ONE(mul, h3 | WWWW, r1 | MODS(0, 4, 0), 0);
++        check("srcmod_sat1", hlsl, "((h[3]).wwww) * (saturate((r[1]).xyzw))");
++        ONE(OPC(0x04) | OUTMASK_ALL, r1, r1 | MODS(0, 0, 4), h3 | WWWW | NEG);
++        check("srcmod_sat2_neg_last", hlsl, "+ (-(saturate((h[3]).wwww)))");
++        ONE(mul, h3 | WWWW | (1u << 29), r1 | MODS(4, 0, 0), 0);
++        check("srcmod_sat_before_abs", hlsl, "(abs(saturate((h[3]).wwww))) * ");
++        ONE(mul, h3 | WWWW | (1u << 29), r1 | MODS(2, 3, 0), 0);
++        check("srcmod_fixed12_after_abs", hlsl, "(clamp(abs((h[3]).wwww), -2.0, 2.0)) * (clamp(((r[1]).xyzw), -1.0, 1.0))");
++        ONE(mul, h3 | WWWW, r1 | MODS(5, 1, 0), 0);
++        check("srcmod_none", hlsl, "((h[3]).wwww) * ((r[1]).xyzw)");
++        ONE(mul | INSRC(1), T_INPUT | SWZ_IDENT, r1 | MODS(4, 0, 0), 0);
++        check("srcmod_colour_input_once", hlsl, "((saturate(input.col0)).xyzw) * ");
++        ONE(mul | (2u << 22), h3 | WWWW, r1, 0);
++        check("prec_fixed12", hlsl, "_v = clamp(_v, -2.0, 2.0); r[0].xyz = _v.xyz;");
++        ONE(mul | (3u << 22), h3 | WWWW, r1, 0);
++        check("prec_fixed9", hlsl, "_v = clamp(_v, -1.0, 1.0);");
++        ONE(mul | (2u << 22) | (1u << 31), h3 | WWWW, r1, 0);
++        check_absent("prec_sat_wins", hlsl, "clamp(_v");
++        ONE(OPC(0x39) | (7u << 9) | (2u << 22), r1, 0, 0);
++        check_absent("prec_not_for_nrm", hlsl, "clamp(_v");
++        ONE(OPC(0x01) | OUTMASK_ALL | OUTHALF | (2u << 22), h3 | WWWW, 0, 0);
++        check_absent("prec_not_for_half_move", hlsl, "clamp(_v");
++        ONE(OPC(0x01) | OUTMASK_ALL | OUTHALF | (2u << 22), r1, 0, 0);
++        check("prec_full_to_half_move", hlsl, "clamp(_v, -2.0, 2.0)");
 +    }
 +
      printf("\n===========================================\n");
