@@ -9,6 +9,13 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 19 Dec 2026
 
+🏷️ Released as **v0.1.266**
+
+🆕 **Start a new game from the launcher** (#181, slon-nik)
+- **Game** page > **Start a new game...**: the game starts from the beginning the next time you press Play. No folders to delete by hand.
+- Your save isn't deleted. It stays under **Save profiles...**, where **Switch to this one** brings it back. [How it works](docs/MODS-AND-SAVES.md#save-profiles)
+- In all the launcher's languages. On Linux: `python3 GT5/scripts/save_profiles.py fresh "New game"`.
+
 🏷️ Released as **v0.1.265**
 
 🌿 **Grey corners on the hedges at Madrid** (#157, gaznik80)

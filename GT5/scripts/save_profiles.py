@@ -7,6 +7,7 @@
     python scripts/save_profiles.py rename p2 "Cheats"
     python scripts/save_profiles.py delete p2              backed up to GT5/save_backups first
     python scripts/save_profiles.py switch p2              p2's save goes into the game, the current one is put aside
+    python scripts/save_profiles.py fresh "New game"       new and switch in one: the game starts over, the save is kept
     python scripts/save_profiles.py repair                 finishes a switch that a crash or a power cut stopped
     --json: one line of JSON instead of sentences (the launcher reads it).
 
@@ -680,9 +681,29 @@ def cmd_switch(gt5, pid):
             "kept": j_done["dir"] or kept["dir"], "shared": left}
 
 
+def cmd_fresh(gt5, name):
+    """Start the game over (the launcher's Game page): a new empty profile, switched to at once. The save in the game is
+    put aside in its own profile. A switch that can't be done takes the new profile back off the list."""
+    if sb.game_running():
+        raise Fail("game", "Close the game first")
+    if not live_parts(gt5)[0]:
+        raise Fail("empty", "There's no save in the game: it starts a new one by itself")
+    st = ensure_state(gt5)
+    pid = cmd_new(gt5, unique_name(st, clean_name(name) or "New game"))["id"]
+    try:
+        return cmd_switch(gt5, pid)
+    except Fail:
+        st = read_state(gt5)
+        if st and st["active"] != pid and not journal_path(gt5).exists() and pid in st["names"]:
+            del st["names"][pid]
+            st["made"].pop(pid, None)
+            save_state(gt5, st)
+        raise
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["list", "new", "copy", "rename", "delete", "switch", "repair"])
+    ap.add_argument("what", choices=["list", "new", "copy", "rename", "delete", "switch", "fresh", "repair"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--gt5", default=str(ROOT))
     ap.add_argument("--json", action="store_true")
@@ -692,7 +713,7 @@ def main():
             s.reconfigure(encoding="utf-8")
         except (AttributeError, ValueError):
             pass
-    want = {"list": 0, "new": 1, "copy": 1, "rename": 2, "delete": 1, "switch": 1, "repair": 0}[a.what]
+    want = {"list": 0, "new": 1, "copy": 1, "rename": 2, "delete": 1, "switch": 1, "fresh": 1, "repair": 0}[a.what]
     if len(a.args) != want:
         ap.error("%s takes %d argument(s)" % (a.what, want))
     gt5 = a.gt5
@@ -723,6 +744,9 @@ def main():
             elif a.what == "delete":
                 r = cmd_delete(gt5, a.args[0])
                 text = "Deleted %s." % r["name"] + (" Its save is kept as %s." % r["backup"] if r["backup"] else "")
+            elif a.what == "fresh":
+                r = cmd_fresh(gt5, a.args[0])
+                text = "The game starts from the beginning in %s; your save is kept in %s." % (r["name"], r["from"])
             else:
                 r = cmd_switch(gt5, a.args[0])
                 text = "%s is already the one in the game." % r["name"] if r.get("same") else \

@@ -1850,6 +1850,15 @@ The save is restored. The save as it was is kept as {0}.	La sauvegarde est resta
 The save wasn't restored: {0}	La sauvegarde n'a pas été restaurée : {0}
 That file isn't a save backup made here.	Ce fichier n'est pas une copie de sauvegarde faite ici.
 That backup is from another release of the game.	Cette copie vient d'une autre édition du jeu.
+Your save	Votre sauvegarde
+Start a new game...	Commencer une nouvelle partie...
+Play from the beginning without losing the save you have: it is kept under Save profiles..., where you can switch between the two.	Jouez depuis le début sans perdre votre sauvegarde actuelle : elle est conservée dans Profils de sauvegarde..., où vous pouvez passer de l'une à l'autre.
+Start a new game?	Commencer une nouvelle partie ?
+The game starts from the beginning: no cars, no progress. Your save isn't deleted. To go back to it, open Save profiles..., pick it and press Switch to this one.	Le jeu recommence depuis le début : aucune voiture, aucune progression. Votre sauvegarde n'est pas supprimée. Pour y revenir, ouvrez Profils de sauvegarde..., choisissez-la et appuyez sur Passer à celui-ci.
+Start a new game	Commencer une nouvelle partie
+New game	Nouvelle partie
+The game starts from the beginning the next time you press Play. Your save is kept in the profile {0}.	Le jeu recommencera depuis le début la prochaine fois que vous appuierez sur Jouer. Votre sauvegarde est conservée dans le profil {0}.
+There's no save in the game yet, so it starts from the beginning anyway.	Il n'y a pas encore de sauvegarde dans le jeu : il commence de toute façon depuis le début.
 Save profiles...	Profils de sauvegarde...
 Save profiles	Profils de sauvegarde
 Keep several saves side by side, for example one to play with and one to try things in. One of them is in the game at a time: Switch puts the one you pick into the game and keeps the other one aside. Nothing is copied or lost when you switch. Close the game before you change anything here.	Gardez plusieurs sauvegardes côte à côte, par exemple une pour jouer et une pour faire des essais. Une seule est dans le jeu à la fois : Passer à celui-ci met celle que vous choisissez dans le jeu et met l'autre de côté. Rien n'est copié ni perdu lors du changement. Fermez le jeu avant de modifier quoi que ce soit ici.

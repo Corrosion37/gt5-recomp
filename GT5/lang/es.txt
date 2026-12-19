@@ -1850,6 +1850,15 @@ The save is restored. The save as it was is kept as {0}.	La partida está restau
 The save wasn't restored: {0}	La partida no se restauró: {0}
 That file isn't a save backup made here.	Ese archivo no es una copia de seguridad hecha aquí.
 That backup is from another release of the game.	Esa copia es de otra edición del juego.
+Your save	Tu partida
+Start a new game...	Empezar una partida nueva...
+Play from the beginning without losing the save you have: it is kept under Save profiles..., where you can switch between the two.	Juega desde el principio sin perder la partida que tienes: se guarda en Perfiles de partida..., donde puedes cambiar entre las dos.
+Start a new game?	¿Empezar una partida nueva?
+The game starts from the beginning: no cars, no progress. Your save isn't deleted. To go back to it, open Save profiles..., pick it and press Switch to this one.	El juego empieza desde el principio: sin coches y sin progreso. Tu partida no se borra. Para volver a ella, abre Perfiles de partida..., elígela y pulsa Cambiar a este.
+Start a new game	Empezar una partida nueva
+New game	Partida nueva
+The game starts from the beginning the next time you press Play. Your save is kept in the profile {0}.	El juego empezará desde el principio la próxima vez que pulses Jugar. Tu partida se guarda en el perfil {0}.
+There's no save in the game yet, so it starts from the beginning anyway.	Todavía no hay ninguna partida en el juego, así que empieza desde el principio de todos modos.
 Save profiles...	Perfiles de partida...
 Save profiles	Perfiles de partida
 Keep several saves side by side, for example one to play with and one to try things in. One of them is in the game at a time: Switch puts the one you pick into the game and keeps the other one aside. Nothing is copied or lost when you switch. Close the game before you change anything here.	Ten varias partidas una al lado de otra, por ejemplo una para jugar y otra para probar cosas. Solo una está en el juego a la vez: Cambiar pone en el juego la que elijas y guarda la otra aparte. Al cambiar no se copia ni se pierde nada. Cierra el juego antes de cambiar algo aquí.

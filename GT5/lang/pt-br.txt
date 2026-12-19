@@ -1850,6 +1850,15 @@ The save is restored. The save as it was is kept as {0}.	O save foi restaurado. 
 The save wasn't restored: {0}	O save não foi restaurado: {0}
 That file isn't a save backup made here.	Esse arquivo não é um backup de save feito aqui.
 That backup is from another release of the game.	Esse backup é de outra edição do jogo.
+Your save	Seu save
+Start a new game...	Começar um novo jogo...
+Play from the beginning without losing the save you have: it is kept under Save profiles..., where you can switch between the two.	Jogue desde o começo sem perder o save que você tem: ele fica guardado em Perfis de save..., onde você pode alternar entre os dois.
+Start a new game?	Começar um novo jogo?
+The game starts from the beginning: no cars, no progress. Your save isn't deleted. To go back to it, open Save profiles..., pick it and press Switch to this one.	O jogo começa do zero: sem carros e sem progresso. Seu save não é apagado. Para voltar a ele, abra Perfis de save..., escolha-o e aperte Mudar para este.
+Start a new game	Começar um novo jogo
+New game	Novo jogo
+The game starts from the beginning the next time you press Play. Your save is kept in the profile {0}.	O jogo vai começar do zero na próxima vez que você apertar Jogar. Seu save fica guardado no perfil {0}.
+There's no save in the game yet, so it starts from the beginning anyway.	Ainda não há um save no jogo, então ele começa do zero de qualquer forma.
 Save profiles...	Perfis de save...
 Save profiles	Perfis de save
 Keep several saves side by side, for example one to play with and one to try things in. One of them is in the game at a time: Switch puts the one you pick into the game and keeps the other one aside. Nothing is copied or lost when you switch. Close the game before you change anything here.	Mantenha vários saves lado a lado, por exemplo um para jogar e outro para testar coisas. Só um fica no jogo por vez: Mudar para este coloca no jogo o que você escolher e guarda o outro de lado. Nada é copiado nem perdido na troca. Feche o jogo antes de mudar qualquer coisa aqui.

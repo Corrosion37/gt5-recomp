@@ -1850,6 +1850,15 @@ The save is restored. The save as it was is kept as {0}.	Der Spielstand ist wied
 The save wasn't restored: {0}	Der Spielstand wurde nicht wiederhergestellt: {0}
 That file isn't a save backup made here.	Diese Datei ist keine hier erstellte Spielstand-Sicherung.
 That backup is from another release of the game.	Diese Sicherung stammt von einer anderen Ausgabe des Spiels.
+Your save	Dein Spielstand
+Start a new game...	Neues Spiel beginnen...
+Play from the beginning without losing the save you have: it is kept under Save profiles..., where you can switch between the two.	Spiel von Anfang an, ohne deinen jetzigen Spielstand zu verlieren: Er bleibt unter Spielstand-Profile... erhalten, dort kannst du zwischen beiden wechseln.
+Start a new game?	Neues Spiel beginnen?
+The game starts from the beginning: no cars, no progress. Your save isn't deleted. To go back to it, open Save profiles..., pick it and press Switch to this one.	Das Spiel beginnt von vorn: keine Autos, kein Fortschritt. Dein Spielstand wird nicht gelöscht. Um zu ihm zurückzukehren, öffne Spielstand-Profile..., wähle ihn aus und drücke Zu diesem wechseln.
+Start a new game	Neues Spiel beginnen
+New game	Neues Spiel
+The game starts from the beginning the next time you press Play. Your save is kept in the profile {0}.	Beim nächsten Druck auf Spielen beginnt das Spiel von vorn. Dein Spielstand bleibt im Profil {0} erhalten.
+There's no save in the game yet, so it starts from the beginning anyway.	Im Spiel gibt es noch keinen Spielstand, es beginnt also ohnehin von vorn.
 Save profiles...	Spielstand-Profile...
 Save profiles	Spielstand-Profile
 Keep several saves side by side, for example one to play with and one to try things in. One of them is in the game at a time: Switch puts the one you pick into the game and keeps the other one aside. Nothing is copied or lost when you switch. Close the game before you change anything here.	Behalte mehrere Spielstände nebeneinander, zum Beispiel einen zum Spielen und einen zum Ausprobieren. Es ist immer nur einer im Spiel: Wechseln bringt den gewählten ins Spiel und legt den anderen beiseite. Beim Wechseln wird nichts kopiert und nichts geht verloren. Schließe das Spiel, bevor du hier etwas änderst.

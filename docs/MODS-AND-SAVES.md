@@ -79,6 +79,10 @@ yourself are never deleted. Updating the port doesn't touch the folder. Without 
 Launcher > **Mods** > **Save backups** > **Save profiles...** keeps several saves side by side, for example
 "Main" to play with and "Testing" for a save you try cheats or mods in. One profile is in the game at a time.
 
+To play from the beginning, press **Start a new game...** on the launcher's **Game** page: it makes an empty profile
+and switches to it in one step. Your save isn't deleted: it stays in its own profile, and **Switch to this one**
+brings it back.
+
 - **Copy of the one in the game** makes a new profile that starts as a copy of your save now.
   **New empty profile** makes one with no save: switch to it and the game starts a new save, as on a first start
   (the game's installed data stays; only the save is new).
@@ -96,7 +100,7 @@ Launcher > **Mods** > **Save backups** > **Save profiles...** keeps several save
   backups, the Credits and levels window and the other save windows work on the profile that is in the game.
 
 Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_profiles.py list` (also `new`, `copy`, `rename`,
-`delete`, `switch` and `repair`; its first lines say how). On Linux, `play.sh` finishes a cut-short switch before
+`delete`, `switch`, `fresh "New game"` and `repair`; its first lines say how). On Linux, `play.sh` finishes a cut-short switch before
 the game starts.
 
 <a id="save-edit"></a>

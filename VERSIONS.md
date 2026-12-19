@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.266](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.266) | 19 Dec 2026 | Start a new game from the launcher, your save is kept (#181) |
 | [v0.1.265](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.265) | 19 Dec 2026 | Madrid's hedges without grey corners (#157), the sun at Laguna Seca on AMD cards, the F2 trace aims right |
 | [v0.1.264](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.264) | 19 Dec 2026 | Fewer texture stutters (#157), stand-in shader within the card's means (#176), wheel setup no longer closes the launcher (#177), sun glow on AMD, steady shadows on the track, suspension in the car data |
 | [v0.1.263](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.263) | 18 Dec 2026 | Black walls and trackside boards fixed: shader operands are read through their clamp (#157, gaznik80, JohnnyGusta) |

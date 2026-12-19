@@ -1850,6 +1850,15 @@ The save is restored. The save as it was is kept as {0}.	Il salvataggio è ripri
 The save wasn't restored: {0}	Il salvataggio non è stato ripristinato: {0}
 That file isn't a save backup made here.	Quel file non è un backup del salvataggio fatto qui.
 That backup is from another release of the game.	Quel backup è di un'altra edizione del gioco.
+Your save	Il tuo salvataggio
+Start a new game...	Inizia una nuova partita...
+Play from the beginning without losing the save you have: it is kept under Save profiles..., where you can switch between the two.	Gioca dall'inizio senza perdere il salvataggio che hai: resta in Profili di salvataggio..., dove puoi passare dall'uno all'altro.
+Start a new game?	Iniziare una nuova partita?
+The game starts from the beginning: no cars, no progress. Your save isn't deleted. To go back to it, open Save profiles..., pick it and press Switch to this one.	Il gioco ricomincia dall'inizio: nessuna auto, nessun progresso. Il tuo salvataggio non viene eliminato. Per tornarci, apri Profili di salvataggio..., selezionalo e premi Passa a questo.
+Start a new game	Inizia una nuova partita
+New game	Nuova partita
+The game starts from the beginning the next time you press Play. Your save is kept in the profile {0}.	Il gioco ricomincerà dall'inizio la prossima volta che premi Gioca. Il tuo salvataggio resta nel profilo {0}.
+There's no save in the game yet, so it starts from the beginning anyway.	Nel gioco non c'è ancora un salvataggio, quindi parte comunque dall'inizio.
 Save profiles...	Profili di salvataggio...
 Save profiles	Profili di salvataggio
 Keep several saves side by side, for example one to play with and one to try things in. One of them is in the game at a time: Switch puts the one you pick into the game and keeps the other one aside. Nothing is copied or lost when you switch. Close the game before you change anything here.	Tieni più salvataggi uno accanto all'altro, per esempio uno per giocare e uno per provare cose. Nel gioco ce n'è uno alla volta: Passa a questo mette nel gioco quello che scegli e mette da parte l'altro. Cambiando non si copia né si perde nulla. Chiudi il gioco prima di cambiare qualcosa qui.

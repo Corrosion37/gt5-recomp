@@ -1859,6 +1859,18 @@ namespace Gt5Launcher
             { "sp.half", new[] { "The switch stopped half-way. Nothing is lost: the launcher finishes it the next time it starts.", "切换在中途停止。没有任何丢失：启动器下次启动时会完成它。" } },
             { "sp.fail", new[] { "That didn't work: {0}", "操作失败：{0}" } },
             { "sp.defname", new[] { "Profile {0}", "档案 {0}" } },
+            // Start the game over (Game page; save_profiles.py fresh): a new empty profile, switched to at once.
+            { "ng.title", new[] { "Your save", "你的存档" } },
+            { "ng.button", new[] { "Start a new game...", "开始新游戏..." } },
+            { "ng.help", new[] { "Play from the beginning without losing the save you have: it is kept under Save profiles..., where you can switch between the two.",
+                                 "从头开始玩，而不会丢失现有的存档：它会保留在“存档档案...”中，你可以在两者之间切换。" } },
+            { "ng.ask.title", new[] { "Start a new game?", "开始新游戏？" } },
+            { "ng.ask.text", new[] { "The game starts from the beginning: no cars, no progress. Your save isn't deleted. To go back to it, open Save profiles..., pick it and press Switch to this one.",
+                                     "游戏将从头开始：没有车辆，也没有进度。你的存档不会被删除。想回到它时，打开“存档档案...”，选中它并点“切换到这个”。" } },
+            { "ng.yes", new[] { "Start a new game", "开始新游戏" } },
+            { "ng.name", new[] { "New game", "新游戏" } },
+            { "ng.done", new[] { "The game starts from the beginning the next time you press Play. Your save is kept in the profile {0}.", "下次按“开始”时，游戏会从头开始。你的存档保留在档案 {0} 中。" } },
+            { "ng.empty", new[] { "There's no save in the game yet, so it starts from the beginning anyway.", "游戏里还没有存档，所以本来就会从头开始。" } },
             { "sp.play", new[] { "Save profile: {0}", "存档档案：{0}" } },
             { "sp.repaired", new[] { "A save profile switch that was cut short is now finished.", "一次被中断的存档档案切换现已完成。" } },
             { "sp.repair.fail", new[] { "A save profile switch that was cut short couldn't be finished yet: {0}", "一次被中断的存档档案切换暂时无法完成：{0}" } },
@@ -5740,6 +5752,7 @@ namespace Gt5Launcher
                 case "active": return T.Get("sp.active");
                 case "space": return T.Get("sp.space");
                 case "half": return T.Get("sp.half");
+                case "empty": return T.Get("ng.empty");
             }
             return string.Format(T.Get("sp.fail"), r != null ? ModTools.Str(r, "text") : ModTools.LastLine(o, e));
         }
@@ -5962,6 +5975,39 @@ namespace Gt5Launcher
             if (!changed) return;
             RebuildModsPage();
             if (playRefresh != null) playRefresh();
+        }
+
+        // Game page: start the game over (save_profiles.py fresh: a new empty profile, switched to; the save in the game is
+        // kept in its own profile), and the profiles' window to go back.
+        int AddNewGameRow(Panel p, int y)
+        {
+            y = AddSubHeading(p, T.Get("ng.title"), y);
+            var b = PageButton(p, T.Get("ng.button"), 0, y, 260);
+            b.Click += delegate { StartNewGame(); };
+            var b2 = PageButton(p, T.Get("sp.button"), 270, y, 220);
+            b2.Click += delegate { OpenSaveProfiles(); };
+            return AddHelp(p, T.Get("ng.help"), y + 42, 0);
+        }
+
+        void StartNewGame()
+        {
+            if (strip.Busy) { status.Text = T.Get("busy"); return; }
+            if (GameRunning() || running) { strip.Note("ng.button", "fail.game"); return; }
+            if (!ModTools.Ready(P, SaveProfiles.Script(P))) { strip.Note("ng.button", "fail.update"); return; }
+            strip.Ask("ng.ask.title", "ng.ask.text", "ng.yes", "ask.keep", delegate
+            {
+                if (GameRunning() || running) { strip.Note("ng.button", "fail.game"); return; }
+                status.Text = T.Get("sp.working");
+                ModTools.Run(this, P, new List<string> { SaveProfiles.Script(P), "--json", "--", "fresh", T.Get("ng.name") }, delegate (int code, string o, string e)
+                {
+                    var r = ModTools.Json(o);
+                    if (code != 0 || r == null || !ModTools.True(r, "ok")) { status.Text = SaveProfiles.Why(r, o, e); return; }
+                    RebuildModsPage();
+                    if (playRefresh != null) playRefresh();
+                    string kept = ModTools.Str(r, "kept");
+                    status.Text = string.Format(T.Get("ng.done"), ModTools.Str(r, "from")) + (kept != "" ? " " + string.Format(T.Get("sp.kept"), kept) : "");
+                });
+            }, null);
         }
 
         // The Play page: which save profile is in the game, only when there is more than one, with the window's button.
@@ -14586,6 +14632,7 @@ namespace Gt5Launcher
         {
             var p = NewPage(); int y = 0;
             y = AddHeading(p, T.Get("nav.game"), y);
+            y = AddNewGameRow(p, y) + 6;
             // In the game's order (its Game page): the cockpit view, the language, the opening movie.
             // Camera: the cockpit view and the outside views (GT5\src\gt5_cockpit.cpp): "" = the game's own camera.
             p.Controls.Add(new Label { Text = T.Get("camera"), Font = Look.F(11f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 2) });
