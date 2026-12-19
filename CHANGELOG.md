@@ -9,6 +9,21 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 19 Dec 2026
 
+🏷️ Released as **v0.1.265**
+
+🌿 **Grey corners on the hedges at Madrid** (#157, gaznik80)
+- The hedges are flat pictures with a see-through part, and that part was drawn too: the photo's sky showed in the top corners. The game marks these with an alpha test that is on but lets everything pass, and the port took it at its word instead of cutting the picture out. It happened with FSR and DLSS, and at 1080p without extra resolution.
+- Anything else the game draws in the same way is cut out now too. Both renderers.
+- To be confirmed by players.
+
+☀️ **The sun at Laguna Seca on AMD cards** (JohnnyGusta)
+- JohnnyGusta confirmed that v0.1.264 fixed the sun at Suzuka and the far scenery at Monza. Laguna Seca's sky is drawn by another shader, which that fix didn't know.
+- It's known now, and the port finds the sky of every other track by itself from the sun's glow. `LD_SKY_TIE=0` turns all of it off.
+- Checked here with a small test program, not on an AMD card, to be confirmed by players.
+
+🔎 **The F2 trace (`LD_PICK=1`) looks at the right spot**
+- With the game's black border cut off (**Fill the screen**), it looked beside the mouse, by about a twentieth of the picture's width. It also writes down two more of the game's settings for each draw.
+
 🏷️ Released as **v0.1.264**
 
 🧱 **Fewer short stutters while the game loads textures** (#157, gaznik80; JohnnyGusta, LeshaSche)
