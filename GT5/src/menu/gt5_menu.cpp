@@ -85,6 +85,8 @@ struct State {
     ULONGLONG pad_at = 0;
     gt5_menu_wheel wheel = {};
     unsigned short pad_prev = 0;
+    unsigned pad_hold = 0;                // [wheelbind] buttons and directions left out until they are let go
+    double pad_hold_until = 0;            // [wheelbind] now_s(): everything pressed before then is left out too
     volatile LONG toggle_req = 0, chord_hold = 0, release_wait = 0;
     ULONGLONG chord_t0 = 0, release_until = 0;
     bool chord_fired = false;
@@ -906,9 +908,19 @@ void pad_to_imgui(ImGuiIO& io, PadEdges* edges)
     const ULONGLONG at = s.pad_at;
     ReleaseSRWLockShared(&s.feed_lock);
     if (!p.connected || GetTickCount64() - at > 500) { memset(&p, 0, sizeof p); p.lx = p.ly = p.rx = p.ry = 128; }
-    const unsigned short b = p.buttons;
-    const bool up = (b & (1 << 4)) || p.ly < 48, down = (b & (1 << 6)) || p.ly > 208;
-    const bool left = (b & (1 << 7)) || p.lx < 48, right = (b & (1 << 5)) || p.lx > 208;
+    // [wheelbind] (#177) While the menu waits for a wheel button or a pedal, the wheel's presses are what it waits for,
+    // and none of them moves the menu (Circle ended the wait, a dial or the d-pad went to another row). What is still
+    // down when the wait ends, or comes in the moment after (the wheel and the pads are read at different times), stays
+    // without effect until it is let go. Esc ends the wait, and so do ten seconds.
+    const bool bind_wait = ui.open && (ui.bind == BIND_WHEEL_BUTTON || ui.bind == BIND_WHEEL_PEDAL);
+    if (bind_wait) s.pad_hold_until = now_s() + 0.35;
+    const unsigned held = p.buttons | (p.ly < 48 ? 1u << 16 : 0) | (p.ly > 208 ? 1u << 17 : 0) | (p.lx < 48 ? 1u << 18 : 0) | (p.lx > 208 ? 1u << 19 : 0);
+    s.pad_hold = now_s() < s.pad_hold_until ? held : (s.pad_hold & held);
+    const unsigned live = held & ~s.pad_hold;
+    if (bind_wait) { p.rx = p.ry = 128; p.l2 = p.r2 = 0; }
+    const unsigned short b = (unsigned short)(live & 0xFFFFu);
+    const bool up = (live & (1u << 4 | 1u << 16)) != 0, down = (live & (1u << 6 | 1u << 17)) != 0;
+    const bool left = (live & (1u << 7 | 1u << 18)) != 0, right = (live & (1u << 5 | 1u << 19)) != 0;
     if (p.connected) io.BackendFlags |= ImGuiBackendFlags_HasGamepad; else io.BackendFlags &= ~ImGuiBackendFlags_HasGamepad;
     io.AddKeyEvent(ImGuiKey_GamepadDpadUp, up);
     io.AddKeyEvent(ImGuiKey_GamepadDpadDown, down);

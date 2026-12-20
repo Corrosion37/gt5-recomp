@@ -7,7 +7,7 @@ Part of the [GT5 Recomp README](../README.md#contents).
 ## Requirements
 
 - **Windows:** Windows 10 or 11 (x64), a Direct3D 12 graphics card.
-- **Linux:** x86-64 with FFmpeg 6.1 or newer (Ubuntu 24.04, Linux Mint 22 or similar) and a Vulkan driver.
+- **Linux:** x86-64 with FFmpeg 6.1 or newer (Ubuntu 24.04 and 26.04, Linux Mint 22 or similar) and a Vulkan driver.
 - A 64-bit processor with SSE4.2 (Intel from 2008, AMD from 2011; fastest with AVX2, see
   [older processors](#older-processors)) and 8 GB of RAM at the least. The installer stops below 8 GB; with
   16 GB or more the first build runs more jobs at once and is quicker. What to expect in races:

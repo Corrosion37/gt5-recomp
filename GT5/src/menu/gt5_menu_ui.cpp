@@ -2208,6 +2208,12 @@ void wheel_screen(const PadEdges& pad)
     // a wait ends by itself
     if ((ui.bind == BIND_WHEEL_BUTTON || ui.bind == BIND_WHEEL_PEDAL) && now_s() - ui.bind_t0 > 10.0) bind_cancel();
     if (ui.bind == BIND_WHEEL_BUTTON && have) {
+        // [wheelbind] a button that was down when the wait began (the Cross that chose the row) counts once it is let go
+        for (int i = 0; i < (int)sizeof w.button; i++)
+            if (!w.button[i]) ui.bind_wheel0.button[i] = 0;
+        for (int d = 0; d < w.devices && d < GT5_MENU_WHEEL_DEVICES; d++)
+            if (w.device_read[d] && ui.bind_wheel0.device_read[d] && !strcmp(w.device[d], ui.bind_wheel0.device[d]))
+                ui.bind_wheel0.device_buttons[d] &= w.device_buttons[d];
         // [shifter] the gears (gear1..gear6, gearr) are all read from one device: the one the gear was put in on.
         // [paddles] R1 / L1 (shift up / down) can be on that device too: paddles on a USB cable of their own (#120).
         const bool gear = !strncmp(gt5_wheel_button(ui.bind_row), "gear", 4);

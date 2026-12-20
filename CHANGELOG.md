@@ -7,6 +7,25 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 20 Dec 2026
+
+🏷️ Released as **v0.1.267**
+
+🎡 **Assigning wheel buttons no longer works the menu at the same time** (#177, WhisperST13)
+- While the F1 menu's wheel page waited for a button, the wheel's own buttons and dials still moved through the menu: Circle cancelled the wait and a dial changed the row. They now only do the assigning. The keyboard's Esc cancels, and the wait ends by itself after 10 seconds.
+- The button that started the wait can be assigned too.
+- The launcher's **Controls** page does the same for wheels that Windows also shows as an Xbox controller, and its wait ends after 15 seconds.
+- Checked here with a small test program (14 of 14), not with a wheel.
+
+🎡 **Set up wheel and pedals: controllers that were never listed** (#177, WhisperST13)
+- The launcher's separate program that reads the controllers still stopped on that PC every time, though the game itself reads the same wheel. It now talks to DirectInput the way the game does. If it still stops, `launcher.log` names the step and the controller.
+- Checked here with a mouse, as there is no wheel on this PC. To be confirmed by players.
+
+🔎 **Coloured noise on cars in the garage pictures** (#157, gaznik80)
+- Not fixed yet. The noise sits where the car reflects its surroundings, and no log said where the game got that picture from. The log now says it each time a car picture or a photo is made (`[cube-src]`), so a report made right after **Create Thumbnail** will help.
+
+🐧 **Ubuntu 26.04** works for the Linux setup (Sgt. Bilko). Added to the setup guide.
+
 ## 19 Dec 2026
 
 🏷️ Released as **v0.1.266**

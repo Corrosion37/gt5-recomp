@@ -13666,6 +13666,7 @@ namespace Gt5Launcher
         string profNameText = "";
         string profWait;          // the wheel button row waiting for a press, or null
         uint profWaitHeld;        // the buttons held when it began (a press is one that wasn't)
+        int profWaitAt;           // when it began (Environment.TickCount): it ends by itself after 15 s
         System.Windows.Forms.Timer profTimer;
         JoyInfoEx profPos, profRest;
         bool profPosOk, profRestOk, profScanned;
@@ -14091,6 +14092,7 @@ namespace Gt5Launcher
                 if (ProfReadJoy() < 0 && profWait == null) { profLive.Text = T.Get("prof.live.none"); return; }   // nothing to read a press from
                 profWait = profWait == name ? null : name;   // a second click stops waiting
                 profWaitHeld = profPosOk ? profPos.dwButtons : 0;
+                profWaitAt = Environment.TickCount;
                 ProfShowBtns();
             };
             l.Click += wait;
@@ -14362,6 +14364,7 @@ namespace Gt5Launcher
                     ProfShowBtns();
                     ProfChanged();
                 }
+                else if (unchecked(Environment.TickCount - profWaitAt) > 15000) { profWait = null; ProfShowBtns(); }
             }
             if (profWheel) foreach (var r in profCurveRows) r.Draw.Invalidate();
         }
@@ -21893,7 +21896,8 @@ namespace Gt5Launcher
         SofaFilter sofaFilter;
         int sofaXi;                                  // XInput: 0 not tried yet, 1 xinput1_4, 2 xinput9_1_0, -1 none on this PC
         readonly bool[] sofaPadOn = new bool[4];     // the controllers there at the last look
-        int sofaScanAt, sofaGameAt, sofaRepeatAt, sofaHeldDir, sofaPrevButtons, sofaLastY;
+        int sofaScanAt, sofaGameAt, sofaRepeatAt, sofaHeldDir, sofaPrevButtons, sofaLastY, sofaWaitAt;
+        bool sofaWaited;                             // a wheel button row waited for a press a moment ago
         bool sofaScanned, sofaGameKnown, sofaGameSeen, sofaPadFresh = true;
         bool sofaPadSeen, sofaKeysSeen, sofaLastPad, sofaNav, sofaAsked, sofaStripWas;
         Control sofaFocus, sofaClicked, sofaKbFocus;   // the outline's control; the one last clicked; the keyboard's at the last tick
@@ -23293,6 +23297,10 @@ namespace Gt5Launcher
             if (sofaXi < 0) return;
             int now = Environment.TickCount;
             if (running && !strip.Busy) { SofaPadReset(); return; }
+            // A row of the Controls page waits for a wheel button (#177): a wheel Windows also shows as an Xbox controller
+            // would press things here with it, so nothing on it counts until a moment after the wait.
+            if (profWait != null) { sofaWaited = true; sofaWaitAt = now; }
+            if (sofaWaited) { if (unchecked(now - sofaWaitAt) < 400) { SofaPadReset(); return; } sofaWaited = false; }
             bool scan = !sofaScanned || unchecked(now - sofaScanAt) > 2000;
             if (scan) { sofaScanAt = now; sofaScanned = true; }
             int buttons = 0, lx = 0, ly = 0;

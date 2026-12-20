@@ -28,60 +28,76 @@ using System.Windows.Forms;
 
 namespace Gt5Launcher
 {
-    // ---- DirectInput 8 (vtable order as dinput.h; every call returns its HRESULT) -----------------------------------
-    [ComImport, Guid("BF798031-483A-4DA2-AA99-5D64ED369700"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface IDirectInput8W
+    // ---- DirectInput 8 (dinput.h's order; every call returns its HRESULT) --------------------------------------------
+    // [rawcom] Called through the objects' own function tables, as the game's C code does, with no .NET COM wrapper round
+    // them: the wrapper asks every object for interfaces of its own, which the game never does, and on WhisperST13's PC
+    // the helper stopped while DirectInput listed the controllers, where the game lists and reads the same wheel (#177).
+    abstract class ComObj
     {
-        [PreserveSig] int CreateDevice(ref Guid rguid, out IntPtr dev, IntPtr outer);
-        [PreserveSig] int EnumDevices(int devType, DInput.EnumCb cb, IntPtr pvRef, int flags);
-        [PreserveSig] int GetDeviceStatus(ref Guid rguid);
-        [PreserveSig] int RunControlPanel(IntPtr owner, int flags);
-        [PreserveSig] int Initialize(IntPtr hinst, int version);
-        [PreserveSig] int FindDevice(ref Guid cls, IntPtr name, out Guid inst);
-        [PreserveSig] int EnumDevicesBySemantics(IntPtr user, IntPtr format, IntPtr cb, IntPtr pvRef, int flags);
-        [PreserveSig] int ConfigureDevices(IntPtr cb, IntPtr parms, int flags, IntPtr data);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate uint ReleaseFn(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] protected delegate int F0(IntPtr self);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] protected delegate int F1(IntPtr self, IntPtr a);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] protected delegate int F2(IntPtr self, IntPtr a, IntPtr b);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] protected delegate int FInt(IntPtr self, int a);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] protected delegate int FInt2(IntPtr self, int a, int b);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] protected delegate int FIntPtr(IntPtr self, int a, IntPtr b);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] protected delegate int FPtrInt(IntPtr self, IntPtr a, int b);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] protected delegate int FPtrInt2(IntPtr self, IntPtr a, int b, int c);
+        readonly Dictionary<int, Delegate> fns = new Dictionary<int, Delegate>();
+        protected IntPtr P;
+        protected ComObj(IntPtr p) { P = p; }
+        protected T Fn<T>(int slot) where T : class
+        {
+            if (P == IntPtr.Zero) throw new ObjectDisposedException(GetType().Name);
+            Delegate d;
+            if (!fns.TryGetValue(slot, out d))
+            {
+                d = Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(P), slot * IntPtr.Size), typeof(T));
+                fns[slot] = d;
+            }
+            return (T)(object)d;
+        }
+        public void Release()
+        {
+            if (P == IntPtr.Zero) return;
+            Fn<ReleaseFn>(2)(P);
+            P = IntPtr.Zero;
+        }
     }
 
-    [ComImport, Guid("54D41081-DC15-4833-A41B-748F73A38179"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface IDirectInputDevice8W
+    class DiRoot : ComObj      // IDirectInput8W
     {
-        [PreserveSig] int GetCapabilities(IntPtr caps);
-        [PreserveSig] int EnumObjects(IntPtr cb, IntPtr pvRef, int flags);
-        [PreserveSig] int GetProperty(IntPtr prop, IntPtr header);
-        [PreserveSig] int SetProperty(IntPtr prop, IntPtr header);
-        [PreserveSig] int Acquire();
-        [PreserveSig] int Unacquire();
-        [PreserveSig] int GetDeviceState(int size, IntPtr data);
-        [PreserveSig] int GetDeviceData(int size, IntPtr data, IntPtr count, int flags);
-        [PreserveSig] int SetDataFormat(IntPtr format);
-        [PreserveSig] int SetEventNotification(IntPtr ev);
-        [PreserveSig] int SetCooperativeLevel(IntPtr hwnd, int flags);
-        [PreserveSig] int GetObjectInfo(IntPtr info, int obj, int how);
-        [PreserveSig] int GetDeviceInfo(IntPtr info);
-        [PreserveSig] int RunControlPanel(IntPtr owner, int flags);
-        [PreserveSig] int Initialize(IntPtr hinst, int version, ref Guid rguid);
-        [PreserveSig] int CreateEffect(ref Guid rguid, IntPtr effect, out IntPtr fx, IntPtr outer);
-        [PreserveSig] int EnumEffects(IntPtr cb, IntPtr pvRef, int type);
-        [PreserveSig] int GetEffectInfo(IntPtr info, ref Guid rguid);
-        [PreserveSig] int GetForceFeedbackState(out int state);
-        [PreserveSig] int SendForceFeedbackCommand(int flags);
-        [PreserveSig] int EnumCreatedEffectObjects(IntPtr cb, IntPtr pvRef, int flags);
-        [PreserveSig] int Escape(IntPtr esc);
-        [PreserveSig] int Poll();
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int CreateFn(IntPtr self, ref Guid rguid, out IntPtr dev, IntPtr outer);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int EnumFn(IntPtr self, int devType, DInput.EnumCb cb, IntPtr pvRef, int flags);
+        public DiRoot(IntPtr p) : base(p) { }
+        public int CreateDevice(ref Guid rguid, out IntPtr dev, IntPtr outer) { return Fn<CreateFn>(3)(P, ref rguid, out dev, outer); }
+        public int EnumDevices(int devType, DInput.EnumCb cb, IntPtr pvRef, int flags) { return Fn<EnumFn>(4)(P, devType, cb, pvRef, flags); }
     }
 
-    [ComImport, Guid("E7E1F7C0-88D2-11D0-9AD0-00A0C9A06E35"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface IDirectInputEffect
+    class DiDev : ComObj       // IDirectInputDevice8W
     {
-        [PreserveSig] int Initialize(IntPtr hinst, int version, ref Guid rguid);
-        [PreserveSig] int GetEffectGuid(out Guid g);
-        [PreserveSig] int GetParameters(IntPtr effect, int flags);
-        [PreserveSig] int SetParameters(IntPtr effect, int flags);
-        [PreserveSig] int Start(int iterations, int flags);
-        [PreserveSig] int Stop();
-        [PreserveSig] int GetEffectStatus(out int status);
-        [PreserveSig] int Download();
-        [PreserveSig] int Unload();
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int EffectFn(IntPtr self, ref Guid rguid, IntPtr effect, out IntPtr fx, IntPtr outer);
+        public DiDev(IntPtr p) : base(p) { }
+        public int GetCapabilities(IntPtr caps) { return Fn<F1>(3)(P, caps); }
+        public int SetProperty(IntPtr prop, IntPtr header) { return Fn<F2>(6)(P, prop, header); }
+        public int Acquire() { return Fn<F0>(7)(P); }
+        public int Unacquire() { return Fn<F0>(8)(P); }
+        public int GetDeviceState(int size, IntPtr data) { return Fn<FIntPtr>(9)(P, size, data); }
+        public int SetDataFormat(IntPtr format) { return Fn<F1>(11)(P, format); }
+        public int SetCooperativeLevel(IntPtr hwnd, int flags) { return Fn<FPtrInt>(13)(P, hwnd, flags); }
+        public int GetObjectInfo(IntPtr info, int obj, int how) { return Fn<FPtrInt2>(14)(P, info, obj, how); }
+        public int CreateEffect(ref Guid rguid, IntPtr effect, out IntPtr fx, IntPtr outer) { return Fn<EffectFn>(18)(P, ref rguid, effect, out fx, outer); }
+        public int SendForceFeedbackCommand(int flags) { return Fn<FInt>(22)(P, flags); }
+        public int Poll() { return Fn<F0>(25)(P); }
+    }
+
+    class DiFx : ComObj        // IDirectInputEffect
+    {
+        public DiFx(IntPtr p) : base(p) { }
+        public int SetParameters(IntPtr effect, int flags) { return Fn<FPtrInt>(6)(P, effect, flags); }
+        public int Start(int iterations, int flags) { return Fn<FInt2>(7)(P, iterations, flags); }
+        public int Stop() { return Fn<F0>(8)(P); }
+        public int Unload() { return Fn<F0>(11)(P); }
     }
 
     // One game controller as DirectInput lists it, and, while it is open, its last reading.
@@ -91,7 +107,7 @@ namespace Gt5Launcher
         public string Name = "";
         public int Vid, Pid, Type;
         public bool FF;
-        public IDirectInputDevice8W Dev;
+        public DiDev Dev;
         public readonly bool[] Present = new bool[8];
         public readonly string[] AxisName = { "", "", "", "", "", "", "", "" };
         public int Buttons, Povs;
@@ -122,9 +138,10 @@ namespace Gt5Launcher
 
         public const int StateSize = 176;   // DIJOYSTATE2 up to its buttons: 8 axes, 4 POVs, 128 buttons
         public static readonly string[] AxisNames = { "X", "Y", "Z", "RX", "RY", "RZ", "S0", "S1" };
-        static IDirectInput8W di;            // made and used in the helper only, on its one thread ([wheelreader])
+        static DiRoot di;                    // made and used in the helper only, on its one thread ([wheelreader])
         static IntPtr format, state;
         public static string Error = "";
+        public static Action<string> Step = delegate { };   // what the look for controllers is about to do (the helper's "at scan")
 
         static IntPtr Add(IntPtr p, int off) { return new IntPtr(p.ToInt64() + off); }
         static IntPtr Alloc(int n)
@@ -145,12 +162,12 @@ namespace Gt5Launcher
             if (di != null) return true;
             try
             {
-                Guid iid = typeof(IDirectInput8W).GUID;
+                Guid iid = new Guid("BF798031-483A-4DA2-AA99-5D64ED369700");   // IID_IDirectInput8W
                 IntPtr p;
+                Step("starting DirectInput");
                 int hr = DirectInput8Create(GetModuleHandle(IntPtr.Zero), 0x0800, ref iid, out p, IntPtr.Zero);
                 if (hr < 0 || p == IntPtr.Zero) { Error = "DirectInput8Create 0x" + hr.ToString("X8"); return false; }
-                di = (IDirectInput8W)Marshal.GetObjectForIUnknown(p);
-                Marshal.Release(p);
+                di = new DiRoot(p);
                 if (format == IntPtr.Zero) format = MakeFormat();
                 if (state == IntPtr.Zero) state = Alloc(StateSize);
                 return true;
@@ -212,16 +229,18 @@ namespace Gt5Launcher
                     d.Name = (Marshal.PtrToStringUni(Add(p, 560)) ?? "").Trim();
                     d.FF = ReadGuid(p, 1080) != Guid.Empty;
                     list.Add(d);
+                    Step("after " + d.VidPid + " \"" + d.Name + "\"");
                 }
                 catch { }
                 return 1;   // DIENUM_CONTINUE
             };
+            Step("asking for the controllers");
             try { di.EnumDevices(4, cb, IntPtr.Zero, 1); } catch (Exception e) { Error = e.Message; }   // DI8DEVCLASS_GAMECTRL, attached only
             GC.KeepAlive(cb);
             return list;
         }
 
-        static void PropDword(IDirectInputDevice8W dev, int prop, int value)
+        static void PropDword(DiDev dev, int prop, int value)
         {
             IntPtr h = Alloc(20);
             Marshal.WriteInt32(h, 0, 20); Marshal.WriteInt32(h, 4, 16);   // DIPROPDWORD, DIPROPHEADER; DIPH_DEVICE
@@ -239,9 +258,8 @@ namespace Gt5Launcher
                 IntPtr p;
                 Guid inst = d.Inst;
                 if (di.CreateDevice(ref inst, out p, IntPtr.Zero) < 0 || p == IntPtr.Zero) return false;
-                var dev = (IDirectInputDevice8W)Marshal.GetObjectForIUnknown(p);
-                Marshal.Release(p);
-                if (dev.SetDataFormat(format) < 0) { Marshal.ReleaseComObject(dev); return false; }
+                var dev = new DiDev(p);
+                if (dev.SetDataFormat(format) < 0) { dev.Release(); return false; }
                 dev.SetCooperativeLevel(hwnd, 0x02 | 0x08);   // DISCL_NONEXCLUSIVE | DISCL_BACKGROUND
                 IntPtr caps = Alloc(44);
                 Marshal.WriteInt32(caps, 0, 44);
@@ -298,7 +316,7 @@ namespace Gt5Launcher
         {
             if (d.Dev == null) return;
             try { d.Dev.Unacquire(); } catch { }
-            try { Marshal.ReleaseComObject(d.Dev); } catch { }
+            try { d.Dev.Release(); } catch { }
             d.Dev = null;
             d.Ok = false;
         }
@@ -310,7 +328,7 @@ namespace Gt5Launcher
             if (d.Dev == null || !d.FF) return "nofx";
             var dev = d.Dev;
             IntPtr axes = Alloc(4), dir = Alloc(4), prm = Alloc(4), eff = IntPtr.Zero;
-            IDirectInputEffect fx = null;
+            DiFx fx = null;
             try
             {
                 dev.Unacquire();
@@ -339,8 +357,7 @@ namespace Gt5Launcher
                 IntPtr pfx;
                 int hr = dev.CreateEffect(ref cf, eff, out pfx, IntPtr.Zero);
                 if (hr < 0 || pfx == IntPtr.Zero) return "nofx";
-                fx = (IDirectInputEffect)Marshal.GetObjectForIUnknown(pfx);
-                Marshal.Release(pfx);
+                fx = new DiFx(pfx);
                 fx.Start(1, 0);
                 Thread.Sleep(450);
                 Marshal.WriteInt32(prm, 0, -mag);
@@ -352,7 +369,7 @@ namespace Gt5Launcher
             catch (Exception e) { return "error: " + e.Message; }
             finally
             {
-                if (fx != null) { try { fx.Stop(); fx.Unload(); } catch { } try { Marshal.ReleaseComObject(fx); } catch { } }
+                if (fx != null) { try { fx.Stop(); fx.Unload(); } catch { } try { fx.Release(); } catch { } }
                 try { dev.SendForceFeedbackCommand(0x01); } catch { }   // nothing left running
                 try { dev.Unacquire(); dev.SetCooperativeLevel(hwnd, 0x02 | 0x08); dev.Acquire(); } catch { }
                 Marshal.FreeHGlobal(axes); Marshal.FreeHGlobal(dir); Marshal.FreeHGlobal(prm);
@@ -398,6 +415,7 @@ namespace Gt5Launcher
                 if (args[i] == "slow") slow = true; else skip.Add(args[i].ToLowerInvariant());
             o = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false));
             o.NewLine = "\n";
+            DInput.Step = delegate(string s) { At("scan", "\t" + Clean(s)); };
             var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
             var t = new Thread(delegate()
             {
