@@ -303,7 +303,7 @@ function Invoke-Commit([hashtable]$h) {
     # The update data was set aside as a whole: the player's own pictures, tracks and replays in it come along.
     $whole = Join-Path $data "whole"; $all = $true
     foreach ($d in @(if ([IO.Directory]::Exists($whole)) { [IO.Directory]::GetDirectories($whole) })) {
-        foreach ($n in "photo", "course", "replay") {
+        foreach ($n in "photo", "course", "replay", "mygame", "vou") {
             $own = Join-Path $d "USRDIR\$n"
             if (-not [IO.Directory]::Exists($own)) { continue }
             $to = Join-Path $games "$(Split-Path $d -Leaf)\USRDIR\$n"
@@ -327,6 +327,19 @@ if ($Show) {
 }
 if ($note -and (Test-OtherAtIt $note)) { Say "The game's version is being changed in another window." Yellow; exit 4 }
 
+# The save as it is now, a zip in GT5\save_backups, before the version changes (as install_mod.ps1 makes one before a mod):
+# going to an older version starts from scratch, and an older game may not read what the newer one wrote. The newest 10 of
+# these stay. A failure here stops nothing.
+function Keep-Save {
+    try {
+        $tool = Join-Path $PSScriptRoot "save_backup.py"
+        $py = Join-Path (Split-Path $Gt5 -Parent) "venv\Scripts\python.exe"
+        if (-not (Test-Path -LiteralPath $tool) -or -not (Test-Path -LiteralPath $py)) { return }
+        $out = & $py $tool backup --auto --reason "before changing the game's version" --gt5 $Gt5 2>$null
+        if ($LASTEXITCODE -eq 0 -and $out) { Say "  $(@($out)[-1])" }
+    } catch { }
+}
+
 if ($Begin) {
     if ($note -and $note.stage -eq "build") {
         # The change before this one was never built: this one goes on top of it, and back still means the version that was built.
@@ -346,6 +359,7 @@ if ($Begin) {
             [IO.File]::Move((Join-Path $code "EBOOT.part"), (Join-Path $code "EBOOT.elf"))
         }
         Write-Note $h
+        Keep-Save
     } catch { Say "The game's version can't be kept for going back ($($_.Exception.Message)): nothing was changed." Yellow; exit 2 }
     exit 0
 }

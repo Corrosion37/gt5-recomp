@@ -91,7 +91,7 @@ def backup_dir(gt5):
     return Path(gt5) / "save_backups"
 
 
-def backup(gt5, reason="", auto=False):
+def backup(gt5, reason="", auto=False, keep=None):
     parts, left = save_parts(gt5)
     if not any(n.startswith("savedata/") for n, _ in parts) and not any("/db" in n for n, _ in parts):
         raise Fail("nosave", "There's no save yet: play the game once first")
@@ -130,7 +130,8 @@ def backup(gt5, reason="", auto=False):
             pass
         raise Fail("io", f"The backup couldn't be written ({e.strerror or e})")
     if auto:                                           # the newest KEEP_AUTO automatic ones stay
-        autos = sorted((p for p in out_dir.glob("save-*-auto*.zip") if STAMP.match(p.name)), key=lambda p: p.name)
+        autos = sorted((p for p in out_dir.glob("save-*-auto*.zip")
+                        if STAMP.match(p.name) and not (keep and p.name == Path(keep).name)), key=lambda p: p.name)
         for old in autos[:-KEEP_AUTO]:
             try:
                 old.unlink()
@@ -164,9 +165,10 @@ def listing(gt5):
 def game_running():
     try:
         if os.name == "nt":
+            # bytes: tasklist answers in the console's code page, which Python's own can't always read
             out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq gt5.exe", "/FO", "CSV", "/NH"],
-                                 capture_output=True, text=True, timeout=30).stdout
-            return "gt5.exe" in out.lower()
+                                 capture_output=True, timeout=30).stdout or b""
+            return b"gt5.exe" in out.lower()
         return subprocess.run(["pgrep", "-x", "gt5"], capture_output=True, timeout=30).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
@@ -225,7 +227,7 @@ def restore(gt5, src):
     except ImportError:
         pass
     try:
-        kept = backup(gt5, "before restoring " + src.name, auto=True)
+        kept = backup(gt5, "before restoring " + src.name, auto=True, keep=src)
     except Fail as e:
         if e.why != "nosave":
             raise

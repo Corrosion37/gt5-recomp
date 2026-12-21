@@ -1890,6 +1890,8 @@ namespace Gt5Launcher
             { "mods.racemaker", new[] { "Race maker...", "自制赛事..." } },
             { "mods.seasonal", new[] { "Seasonal Events...", "季节赛事..." } },
             { "rm.title", new[] { "Race maker", "自制赛事" } },
+            { "rm.over", new[] { "There is already a race called {0}. Put this one over it?", "已有名为 {0} 的比赛。要用这一个替换它吗？" } },
+            { "rm.over.no", new[] { "The race that was there stays. Give this one another name to have both.", "原来的比赛保留不变。换一个名称即可两个都保留。" } },
             { "rm.intro", new[] { "Make a race of your own: the track, laps, weather, the cars you race against and the rules for your car. The game can't add new events yet, so your race takes the place of an A-Spec event you choose. It is a mod on the Mods page: tick it off and the game's own event is back. With the GT5 Master Mod it can also go in My Game as a new event. Share a race as a code or a .gt5race file.",
                                   "制作你自己的比赛：赛道、圈数、天气、对手的车以及你的车需要满足的规则。游戏暂时还不能加入新的赛事，所以你的比赛会替换一项由你选择的 A-Spec 赛事。它是模组页面上的一个模组：取消勾选后，游戏原来的赛事就会回来。装有 GT5 Master Mod 时，它也可以作为新赛事放进 My Game。比赛可以用代码或 .gt5race 文件分享。" } },
             { "rm.name", new[] { "Name", "名称" } },
@@ -3146,10 +3148,9 @@ namespace Gt5Launcher
         // Takes in what was edited by hand since the last read or write: a key the launcher changed keeps
         // the launcher's value, any other key takes the file's, and a line of the player's own that was
         // deleted by hand stays deleted.
-        void Merge()
+        void Merge(Dictionary<string, string> disk)
         {
-            Dictionary<string, string> disk;
-            try { if (!File.Exists(path)) return; disk = Read(path); } catch { return; }
+            if (disk == null) return;
             var keys = new HashSet<string>(V.Keys, StringComparer.OrdinalIgnoreCase);
             keys.UnionWith(disk.Keys);
             keys.UnionWith(Base.Keys);
@@ -3165,14 +3166,47 @@ namespace Gt5Launcher
             V = merged;
         }
 
+        Dictionary<string, string> ReadNow(List<string> own)
+        {
+            for (int i = 0; ; i++)
+            {
+                try { own.Clear(); return Read(path, own); }
+                catch (IOException) { if (i >= 5) throw; }
+                Thread.Sleep(40);
+            }
+        }
+
+        // The whole new file next to the old one, then in its place in one step (as the game's own menu writes it,
+        // gt5_settings.c): the PC going off or a full drive while it is written leaves the old settings, not an empty file.
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool MoveFileEx(string from, string to, int flags);
+        public static void WriteWhole(string path, string text)
+        {
+            string tmp = path + "." + Process.GetCurrentProcess().Id + ".tmp";
+            try
+            {
+                using (var f = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    byte[] b = new UTF8Encoding(false).GetBytes(text);
+                    f.Write(b, 0, b.Length);
+                    f.Flush(true);
+                }
+                for (int i = 0; !MoveFileEx(tmp, path, 1 | 8); i++)   // replace existing, write through
+                {
+                    if (i >= 5) throw new IOException("couldn't write " + path, new System.ComponentModel.Win32Exception());
+                    Thread.Sleep(40);
+                }
+            }
+            catch { try { File.Delete(tmp); } catch { } throw; }
+        }
+
         public string Get(string k) { string v; return V.TryGetValue(k, out v) ? v : ""; }
         public void Set(string k, string v) { V[k] = v ?? ""; }
         public void Save()
         {
-            Merge();
-            // Lines of the player's own that aren't settings (comments, anything else) are kept as written.
+            // Lines of the player's own that aren't settings (comments, anything else) are kept as written. A file that
+            // can't be read now (another program has it open) is not written over: the change goes with the next save.
             var own = new List<string>();
-            try { if (File.Exists(path)) Read(path, own); } catch { }
+            Merge(File.Exists(path) ? ReadNow(own) : null);
             var sb = new StringBuilder();
             sb.AppendLine("@echo off");
             sb.AppendLine("REM Written by the GT5 Launcher; play.bat runs it after its own defaults. Change these in the");
@@ -3190,7 +3224,7 @@ namespace Gt5Launcher
             // Frame rate (GT5_SPEED) is read by the game itself now (its half rate, libs\video\rsx_frame_rate.c): no
             // Speed lines after the keys any more. A file that has them from an older launcher loses them here
             // (Read leaves them out), and the game reads such a file without them meanwhile (gt5_settings.c).
-            File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
+            WriteWhole(path, sb.ToString());
             Base = new Dictionary<string, string>(V, StringComparer.OrdinalIgnoreCase);
             stamp = Stamp();
             HasSpeedLines = false;
@@ -9687,9 +9721,9 @@ namespace Gt5Launcher
         string title = "", version = "", mod = "", mmver = "", newest = "";
         long mb211 = -1;
 
-        public MasterModForm(string script, string gt5)
+        public MasterModForm(string shown)
         {
-            ReadState(script, gt5);
+            ReadState(shown);
             Text = T.Get("help.mm");
             ClientSize = new Size(600, 380);
             StartPosition = FormStartPosition.CenterParent;
@@ -9754,9 +9788,11 @@ namespace Gt5Launcher
             try { int on = 1; if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); } catch { }
         }
 
-        // master_mod.ps1 -Show: title=, version=, mod=, mmver=, newest=, file=, mb211=
-        void ReadState(string script, string gt5)
+        // What master_mod.ps1 -Show answers; it asks the mod's site, which can take 20 s and more when the site doesn't
+        // answer, so never on the window's own thread. What it had answered by then when the time is up.
+        public static string Ask(string script, string gt5)
         {
+            var sb = new StringBuilder();
             try
             {
                 var psi = new ProcessStartInfo("powershell.exe",
@@ -9764,21 +9800,29 @@ namespace Gt5Launcher
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
                 using (var p = Process.Start(psi))
                 {
-                    string all = p.StandardOutput.ReadToEnd();
-                    p.WaitForExit(40000);
-                    foreach (string raw in all.Split('\n'))
-                    {
-                        string l = raw.Trim();
-                        if (l.StartsWith("title=")) title = l.Substring(6);
-                        else if (l.StartsWith("version=")) version = l.Substring(8);
-                        else if (l.StartsWith("mod=")) mod = l.Substring(4);
-                        else if (l.StartsWith("mmver=")) mmver = l.Substring(6);
-                        else if (l.StartsWith("newest=")) newest = l.Substring(7);
-                        else if (l.StartsWith("mb211=")) long.TryParse(l.Substring(6), NumberStyles.Integer, CultureInfo.InvariantCulture, out mb211);
-                    }
+                    p.OutputDataReceived += delegate (object o, DataReceivedEventArgs e) { if (e.Data != null) lock (sb) sb.Append(e.Data).Append('\n'); };
+                    p.BeginOutputReadLine();
+                    if (p.WaitForExit(60000)) p.WaitForExit();
+                    else { try { p.Kill(); } catch { } }
                 }
             }
             catch { }
+            lock (sb) return sb.ToString();
+        }
+
+        // title=, version=, mod=, mmver=, newest=, file=, mb211=
+        void ReadState(string shown)
+        {
+            foreach (string raw in shown.Split('\n'))
+            {
+                string l = raw.Trim();
+                if (l.StartsWith("title=")) title = l.Substring(6);
+                else if (l.StartsWith("version=")) version = l.Substring(8);
+                else if (l.StartsWith("mod=")) mod = l.Substring(4);
+                else if (l.StartsWith("mmver=")) mmver = l.Substring(6);
+                else if (l.StartsWith("newest=")) newest = l.Substring(7);
+                else if (l.StartsWith("mb211=")) long.TryParse(l.Substring(6), NumberStyles.Integer, CultureInfo.InvariantCulture, out mb211);
+            }
         }
     }
 
@@ -11900,7 +11944,7 @@ namespace Gt5Launcher
             // And the GT5 Master Mod window.
             if (File.Exists(MasterScript()))
             {
-                using (var f = new MasterModForm(MasterScript(), P.Gt5))
+                using (var f = new MasterModForm(MasterModForm.Ask(MasterScript(), P.Gt5)))
                 {
                     f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
                     f.Show(); Application.DoEvents();
@@ -15858,7 +15902,7 @@ namespace Gt5Launcher
                 int call = lines.FindIndex(l => !l.TrimStart().StartsWith("REM", StringComparison.OrdinalIgnoreCase) &&
                                                 l.IndexOf("call ", StringComparison.OrdinalIgnoreCase) >= 0 && l.IndexOf("settings.bat\"", StringComparison.OrdinalIgnoreCase) >= 0);
                 if (here < 0 || call < 0) return null;
-                lines[here] = "set \"HERE=" + (P.Gt5.TrimEnd('\\') + "\\").Replace("%", "%%") + "\"";
+                lines[here] = "for %%I in (\"%~dp0..\\..\\" + Path.GetFileName(P.Gt5.TrimEnd('\\')).Replace("%", "%%") + "\\.\") do set \"HERE=%%~fI\\\"";
                 lines.InsertRange(call + 1, new[] {
                     "REM Online party (the launcher's Online parties page): this PC is player " + slot + ", and GT5Link.exe carries the LAN play.",
                     "set \"GT5_LAN=1\"",
@@ -16204,12 +16248,13 @@ namespace Gt5Launcher
             if (value == v.Value) return;
             if (!File.Exists(ModTools.PatchFile(P))) { strip.Note("nav.mods", "mods.nolist"); return; }
             var vals = new Dictionary<string, string>();
-            foreach (var o in mod.Values) vals[o.Name] = o == v ? value : o.Value;
+            string was = v.Value;
+            v.Value = value;   // at once: another value changed while this one is being written goes with it
+            foreach (var o in mod.Values) vals[o.Name] = o.Value;
             status.Text = T.Get("mods.val.wait");
             ModTools.Run(this, P, ModTools.AddArgs(P, mod.Title, vals), delegate (int code, string o, string e)
             {
-                if (code != 0) { status.Text = string.Format(T.Get("mods.val.fail"), ModTools.LastLine(o, e)); return; }
-                v.Value = value;
+                if (code != 0) { if (v.Value == value) v.Value = was; status.Text = string.Format(T.Get("mods.val.fail"), ModTools.LastLine(o, e)); return; }
                 modsSig = ModsSignature();
                 status.Text = T.Get("mods.val.done");
                 if (mod.Code) AskModRebuild();
@@ -17247,7 +17292,11 @@ namespace Gt5Launcher
         // error): the folder already carries the new version's name, with the old game in it. update.ps1 leaves a note
         // (.gt5\build-pending.txt) from the start of that work until the build is done; while it is there, Update now
         // stays on and finishes the job.
-        static bool BuildPending(Paths p) { try { return File.Exists(Path.Combine(p.Root, ".gt5", "build-pending.txt")); } catch { return false; } }
+        static bool BuildPending(Paths p)
+        {
+            try { string d = Path.Combine(p.Root, ".gt5"); return File.Exists(Path.Combine(d, "build-pending.txt")) || File.Exists(Path.Combine(d, "switch-pending.txt")); }
+            catch { return false; }
+        }
         void UpdateUnfinished()
         {
             cpuBuild = true;
@@ -18103,17 +18152,41 @@ namespace Gt5Launcher
         // The GT5 Master Mod in one go: the game to 2.11 when it isn't there (game_version.ps1), then master_mod.ps1 -Get
         // (the newest zip for the game's ID from the mod's own site, installed by install_mod.ps1), then the build for 2.11.
         // Help > GT5 Master Mod and the Mods page: the Master Mod's window, then what was picked in it.
+        bool mmAsking;
         void OpenMasterMod()
         {
+            if (mmAsking) return;
             if (strip.Busy) { status.Text = T.Get("busy"); return; }
             if (GameRunning() || running) { strip.Note("help.mm", "fail.game"); return; }
             if (!File.Exists(MasterScript()) || !File.Exists(ModScript())) { strip.Note("help.mm", "fail.update"); return; }
             if (VersionUnfinished("cut")) return;
-            string choice; bool toVer;
-            Cursor = Cursors.WaitCursor;
-            using (var f = new MasterModForm(MasterScript(), P.Gt5))
+            mmAsking = true;
+            UseWaitCursor = true;
+            string script = MasterScript(), gt5 = P.Gt5;
+            ThreadPool.QueueUserWorkItem(delegate
             {
-                Cursor = Cursors.Default;
+                string shown = MasterModForm.Ask(script, gt5);
+                try
+                {
+                    BeginInvoke((MethodInvoker)delegate
+                    {
+                        mmAsking = false;
+                        UseWaitCursor = false;
+                        if (IsDisposed) return;
+                        if (strip.Busy) { status.Text = T.Get("busy"); return; }
+                        if (GameRunning() || running) { strip.Note("help.mm", "fail.game"); return; }
+                        ShowMasterMod(shown);
+                    });
+                }
+                catch { mmAsking = false; }   // the launcher was closed meanwhile
+            });
+        }
+
+        void ShowMasterMod(string shown)
+        {
+            string choice; bool toVer;
+            using (var f = new MasterModForm(shown))
+            {
                 f.ShowDialog(this);
                 choice = f.Choice; toVer = f.NeedsVersion;
             }
@@ -20476,6 +20549,7 @@ namespace Gt5Launcher
         static readonly Regex ReportName = new Regex(@"^(?:freeze|crash)_(\d{8}-\d{6})(?:[-_]\d+)?\.txt$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex ReportLine = new Regex(@"^\[freeze\] report written: .*?\b((?:freeze|crash)_\d{8}-\d{6}(?:[-_]\d+)?\.txt)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         // A path in a report's header value (what the scrubber left of one, too): left out of the report page's text.
+        static readonly Regex InternetIp = new Regex(@"(?<![\d.])(?!(?:0|10|127|255)\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?![\d.])", RegexOptions.CultureInvariant);
         static readonly Regex PathWord = new Regex(@"\S*(?:\\|[A-Za-z]:/|%[A-Za-z][A-Za-z0-9()]*%|<folder>)\S*", RegexOptions.CultureInvariant);
 
         // Which run: play.err's first 4 KB (its thread ids and times differ every run), and its time when shorter.
@@ -20516,7 +20590,7 @@ namespace Gt5Launcher
         {
             var v = new RunVerdict { Code = code, Seconds = seconds, Key = RunKey(err) };
             var lines = ReadLines(err);
-            int crashAt = -1, hangAt = -1, longAt = -1, againAt = -1, gpuAt = -1, failAt = -1;
+            int crashAt = -1, hangAt = -1, longAt = -1, againAt = -1, gpuAt = -1, failAt = -1, sweepAt = -1;
             bool hangOpen = false;
             int? logged = null;
             var named = new List<string>();
@@ -20527,6 +20601,7 @@ namespace Gt5Launcher
                 if (!v.Picture && PictureLine.IsMatch(l)) v.Picture = true;
                 if (!v.Quit && l.StartsWith("[quit]", StringComparison.Ordinal)) v.Quit = true;
                 if (crashAt < 0 && (l.StartsWith("[CRASH]", StringComparison.Ordinal) || l.StartsWith("[ABORT]", StringComparison.Ordinal))) crashAt = i;
+                if (sweepAt < 0 && l.StartsWith("[sweep]", StringComparison.Ordinal)) sweepAt = i;   // the cause of what crashed after it
                 if (gpuAt < 0 && l.StartsWith("[win] the renderer stopped for good", StringComparison.Ordinal)) gpuAt = i;
                 if (failAt < 0 && (l.StartsWith("[d3d-fail]", StringComparison.Ordinal) || l.StartsWith("[dred]", StringComparison.Ordinal))) failAt = i;
                 if (l.StartsWith("[freeze] ", StringComparison.Ordinal) && named.Count < 16)
@@ -20558,6 +20633,7 @@ namespace Gt5Launcher
             if (crashAt >= 0)
             {
                 v.Kind = RunEnd.Crash;
+                if (sweepAt >= 0) v.Lines.Add(lines[sweepAt]);
                 for (int i = crashAt; i < lines.Count && v.Lines.Count < 40; i++)
                     if (lines[i].StartsWith("[CRASH]", StringComparison.Ordinal) || lines[i].StartsWith("[ABORT]", StringComparison.Ordinal)) v.Lines.Add(lines[i]);
             }
@@ -20591,11 +20667,13 @@ namespace Gt5Launcher
             {
                 // The game's own ends: 0 (quit), 20 (its graphics couldn't start: it said so itself), 22 (built for
                 // another processor: it said so itself, and Update is the fix, not a report); 21 is above. Any other
-                // code is a crash once it had shown pictures, else a start that failed.
+                // code is a crash once it had shown pictures, else a start that failed. 0 after a picture with no [quit]
+                // line in the log is no quit: something ended the game (#143, #183), and its log's last line, "[exit]",
+                // says what. Of about 1,900 runs in ten players' launcher logs only one PC's 5 were like that.
                 int c = v.Code.Value;
                 if (c == 20) v.Kind = RunEnd.NoStart;
                 else if (c == 22) v.Kind = RunEnd.Fine;
-                else if (c == 0) v.Kind = v.Picture ? RunEnd.Fine : RunEnd.NoStart;
+                else if (c == 0) v.Kind = !v.Picture ? RunEnd.NoStart : v.Quit ? RunEnd.Fine : RunEnd.Crash;
                 else v.Kind = v.Picture ? RunEnd.Crash : RunEnd.NoStart;
             }
             // The game's own report files of this run: the newest that doesn't say the game went on afterwards decides,
@@ -20935,7 +21013,8 @@ namespace Gt5Launcher
                 bool main = n == "play.err";
                 add(n + ".txt", Excerpt(ReadLines(f), main ? full : full / 3, main ? head : head / 2, main ? tail : tail / 3));
             }
-            if (File.Exists(p.Settings)) add("settings.txt", Secret.Replace(ReadText(p.Settings), "$1$2=<removed>"));
+            if (File.Exists(p.Settings)) // (a LAN player's internet address left out too; one of a home network, 192.168.x and the like, says nothing)
+                add("settings.txt", InternetIp.Replace(Secret.Replace(ReadText(p.Settings), "$1$2=<removed>"), "<ip>"));
             if (File.Exists(p.VersionFile)) add("version.txt", ReadText(p.VersionFile));
             // The game version, DLC, Master Mod and rebuild jobs too: a black screen or a stop after one of those is
             // explained by them, not by the game's own log (#69, 2 Dec 2026: an update whose rebuild missed its code).
@@ -21107,8 +21186,8 @@ namespace Gt5Launcher
         static string Clip(string s, int n) { s = (s ?? "").Trim(); return s.Length > n ? s.Substring(0, n) : s; }
 
         // GitHub's new-issue form for a problem, with a title and the version and the PC's parts filled in, and when the
-        // game left a report file of its own, a few words from its header (NoteText). Nothing else goes in the link: no
-        // log text, no path, no name.
+        // game left a report file of its own, a few words from its header (NoteText), else the log's own lines saying where
+        // it stopped (CrashText). Nothing else goes in the link: no path, no name.
         public static string IssueUrl(Paths p, RunVerdict v, GpuInfo g)
         {
             string title = v.Kind == RunEnd.Freeze ? "The game froze" : v.Kind == RunEnd.NoStart ? "The game didn't start" :
@@ -21124,15 +21203,36 @@ namespace Gt5Launcher
             string url = bare + "&version=" + Uri.EscapeDataString(ver) + "&hardware=" + Uri.EscapeDataString(hw) + "&what=";
             // The note's words, shorter (or none) while the link is longer than 2000 characters (what every browser and
             // Windows' own hand-over of a link take whole).
-            string note = NoteText(sc, RunReports(p, v));
+            string note = NoteText(sc, RunReports(p, v)), from = "From the game's own report file:\n";
+            if (note == "") { note = CrashText(sc, v); from = "From the game's log:\n"; }
             foreach (int keep in new[] { 600, 300, 0 })
             {
                 string n = note.Length > keep ? note.Substring(0, keep) : note;
-                string what = title + ".\n\n" + (n != "" ? "From the game's own report file:\n" + n.TrimEnd('\n') + "\n\n" : "") + "What I was doing:\n";
+                string what = title + ".\n\n" + (n != "" ? from + n.TrimEnd('\n') + "\n\n" : "") + "What I was doing:\n";
                 string full = url + Uri.EscapeDataString(what);
                 if (full.Length <= 2000 || keep == 0) return full;
             }
             return url;
+        }
+
+        // The log's lines that name the place a crash happened ([CRASH], [ABORT], [sweep], and [exit]: who ended the
+        // process), through the scrubber, anything like a path left out; 600 characters at most. An address and the
+        // version are enough to name the function, and half of the reports sent from this form come without a ZIP.
+        static string CrashText(Scrubber sc, RunVerdict v)
+        {
+            if (v.Kind != RunEnd.Crash) return "";
+            var sb = new StringBuilder();
+            foreach (var l in v.Lines)
+            {
+                if (!l.StartsWith("[CRASH]", StringComparison.Ordinal) && !l.StartsWith("[ABORT]", StringComparison.Ordinal) &&
+                    !l.StartsWith("[sweep]", StringComparison.Ordinal) && !l.StartsWith("[exit]", StringComparison.Ordinal)) continue;
+                string t = Regex.Replace(sc.Apply(l), @"[\x00-\x1F\x7F]", " ");
+                t = Clip(Regex.Replace(PathWord.Replace(t, "<path>"), @"\s+", " ").Trim(), l[1] == 'e' ? 300 : 120);
+                if (t.EndsWith("]", StringComparison.Ordinal)) continue;   // a mark with nothing after it
+                if (sb.Length + t.Length > 580) break;
+                sb.Append(t).Append('\n');
+            }
+            return sb.ToString();
         }
 
         // The newest report file that says how the run ended: its kind, summary, where, renderer and release, one a line,

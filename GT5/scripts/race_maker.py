@@ -829,7 +829,10 @@ def problems(desc, track_list=None, car_list=None, version="01.00"):
 # ------------------------------------------------------------------ files
 def slug(name):
     s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return (s or "race")[:40].strip("-") or "race"
+    s = s[:40].strip("-") or "race"
+    # a name with letters a folder name here can't hold (Japanese, Russian, accents): its own mark, so that two such
+    # races don't get the same folder
+    return s if name.isascii() else s + "-" + hashlib.sha1(name.encode("utf-8")).hexdigest()[:6]
 
 
 def write_file(path, data):
@@ -908,7 +911,9 @@ def install(gt5, desc, place_no, title=None, replace=False, force=False, pack=No
         raise Fail("The event file would be %s bytes, more than the game's own file for this place (%s): use fewer "
                    "opponent cars or allowed cars, or a place with a bigger file (places lists the sizes)"
                    % (format(len(data), ","), format(place["size"], ",")))
-    name = MOD_PREFIX + slug(pack or desc["name"])
+    name = None if pack else next((f for f, m in race_mods(gt5).items() if not m["custom_race"].get("pack")
+                                   and (m["custom_race"].get("race") or {}).get("name") == desc["name"]), None)
+    name = name or MOD_PREFIX + slug(pack or desc["name"])     # a race put in before keeps its folder
     mods = Path(gt5) / "mods"
     folder = mods / name
     rel = "textdata/gt5/aspec_race/r%d.xml" % place["file"]

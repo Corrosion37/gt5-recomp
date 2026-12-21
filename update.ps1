@@ -139,7 +139,8 @@ function Test-OtherCpuBuild {
 # keeps Update now on).
 $pendingFile = Join-Path $state "build-pending.txt"
 # As it was before this run (this run writes it before its build; the version handed over to reads it the same way).
-$pendingAtStart = Test-Path -LiteralPath $pendingFile
+$switchFile = Join-Path $state "switch-pending.txt"
+$pendingAtStart = (Test-Path -LiteralPath $pendingFile) -or (-not $AfterSwitch -and (Test-Path -LiteralPath $switchFile))
 
 # ---- Update channels ------------------------------------------------------------------------------------------
 # channels.json at the top of the published repository names the release each channel gives (ship.ps1 moves test
@@ -611,7 +612,14 @@ if (-not $Here -and -not $AfterSwitch) {
         }
     }
     $otherCpu = -not $NoBuild -and (Test-OtherCpuBuild)
-    $unfinished = -not $NoBuild -and (Test-Path -LiteralPath $pendingFile)
+    $unfinished = -not $NoBuild -and ((Test-Path -LiteralPath $pendingFile) -or (Test-Path -LiteralPath $switchFile))
+    # An update stopped by an updater from before that note (v0.1.270 and earlier): the folder is this version's, the patch
+    # noted as applied is still an older one's. A build put back from the kept one leaves it like that on purpose.
+    if (-not $NoBuild -and -not $unfinished -and $targetCommit -eq (git -C $base rev-parse HEAD)) {
+        $np = Join-Path $gt5 "patches\ps3recomp.patch"; $ap = Join-Path $state "applied.patch"
+        if ((Test-Path -LiteralPath $np) -and (Test-Path -LiteralPath $ap) -and
+            (Get-FileHash -LiteralPath $np).Hash -ne (Get-FileHash -LiteralPath $ap).Hash -and -not (Test-KeptBuildCurrent)) { $unfinished = $true }
+    }
     if ($targetCommit -eq (git -C $base rev-parse HEAD) -and -not $Force -and -not $staleLift -and -not $otherCpu -and -not $unfinished -and (Test-Path (Join-Path $state "applied.patch"))) {
         # Parts next to the game that an earlier updater did not know how to add (it brought this version in
         # with its own, older steps): added now, so nothing waits for the next version. Never a stop.
@@ -649,6 +657,7 @@ if (-not $Here -and -not $AfterSwitch) {
         git -C $base stash push --quiet -m "update.ps1 $stamp"
         if ($LASTEXITCODE -eq 0) { $stashed = $true }
     }
+    if (-not $NoBuild -and "$targetCommit".Trim() -ne "$oldHead".Trim()) { try { Set-Content -LiteralPath $switchFile -Value "$label" -Encoding ascii } catch { } }
     if ($Dev) {
         git -C $base checkout --quiet main
         if ($LASTEXITCODE -eq 0) { git -C $base merge --quiet --ff-only origin/main }
@@ -657,6 +666,7 @@ if (-not $Here -and -not $AfterSwitch) {
     }
     if ($LASTEXITCODE -ne 0) {
         if ($stashed) { git -C $base stash pop --quiet }
+        if (-not $unfinished) { Remove-Item -LiteralPath $switchFile -Force -ErrorAction SilentlyContinue }
         Fail "couldn't switch to $label"
     }
     if ($stashed) {
@@ -678,7 +688,7 @@ if (-not $Here -and -not $AfterSwitch) {
     $switched = $fromCommit -and ($targetCommit -ne $fromCommit)
     # The version switched to is the one whose build is kept on this PC: the two builds change places, nothing is
     # converted or built (this runs before handing over, since an older version's update.ps1 may not know how).
-    if ($switched -and (Restore-KeptBuild $targetCommit)) { Finish 0 }
+    if ($switched -and (Restore-KeptBuild $targetCommit)) { Remove-Item -LiteralPath $switchFile -Force -ErrorAction SilentlyContinue; Finish 0 }
     # The version switched to has its own update.ps1: when it differs from this one, it does the rest (patching
     # ps3recomp, the build, the add-ons), so a new step of an update already runs on the update that brings it.
     # Only a copy that knows -AfterSwitch: an older version's (a switch back with -Version) is left to this one.
@@ -692,11 +702,13 @@ if (-not $Here -and -not $AfterSwitch) {
         if ($Force) { $a += "-Force" }
         if ($Relaunch) { $a += @("-Relaunch", $Relaunch) }
         & powershell @a
-        exit $LASTEXITCODE
+        $code = $LASTEXITCODE
+        if ($code -eq 0) { Remove-Item -LiteralPath $switchFile -Force -ErrorAction SilentlyContinue }
+        exit $code
     }
 }
 # Handed over by an update.ps1 that knew nothing of kept builds (it names no -PrevCommit): the same as above, here.
-if ($AfterSwitch -and $switched -and -not $PrevCommit -and (Restore-KeptBuild ("$(git -C $base rev-parse HEAD)".Trim()))) { Finish 0 }
+if ($AfterSwitch -and $switched -and -not $PrevCommit -and (Restore-KeptBuild ("$(git -C $base rev-parse HEAD)".Trim()))) { Remove-Item -LiteralPath $switchFile -Force -ErrorAction SilentlyContinue; Finish 0 }
 
 # ---- ps3recomp: this version's base commit plus this version's patch -----------------------------------
 $newBase = Read-Base $baseFile
@@ -806,6 +818,7 @@ if (($Here -and -not $Mods) -or $NoBuild) {
 }
 if (-not (Test-Path (Join-Path $gt5 "input\EBOOT.elf")) -or -not (Test-Path $py)) {
     Write-Host "Switched to $label. Setup isn't finished (no GT5\input\EBOOT.elf or no venv), so nothing was built: see Setup in README.md."
+    Remove-Item -LiteralPath $switchFile -Force -ErrorAction SilentlyContinue
     exit 0
 }
 
@@ -925,7 +938,7 @@ if ($built -ne 0 -and $addOns -and (Test-VulkanInBuild)) {
 Pop-Location
 if ($built -ne 0) { $null = Invoke-VersionChange "Back"; Fail "the build failed (see the messages above). The previous game is in GT5\build\gt5.previous.exe." }
 $null = Invoke-VersionChange "Commit"
-Remove-Item -LiteralPath $pendingFile -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $pendingFile, $switchFile -Force -ErrorAction SilentlyContinue
 Save-BuiltInfo
 # The add-ons follow the game: their small plug-ins are built for one version of it, so they are built again
 # now. AMD FSR 3, which needs no agreement, always (added when it is missing); NVIDIA DLSS on an NVIDIA RTX card

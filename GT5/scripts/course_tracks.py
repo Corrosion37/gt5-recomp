@@ -874,9 +874,10 @@ def lock_save(usrdir):
 def game_running():
     try:
         if os.name == "nt":
+            # bytes: tasklist answers in the console's code page, which Python's own can't always read
             out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq gt5.exe", "/FO", "CSV", "/NH"],
-                                 capture_output=True, text=True, timeout=30).stdout
-            return "gt5.exe" in out.lower()
+                                 capture_output=True, timeout=30).stdout or b""
+            return b"gt5.exe" in out.lower()
         return subprocess.run(["pgrep", "-x", "gt5"], capture_output=True, timeout=30).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False

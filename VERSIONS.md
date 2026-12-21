@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.271](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.271) | 21 Dec 2026 | Saves, updates and Vulkan textures: old backups restore, cut-off updates finish, the launcher notices a game that closed by itself (#82, #99, #143, #183) |
 | [v0.1.270](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.270) | 21 Dec 2026 | Pictures the game draws once wait for their real shader, a fuller log for the garage pictures (#157) |
 | [v0.1.269](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.269) | 21 Dec 2026 | Gear ratios in the car stats mod: final gear, gearbox ratios, the Max Speed range |
 | [v0.1.268](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.268) | 20 Dec 2026 | Gentler vibration on a DualSense (#159), the mouse pointer hides while you play (#185) |

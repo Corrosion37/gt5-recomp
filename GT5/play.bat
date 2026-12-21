@@ -71,6 +71,8 @@ REM and doesn't try for tickets. set "PS3_NP_SIGNED_IN=0" in settings.bat to nev
 for /d %%G in ("%PS3_HDD0_ROOT%\game\*") do if exist "%%G\USRDIR\vou\*.edat" set "PS3_NP_SIGNED_IN=1"
 REM The launcher (GT5Launcher.exe in the install folder) saves its settings in settings.bat; they win
 REM over the lines above. Without the launcher there's no settings.bat and the lines above count.
+REM (settings.bat is UTF-8: without this line a folder in it with an accent or Japanese letters isn't found.)
+chcp 65001 >nul 2>nul
 if exist "%HERE%settings.bat" call "%HERE%settings.bat"
 REM LAN play (the launcher's LAN play page, or these lines in settings.bat): GT5_LAN=1 and this PC's address
 REM in GT5_LAN_IP. The game's network then opens on that address only, the game starts in its LAN mode

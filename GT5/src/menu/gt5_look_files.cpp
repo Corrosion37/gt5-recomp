@@ -269,8 +269,9 @@ int list_files(const char* ext, char (*names)[64], int max)
     do {
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
         size_t l = strlen(fd.cFileName);
-        if (l <= el || l - el >= 64 || _stricmp(fd.cFileName + l - el, ext)) continue;
+        if (l <= el || _stricmp(fd.cFileName + l - el, ext)) continue;
         if (!strcmp(ext, ".txt")) l -= el;       // a saved look goes by its name alone
+        if (l >= 64) continue;                   // a row holds 63 characters; a longer .cube name ran into the next one
         memcpy(names[n], fd.cFileName, l);
         names[n][l] = 0;
         n++;

@@ -437,7 +437,9 @@ namespace Gt5Launcher
             return f;
         }
 
-        void Tool(List<string> args, Action<Dictionary<string, object>> ok)
+        void Tool(List<string> args, Action<Dictionary<string, object>> ok) { Tool(args, ok, null); }
+        // no: takes an answer that says no; false = shown as any other failure.
+        void Tool(List<string> args, Action<Dictionary<string, object>> ok, Func<Dictionary<string, object>, bool> no)
         {
             if (busy) return;
             if (!ModTools.Ready(P, RaceUi.Maker(P))) { Say(T.Get("fail.update")); return; }
@@ -449,6 +451,7 @@ namespace Gt5Launcher
                 var r = ModTools.Json(o);
                 if (code != 0 || r == null || !ModTools.True(r, "ok"))
                 {
+                    if (no != null && no(r)) return;
                     string why = ModTools.Str(r, "why");
                     Say(why == "game" ? T.Get("fail.game") : string.Format(T.Get("rm.fail"), r != null ? ModTools.Str(r, "text") : ModTools.LastLine(o, e)));
                     return;
@@ -459,16 +462,29 @@ namespace Gt5Launcher
 
         string Notes(Dictionary<string, object> r) { return string.Join("\n", RaceUi.Strings(r, "notes").ToArray()); }
 
-        void Install()
+        string mine = "";   // the race this window put in: put in again under the same name it is an edit, no question
+        void Install() { Install(name.Text.Trim() == mine && mine != ""); }
+        void Install(bool over)
         {
             if (races.Count == 0) { Say(T.Get("rm.noraces")); return; }
             var it = place.SelectedItem as RaceItem;
             if (it == null) return;
-            Tool(new List<string> { RaceUi.Maker(P), "install", WriteTemp(), "--place", it.Key, "--replace", "--json" }, delegate (Dictionary<string, object> r)
+            string called = name.Text.Trim();
+            var args = new List<string> { RaceUi.Maker(P), "install", WriteTemp(), "--place", it.Key, "--json" };
+            if (over) args.Add("--replace");
+            Tool(args, delegate (Dictionary<string, object> r)
             {
+                mine = called;
                 Changed = true;
                 RaceUi.NoteMods(Mods, r);
                 Say(string.Format(T.Get("rm.installed"), ModTools.Str(r, "mod"), ModTools.Str(r, "place")) + "\n" + Notes(r));
+            }, delegate (Dictionary<string, object> r)
+            {
+                if (over || ModTools.Str(r, "why") != "exists") return false;
+                if (MessageBox.Show(this, string.Format(T.Get("rm.over"), called), T.Get("rm.title"), MessageBoxButtons.YesNo, MessageBoxIcon.None,
+                                    MessageBoxDefaultButton.Button2) == DialogResult.Yes) Install(true);
+                else Say(T.Get("rm.over.no"));
+                return true;
             });
         }
 

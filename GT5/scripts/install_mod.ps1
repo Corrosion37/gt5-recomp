@@ -160,9 +160,10 @@ function Remove-Mod([string]$usr) {
         } elseif (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
         $n++
     }
+    # The list first, as for an add-on: stopped between the two, nothing says "installed" with the kept files gone.
+    Remove-Item -LiteralPath $list -Force
     Remove-Item -LiteralPath $keep -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath (Join-Path $usr "mod_addons") -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $list -Force
     return $n
 }
 

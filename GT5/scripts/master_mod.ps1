@@ -166,6 +166,13 @@ if ($n -and -not ((Test-Path -LiteralPath $zip) -and (Zip-Ok $zip))) {
             } finally { $out.Close(); $in.Close(); $resp.Close() }
             if ($len -lt 0 -or (Get-Item -LiteralPath $part).Length -eq $total) { $ok = $true }
         } catch {
+            # 416: the part is already as long as the file (or longer: the site's file changed), so nothing is left to ask for
+            $web = $_.Exception
+            while ($web -and $web -isnot [Net.WebException]) { $web = $web.InnerException }
+            if ($have -gt 0 -and $web -and $web.Response -and [int]$web.Response.StatusCode -eq 416) {
+                if (Zip-Ok $part) { $ok = $true } else { Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue }
+                continue
+            }
             Say "  the download stopped ($($_.Exception.Message)); trying again" Yellow
             Start-Sleep -Seconds ([math]::Min(30, 5 * $try))
         }

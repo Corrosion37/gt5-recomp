@@ -9,6 +9,35 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 21 Dec 2026
 
+🏷️ Released as **v0.1.271**
+
+🧾 **When the game closes by itself** (#143, #183)
+- Some runs ended without a crash message, and the launcher took them for a normal quit. It now offers the report line for those too.
+- The log's last line now says what ended the game. When something in the game keeps filling memory until nothing is left, the log names the part that did it.
+- **Open the report page** now puts the log's own crash lines in the form, with no file paths and no names. Many reports came without the ZIP, and those lines are enough to find the place.
+- On Intel Arc cards the game always keeps the details of a graphics stop (#143). `LD_DRED=0` turns that off.
+
+🐧 **Vulkan: less loading of the same textures again** (#82, #99)
+- The Vulkan renderer kept 1,024 textures, and a race goes through many more, so the same ones were made again every few seconds. On a graphics card with its own memory it now keeps more while at least 1 GB is free, up to 8,192 or as many as the driver allows. A Steam Deck and other PCs without a card of their own stay at 1,024.
+- Checked with the renderer's own test program, not yet in a race. To be confirmed by players.
+
+🔧 **Smaller fixes**
+- The quick replacement shader that draws while the real one is still being made left out a limit on some values, so something on the screen could have the wrong colour for a moment. 64 of the game's 446 shaders with such a limit gave other colours than the real one; now none do.
+- The lower frame rate for **Watching B-Spec** no longer applies in a LAN or online race, which has to stay at 60.
+- A colour table (`.cube` file) with a very long name is left out of the list; it could damage the list before.
+
+💾 **Saves, updates and folders**, from a read-through of the launcher and the update scripts
+- Putting back the oldest automatic save backup deleted it first, so nothing was put back. It is kept now.
+- Changing to an older game version (also before the Master Mod goes on) deleted DLC vouchers in `USRDIR\vou` and **My Game** races in `USRDIR\mygame`. Both stay now, and the save is backed up before every change of the game's version.
+- On a German or Polish Windows, save backups, the save editor, ghosts and tracks stopped with an error while the game was closed.
+- An update that was cut off halfway (no internet, window closed) said "Already on" the next time and never built the new version. It now finishes. Starting the update again also helps an install that is stuck like that.
+- The **Race maker** put a new race over an older one without asking, and every name in Japanese or Cyrillic letters counted as the same race. It asks now, and those names are kept apart.
+- Music and photo folders with accents or Japanese letters are found.
+- The launcher writes its settings to a new file and swaps it in, so a power cut or a full drive leaves the old settings, not an empty file.
+- A Master Mod download that was already complete on the disk is used, and a mod removal that was stopped halfway can be finished.
+- The launcher's problem report leaves internet addresses out of the settings it includes.
+- Checked with test runs of the scripts on made-up folders, including a cut-off update with the real updater.
+
 🏷️ Released as **v0.1.270**
 
 🔎 **Coloured noise on cars in the garage pictures** (#157, gaznik80)
