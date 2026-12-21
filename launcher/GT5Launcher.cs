@@ -3779,15 +3779,23 @@ namespace Gt5Launcher
                                   Location = new Point(x, y), Size = new Size(1000, 608 - y) };
             int[] widths = { 80, 80, 95, 100, 70, 110, 80, 80, 175 };
             list.Columns.Add(T.Get("cs.car"), 130);
-            for (int i = 0; i < N; i++) list.Columns.Add(T.Get(Names[i]), widths[i]);
+            int all = 130;   // each column at least as wide as its header in this language, and the window with them
+            for (int i = 0; i < N; i++)
+            {
+                int w = Math.Max(widths[i], TextRenderer.MeasureText(T.Get(Names[i]), Font).Width + 6);
+                list.Columns.Add(T.Get(Names[i]), w);
+                all += w;
+            }
+            list.Width = Math.Min(1300, Math.Max(1000, all + 4));
+            ClientSize = new Size(list.Width + 40, 672);
             list.SelectedIndexChanged += delegate { ShowSelected(); };
             Controls.Add(list);
             state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, 620), Size = new Size(720, 40),
                                 TextAlign = ContentAlignment.MiddleLeft };
             Controls.Add(state);
-            var save = new FlatButton(T.Get("cs.save"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(760, 624), Size = new Size(120, 34) };
+            var save = new FlatButton(T.Get("cs.save"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(list.Right - 260, 624), Size = new Size(120, 34) };
             save.Click += delegate { Save(); };
-            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(900, 624), Size = new Size(120, 34) };
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(list.Right - 120, 624), Size = new Size(120, 34) };
             close.Click += delegate { Close(); };
             Controls.Add(save); Controls.Add(close);
             LoadMod();
@@ -20460,8 +20468,8 @@ namespace Gt5Launcher
         static readonly Regex EndLine = new Regex(@"^\[launcher\] the game ended with exit code (-?\d+)(?:; Windows says: (.*))?", RegexOptions.CultureInvariant);
         static readonly Regex DiscId = new Regex(@"\b(BC[AEJKU]S\d{5}|BL[AEJKU]S\d{5})\b", RegexOptions.CultureInvariant);
         // Lines worth keeping from the middle of a long log: the PC's parts and the settings in use; also the few,
-        // capped picture-fault lines (#157): [pick] (LD_PICK, F2), [tex-empty], [tex-surf].
-        static readonly Regex KeyLine = new Regex(@"^\[(gpu|settings|launcher|exit-chain|mods|spu-native|res-scale|upscale|fsr|shaders|cellVideoOut|threads\] every|win\] |menu\] settings menu|framegen\] (NVIDIA|AMD|version)|cellAudio\] sound|wheel\] (found|no)|RSX vulkan\] (using|device)|present\] vertical|freeze\] report written|pick\]|tex-empty\]|tex-surf\])", RegexOptions.CultureInvariant);
+        // capped picture-fault lines (#157): [pick] (LD_PICK, F2), [tex-empty], [tex-surf], [cube-src], [one-off].
+        static readonly Regex KeyLine = new Regex(@"^\[(gpu|settings|launcher|exit-chain|mods|spu-native|res-scale|upscale|fsr|shaders|cellVideoOut|threads\] every|win\] |menu\] settings menu|framegen\] (NVIDIA|AMD|version)|cellAudio\] sound|wheel\] (found|no)|RSX vulkan\] (using|device)|present\] vertical|freeze\] report written|pick\]|tex-empty\]|tex-surf\]|cube-src\]|one-off\])", RegexOptions.CultureInvariant);
         static readonly Regex Secret = new Regex(@"^(\s*set\s+""?)([A-Z0-9_]*(TOKEN|PASSWORD|PASSWD|SECRET|API_?KEY|AUTH)[A-Z0-9_]*)=([^""\r\n]*)", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         // The game's own report files (GameReport): their names, and its line in play.err when it wrote one
         // ("[freeze] report written: logs\freeze_20261210-140533.txt (game stopped)").

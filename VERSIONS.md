@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v0.1.270](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.270) | 21 Dec 2026 | Pictures the game draws once wait for their real shader, a fuller log for the garage pictures (#157) |
 | [v0.1.269](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.269) | 21 Dec 2026 | Gear ratios in the car stats mod: final gear, gearbox ratios, the Max Speed range |
 | [v0.1.268](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.268) | 20 Dec 2026 | Gentler vibration on a DualSense (#159), the mouse pointer hides while you play (#185) |
 | [v0.1.267](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.267) | 20 Dec 2026 | Assigning wheel buttons no longer works the menu too (#177), more in the log about garage pictures (#157) |

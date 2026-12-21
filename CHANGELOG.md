@@ -9,6 +9,17 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 21 Dec 2026
 
+🏷️ Released as **v0.1.270**
+
+🔎 **Coloured noise on cars in the garage pictures** (#157, gaznik80)
+- Still not found for certain. The noise runs along the car's side the same way on different cars, so it is in the car's own body picture, not in the reflections as I first wrote. The game draws that picture once, when the car is loaded, and reads it for as long as the car is there.
+- One way that could go wrong is closed: when a new shader wasn't ready, a draw into such a picture could be left out or drawn by a quick replacement, and the fault then stayed. These draws now wait for the real shader, for at most a quarter of a second in a frame. DirectX 12 and Vulkan.
+- When a garage picture is made, the log now lists every texture on the car, where it came from and how noisy it is, and the launcher's report keeps those lines.
+- Checked with a small test program for the rule, not in the game. To be confirmed by players.
+
+⚙️ **Car stats window** (launcher > **Mods**)
+- The headers of the car list are no longer cut off, also in the other languages.
+
 🏷️ Released as **v0.1.269**
 
 ⚙️ **Gear ratios in the car stats mod** (6.2Destroyer)
