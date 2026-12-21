@@ -332,6 +332,15 @@ labels:
 - `rev_limit` in rpm (it can't go above where the car's torque curve ends), `drag` as the Cd figure
   (`0.30`), `front_weight` as the share of the weight on the front wheels in percent (kept between 20
   and 80), and `price` in credits (the dealer's price).
+- The gearbox: `final_drive` is the final gear ratio the car starts with (`3.5`; a smaller number
+  gives longer gears and a higher top speed, never under 0.1). It goes to every gearbox of the car, the
+  one it comes with and the close, super-close and customizable ones of the tuning shop, and the range
+  the tuning screen allows grows to take the new figure in. `gear1` to `gear8` are the ratios of the
+  gearbox the car comes with (`"gear5": 0.7`); a customizable gearbox, and most race cars' own, has no
+  ratios of its own to change, because the game works them out from its **Max Speed** setting.
+  `gear_max_speed` in km/h is the top of that setting (`900`, at most 2550). The log says what each
+  change did (`[carstats] ... final_drive 5.125 -> 2`). These three were worked out from the game's
+  gear table and checked by a test program on its rows, not yet in a race.
 - All of the above are read from the database each time the game sets a car up, so they act on every
   copy of the car, yours and the computer's, and are gone when the mod is off.
 - The car labels: after a start with a car-stats mod on, `GT5\mods\car_labels.txt` lists every car

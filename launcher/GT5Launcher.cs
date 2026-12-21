@@ -2038,6 +2038,10 @@ namespace Gt5Launcher
             { "cs.drag", new[] { "Drag (Cd)", "风阻 (Cd)" } },
             { "cs.frontw", new[] { "Front weight (%)", "前轴配重 (%)" } },
             { "cs.price", new[] { "Price (Cr.)", "价格 (Cr.)" } },
+            { "cs.finaldrive", new[] { "Final gear", "最终传动比" } },
+            { "cs.gearmax", new[] { "Max Speed up to (km/h)", "最高速度上限 (km/h)" } },
+            { "cs.intro.gear", new[] { "Final gear is the final gear ratio the car starts with, for example 3.500: a smaller number gives longer gears and a higher top speed. It goes to every gearbox of the car, and the tuning screen's range grows to take it in. Max Speed up to is the top of the Max Speed setting of a customizable gearbox, in km/h.",
+                                       "最终传动比是车辆初始的最终齿轮比，例如 3.500：数值越小，齿比越长，极速越高。它会应用到该车的每一个变速箱，调校画面的可调范围也会随之扩大。最高速度上限是可调式变速箱“最高速度”设定的上限，单位为 km/h。" } },
             { "cs.add", new[] { "Add or change", "添加或修改" } },
             { "cs.remove", new[] { "Remove car", "移除车辆" } },
             { "cs.save", new[] { "Save", "保存" } },
@@ -3698,17 +3702,17 @@ namespace Gt5Launcher
 
     // ---- Car stats (Mods page): the player's own car-stats mod, GT5\mods\car-stats\mod.json ------------------------
     // A car (its label, from mods\car_labels.txt, which the game writes once it has read its car database) and new
-    // weight / power / torque / rev limit / drag / front weight / price: a number sets, "x1.5" multiplies, "+20" /
-    // "-20" adds, empty keeps the game's. The game applies them as it reads the car (src\gt5_carstats.cpp). Saved
+    // weight / power / torque / rev limit / drag / front weight / price / final gear / top of the gearbox's Max
+    // Speed setting: a number sets, "x1.5" multiplies, "+20" / "-20" adds, empty keeps the game's. The game applies them as it reads the car (src\gt5_carstats.cpp). Saved
     // with no car, the mod still has the game write the car list at its next start. Fields this window does not show
     // (raw columns written into the mod.json by hand) are kept as they are when it saves.
     class CarStatsForm : Form
     {
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
         public const string ModName = "car-stats";
-        static readonly string[] Fields = { "weight", "power", "torque", "rev_limit", "drag", "front_weight", "price" };
-        static readonly string[] Names = { "cs.weight", "cs.power", "cs.torque", "cs.revlimit", "cs.drag", "cs.frontw", "cs.price" };
-        const int N = 7;
+        static readonly string[] Fields = { "weight", "power", "torque", "rev_limit", "drag", "front_weight", "price", "final_drive", "gear_max_speed" };
+        static readonly string[] Names = { "cs.weight", "cs.power", "cs.torque", "cs.revlimit", "cs.drag", "cs.frontw", "cs.price", "cs.finaldrive", "cs.gearmax" };
+        const int N = 9;
         static readonly Regex Value = new Regex(@"^\s*((x|X|\*)?\d+(\.\d+)?|[+-]\d+(\.\d+)?)\s*$");
         readonly Paths P;
         readonly ComboBox car;
@@ -3725,7 +3729,7 @@ namespace Gt5Launcher
         {
             P = p;
             Text = T.Get("cs.title");
-            ClientSize = new Size(920, 640);
+            ClientSize = new Size(1040, 672);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
             BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
@@ -3733,14 +3737,14 @@ namespace Gt5Launcher
             int x = 20, y = 16;
             Controls.Add(new Label { Text = T.Get("cs.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
             y += 40;
-            var intro = new Label { Text = T.Get("cs.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
-                                    MaximumSize = new Size(880, 0), AutoSize = true };
+            var intro = new Label { Text = T.Get("cs.intro") + " " + T.Get("cs.intro.gear"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
+                                    MaximumSize = new Size(1000, 0), AutoSize = true };
             Controls.Add(intro);
             y += intro.PreferredHeight + 12;
 
             var labels = LoadLabels();
             Controls.Add(new Label { Text = T.Get("cs.car"), AutoSize = true, Location = new Point(x, y + 4) });
-            car = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Location = new Point(x + 170, y), Width = 300, BackColor = Look.Panel, ForeColor = Look.Text,
+            car = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Location = new Point(x + 210, y), Width = 300, BackColor = Look.Panel, ForeColor = Look.Text,
                                  FlatStyle = FlatStyle.Flat, AutoCompleteMode = AutoCompleteMode.SuggestAppend, AutoCompleteSource = AutoCompleteSource.ListItems,
                                  MaxDropDownItems = 20 };
             if (labels.Count > 0) car.Items.Add("*");   // every car (src\gt5_carstats.cpp)
@@ -3749,41 +3753,41 @@ namespace Gt5Launcher
             y += 32;
             if (labels.Count == 0)
             {
-                var nl = new Label { Text = T.Get("cs.nolist"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x + 170, y),
-                                     MaximumSize = new Size(700, 0), AutoSize = true };
+                var nl = new Label { Text = T.Get("cs.nolist"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x + 210, y),
+                                     MaximumSize = new Size(780, 0), AutoSize = true };
                 Controls.Add(nl);
                 y += nl.PreferredHeight + 6;
             }
-            const int rows = 4;   // two columns of boxes: the first four fields, then the rest
+            const int rows = 5;   // two columns of boxes: the first five fields, then the rest
             for (int i = 0; i < N; i++)
             {
-                int bx = x + (i / rows) * 450, by = y + (i % rows) * 32;
+                int bx = x + (i / rows) * 500, by = y + (i % rows) * 32;
                 Controls.Add(new Label { Text = T.Get(Names[i]), AutoSize = true, Location = new Point(bx, by + 4) });
-                boxes[i] = new TextBox { Location = new Point(bx + 170, by), Width = 120, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle,
+                boxes[i] = new TextBox { Location = new Point(bx + 210, by), Width = 120, BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.FixedSingle,
                                          TabIndex = 10 + i };
                 Controls.Add(boxes[i]);
             }
             y += rows * 32;
-            var add = new FlatButton(T.Get("cs.add"), Look.Panel, Look.NavHot) { Location = new Point(x + 170, y + 2), Size = new Size(180, 32) };
+            var add = new FlatButton(T.Get("cs.add"), Look.Panel, Look.NavHot) { Location = new Point(x + 210, y + 2), Size = new Size(180, 32) };
             add.Click += delegate { AddCar(); };
-            var del = new FlatButton(T.Get("cs.remove"), Look.Panel, Look.NavHot) { Location = new Point(x + 360, y + 2), Size = new Size(180, 32) };
+            var del = new FlatButton(T.Get("cs.remove"), Look.Panel, Look.NavHot) { Location = new Point(x + 400, y + 2), Size = new Size(180, 32) };
             del.Click += delegate { RemoveCar(); };
             Controls.Add(add); Controls.Add(del);
             y += 44;
             list = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false,
                                   BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None,
-                                  Location = new Point(x, y), Size = new Size(880, 576 - y) };
-            int[] widths = { 90, 90, 105, 115, 85, 125, 100 };
-            list.Columns.Add(T.Get("cs.car"), 170);
+                                  Location = new Point(x, y), Size = new Size(1000, 608 - y) };
+            int[] widths = { 80, 80, 95, 100, 70, 110, 80, 80, 175 };
+            list.Columns.Add(T.Get("cs.car"), 130);
             for (int i = 0; i < N; i++) list.Columns.Add(T.Get(Names[i]), widths[i]);
             list.SelectedIndexChanged += delegate { ShowSelected(); };
             Controls.Add(list);
-            state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, 588), Size = new Size(600, 40),
+            state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, 620), Size = new Size(720, 40),
                                 TextAlign = ContentAlignment.MiddleLeft };
             Controls.Add(state);
-            var save = new FlatButton(T.Get("cs.save"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(640, 592), Size = new Size(120, 34) };
+            var save = new FlatButton(T.Get("cs.save"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(760, 624), Size = new Size(120, 34) };
             save.Click += delegate { Save(); };
-            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(780, 592), Size = new Size(120, 34) };
+            var close = new FlatButton(T.Get("uw.close"), Look.Panel, Look.NavHot) { Location = new Point(900, 624), Size = new Size(120, 34) };
             close.Click += delegate { Close(); };
             Controls.Add(save); Controls.Add(close);
             LoadMod();

@@ -923,6 +923,9 @@ Rev limit (rpm)	Drehzahlgrenze (U/min)
 Drag (Cd)	Luftwiderstand (cw)
 Front weight (%)	Gewicht vorn (%)
 Price (Cr.)	Preis (Cr.)
+Final gear	Achsübersetzung
+Max Speed up to (km/h)	Höchsttempo bis (km/h)
+Final gear is the final gear ratio the car starts with, for example 3.500: a smaller number gives longer gears and a higher top speed. It goes to every gearbox of the car, and the tuning screen's range grows to take it in. Max Speed up to is the top of the Max Speed setting of a customizable gearbox, in km/h.	Achsübersetzung ist die Endübersetzung, mit der das Auto startet, zum Beispiel 3.500: Eine kleinere Zahl ergibt längere Gänge und eine höhere Höchstgeschwindigkeit. Sie gilt für jedes Getriebe des Autos, und der Bereich im Tuning-Bildschirm wird so erweitert, dass sie hineinpasst. Höchsttempo bis ist das obere Ende der Einstellung Höchstgeschwindigkeit eines einstellbaren Getriebes, in km/h.
 Add or change	Hinzufügen oder ändern
 Remove car	Auto entfernen
 Save	Speichern

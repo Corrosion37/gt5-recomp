@@ -19,6 +19,19 @@
 //   drag    Cd       CHASSIS: +44 (x 100), "0.30"; kept in 0.01..2.55
 //   front_weight  %  CHASSIS: +34, the share of the weight on the front wheels; kept in 20..80
 //   price   credits  GENERIC_CAR (47-byte rows): +8 u32, the dealer's price
+//   gear1 .. gear8   GEAR (45-byte rows): +0, +2, ... u16 x 1000, the ratios of the gearbox the car comes with
+//                    ("gear4": 0.875). Only where the row holds a ratio: a gearbox whose ratios the game works out
+//                    itself (a customizable one, most race cars') has 0 there and is left alone.
+//   final_drive      GEAR: +28 (x 1000), the final drive the car starts with; +24 and +26, the least and most the
+//                    tuning screen allows, are widened to take it in. Goes to every gearbox of the car: the one it
+//                    comes with (row "_a") and the close, super-close and customizable ones of the tuning shop
+//                    ("_b", "_c", "_d"). Kept at 0.1 or more.
+//   gear_max_speed  km/h  GEAR: +39 (in 10 km/h), the top of the Max Speed setting of a gearbox whose ratios the
+//                    game works out from it (byte +37 is 1; +38 is the setting's low end, +40 where it starts).
+//                    Every such gearbox of the car; kept between the low end and 2550.
+//                    (GEAR worked out from the game's rows: Fiat 500 F '68 = 3.700 / 2.067 / 1.300 / 0.875, final
+//                    5.125; the customizable gearboxes' three bytes are 240-480-410 for the Veyron, 220-460-330 for
+//                    the 458 Italia. Not yet seen at work in a race.)
 //   engine  a car    ENGINE: the whole row becomes that car's (its label: "engine": "gt_r_v_spec_ii_n1_94"), so the
 //                    car drives with the other car's engine: its torque curve, rev limit, the figures and engine
 //                    texts the game shows, and its engine sound (the row's first word, below). Any row layout: the
@@ -155,7 +168,8 @@ const char* type_name(Type t)
 }
 int type_size(Type t) { return t <= S8 ? 1 : t <= S16 ? 2 : 4; }
 
-enum Kind : uint8_t { Raw, Weight, Power, Torque, RevLimit, Drag, FrontWeight, Price, Engine, EngineSound };
+enum Kind : uint8_t { Raw, Weight, Power, Torque, RevLimit, Drag, FrontWeight, Price, Engine, EngineSound, Gear, FinalDrive,
+                      GearMaxSpeed };
 struct Named { const char* name; Kind kind; const char* table; uint32_t len; };   // len: the row layout it knows
 const Named kNamed[] = {
     {"weight", Weight, "CHASSIS", 68},
@@ -165,10 +179,13 @@ const Named kNamed[] = {
     {"drag", Drag, "CHASSIS", 68},
     {"front_weight", FrontWeight, "CHASSIS", 68},
     {"price", Price, "GENERIC_CAR", 47},
+    {"final_drive", FinalDrive, "GEAR", 45},
+    {"gear_max_speed", GearMaxSpeed, "GEAR", 45},
     {"engine", Engine, "ENGINE", 0},              // any layout: a whole row of the same table
     {"engine_sound", EngineSound, "ENGINE", 0},   // +0 u32 (rows of at least 4 bytes)
 };
 bool by_car(Kind k) { return k == Engine || k == EngineSound; }   // the value is a car label
+bool every_gearbox(Kind k) { return k == FinalDrive || k == GearMaxSpeed; }   // each of the car's GEAR rows
 
 struct Change {
     std::string mod, car, field;
@@ -242,6 +259,10 @@ bool parse_field(const std::string& f, Change* c)
 {
     for (const Named& k : kNamed)
         if (f == k.name) { c->kind = k.kind; c->table = k.table; c->need_len = k.len; return true; }
+    if (f.size() == 5 && f.compare(0, 4, "gear") == 0 && f[4] >= '1' && f[4] <= '8') {   // gear1 .. gear8
+        c->kind = Gear; c->table = "GEAR"; c->need_len = 45; c->off = 2u * (uint32_t)(f[4] - '1'); c->type = U16;
+        return true;
+    }
     const size_t plus = f.find('+'), colon = f.find(':');
     if (plus == std::string::npos || colon == std::string::npos || colon < plus || plus == 0) return false;
     c->kind = Raw;
@@ -396,6 +417,24 @@ std::unordered_map<std::string, uint32_t>::const_iterator row_of(const Table& t,
     if (it == ids.end() && !pre.empty()) it = ids.find(pre + "_" + car);
     if (it == ids.end()) it = ids.find(car);   // a row label given whole
     return it;
+}
+
+// The rows of a table a change is for: the car's own row; for the final drive and the Max Speed range each of the
+// car's gearboxes (the one it comes with, "_a", and the tuning shop's close, super-close and customizable ones,
+// "_b" "_c" "_d"; the game's GEAR labels end in nothing else).
+std::vector<uint32_t> rows_for(const Table& t, const Change& c, const std::string& car)
+{
+    std::vector<uint32_t> out;
+    if (every_gearbox(c.kind) && !t.prefix.empty())
+        for (const char* suffix : {"_a", "_b", "_c", "_d"}) {
+            auto it = t.ids.find(t.prefix + "_" + car + suffix);
+            if (it != t.ids.end() && std::find(out.begin(), out.end(), it->second) == out.end()) out.push_back(it->second);
+        }
+    if (out.empty()) {
+        auto it = row_of(t, car);
+        if (it != t.ids.end()) out.push_back(it->second);
+    }
+    return out;
 }
 
 // A car's stock row of a table, decoded here from the table's file (the tables in g_src). false: none.
@@ -756,26 +795,32 @@ void finish()
         std::string name;
         const Table* t = table_of(c, &name);
         if (!t) { left++; continue; }
-        auto it = row_of(*t, c.car);
-        if (it == t->ids.end()) {
+        const std::vector<uint32_t> ids = rows_for(*t, c, c.car);
+        if (ids.empty()) {
             fprintf(stderr, "[carstats] %s: no %s row for car \"%s\" in this game (left out)\n", c.mod.c_str(),
                     name.c_str(), c.car.c_str());
             left++;
             continue;
         }
-        const std::string key = name + ":" + std::to_string(it->second);
-        auto taken = own.find(key + ":" + c.field);
-        if (taken != own.end()) {
-            if (taken->second != c.mod)
-                fprintf(stderr, "[carstats] %s: %s %s left out: the mod %s changes it too, and comes first\n",
-                        c.mod.c_str(), c.car.c_str(), c.field.c_str(), taken->second.c_str());
-            dropped++;
-            continue;
+        bool tied = false, said = false, lost = false;
+        for (uint32_t id : ids) {   // one row, but for a change that goes to each of the car's gearboxes
+            const std::string key = name + ":" + std::to_string(id);
+            auto taken = own.find(key + ":" + c.field);
+            if (taken != own.end()) {
+                if (taken->second != c.mod && !said)
+                    fprintf(stderr, "[carstats] %s: %s %s left out: the mod %s changes it too, and comes first\n",
+                            c.mod.c_str(), c.car.c_str(), c.field.c_str(), taken->second.c_str());
+                said = true;
+                continue;
+            }
+            if (by_car(c.kind) && !take_donor(c, name)) { lost = true; continue; }
+            g_rows[key].push_back(&c);
+            own[key + ":" + c.field] = c.mod;
+            tied = true;
         }
-        if (by_car(c.kind) && !take_donor(c, name)) { left++; continue; }
-        g_rows[key].push_back(&c);
-        own[key + ":" + c.field] = c.mod;
-        rows++;
+        if (tied) rows++;
+        else if (lost) left++;
+        else dropped++;
     }
     // "*": every car of the game's car list that has no entry of its own for the field.
     auto cars = g_db.find("GENERIC_CAR");
@@ -794,18 +839,21 @@ void finish()
         size_t n = 0, other = 0;
         std::string first;
         for (const auto& car : cars->second.ids) {
-            auto it = row_of(*t, car.first);
-            if (it == t->ids.end()) continue;
-            const std::string key = name + ":" + std::to_string(it->second);
-            if (own.count(key + ":" + c.field)) continue;
-            auto taken = star.find(key + ":" + c.field);
-            if (taken != star.end()) {   // another mod's "*" for this field came first
-                if (taken->second != c.mod) { other++; if (first.empty()) first = taken->second; }
-                continue;
+            bool tied = false, lost = false;
+            for (uint32_t id : rows_for(*t, c, car.first)) {
+                const std::string key = name + ":" + std::to_string(id);
+                if (own.count(key + ":" + c.field)) continue;
+                auto taken = star.find(key + ":" + c.field);
+                if (taken != star.end()) {   // another mod's "*" for this field came first
+                    if (taken->second != c.mod) { lost = true; if (first.empty()) first = taken->second; }
+                    continue;
+                }
+                star[key + ":" + c.field] = c.mod;
+                g_rows[key].push_back(&c);
+                tied = true;
             }
-            star[key + ":" + c.field] = c.mod;
-            g_rows[key].push_back(&c);
-            n++;
+            if (tied) n++;
+            else if (lost) other++;
         }
         fprintf(stderr, "[carstats] %s: * %s: %zu car(s)\n", c.mod.c_str(), c.field.c_str(), n);
         if (other)
@@ -1056,6 +1104,50 @@ void apply(const Change& c, uint32_t out, uint32_t len)
             return v < 0 ? 0 : v > 999999999.0 ? 999999999.0 : v;
         }, &was);
         break;
+    case Gear: {
+        // A ratio x 1000. 0: the car has no such gear, or the game works this gearbox's ratios out itself.
+        if (get(out + c.off, U16) == 0) {
+            static std::mutex gm;
+            static std::unordered_map<const Change*, bool> said;
+            std::lock_guard<std::mutex> gl(gm);
+            if (!said[&c]) {
+                said[&c] = true;
+                fprintf(stderr, "[carstats] %s: %s %s: this gearbox holds no ratio there (no such gear, or the game "
+                                "works its ratios out itself): left as it is\n", c.mod.c_str(), c.car.c_str(),
+                        c.field.c_str());
+            }
+            return;
+        }
+        now = one_as(c, out, c.off, U16, [&](double cur) {
+            const double v = floor(apply_op(c, cur / 1000.0) * 1000.0 + 0.5);
+            return v < 50 ? 50 : v > 65535 ? 65535 : v;
+        }, &was) / 1000.0;
+        was /= 1000.0;
+        break;
+    }
+    case FinalDrive: {
+        // +28 what the car starts with; +24 / +26 the tuning screen's range, widened to take the new figure in.
+        now = one_as(c, out, 28, U16, [&](double cur) {
+            const double v = floor(apply_op(c, cur / 1000.0) * 1000.0 + 0.5);
+            return v < 100 ? 100 : v > 65535 ? 65535 : v;
+        }, &was);
+        if (get(out + 24, U16) > now) put(out + 24, U16, now);
+        if (get(out + 26, U16) < now) put(out + 26, U16, now);
+        was /= 1000.0;
+        now /= 1000.0;
+        break;
+    }
+    case GearMaxSpeed: {
+        // Only a gearbox with a Max Speed setting: +37 is 1, and +38 <= +40 <= +39 (10 km/h each).
+        const double lo = get(out + 38, U8);
+        if (vm_base[out + 37] != 1 || vm_base[out + 39] == 0 || vm_base[out + 39] < lo) return;
+        now = one_as(c, out, 39, U8, [&](double cur) {
+            const double v = floor(apply_op(c, cur * 10.0) / 10.0 + 0.5);
+            return v < lo ? lo : v > 255 ? 255 : v;
+        }, &was) * 10.0;
+        was *= 10.0;
+        break;
+    }
     case Engine: {
         // The whole row, every time the game hands the car's engine row out (it has just decoded its own into the
         // buffer); the changes after it in the row's list then apply to the swapped engine.

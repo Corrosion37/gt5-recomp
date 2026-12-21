@@ -923,6 +923,9 @@ Rev limit (rpm)	Régimen máximo (rpm)
 Drag (Cd)	Resistencia (Cd)
 Front weight (%)	Peso delantero (%)
 Price (Cr.)	Precio (Cr.)
+Final gear	Relación final
+Max Speed up to (km/h)	Vel. máx. hasta (km/h)
+Final gear is the final gear ratio the car starts with, for example 3.500: a smaller number gives longer gears and a higher top speed. It goes to every gearbox of the car, and the tuning screen's range grows to take it in. Max Speed up to is the top of the Max Speed setting of a customizable gearbox, in km/h.	Relación final es la relación del grupo final con la que empieza el coche, por ejemplo 3.500: un número más pequeño da marchas más largas y más velocidad punta. Se aplica a todas las cajas de cambios del coche, y el rango de la pantalla de ajustes se amplía para incluirla. Vel. máx. hasta es el tope del ajuste Velocidad máxima de una caja de cambios personalizable, en km/h.
 Add or change	Añadir o cambiar
 Remove car	Quitar coche
 Save	Guardar

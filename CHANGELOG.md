@@ -7,6 +7,15 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 21 Dec 2026
+
+🏷️ Released as **v0.1.269**
+
+⚙️ **Gear ratios in the car stats mod** (6.2Destroyer)
+- The **Car stats** window (launcher > **Mods**) has two more boxes. **Final gear** is the final gear ratio the car starts with: a smaller number gives longer gears and a higher top speed. It goes to every gearbox of the car, and the range the tuning screen allows grows to take it in. **Max Speed up to (km/h)** raises the top of the **Max Speed** setting of a customizable gearbox, up to 2550 km/h.
+- In a mod's `mod.json` they are `final_drive` and `gear_max_speed`, and `gear1` to `gear8` set the ratios of the gearbox a car comes with ([MODDING.md](MODDING.md)). Like every car stat, `x0.5` multiplies and the car `*` is every car.
+- Worked out from the game's gear table (the Fiat 500 F reads 3.700 / 2.067 / 1.300 / 0.875 with a 5.125 final gear) and checked with a test program on the game's own rows, not yet in a race. To be confirmed by players.
+
 ## 20 Dec 2026
 
 🏷️ Released as **v0.1.268**

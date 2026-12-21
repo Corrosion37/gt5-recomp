@@ -923,6 +923,9 @@ Rev limit (rpm)	Régime maximal (tr/min)
 Drag (Cd)	Traînée (Cx)
 Front weight (%)	Poids avant (%)
 Price (Cr.)	Prix (Cr.)
+Final gear	Rapport final
+Max Speed up to (km/h)	Vitesse max jusqu'à (km/h)
+Final gear is the final gear ratio the car starts with, for example 3.500: a smaller number gives longer gears and a higher top speed. It goes to every gearbox of the car, and the tuning screen's range grows to take it in. Max Speed up to is the top of the Max Speed setting of a customizable gearbox, in km/h.	Rapport final est le rapport de pont avec lequel la voiture démarre, par exemple 3.500 : un nombre plus petit allonge les rapports et augmente la vitesse de pointe. Il s'applique à toutes les boîtes de vitesses de la voiture, et la plage de l'écran de réglages s'élargit pour l'inclure. Vitesse max jusqu'à est le haut du réglage Vitesse max d'une boîte personnalisable, en km/h.
 Add or change	Ajouter ou modifier
 Remove car	Retirer la voiture
 Save	Enregistrer
