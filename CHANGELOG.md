@@ -9,6 +9,20 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 20 Dec 2026
 
+🏷️ Released as **v0.1.268**
+
+📳 **Gentler vibration on a DualSense** (#159, lytvynenko98a)
+- **Vibration strength** now goes in steps of 1 %, so 1-9 % can be picked too.
+- A DualSense vibrates hard even when asked for very little, so 10 % still felt strong and everything above it felt much the same. Below 100 % it now gets the strength squared: 50 % gives a quarter of the game's vibration, 10 % a hundredth. 100 % and above are as before. Other controllers keep the plain percentage.
+- Checked here with the test program for PlayStation controllers, not with a real DualSense. To be confirmed by players.
+
+🖱️ **The mouse pointer goes away while you play** (#185, lytvynenko98a)
+- Over the game's picture, the pointer now hides after 3 seconds without moving, and comes back as soon as you move the mouse. The in-game menu (F1) always shows it.
+- **Controls** page > **Mouse pointer hides after** sets the seconds; 0 keeps it shown. Windows only.
+
+🔎 **Coloured noise on cars in the garage pictures** (#157, gaznik80)
+- Still not fixed. The garage made the picture 5 frames before copying it back, one frame more than the new log line looked back, so it saw nothing. It now looks 64 frames back.
+
 🏷️ Released as **v0.1.267**
 
 🎡 **Assigning wheel buttons no longer works the menu at the same time** (#177, WhisperST13)

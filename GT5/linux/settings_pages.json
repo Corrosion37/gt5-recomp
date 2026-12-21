@@ -2815,8 +2815,8 @@
      "decimals": 0,
      "default": 100,
      "help": {
-      "en": "How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off.",
-      "zh": "手柄振动的强度。100 % 为游戏要求的强度，0 为关闭。"
+      "en": "How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off. A DualSense vibrates hard even when asked for little, so below 100 % it gets less than the number says: 50 % is a quarter.",
+      "zh": "手柄振动的强度。100 % 为游戏要求的强度，0 为关闭。DualSense 即使只要求一点也会振得很强，所以低于 100 % 时它得到的比数值更少：50 % 为四分之一。"
      },
      "key": "PAD_RUMBLE_STRENGTH",
      "kind": "number",
@@ -2827,7 +2827,7 @@
      "linux": "yes",
      "max": 200,
      "min": 0,
-     "step": 10,
+     "step": 1,
      "unit": "%"
     },
     {
@@ -2940,6 +2940,26 @@
      },
      "linux": "no",
      "on": "1",
+     "why": "windows"
+    },
+    {
+     "decimals": 0,
+     "default": 3,
+     "help": {
+      "en": "Over the game's picture, the mouse pointer goes away when it hasn't moved for this many seconds, and comes back when you move the mouse. 0 keeps it shown. The in-game menu always shows it.",
+      "zh": "在游戏画面上，鼠标指针在这么多秒未移动后隐藏，移动鼠标即重新出现。0 为一直显示。游戏内菜单始终显示指针。"
+     },
+     "key": "GT5_CURSOR_HIDE",
+     "kind": "number",
+     "label": {
+      "en": "Mouse pointer hides after",
+      "zh": "鼠标指针隐藏前等待"
+     },
+     "linux": "no",
+     "max": 60,
+     "min": 0,
+     "step": 1,
+     "unit": "s",
      "why": "windows"
     },
     {

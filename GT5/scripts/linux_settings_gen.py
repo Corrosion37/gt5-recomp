@@ -49,6 +49,8 @@ OVERRIDES = {
     # The launcher's own language: on Linux, this program's.
     "GT5_LAUNCHER_LANG": ("yes", ""),
     "GT5_RENDERER": ("no", "vulkan"),
+    # [curhide] #185: the pointer is hidden by the Windows window's WM_SETCURSOR (menu/gt5_menu.cpp); the SDL window has none.
+    "GT5_CURSOR_HIDE": ("no", "windows"),
     # gt5_telemetry.cpp gathers these, the F1 overlay (menu/gt5_menu.cpp, gt5_hud_edit_ui.h) draws them, and Linux has
     # no overlay yet (as GT5_HUD_RADAR in renderer_parity.LINUX_FACTS)
     **{k: ("no", "overlay") for k in ("GT5_HUD_SECTORS", "GT5_HUD_FUEL", "GT5_HUD_RADAR_STYLE", "GT5_HUD_RADAR_RANGE",

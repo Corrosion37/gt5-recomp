@@ -535,6 +535,8 @@ Keyboard	Clavier
 Automatic	Automatique
 Controller works when the game isn't in front	Manette active quand le jeu est en arrière-plan
 Keep the mouse inside the window	Garder la souris dans la fenêtre
+Mouse pointer hides after	Le pointeur de la souris disparaît après
+Over the game's picture, the mouse pointer goes away when it hasn't moved for this many seconds, and comes back when you move the mouse. 0 keeps it shown. The in-game menu always shows it.	Sur l'image du jeu, le pointeur de la souris disparaît quand il n'a pas bougé pendant ce nombre de secondes, et revient dès que vous bougez la souris. 0 le laisse affiché. Le menu en jeu l'affiche toujours.
 Steering wheel	Volant
 Use one if connected	En utiliser un s'il est branché
 Don't look for a wheel	Ne pas chercher de volant
@@ -556,7 +558,7 @@ DualSense and DualShock 4: in races, turn the controller like a wheel. The left 
 Tilt for full lock	Inclinaison pour braquage complet
 Tilt steering	Direction par inclinaison
 Vibration strength	Intensité des vibrations
-How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off.	La force des vibrations de la manette. 100 % correspond à ce que le jeu demande, 0 les coupe.
+How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off. A DualSense vibrates hard even when asked for little, so below 100 % it gets less than the number says: 50 % is a quarter.	La force des vibrations de la manette. 100 % correspond à ce que le jeu demande, 0 les coupe. Une DualSense vibre fort même quand on lui demande peu, donc sous 100 % elle reçoit moins que ce que dit le nombre : 50 % en donne un quart.
 Vibrate on both sides	Vibrer des deux côtés
 GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.	GT5 n'utilise que le moteur gauche de la manette. Avec ceci, le droit vibre tout autant.
 DualSense trigger resistance	Résistance des gâchettes DualSense
@@ -2541,7 +2543,7 @@ GT5 Sound mod	GT5 Sound mod
 # frame generation only while a replay is on (LD_FRAMEGEN=replay)
 Only in replays	Seulement dans les replays
 Vibration strength	Intensité des vibrations
-How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off.	La force des vibrations de la manette. 100 % correspond à ce que le jeu demande, 0 les coupe.
+How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off. A DualSense vibrates hard even when asked for little, so below 100 % it gets less than the number says: 50 % is a quarter.	La force des vibrations de la manette. 100 % correspond à ce que le jeu demande, 0 les coupe. Une DualSense vibre fort même quand on lui demande peu, donc sous 100 % elle reçoit moins que ce que dit le nombre : 50 % en donne un quart.
 In the game, F5 skips to the next song of your own music and Shift+F5 goes back to the previous one.	En jeu, F5 passe au morceau suivant de votre propre musique et Maj+F5 revient au précédent.
 Other keys	Autres touches
 Settings in the game	Réglages en jeu

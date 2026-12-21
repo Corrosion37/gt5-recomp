@@ -1098,6 +1098,8 @@ namespace Gt5Launcher
             { "symbols.auto", new[] { "Automatic", "自动" } },
             { "padbg", new[] { "Controller works when the game isn't in front", "游戏不在前台时手柄仍可用" } },
             { "clip", new[] { "Keep the mouse inside the window", "鼠标限制在窗口内" } },
+            { "curhide", new[] { "Mouse pointer hides after", "鼠标指针隐藏前等待" } },
+            { "curhide.help", new[] { "Over the game's picture, the mouse pointer goes away when it hasn't moved for this many seconds, and comes back when you move the mouse. 0 keeps it shown. The in-game menu always shows it.", "在游戏画面上，鼠标指针在这么多秒未移动后隐藏，移动鼠标即重新出现。0 为一直显示。游戏内菜单始终显示指针。" } },
             { "wheel", new[] { "Steering wheel", "方向盘" } },
             { "wheel.help", new[] { "", "" } },
             { "wheel.on", new[] { "Use one if connected", "已连接时使用" } },
@@ -1126,7 +1128,7 @@ namespace Gt5Launcher
             { "tiltangle", new[] { "Tilt for full lock", "满舵所需倾斜角度" } },
             { "tilt.short", new[] { "Tilt steering", "倾斜转向" } },
             { "rumpct", new[] { "Vibration strength", "振动强度" } },
-            { "rumpct.help", new[] { "How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off.", "手柄振动的强度。100 % 为游戏要求的强度，0 为关闭。" } },
+            { "rumpct.help", new[] { "How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off. A DualSense vibrates hard even when asked for little, so below 100 % it gets less than the number says: 50 % is a quarter.", "手柄振动的强度。100 % 为游戏要求的强度，0 为关闭。DualSense 即使只要求一点也会振得很强，所以低于 100 % 时它得到的比数值更少：50 % 为四分之一。" } },
             { "rumboth", new[] { "Vibrate on both sides", "两侧都振动" } },
             { "rumboth.help", new[] { "GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.", "GT5 只使用手柄左侧的马达。开启后，右侧也会同样振动。" } },
             { "dstrig", new[] { "DualSense trigger resistance", "DualSense 扳机阻力" } },
@@ -2975,7 +2977,7 @@ namespace Gt5Launcher
         {
             new[] { "PS3_VIDEO_MODE", "1080" }, new[] { "PS3_ASPECT", "auto" }, new[] { "PS3_WINDOW_SIZE", "" }, new[] { "PS3_MONITOR", "" },
             new[] { "LD_WATCH", "" }, new[] { "SPURS_EXTRA_SPUS", "2" }, new[] { "PAD_BACKGROUND", "1" },
-            new[] { "PAD_CURSOR_CLIP", "" }, new[] { "PS3_WHEEL", "" }, new[] { "PS3_WHEEL_RANGE", "" },
+            new[] { "PAD_CURSOR_CLIP", "" }, new[] { "GT5_CURSOR_HIDE", "" }, new[] { "PS3_WHEEL", "" }, new[] { "PS3_WHEEL_RANGE", "" },
             new[] { "PS3_WHEEL_FFB", "" }, new[] { "PS3_WHEEL_FFB_INVERT", "" }, new[] { "PS3_WHEEL_PEDAL_DEADZONE", "" }, new[] { "PS3_WHEEL_MODEL", "" }, new[] { "GT5_GRIP_COMFORT", "" }, new[] { "GT5_GRIP_SPORTS", "" }, new[] { "GT5_GRIP_RACING", "" }, new[] { "PS3_LANG", "" },
             new[] { "GT5_LAUNCH_WINDOW", "borderless" }, new[] { "GT5_LAUNCHER_LANG", "" },
             new[] { "GT5_LAUNCHER_HIDE", "1" }, new[] { "GT5_LAUNCHER_AUTOCHECK", "1" },
@@ -13374,7 +13376,7 @@ namespace Gt5Launcher
             // the default), or throttle and brake.
             y = AddCombo(p, "triggers", null, "PAD_TRIGGERS", new[] { new Choice("", T.Get("triggers.ps3")), new Choice("drive", T.Get("triggers.drive")) }, y);
             // [strength] #159 (cellPad.c, PAD_RUMBLE_STRENGTH).
-            y = AddNumber(p, "rumpct", "rumpct.help", "PAD_RUMBLE_STRENGTH", 0m, 200m, 10m, 100m, 0, "%", y);
+            y = AddNumber(p, "rumpct", "rumpct.help", "PAD_RUMBLE_STRENGTH", 0m, 200m, 1m, 100m, 0, "%", y);
             // [both] GT5 only drives the left motor (cellPad.c, PAD_RUMBLE_BOTH). #154
             y = AddCheck(p, "rumboth", "rumboth.help", "PAD_RUMBLE_BOTH", "1", y);
             // [dstrig] A DualSense's adaptive triggers while driving (cellPad.c, PAD_DS_TRIGGERS).
@@ -13385,6 +13387,8 @@ namespace Gt5Launcher
                 new Choice("keys", T.Get("symbols.keys")), new Choice("auto", T.Get("symbols.auto")) }, y);
             y = AddCheck(p, "padbg", null, "PAD_BACKGROUND", "1", y);
             y = AddCheck(p, "clip", null, "PAD_CURSOR_CLIP", "1", y);
+            // [curhide] #185 (GT5\src\menu\gt5_menu.cpp): seconds still over the picture before the pointer goes, 0 = never.
+            y = AddNumber(p, "curhide", "curhide.help", "GT5_CURSOR_HIDE", 0m, 60m, 1m, 3m, 0, "s", y);
             y = AddCombo(p, "wheel", "wheel.help", "PS3_WHEEL", new[] { new Choice("", T.Get("wheel.on")), new Choice("off", T.Get("wheel.off")) }, y + 8);
             y = AddCombo(p, "range", "range.help", "PS3_WHEEL_RANGE", new[] { new Choice("", T.Get("size.default")), new Choice("270", "270°"), new Choice("540", "540°"), new Choice("720", "720°"), new Choice("900", "900°"), new Choice("1080", "1080°") }, y);
             var ffb = new List<Choice> { new Choice("", T.Get("size.default")) };

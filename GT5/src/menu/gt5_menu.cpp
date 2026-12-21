@@ -98,6 +98,9 @@ struct State {
     unsigned short chord_mask = 0;
     bool guide_mode = false, guide_prev = false;   // [guide] GT5_MENU_PAD=guide: the Xbox / PS button
     bool osd = false;
+    unsigned cursor_idle_ms = 3000;   // [curhide] #185 GT5_CURSOR_HIDE: still this long over the picture, no pointer; 0 = never
+    POINT cur_pt = {}; ULONGLONG cur_move_ms = 0; bool cur_have = false;      // [curhide] the window thread's (WM_SETCURSOR)
+    POINT curf_pt = {}; ULONGLONG curf_move_ms = 0; bool curf_have = false, curf_sent = false;   // [curhide] the frame's
     bool hud_inputs = false, hud_delta = false;   // [carhud] GT5_HUD_INPUTS, GT5_HUD_DELTA: the pedals, the lap time difference
     bool hud_sectors = false, hud_fuel = false;   // [hudlay] GT5_HUD_SECTORS, GT5_HUD_FUEL: sector times, fuel per lap
     bool hud_radar = false;                       // [radar] GT5_HUD_RADAR: 1 = while driving, near = with a car in range
@@ -340,6 +343,10 @@ void refresh_settings()
     s.chord_mask = !_stricmp(b, "off") || s.guide_mode ? 0 : !_stricmp(b, "l3r3") ? (unsigned short)((1 << 1) | (1 << 2))
                                                                                 : (unsigned short)((1 << 0) | (1 << 3));
     s.osd = gt5_setting_bool("GT5_OSD", 0) != 0;
+    {   // [curhide] #185
+        const int sec = gt5_setting_int("GT5_CURSOR_HIDE", 3);
+        s.cursor_idle_ms = sec <= 0 ? 0u : sec > 600 ? 600000u : (unsigned)sec * 1000u;
+    }
     s.hud_inputs = gt5_setting_bool("GT5_HUD_INPUTS", 0) != 0;
     s.hud_delta = gt5_setting_bool("GT5_HUD_DELTA", 0) != 0;
     s.hud_sectors = gt5_setting_bool("GT5_HUD_SECTORS", 0) != 0;   // [hudlay]
@@ -984,6 +991,24 @@ float hint_alpha()
     return alpha < 0.0f ? 0.0f : alpha > 1.0f ? 1.0f : alpha;
 }
 
+// [curhide] #185: the pointer has stood still for GT5_CURSOR_HIDE seconds over the game's picture with the menu shut.
+// Windows sends WM_SETCURSOR only when the mouse moves, so one is sent now; the window thread hides the pointer there
+// (wnd_proc), and the next move brings it back.
+static void cursor_frame()
+{
+    if (!s.cursor_idle_ms || ui.open || ui.quit || !s.hwnd) { s.curf_sent = false; return; }
+    POINT pt;
+    if (!GetCursorPos(&pt)) return;
+    const ULONGLONG now = GetTickCount64();
+    if (!s.curf_have || pt.x != s.curf_pt.x || pt.y != s.curf_pt.y) {
+        s.curf_pt = pt; s.curf_move_ms = now; s.curf_have = true; s.curf_sent = false;
+        return;
+    }
+    if (s.curf_sent || now - s.curf_move_ms < s.cursor_idle_ms) return;
+    s.curf_sent = true;
+    if (WindowFromPoint(pt) == s.hwnd) PostMessageW(s.hwnd, WM_SETCURSOR, (WPARAM)s.hwnd, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+}
+
 // Builds the frame's draw data. false: nothing to show.
 bool build_frame()
 {
@@ -1000,6 +1025,7 @@ bool build_frame()
     }
     fc_frame();
     campath_frame();                      // [campath] the end of a path that played
+    cursor_frame();                       // [curhide] the pointer stood still long enough
     save_if_due();
     const float hint = hint_alpha();      // [win] the first-start hint, 0 when not showing
     const bool notes = !ui.open && !ui.quit && s.notices_allowed && s.notices_on;   // [merge] not over the quit question
@@ -1652,6 +1678,14 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
         if ((ui.open || ui.quit) && LOWORD(lp) == HTCLIENT) { SetCursor(LoadCursorW(nullptr, (LPCWSTR)IDC_ARROW)); if (result) *result = TRUE; return 1; }
         // [freecam] no cursor over the picture while the mouse looks
         if (!ui.open && !ui.quit && LOWORD(lp) == HTCLIENT && gt5_freecam_on() && fc_in_front()) { SetCursor(nullptr); if (result) *result = TRUE; return 1; }
+        // [curhide] #185: none either once it has stood still for GT5_CURSOR_HIDE seconds (cursor_frame sends the
+        // message that says so); a move brings it back at once, a click alone doesn't.
+        if (!ui.open && !ui.quit && LOWORD(lp) == HTCLIENT && s.cursor_idle_ms) {
+            POINT pt;
+            const ULONGLONG now = GetTickCount64();
+            if (GetCursorPos(&pt) && (!s.cur_have || pt.x != s.cur_pt.x || pt.y != s.cur_pt.y)) { s.cur_pt = pt; s.cur_move_ms = now; s.cur_have = true; }
+            if (s.cur_have && now - s.cur_move_ms >= s.cursor_idle_ms) { SetCursor(nullptr); if (result) *result = TRUE; return 1; }
+        }
         return 0;
     case WM_KILLFOCUS:
         if (ui.open || ui.quit) { io.AddFocusEvent(false); s.buttons_down = 0; }
