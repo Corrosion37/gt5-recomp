@@ -73,7 +73,7 @@ if ($Remove) {
     Remove-Item -Force $plug, $licOut, (Join-Path $build 'gt5_upscale_fsr.lib') -ErrorAction SilentlyContinue
     foreach ($d in $Dlls) { Remove-Item -Force (Join-Path $build $d.Name) -ErrorAction SilentlyContinue }
     Remove-Tree $deps
-    Stop-AddOn 0 'AMD FSR 3 is taken out: the game is as it was before it.' 'Removed'
+    Stop-AddOn 0 'AMD FSR removed.' 'Removed'
 }
 if (-not (Test-Path (Join-Path $build 'gt5.exe'))) {
     Stop-AddOn 1 "There's no game build in $build yet. Run setup first (setup.bat in the install folder)." 'No game build'
@@ -174,4 +174,4 @@ try {
     Copy-Item -Force (Join-Path $tmp 'gt5_upscale_fsr.dll') $plug -ErrorAction Stop
 } catch { Stop-AddOn 1 "Copying the files next to the game failed: $($_.Exception.Message)" 'Copy failed' }
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
-Stop-AddOn 0 'AMD FSR is in. In the game press F1: Display > "Anti-aliasing" now offers the FSR modes and "Frame generation: how" AMD FSR 3.' 'AMD FSR ready'
+Stop-AddOn 0 'AMD FSR added.' 'AMD FSR ready'

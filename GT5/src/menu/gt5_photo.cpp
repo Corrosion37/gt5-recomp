@@ -216,7 +216,7 @@ void lens_off()
 }
 
 const gt5_choice k_ch_aperture[] = {
-    { "",    "Off: all sharp", "关：全部清晰", 0 },
+    { "",    "Off", "关", 0 },
     { "16",  "f/16", "f/16", 0 },
     { "11",  "f/11", "f/11", 0 },
     { "8",   "f/8", "f/8", 0 },
@@ -237,7 +237,7 @@ const gt5_choice k_ch_samples[] = {
     { "256", "256", "256", 0 },
 };
 const gt5_choice k_ch_crop[] = {             /* (launcher) pcrop */
-    { "",     "Whole picture", "完整画面", 0 },
+    { "",     "None", "无", 0 },
     { "4:5",  "4:5", "4:5", 0 },
     { "1:1",  "1:1", "1:1", 0 },
     { "3:2",  "3:2", "3:2", 0 },
@@ -249,7 +249,7 @@ const gt5_choice k_ch_border[] = {           /* (launcher) pborder */
     { "",        "None", "无", 0 },
     { "white",   "White", "白色", 0 },
     { "black",   "Black", "黑色", 0 },
-    { "gallery", "Wide white margin", "宽白边", 0 },
+    { "gallery", "Wide white", "宽白边", 0 },
 };
 const gt5_choice k_ch_caption[] = {          /* (launcher) pcaption */
     { "",     "None", "无", 0 },
@@ -257,28 +257,28 @@ const gt5_choice k_ch_caption[] = {          /* (launcher) pcaption */
 };
 const gt5_setting_def k_photo_rows[] = {
     { "GT5_PHOTO_APERTURE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Photo Mode: lens opening", "照片模式：光圈",
-      "In the free camera, P or Triangle opens Photo Mode. A wider opening (a smaller f-number) blurs what is nearer or farther than the focus, as a real lens does. Off: everything sharp, edges smoothed. Keys 3 and 4 change it there too.",
-      "在自由视角中按 P 或三角键打开照片模式。光圈越大（f 值越小），比焦点近或远的部分越模糊，与真实镜头一样。关：全部清晰，边缘平滑。在照片模式中也可用 3 和 4 键调整。",
+      "Photo aperture", "照片光圈",
+      "Photo Mode: P in the free camera.",
+      "照片模式：自由视角中按 P。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_aperture, (int)(sizeof k_ch_aperture / sizeof k_ch_aperture[0]) },
     { "GT5_PHOTO_SAMPLES", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Photo Mode: pictures per photo", "照片模式：每张照片的画面数",
-      "A photo is the average of this many pictures, each from another point of the lens. More gives a smoother blur and takes longer: 64 take about two seconds.",
-      "一张照片是这么多画面的平均，每个画面来自镜头上的不同位置。越多模糊越平滑，耗时也越长：64 张约需两秒。",
+      "Photo samples", "照片采样数",
+      "More: smoother blur, slower.",
+      "越多：虚化越平滑，越慢。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_samples, (int)(sizeof k_ch_samples / sizeof k_ch_samples[0]) },
     { "GT5_PHOTO_CROP", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Photos: crop", "照片：裁切",
-      "Photos and F8 screenshots also get a framed copy beside them with this crop, the border and the caption. The original file stays as it is.",
-      "照片和 F8 截图旁会另存一份带此裁切、边框和说明文字的副本。原文件保持不变。",
+      "Photo crop", "照片裁剪",
+      "Saved as a second file.",
+      "另存为第二个文件。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_crop, (int)(sizeof k_ch_crop / sizeof k_ch_crop[0]) },
     { "GT5_PHOTO_BORDER", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Photos: border", "照片：边框",
+      "Photo border", "照片边框",
       NULL, NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_border, (int)(sizeof k_ch_border / sizeof k_ch_border[0]) },
     { "GT5_PHOTO_CAPTION", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Photos: caption", "照片：说明文字",
-      "Your own text can be set in the launcher (Photos) or as GT5_PHOTO_CAPTION in settings.bat; {date} in it becomes the date.",
-      "可在启动器（照片）或 settings.bat 的 GT5_PHOTO_CAPTION 中设置自己的文字；其中的 {date} 会替换为日期。",
+      "Photo caption", "照片文字",
+      "Your own text: in the launcher.",
+      "自定义文字：在启动器中设置。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_caption, (int)(sizeof k_ch_caption / sizeof k_ch_caption[0]) },
 };
 
@@ -475,7 +475,7 @@ void photo_written(const float* rgba, unsigned w, unsigned h, size_t pitch)
         gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 4000);
     } else {
         fprintf(stderr, "[photo] the photo could not be written to %s\n", gt5photofile::utf8(folder).c_str());
-        gt5_menu_notice(GT5_NOTICE_HUD, "Photo not saved: the log says why", "照片未保存：原因见日志", 5000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Photo not saved. See the log.", "照片未保存。请查看日志。", 5000);
     }
     AcquireSRWLockExclusive(&p.lk);
     p.last_ok = ok;
@@ -534,7 +534,7 @@ void ui_build_photo()
     else snprintf(line, sizeof line, "%s   %s %.1f m   %s", TX("Photo Mode", "照片模式"), TX("Focus", "对焦"), focus, TX("no blur", "无虚化"));
     ImGui::TextColored(text, "%s", line);
     if (!live && now - p.open_tick.load() > 600) {
-        ImGui::TextColored(next, "%s", TX("Photo Mode works with DirectX 12 and frame generation off.", "照片模式需要 DirectX 12 并关闭帧生成。"));
+        ImGui::TextColored(next, "%s", TX("Needs DirectX 12, no frame generation.", "需要 DirectX 12，且关闭帧生成。"));
     } else {
         const float frac = target ? (float)n / (float)target : 0.0f;
         snprintf(line, sizeof line, "%u / %u", n, target);
@@ -544,10 +544,10 @@ void ui_build_photo()
         if (p.saving.load()) ImGui::TextColored(dim, "%s", TX("Saving...", "正在保存..."));
         else if (last_tick && now - last_tick < 4000) {
             if (last_ok) ImGui::TextColored(good, "%s  %s", TX("Saved", "已保存"), last);
-            else ImGui::TextColored(next, "%s", TX("Photo not saved: the log says why", "照片未保存：原因见日志"));
-        } else if (p.take.load()) ImGui::TextColored(dim, "%s", TX("Saved when the photo is complete", "照片完成后保存"));
-        else if (cellPad_race_pause_state() == 0) ImGui::TextColored(next, "%s", TX("Pause the race first for a sharp photo", "先暂停比赛，照片才清晰"));
-        else if (n >= target) ImGui::TextColored(good, "%s", TX("Ready: Enter, F8 or Cross saves it", "就绪：按回车、F8 或叉键保存"));
+            else ImGui::TextColored(next, "%s", TX("Photo not saved. See the log.", "照片未保存。请查看日志。"));
+        } else if (p.take.load()) ImGui::TextColored(dim, "%s", TX("Saving when complete", "完成后保存"));
+        else if (cellPad_race_pause_state() == 0) ImGui::TextColored(next, "%s", TX("Pause the race first", "请先暂停比赛"));
+        else if (n >= target) ImGui::TextColored(good, "%s", TX("Ready. Enter, F8 or Cross: save", "就绪。回车、F8 或叉键：保存"));
         else ImGui::TextColored(dim, "%s", TX("Hold the camera still", "请保持镜头静止"));
     }
     ImGui::TextColored(dim, "%s", !p.pad_last.load()

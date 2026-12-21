@@ -64,15 +64,15 @@ tb.redo.tip	Wiederholen (Ctrl+Y)
 tb.add	Hinzufügen
 tb.add.tip	Abschnitt nach dem gewählten hinzufügen (Insert)
 tb.seed	Neuer Seed
-tb.seed.tip	Neuen Seed würfeln: eine neue Strecke aus denselben Einstellungen (Ctrl+R)
+tb.seed.tip	Neuer Seed (Ctrl+R)
 tb.zoomin.tip	Vergrößern (Ctrl++)
 tb.zoomout.tip	Verkleinern (Ctrl+-)
 tb.fit	Einpassen
-tb.fit.tip	Ganze Strecke zeigen (Ctrl+0 oder Doppelklick auf die Karte)
+tb.fit.tip	Ganze Strecke (Ctrl+0)
 tb.opengame	Aus Spiel öffnen
-tb.opengame.tip	Eine der im Spiel gespeicherten Strecken öffnen (Ctrl+Shift+O)
+tb.opengame.tip	Strecke aus dem Spiel öffnen (Ctrl+Shift+O)
 tb.savegame	Ins Spiel speichern
-tb.savegame.tip	Diese Strecke in die Streckenliste des Spiels speichern (Ctrl+Shift+G)
+tb.savegame.tip	Ins Spiel speichern (Ctrl+Shift+G)
 st.ready	Bereit.
 st.new	Neue Strecke.
 st.opened	{0} geöffnet.
@@ -87,10 +87,10 @@ st.zoom	{0} %
 st.cursor	x {0} m, y {1} m
 st.mode	Vorschau · {0} · {1}
 st.mode.road	Straße · {0} · {1}
-st.maderoad	Die Straße lässt sich jetzt umformen: Zieh sie auf der Karte oder im Höhenprofil nach oben und unten.
-st.droproad	Zurück zur Vorschau aus den Einstellungen.
-st.reshaped	Straße umgeformt. Ctrl+Z macht es rückgängig.
-st.locked	Der schraffierte Start- und Boxenbereich bleibt, wie das Spiel ihn baut: Startbrücke, Boxen und Leitplanken folgen der Straße dort nicht, deshalb enden Änderungen davor.
+st.maderoad	Straße bearbeitbar: auf der Karte oder im Höhenprofil ziehen.
+st.droproad	Zurück zur Vorschau.
+st.reshaped	Straße geändert.
+st.locked	Der schraffierte Start- und Boxenbereich ist fest.
 st.issue	Prüfung {0} von {1}: {2}
 set.course	Strecke
 set.title	Titel
@@ -98,44 +98,44 @@ set.author	Autor
 set.scenery	Landschaft und Layout
 set.theme	Landschaft
 set.layout	Layout
-set.theme.tip	So sehen die Hügel in der Vorschau aus. Als neue Strecke gespeichert, bekommt sie im Spiel die Landschaft EIFEL CIRCUIT (Eifel-Ansichten) oder TOSCANA TARMAC (die anderen); über eine Strecke gespeichert, behält sie deren Landschaft.
-set.theme.road	Die eigenen Höhen der Straße, wie in der Strecke gespeichert.
+set.theme.tip	Eine neue Strecke bekommt EIFEL CIRCUIT oder TOSCANA TARMAC.
+set.theme.road	Höhen aus der Strecke.
 set.circuit	Rundkurs
 set.p2p	Punkt zu Punkt
 set.p2p.exp	Punkt zu Punkt (experimentell)
-set.p2p.note	Im Spiel noch experimentell.
-set.p2p.tip	Punkt zu Punkt ist experimentell: Das Spiel lädt die Strecke und man kann sie fahren, aber der Bildschirm zählt Runden. Der Start liegt 299 m nach dem Anfang, das Ziel 200 m vor dem Ende; ein Start ganz am Anfang lässt das Spiel hängen.
-set.layout.tip	Ein Rundkurs ist eine Schleife, die endet, wo sie beginnt; Punkt zu Punkt führt von einem Start zu einem Ziel, wie eine Rallye-Etappe.
+set.p2p.note	Experimentell.
+set.p2p.tip	Das Spiel zeigt darauf Runden an.
+set.layout.tip	Rundkurs: Schleife. Etappe: Start bis Ziel.
 set.lentype	Längenbereich
 set.lentype.item	Bereich {0}
-set.lentype.tip	In welchem der vier Längenbereiche des Spiels die Strecke gebaut wird. Im Spiel gebaute Strecken nutzen Bereich 1. Länge wählt dann einen Punkt in diesem Bereich.
+set.lentype.tip	Einer der vier Längenbereiche des Spiels
 set.length	Länge
-set.length.tip	Wo im Längenbereich die Strecke liegt, von 0 bis 100 %.
-set.length.road	Die Straße ist {0} lang.
-set.length.preview	Die Vorschau ist etwa {0} km lang.
+set.length.tip	Position im Bereich, 0 bis 100 %
+set.length.road	{0}
+set.length.preview	Etwa {0} km
 set.generation	Erzeugung
 set.seed	Seed
-set.seed.tip	Die Zahl, aus der die Strecke gebaut wird: Derselbe Seed mit denselben Einstellungen ergibt immer dieselbe Strecke.
-set.dice.tip	Neuen Seed würfeln (Ctrl+R)
+set.seed.tip	Gleicher Seed und gleiche Einstellungen, gleiche Strecke
+set.dice.tip	Neuer Seed (Ctrl+R)
 set.random	Jedes Mal neuer Seed
-set.random.tip	Das Spiel wählt bei jedem Bau der Strecke einen neuen Seed, sie ändert sich also bei jedem Besuch.
+set.random.tip	Die Strecke ändert sich bei jedem Besuch
 set.conditions	Bedingungen
 set.weather	Wetter
 set.time	Tageszeit
-set.weather.tip	Das Wetter, das das Spiel Rennen auf dieser Strecke gibt (die Namen aus dem Streckeneditor des Spiels). Im Spiel gebaute Strecken nutzen Sonnig.
+set.weather.tip	Üblich: Sonnig
 set.width	Breite
-set.width.note	Gilt für alle Abschnitte zugleich.
+set.width.note	Gilt für alle Abschnitte.
 set.mixed	gemischt
 theme.eifel	Eifel
-theme.eifel.info	Waldhügel in Deutschland: Anstiege, Senken und blinde Kuppen.
+theme.eifel.info	Wald, hügelig
 theme.eifel_flat	Eifel Flach
-theme.eifel_flat.info	Dieselben Wälder auf ebenem Gelände.
+theme.eifel_flat.info	Wald, flach
 theme.andalusia	Andalusien
-theme.andalusia.info	Trockene, sanfte Hügel im Süden Spaniens.
+theme.andalusia.info	Trocken, sanfte Hügel
 theme.toscana	Toskana
-theme.toscana.info	Toskanische Landschaft: Zypressen und sanfte Hänge.
+theme.toscana.info	Landschaft, sanfte Hänge
 theme.death_valley	Death Valley
-theme.death_valley.info	Offene Wüste mit langen, weit geschwungenen Abschnitten.
+theme.death_valley.info	Wüste, lange Bögen
 sec.heading	Abschnitte
 sec.count	{0} von {1}
 sec.name	Abschnitt {0}
@@ -152,22 +152,22 @@ sec.down.tip	Nach unten (Alt+Down)
 sec.curvy	Kurvigkeit
 sec.curvy.lo	gerade
 sec.curvy.hi	kurvig
-sec.curvy.tip	Wie viele Kurven der Abschnitt hat und wie weit sie ausschwingen.
+sec.curvy.tip	Anzahl der Kurven
 sec.sharp	Schärfe
 sec.sharp.lo	weit
 sec.sharp.hi	eng
-sec.sharp.tip	Wie eng die Kurven sind: weite Bögen oder Haarnadeln.
+sec.sharp.tip	Wie eng die Kurven sind
 sec.width	Breite
 sec.width.lo	schmal
 sec.width.hi	breit
-sec.width.tip	Die Breite der Straße in diesem Abschnitt.
+sec.width.tip	Straßenbreite hier
 sec.bank	Neigung
 sec.bank.lo	flach
 sec.bank.hi	steil
-sec.bank.tip	Wie stark sich die Kurven nach innen neigen.
+sec.bank.tip	Neigung der Kurven
 sec.info	{0} lang, ab {1}. {2} Kurven, engste {3}.
 cv.badge	VORSCHAU
-cv.badgetext.road	Zieh die Straße, um sie umzuformen. Die Form bleibt erhalten, außer die Strecke wird erneut im Course Maker des Spiels bearbeitet, der sie aus den Einstellungen neu baut.
+cv.badgetext.road	Straße ziehen. Bearbeiten im Course Maker des Spiels baut sie neu.
 cv.start	START
 cv.finish	ZIEL
 cv.startfinish	START / ZIEL
@@ -219,17 +219,17 @@ undo.droproad	zurück zur Vorschau
 ob.road	STRASSE
 ob.pull	Ziehen
 ob.smooth	Glätten
-ob.tool.tip	Ziehen: Zieh an der Straße, und das Stück drumherum folgt. Glätten: Fahr an der Straße entlang, um ihre Kurven auszugleichen. (Ctrl+1, Ctrl+2)
+ob.tool.tip	Ziehen: Straße ziehen. Glätten: darüberfahren. (Ctrl+1, Ctrl+2)
 ob.reach	Weite
-ob.reach.tip	Wie weit entlang der Straße, in beide Richtungen, Ziehen oder Glätten wirkt.
-ob.make	Straße bearbeitbar machen
-ob.make.tip	Macht aus der Vorschau eine eigene Straße, die sich in Form ziehen lässt (Ctrl+E).
+ob.reach.tip	Wie weit eine Änderung reicht
+ob.make	Straße bearbeiten
+ob.make.tip	Ctrl+E
 ob.drop	Zurück zur Vorschau
-ob.drop.tip	Die Straße verwerfen und wieder die Vorschau aus den Einstellungen zeigen.
-ob.preview	Vorschau aus den Einstellungen und dem Seed. Mach die Straße bearbeitbar, um sie von Hand zu formen.
+ob.drop.tip	Verwirft die Straße
+ob.preview	Vorschau aus Einstellungen und Seed.
 ask.drop.title	Zurück zur Vorschau
-ask.drop.game	Diese Straße ist die, die in der Strecke des Spiels gespeichert ist. Stattdessen die Vorschau aus den Einstellungen zeigen? Rückgängig holt die Straße zurück.
-ask.drop.edited	Die Straße wurde von Hand umgeformt. Stattdessen die Vorschau aus den Einstellungen zeigen? Rückgängig holt die Straße zurück.
+ask.drop.game	Gespeicherte Straße verwerfen? Rückgängig holt sie zurück.
+ask.drop.edited	Bearbeitete Straße verwerfen? Rückgängig holt sie zurück.
 ask.drop.yes	Vorschau zeigen
 dlg.filter	GT5-Course-Maker-Strecken (*.gt5track)|*.gt5track|Alle Dateien (*.*)|*.*
 dlg.openfilter	Strecken (*.gt5track, *.pwy, *.zip)|*.gt5track;*.pwy;*.zip|GT5-Course-Maker-Strecken (*.gt5track)|*.gt5track|Streckendateien des Spiels (*.pwy)|*.pwy|Geteilte Strecken (*.zip)|*.zip|Alle Dateien (*.*)|*.*
@@ -237,22 +237,22 @@ dlg.zip	Geteilte Strecke (*.zip)|*.zip
 dlg.png	PNG-Bild (*.png)|*.png
 dlg.open	Strecke öffnen
 dlg.save	Strecke speichern
-dlg.thumbs	Der Ordner für die beiden Bilder (L und M, wie das Spiel sie ablegt):
-err.missing	{0} ist nicht mehr vorhanden. Die Datei wurde vielleicht verschoben oder gelöscht.
+dlg.thumbs	Ordner für die zwei Bilder (L und M):
+err.missing	{0} ist nicht mehr da.
 err.open	{0} konnte nicht geöffnet werden.\n\n{1}
 err.save	{0} konnte nicht gespeichert werden.\n\n{1}
 err.opengame	{0} konnte nicht geöffnet werden.\n\n{1}
 err.savegame	{0} konnte nicht ins Spiel gespeichert werden.\n\n{1}
 err.notproject	Das ist keine GT5-Course-Maker-Strecke, oder sie ist beschädigt.
-err.denied	Windows hat es nicht erlaubt: Die Datei ist vielleicht schreibgeschützt oder liegt in einem geschützten Ordner.
+err.denied	Von Windows verweigert: schreibgeschützte Datei oder geschützter Ordner.
 err.notpwy	Das ist keine GT5-Streckendatei, oder sie ist beschädigt.
-err.pwykey	Diese Strecke stammt aus einer Spielversion, deren Speicherschlüssel hier nicht bekannt ist. Leg die entschlüsselte EBOOT.elf dieses Spiels in den Ordner GT5\input und versuche es erneut.
+err.pwykey	Unbekannte Spielversion. Die entschlüsselte EBOOT.elf dieses Spiels nach GT5\\input legen.
 err.notzip	Das ist keine geteilte Strecke: Es ist keine course.pwy darin.
 err.helper	Die Streckenliste des Spiels konnte die Strecke nicht aufnehmen:\n\n{0}
-err.helperslow	Das Strecken-Werkzeug hat zu lange gebraucht und wurde angehalten. Sonst wurde nichts geändert.
-err.savebusy	Gerade ändert ein anderes Werkzeug diesen Spielstand (das Strecken- oder Geister-Fenster des Launchers). Versuche es erneut, wenn es fertig ist; es wurde nichts geändert.
-app.already	GT5 Course Maker ist schon geöffnet, das Fenster wurde nach vorne geholt. Öffne die Strecke dort über Datei > Öffnen.
-err.general	Etwas hat nicht wie vorgesehen geklappt:\n\n{0}\n\nDeine Strecke ist noch offen; speichere sie am besten unter einem neuen Namen.
+err.helperslow	Dauerte zu lange und wurde gestoppt. Sonst nichts geändert.
+err.savebusy	Ein anderes Fenster ändert diesen Spielstand. Danach erneut versuchen.
+app.already	GT5 Course Maker ist schon offen. Dort Datei > Öffnen verwenden.
+err.general	Das hat nicht geklappt:\n\n{0}\n\nDie Strecke ist noch offen. Unter neuem Namen speichern.
 region.eu	Europa
 region.us	Nordamerika
 region.asia	Asien
@@ -262,77 +262,76 @@ og.title	Aus dem Spiel öffnen
 og.heading	Im Spiel gespeicherte Strecken
 og.open	Öffnen
 og.nopic	kein Bild
-og.empty	Noch keine Strecken im Spiel. Strecken, die im Course Maker des Spiels gebaut werden, erscheinen hier.
-og.nogame	Das Spiel wurde neben diesem Programm nicht gefunden.
-og.nogame.long	Das Spiel wurde neben diesem Programm nicht gefunden. Starte GT5 Course Maker aus dem Installationsordner des Spiels (der Launcher macht das).
+og.empty	Noch keine Strecken im Spiel.
+og.nogame	Spiel nicht gefunden.
+og.nogame.long	Spiel nicht gefunden. GT5 Course Maker aus dem Launcher öffnen.
 og.nosave	Das Spiel hat noch keine gespeicherten Daten.
-og.nosave.long	Das Spiel hat noch keine gespeicherten Daten. Spiel es einmal und komm dann zurück.
-og.note	Öffnet die Strecke mit ihrer Straße, wie das Spiel sie speichert.
+og.nosave.long	Noch keine Speicherdaten. Erst das Spiel einmal spielen.
 sg.title	Ins Spiel speichern
 sg.heading	Im Spiel speichern
 sg.save	Speichern
 sg.summary	{0}, {1}.\n{2}
-sg.what.preview	Die Straße wird aus der Vorschau erstellt.
-sg.what.made	Die Straße wurde aus der Vorschau erstellt.
-sg.what.edited	Die Straße wurde hier umgeformt.
-sg.what.game	Die Straße ist die des Spiels, unverändert.
-sg.what.circuit	Die Straße ist eine echte Rennstrecke (Kartendaten © OpenStreetMap-Mitwirkende).
+sg.what.preview	Straße: aus der Vorschau.
+sg.what.made	Straße: aus der Vorschau.
+sg.what.edited	Straße: hier bearbeitet.
+sg.what.game	Straße: unverändert.
+sg.what.circuit	Straße: echte Strecke (© OpenStreetMap-Mitwirkende).
 m.circuit	Neu aus einer &echten Rennstrecke...
 rc.title	Neu aus einer echten Rennstrecke
 rc.heading	Echte Rennstrecken
-rc.intro	Echte Rennstrecken aus anderen Gran-Turismo-Spielen, gezeichnet nach OpenStreetMap. Wähle eine aus und eine deiner eigenen Strecken als Grundlage: Die neue Strecke behält deren Landschaft und deren Start- und Boxenbereich, und der geradeste Abschnitt der Rennstrecke führt hindurch.
+rc.intro	Auf einer deiner Strecken gebaut: Umgebung, Start und Boxen kommen von ihr.
 rc.base	Grundlage
-rc.base.none	Noch keine deiner Strecken ist ein Rundkurs. Erstelle einen im Course Maker des Spiels (beliebige Landschaft, Rundkurs), speichere ihn und komm dann hierher zurück.
-rc.base.note	Deine Strecke bleibt, wie sie ist. Die neue übernimmt ihre Landschaft und Einstellungen, und die Boxen bleiben neben der Startgeraden.
+rc.base.none	Noch kein eigener Rundkurs. Erst einen im Course Maker des Spiels bauen.
+rc.base.note	Deine Strecke bleibt, wie sie ist.
 rc.build	Erstellen
 rc.none	Keine Rennstrecken gefunden.
 rc.credit	Kartendaten © OpenStreetMap-Mitwirkende (Open Database License).
 rc.info	{0}\n{1}\n{2}, {3} Kurven, längste Gerade {5} m\nHöhenunterschied {4} m, Straßenbreite {7}\nIn {6}
 rc.data	Straße aus OpenStreetMap, Höhen aus {0}.
-rc.data.flat	Straße aus OpenStreetMap, flach gelassen (keine sauberen Höhendaten).
-rc.done	{0} auf {1} erstellt. „Ins Spiel speichern“ fügt sie als neue Strecke hinzu.
+rc.data.flat	Straße aus OpenStreetMap, flach (keine Höhendaten).
+rc.done	{0} auf {1} gebaut.
 rc.err	{0} konnte nicht erstellt werden: {1}
 rc.err.file	Diese Rennstrecken-Datei kann nicht gelesen werden.
 rc.err.base	Die Straße dieser Strecke kann nicht gelesen werden.
 rc.err.p2p	Wähle einen Rundkurs als Grundlage.
-rc.start	Ihr Start- und Boxenbereich liegt auf dem geradesten Abschnitt der Rennstrecke, {0} m von der echten Startlinie entfernt.
-rc.err.start	Der Startbereich dieser Strecke stammt nicht vom Spiel. Wähle eine Strecke, die im Course Maker des Spiels erstellt wurde.
-rc.err.fit	Sie hat keine Gerade, die lang genug für den Start- und Boxenbereich dieser Strecke ist.
+rc.start	Start auf der längsten Geraden, {0} m von der echten Linie.
+rc.err.start	Eine im Course Maker des Spiels gebaute Strecke wählen.
+rc.err.fit	keine Gerade ist lang genug für Start und Boxen.
 sg.game	Spiel
 sg.as	Speichern als
 sg.new	Neue Strecke
 sg.replace	Strecke ersetzen
-sg.nothing	Im Spiel gibt es keine Strecken zum Ersetzen.
+sg.nothing	Keine Strecken im Spiel zum Ersetzen.
 sg.full	Die Streckenliste des Spiels ist voll.
-sg.target.new	Kommt auf den nächsten freien Platz in der Streckenliste des Spiels. Im Spiel wird nichts ersetzt.
-sg.target.replace	Ersetzt {0}. Vorher wird eine Kopie davon im Ordner coursemaker_backups aufbewahrt.
-sg.ask	"{0}" ({1}) durch diese Strecke ersetzen? Eine Kopie der Strecke, die jetzt dort ist, wird in coursemaker_backups im GT5-Ordner aufbewahrt.
+sg.target.new	Im Spiel wird nichts ersetzt.
+sg.target.replace	Ersetzt {0}. Eine Kopie bleibt in coursemaker_backups.
+sg.ask	„{0}“ ({1}) ersetzen? Eine Kopie bleibt in GT5\\coursemaker_backups.
 sg.replace.yes	Ersetzen
-sg.keepnote	Die Straße kommt so ins Spiel, wie sie hier geformt ist. Wird die Strecke erneut im Course Maker des Spiels bearbeitet, baut das Spiel die Straße aus den Einstellungen neu, und diese Form ist weg.
-sg.nohelper	Für einen neuen Platz in der Streckenliste des Spiels braucht es das Strecken-Werkzeug, das zur GT5-Installation gehört (GT5\scripts\course_tracks.py), und es wurde nicht gefunden. Ersetze stattdessen eine der Strecken des Spiels.
-sg.nohelper.short	Ein neuer Platz braucht das Strecken-Werkzeug der Installation, das nicht gefunden wurde. Ersetze stattdessen eine Strecke.
-sg.running	GT5 läuft. Schließe zuerst das Spiel: Es hält seine Streckenliste im Speicher und würde die Änderung überschreiben.
-sg.done	"{0}" ist als {1} im Spiel. Starte das Spiel und such sie in der Streckenliste des Course Makers.
-sg.listold	Die Streckenliste des Spiels zeigt für diese Strecke eventuell noch den alten Titel und die alten Zahlen (das Strecken-Werkzeug der Installation war nicht da, um sie zu aktualisieren).
-sg.notlisted	Diese Strecke hat keinen Eintrag in der Streckenliste des Spiels, daher zeigt das Spiel sie eventuell nicht an. Speichere sie als neue Strecke, um sie in die Liste aufzunehmen.
-sg.backup	Die Strecke, die dort war, wird in coursemaker_backups im GT5-Ordner aufbewahrt.
+sg.keepnote	Bearbeiten im Course Maker des Spiels verwirft diese Form.
+sg.nohelper	Neue Strecken brauchen GT5\\scripts\\course_tracks.py: erst aktualisieren oder eine ersetzen.
+sg.nohelper.short	Neue Strecken erst nach einem Update. Stattdessen eine ersetzen.
+sg.running	Erst das Spiel schließen.
+sg.done	„{0}“ ist im Spiel als {1}.
+sg.listold	Die Liste im Spiel zeigt evtl. noch den alten Titel und alte Zahlen.
+sg.notlisted	Nicht in der Streckenliste des Spiels, evtl. unsichtbar. Als neue Strecke speichern.
+sg.backup	Die alte Strecke liegt in GT5\\coursemaker_backups.
 about.title	Über GT5 Course Maker
 about.version	Version {0}
-about.text	Ein Strecken-Editor für die PC-Rekompilierung von Gran Turismo 5: Öffne die im Course Maker des Spiels gebauten Strecken, forme ihre Straße um, ändere ihre Einstellungen und speichere sie zurück ins Spiel.\n\nDies ist ein von Fans erstelltes Werkzeug. Es stammt nicht von Sony Interactive Entertainment oder Polyphony Digital und steht in keiner Verbindung zu ihnen.
+about.text	Streckeneditor für die PC-Rekompilierung von Gran Turismo 5.\n\nVon Fans gemacht. Keine Verbindung zu Sony Interactive Entertainment oder Polyphony Digital.
 help.title	So funktioniert's
 help.heading	Eine Strecke bauen
-help.text	Eine Course-Maker-Strecke enthält zwei Dinge: die Straße selbst (alle paar Meter ihre Mitte, Ränder und Bankette) und die Einstellungen, aus denen das Spiel sie gebaut hat: Landschaft, Rundkurs oder Punkt zu Punkt, Länge, Seed und die Abschnitte mit ihrer Kurvigkeit, Schärfe, Breite und Neigung.\n\nÖffne eine Strecke aus dem Spiel, und die Karte zeigt ihre Straße, wie sie gespeichert ist. Zieh an der Straße, um ihr eine neue Form zu geben (Weite bestimmt, wie weit sich das Ziehen ausbreitet), fahr mit Glätten an ihr entlang oder zieh das Höhenprofil nach oben und unten. Eine neue Strecke beginnt als Vorschau aus den Einstellungen; mit "Straße bearbeitbar machen" formst du sie von Hand.\n\n"Ins Spiel speichern" ersetzt eine der Strecken des Spiels (eine Kopie wird aufbewahrt) oder fügt eine neue hinzu. Wird eine Strecke erneut im Course Maker des Spiels bearbeitet, baut das Spiel die Straße aus den Einstellungen neu.
+help.text	1. Strecke aus dem Spiel öffnen oder mit der Vorschau beginnen.\n2. Straße auf der Karte ziehen; Höhen im Höhenprofil.\n3. Ins Spiel speichern.\n\nBearbeiten im Course Maker des Spiels baut die Straße neu aus den Einstellungen.
 help.keys	Tasten
-help.keylist	Ctrl+N / O / S|Neu, öffnen, speichern\nCtrl+Z / Ctrl+Y|Rückgängig, wiederholen (so weit zurück, wie du willst)\nCtrl+R|Neuer Seed\nCtrl+E|Straße bearbeitbar machen\nCtrl+1 / Ctrl+2|Straßenwerkzeug: Ziehen, Glätten\nInsert / Ctrl+D / Del|Abschnitt hinzufügen, duplizieren, entfernen\nAlt+Up / Alt+Down|Abschnitt verschieben\nPage Up / Page Down|Vorherigen oder nächsten Abschnitt wählen\nCtrl++ / Ctrl+- / Ctrl+0|Vergrößern, verkleinern, Strecke einpassen\nPfeiltasten (auf der Karte)|Karte verschieben\nCtrl+Shift+O / G|Aus dem Spiel öffnen, ins Spiel speichern
+help.keylist	Ctrl+N / O / S|Neu, öffnen, speichern\nCtrl+Z / Ctrl+Y|Rückgängig, wiederholen\nCtrl+R|Neuer Seed\nCtrl+E|Straße bearbeitbar machen\nCtrl+1 / Ctrl+2|Straßenwerkzeug: Ziehen, Glätten\nInsert / Ctrl+D / Del|Abschnitt hinzufügen, duplizieren, entfernen\nAlt+Up / Alt+Down|Abschnitt verschieben\nPage Up / Page Down|Vorherigen oder nächsten Abschnitt wählen\nCtrl++ / Ctrl+- / Ctrl+0|Vergrößern, verkleinern, Strecke einpassen\nPfeiltasten (auf der Karte)|Karte verschieben\nCtrl+Shift+O / G|Aus dem Spiel öffnen, ins Spiel speichern
 sec.cornerN	{0} Kurven
 st.warnN	zu prüfen
 st.noteN	Hinweise
 chk.tightN	{0} Kurven sind sehr eng (bis {1} m)
 set.theme.code	Landschaft {0}
-set.locked	Die Straße behält die Einstellungen, mit denen sie gemacht wurde.
-cv.pitnote	Der schraffierte Bereich um Start und Boxen bleibt, wie das Spiel ihn baut: Boxengebäude, Zelte, Startbrücke und Leitplanken dort folgen der Straße nicht, deshalb enden Änderungen davor.
+set.locked	Fest, sobald die Straße steht.
+cv.pitnote	Der schraffierte Start- und Boxenbereich ist fest.
 cv.locked	Start und Boxen: fest
-sg.mapnote	Die Karte und das Symbol in der Liste „My Tracks“ des Spiels werden beim Speichern aus dieser Straße neu gezeichnet, und die Länge und die anderen Zahlen der Liste werden aktualisiert.
+sg.mapnote	Karte und Zahlen im Spiel werden aktualisiert.
 err.rules	Die Straße erfüllt die Regeln des Spiels noch nicht: {0}
 rule.rows	die Straße hat zu wenige Reihen.
 rule.line	die Punkte von Reihe {0} liegen nicht auf einer Linie quer zur Straße.
@@ -344,22 +343,20 @@ rule.start	Start oder Ziel liegt neben der Straße.
 rule.zones	die Zonen der Straße reichen nicht vom Anfang bis zum Ende.
 rule.bounds	die Abschnittsgrenzen sind nicht in Reihenfolge oder liegen neben der Straße.
 rule.p2p	eine Punkt-zu-Punkt-Straße braucht den Start mindestens {0} m nach dem Anfang und das Ziel mindestens {1} m vor dem Ende.
-rule.locked	der Start- und Boxenbereich wurde verschoben, aber Startbrücke, Boxen und Leitplanken des Spiels bleiben, wo sie waren. Mach die Änderungen dort rückgängig.
+rule.locked	Start- und Boxenbereich verschoben. Änderungen dort rückgängig machen.
 help.mouse	Maus
-help.mouselist	Mausrad|Am Mauszeiger vergrößern oder verkleinern\nHintergrund ziehen|Karte verschieben\nDoppelklick auf den Hintergrund|Strecke einpassen\nStraße ziehen|Ziehen oder glätten (sobald die Straße bearbeitbar ist)\nHöhenprofil ziehen|Straße anheben oder absenken\nRechtsklick auf einen Abschnitt|Hinzufügen, duplizieren, entfernen oder verschieben\nDatei auf das Fenster ziehen|Öffnet sie
+help.mouselist	Mausrad|Am Mauszeiger vergrößern oder verkleinern\nHintergrund ziehen|Karte verschieben\nDoppelklick auf den Hintergrund|Strecke einpassen\nStraße ziehen|Ziehen oder glätten\nHöhenprofil ziehen|Straße anheben oder absenken\nRechtsklick auf einen Abschnitt|Hinzufügen, duplizieren, entfernen oder verschieben\nDatei auf das Fenster ziehen|Öffnet sie
 start.title	Los geht's
 start.game	Eine Strecke aus dem Spiel öffnen
-start.game.sub	Eine Strecke, die du im Course Maker des Spiels gebaut hast. Forme sie hier um und speichere sie zurück.
 start.circuit	Neu aus einer echten Rennstrecke
-start.circuit.sub	Mount Panorama, Silverstone, Red Bull Ring und mehr, gebaut auf einer deiner Strecken.
+start.circuit.sub	Auf einer deiner Strecken
 start.preview	Mit dieser Vorschau beginnen
-start.preview.sub	Ändere links die Einstellungen, dann mach die Straße bearbeitbar und forme sie von Hand.
 start.recent	Zuletzt geöffnet
-sec.list.tip	K Kurvigkeit, S Schärfe, B Breite, N Neigung. Zieh einen Abschnitt, um ihn zu verschieben; Rechtsklick für mehr.
-st.checks.tip	Klicken, um die Prüfungen nacheinander auf der Karte zu zeigen.
+sec.list.tip	K Kurvigkeit, S Schärfe, B Breite, N Neigung. Zum Verschieben ziehen.
+st.checks.tip	Klicken zeigt jede Prüfung auf der Karte
 sec.kept	mit der Straße festgelegt
-pf.tip	Nach oben oder unten ziehen, um die Straße hier anzuheben oder abzusenken. Weite bestimmt, wie weit sich das entlang der Straße ausbreitet.
-set.lentype.first	Bereich {0} (üblich im Spiel)
+pf.tip	Hoch oder runter ziehen ändert die Höhe
+set.lentype.first	Bereich {0} (üblich)
 wx.0	Nicht festgelegt
 wx.1	Sonnig
 wx.2	Nass

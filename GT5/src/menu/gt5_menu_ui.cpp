@@ -76,8 +76,8 @@ namespace {
 const gt5_setting_def k_freecam_rows[] = {
     { "GT5_FREECAM", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Free camera", "自由视角",
-      "Race or replay: WASD and mouse, or the sticks.",
-      "比赛或回放中：WASD 加鼠标，或摇杆。",
+      "WASD and mouse, or the sticks.",
+      "WASD 加鼠标，或摇杆。",
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "GT5_FREECAM_KEY", GT5_SET_STRING, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Free camera key", "自由视角按键",
@@ -90,8 +90,8 @@ const gt5_setting_def k_freecam_rows[] = {
 const gt5_setting_def k_autopilot_rows[] = {
     { "GT5_AUTOPILOT", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Autopilot", "自动驾驶",
-      "The game's own AI drives your car in a race, until you switch this off. It takes over a moment after the start.",
-      "比赛中由游戏自带的 AI 驾驶你的赛车，直到关闭此项。发车片刻后接管。",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "GT5_AUTOPILOT_KEY", GT5_SET_STRING, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Autopilot key", "自动驾驶按键",
@@ -103,41 +103,41 @@ const gt5_setting_def k_autopilot_rows[] = {
 // (g_gt5_hud_hidden, which the renderer reads). Its key: F7, or GT5_HUD_KEY in settings.bat.
 const gt5_setting_def k_hud_row =
     { "GT5_HUD_HIDDEN", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Hide the HUD", "隐藏 HUD",
-      "For videos and screenshots: nothing is drawn over the 3D picture, the game's own menus in a race included. The F7 key switches it too. Shown again at the next start.",
-      "用于录像和截图：3D 画面上不再绘制任何内容，包括比赛中的游戏菜单。也可按 F7 键切换。下次启动时恢复显示。",
+      "Hide HUD", "隐藏 HUD",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
 
 // [gamehud] The game's own race display (gt5_hud.cpp), under the HUD row on the Game page: which speedometer, and its
 // pieces at the edges of a wide picture. Not in the settings registry: in settings.bat, read at once. Each is shown
 // only when the executable has what it needs; the second waits for a picture wider than 16:9 (row_idle_reason).
 const gt5_choice k_ch_hud_meter[] = {       /* (launcher) hmeter */
-    { "",        "As in the game", "游戏原样", 0 },
+    { "",        "Original", "原版", 0 },
     { "dials",   "Round dials", "圆形仪表", 0 },
     { "digital", "Digital", "数字显示", 0 },
 };
 const gt5_choice k_ch_hud_wide[] = {        /* (launcher) hwide */
-    { "",     "As in the game", "游戏原样", 0 },
-    { "1",    "At the edges", "在两侧边缘", 0 },
-    { "half", "Halfway to the edges", "在中间与边缘之间", 0 },
+    { "",     "Original", "原版", 0 },
+    { "1",    "Screen edges", "屏幕边缘", 0 },
+    { "half", "Halfway", "一半", 0 },
 };
 const gt5_setting_def k_gamehud_rows[] = {
     { "GT5_HUD_METER", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Speedometer in a race", "比赛中的车速表",
-      "The game shows two round dials in the bumper view and a digital row in the others. This picks one of them for every view.",
-      "游戏在保险杠视角显示两个圆形仪表，在其他视角显示一排数字。此项为所有视角选定其中一种。",
+      "Speedometer", "车速表",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_hud_meter, (int)(sizeof k_ch_hud_meter / sizeof k_ch_hud_meter[0]) },
     { "GT5_HUD_WIDE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Race display on a wide screen", "宽屏上的比赛显示",
-      "With a picture wider than 16:9, the lap, the map and the tyres move out to the left, the times and the rev counter to the right. The round dials and the messages stay in the middle.",
-      "画面宽于 16:9 时，圈数、地图和轮胎移到左侧，时间和转速表移到右侧。圆形仪表和提示信息留在中间。",
+      "HUD width", "HUD 宽度",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_hud_wide, (int)(sizeof k_ch_hud_wide / sizeof k_ch_hud_wide[0]) },
 };
 
 // [units] Power and torque in the player's unit (gt5_units.cpp), under the game's language on the Game page. Not in the
 // settings registry: in settings.bat, read at once. Shown only when the executable has what they need.
 const gt5_choice k_ch_unit_power[] = {      /* (launcher) upower */
-    { "",   "As in the game", "游戏原样", 0 },
+    { "",   "Original", "原版", 0 },
     { "hp", "HP", "HP", 0 },
     { "ps", "PS", "PS", 0 },
     { "cv", "CV", "CV", 0 },
@@ -145,21 +145,21 @@ const gt5_choice k_ch_unit_power[] = {      /* (launcher) upower */
     { "kw", "kW", "kW", 0 },
 };
 const gt5_choice k_ch_unit_torque[] = {     /* (launcher) utorque */
-    { "",     "As in the game", "游戏原样", 0 },
+    { "",     "Original", "原版", 0 },
     { "ftlb", "ft-lb", "ft-lb", 0 },
     { "kgfm", "kgf-m", "kgf-m", 0 },
     { "nm",   "Nm", "Nm", 0 },
 };
 const gt5_setting_def k_unit_rows[] = {
     { "GT5_UNIT_POWER", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Unit for power", "功率单位",
-      "PS, CV and CH are one unit with three names. Not set, the game goes by its language: HP in American English. A page that is already open shows the change when you open it again.",
-      "PS、CV 和 CH 是同一单位的三种名称。未设置时由游戏语言决定：美式英语为 HP。已打开的页面重新打开后才会显示更改。",
+      "Power unit", "功率单位",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_unit_power, (int)(sizeof k_ch_unit_power / sizeof k_ch_unit_power[0]) },
     { "GT5_UNIT_TORQUE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Unit for torque", "扭矩单位",
-      "Also goes by the game's language when it is not set. Kilometres or miles: the game's own Options > Units.",
-      "未设置时同样由游戏语言决定。公里或英里：在游戏自带的“选项 > 单位”中选择。",
+      "Torque unit", "扭矩单位",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_unit_torque, (int)(sizeof k_ch_unit_torque / sizeof k_ch_unit_torque[0]) },
 };
 
@@ -168,25 +168,25 @@ const gt5_setting_def k_unit_rows[] = {
 // Shown only when the executable has what the reader needs.
 const gt5_choice k_ch_telemetry[] = {       /* (launcher) tele */
     { "",         "Off", "关", 0 },
-    { "dirt",     "DiRT Rally format (SimHub, port 20777)", "DiRT Rally 格式（SimHub，端口 20777）", 0 },
-    { "outgauge", "OutGauge format (rev lights, port 4444)", "OutGauge 格式（转速灯，端口 4444）", 0 },
-    { "gt7",      "Gran Turismo 7 format (programs made for GT7)", "Gran Turismo 7 格式（为 GT7 制作的程序）", 0 },   // [gt7]
+    { "dirt",     "DiRT Rally (port 20777)", "DiRT Rally（端口 20777）", 0 },
+    { "outgauge", "OutGauge (port 4444)", "OutGauge（端口 4444）", 0 },
+    { "gt7",      "Gran Turismo 7", NULL, 0 },   // [gt7]
 };
 const gt5_setting_def k_carhud_rows[] = {
     { "GT5_HUD_INPUTS", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Show pedals and steering", "显示踏板和转向",
-      "In a race, bottom right: the steering above, the brake to the left and the accelerator to the right.",
-      "比赛中显示在右下角：上方为转向，左侧为刹车，右侧为油门。",
+      "Pedals and steering", "踏板和转向",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "GT5_HUD_DELTA", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Show lap time difference", "显示圈速差",
-      "This lap against your best whole lap of this drive, at the same place on the track. It shows from the lap after your first whole lap.",
-      "当前圈与本次驾驶中最快完整圈在赛道同一位置的时间差。跑完第一个完整圈后的下一圈开始显示。",
+      "Lap time difference", "单圈时间差",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "GT5_TELEMETRY", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Send car data to other programs", "向其他程序发送车辆数据",
-      "For dashboards, rev lights and bass shakers: revs, speed, gear, pedals and lap times go out over UDP while you drive. To this PC unless GT5_TELEMETRY_ADDR in settings.bat names another address.",
-      "用于仪表盘、转速灯和震动器：驾驶时通过 UDP 发送转速、速度、挡位、踏板和圈速。默认只发到本机，除非在 settings.bat 中用 GT5_TELEMETRY_ADDR 指定其他地址。",
+      "Telemetry (UDP)", "遥测（UDP）",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_telemetry, (int)(sizeof k_ch_telemetry / sizeof k_ch_telemetry[0]) },
 };
 
@@ -194,8 +194,8 @@ const gt5_setting_def k_carhud_rows[] = {
 // in the settings registry: in settings.bat, read at once. Shown only when the executable has what the reader needs.
 const gt5_choice k_ch_radar[] = {           /* (launcher) hradar */
     { "",     "Off", "关", 0 },
-    { "1",    "While driving", "驾驶时", 0 },
-    { "near", "Only with a car close by", "仅在附近有车时", 0 },
+    { "1",    "On", "开", 0 },
+    { "near", "Only near other cars", "仅在有车靠近时", 0 },
 };
 const gt5_choice k_ch_radar_range[] = {     /* (launcher) hradarr */
     { "20", "20 m", "20 米", 0 },
@@ -206,9 +206,9 @@ const gt5_choice k_ch_radar_range[] = {     /* (launcher) hradarr */
 const gt5_choice k_ch_radar_pos[] = {       /* (launcher) hradarp */
     { "",       "Left", "左侧", 0 },
     { "right",  "Right", "右侧", 0 },
-    { "bottom", "Bottom middle", "底部中间", 0 },
-    { "top",    "Top middle", "顶部中间", 0 },
-    { "custom", "Own place", "自定义位置", 0 },
+    { "bottom", "Bottom", "下方", 0 },
+    { "top",    "Top", "上方", 0 },
+    { "custom", "Custom", "自定义", 0 },
 };
 const gt5_choice k_ch_radar_size[] = {      /* (launcher) hradars */
     { "75",  "Small", "小", 0 },
@@ -225,33 +225,33 @@ const gt5_choice k_ch_radar_style[] = {     /* (launcher) hradarl */
 const gt5_setting_def k_radar_rows[] = {
     { "GT5_HUD_RADAR", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Radar", "雷达",
-      "In a race, a small view from above: your car red in the middle, the cars around it blue (amber when beside you), rings at half the range and at the range.",
-      "比赛中显示一个小俯视图：你的车为红色位于中间，周围的车为蓝色（在你旁边时为琥珀色），圆环分别表示一半范围和完整范围。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_radar, (int)(sizeof k_ch_radar / sizeof k_ch_radar[0]) },
     { "GT5_HUD_RADAR_STYLE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Radar style", "雷达样式",
-      "Standard: rings, the other cars blue (amber beside you). Crosshair: lines through your car, faint rings, light grey cars, and an orange cone toward any car close beside, behind or ahead of you. Minimal: no background, only the cars and a red cone.",
-      "标准：带圆环，其他车为蓝色（在你旁边时为琥珀色）。十字线：穿过你的车的直线、淡淡的圆环、浅灰色的车，并有一个橙色扇形指向紧挨在你旁边、后方或前方的车。极简：没有背景，只有车和红色扇形。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_radar_style, (int)(sizeof k_ch_radar_style / sizeof k_ch_radar_style[0]) },
     { "GT5_HUD_RADAR_RANGE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Radar range", "雷达范围",
-      "How far the radar looks around your car. Cars farther away are left out.",
-      "雷达在你的车周围探测的距离。更远的车不显示。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_radar_range, (int)(sizeof k_ch_radar_range / sizeof k_ch_radar_range[0]) },
     { "GT5_HUD_RADAR_POS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Radar position", "雷达位置",
-      "Own place: the two rows below say where, in percent of the picture.",
-      "自定义位置：由下面两行设定位置，以画面的百分比表示。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_radar_pos, (int)(sizeof k_ch_radar_pos / sizeof k_ch_radar_pos[0]) },
     { "GT5_HUD_RADAR_X", GT5_SET_INT, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Own place: left to right", "自定义位置：左右",
-      "0 % is the left edge, 50 % the middle, 100 % the right edge. The whole radar stays on the picture.",
-      "0% 为左边缘，50% 为中间，100% 为右边缘。雷达始终完整显示在画面内。",
+      "Radar X", "雷达 X",
+      "0: left edge. 100: right edge.",
+      "0：左边缘。100：右边缘。",
       NULL, NULL, 0, 100, 1, 50, "%", NULL, 0 },
     { "GT5_HUD_RADAR_Y", GT5_SET_INT, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Own place: top to bottom", "自定义位置：上下",
-      "0 % is the top edge, 50 % the middle, 100 % the bottom edge. The whole radar stays on the picture.",
-      "0% 为上边缘，50% 为中间，100% 为下边缘。雷达始终完整显示在画面内。",
+      "Radar Y", "雷达 Y",
+      "0: top edge. 100: bottom edge.",
+      "0：上边缘。100：下边缘。",
       NULL, NULL, 0, 100, 1, 50, "%", NULL, 0 },
     { "GT5_HUD_RADAR_SIZE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Radar size", "雷达大小",
@@ -265,52 +265,52 @@ const gt5_setting_def k_radar_rows[] = {
 // registry: in settings.bat, read at once. Always shown: the port's own pieces can be placed in every game version.
 const gt5_setting_def k_hudlay_rows[] = {
     { "GT5_HUD_THEME", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Race display theme", "比赛显示主题",
-      "Where the race display's pieces are. GT5: as the game has them. Clean: fewer pieces. Corner meter: the round dials in the bottom right corner. Photo: nothing but the wrong-way sign. Wide centre: the pieces at the sides nearer the middle. Your own themes are files in GT5\\hud.",
-      "比赛显示各部件的位置。GT5：游戏原样。简洁：部件更少。仪表在角落：圆形仪表在右下角。拍照：只保留逆行提示。宽屏居中：两侧部件更靠近中间。你自己的主题是 GT5\\hud 中的文件。",
+      "HUD theme", "HUD 主题",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, NULL, 0 },
     { "GT5_HUD_LAYOUT", GT5_SET_STRING, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Race display: your own places", "比赛显示：你自己的位置",
-      "Move, size, fade or hide each piece of the race display, GT5's own and the port's (pedals, lap time difference, radar, sector times, fuel). Your changes go on top of the theme.",
-      "移动、缩放、淡化或隐藏比赛显示的每个部件，包括 GT5 自带的和移植版的（踏板、圈速差、雷达、分段时间、燃油）。你的更改叠加在主题之上。",
+      "Edit HUD", "编辑 HUD",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, NULL, 0 },
 };
 // Sector times and fuel per lap, drawn by the menu like the pedals (gt5_hud_edit_ui.h: ui_build_laps).
 const gt5_setting_def k_laps_rows[] = {
     { "GT5_HUD_SECTORS", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Show sector times", "显示分段时间",
-      "In a race, top left: this lap cut in three by distance, green when it is your best of this drive. They start after one whole lap.",
-      "比赛中显示在左上角：按距离把本圈分成三段，是本次驾驶中最快时显示为绿色。跑完一整圈后开始显示。",
+      "Sector times", "分段时间",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "GT5_HUD_FUEL", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Show fuel per lap", "显示每圈油耗",
-      "In a race where the car uses fuel, bottom left: what is left, what a lap takes and about how many laps that is (from the second whole lap).",
-      "在会消耗燃油的比赛中显示在左下角：剩余燃油、每圈消耗以及大约还能跑几圈（从第二个完整圈开始）。",
+      "Fuel per lap", "每圈油耗",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
 };
 // [spotter] Car left / right, spoken or beeped (gt5_spotter.cpp), from the radar's data: under the radar's rows.
 const gt5_choice k_ch_spotter[] = {         /* (launcher) spotter */
     { "",      "Off", "关", 0 },
-    { "voice", "Spoken", "语音", 0 },
+    { "voice", "Voice", "语音", 0 },
     { "beep",  "Beeps", "提示音", 0 },
 };
 const gt5_setting_def k_spotter_rows[] = {
     { "GT5_SPOTTER", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Spotter", "语音提示",
-      "In a race: \"car left\", \"car right\", \"three wide\" and \"clear\" when a car is beside you, from the radar's data. Spoken by Windows' own voice, or as beeps on the side the car is on.",
-      "比赛中有车在你旁边时提示“左侧有车”、“右侧有车”、“三车并排”和“安全”，数据来自雷达。由 Windows 自带的语音朗读，或在车所在一侧发出提示音。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_spotter, (int)(sizeof k_ch_spotter / sizeof k_ch_spotter[0]) },
     { "GT5_SPOTTER_VOLUME", GT5_SET_INT, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
       "Spotter volume", "语音提示音量",
-      "Its own volume: the game's sound doesn't change it.",
-      "独立的音量：游戏的音量不影响它。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 100, 5, 50, "%", NULL, 0 },
 };
 
 // [look] The colour look (gt5_look_dx12.cpp), at the end of the Display page. Not in the settings registry:
 // in settings.bat, read at once. Shown only when the renderer in use can draw it (Direct3D 12).
 const gt5_choice k_ch_look[] = {            /* (launcher) look */
-    { "",      "As in the game", "游戏原样", 0 },
+    { "",      "Original", "原版", 0 },
     { "vivid", "Vivid", "鲜艳", 0 },
     { "warm",  "Warm", "暖色", 0 },
     { "cool",  "Cool", "冷色", 0 },
@@ -326,39 +326,39 @@ const gt5_choice k_ch_look_pixels[] = {
     { "",    "Off", "关", 0 },
     { "480", "480 lines", "480 行", 0 },
     { "360", "360 lines", "360 行", 0 },
-    { "240", "240 lines (1999)", "240 行（1999）", 0 },
+    { "240", "240 lines", "240 行", 0 },
     { "144", "144 lines", "144 行", 0 },
 };
 const gt5_setting_def k_look_rows[] = {
     { "GT5_LOOK", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
       "Colour look", "色彩风格",
-      "Changes the colours of the whole picture, the game's own menus included. The four rows below work on top of it. Not with frame generation.",
-      "改变整个画面的色彩，包括游戏自带的菜单。下面四项在此基础上叠加。开启帧生成时无效。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_look, (int)(sizeof k_ch_look / sizeof k_ch_look[0]) },
     { "GT5_LOOK_COLOUR", GT5_SET_INT, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
-      "Colour strength", "色彩浓度",
-      "100 is the game's own. Lower is paler, 0 is black and white.",
-      "100 为游戏原样。数值越低越淡，0 为黑白。",
+      "Saturation", "饱和度",
+      NULL,
+      NULL,
       NULL, NULL, 0, 200, 5, 100, "%", NULL, 0 },
     { "GT5_LOOK_CONTRAST", GT5_SET_INT, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
       "Contrast", "对比度",
-      "100 is the game's own.",
-      "100 为游戏原样。",
+      NULL,
+      NULL,
       NULL, NULL, 50, 150, 2, 100, "%", NULL, 0 },
     { "GT5_LOOK_BRIGHT", GT5_SET_INT, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
       "Brightness", "亮度",
-      "0 is the game's own.",
-      "0 为游戏原样。",
+      NULL,
+      NULL,
       NULL, NULL, -20, 20, 1, 0, NULL, NULL, 0 },
     { "GT5_LOOK_WARM", GT5_SET_INT, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
       "Warmth", "色温",
-      "0 is the game's own. Higher is warmer (more red), lower is cooler (more blue).",
-      "0 为游戏原样。数值越高越暖（偏红），越低越冷（偏蓝）。",
+      NULL,
+      NULL,
       NULL, NULL, -20, 20, 1, 0, NULL, NULL, 0 },
     { "GT5_LOOK_PIXELS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
-      "Old-console picture", "老主机画面",
-      "Big square pixels and fewer colours, like a late-1990s console. Only a look: the game does not run faster with it. Not with frame generation.",
-      "大方块像素、较少颜色，像 1990 年代末的主机。仅是画面风格：游戏不会因此变快。开启帧生成时无效。",
+      "Retro pixels", "复古像素",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_look_pixels, (int)(sizeof k_ch_look_pixels / sizeof k_ch_look_pixels[0]) },
 };
 
@@ -366,7 +366,7 @@ const gt5_setting_def k_look_rows[] = {
 // settings registry: PS3_OUTSIDE_FOV in settings.bat, read by gt5_cockpit.cpp at once. Shown only when the
 // executable has the race camera it needs.
 const gt5_choice k_ch_outside_fov[] = {     /* (launcher) ofov, the same steps as the cockpit's */
-    { "",    "As in the game", "游戏原样", 0 },
+    { "",    "Original", "原版", 0 },
     { "-10", "10° narrower", "缩小 10°", 0 }, { "-5", "5° narrower", "缩小 5°", 0 },
     { "5",   "5° wider", "加宽 5°", 0 },   { "10", "10° wider", "加宽 10°", 0 }, { "15", "15° wider", "加宽 15°", 0 },
     { "20",  "20° wider", "加宽 20°", 0 }, { "25", "25° wider", "加宽 25°", 0 }, { "30", "30° wider", "加宽 30°", 0 },
@@ -374,9 +374,9 @@ const gt5_choice k_ch_outside_fov[] = {     /* (launcher) ofov, the same steps a
 };
 const gt5_setting_def k_outside_fov_row = {
     "PS3_OUTSIDE_FOV", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-    "Outside views: field of view", "车外视角：视野",
-    "Bumper, roof and chase views. The cockpit view has its own row.",
-    "保险杠、车顶和追尾视角。车内视角另有设置。",
+    "Outside FOV", "车外视野",
+    NULL,
+    NULL,
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_outside_fov, (int)(sizeof k_ch_outside_fov / sizeof k_ch_outside_fov[0]) };
 
 // [chasecam] The chase view's distance and height (GitHub #65), under the outside views' field of view on the Game
@@ -384,21 +384,21 @@ const gt5_setting_def k_outside_fov_row = {
 // read by gt5_cockpit.cpp's hook the next time the game sets the chase view up (every tick in a race, as read
 // statically). Shown only in executables the hook is made for (Europe 1.00, Europe and US 2.11).
 const gt5_choice k_ch_chase_pct[] = {       /* (launcher) chdist / chhigh */
-    { "",    "As in the game", "游戏原样", 0 },
+    { "",    "Original", "原版", 0 },
     { "50",  "50 %", NULL, 0 }, { "60", "60 %", NULL, 0 }, { "70", "70 %", NULL, 0 }, { "80", "80 %", NULL, 0 },
     { "90",  "90 %", NULL, 0 }, { "110", "110 %", NULL, 0 }, { "125", "125 %", NULL, 0 }, { "150", "150 %", NULL, 0 },
     { "200", "200 %", NULL, 0 },
 };
 const gt5_setting_def k_chase_rows[] = {
     { "PS3_CHASE_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Chase view: distance", "追尾视角：距离",
-      "How far behind the car the chase camera sits, against each car's own. Lower is closer.",
-      "追尾视角镜头离车有多远，以每辆车自己的距离为准。数值越低越近。",
+      "Chase view distance", "追尾视角距离",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_chase_pct, (int)(sizeof k_ch_chase_pct / sizeof k_ch_chase_pct[0]) },
     { "PS3_CHASE_HEIGHT", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Chase view: height", "追尾视角：高度",
-      "How high above the car the chase camera sits, against each car's own. Lower is nearer the road.",
-      "追尾视角镜头在车上方多高，以每辆车自己的高度为准。数值越低越贴近路面。",
+      "Chase view height", "追尾视角高度",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_chase_pct, (int)(sizeof k_ch_chase_pct / sizeof k_ch_chase_pct[0]) },
 };
 
@@ -407,13 +407,13 @@ const gt5_setting_def k_chase_rows[] = {
 // camera's update is found (the same as the outside views' field of view).
 const gt5_setting_def k_orbit_row =
     { "GT5_ORBIT_CAM", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Look around with the right stick", "右摇杆环视",
-      "Push the controller's right stick left or right to look around: the chase camera swings around your car (all the way across shows its side), and the bumper, cockpit and roof views turn to that side. Let go and it swings back. In replays, or when GT5's own controller settings don't use up and down (by default they accelerate and brake), the stick points the camera: pull it back to look behind (in the chase view, at the car's front).",
-      "将手柄右摇杆向左或向右推即可环视：追尾镜头会绕着你的车转动（推到底可看到车的侧面），保险杠、车内和车顶视角则转向该侧。松开后镜头回到原位。在回放中，或在 GT5 自身的手柄设置未使用上下方向时（默认用于油门和刹车），摇杆直接决定镜头方向：向后拉可向后看（追尾视角下为车头）。",
+      "Right stick looks around", "右摇杆环顾",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
 
 // <settings-gen menu-rows> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
-// [texlow] Smaller and unfiltered textures, last on the Display page. LD_TEX_DETAIL and LD_TEX_FILTER in
+// [texlow] Smaller and unfiltered textures, on the Performance page. LD_TEX_DETAIL and LD_TEX_FILTER in
 // settings.bat, read by both renderers when they make their first sampler (decode_sampler in rsx_live_draw.c,
 // vk_aniso_init in rsx_vulkan_backend.c): from the next start.
 const gt5_choice k_ch_tex_detail[] = {
@@ -427,15 +427,15 @@ const gt5_choice k_ch_tex_filter[] = {
     { "sharp", "Sharp pixels", "锐利像素", 0 },
 };
 const gt5_setting_def k_tex_rows[] = {
-    { "LD_TEX_DETAIL", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_PAGE_DISPLAY, 0, "",
+    { "LD_TEX_DETAIL", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_PAGE_PERFORMANCE, 0, "",
       "Texture detail", "贴图细节",
-      "Smaller textures on cars and tracks: a little less work for a slow graphics chip, and the look of an older game.",
-      "车辆和赛道使用更小的贴图：略微减轻较慢显卡的负担，并带来老游戏的观感。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_tex_detail, (int)(sizeof k_ch_tex_detail / sizeof k_ch_tex_detail[0]) },
-    { "LD_TEX_FILTER", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_PAGE_DISPLAY, 0, "",
+    { "LD_TEX_FILTER", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_PAGE_PERFORMANCE, 0, "",
       "Texture filtering", "贴图过滤",
-      "Sharp pixels: the textures on cars and tracks are not smoothed, as on a 1990s console. Only a look.",
-      "锐利像素：车辆和赛道的贴图不做平滑处理，如同 1990 年代的主机。仅是画面风格。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_tex_filter, (int)(sizeof k_ch_tex_filter / sizeof k_ch_tex_filter[0]) },
 };
 
@@ -443,20 +443,20 @@ const gt5_setting_def k_tex_rows[] = {
 // in the runtime's settings registry: PS3_CAR_DETAIL in settings.bat, read by gt5_carlod.cpp at once. Shown only when
 // the executable has the cars' render calls and level-of-detail numbers it needs.
 const gt5_choice k_ch_car_detail[] = {
-    { "",    "As in the game", "游戏原样", 0 },
-    { "200", "200 % (more detail)", "200 %（更多细节）", 0 },
+    { "",    "Original", "原版", 0 },
+    { "200", "200 %", NULL, 0 },
     { "140", "140 %", NULL, 0 },
     { "70",  "70 %", NULL, 0 },
-    { "50",  "50 % (faster)", "50 %（更快）", 0 },
+    { "50",  "50 %", NULL, 0 },
     { "35",  "35 %", NULL, 0 },
     { "20",  "20 %", NULL, 0 },
-    { "10",  "10 % (simplest)", "10 %（最简）", 0 },
+    { "10",  "10 %", NULL, 0 },
 };
 const gt5_setting_def k_car_detail_row = {
     "PS3_CAR_DETAIL", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Car detail", "车辆细节",
-    "How far away cars switch to simpler models. Lower: simpler cars sooner, less work for the processor.",
-    "车辆切换为简化模型的距离。越低：车辆越早简化，处理器负担越小。",
+    NULL,
+    NULL,
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_car_detail, (int)(sizeof k_ch_car_detail / sizeof k_ch_car_detail[0]) };
 
 // [detail] One setting for how light the game should be: GT5_DETAIL. Nothing in the game reads it: picking a step
@@ -507,8 +507,8 @@ const gt5_choice k_ch_detail[] = {
 const gt5_setting_def k_detail_row = {
     "GT5_DETAIL", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Detail", "细节",
-    "How much of the picture to give up for speed, in one step. Lighter: simpler cars sooner, plain shadows. Light: also a simpler track, shorter shadows, no cars in reflections, no spectators. Very light: also no car shadows, fewer shadow layers, no rain on the glass, reflections redrawn less often, 720p, half-size textures, the 30 fps game. 1999: the lowest of everything, no mirror, 240p, big pixels. Each step sets the other rows; change one of them and this says Custom.",
-    "一步决定为速度放弃多少画面。较轻：车辆更早简化，普通阴影。轻：赛道也简化，阴影更短，反射中不显示车辆，无观众。很轻：车辆不投射阴影，阴影层更少，车窗无雨滴，反射重绘更少，720p，贴图减半，30 帧模式。1999：一切最低，无后视镜，240p，大像素。每一档都会设置其他各项；改动其中任何一项后，这里显示“自定义”。",
+    "Also sets the rows under More.",
+    "同时设置“更多”下的各项。",
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_detail, (int)(sizeof k_ch_detail / sizeof k_ch_detail[0]) };
 
 // [gov] Automatic detail, under Detail. GT5_AUTO_DETAIL in settings.bat, read by gt5_governor.cpp at its next pass.
@@ -516,17 +516,17 @@ const gt5_setting_def k_detail_row = {
 const gt5_setting_def k_auto_detail_row = {
     "GT5_AUTO_DETAIL", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Automatic detail", "自动细节",
-    "While you drive, the game lowers the least noticeable detail for a while when your PC can't keep up, and brings it back when it can. Your own settings stay as they are.",
-    "驾驶时，如果电脑跟不上，游戏会暂时降低最不显眼的细节，跟得上时再恢复。你自己的设置保持不变。",
+    "Lowers detail while the PC can't keep up.",
+    "电脑跟不上时降低细节。",
     "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
 
 // [bspec-light] Watching B-Spec, under Automatic detail. GT5_BSPEC_LIGHT in settings.bat, read by gt5_bspeclight.cpp
 // at once. Shown only when the executable has the car's data and the race camera that tell a race nobody drives.
 const gt5_setting_def k_bspec_light_row = {
     "GT5_BSPEC_LIGHT", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-    "Watching B-Spec", "观看 B-Spec",
-    "While a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows, and lets other programs go first. Your own settings come back the moment you drive. Replays stay as they are.",
-    "当屏幕上是无人驾驶的比赛（B-Spec，或你冲线后的那一圈）时，游戏以 30 帧运行，车辆、赛道和阴影更简单，并让其他程序优先。你一开始驾驶，你自己的设置就立即恢复。回放保持原样。",
+    "30 fps while watching B-Spec", "观看 B-Spec 时 30 fps",
+    NULL,
+    NULL,
     "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
 
 // [cool] Run cooler, Menu frame rate and Lighter in the background, under Watching B-Spec. GT5_COOL is read by the
@@ -534,113 +534,113 @@ const gt5_setting_def k_bspec_light_row = {
 // shown only when the build has the 30 fps switch (gt5_idlerate_menu_found).
 const gt5_choice k_ch_cool[] = {
     { "",  "Off", "关", 0 },
-    { "1", "1: a little cooler", "1：稍凉一些", 0 },
-    { "2", "2: cooler", "2：更凉", 0 },
-    { "3", "3: coolest (30 fps game)", "3：最凉（30 帧游戏）", 0 },
+    { "1", "Low", "低", 0 },
+    { "2", "Medium", "中", 0 },
+    { "3", "High (30 fps)", "高（30 fps）", 0 },
 };
 const gt5_choice k_ch_menu_fps[] = {
-    { "",   "With Run cooler", "随“降低发热”", 0 },
+    { "",   "Auto", "自动", 0 },
     { "30", "30 fps", "30 fps", 0 },
     { "60", "60 fps", "60 fps", 0 },
 };
 const gt5_choice k_ch_background[] = {
-    { "",  "With Run cooler", "随“降低发热”", 0 },
+    { "",  "Auto", "自动", 0 },
     { "1", "On", "开", 0 },
     { "0", "Off", "关", 0 },
 };
 const gt5_setting_def k_cool_rows[] = {
     { "GT5_COOL", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-      "Run cooler", "降低发热",
-      "For a PC that runs hot or loud: while the game waits for something, the processor rests instead of spinning. 1: waiting threads nap, menus and the pause screen run at 30 fps, and the game gets lighter while its window is behind others; on big processors this cost about 1 % of the frame rate in a test, often nothing. 2: also the game's own short waits nap and frames are timed less tightly; not measured yet, it may cost a few frames a second and now and then a frame shown a little late. 3: also the whole game at 30 fps at real speed, as Frame rate 30, except in a LAN room or online party: the most saved; turn on Frame generation to see 60. Menu frame rate, Lighter in the background and Frame rate, when you set them yourself, win over this.",
-      "适合发热或噪音大的电脑：游戏等待时，处理器休息而不是空转。1：等待中的线程会小睡，菜单和暂停画面以 30 帧运行，窗口在其他窗口后面时游戏更轻；在强处理器上的一次测试中约损失 1% 帧率，往往没有影响。2：游戏自身的短暂等待也会小睡，帧的定时不那么紧；尚未测量，可能损失几帧，偶尔有一帧稍晚显示。3：整个游戏也以 30 帧、真实速度运行（同帧率 30），局域网房间或在线派对中除外：节省最多；打开帧生成可看到 60 帧。你自己设置的菜单帧率、后台减负和帧率优先于这里。",
+      "Power saving", "省电",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_cool, (int)(sizeof k_ch_cool / sizeof k_ch_cool[0]) },
     { "GT5_MENU_FPS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "Menu frame rate", "菜单帧率",
-      "The game's menus and a race's pause screen at 30 frames a second, still at real speed, with a third less work for the processor. Back to your own frame rate the moment a race runs. Not while the game loads, plays a video or is in a LAN room or online party. With Run cooler: 30 from level 1.",
-      "游戏菜单和比赛暂停画面以每秒 30 帧运行，速度不变，处理器负担减少三分之一。比赛一开始就恢复你自己的帧率。加载、播放视频或在局域网房间、在线派对中时不生效。随“降低发热”：从 1 级起为 30。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_menu_fps, (int)(sizeof k_ch_menu_fps / sizeof k_ch_menu_fps[0]) },
     { "GT5_BACKGROUND", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-      "Lighter in the background", "后台减负",
-      "When the game's window is behind other windows or minimized and no pad or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first: in menus, the pause screen and replays, never while a race runs. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
-      "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄或按键时，游戏以 30 帧运行并让其他程序优先：仅限菜单、暂停画面和回放，比赛进行中从不生效。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。",
+      "Power saving in background", "后台省电",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_background, (int)(sizeof k_ch_background / sizeof k_ch_background[0]) },
 };
 
 // [world] Track detail, under Car detail: the same percentage for the track's own objects (PS3_WORLD_DETAIL,
 // gt5_carlod.cpp, at once). Shown only when the executable has the call it wraps.
 const gt5_choice k_ch_world_detail[] = {
-    { "",    "As in the game", "游戏原样", 0 },
-    { "200", "200 % (more detail)", "200 %（更多细节）", 0 },
+    { "",    "Original", "原版", 0 },
+    { "200", "200 %", NULL, 0 },
     { "140", "140 %", NULL, 0 },
     { "70",  "70 %", NULL, 0 },
-    { "50",  "50 % (faster)", "50 %（更快）", 0 },
+    { "50",  "50 %", NULL, 0 },
     { "35",  "35 %", NULL, 0 },
     { "20",  "20 %", NULL, 0 },
-    { "10",  "10 % (simplest)", "10 %（最简）", 0 },
+    { "10",  "10 %", NULL, 0 },
 };
 const gt5_setting_def k_world_detail_row = {
     "PS3_WORLD_DETAIL", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Track detail", "赛道细节",
-    "How far away the track's objects switch to simpler models. Lower: simpler scenery sooner, less work for the processor.",
-    "赛道物体切换为简化模型的距离。越低：景物越早简化，处理器负担越小。",
+    NULL,
+    NULL,
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_world_detail, (int)(sizeof k_ch_world_detail / sizeof k_ch_world_detail[0]) };
 
 // [dist] Detail distance, under Track detail: Car detail and Track detail times this, for fast PCs (PS3_DETAIL_DIST,
 // gt5_carlod.cpp, at once). Shown when the executable has the cars' level-of-detail numbers.
 const gt5_choice k_ch_detail_dist[] = {
-    { "",    "As in the game", "游戏原样", 0 },
+    { "",    "Original", "原版", 0 },
     { "150", "150 %", NULL, 0 },
     { "200", "200 %", NULL, 0 },
-    { "300", "300 % (fast PCs)", "300 %（高性能电脑）", 0 },
+    { "300", "300 %", NULL, 0 },
 };
 const gt5_setting_def k_detail_dist_row = {
     "PS3_DETAIL_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Detail distance", "细节距离",
-    "For fast PCs: cars and the track keep their detailed models this much further away. Works on top of Car detail and Track detail.",
-    "适合高性能电脑：车辆和赛道在更远的距离仍保持精细模型。在“车辆细节”和“赛道细节”之上叠加生效。",
+    NULL,
+    NULL,
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_detail_dist, (int)(sizeof k_ch_detail_dist / sizeof k_ch_detail_dist[0]) };
 
 // [world] The track's shadows and the simplest-models switch, under Track detail (PS3_SHADOW_DIST,
 // PS3_SHADOW_CASCADES, PS3_LIGHT_SHADOWS, PS3_WORLD_ROUGHEST; gt5_carlod.cpp, at once). Shown only when the
 // executable has the track's per-view call. Shadow layers 0: gt5_envshadow.cpp [off].
 const gt5_choice k_ch_shadow_dist[] = {
-    { "",   "As in the game", "游戏原样", 0 },
+    { "",   "Original", "原版", 0 },
     { "75", "75 %", NULL, 0 },
     { "50", "50 %", NULL, 0 },
     { "25", "25 %", NULL, 0 },
     { "10", "10 %", NULL, 0 },
 };
 const gt5_choice k_ch_shadow_layers[] = {
-    { "",  "As in the game", "游戏原样", 0 },
+    { "",  "Original", "原版", 0 },
     { "2", "2", NULL, 0 },
     { "1", "1", NULL, 0 },
     { "0", "Off", "关", 0 },
 };
 const gt5_choice k_ch_light_shadows[] = {
-    { "",  "As in the game", "游戏原样", 0 },
+    { "",  "Original", "原版", 0 },
     { "1", "One lamp", "一盏灯", 0 },
     { "0", "None", "无", 0 },
 };
 const gt5_setting_def k_world_rows[] = {
     { "PS3_SHADOW_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "Shadow distance", "阴影距离",
-      "How far from the camera a track's sun shadows reach. Lower: fewer things in the shadow pass, less work for the processor.",
-      "赛道上太阳阴影离镜头多远为止。越低：阴影绘制的物体越少，处理器负担越小。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_shadow_dist, (int)(sizeof k_ch_shadow_dist / sizeof k_ch_shadow_dist[0]) },
     { "PS3_SHADOW_CASCADES", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "Shadow layers", "阴影层数",
-      "A track's sun shadow is drawn in several layers, near to far. Fewer layers: less work, rougher shadows further away. Off: no sun shadows on the track, the least work.",
-      "赛道的太阳阴影由近到远分几层绘制。层数越少：负担越小，远处阴影越粗糙。关：赛道上没有太阳阴影，负担最小。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_shadow_layers, (int)(sizeof k_ch_shadow_layers / sizeof k_ch_shadow_layers[0]) },
     { "PS3_WORLD_ROUGHEST", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "Simplest models", "最简模型",
-      "On a track everything, the cars too, is drawn as its simplest model at any distance. The plainest picture, the least work.",
-      "在赛道上，所有物体（包括车辆）在任何距离都用最简模型绘制。画面最朴素，负担最小。",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "PS3_LIGHT_SHADOWS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-      "Shadows from lamps", "灯光阴影",
-      "How many of a track's own lamps cast shadows (night tracks). Fewer: less work for the processor.",
-      "赛道自身的灯有多少盏投射阴影（夜间赛道）。越少：处理器负担越小。",
+      "Lamp shadows", "灯光阴影",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_light_shadows, (int)(sizeof k_ch_light_shadows / sizeof k_ch_light_shadows[0]) },
 };
 
@@ -648,7 +648,7 @@ const gt5_setting_def k_world_rows[] = {
 // (PS3_NO_MIRROR, gt5_mirror.cpp), the spectators and the car windows' effect (PS3_NO_CROWD, PS3_NO_WINDOW_FX,
 // gt5_carlod.cpp): at once. The last three are shown only when the executable has the call they switch.
 const gt5_choice k_ch_race_cars[] = {
-    { "",   "As in the game", "游戏原样", 0 },
+    { "",   "Original", "原版", 0 },
     { "12", "12", NULL, 0 },
     { "8",  "8", NULL, 0 },
     { "6",  "6", NULL, 0 },
@@ -657,23 +657,23 @@ const gt5_choice k_ch_race_cars[] = {
 const gt5_setting_def k_race_rows[] = {
     { "PS3_RACE_CARS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "Cars in a race", "比赛车辆数",
-      "The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.",
-      "一场比赛起步时最多有多少辆车：车越少，对慢速处理器的帮助越大。从下一场比赛起生效。驾照考试、任务等自带车辆名单的赛事保持原样。局域网对战中无效。",
+      "From the next race.",
+      "下一场比赛起生效。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_race_cars, (int)(sizeof k_ch_race_cars / sizeof k_ch_race_cars[0]) },
     { "PS3_NO_MIRROR", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "No rear-view mirror", "无后视镜",
-      "The picture in the rear-view mirrors of the cockpit view and the bumper view is not drawn, so the game no longer draws the track a second time looking back. The mirror housings are part of the car and still show.",
-      "不绘制车内视角和保险杠视角后视镜中的画面，游戏不必再向后把赛道绘制一遍。后视镜外壳属于车身，仍会显示。",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "PS3_NO_CROWD", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "No spectators", "无观众",
-      "The crowd at the trackside is not drawn.",
-      "不绘制赛道边的观众。",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "PS3_NO_WINDOW_FX", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-      "No rain and dirt on the glass", "车窗无雨滴和污渍",
-      "The cockpit view's rain drops and dirt on the car windows are not run: less work for the processor in that view. The glass itself is still drawn, wet tracks included.",
-      "不运行座舱视角车窗上的雨滴和污渍效果：该视角下处理器负担更小。车窗玻璃本身照常绘制，湿滑赛道上也一样。",
+      "No rain or dirt on glass", "车窗无雨滴和污渍",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
 };
 
@@ -682,25 +682,25 @@ const gt5_setting_def k_race_rows[] = {
 // from the next race). Each is shown only when the executable has what it switches.
 const gt5_choice k_ch_redraw[] = {
     { "",  "Every frame", "每帧", 0 },
-    { "2", "30 times a second", "每秒 30 次", 0 },
-    { "4", "15 times a second", "每秒 15 次", 0 },
-    { "8", "8 times a second", "每秒 8 次", 0 },
+    { "2", "30 per second", "每秒 30 次", 0 },
+    { "4", "15 per second", "每秒 15 次", 0 },
+    { "8", "8 per second", "每秒 8 次", 0 },
 };
 const gt5_setting_def k_rate_rows[] = {
     { "PS3_SHADOW_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-      "Sun shadows redrawn", "太阳阴影重绘",
-      "How often the sun's shadows are redrawn. Less often: less work for the processor, but in a race the shadows of moving cars jump at each redraw and can look like they flicker.",
-      "太阳阴影多久重绘一次。次数越少，处理器负担越小，但比赛中移动车辆的阴影会在每次重绘时跳动，看起来像闪烁。",
+      "Shadow update rate", "阴影更新频率",
+      "Lower can make shadows flicker.",
+      "较低时阴影可能闪烁。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_redraw, (int)(sizeof k_ch_redraw / sizeof k_ch_redraw[0]) },
     { "PS3_ENVMAP_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-      "Reflections redrawn", "反射重绘",
-      "How often the surroundings mirrored in the cars' paint are redrawn. Less often: less work for the processor; the reflections lag a little.",
-      "车漆上映出的周围环境多久重绘一次。次数越少，处理器负担越小；反射会略有滞后。",
+      "Reflection update rate", "反射更新频率",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_redraw, (int)(sizeof k_ch_redraw / sizeof k_ch_redraw[0]) },
     { "PS3_NO_INTERIOR", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "No car interiors", "不加载车内饰",
-      "The cars of a race are loaded without their cockpit interior, the game's own lighter setting. From the next race. Experimental: the cockpit view may look empty.",
-      "比赛中的车辆不加载座舱内饰，这是游戏自带的轻量设置。从下一场比赛起生效。实验性：座舱视角可能显得空荡。",
+      "The cockpit view may be empty.",
+      "车内视角可能为空。",
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
 };
 
@@ -709,28 +709,28 @@ const gt5_setting_def k_rate_rows[] = {
 // the render call it switches.
 const gt5_setting_def k_car_pass_rows[] = {
     { "PS3_CAR_NO_SHADOW", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-      "Cars cast no shadows", "车辆不投射阴影",
-      "The cars are left out of the shadow pass: less work for the processor. The track's own shadows stay.",
-      "车辆不参与阴影绘制：减轻处理器负担。赛道自身的阴影保留。",
+      "No car shadows", "车辆无阴影",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "PS3_CAR_NO_REFLECT", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "No cars in reflections", "反射中不显示车辆",
-      "Other cars don't show in a car's paint and glass: less work for the processor. The track still does.",
-      "车漆和玻璃的反射中不再出现其他车辆：减轻处理器负担。赛道仍会反射。",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
 };
 
 // [near] Which cars cast shadows, under "Cars cast no shadows" (PS3_CAR_SHADOW_NEAR, PS3_CAR_SHADOW_DIST;
 // gt5_carshadow.cpp through gt5_carlod.cpp, at once). Shown only when the executable has what it reads.
 const gt5_choice k_ch_car_shadow_near[] = {
-    { "",  "Every car", "所有车辆", 0 },
-    { "5", "Yours and the 5 nearest", "你的车和最近的 5 辆", 0 },
-    { "3", "Yours and the 3 nearest", "你的车和最近的 3 辆", 0 },
-    { "1", "Yours and the nearest", "你的车和最近的 1 辆", 0 },
-    { "0", "Only yours", "只有你的车", 0 },
+    { "",  "All cars", "所有车辆", 0 },
+    { "5", "You + 5 nearest", "你和最近 5 辆", 0 },
+    { "3", "You + 3 nearest", "你和最近 3 辆", 0 },
+    { "1", "You + nearest", "你和最近 1 辆", 0 },
+    { "0", "Only you", "仅你的车", 0 },
 };
 const gt5_choice k_ch_car_shadow_dist[] = {
-    { "",   "Any distance", "任何距离", 0 },
+    { "",   "Unlimited", "不限", 0 },
     { "80", "80 m", NULL, 0 },
     { "50", "50 m", NULL, 0 },
     { "30", "30 m", NULL, 0 },
@@ -739,13 +739,13 @@ const gt5_choice k_ch_car_shadow_dist[] = {
 const gt5_setting_def k_car_shadow_rows[] = {
     { "PS3_CAR_SHADOW_NEAR", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "Car shadows", "车辆阴影",
-      "Which cars cast a shadow. Fewer: less work for the processor. Your car keeps its shadow; the cars furthest away lose theirs first.",
-      "哪些车辆投射阴影。越少：处理器负担越小。你的车始终保留阴影；离得最远的车最先失去阴影。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_car_shadow_near, (int)(sizeof k_ch_car_shadow_near / sizeof k_ch_car_shadow_near[0]) },
     { "PS3_CAR_SHADOW_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
       "Car shadow distance", "车辆阴影距离",
-      "Cars further from the camera than this cast no shadow. Your car keeps its shadow.",
-      "比这更远的车辆不投射阴影。你的车始终保留阴影。",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_car_shadow_dist, (int)(sizeof k_ch_car_shadow_dist / sizeof k_ch_car_shadow_dist[0]) },
 };
 
@@ -753,9 +753,9 @@ const gt5_setting_def k_car_shadow_rows[] = {
 // only when the executable has the shadow call and the game's roughest-level bit.
 const gt5_setting_def k_car_rough_row = {
     "PS3_CAR_SHADOW_ROUGH", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-    "Simplest cars in shadows", "阴影中使用最简车辆模型",
-    "The cars' shadows are drawn from their simplest models: less work for the processor. The cars themselves look as before.",
-    "车辆的阴影用其最简模型绘制：减轻处理器负担。车辆本身的样子不变。",
+    "Simple car shadows", "简化车辆阴影",
+    NULL,
+    NULL,
     "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
 
 // [far] The sun shadow layers away from the camera redrawn on every nth frame only, in turn (PS3_SHADOW_FAR_RATE,
@@ -768,9 +768,9 @@ const gt5_choice k_ch_far_redraw[] = {
 };
 const gt5_setting_def k_far_rate_row = {
     "PS3_SHADOW_FAR_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
-    "Far shadows redrawn", "远处阴影重绘",
-    "How often the sun's shadows further from the camera are redrawn. The shadows near the camera are still redrawn every frame. Less often: less work for the processor; far shadows lag a little behind moving cars.",
-    "离镜头较远的太阳阴影多久重绘一次。镜头附近的阴影仍然每帧重绘。次数越少，处理器负担越小；远处阴影会略微落后于移动的车辆。",
+    "Far shadow update rate", "远处阴影更新频率",
+    NULL,
+    NULL,
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_far_redraw, (int)(sizeof k_ch_far_redraw / sizeof k_ch_far_redraw[0]) };
 // </settings-gen menu-rows>
 
@@ -834,7 +834,7 @@ void detail_follow()
 // Not in the settings registry: PS3_COCKPIT_HEAD and PS3_COCKPIT_LEVEL in settings.bat, read by
 // gt5_cockpit.cpp at once. Shown only when the executable has the in-car camera they need.
 const gt5_choice k_ch_cockpit_head[] = {    /* (launcher) chead */
-    { "",   "As in the game", "游戏原样", 0 },
+    { "",   "Original", "原版", 0 },
     { "75", "75 %", NULL, 0 }, { "50", "50 %", NULL, 0 }, { "25", "25 %", NULL, 0 },
     { "0",  "None", "无", 0 },
 };
@@ -845,30 +845,30 @@ const gt5_choice k_ch_cockpit_look[] = {    /* (launcher) clook */
 };
 const gt5_choice k_ch_headtrack[] = {       /* (launcher) htrack */
     { "",  "Off", "关", 0 },
-    { "1", "On: a tracker on this PC", "开：本机上的追踪软件", 0 },
-    { "2", "On: from the network too (phone app)", "开：也接收网络（手机应用）", 0 },
+    { "1", "From this PC", "来自本机", 0 },
+    { "2", "From the network too", "也来自网络", 0 },
 };
 const gt5_setting_def k_cockpit_steady_rows[] = {
     { "PS3_COCKPIT_HEAD", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Cockpit view: head movement", "车内视角：头部晃动",
-      "How much the driver's head moves with braking, corners and bumps.",
-      "刹车、过弯和颠簸时驾驶员头部的晃动幅度。",
+      "Head movement", "头部晃动",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_cockpit_head, (int)(sizeof k_ch_cockpit_head / sizeof k_ch_cockpit_head[0]) },
     { "PS3_COCKPIT_LEVEL", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Cockpit view: keep the horizon level", "车内视角：保持地平线水平",
-      "The view turns with the car but never tilts sideways.",
-      "视角随车转动，但不会左右倾斜。",
+      "Level horizon", "保持地平线水平",
+      NULL,
+      NULL,
       "1", "", 0, 0, 0, 0, NULL, NULL, 0 },
     { "PS3_COCKPIT_LOOK", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Cockpit view: look into turns", "车内视角：转弯时看向弯道",
-      "The view turns toward the steering, this far at full lock.",
-      "视角随转向转动，满舵时转到此角度。",
+      "Look into turns", "转弯时看向弯道",
+      NULL,
+      NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_cockpit_look, (int)(sizeof k_ch_cockpit_look / sizeof k_ch_cockpit_look[0]) },
     // [headtrack] gt5_headtrack.cpp: PS3_HEADTRACK in settings.bat, read at once.
     { "PS3_HEADTRACK", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Cockpit view: head tracking", "车内视角：头部追踪",
-      "Your own head turns the driver's. Needs OpenTrack or a phone app sending \"UDP over network\" to this PC, port 4242.",
-      "你的头部带动驾驶员的头部。需要 OpenTrack 或手机应用以“UDP over network”方式发送到本机的 4242 端口。",
+      "Head tracking", "头部追踪",
+      "Needs OpenTrack, output \"UDP over network\".",
+      "需要 OpenTrack，输出为 “UDP over network”。",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_headtrack, (int)(sizeof k_ch_headtrack / sizeof k_ch_headtrack[0]) },
 };
 
@@ -925,18 +925,14 @@ const char* row_idle_reason(const char* key);
 bool hudlay_theme_row(float width, bool* focused, bool* hovered);
 bool hudlay_layout_row(float width, bool* focused, bool* hovered);
 
-// The one test for "is there a row for this setting" (the page, the help box's size, the help under a
-// row). A row of its own on a page: not one the launcher keeps for itself, not part of another row
-// (GT5_SF_NO_ROW), and not one the renderer in use does nothing with (gt5_setting_hide: Vulkan, until
-// it has it). With now, also not one that can't be used right now, which is simply not shown, nothing
-// greyed out: the renderer didn't enable it (GT5_SF_NEEDS_HOST), or another setting leaves it idle
-// (row_idle_reason). Without now: every row that may come and go (the help box is sized once for all).
-bool has_row(const gt5_setting_def* d, bool now = false)
+// Is there a row for this setting now? Not for one the launcher keeps for itself, one that is part of another row
+// (GT5_SF_NO_ROW), one the renderer in use does nothing with (gt5_setting_hide), one the renderer didn't enable
+// (GT5_SF_NEEDS_HOST), or one another setting leaves idle (row_idle_reason).
+bool has_row(const gt5_setting_def* d)
 {
     if (d->page == GT5_PAGE_NONE || (d->flags & GT5_SF_NO_ROW)) return false;
     const unsigned flags = gt5_setting_flags(d->key);
     if (flags & GT5_SF_HIDDEN) return false;
-    if (!now) return true;
     if ((flags & GT5_SF_NEEDS_HOST) && !(flags & GT5_SF_ENABLED)) return false;
     return row_idle_reason(d->key) == nullptr;
 }
@@ -984,86 +980,14 @@ int step_keys()
     return dir;
 }
 
-void set_help_setting(const gt5_setting_def* d)
-{
-    snprintf(ui.help_key, sizeof ui.help_key, "%s", d->key);
-    ui.help_text[0] = 0;
-}
-void set_help_text(const char* text)
-{
-    ui.help_key[0] = 0;
-    snprintf(ui.help_text, sizeof ui.help_text, "%s", text);
-}
-
 void changed() { note_changed(); }
 
-// The menu's own help texts (the settings' are in the registry).
-const char* help_nav() { return T("Up and Down pick a page; Right, Enter or Cross goes into it.", "上下选择页面；按右、Enter 或 ✕ 进入。"); }
-const char* help_keys()
-{
-    return T("Enter or Cross on a row, then press the key you want (Esc cancels). Insert or Square adds a second key; Delete or Triangle clears the row.",
-             "在一行上按 Enter 或 ✕，然后按下想要的键（Esc 取消）。Insert 或 □ 添加第二个键；Delete 或 △ 清除该行。");
-}
+// The two map screens' keys (the settings' help is in the registry).
+const char* help_keys() { return T("Enter: set. Insert or Square: add. Delete or Triangle: clear.", "Enter：设置。Insert 或 □：添加。Delete 或 △：清除。"); }
 const char* help_wheel()
 {
-    return T("Enter or Cross on a row, then press the wheel's button, put the shifter in the gear or push the pedal down (Esc cancels). Insert or Square: none (a pedal: reversed). Delete or Triangle: as the wheel has it.",
-             "在一行上按 Enter 或 ✕，然后按下方向盘上的按钮、把排挡杆挂入该挡位或把踏板踩到底（Esc 取消）。Insert 或 □：无（踏板：反向）。Delete 或 △：按方向盘默认。");
-}
-const char* help_link(bool url)
-{
-    return url ? T("Opens the page in your web browser.", "在浏览器中打开该页面。")
-               : T("The game's log files. Add them when you report a problem.", "游戏的日志文件。报告问题时请附上。");
-}
-const char* note_unavailable() { return T("Not in this version yet.", "此版本尚不可用。"); }
-const char* note_restart() { return T("A change applies after the game restarts.", "更改在重启游戏后生效。"); }
-
-// [restartmark] When a row's change takes effect. A key in the settings registry says it there (the renderer can
-// make one live at start-up); a row of the menu's own (texture detail, car detail, the cockpit...) says it in its
-// own definition. gt5_setting_apply_of() answers "after a restart" for any key it doesn't know, so asking it about
-// the menu's own rows marked live rows as restart ones and left the real restart ones (texture detail and
-// filtering) with no mark under their label (JohnnyGusta, Discord #ideas, 5 Dec 2026).
-gt5_setting_apply row_apply(const gt5_setting_def* d)
-{
-    return gt5_settings_find(d->key) ? gt5_setting_apply_of(d->key) : d->apply;
-}
-
-// The help box's height: what the longest help any row or screen can show needs at this width, so the
-// box keeps one size while the focus moves (a box that grew and shrank would move the page under it).
-// Measured again only when the width, the text size or the language changes.
-float help_box_need(float wrap_w, float pad_y)
-{
-    static float last_w = -1.0f, last_px = -1.0f, need = 0.0f;
-    static bool last_zh = false;
-    static const gt5_lang_table* last_lang = nullptr;
-    if (wrap_w == last_w && base_px() == last_px && ui.zh == last_zh && ui.lang == last_lang) return need;
-    last_w = wrap_w; last_px = base_px(); last_zh = ui.zh; last_lang = ui.lang;
-    const float gap = ImGui::GetStyle().ItemSpacing.y;
-    float most = 0.0f;
-    ImGui::PushFont(nullptr, help_px());
-    const float note_h = ImGui::CalcTextSize(note_restart(), nullptr, false, wrap_w).y;
-    const char* own[] = { help_nav(), help_keys(), help_wheel(), help_link(true), help_link(false) };
-    for (const char* t : own) {
-        const float h = ImGui::CalcTextSize(t, nullptr, false, wrap_w).y;
-        if (h > most) most = h;
-    }
-    for (int i = 0; i < gt5_settings_count(); i++) {
-        const gt5_setting_def* d = gt5_settings_at(i);
-        if (!has_row(d)) continue;
-        float h = 0.0f;
-        if (help_of(d)) h += ImGui::CalcTextSize(help_of(d), nullptr, false, wrap_w).y + gap;
-        if (!strcmp(d->key, "LD_FRAMEGEN")) {
-            const gt5_setting_def* m = gt5_settings_find("LD_FRAMEGEN_MULT");
-            if (m && help_of(m) && has_row(m)) h += ImGui::CalcTextSize(help_of(m), nullptr, false, wrap_w).y + gap;
-        }
-        h += note_h + gap;          // "applies after a restart" or "not in this version yet": the game may say either at start-up
-        ImGui::PopFont();
-        h += ImGui::CalcTextSize(label_of(d), nullptr, false, wrap_w).y + gap;   // the label, in the body's size
-        ImGui::PushFont(nullptr, help_px());
-        if (h - gap > most) most = h - gap;
-    }
-    ImGui::PopFont();
-    need = floorf(most + pad_y * 2.0f + 1.0f);
-    return need;
+    return T("Enter: set. Insert or Square: none (pedal: reverse). Delete or Triangle: default.",
+             "Enter：设置。Insert 或 □：无（踏板：反向）。Delete 或 △：默认。");
 }
 
 // The focused item, for the tests.
@@ -1088,8 +1012,6 @@ void show_whole_row(const char* id, const ImVec2& a, const ImVec2& b)
 
 struct RowState { bool first = true; bool any_focus = false; int count = 0; };
 RowState g_rows;
-float g_help_needs = 0.0f;      // the height the help text took in the last frame
-bool g_inline_help = false;     // the focused row shows its help itself, there is no box
 int  g_scroll_restore = 0;      // [scrollmem] frames left that give the page area its remembered place again
 
 // [mousetip] A row's help for the mouse: a tooltip after the pointer has rested on the row's control for half a
@@ -1236,7 +1158,7 @@ bool fg_one_frame()
     gt5_menu_stats st;
     return stats_get(&st) && (!strncmp(st.fg_state, "NVIDIA", 6) || !strncmp(st.fg_state, "AMD", 3));
 }
-const char* fg_label(int i, void*) { return i == 2 ? T("Only in replays", "仅在回放中") : i ? T("On", "开") : T("Off", "关"); }
+const char* fg_label(int i, void*) { return i == 2 ? T("Only in replays", "仅回放") : i ? T("On", "开") : T("Off", "关"); }
 // [replayfg] the row's choice: 0 off, 1 on, 2 only while a replay is on (LD_FRAMEGEN=replay)
 int fg_choice() { return !fg_is_on() ? 0 : gt5_setting_is("LD_FRAMEGEN", "replay") ? 2 : 1; }
 bool fg_ok(int, void*) { return true; }
@@ -1305,72 +1227,72 @@ const char* row_idle_reason(const char* key)
 {
     char v[64];
     if (!strcmp(key, "LD_FRAMEGEN") || !strcmp(key, "LD_FG_METHOD") || !strcmp(key, "LD_FRAMEGEN_MULT")) {   // [hdr]
-        if (hdr_in_force()) return T("not used while HDR is on", "开启 HDR 时不使用");
+        if (hdr_in_force()) return T("not with HDR", "不能与 HDR 同用");
     }
     if (!strcmp(key, "LD_HDR_PAPER") || !strcmp(key, "LD_HDR_PEAK")) {   // [hdr]
         gt5_setting_stored("LD_HDR", v, sizeof v);
-        if (strcmp(v, "1")) return T("turn HDR on first", "请先开启 HDR");
+        if (strcmp(v, "1")) return T("HDR is off", "HDR 已关闭");
     }
     if (!strcmp(key, "LD_DLSS_PRESET")) {
         gt5_setting_stored("LD_AA", v, sizeof v);
         if (_strnicmp(v, "dlaa", 4) && _strnicmp(v, "dlss", 4))
-            return T("pick DLAA or a DLSS mode above first", "请先在上方选择 DLAA 或 DLSS 模式");
+            return T("DLAA and DLSS only", "仅限 DLAA 和 DLSS");
     } else if (!strcmp(key, "GT5_FSR_UP_VERSION")) {
         gt5_setting_stored("LD_AA", v, sizeof v);
-        if (_strnicmp(v, "fsr", 3)) return T("pick an FSR mode above first", "请先在上方选择 FSR 模式");
+        if (_strnicmp(v, "fsr", 3)) return T("FSR only", "仅限 FSR");
     } else if (!strcmp(key, "LD_DLSS_SCALE")) {
         gt5_setting_stored("LD_AA", v, sizeof v);
         if (_stricmp(v, "dlss_c"))
-            return T("only for \"DLSS: custom scale\" above", "仅用于上方的“DLSS：自定义比例”");
+            return T("DLSS: custom scale only", "仅限 DLSS：自定义比例");
     } else if (!strcmp(key, "LD_FG_METHOD")) {
-        if (!fg_is_on()) return T("turn frame generation on first", "请先开启帧生成");
+        if (!fg_is_on()) return T("frame generation is off", "帧生成已关闭");
     } else if (!strcmp(key, "LD_FRAMEGEN_MULT")) {
-        if (!fg_is_on()) return T("turn frame generation on first", "请先开启帧生成");
+        if (!fg_is_on()) return T("frame generation is off", "帧生成已关闭");
         if (fg_one_frame()) return T("2x with this generator", "此生成器为 2x");
     } else if (!strcmp(key, "PS3_WINDOW_SIZE")) {
         gt5_setting_stored("GT5_LAUNCH_WINDOW", v, sizeof v);
         if (v[0] && _stricmp(v, "windowed"))
-            return T("only in window mode", "仅在窗口模式下有效");
+            return T("window mode only", "仅限窗口模式");
     } else if (!strcmp(key, "PS3_MOUSE_STEER_SENS") || !strcmp(key, "PS3_MOUSE_STEER_CENTER")) {
         if (!gt5_setting_bool("PS3_MOUSE_STEER", 0))
-            return T("turn \"Steer with the mouse\" on first", "请先开启“用鼠标转向”");
+            return T("mouse steering is off", "鼠标转向已关闭");
     } else if (!strcmp(key, "PS3_PAD_STEER_LOCK")) {   // [padsteer] #86; [tilt] the tilt turns the same wheel
         if (!gt5_setting_bool("PS3_PAD_STEER", 0) && !gt5_setting_bool("PS3_TILT_STEER", 0))
-            return T("turn \"Steer with the stick, without delay\" on first", "请先开启“用摇杆转向，无延迟”");
+            return T("direct stick steering is off", "摇杆直接转向已关闭");
         if (gt5_setting_bool("PS3_MOUSE_STEER", 0))
-            return T("not used while the mouse steers", "鼠标转向时不使用");
+            return T("not with mouse steering", "不能与鼠标转向同用");
     } else if (!strcmp(key, "PS3_TILT_STEER_ANGLE")) {
         if (!gt5_setting_bool("PS3_TILT_STEER", 0))
-            return T("turn \"Steer by tilting the controller\" on first", "请先开启“倾斜手柄转向”");
+            return T("tilt steering is off", "体感转向已关闭");
         if (gt5_setting_bool("PS3_MOUSE_STEER", 0))
-            return T("not used while the mouse steers", "鼠标转向时不使用");
+            return T("not with mouse steering", "不能与鼠标转向同用");
     } else if (!strcmp(key, "PS3_WHEEL_RANGE") || !strcmp(key, "PS3_WHEEL_FFB") || !strcmp(key, "PS3_WHEEL_FFB_INVERT") ||
                !strcmp(key, "PS3_WHEEL_BUTTONS") || !strcmp(key, "PS3_WHEEL_MODEL")) {
         gt5_setting_stored("PS3_WHEEL", v, sizeof v);
         if (!_stricmp(v, "off") || !_stricmp(v, "0") || !_stricmp(v, "no"))
-            return T("the steering wheel is switched off above", "上方已关闭方向盘");
+            return T("steering wheel is off", "方向盘已关闭");
         if (gt5_setting_bool("PS3_MOUSE_STEER", 0))
-            return T("not used while the mouse steers", "鼠标转向时不使用");
+            return T("not with mouse steering", "不能与鼠标转向同用");
         if (gt5_setting_bool("PS3_PAD_STEER", 0) || gt5_setting_bool("PS3_TILT_STEER", 0))
-            return T("not used while the stick steers the wheel", "摇杆转向时不使用");
+            return T("not with stick or tilt steering", "不能与摇杆或体感转向同用");
     } else if (!strncmp(key, "GT5_LOOK", 8)) {
         // [look] The look is drawn by the menu's overlay pass, which the renderer leaves out on the frames frame
         // generation makes (rsx_live_draw.c, fg_real): with it always on the look never shows (Desturno). Frame
         // generation in replays only leaves races as they were.
         gt5_setting_stored("LD_FRAMEGEN", v, sizeof v);
-        if (fg_is_on() && _stricmp(v, "replay")) return T("not with frame generation", "开启帧生成时无效");
+        if (fg_is_on() && _stricmp(v, "replay")) return T("not with frame generation", "不能与帧生成同用");
     } else if (!strncmp(key, "GT5_AUTOPILOT", 13)) {    // [autopilot]
         if (gt5_autopilot_lan()) return T("not in LAN play", "局域网联机时不可用");
     } else if (!strcmp(key, "GT5_HUD_WIDE")) {          // [gamehud]
-        if (!ps3_display_wide()) return T("only with a picture wider than 16:9", "仅在画面宽于 16:9 时有效");
+        if (!ps3_display_wide()) return T("wide screens only", "仅限宽屏");
     } else if (!strcmp(key, "GT5_SPOTTER_VOLUME")) {    // [spotter]
         gt5_setting_str("GT5_SPOTTER", v, sizeof v);
-        if (!v[0] || !strcmp(v, "0")) return T("turn the spotter on first", "请先开启语音提示");
+        if (!v[0] || !strcmp(v, "0")) return T("spotter is off", "语音提示已关闭");
     } else if (!strncmp(key, "GT5_HUD_RADAR_", 14)) {   // [radar] its other rows with it off, the own place's without it
         if (!gt5_setting_bool("GT5_HUD_RADAR", 0))
-            return T("turn the radar on first", "请先开启雷达");
+            return T("radar is off", "雷达已关闭");
         if ((!strcmp(key, "GT5_HUD_RADAR_X") || !strcmp(key, "GT5_HUD_RADAR_Y")) && !radar_own_place())
-            return T("only for \"Own place\" above", "仅用于上方的“自定义位置”");
+            return T("custom position only", "仅限自定义位置");
     }
     return nullptr;
 }
@@ -1385,7 +1307,7 @@ void status_line(const gt5_setting_def* d, bool unavailable, const char* idle, f
         if (d->apply != GT5_APPLY_RESTART) return;
         ImGui::PushFont(nullptr, small_px());
         ImGui::PushTextWrapPos(wrap_x);
-        ImGui::TextColored(kNext, "%s", T("applies after a restart", "重启游戏后生效"));
+        ImGui::TextColored(kDim, "%s", T("needs a restart", "需要重启游戏"));
         ImGui::PopTextWrapPos();
         ImGui::PopFont();
         return;
@@ -1398,23 +1320,17 @@ void status_line(const gt5_setting_def* d, bool unavailable, const char* idle, f
     const char* text = nullptr;
     const char* text2 = nullptr;
     ImVec4 col = kDim;
-    if (unavailable && aa_row) { text = st.aa_state; col = kNext; text2 = T("add NVIDIA DLSS or AMD FSR in the launcher first", "请先在启动器中添加 NVIDIA DLSS 或 AMD FSR"); }
-    else if (unavailable) text = T("not in this version yet", "此版本尚不可用");
+    if (unavailable && aa_row) { text = st.aa_state; col = kNext; text2 = T("add it in the launcher", "请在启动器中添加"); }
+    else if (unavailable) text = T("not available", "不可用");
     else if (idle) text = idle;
-    else if (!strcmp(d->key, "GT5_SPEED") && gt5_setting_is("GT5_SPEED", "30") && !fg_is_on()) {
-        // [fps30] 30 with frame generation off: where to fill it back up to 60 (only where that row is shown).
-        const gt5_setting_def* fg = gt5_settings_find("LD_FRAMEGEN");
-        if (fg && has_row(fg, true))
-            text = T("frame generation (Display page) can show 60 again", "“画面”页的帧生成可让屏幕重新显示 60 帧");
-    }
     else if (!strcmp(d->key, "LD_FRAMEGEN") && have && st.fg_state[0]) { text = st.fg_state; col = kLive; }   // what is made and shown now, or why not
     else if (aa_row) {
         char cur[32];
         gt5_setting_stored("LD_AA", cur, sizeof cur);
         if (cur[0]) { text = st.aa_state; col = kLive; }    // "DLAA, 2304x972" / "not in this frame (menu or 2D)"
     }
-    else if (gt5_setting_pending_restart(d->key)) { text = T("restart the game to apply", "请重启游戏以应用"); col = kNext; }
-    else if (gt5_setting_apply_of(d->key) != GT5_APPLY_LIVE) text = T("applies after a restart", "重启游戏后生效");
+    else if (gt5_setting_pending_restart(d->key)) { text = T("restart to apply", "重启游戏后生效"); col = kNext; }
+    else if (gt5_setting_apply_of(d->key) != GT5_APPLY_LIVE) text = T("needs a restart", "需要重启游戏");
     if (!text) return;
     ImGui::PushFont(nullptr, small_px());
     ImGui::PushTextWrapPos(wrap_x);
@@ -1443,13 +1359,13 @@ bool value_button(const char* text, float w, const ImVec4* colour = nullptr, boo
     return pressed;
 }
 
-void setting_row(const gt5_setting_def* d, const PadEdges& pad)
+void draw_row(const gt5_setting_def* d, const PadEdges& pad)
 {
     ImGui::PushID(d->key);
     const unsigned flags = gt5_setting_flags(d->key);
     const bool unavailable = (flags & GT5_SF_NEEDS_HOST) && !(flags & GT5_SF_ENABLED);
     const char* idle = unavailable ? nullptr : row_idle_reason(d->key);
-    // A row that can't be used right now never gets here: the page asks has_row(d, true) first.
+    // A row that can't be used right now never gets here: the page asks has_row first.
     const float label_w = g_row.label_w, widget_w = g_row.widget_w;
     const float spacing_y = ImGui::GetStyle().ItemSpacing.y;
     ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -1483,6 +1399,11 @@ void setting_row(const gt5_setting_def* d, const PadEdges& pad)
     bool focused = false, hovered = false;
     char cur[1200];
     gt5_setting_stored(d->key, cur, sizeof cur);
+    if (!cur[0] && d->type == GT5_SET_CHOICE && d->def && d->def[0]) {   // not set, and no choice for that: the default
+        bool none = false;
+        for (int i = 0; i < d->n_choices; i++) none = none || !d->choices[i].value[0];
+        if (!none) snprintf(cur, sizeof cur, "%s", d->def);
+    }
 
     if (unavailable) {
         // Still a place the focus can rest on, so its help can be read with a controller.
@@ -1643,30 +1564,21 @@ void setting_row(const gt5_setting_def* d, const PadEdges& pad)
     }
     }
     const ImVec2 item_max = ImGui::GetItemRectMax();
-    if (focused) { g_rows.any_focus = true; set_help_setting(d); note_focus(d->key); }
-    else if (hovered && !ui.keyboard_last) set_help_setting(d);
-    // [freecam] a row of the menu's own (not in the registry): its help as plain text
-    if ((focused || (hovered && !ui.keyboard_last)) && !gt5_settings_find(d->key))
-        set_help_text(help_of(d) ? help_of(d) : "");
+    if (focused) { g_rows.any_focus = true; note_focus(d->key); }
     float bottom = label_bottom > item_max.y ? label_bottom : item_max.y;
 
-    // In a low window there is no box for the help under the page: the row with the focus shows its
-    // help itself, under its label and value.
+    // The row with the focus shows its help, a few words, under its label and value.
     // (Whether it waits for a restart, or isn't there yet, the small line under the label says.)
     // [mousetip] Only while the keyboard or a pad moves the focus. With the mouse, the help appeared under the row a
     // click had just focused and left the row focused before it, so the rows moved while the button was down and
     // the click landed on something else, or on the help (JohnnyGusta: half the clicks needed a second one). The
     // mouse gets the help as a tooltip.
     if (!ui.keyboard_last && hovered && help_of(d) && !ImGui::IsAnyItemActive()) mouse_help_tip(d->key, help_of(d));
-    if (g_inline_help && focused && ui.keyboard_last && help_of(d)) {
+    if (focused && ui.keyboard_last && help_of(d)) {
         ImGui::SetCursorScreenPos(ImVec2(at_screen.x, bottom + S(6)));
         ImGui::PushFont(nullptr, help_px());
         ImGui::PushTextWrapPos(at.x + g_row.full);
         ImGui::TextColored(kDim, "%s", help_of(d));
-        if (!strcmp(d->key, "LD_FRAMEGEN")) {
-            const gt5_setting_def* m = gt5_settings_find("LD_FRAMEGEN_MULT");
-            if (m && help_of(m) && has_row(m)) ImGui::TextColored(kDim, "%s", help_of(m));
-        }
         ImGui::PopTextWrapPos();
         ImGui::PopFont();
         if (ImGui::GetItemRectMax().y > bottom) bottom = ImGui::GetItemRectMax().y;
@@ -1698,8 +1610,8 @@ void stats_lines(const gt5_menu_stats& st, bool compact)
     if (st.made_fps >= 0 && (st.made_fps > 0.5f || !compact)) ADD(T("Made %.0f", "生成 %.0f"), st.made_fps);
     if (n) ImGui::TextUnformatted(line);
     n = 0; line[0] = 0;
-    if (st.cpu_cores >= 0) ADD(T("CPU %.1f cores busy", "CPU 占用 %.1f 核"), st.cpu_cores);
-    if (st.gpu_ms >= 0) ADD(T("GPU %.1f ms a frame", "GPU 每帧 %.1f 毫秒"), st.gpu_ms);
+    if (st.cpu_cores >= 0) ADD(T("CPU %.1f cores", "CPU %.1f 核"), st.cpu_cores);
+    if (st.gpu_ms >= 0) ADD(T("GPU %.1f ms", "GPU %.1f 毫秒"), st.gpu_ms);
     if (n) ImGui::TextUnformatted(line);
     if (compact) return;
     n = 0; line[0] = 0;
@@ -1712,10 +1624,10 @@ void stats_lines(const gt5_menu_stats& st, bool compact)
     cpuline::Numbers c;
     if (gt5_cpuline_get(&c)) {
         n = 0; line[0] = 0;
-        if (c.pc_pct >= 0) ADD(T("Whole PC %.0f%% busy", "整机处理器占用 %.0f%%"), c.pc_pct);
+        if (c.pc_pct >= 0) ADD(T("PC %.0f%%", "整机 %.0f%%"), c.pc_pct);
         if (c.ghz > 0) ADD(T("Clock %.1f GHz", "频率 %.1f GHz"), c.ghz);
         if (c.zones && c.zone_moved) ADD(T("Thermal zone %.0f C", "温度区 %.0f C"), c.zone_c);
-        if (c.passive_pct >= 0 && c.passive_pct < 99.5f) ADD(T("Held to %.0f%% for heat", "因发热限制在 %.0f%%"), c.passive_pct);
+        if (c.passive_pct >= 0 && c.passive_pct < 99.5f) ADD(T("Heat limit %.0f%%", "发热限制 %.0f%%"), c.passive_pct);
         if (n) ImGui::TextColored(kDim, "%s", line);
     }
     #undef ADD
@@ -1730,7 +1642,7 @@ void readout_block()
     ImGui::BeginChild("##readout", ImVec2(0, 0), ImGuiChildFlags_AlwaysUseWindowPadding | ImGuiChildFlags_AutoResizeY,
                       ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoScrollbar);
     if (!have) {
-        ImGui::TextColored(kDim, "%s", T("No numbers from the game yet.", "游戏尚未提供数据。"));
+        ImGui::TextColored(kDim, "%s", T("No data yet.", "暂无数据。"));
     } else {
         // The graph beside the numbers when there is room for both, else the numbers alone.
         const float avail = ImGui::GetContentRegionAvail().x;
@@ -1750,7 +1662,7 @@ void readout_block()
             ImGui::PushStyleColor(ImGuiCol_PlotLines, kLive);
             ImGui::PushStyleColor(ImGuiCol_FrameBg, kNav);
             ImGui::PushFont(nullptr, small_px());
-            ImGui::PlotLines("##fps", ui.fps_hist, ui.fps_n, 0, T("game frames a second", "游戏帧率"), 0.0f, top * 1.1f,
+            ImGui::PlotLines("##fps", ui.fps_hist, ui.fps_n, 0, T("game fps", "游戏帧率"), 0.0f, top * 1.1f,
                              ImVec2(plot_w, h > base_px() * 2.5f ? h : base_px() * 2.5f));
             ImGui::PopFont();
             ImGui::PopStyleColor(2);
@@ -1800,97 +1712,249 @@ void pending_note()
     if (!n) return;
     ImGui::Dummy(ImVec2(0, S(4)));
     ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(kNext, "%s %s", T("Restart the game to apply:", "重启游戏后生效："), list);
+    ImGui::TextColored(kNext, "%s %s", T("Restart to apply:", "重启游戏后生效："), list);
     ImGui::PopTextWrapPos();
+}
+
+// ---- [more] which rows a page shows, in what order, and which of them wait under its one "More" ----------------------
+// A page's rows are first collected (page_rows: what this build, renderer and game version have), then shown in the
+// order below: the first ones always, those after "" only while the page's More is open (GT5_MENU_MORE in
+// settings.bat remembers it: the pages' names with commas). "#" is a small heading over the rows that follow it. The
+// launcher's pages are parted the same way. A row that isn't listed comes last, under More.
+const char* const k_order[GT5_PAGE_COUNT] = {
+    /* Display */
+    "LD_RES_TARGET LD_AA GT5_FSR_UP_VERSION LD_DLSS_SCALE LD_SHADOWS LD_FRAMEGEN LD_FG_METHOD LD_FRAMEGEN_MULT LD_PRESENT_SYNC "
+    "GT5_LAUNCH_WINDOW PS3_WINDOW_SIZE PS3_ASPECT LD_HDR LD_HDR_PAPER LD_HDR_PEAK GT5_OSD - "
+    "GT5_RENDERER LD_DLSS_PRESET LD_REFLECTIONS PS3_SHADOW_REACH PS3_TRACK_SHADOWS PS3_SUN_GLARE LD_SHADERS LD_FILL "
+    "#colours GT5_LOOK GT5_LOOK_COLOUR GT5_LOOK_CONTRAST GT5_LOOK_BRIGHT GT5_LOOK_WARM GT5_LOOK_PIXELS GT5_LOOK_GRAIN "
+    "GT5_LOOK_VIGNETTE GT5_LOOK_SHARPEN GT5_LOOK_LUT GT5_LOOK_LUT_MIX GT5_LOOK_FILE",
+    /* Performance: More as the launcher's Detail page has it */
+    "GT5_SPEED GT5_DETAIL GT5_AUTO_DETAIL PS3_RACE_CARS GT5_COOL - "
+    "GT5_BSPEC_LIGHT GT5_MENU_FPS GT5_BACKGROUND PS3_CAR_DETAIL PS3_WORLD_DETAIL PS3_DETAIL_DIST PS3_SHADOW_DIST "
+    "PS3_SHADOW_CASCADES PS3_LIGHT_SHADOWS PS3_SHADOW_RATE PS3_SHADOW_FAR_RATE PS3_ENVMAP_RATE PS3_WORLD_ROUGHEST "
+    "PS3_NO_MIRROR PS3_NO_CROWD PS3_NO_WINDOW_FX PS3_NO_INTERIOR PS3_CAR_NO_SHADOW PS3_CAR_SHADOW_NEAR PS3_CAR_SHADOW_DIST "
+    "PS3_CAR_SHADOW_ROUGH PS3_CAR_SHADOW_FADE PS3_CAR_NO_REFLECT LD_TEX_DETAIL LD_TEX_FILTER",
+    /* Controls */
+    "PAD_TRIGGERS PAD_RUMBLE_STRENGTH GT5_BUTTON_SYMBOLS PS3_KEYS PS3_WHEEL PS3_WHEEL_RANGE PS3_WHEEL_FFB PS3_WHEEL_BUTTONS - "
+    "GT5_MENU_KEY GT5_MENU_PAD PAD_RUMBLE_BOTH PAD_DS_TRIGGERS PAD_BACKGROUND PAD_CURSOR_CLIP GT5_CURSOR_HIDE "
+    "PS3_WHEEL_FFB_INVERT PS3_WHEEL_MODEL PS3_WHEEL_PEDAL_DEADZONE PS3_MOUSE_STEER PS3_MOUSE_STEER_SENS PS3_MOUSE_STEER_CENTER "
+    "PS3_PAD_STEER PS3_PAD_STEER_LOCK PS3_TILT_STEER PS3_TILT_STEER_ANGLE",
+    /* Game */
+    "PS3_COCKPIT_FOV PS3_OUTSIDE_FOV GT5_HUD_RADAR GT5_HUD_LAYOUT GT5_HUD_HIDDEN GT5_FREECAM GT5_AUTOPILOT PS3_LANG "
+    "GT5_MENU_LANG GT5_MENU_SCALE - "
+    "GT5_UNIT_POWER GT5_UNIT_TORQUE PS3_SKIP_INTRO GT5_AUTOPILOT_KEY GT5_TELEMETRY "
+    "#camera PS3_CHASE_DIST PS3_CHASE_HEIGHT GT5_ORBIT_CAM PS3_COCKPIT_SEAT PS3_COCKPIT_HEIGHT PS3_COCKPIT_HEAD "
+    "PS3_COCKPIT_LEVEL PS3_COCKPIT_LOOK PS3_HEADTRACK GT5_FREECAM_KEY GT5_CAMERA_PATH_SECS "
+    "#hud GT5_HUD_THEME GT5_HUD_METER GT5_HUD_WIDE GT5_HUD_INPUTS GT5_HUD_DELTA GT5_HUD_SECTORS GT5_HUD_FUEL GT5_HUD_DRIFT "
+    "GT5_HUD_RADAR_STYLE GT5_HUD_RADAR_RANGE GT5_HUD_RADAR_SIZE GT5_HUD_RADAR_POS GT5_HUD_RADAR_X GT5_HUD_RADAR_Y "
+    "GT5_SPOTTER GT5_SPOTTER_VOLUME "
+    "#photos GT5_PHOTO_APERTURE GT5_PHOTO_SAMPLES GT5_PHOTO_CROP GT5_PHOTO_BORDER GT5_PHOTO_CAPTION",
+    /* Sound */
+    "GT5_VOLUME GT5_MUTE_BACKGROUND PS3_AUDIO_CHANNELS -",
+    /* About */
+    "",
+};
+const char* const k_page_id[GT5_PAGE_COUNT] = { "display", "performance", "controls", "game", "sound", "about" };
+const char* group_name(const char* id)
+{
+    return !strcmp(id, "colours") ? T("Colours", "色彩") : !strcmp(id, "camera") ? T("Camera", "镜头")
+         : !strcmp(id, "hud") ? T("HUD", "比赛 HUD") : T("Photos", "照片");
+}
+
+bool more_open(int page)
+{
+    char v[96];
+    gt5_setting_str("GT5_MENU_MORE", v, sizeof v);
+    const size_t n = strlen(k_page_id[page]);
+    for (const char* p = v; (p = strstr(p, k_page_id[page])) != nullptr; p += n)
+        if ((p == v || p[-1] == ',') && (!p[n] || p[n] == ',')) return true;
+    return false;
+}
+void more_set(int page, bool open)
+{
+    char out[96];
+    size_t n = 0;
+    out[0] = 0;
+    for (int p = 0; p < GT5_PAGE_COUNT; p++)
+        if (p == page ? open : more_open(p)) n += (size_t)snprintf(out + n, sizeof out - n, "%s%s", n ? "," : "", k_page_id[p]);
+    gt5_setting_set("GT5_MENU_MORE", out);
+    changed();
+}
+
+const gt5_setting_def* g_page_row[160];
+int g_page_rows = 0;
+void setting_row(const gt5_setting_def* d, const PadEdges&)
+{
+    if (g_page_rows < (int)(sizeof g_page_row / sizeof g_page_row[0])) g_page_row[g_page_rows++] = d;
+}
+
+// Every row this page has now, in no order.
+void page_rows(int page, const PadEdges& pad)
+{
+    for (int i = 0; i < gt5_settings_count(); i++) {
+        const gt5_setting_def* d = gt5_settings_at(i);
+        if (d->page == page && has_row(d)) setting_row(d, pad);
+    }
+    if (page == GT5_PAGE_DISPLAY && core_look_ok())           // [look]
+        for (const gt5_setting_def& d : k_look_rows) setting_row(&d, pad);
+    wlook_rows(page, 0, setting_row, pad);                    // [wlook] grain, corners, sharpen, colour table, saved look
+    wlook_rows(page, 1, setting_row, pad);                    // sun glare, shadow reach (Display), drift (Game), shadow fade (Performance)
+    if (page == GT5_PAGE_PERFORMANCE) {
+        setting_row(&k_detail_row, pad);                                                  // [detail]
+        if (gt5_governor_found()) setting_row(&k_auto_detail_row, pad);                   // [gov]
+        if (gt5_bspeclight_found()) setting_row(&k_bspec_light_row, pad);                 // [bspec-light]
+        setting_row(&k_cool_rows[0], pad);                                                // [cool]
+        if (gt5_idlerate_menu_found()) setting_row(&k_cool_rows[1], pad);
+        setting_row(&k_cool_rows[2], pad);
+        if (gt5_car_detail_found()) setting_row(&k_car_detail_row, pad);                  // [carlod]
+        if (gt5_world_detail_found()) setting_row(&k_world_detail_row, pad);              // [world]
+        if (gt5_car_detail_found()) setting_row(&k_detail_dist_row, pad);                 // [dist]
+        if (gt5_world_shadow_found() & 1)                                                 // [world]
+            for (int i = 0; i < 4; i++)
+                if (i < 3 || (gt5_world_shadow_found() & 2)) setting_row(&k_world_rows[i], pad);
+        setting_row(&k_race_rows[0], pad);                                                // [race]
+        if (gt5_mirror_found()) setting_row(&k_race_rows[1], pad);
+        if (gt5_skip_found() & 1) setting_row(&k_race_rows[2], pad);
+        if (gt5_skip_found() & 2) setting_row(&k_race_rows[3], pad);
+        if (gt5_envshadow_found() & 1) setting_row(&k_rate_rows[0], pad);                 // [rates]
+        if (gt5_envshadow_found() & 8) setting_row(&k_far_rate_row, pad);                 // [far]
+        if (gt5_envshadow_found() & 4) setting_row(&k_rate_rows[1], pad);
+        if (gt5_interior_found()) setting_row(&k_rate_rows[2], pad);
+        for (int i = 0; i < 2; i++)                                                       // [carpass]
+            if (gt5_car_passes_found() & (1 << i)) setting_row(&k_car_pass_rows[i], pad);
+        if ((gt5_car_passes_found() & 1) && gt5_carshadow_found())                        // [near]
+            for (const gt5_setting_def& r : k_car_shadow_rows) setting_row(&r, pad);
+        if (gt5_car_shadow_rough_found()) setting_row(&k_car_rough_row, pad);             // [rough]
+        for (const gt5_setting_def& d : k_tex_rows) setting_row(&d, pad);                 // [texlow]
+    }
+    if (page == GT5_PAGE_GAME) {
+        if (gt5_units_found()) for (const gt5_setting_def& r : k_unit_rows) setting_row(&r, pad);              // [units]
+        if (gt5_outside_fov_found()) setting_row(&k_outside_fov_row, pad);                                     // [outfov]
+        if (gt5_chasecam_found()) for (const gt5_setting_def& r : k_chase_rows) setting_row(&r, pad);          // [chasecam]
+        if (gt5_orbit_found()) setting_row(&k_orbit_row, pad);                                                 // [orbit]
+        if (gt5_cockpit_steady_found()) for (const gt5_setting_def& r : k_cockpit_steady_rows) setting_row(&r, pad);   // [csteady]
+        if (gt5_freecam_found()) {                            // [freecam] [photo] [campath] and what the free camera can do
+            for (const gt5_setting_def& d : k_freecam_rows) setting_row(&d, pad);
+            int n = 0;
+            const gt5_setting_def* r = photo_rows(&n);
+            for (int i = 0; i < n; i++) setting_row(&r[i], pad);
+            r = campath_rows(&n);
+            for (int i = 0; i < n; i++) setting_row(&r[i], pad);
+        }
+        if (gt5_autopilot_found()) for (const gt5_setting_def& d : k_autopilot_rows) setting_row(&d, pad);     // [autopilot]
+        setting_row(&k_hud_row, pad);                                                                          // [hudoff]
+        for (int i = 0; i < 2; i++)                                                                            // [gamehud]
+            if (gt5_hud_found() & (1 << i)) setting_row(&k_gamehud_rows[i], pad);
+        for (const gt5_setting_def& d : k_hudlay_rows) setting_row(&d, pad);                                   // [hudlay]
+        if (gt5_telemetry_found()) {                                                                           // [carhud]
+            for (const gt5_setting_def& d : k_carhud_rows) setting_row(&d, pad);
+            for (const gt5_setting_def& d : k_laps_rows) setting_row(&d, pad);
+        }
+        if (gt5_radar_found()) {                                                          // [radar] [spotter] one not in use now is left out
+            for (const gt5_setting_def& d : k_radar_rows) if (!row_idle_reason(d.key)) setting_row(&d, pad);
+            for (const gt5_setting_def& d : k_spotter_rows) if (!row_idle_reason(d.key)) setting_row(&d, pad);
+        }
+    }
+}
+
+// The switch over the rest: Enter, Cross or a click turns it over, Right opens, Left closes. changed_n: how many of the
+// rows under it are not at their default.
+void more_row(int page, bool open, int changed_n)
+{
+    ImGui::PushID("more");
+    ImGui::Dummy(ImVec2(0, S(2)));
+    take_focus_if_asked("more");
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    const float h = ImGui::GetFrameHeight(), b = base_px();
+    bool pressed = ImGui::InvisibleButton("##m", ImVec2(g_row.full, h), ImGuiButtonFlags_EnableNav);
+    const bool focused = ImGui::IsItemFocused(), hovered = ImGui::IsItemHovered();
+    if (focused) {
+        const int dir = step_keys();
+        if (dir && (dir > 0) != open) pressed = true;
+        g_rows.any_focus = true;
+        note_focus("more");
+        show_whole_row("more", ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
+    }
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    if (focused || (hovered && !ui.keyboard_last))
+        dl->AddRectFilled(ImVec2(p.x - S(8), p.y), ImVec2(p.x + g_row.full + S(4), p.y + h), ImGui::GetColorU32(kRowHot), S(6));
+    const float cy = floorf(p.y + h * 0.5f), r = floorf(b * 0.26f), cx = p.x + r + S(2);
+    if (open) dl->AddTriangleFilled(ImVec2(cx - r, cy - r * 0.6f), ImVec2(cx + r, cy - r * 0.6f), ImVec2(cx, cy + r * 0.8f), ImGui::GetColorU32(kDim));
+    else dl->AddTriangleFilled(ImVec2(cx - r * 0.6f, cy - r), ImVec2(cx + r * 0.8f, cy), ImVec2(cx - r * 0.6f, cy + r), ImGui::GetColorU32(kDim));
+    const float ty = floorf(cy - ImGui::GetTextLineHeight() * 0.5f), tx = cx + r + S(12);
+    const char* text = T("More", "更多");
+    dl->AddText(ImVec2(tx, ty), ImGui::GetColorU32(kText), text);
+    if (changed_n > 0) {
+        char n[48];
+        snprintf(n, sizeof n, T("%d changed", "已更改 %d 项"), changed_n);
+        dl->AddText(ImVec2(tx + ImGui::CalcTextSize(text).x + S(18), ty), ImGui::GetColorU32(kDim), n);
+    }
+    ImGui::Dummy(ImVec2(0, S(2)));
+    ImGui::PopID();
+    if (pressed) more_set(page, !open);
+}
+
+bool at_default(const gt5_setting_def* d)
+{
+    char v[1200];
+    gt5_setting_stored(d->key, v, sizeof v);
+    return !v[0] || !strcmp(v, d->def ? d->def : "");
 }
 
 void settings_page(int page, const PadEdges& pad)
 {
     if (g_show_heading) heading(page_name(page));     // in a low window the page list says which page it is
-    if (page == GT5_PAGE_PERFORMANCE) readout_block();
-    if (page == GT5_PAGE_PERFORMANCE) detail_follow();            // [detail]
+    if (page == GT5_PAGE_PERFORMANCE) { readout_block(); detail_follow(); }   // [detail]
     plan_rows();
-    for (int i = 0; i < gt5_settings_count(); i++) {
-        const gt5_setting_def* d = gt5_settings_at(i);
-        if (d->page != page || !has_row(d, true)) continue;
-        setting_row(d, pad);
-        if (!strcmp(d->key, "PS3_LANG") && gt5_units_found())                // [units] the language picks them if not set
-            for (const gt5_setting_def& r : k_unit_rows) setting_row(&r, pad);
-        if (!strcmp(d->key, "PS3_COCKPIT_FOV") && gt5_outside_fov_found())   // [outfov] next to the cockpit's
-            setting_row(&k_outside_fov_row, pad);
-        if (!strcmp(d->key, "PS3_COCKPIT_FOV") && gt5_chasecam_found())      // [chasecam] under the outside views'
-            for (const gt5_setting_def& r : k_chase_rows) setting_row(&r, pad);
-        if (!strcmp(d->key, "PS3_COCKPIT_FOV") && gt5_orbit_found())         // [orbit] under the chase view's
-            setting_row(&k_orbit_row, pad);
-        if (!strcmp(d->key, "PS3_COCKPIT_HEIGHT") && gt5_cockpit_steady_found())   // [csteady]
-            for (const gt5_setting_def& r : k_cockpit_steady_rows) setting_row(&r, pad);
+    g_page_rows = 0;
+    page_rows(page, pad);
+
+    // the rows in the page's order: main[0..n_main), then under More, each with the heading it comes under
+    const gt5_setting_def* row[sizeof g_page_row / sizeof g_page_row[0]];
+    const char* group[sizeof g_page_row / sizeof g_page_row[0]];
+    static char heads[8][16];
+    int n = 0, n_main = -1, n_heads = 0;
+    const char* head = nullptr;
+    bool used[sizeof g_page_row / sizeof g_page_row[0]] = {};
+    for (const char* p = k_order[page]; *p; ) {
+        const char* e = strchr(p, ' ');
+        const size_t len = e ? (size_t)(e - p) : strlen(p);
+        if (*p == '-') n_main = n;
+        else if (*p == '#') {
+            snprintf(heads[n_heads], sizeof heads[0], "%.*s", (int)len - 1, p + 1);
+            head = heads[n_heads++];
+        } else
+            for (int i = 0; i < g_page_rows; i++)
+                if (!used[i] && strlen(g_page_row[i]->key) == len && !strncmp(g_page_row[i]->key, p, len)) {
+                    used[i] = true; row[n] = g_page_row[i]; group[n++] = head;
+                }
+        p += len + (e ? 1 : 0);
     }
-    if (page == GT5_PAGE_GAME && gt5_freecam_found())        // [freecam]
-        for (const gt5_setting_def& d : k_freecam_rows) setting_row(&d, pad);
-    if (page == GT5_PAGE_GAME && gt5_freecam_found()) {      // [photo] [campath] what the free camera can do
-        int n = 0;
-        const gt5_setting_def* r = photo_rows(&n);
-        for (int i = 0; i < n; i++) setting_row(&r[i], pad);
-        r = campath_rows(&n);
-        for (int i = 0; i < n; i++) setting_row(&r[i], pad);
-    }
-    if (page == GT5_PAGE_GAME && gt5_autopilot_found())      // [autopilot]
-        for (const gt5_setting_def& d : k_autopilot_rows) setting_row(&d, pad);
-    if (page == GT5_PAGE_GAME) setting_row(&k_hud_row, pad);  // [hudoff]
-    if (page == GT5_PAGE_GAME)                                // [gamehud]
-        for (int i = 0; i < 2; i++)
-            if (gt5_hud_found() & (1 << i)) setting_row(&k_gamehud_rows[i], pad);
-    if (page == GT5_PAGE_GAME)                                // [hudlay] the port's own pieces can be placed everywhere
-        for (const gt5_setting_def& d : k_hudlay_rows) setting_row(&d, pad);
-    if (page == GT5_PAGE_GAME && gt5_telemetry_found()) {     // [carhud]
-        for (const gt5_setting_def& d : k_carhud_rows) setting_row(&d, pad);
-        for (const gt5_setting_def& d : k_laps_rows) setting_row(&d, pad);   // [hudlay]
-    }
-    if (page == GT5_PAGE_GAME && gt5_radar_found()) {         // [radar] a row not in use now is left out
-        for (const gt5_setting_def& d : k_radar_rows) if (!row_idle_reason(d.key)) setting_row(&d, pad);
-        for (const gt5_setting_def& d : k_spotter_rows) if (!row_idle_reason(d.key)) setting_row(&d, pad);   // [spotter]
-    }
-    if (page == GT5_PAGE_DISPLAY && core_look_ok())           // [look]
-        for (const gt5_setting_def& d : k_look_rows) setting_row(&d, pad);
-    wlook_rows(page, 0, setting_row, pad);                        // [wlook] grain, corners, sharpen, colour table, saved look
-    if (page == GT5_PAGE_DISPLAY)                                 // [texlow]
-        for (const gt5_setting_def& d : k_tex_rows) setting_row(&d, pad);
-    if (page == GT5_PAGE_PERFORMANCE) setting_row(&k_detail_row, pad);   // [detail]
-    if (page == GT5_PAGE_PERFORMANCE && gt5_governor_found())   // [gov]
-        setting_row(&k_auto_detail_row, pad);
-    if (page == GT5_PAGE_PERFORMANCE && gt5_bspeclight_found())   // [bspec-light]
-        setting_row(&k_bspec_light_row, pad);
-    if (page == GT5_PAGE_PERFORMANCE) {                           // [cool] Run cooler, Menu frame rate, background
-        setting_row(&k_cool_rows[0], pad);
-        if (gt5_idlerate_menu_found()) setting_row(&k_cool_rows[1], pad);
-        setting_row(&k_cool_rows[2], pad);
-    }
-    if (page == GT5_PAGE_PERFORMANCE && gt5_car_detail_found())   // [carlod]
-        setting_row(&k_car_detail_row, pad);
-    if (page == GT5_PAGE_PERFORMANCE && gt5_world_detail_found()) // [world]
-        setting_row(&k_world_detail_row, pad);
-    if (page == GT5_PAGE_PERFORMANCE && gt5_car_detail_found()) setting_row(&k_detail_dist_row, pad);   // [dist]
-    if (page == GT5_PAGE_PERFORMANCE && (gt5_world_shadow_found() & 1))   // [world]
-        for (int i = 0; i < 4; i++)
-            if (i < 3 || (gt5_world_shadow_found() & 2)) setting_row(&k_world_rows[i], pad);
-    if (page == GT5_PAGE_PERFORMANCE) {                           // [race]
-        setting_row(&k_race_rows[0], pad);
-        if (gt5_mirror_found()) setting_row(&k_race_rows[1], pad);
-        if (gt5_skip_found() & 1) setting_row(&k_race_rows[2], pad);
-        if (gt5_skip_found() & 2) setting_row(&k_race_rows[3], pad);
-        if (gt5_envshadow_found() & 1) setting_row(&k_rate_rows[0], pad);   // [rates]
-        if (gt5_envshadow_found() & 8) setting_row(&k_far_rate_row, pad);    // [far] under "Sun shadows redrawn"
-        if (gt5_envshadow_found() & 4) setting_row(&k_rate_rows[1], pad);
-        if (gt5_interior_found()) setting_row(&k_rate_rows[2], pad);
-    }
-    if (page == GT5_PAGE_PERFORMANCE)                             // [carpass]
-        for (int i = 0; i < 2; i++) {
-            if (gt5_car_passes_found() & (1 << i)) setting_row(&k_car_pass_rows[i], pad);
-            if (i == 0 && (gt5_car_passes_found() & 1) && gt5_carshadow_found())   // [near] under "Cars cast no shadows"
-                for (const gt5_setting_def& r : k_car_shadow_rows) setting_row(&r, pad);
-            if (i == 0 && gt5_car_shadow_rough_found()) setting_row(&k_car_rough_row, pad);   // [rough]
+    if (n_main < 0) n_main = n;
+    for (int i = 0; i < g_page_rows; i++) if (!used[i]) { row[n] = g_page_row[i]; group[n++] = nullptr; }
+
+    for (int i = 0; i < n_main; i++) draw_row(row[i], pad);
+    if (n > n_main) {
+        bool open = more_open(page);
+        int changed_n = 0;
+        for (int i = n_main; i < n; i++) {
+            if (!at_default(row[i])) changed_n++;
+            if (!open && ui.focus_key[0] && !strcmp(ui.focus_key, row[i]->key)) { more_set(page, true); open = true; }   // asked for by name
         }
-    wlook_rows(page, 1, setting_row, pad);   // [wlook] sun glare, shadow reach (Display), drift (Game), shadow fade (Performance)
+        more_row(page, open, changed_n);
+        g_rows.count = 0;                              // no line right under the switch
+        head = nullptr;
+        for (int i = n_main; open && i < n; i++) {
+            if (group[i] && group[i] != head) {
+                head = group[i];
+                ImGui::Dummy(ImVec2(0, S(4)));
+                ImGui::TextColored(kDim, "%s", group_name(head));
+                ImGui::Dummy(ImVec2(0, S(2)));
+                g_rows.count = 0;
+            }
+            draw_row(row[i], pad);
+        }
+    }
     pending_note();
 }
 
@@ -1906,7 +1970,6 @@ void link_button(const char* text, const char* url, float w)
         g_rows.any_focus = true;
         note_focus(text);
         show_whole_row(text, ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
-        set_help_text(help_link(url != nullptr));
     }
 }
 
@@ -1916,27 +1979,24 @@ void about_page()
     ImGui::PushFont(nullptr, base_px() * 1.3f);
     ImGui::TextUnformatted(title_text());
     ImGui::PopFont();
-    ImGui::TextColored(kDim, "%s", T("PC recompilation", "PC 重编译版"));                               // (launcher) subtitle
     ImGui::Dummy(ImVec2(0, S(8)));
     ImGui::PushTextWrapPos(0.0f);
     ImGui::Text("%s:  %s", T("Version", "版本"), version_text()[0] ? version_text() : T("development build", "开发版本"));   // (launcher) version, devbuild
     gt5_menu_stats st;
     if (stats_get(&st) && st.gpu_name[0]) ImGui::Text("%s:  %s", T("Graphics card", "显卡"), st.gpu_name);
     ImGui::Dummy(ImVec2(0, S(10)));
-    ImGui::TextUnformatted(T("An unofficial PC port of Gran Turismo 5 made by static recompilation. It needs your own copy of the game; nothing from the game is distributed.",
-                             "通过静态重编译制作的非官方《GT赛车5》PC 移植版。需要你自己拥有的游戏副本；不分发任何游戏内容。"));   // (launcher) help.about
+    ImGui::TextUnformatted(T("Unofficial. Needs your own copy of Gran Turismo 5.", "非官方。需要你自己的 Gran Turismo 5。"));   // (launcher) help.about
     ImGui::PopTextWrapPos();
     ImGui::Dummy(ImVec2(0, S(10)));
     float w = S(380);
     if (w > ImGui::GetContentRegionAvail().x) w = ImGui::GetContentRegionAvail().x;
     link_button(T("Report a problem", "报告问题"), "https://github.com/MormonFTP-hub/gt5-recomp/issues/new/choose", w);   // (launcher) help.*
-    link_button(T("Read the FAQ", "常见问题"), "https://github.com/MormonFTP-hub/gt5-recomp#faq", w);
-    link_button(T("Version history", "版本历史"), "https://github.com/MormonFTP-hub/gt5-recomp/blob/main/VERSIONS.md", w);
+    link_button(T("FAQ", "常见问题"), "https://github.com/MormonFTP-hub/gt5-recomp#faq", w);
     link_button(T("Changelog", "更新日志"), "https://github.com/MormonFTP-hub/gt5-recomp/blob/main/CHANGELOG.md", w);
-    link_button(T("Open the logs folder", "打开日志文件夹"), nullptr, w);
+    link_button(T("Open logs folder", "打开日志文件夹"), nullptr, w);
     {   // [win] the way to quit with a controller alone
         ImGui::PushID("##quitgame");
-        const char* qt = T("Quit the game", "退出游戏");
+        const char* qt = T("Quit game", "退出游戏");
         const bool pressed = value_button(qt, w, nullptr, true);
         ImGui::PopID();
         if (pressed) quit_ask();
@@ -1944,13 +2004,12 @@ void about_page()
             g_rows.any_focus = true;
             note_focus(qt);
             show_whole_row(qt, ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
-            set_help_text("");
         }
     }
     ImGui::Dummy(ImVec2(0, S(8)));
     ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(kDim, "%s", T("Discord: mormonftp", "Discord：mormonftp"));
-    ImGui::TextColored(kDim, "%s Dear ImGui %s (MIT).", T("The menu is drawn with", "菜单绘制使用"), ImGui::GetVersion());
+    ImGui::TextColored(kDim, "%s", "Discord: mormonftp");
+    ImGui::TextColored(kDim, "Dear ImGui %s (MIT)", ImGui::GetVersion());
     ImGui::PopTextWrapPos();
 }
 
@@ -2061,12 +2120,11 @@ void note_text(const char* text)
 void keys_screen(const PadEdges& pad)
 {
     heading(T("Keyboard keys", "键盘按键"));                                                       // (launcher) kb.title
-    const char* help = help_keys();
-    if (g_inline_help) note_text(help);
+    note_text(help_keys());
     float rw = S(300);
     if (rw > ImGui::GetContentRegionAvail().x) rw = ImGui::GetContentRegionAvail().x;
-    if (value_button(T("Reset to defaults", "恢复默认"), rw, nullptr, true)) { bind_cancel(); gt5_kb_defaults(&ui.keys); save_keys(); }   // (launcher) kb.reset
-    if (ImGui::IsItemFocused()) { g_rows.any_focus = true; set_help_text(help); note_focus("reset"); }
+    if (value_button(T("Reset", "重置"), rw, nullptr, true)) { bind_cancel(); gt5_kb_defaults(&ui.keys); save_keys(); }   // (launcher) kb.reset
+    if (ImGui::IsItemFocused()) { g_rows.any_focus = true; note_focus("reset"); }
     ImGui::Dummy(ImVec2(0, S(4)));
 
     char keys[GT5_KB_BUTTONS][160];
@@ -2091,8 +2149,8 @@ void keys_screen(const PadEdges& pad)
         }
         if (b == GT5_KB_FIRST_WHEEL) {   // [rtakeys]
             ImGui::Dummy(ImVec2(0, S(6)));
-            note_text(T("A wheel's +, -, dial and Enter: these keys work only while the game sees a Driving Force GT (Wheel the game sees, on the Controls page), a real wheel or one steered by a controller or the mouse.",
-                        "方向盘的 +、-、旋钮和 Enter：这些按键仅在游戏识别为 Driving Force GT 时有效（见“控制”页的“游戏识别的方向盘”），可以是真实方向盘，也可以是用手柄或鼠标操控的方向盘。"));   // (launcher) kb.wheel
+            note_text(T("Only with the Driving Force GT wheel model.",
+                        "仅用于 Driving Force GT 方向盘型号。"));   // (launcher) kb.wheel
         }
         const bool waiting = ui.bind == BIND_KEY_ROW && ui.bind_row == b;
         const bool has_key = gt5_kb_count(&ui.keys, b) > 0;
@@ -2105,11 +2163,10 @@ void keys_screen(const PadEdges& pad)
             else if (rclick || (focused && (pad.square || ImGui::IsKeyPressed(ImGuiKey_Insert, false)))) bind_begin(BIND_KEY_ROW, b, true);
             else if (focused && (pad.triangle || ImGui::IsKeyPressed(ImGuiKey_Delete, false))) { gt5_kb_clear(&ui.keys, b); save_keys(); }
         }
-        if (focused) set_help_text(help);
     }
     ImGui::Dummy(ImVec2(0, S(6)));
-    note_text(T("The rows are GT5's own pad buttons: change a button's job in the game's options and its key follows. Left View, Right View and Flash Lights have no button at first: give them one in the game, then a key here.",
-                "这些行是 GT5 自己的手柄按钮：在游戏选项中更改按钮的功能后，对应的按键也随之改变。“左视角”“右视角”和“闪灯”默认没有按钮：先在游戏中分配一个，再在这里设置按键。"));   // (launcher) kb.views, shortened
+    note_text(T("Left View, Right View, Flash Lights: set a button in the game first.",
+                "Left View、Right View、Flash Lights：先在游戏内设置按键。"));   // (launcher) kb.views, shortened
 }
 
 // text contains part (both as typed), ignoring case
@@ -2131,13 +2188,11 @@ static void wheel_device_rows(const PadEdges& pad, const gt5_menu_wheel& w, bool
 {
     static const char* const key[3] = { "PS3_WHEEL_PEDAL_DEVICE", "PS3_WHEEL_BUTTON_DEVICE", "PS3_WHEEL_SHIFTER_DEVICE" };
     const char* const label[3] = { T("Pedals from", "踏板来自"), T("Buttons from", "按钮来自"), T("Shifter from", "排挡杆来自") };
-    const char* help = T("Only for pedals, wheel buttons or a shifter that plug in with their own USB cable. Enter or Cross: the next device found. Delete or Triangle: the wheel's own. Then set the pedals and buttons below.",
-                         "仅用于单独插 USB 线的踏板、方向盘按钮或排挡杆。Enter 或 ✕：下一个找到的设备。Delete 或 △：方向盘自带的。然后在下方设置踏板和按钮。");
     char cur[3][128], val[3][192];
     float max_a = 0, max_c = 0;
     for (int x = 0; x < 3; x++) {
         gt5_setting_stored(key[x], cur[x], sizeof cur[x]);
-        if (!cur[x][0] || !_stricmp(cur[x], "wheel")) snprintf(val[x], sizeof val[x], "%s", T("The wheel", "方向盘本身"));
+        if (!cur[x][0] || !_stricmp(cur[x], "wheel")) snprintf(val[x], sizeof val[x], "%s", T("Wheel", "方向盘"));
         else {
             bool there = !have;   // no list to tell without a wheel
             for (int i = 0; i < w.devices && i < GT5_MENU_WHEEL_DEVICES; i++)
@@ -2171,7 +2226,6 @@ static void wheel_device_rows(const PadEdges& pad, const gt5_menu_wheel& w, bool
                 changed();
             }
         }
-        if (focused) set_help_text(help);
     }
 }
 
@@ -2180,12 +2234,11 @@ void wheel_screen(const PadEdges& pad)
     heading(T("Wheel buttons and pedals", "方向盘按钮和踏板"));
     gt5_menu_wheel w;
     const bool have = wheel_get(&w);
-    const char* help = help_wheel();
-    if (g_inline_help) note_text(help);
+    note_text(help_wheel());
     ImGui::PushTextWrapPos(0.0f);
     if (have) ImGui::TextColored(kLive, "%s  %s", T("Reading:", "正在读取："), w.name[0] ? w.name : T("a steering wheel", "方向盘"));
-    else ImGui::TextColored(kNext, "%s", T("No steering wheel found, so a button can't be picked by pressing it. Plug the wheel in before starting the game.",
-                                           "未找到方向盘，因此无法通过按下按钮来选择。请在启动游戏前连接方向盘。"));
+    else ImGui::TextColored(kNext, "%s", T("No wheel found. Connect it, then restart the game.",
+                                           "未找到方向盘。请连接后重启游戏。"));
     if (have && w.pedals[0])
         ImGui::TextColored(w.pedals_found ? kLive : kNext, "%s  %s%s", T("Pedals:", "踏板："), w.pedals,
                            w.pedals_found ? "" : T(" (not connected)", "（未连接）"));
@@ -2200,7 +2253,7 @@ void wheel_screen(const PadEdges& pad)
         if (have && prof && prof[0]) ImGui::TextColored(kLive, "%s  %s", T("Profile:", "配置文件："), prof);
     }
     ImGui::PopTextWrapPos();
-    note_text(T("Changes here apply after a restart.", "此处的更改在重启游戏后生效。"));
+    note_text(T("Needs a restart.", "需要重启游戏。"));
     ImGui::Dummy(ImVec2(0, S(4)));
     wheel_device_rows(pad, w, have);
     ImGui::Dummy(ImVec2(0, S(6)));
@@ -2274,14 +2327,14 @@ void wheel_screen(const PadEdges& pad)
 
     // the values, for the columns
     char pedal_val[3][128], btn_val[GT5_WHEEL_BUTTONS][64];
-    float max_a = 0, max_c = ImGui::CalcTextSize(T("Press a button on the wheel...", "请按下方向盘上的按钮...")).x;
-    if (ImGui::CalcTextSize(T("Put the shifter in that gear...", "请将排挡杆挂入该挡位...")).x > max_c)
-        max_c = ImGui::CalcTextSize(T("Put the shifter in that gear...", "请将排挡杆挂入该挡位...")).x;
+    float max_a = 0, max_c = ImGui::CalcTextSize(T("Press a button...", "请按下按钮...")).x;
+    if (ImGui::CalcTextSize(T("Shift into the gear...", "请挂入该挡位...")).x > max_c)
+        max_c = ImGui::CalcTextSize(T("Shift into the gear...", "请挂入该挡位...")).x;
     for (int p = 0; p < 3; p++) {
         const int a = ui.wheel.pedal_axis[p];
         char dev[96];
         gt5_setting_stored(pedal_dev_key[p], dev, sizeof dev);
-        if (a == -2) snprintf(pedal_val[p], sizeof pedal_val[p], "%s", T("As the wheel has it", "按方向盘默认"));
+        if (a == -2) snprintf(pedal_val[p], sizeof pedal_val[p], "%s", T("Default", "默认"));
         else if (a == -1) snprintf(pedal_val[p], sizeof pedal_val[p], "%s", T("None", "无"));
         else snprintf(pedal_val[p], sizeof pedal_val[p], "%s %s%s%s%s", T("Axis", "轴"), gt5_wheel_axis(a), ui.wheel.pedal_inv[p] ? T(", reversed", "，反向") : "",
                       dev[0] && _stricmp(dev, "wheel") ? "  ·  " : "", dev[0] && _stricmp(dev, "wheel") ? dev : "");
@@ -2299,8 +2352,8 @@ void wheel_screen(const PadEdges& pad)
         const bool paddle_row = !strcmp(bn, "r1") || !strcmp(bn, "l1");
         const bool on_shifter = shifter_own && (!strncmp(bn, "gear", 4) ? !sh_paddles
                                                 : n > 0 ? ui.wheel.sh[i] != 0 : paddle_row && sh_paddles);
-        if (n < 0 && on_shifter) snprintf(btn_val[i], sizeof btn_val[i], "%s", T("As the shifter has it", "按排挡杆默认"));
-        else if (n < 0) snprintf(btn_val[i], sizeof btn_val[i], "%s", T("As the wheel has it", "按方向盘默认"));
+        if (n < 0 && on_shifter) snprintf(btn_val[i], sizeof btn_val[i], "%s", T("Default", "默认"));
+        else if (n < 0) snprintf(btn_val[i], sizeof btn_val[i], "%s", T("Default", "默认"));
         else if (n == 0) snprintf(btn_val[i], sizeof btn_val[i], "%s", T("None", "无"));
         else if (on_shifter) snprintf(btn_val[i], sizeof btn_val[i], T("Shifter button %d", "排挡杆按钮 %d"), n);
         else snprintf(btn_val[i], sizeof btn_val[i], T("Button %d", "按钮 %d"), n);
@@ -2316,14 +2369,13 @@ void wheel_screen(const PadEdges& pad)
         const bool waiting = ui.bind == BIND_WHEEL_PEDAL && ui.bind_row == p;
         bool focused = false, rclick = false;
         const bool pressed = map_row(1000 + p, GT5_WHEEL_BUTTONS + p, TR(gt5_wheel_pedal_label(p, ui.zh)), "",
-                                     waiting ? T("Push the pedal down...", "请踩下踏板...") : pedal_val[p], waiting || a != -2 ? kText : kDim, waiting, cols,
+                                     waiting ? T("Press the pedal...", "请踩下踏板...") : pedal_val[p], waiting || a != -2 ? kText : kDim, waiting, cols,
                                      &focused, &rclick);
         if (ui.bind == BIND_NONE) {
             if (pressed && have) bind_begin(BIND_WHEEL_PEDAL, p, false);
             else if (rclick || (focused && (pad.square || ImGui::IsKeyPressed(ImGuiKey_Insert, false)))) { if (a >= 0) { ui.wheel.pedal_inv[p] = !ui.wheel.pedal_inv[p]; save_wheel(); } }
             else if (focused && (pad.triangle || ImGui::IsKeyPressed(ImGuiKey_Delete, false))) { ui.wheel.pedal_axis[p] = -2; ui.wheel.pedal_inv[p] = 0; gt5_setting_set(pedal_dev_key[p], ""); save_wheel(); }
         }
-        if (focused) set_help_text(help);
     }
     ImGui::Dummy(ImVec2(0, S(6)));
     ImGui::TextColored(kDim, "%s", T("Buttons", "按钮"));
@@ -2331,8 +2383,8 @@ void wheel_screen(const PadEdges& pad)
         const int n = ui.wheel.btn[i];
         const bool waiting = ui.bind == BIND_WHEEL_BUTTON && ui.bind_row == i;
         bool focused = false, rclick = false;
-        const char* wait_text = !strncmp(gt5_wheel_button(i), "gear", 4) ? T("Put the shifter in that gear...", "请将排挡杆挂入该挡位...")
-                                                                          : T("Press a button on the wheel...", "请按下方向盘上的按钮...");
+        const char* wait_text = !strncmp(gt5_wheel_button(i), "gear", 4) ? T("Shift into the gear...", "请挂入该挡位...")
+                                                                          : T("Press a button...", "请按下按钮...");
         const bool pressed = map_row(i, i, TR(gt5_wheel_button_label(i, ui.zh)), "",
                                      waiting ? wait_text : btn_val[i], waiting || n >= 0 ? kText : kDim, waiting, cols,
                                      &focused, &rclick);
@@ -2341,45 +2393,10 @@ void wheel_screen(const PadEdges& pad)
             else if (rclick || (focused && (pad.square || ImGui::IsKeyPressed(ImGuiKey_Insert, false)))) { ui.wheel.btn[i] = 0; ui.wheel.sh[i] = 0; save_wheel(); }
             else if (focused && (pad.triangle || ImGui::IsKeyPressed(ImGuiKey_Delete, false))) { ui.wheel.btn[i] = -1; ui.wheel.sh[i] = 0; save_wheel(); }
         }
-        if (focused) set_help_text(help);
     }
 }
 
-// ---- the bottom: help for what the focus is on, and the keys -----------------------------------------------
-
-void footer(float height)
-{
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, kNav);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(S(18), S(12)));
-    ImGui::BeginChild("##help", ImVec2(0, height), ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoScrollbar);
-    const gt5_setting_def* d = ui.help_key[0] ? gt5_settings_find(ui.help_key) : nullptr;
-    ImGui::PushTextWrapPos(0.0f);
-    if (d) {
-        ImGui::TextColored(kText, "%s", label_of(d));
-        const char* h = help_of(d);
-        const unsigned flags = gt5_setting_flags(d->key);
-        ImGui::PushFont(nullptr, help_px());
-        if (h) ImGui::TextColored(kDim, "%s", h);
-        if (!strcmp(d->key, "LD_FRAMEGEN")) {
-            const gt5_setting_def* m = gt5_settings_find("LD_FRAMEGEN_MULT");
-            if (m && help_of(m) && has_row(m)) ImGui::TextColored(kDim, "%s", help_of(m));
-        }
-        if ((flags & GT5_SF_NEEDS_HOST) && !(flags & GT5_SF_ENABLED))
-            ImGui::TextColored(kNext, "%s", note_unavailable());
-        else if (row_apply(d) == GT5_APPLY_RESTART)   /* [restartmark] the menu's own rows by their own definition */
-            ImGui::TextColored(kNext, "%s", note_restart());
-        ImGui::PopFont();
-    } else if (ui.help_text[0]) {
-        ImGui::PushFont(nullptr, help_px());
-        ImGui::TextColored(kDim, "%s", ui.help_text);
-        ImGui::PopFont();
-    }
-    ImGui::PopTextWrapPos();
-    g_help_needs = ImGui::GetCursorPosY() - ImGui::GetStyle().ItemSpacing.y + ImGui::GetStyle().WindowPadding.y;   // for the next frame
-    ImGui::EndChild();
-    ImGui::PopStyleVar();
-    ImGui::PopStyleColor();
-}
+// ---- the bottom: the keys ----------------------------------------------------------------------------------------
 
 // The keys, in small text at the bottom: as many on a line as fit, on as many lines as it takes.
 struct Hints { const char* part[6]; int n; float sep; };
@@ -2532,8 +2549,6 @@ void ui_opened()
     ui.focus_key[0] = 0;
     ui.focus_row = -1;
     ui.popup_was_open = false;
-    ui.help_key[0] = 0;
-    ui.help_text[0] = 0;
     ui.scrolled_to[0] = 0;
     ui.shown_page = -1;
     // Vulkan can only be picked once the launcher has built it into gt5.exe (then SDL2.dll sits next to it).
@@ -2973,7 +2988,7 @@ void ui_build(const PadEdges& pad)
     // the top line: "Settings", the game's name when there is room, "Saved" on the right
     {
         const double t = now_s();
-        const char* note = ui.save_failed ? T("Settings couldn't be saved", "无法保存设置")
+        const char* note = ui.save_failed ? T("Couldn't save settings", "无法保存设置")
                          : (ui.saved_at != 0 && t - ui.saved_at < 2.5) ? T("Saved", "已保存") : nullptr;
         ImGui::PushFont(nullptr, b * 1.3f);
         const float title_w = ImGui::CalcTextSize(T("Settings", "设置")).x;
@@ -2993,7 +3008,7 @@ void ui_build(const PadEdges& pad)
     }
     ImGui::Dummy(ImVec2(0, S(2)));
 
-    // sizes: page list | page, the help under them, the keys at the bottom (one line, or two in a
+    // sizes: page list | page, the keys at the bottom (one line, or two in a
     // narrow window that has the height)
     const bool low = H < b * 30.0f;
     char close[64];
@@ -3003,18 +3018,9 @@ void ui_build(const PadEdges& pad)
     const float hint_h = (float)hint_lines(hints, inner_w) * ImGui::GetTextLineHeightWithSpacing();
     ImGui::PopFont();
     const float avail_h = ImGui::GetContentRegionAvail().y - hint_h - ImGui::GetStyle().ItemSpacing.y * 2.0f;
-    // The help box: as tall as the longest help needs at this width (one size while the focus moves),
-    // never under three lines and never more than two fifths of the room. When that would leave the
-    // page less than about four rows, there is no box: the focused row shows its help itself.
-    float help_h = help_box_need(inner_w - S(18) * 2.0f, S(12));
-    if (help_h < b * 3.4f) help_h = b * 3.4f;
-    if (help_h > avail_h * 0.42f) help_h = avail_h * 0.42f;
-    help_h = floorf(help_h);
-    (void)help_h;
-    g_inline_help = true;                       // no box under the page: a row's few words show under it when it has the focus
     g_show_heading = avail_h >= b * 14.0f;
-    ui.tv.help_inline = g_inline_help;
-    const float body_h = floorf(g_inline_help ? avail_h + ImGui::GetStyle().ItemSpacing.y : avail_h - help_h);
+    ui.tv.help_inline = true;
+    const float body_h = floorf(avail_h + ImGui::GetStyle().ItemSpacing.y);
     float nav_w = 0.0f;
     for (int p = 0; p < GT5_PAGE_COUNT; p++) { const float w = ImGui::CalcTextSize(page_name(p)).x; if (w > nav_w) nav_w = w; }
     nav_w = floorf(nav_w + S(tight ? 20 : 28) * 2.0f + S(8) * 2.0f);
@@ -3055,7 +3061,6 @@ void ui_build(const PadEdges& pad)
         } else if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadLeft, false)) {
             ImGui::NavMoveRequestCancel();
         }
-        if (!g_inline_help) set_help_text(help_nav());
     }
     ImGui::NavMoveRequestTryWrapping(ImGui::GetCurrentWindow(), ImGuiNavMoveFlags_LoopY);
     ImGui::EndChild();
@@ -3098,11 +3103,6 @@ void ui_build(const PadEdges& pad)
     if (g_scroll_restore == 0 && ui.sub == SUB_NONE) ui.page_scroll[ui.page] = ImGui::GetScrollY();   // [scrollmem]
     ImGui::NavMoveRequestTryWrapping(ImGui::GetCurrentWindow(), ImGuiNavMoveFlags_LoopY);
     ImGui::EndChild();
-
-    if (!g_inline_help) {
-        footer(help_h);
-        ui.tv.help_cut = g_help_needs > help_h + 1.0f;
-    }
 
     // the keys
     ImGui::PushFont(nullptr, small_px());

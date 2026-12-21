@@ -93,8 +93,8 @@ notes=""
 # The window at the Deck's screen size (in Game Mode Steam shows it full screen); the game at 30 pictures a second in
 # real time (a third less work; on the Deck's screen leave the refresh rate at 60 Hz, or 60 / 90 Hz on the OLED
 # model: 30 fits those evenly, 40 Hz doesn't); the Detail step "Very light" of the Windows launcher
-# (GT5/config/settings.toml [preset.detail], column vlight). The car, track and shadow rows of it need a build with
-# them: GT5_LINUX_FULL=1 bash setup.sh (the log then has [carlod] lines). Controls: the game's own; Steam Input's
+# (GT5/config/settings.toml [preset.detail], column vlight). Its car, track and shadow rows are in every build since
+# 21 Dec 2026, unless GT5_LINUX_FULL=0 left them out (the log has [carlod] lines). Controls: the game's own; Steam Input's
 # gamepad layout passes the Deck's buttons and sticks through as a controller (gyro and trackpads: LINUX.md).
 if [ "${1:-}" = deck ] || [ "${GT5_PRESET:-}" = deck ]; then
     deck() { [ -n "${!1+x}" ] || export "$1=$2"; }
@@ -165,12 +165,12 @@ cd "$HERE" || exit 1
 # so the game never starts on half a save.
 if [ -f "$HERE/save_profiles/switch.json" ]; then
     py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
-    "$py" "$HERE/scripts/save_profiles.py" repair || { echo "The save profile switch above has to be finished before the game starts." >&2; exit 1; }
+    "$py" "$HERE/scripts/save_profiles.py" repair || { echo "The save profile switch above isn't finished." >&2; exit 1; }
 fi
 # Keep the last run's log as play.prev.err, so a problem report can still include it after a restart.
 [ -f "$HERE/logs/play.err" ] && cp -f "$HERE/logs/play.err" "$HERE/logs/play.prev.err"
 # The notes above (Steam Deck settings, settings not used) on screen and at the top of the log; the game adds to it.
 { [ -n "${notes:-}" ] && printf '%s\n' "$notes" | sed 's/^/[play.sh] /'; } > "$HERE/logs/play.err"
 [ -n "${notes:-}" ] && printf '%s\n' "$notes"
-echo "Gran Turismo 5 is starting (logs in $HERE/logs)."
+echo "Starting (logs: $HERE/logs)"
 exec "$GAME" "$HERE/input/EBOOT.elf" > "$HERE/logs/play.out" 2>> "$HERE/logs/play.err"

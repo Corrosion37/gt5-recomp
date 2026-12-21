@@ -61,7 +61,7 @@ function Invoke-VersionChange([string]$what) {
 }
 function Undo-VersionChange {
     if ($NoBuild -or -not (Test-Path -LiteralPath $verMark)) { return }
-    Write-Host "The game couldn't be built for its new version, so the version before comes back."
+    Write-Host "The new game version couldn't be built. Going back to the one before."
     $null = Invoke-VersionChange "Back"
 }
 # PARAM.SFO's values by key (APP_VER, TITLE_ID, ...), or $null when it isn't one.
@@ -85,7 +85,7 @@ function Read-Sfo([string]$path) {
 }
 
 if (-not (Test-Path (Join-Path $gt5 "scripts\relift.ps1"))) {
-    Stop-Setup "run this from the gt5-recomp folder (the one with setup.ps1, README.md and the GT5 folder)."
+    Stop-Setup "run this in the gt5-recomp folder."
 }
 Write-Host "== GT5 Recomp setup in $base"
 Write-Host ""
@@ -111,14 +111,14 @@ function Get-PcProblem {
         $avx = ([Gt5Pc.Cpu]::GetEnabledXStateFeatures() -band 4) -ne 0
         $knows = [Gt5Pc.Cpu]::IsProcessorFeaturePresent(36) -or [Gt5Pc.Cpu]::IsProcessorFeaturePresent(37) -or [Gt5Pc.Cpu]::IsProcessorFeaturePresent(38)
         if ($env:GT5_INSTALL_NOSSE42 -or (-not $avx -and $knows -and -not [Gt5Pc.Cpu]::IsProcessorFeaturePresent(38))) {
-            return "this PC's processor is too old for the game (it has no SSE4.2)."
+            return "this PC's processor is too old (no SSE4.2)."
         }
         # Test switch: act as if the processor had no AVX2 (the game code is built for AVX).
         if ($env:GT5_INSTALL_NOAVX2 -and -not $env:GT5_CPU) { $env:GT5_CPU = "avx" }
         $kb = [uint64]0; $gb = 0
         if ([Gt5Pc.Cpu]::GetPhysicallyInstalledSystemMemory([ref]$kb)) { $gb = [int][math]::Round($kb / 1MB) }
         if ($env:GT5_INSTALL_RAMGB) { $gb = [int]$env:GT5_INSTALL_RAMGB }
-        if ($gb -gt 0 -and $gb -lt 8) { return "this PC has $gb GB of memory; the game needs at least 8 GB." }
+        if ($gb -gt 0 -and $gb -lt 8) { return "this PC has $gb GB of memory, 8 GB needed." }
     } catch { }
     return ""
 }
@@ -132,7 +132,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue) -and (Test-Path (Join-P
     if (Test-Path -LiteralPath (Join-Path $ownGit "git.exe")) { $env:Path = "$ownGit;$env:Path" }
 }
 if (Get-Command git -ErrorAction SilentlyContinue) { Ok "Git" }
-else { Todo "Git" "get-git.ps1 couldn't fetch the port's own Git (see above; is the internet connection up?). Run setup.ps1 again, or install Git for Windows (https://git-scm.com)."; Stop-Setup "Git is needed to fetch ps3recomp." }
+else { Todo "Git" "Couldn't be downloaded. Check the internet connection and run setup again, or install Git (https://git-scm.com)."; Stop-Setup "Git is missing." }
 
 # ---- Python: the port's own copy (get-python.ps1, in tools\python) ------------------------------------------
 # The tools run in an environment (venv) made from python.org's Python 3.11.9 that get-python.ps1 puts in
@@ -155,18 +155,18 @@ if (Test-Path -LiteralPath $vcfg) {
     $vh = ((Get-Content -LiteralPath $vcfg -Encoding UTF8 | Where-Object { $_ -match '^\s*home\s*=' } | Select-Object -First 1) -replace '^\s*home\s*=\s*', '').Trim().TrimEnd('\')
     $otherCopy = ($vh -match '\\tools\\python$') -and -not ($vh -ieq (Split-Path $ownPy -Parent))
     if ($vh -and ($otherCopy -or -not (Test-Path -LiteralPath (Join-Path $vh "python.exe")))) {
-        Write-Host "            This folder was moved or copied: making the Python environment again here."
+        Write-Host "            Folder moved: setting up Python again."
         Remove-Item -LiteralPath $venv -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 if (-not (Test-Path $py) -or ($env:GT5_OWN_PYTHON -eq "1" -and -not (Test-VenvIsOwn))) {
     if (-not (Test-Path $ownPy)) { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $base "get-python.ps1") | ForEach-Object { Write-Host "            $_" } }
     if ((Test-Path $ownPy) -and (Test-Path $py) -and -not (Test-VenvIsOwn)) {
-        Write-Host "            Making the Python environment again from the port's own Python (it was made from the PC's: Python $(Get-PyVer $py))."
+        Write-Host "            Setting up Python again (it was $(Get-PyVer $py))."
         Remove-Item -LiteralPath $venv -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
-if (Test-Path $py) { $pyVer = Get-PyVer $py; Ok "Python environment (venv, Python $pyVer)" }
+if (Test-Path $py) { $pyVer = Get-PyVer $py; Ok "Python $pyVer" }
 else {
     # The port's own Python, else (the download failed) one already on the PC: 3.11 or newer, final releases only.
     $pyCmd = $null
@@ -181,11 +181,11 @@ else {
     }
     if (-not $pyCmd) {
         Todo "Python" "get-python.ps1 couldn't fetch the port's own Python (see above; is the internet connection up?). Run setup.ps1 again, or install Python 3.11 from https://www.python.org/downloads/ and tick 'Add python.exe to PATH'."
-        Stop-Setup "Python is needed for the tools."
+        Stop-Setup "Python is missing."
     }
     $rest = @($pyCmd | Select-Object -Skip 1)
     & $pyCmd[0] @rest -m venv $venv
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $py)) { Stop-Setup "making the Python environment failed (see the message above)." }
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $py)) { Stop-Setup "Python couldn't be set up (see above)." }
     $pyVer = Get-PyVer $py
     Ok "Python environment (venv, Python $pyVer$(if (Test-VenvIsOwn) { ', the port''s own' } else { ', from the PC''s ' + ($pyCmd -join ' ') }))"
 }
@@ -235,14 +235,12 @@ elseif ($vsOk -and $sdkOk) { Ok "Visual Studio with the C++ Clang tools" }
 else {
     $tc = Find-Toolchain
     if (-not $tc) {
-        Write-Host "            Visual Studio with the C++ Clang tools isn't installed. get-toolchain.ps1 can get the same" -ForegroundColor Yellow
-        Write-Host "            compiler tools without it: about 1.5 GB in a folder you choose, on any drive (C: stays free)." -ForegroundColor Yellow
-        $a = Read-Host "            Run get-toolchain.ps1 now? (Y/N)"
+        $a = Read-Host "            Build tools missing. Download them now (1.5 GB)? (Y/N)"
         if ("$a".Trim() -match '^[Yy]') { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $base "get-toolchain.ps1") }
         $tc = Find-Toolchain
     }
-    if ($tc) { Ok "Compiler tools from get-toolchain.ps1 (no Visual Studio needed), in $tc" }
-    else { Todo "Visual Studio 2022 with 'Desktop development with C++' and 'C++ Clang tools for Windows'" "Install the free Community edition (https://visualstudio.microsoft.com), choose that workload and tick the Clang tools under Individual components. Not much space on C:? Run get-toolchain.ps1 instead (README.md: No Visual Studio)." }
+    if ($tc) { Ok "Build tools in $tc" }
+    else { Todo "Visual Studio 2022 with 'Desktop development with C++' and 'C++ Clang tools for Windows'" "Get it from https://visualstudio.microsoft.com, or run get-toolchain.ps1 (1.5 GB, no Visual Studio)." }
 }
 
 # ---- Processors that calculate wrongly --------------------------------------------------------------------
@@ -261,15 +259,15 @@ $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $base "u
 if ($LASTEXITCODE -ne 0) {
     $out | ForEach-Object { Write-Host "            $_" }
     # update.ps1 says so when git found the download damaged twice: this PC calculating wrongly, not the internet
-    if ("$out" -match 'came out damaged') { Stop-Setup "the game's tools came out damaged on this PC (see above): a processor calculating wrongly, not the internet. README.md, 'A processor that calculates wrongly', says what helps." }
-    Stop-Setup "the game's tools couldn't be fetched (is the internet connection up?)."
+    if ("$out" -match 'came out damaged') { Stop-Setup "the game's tools came out damaged on this PC. See README.md: A processor that calculates wrongly." }
+    Stop-Setup "the game's tools couldn't be downloaded. Check the internet connection."
 }
 Ok "ps3recomp, patched"
 # The packages at the versions the tools are tested with (requirements.txt gives only lower bounds, so each install
 # got whatever was newest that day). A later version of one of these comes with an update that names it here.
 $pins = @("capstone==5.0.9", "construct==2.10.70", "pycryptodome==4.2.0", "tabulate==0.10.0", "tqdm==4.70.1")
 & $py -m pip install --quiet --disable-pip-version-check -r (Join-Path $rc "requirements.txt") @pins
-if ($LASTEXITCODE -ne 0) { Stop-Setup "the Python packages couldn't be installed (is the internet connection up?)." }
+if ($LASTEXITCODE -ne 0) { Stop-Setup "the Python packages couldn't be downloaded. Check the internet connection." }
 Ok "Python packages"
 
 # ---- FFmpeg (plays the game's movies; optional) ------------------------------------------------------------
@@ -281,12 +279,12 @@ $getFf = Join-Path $base "get-ffmpeg.ps1"
 if ((Test-Path -LiteralPath $getFf) -and -not (Test-Path (Join-Path $ffdir "$ffname\bin\avcodec-63.dll"))) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File $getFf | ForEach-Object { Write-Host "            $_" }
 }
-if (Test-Path (Join-Path $ffdir "$ffname\bin\avcodec-63.dll")) { Ok "FFmpeg (plays the game's movies)" }
-else { Write-Host "  [note]    FFmpeg: not added this time, so the game's movies won't play. The next update tries again." -ForegroundColor Yellow }
+if (Test-Path (Join-Path $ffdir "$ffname\bin\avcodec-63.dll")) { Ok "FFmpeg (the game's movies)" }
+else { Write-Host "  [note]    FFmpeg: not added, no movies. The next update tries again." -ForegroundColor Yellow }
 
 # ---- Your game files ------------------------------------------------------------------------------------
 Write-Host ""
-Write-Host "Your files (see Setup in README.md for where each comes from):"
+Write-Host "Your files:"
 foreach ($d in "input", "vfs") { New-Item -ItemType Directory -Force (Join-Path $gt5 $d) | Out-Null }
 
 $elf = Join-Path $gt5 "input\EBOOT.elf"
@@ -319,29 +317,29 @@ if ($locked -and -not (Test-Path $elf)) {
     else { Ok "GT5\input\EBOOT.elf: unlocked from $locked" }
 }
 if (-not (Test-Path $elf)) {
-    Todo "GT5\input\EBOOT.elf (your game's executable)" "Copy your disc's PS3_GAME folder to GT5\vfs (so that GT5\vfs\PS3_GAME\USRDIR\EBOOT.BIN exists) and run setup again: it unlocks the executable by itself."
+    Todo "GT5\input\EBOOT.elf (your game's executable)" "Copy your disc's PS3_GAME folder to GT5\vfs, then run setup again."
 } else {
     $fs = [IO.File]::OpenRead($elf); $magic = New-Object byte[] 4; [void]$fs.Read($magic, 0, 4); $fs.Close()
     $sha1 = (Get-FileHash $elf -Algorithm SHA1).Hash
     if (($magic -join ",") -ne "127,69,76,70") {
-        Todo "a valid GT5\input\EBOOT.elf" "This file isn't a PS3 executable. Delete it and run setup again: it is made from your disc's PS3_GAME\USRDIR\EBOOT.BIN."
+        Todo "a valid GT5\input\EBOOT.elf" "Not a PS3 executable. Delete it, then run setup again."
     } elseif ($sha1 -eq "1535B865EC7DD58E7704B378B8621532ECF844E1") {
-        Ok "GT5\input\EBOOT.elf: Europe BCES00569, version 01.00 (the tested one)"; $elfDisc = $true
+        Ok "GT5\input\EBOOT.elf: Europe BCES00569, version 01.00"; $elfDisc = $true
     } elseif ($sha1 -eq "40126D2D14B0A95B9601BB11E3A6E778186067AC") {
-        Ok "GT5\input\EBOOT.elf: North America BCUS98114, version 01.00 (players have raced on it)"; $elfDisc = $true
+        Ok "GT5\input\EBOOT.elf: North America BCUS98114, version 01.00"; $elfDisc = $true
     } elseif ($sha1 -eq "49A3662D4B541BB4E0C2E72D2602F89FEB710E71") {
-        Ok "GT5\input\EBOOT.elf: Hong Kong / Asia BCAS20108, version 01.00 (tested)"; $elfDisc = $true
+        Ok "GT5\input\EBOOT.elf: Hong Kong / Asia BCAS20108, version 01.00"; $elfDisc = $true
     } elseif ($sha1 -eq "96DEA35B194AA80E993CAD9EBE42E96072F3A3D5") {
-        Ok "GT5\input\EBOOT.elf: Hong Kong / Asia BCAS20108, update 2.01 (tested; needs the update's data in GT5\hdd0, README: Game updates)"
+        Ok "GT5\input\EBOOT.elf: Hong Kong / Asia BCAS20108, update 2.01 (needs its data in GT5\hdd0)"
     } elseif ($sha1 -eq "12EF249F9B95591E08251AC85F103B1451DA23BF") {
-        Ok "GT5\input\EBOOT.elf: North America BCUS98114, update 2.17 (tested; needs the update's data in GT5\hdd0, README: Game updates)"
+        Ok "GT5\input\EBOOT.elf: North America BCUS98114, update 2.17 (needs its data in GT5\hdd0)"
     } elseif ($sha1 -eq "266EE27115B2AAC6318AD0122DAE56EDE94B797F") {
-        Ok "GT5\input\EBOOT.elf: North America BCUS98114, update 2.11 with the GT5 Master Mod 1.9.2 (a player raced on it; needs 2.11's and the mod's data in GT5\hdd0, README: Game updates)"
+        Ok "GT5\input\EBOOT.elf: North America BCUS98114, update 2.11 with the GT5 Master Mod 1.9.2 (needs its data in GT5\hdd0)"
     } elseif ($sha1 -eq "306F86C62B9F03041C903BE96AC59E5C3F130452") {
-        Ok "GT5\input\EBOOT.elf: Europe BCES00569, update 2.17 (tested; needs the update's data in GT5\hdd0, README: Game updates)"
+        Ok "GT5\input\EBOOT.elf: Europe BCES00569, update 2.17 (needs its data in GT5\hdd0)"
     } else {
         Ok "GT5\input\EBOOT.elf (SHA-1 $sha1)"
-        Write-Host "            Not one tried yet. Another disc version may well work: please report how it goes. One from a game update (2.xx) also needs the update's data in GT5\hdd0 (README: Game updates)." -ForegroundColor Yellow
+        Write-Host "            Untested version. A game update (2.xx) also needs its data in GT5\hdd0." -ForegroundColor Yellow
     }
 }
 
@@ -365,18 +363,18 @@ if (Test-Path (Join-Path $game "USRDIR")) {
         # Joins a GT.VOL that a FAT32 dump split into pieces, and checks it's there at all.
         & (Join-Path $gt5 "scripts\fix_game_files.ps1") -Gt5 $gt5
         if ($LASTEXITCODE -eq 2) {
-            Todo "GT5\vfs\PS3_GAME\USRDIR\GT.VOL (the game's data, about 12 GB)" "Copy it from PS3_GAME\USRDIR in your disc dump (or its pieces GT.VOL.66600, .66601, ...: they're joined automatically)."
+            Todo "GT5\vfs\PS3_GAME\USRDIR\GT.VOL (the game's data, about 12 GB)" "Copy it from PS3_GAME\USRDIR on your disc (or its pieces GT.VOL.66600, .66601, ...)."
         } else { Ok "GT5\vfs\PS3_GAME (your disc's game data)" }
         $global:LASTEXITCODE = 0
     }
-    else { Todo "GT5\vfs\PS3_GAME\PARAM.SFO" "Copy the whole PS3_GAME folder from your disc, including PARAM.SFO." }
+    else { Todo "GT5\vfs\PS3_GAME\PARAM.SFO" "Copy it from PS3_GAME on your disc." }
 } elseif (Test-Path (Join-Path $game "PS3_GAME\USRDIR")) {
-    Todo "GT5\vfs\PS3_GAME at the right level" "It's one folder too deep: move the contents of GT5\vfs\PS3_GAME\PS3_GAME up into GT5\vfs\PS3_GAME."
+    Todo "GT5\vfs\PS3_GAME at the right level" "One folder too deep. Move GT5\vfs\PS3_GAME\PS3_GAME up to GT5\vfs."
 } else {
     $nested = Get-ChildItem (Join-Path $gt5 "vfs") -Directory -ErrorAction SilentlyContinue |
               Where-Object { Test-Path (Join-Path $_.FullName "PS3_GAME\USRDIR") } | Select-Object -First 1
-    if ($nested) { Todo "GT5\vfs\PS3_GAME" "Found it inside GT5\vfs\$($nested.Name): move that PS3_GAME folder up so it's GT5\vfs\PS3_GAME." }
-    else { Todo "GT5\vfs\PS3_GAME (your disc's game data, about 17 GB)" "Copy the PS3_GAME folder from your disc dump to GT5\vfs, so that GT5\vfs\PS3_GAME\USRDIR exists." }
+    if ($nested) { Todo "GT5\vfs\PS3_GAME" "Found in GT5\vfs\$($nested.Name). Move PS3_GAME up to GT5\vfs." }
+    else { Todo "GT5\vfs\PS3_GAME (your disc's game data, about 17 GB)" "Copy your disc's PS3_GAME folder to GT5\vfs." }
 }
 
 # The PS3's system software (GT5\dev_flash) is not needed: the game never reads it, and every system
@@ -384,11 +382,11 @@ if (Test-Path (Join-Path $game "USRDIR")) {
 
 Write-Host ""
 if ($script:todo -gt 0) {
-    Write-Host "$($script:todo) thing(s) still to do (marked [missing] above). Sort them out, then run setup.ps1 again." -ForegroundColor Yellow
+    Write-Host "$($script:todo) missing (see above). Fix that, then run setup again." -ForegroundColor Yellow
     Undo-VersionChange
     exit 1
 }
-if ($NoBuild) { Write-Host "Everything is in place. Run setup.ps1 without -NoBuild to build the game." -ForegroundColor Green; exit 0 }
+if ($NoBuild) { Write-Host "Ready to build. Run setup without -NoBuild." -ForegroundColor Green; exit 0 }
 
 # ---- Generate the game code (only when it's missing or out of date), then build --------------------------
 # Processors that calculate wrongly are left out of everything from here on (pc-check.ps1 says why): done before
@@ -421,7 +419,7 @@ function Get-AboutText([int]$secs, [string]$otherwise) {
 }
 $sw = [Diagnostics.Stopwatch]::StartNew()
 if ($needLift) {
-    Write-Host "Generating the game code from your EBOOT.elf ($(Get-AboutText $estLift 'about 10 minutes'))..."
+    Write-Host "Generating the game code ($(Get-AboutText $estLift 'about 10 minutes'))..."
     # A setup run again after the game was built (a game update, a moved folder): what the lift writes again with
     # the same text keeps its old time (scripts\keep_times.py), so the build compiles only what changed.
     $keepTimes = Test-Path -LiteralPath "scripts\keep_times.py"
@@ -437,10 +435,10 @@ if ($needLift) {
             $pcNote = Use-GoodProcessors -Base $base -Py $py -Again
             if ($pcNote) { Write-Host $pcNote -ForegroundColor Yellow }
         }
-        Write-Host "Generating the game code stopped (see above). Trying once more from the start..." -ForegroundColor Yellow
+        Write-Host "Generating the game code stopped. Trying once more from the start..." -ForegroundColor Yellow
         & powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\relift.ps1"
     }
-    if ($LASTEXITCODE -ne 0) { Write-Host "Generating the game code failed twice (Python $pyVer)."; Pop-Location; Stop-Setup "converting the game's code didn't finish." }
+    if ($LASTEXITCODE -ne 0) { Write-Host "Generating the game code failed twice (Python $pyVer)."; Pop-Location; Stop-Setup "the game couldn't be converted." }
     if ($keepTimes) { & $py "scripts\keep_times.py" restore }
     if (Test-Path -LiteralPath $estScript) { & $py $estScript record relift ([int]$sw.Elapsed.TotalSeconds) }
 } else {
@@ -460,7 +458,7 @@ $cacheFile = Join-Path $gt5 "build\CMakeCache.txt"
 function Test-VulkanInBuild { return (Test-Path -LiteralPath $cacheFile) -and [bool](Select-String -LiteralPath $cacheFile -Pattern '^PS3RECOMP_RSX_VULKAN:BOOL=ON' -Quiet) }
 if ($addOns) {
     $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_vulkan.ps1") @("-Prepare") "add_vulkan" $logs
-    if ($r -eq 0) { Write-Host "  Vulkan: built in" } elseif ($r -eq 1) { Write-Host "  Vulkan: left out this time (DirectX 12 only; GT5\logs\add_vulkan.log says why). The next update tries again." }
+    if ($r -eq 0) { Write-Host "  Vulkan: built in" } elseif ($r -eq 1) { Write-Host "  Vulkan: not added (GT5\logs\add_vulkan.log). The next update tries again." }
 }
 $sw = [Diagnostics.Stopwatch]::StartNew()
 cmd /c "scripts\build.cmd gt5"
@@ -473,10 +471,10 @@ if ($built -ne 0 -and $addOns -and (Test-VulkanInBuild)) {
     $null = Invoke-AddOn (Join-Path $gt5 "scripts\add_vulkan.ps1") @("-Remove", "-Prepare") "add_vulkan-off" $logs
     cmd /c "scripts\build.cmd gt5"
     $built = $LASTEXITCODE
-    if ($built -eq 0) { Write-Host "  Vulkan: left out this time (the build with it stopped; GT5\logs says why). The next update tries again." }
+    if ($built -eq 0) { Write-Host "  Vulkan: not added (build stopped, see GT5\logs). The next update tries again." }
 }
 Pop-Location
-if ($built -ne 0) { Stop-Setup "the build didn't finish." }
+if ($built -ne 0) { Stop-Setup "the game couldn't be built." }
 $null = Invoke-VersionChange "Commit"   # built for the new version: what was kept of the one before goes
 # The launcher (settings, Play, updates) is built after every good build (GT5\scripts\build_run.ps1). Without it the
 # shortcut would start the game in a console window: once more, else the setup isn't done.
@@ -488,7 +486,7 @@ if (-not (Test-Path -LiteralPath $launcherExe) -and (Test-Path -LiteralPath $bui
 }
 if ($addOns) {
     $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_fsr.ps1") @() "add_fsr" $logs
-    if ($r -eq 0) { Write-Host "  AMD FSR 3: added" } elseif ($r -eq 1) { Write-Host "  AMD FSR 3: not added this time (GT5\logs\add_fsr.log says why). The next update tries again." }
+    if ($r -eq 0) { Write-Host "  AMD FSR 3: added" } elseif ($r -eq 1) { Write-Host "  AMD FSR 3: not added (GT5\logs\add_fsr.log). The next update tries again." }
     # NVIDIA's licence: accepted with the installer's Install button, which showed it (GT5-Installer.bat writes
     # .gt5\installer-licences.txt), or when DLSS was added before. A setup.ps1 run by hand without either
     # leaves DLSS out without a word: the launcher's Display page can add it, with the same licence line.
@@ -497,7 +495,7 @@ if ($addOns) {
     $dlssThere = Test-Path -LiteralPath (Join-Path $gt5 "build\gt5_upscale_dlss.dll")
     if (($dlssShown -or $dlssThere) -and (Test-RtxCard)) {
         $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_dlss.ps1") @("-Accept") "add_dlss" $logs
-        if ($r -eq 0) { Write-Host "  NVIDIA DLSS: added" } elseif ($r -eq 1) { Write-Host "  NVIDIA DLSS: not added this time (GT5\logs\add_dlss.log says why). The next update tries again." }
+        if ($r -eq 0) { Write-Host "  NVIDIA DLSS: added" } elseif ($r -eq 1) { Write-Host "  NVIDIA DLSS: not added (GT5\logs\add_dlss.log). The next update tries again." }
     }
 }
 # The shaders this PC's game has drawn before (a setup over an earlier install keeps them), made with this build
@@ -507,5 +505,5 @@ if (Test-Path -LiteralPath $gt5exe) {
     $null = Start-Process -FilePath $gt5exe -ArgumentList "--prepare-shaders" -WorkingDirectory $gt5 -NoNewWindow -Wait -PassThru -RedirectStandardError (Join-Path $logs "prepare.log")
 }
 Write-Host ""
-Write-Host "Done! Start GT5Launcher.exe in this folder (settings, Play, Updates), or GT5\play.bat directly." -ForegroundColor Green
-Write-Host "Later, the launcher's Updates page or a double-click on Update.bat gets new versions." -ForegroundColor Green
+Write-Host "Done. Start: GT5Launcher.exe" -ForegroundColor Green
+Write-Host "Updates: in the launcher, or Update.bat" -ForegroundColor Green

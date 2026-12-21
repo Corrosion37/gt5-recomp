@@ -38,15 +38,15 @@ namespace {
 [[maybe_unused]] const char* const kCampathNotices[][2] = {
     { "Camera path: point added", "镜头路径：已添加点" },
     { "Camera path: cut added", "镜头路径：已添加切换点" },
-    { "Camera path: last point taken away", "镜头路径：已删除最后一个点" },
+    { "Camera path: point removed", "镜头路径：已删除点" },
     { "Camera path: new path", "镜头路径：新路径" },
     { "Camera path: playing", "镜头路径：正在播放" },
     { "Camera path: playing and recording", "镜头路径：正在播放并录制" },
     { "Camera path: stopped", "镜头路径：已停止" },
     { "Camera path: finished", "镜头路径：播放完毕" },
-    { "Camera path: add two points or more with K", "镜头路径：请先用 K 添加至少两个点" },
+    { "Camera path: add two points with K", "镜头路径：请用 K 添加两个点" },
     { "Camera path: loaded", "镜头路径：已载入" },
-    { "Camera path: the file can't be written", "镜头路径：无法写入文件" },
+    { "Camera path: can't write the file", "镜头路径：无法写入文件" },
 };
 
 struct CamPath {
@@ -168,9 +168,9 @@ const gt5_choice k_ch_secs[] = {
 };
 const gt5_setting_def k_campath_rows[] = {
     { "GT5_CAMERA_PATH_SECS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
-      "Camera path: time to each new point", "镜头路径：到达每个新点的时间",
-      "In the free camera: K adds the camera's place to the path, Shift+K a point it cuts to, Backspace takes the last one away, L plays the path, Shift+L plays it and records a video (F10). The path is kept in GT5\\camera\\path.txt: share that file.",
-      "在自由视角中：K 将当前镜头位置加入路径，Shift+K 加入一个直接切换到的点，Backspace 删除最后一个点，L 播放路径，Shift+L 播放并录制视频（F10）。路径保存在 GT5\\camera\\path.txt：分享该文件即可。",
+      "Camera path timing", "镜头路径间隔",
+      "K add, Shift+K cut, Backspace undo, L play, Shift+L record",
+      "K 添加，Shift+K 切换点，Backspace 撤销，L 播放，Shift+L 录制",
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_secs, (int)(sizeof k_ch_secs / sizeof k_ch_secs[0]) },
 };
 
@@ -203,7 +203,7 @@ bool campath_key(unsigned vk, bool repeat, bool shift)
         c.start = -1.0;
         const double len = c.length;
         ReleaseSRWLockExclusive(&c.lk);
-        if (pts < 2) { say("Camera path: add two points or more with K", "镜头路径：请先用 K 添加至少两个点", nullptr); return true; }
+        if (pts < 2) { say("Camera path: add two points with K", "镜头路径：请用 K 添加两个点", nullptr); return true; }
         c.ended.store(0);
         c.playing.store(1, std::memory_order_release);
         snprintf(more, sizeof more, "%.1f s", len);
@@ -260,11 +260,11 @@ bool campath_key(unsigned vk, bool repeat, bool shift)
         c.length = c.path.length();
         snprintf(more, sizeof more, "%zu / %.1f s", c.path.pts.size(), c.length);
         ReleaseSRWLockExclusive(&c.lk);
-        say("Camera path: last point taken away", "镜头路径：已删除最后一个点", more);
+        say("Camera path: point removed", "镜头路径：已删除点", more);
     }
     if (!ok) {
         fprintf(stderr, "[campath] %s can't be written\n", narrow(c.file).c_str());
-        say("Camera path: the file can't be written", "镜头路径：无法写入文件", nullptr);
+        say("Camera path: can't write the file", "镜头路径：无法写入文件", nullptr);
     }
     return true;
 }

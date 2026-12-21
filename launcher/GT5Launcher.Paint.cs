@@ -108,16 +108,12 @@ namespace Gt5Launcher
             list.SelectedIndexChanged += delegate { Buttons(); };
             Controls.Add(list);
             y += 228;
-            any = new CheckBox { Text = T.Get("pt.any"), AutoSize = true, ForeColor = Look.Text, Location = new Point(x, y) };
+            any = new DarkCheck { Text = T.Get("pt.any"), AutoSize = true, ForeColor = Look.Text, Location = new Point(x, y) };
             any.CheckedChanged += delegate { Buttons(); };
             Controls.Add(any);
             number = new NumericUpDown { Location = new Point(x + w - 70, y - 2), Width = 70, Minimum = 0, Maximum = 30, BackColor = Look.Panel, ForeColor = Look.Text, Enabled = false };
             Controls.Add(number);
-            y += 28;
-            var anyHelp = new Label { Text = T.Get("pt.any.help"), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular), Location = new Point(x + 18, y),
-                                      MaximumSize = new Size(w - 18, 0), AutoSize = true };
-            Controls.Add(anyHelp);
-            y += anyHelp.PreferredHeight + 10;
+            y += 38;
             save = new FlatButton(T.Get("pt.save"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x, y), Size = new Size(200, 34), Enabled = false };
             save.Click += delegate { Save(); };
             Controls.Add(save);

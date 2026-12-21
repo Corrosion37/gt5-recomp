@@ -64,15 +64,15 @@ tb.redo.tip	Rétablir (Ctrl+Y)
 tb.add	Ajouter
 tb.add.tip	Ajouter une section après celle sélectionnée (Insert)
 tb.seed	Nouvelle graine
-tb.seed.tip	Générer une nouvelle graine : un nouveau circuit avec les mêmes paramètres (Ctrl+R)
+tb.seed.tip	Nouvelle graine (Ctrl+R)
 tb.zoomin.tip	Zoom avant (Ctrl++)
 tb.zoomout.tip	Zoom arrière (Ctrl+-)
 tb.fit	Ajuster
-tb.fit.tip	Afficher tout le circuit (Ctrl+0, ou double-clic sur la carte)
+tb.fit.tip	Circuit entier (Ctrl+0)
 tb.opengame	Ouvrir depuis le jeu
-tb.opengame.tip	Ouvrir l'un des circuits enregistrés dans le jeu (Ctrl+Shift+O)
+tb.opengame.tip	Ouvrir un circuit du jeu (Ctrl+Shift+O)
 tb.savegame	Enregistrer dans le jeu
-tb.savegame.tip	Enregistrer ce circuit dans la liste de circuits du jeu (Ctrl+Shift+G)
+tb.savegame.tip	Enregistrer dans le jeu (Ctrl+Shift+G)
 st.ready	Prêt.
 st.new	Nouveau circuit.
 st.opened	{0} ouvert.
@@ -87,10 +87,10 @@ st.zoom	{0} %
 st.cursor	x {0} m, y {1} m
 st.mode	Aperçu · {0} · {1}
 st.mode.road	Route · {0} · {1}
-st.maderoad	La route peut maintenant être remodelée : faites-la glisser sur la carte, ou vers le haut et le bas dans le profil d'altitude.
-st.droproad	Retour à l'aperçu tracé d'après les paramètres.
-st.reshaped	Route remodelée. Ctrl+Z annule la modification.
-st.locked	La portion hachurée du départ et des stands reste telle que le jeu la construit : son portique, ses stands et ses rails ne suivent pas la route, donc les modifications s'arrêtent avant.
+st.maderoad	Route modifiable : faites-la glisser sur la carte ou le profil.
+st.droproad	Retour à l'aperçu.
+st.reshaped	Route modifiée.
+st.locked	La zone hachurée (départ et stands) est fixe.
 st.issue	Vérification {0} sur {1} : {2}
 set.course	Circuit
 set.title	Titre
@@ -98,44 +98,44 @@ set.author	Auteur
 set.scenery	Décor et parcours
 set.theme	Décor
 set.layout	Parcours
-set.theme.tip	L'aspect des collines de l'aperçu. Enregistré comme nouveau circuit, il reçoit dans le jeu le décor EIFEL CIRCUIT (aspects Eifel) ou TOSCANA TARMAC (les autres) ; enregistré sur un circuit, il garde le décor de ce circuit.
-set.theme.road	Les hauteurs propres de la route, telles qu'enregistrées dans le circuit.
+set.theme.tip	Un nouveau circuit utilise EIFEL CIRCUIT ou TOSCANA TARMAC.
+set.theme.road	Hauteurs du circuit.
 set.circuit	Circuit
 set.p2p	Point à point
 set.p2p.exp	Point à point (expérimental)
-set.p2p.note	Expérimental dans le jeu.
-set.p2p.tip	Le point à point est expérimental : le jeu le charge et on peut y courir, mais l'écran compte des tours. Le départ est à 299 m du début et l'arrivée 200 m avant la fin ; un départ tout au début bloque le jeu.
-set.layout.tip	Un circuit est une boucle qui se termine là où elle commence ; un point à point va d'un départ à une arrivée, comme une spéciale de rallye.
+set.p2p.note	Expérimental.
+set.p2p.tip	Le jeu y affiche des tours.
+set.layout.tip	Circuit : une boucle. Point à point : du départ à l'arrivée.
 set.lentype	Plage de longueur
 set.lentype.item	Plage {0}
-set.lentype.tip	Dans laquelle des quatre plages de longueur du jeu le circuit est construit. Les circuits créés dans le jeu utilisent la plage 1. Longueur choisit ensuite un point dans la plage.
+set.lentype.tip	Une des quatre plages de longueur du jeu
 set.length	Longueur
-set.length.tip	La position du circuit dans la plage de longueur, de 0 à 100 %.
-set.length.road	La route fait {0} de long.
-set.length.preview	L'aperçu fait environ {0} km de long.
+set.length.tip	Position dans la plage, 0 à 100 %
+set.length.road	{0}
+set.length.preview	Environ {0} km
 set.generation	Génération
 set.seed	Graine
-set.seed.tip	Le nombre à partir duquel le circuit est construit : la même graine et les mêmes paramètres donnent toujours le même circuit.
-set.dice.tip	Générer une nouvelle graine (Ctrl+R)
+set.seed.tip	Même graine et mêmes réglages, même circuit
+set.dice.tip	Nouvelle graine (Ctrl+R)
 set.random	Graine aléatoire
-set.random.tip	Le jeu choisit une nouvelle graine chaque fois qu'il construit le circuit : il change donc à chaque visite.
+set.random.tip	Le circuit change à chaque visite
 set.conditions	Conditions
 set.weather	Météo
 set.time	Heure
-set.weather.tip	La météo que le jeu donne aux courses sur ce circuit (les noms de l'éditeur de circuits du jeu). Les circuits créés dans le jeu utilisent Ensoleillé.
+set.weather.tip	Habituel : Ensoleillé
 set.width	Largeur
-set.width.note	Règle toutes les sections à la fois.
+set.width.note	S'applique à toutes les sections.
 set.mixed	mixte
 theme.eifel	Eifel
-theme.eifel.info	Collines boisées d'Allemagne : montées, creux et sommets sans visibilité.
+theme.eifel.info	Forêt, vallonné
 theme.eifel_flat	Eifel Flat
-theme.eifel_flat.info	Les mêmes forêts, sur terrain plat.
+theme.eifel_flat.info	Forêt, plat
 theme.andalusia	Andalousie
-theme.andalusia.info	Collines sèches et vallonnées du sud de l'Espagne.
+theme.andalusia.info	Sec, collines douces
 theme.toscana	Toscane
-theme.toscana.info	Campagne toscane : cyprès et pentes douces.
+theme.toscana.info	Campagne, pentes douces
 theme.death_valley	Death Valley
-theme.death_valley.info	Désert dégagé, avec de longues portions en grandes courbes.
+theme.death_valley.info	Désert, longues courbes
 sec.heading	Sections
 sec.count	{0} sur {1}
 sec.name	Section {0}
@@ -152,22 +152,22 @@ sec.down.tip	Descendre (Alt+Down)
 sec.curvy	Virages
 sec.curvy.lo	rectiligne
 sec.curvy.hi	sinueuse
-sec.curvy.tip	Le nombre de virages de la section et leur amplitude.
+sec.curvy.tip	Nombre de virages
 sec.sharp	Serrage
 sec.sharp.lo	ouverts
 sec.sharp.hi	serrés
-sec.sharp.tip	À quel point les virages sont serrés : grandes courbes ou épingles.
+sec.sharp.tip	Serrage des virages
 sec.width	Largeur
 sec.width.lo	étroite
 sec.width.hi	large
-sec.width.tip	La largeur de la route dans cette section.
+sec.width.tip	Largeur de la route ici
 sec.bank	Dévers
 sec.bank.lo	plat
 sec.bank.hi	prononcé
-sec.bank.tip	À quel point les virages penchent vers l'intérieur.
+sec.bank.tip	Inclinaison des virages
 sec.info	{0} de long, à partir de {1}. {2} virages, le plus serré : {3}.
 cv.badge	APERÇU
-cv.badgetext.road	Faites glisser la route pour la remodeler. Cette forme est conservée, sauf si le circuit est de nouveau modifié dans le Course Maker du jeu, qui la reconstruit à partir des paramètres.
+cv.badgetext.road	Faites glisser la route. La modifier dans le Course Maker du jeu la reconstruit.
 cv.start	DÉPART
 cv.finish	ARRIVÉE
 cv.startfinish	DÉPART / ARRIVÉE
@@ -219,40 +219,40 @@ undo.droproad	retour à l'aperçu
 ob.road	ROUTE
 ob.pull	Tirer
 ob.smooth	Lisser
-ob.tool.tip	Tirer : faites glisser la route, et la portion qui l'entoure suit. Lisser : passez le long de la route pour adoucir ses courbes. (Ctrl+1, Ctrl+2)
+ob.tool.tip	Tirer : glisser la route. Lisser : la parcourir. (Ctrl+1, Ctrl+2)
 ob.reach	Portée
-ob.reach.tip	Jusqu'où s'étend un tirage ou un lissage le long de la route, dans les deux sens.
-ob.make	Rendre la route modifiable
-ob.make.tip	Transforme l'aperçu en une route à part entière, que l'on peut faire glisser pour la modeler (Ctrl+E).
+ob.reach.tip	Étendue d'une modification
+ob.make	Rendre modifiable
+ob.make.tip	Ctrl+E
 ob.drop	Revenir à l'aperçu
-ob.drop.tip	Oublier la route et afficher de nouveau l'aperçu tracé d'après les paramètres.
-ob.preview	Aperçu tracé d'après les paramètres et la graine. Rendez la route modifiable pour la modeler à la main.
+ob.drop.tip	Abandonne la route
+ob.preview	Aperçu selon les réglages et la graine.
 ask.drop.title	Revenir à l'aperçu
-ask.drop.game	Cette route est celle enregistrée dans le circuit du jeu. Afficher plutôt l'aperçu tracé d'après les paramètres ? « Annuler » ramène la route.
-ask.drop.edited	La route a été remodelée à la main. Afficher plutôt l'aperçu tracé d'après les paramètres ? « Annuler » ramène la route.
-ask.drop.yes	Afficher l'aperçu
+ask.drop.game	Abandonner la route enregistrée ? Annuler la rétablit.
+ask.drop.edited	Abandonner votre route modifiée ? Annuler la rétablit.
+ask.drop.yes	Voir l'aperçu
 dlg.filter	Circuits de GT5 Course Maker (*.gt5track)|*.gt5track|Tous les fichiers (*.*)|*.*
 dlg.openfilter	Circuits (*.gt5track, *.pwy, *.zip)|*.gt5track;*.pwy;*.zip|Circuits de GT5 Course Maker (*.gt5track)|*.gt5track|Fichiers de circuit du jeu (*.pwy)|*.pwy|Circuits partagés (*.zip)|*.zip|Tous les fichiers (*.*)|*.*
 dlg.zip	Circuit partagé (*.zip)|*.zip
 dlg.png	Image PNG (*.png)|*.png
 dlg.open	Ouvrir un circuit
 dlg.save	Enregistrer le circuit
-dlg.thumbs	Le dossier pour les deux images (L et M, comme le jeu les conserve) :
-err.missing	{0} n'est plus là. Il a peut-être été déplacé ou supprimé.
+dlg.thumbs	Dossier pour les deux images (L et M) :
+err.missing	{0} n'est plus là.
 err.open	Impossible d'ouvrir {0}.\n\n{1}
 err.save	Impossible d'enregistrer {0}.\n\n{1}
 err.opengame	Impossible d'ouvrir {0}.\n\n{1}
 err.savegame	Impossible d'enregistrer {0} dans le jeu.\n\n{1}
 err.notproject	Ce n'est pas un circuit de GT5 Course Maker, ou il est endommagé.
-err.denied	Windows ne l'a pas permis : le fichier est peut-être en lecture seule ou dans un dossier protégé.
+err.denied	Refusé par Windows : fichier en lecture seule ou dossier protégé.
 err.notpwy	Ce n'est pas un fichier de circuit de GT5, ou il est endommagé.
-err.pwykey	Ce circuit vient d'une version du jeu dont la clé de sauvegarde n'est pas connue ici. Placez l'EBOOT.elf déchiffré de ce jeu dans le dossier GT5\\input et réessayez.
+err.pwykey	Version du jeu inconnue. Placez son EBOOT.elf déchiffré dans GT5\\input.
 err.notzip	Ce n'est pas un circuit partagé : il ne contient pas de course.pwy.
 err.helper	La liste de circuits du jeu n'a pas pu recevoir le circuit :\n\n{0}
-err.helperslow	L'outil des circuits a mis trop de temps et a été arrêté. Rien d'autre n'a été modifié.
-err.savebusy	Un autre outil modifie cette sauvegarde en ce moment (la fenêtre Circuits ou Fantômes du launcher). Réessayez quand il aura fini ; rien n'a été modifié.
-app.already	GT5 Course Maker est déjà ouvert : sa fenêtre a été mise au premier plan. Ouvrez-y le circuit avec Fichier > Ouvrir.
-err.general	Quelque chose n'a pas fonctionné comme prévu :\n\n{0}\n\nVotre circuit est toujours ouvert ; l'enregistrer sous un nouveau nom est une bonne idée.
+err.helperslow	Trop long, arrêté. Rien d'autre n'a changé.
+err.savebusy	Une autre fenêtre modifie cette sauvegarde. Réessayez ensuite.
+app.already	GT5 Course Maker est déjà ouvert. Utilisez-y Fichier > Ouvrir.
+err.general	Échec :\n\n{0}\n\nLe circuit est toujours ouvert. Enregistrez-le sous un autre nom.
 region.eu	Europe
 region.us	Amérique du Nord
 region.asia	Asie
@@ -262,77 +262,76 @@ og.title	Ouvrir depuis le jeu
 og.heading	Circuits enregistrés dans le jeu
 og.open	Ouvrir
 og.nopic	pas d'image
-og.empty	Aucun circuit dans le jeu pour l'instant. Les circuits créés dans le Course Maker du jeu s'affichent ici.
-og.nogame	Le jeu est introuvable à côté de ce programme.
-og.nogame.long	Le jeu est introuvable à côté de ce programme. Lancez GT5 Course Maker depuis le dossier d'installation du jeu (le lanceur le fait).
+og.empty	Aucun circuit dans le jeu.
+og.nogame	Jeu introuvable.
+og.nogame.long	Jeu introuvable. Ouvrez GT5 Course Maker depuis le lanceur.
 og.nosave	Le jeu n'a pas encore de données de sauvegarde.
-og.nosave.long	Le jeu n'a pas encore de données de sauvegarde. Jouez-y une fois, puis revenez.
-og.note	Ouvre le circuit avec sa route telle que le jeu l'enregistre.
+og.nosave.long	Pas encore de données. Jouez d'abord une fois.
 sg.title	Enregistrer dans le jeu
 sg.heading	Enregistrer dans le jeu
 sg.save	Enregistrer
 sg.summary	{0}, {1}.\n{2}
-sg.what.preview	La route est créée à partir de l'aperçu.
-sg.what.made	La route a été créée à partir de l'aperçu.
-sg.what.edited	La route a été remodelée ici.
-sg.what.game	La route est celle du jeu, sans modification.
-sg.what.circuit	La route est un vrai circuit (données cartographiques © contributeurs d'OpenStreetMap).
+sg.what.preview	Route : de l'aperçu.
+sg.what.made	Route : de l'aperçu.
+sg.what.edited	Route : modifiée ici.
+sg.what.game	Route : inchangée.
+sg.what.circuit	Route : circuit réel (© contributeurs OpenStreetMap).
 m.circuit	Nouveau depuis un circuit &réel...
 rc.title	Nouveau depuis un circuit réel
 rc.heading	Circuits réels
-rc.intro	Des circuits réels d'autres jeux Gran Turismo, tracés d'après OpenStreetMap. Choisissez-en un, et l'une de vos propres pistes sur laquelle le construire : la nouvelle piste garde le décor et la zone de départ et des stands de cette piste, et la portion la plus droite du circuit la traverse.
+rc.intro	Construit sur un de vos circuits : décor, départ et stands en viennent.
 rc.base	Construire sur
-rc.base.none	Aucune de vos pistes n'est encore un circuit. Créez-en un dans le Course Maker du jeu (n'importe quel décor, tracé en circuit), enregistrez-le, puis revenez ici.
-rc.base.note	Votre piste reste telle quelle. La nouvelle garde son décor et ses réglages, et les stands restent le long de la ligne droite de départ.
+rc.base.none	Aucun circuit à vous. Créez-en un dans le Course Maker du jeu.
+rc.base.note	Votre circuit reste tel quel.
 rc.build	Construire
 rc.none	Aucun circuit trouvé.
 rc.credit	Données cartographiques © contributeurs d'OpenStreetMap (Open Database License).
 rc.info	{0}\n{1}\n{2}, {3} virages, plus longue ligne droite {5} m\nDénivelé {4} m, largeur de route {7}\nDans {6}
 rc.data	Route d'après OpenStreetMap, altitudes d'après {0}.
-rc.data.flat	Route d'après OpenStreetMap, laissée plate (pas de données d'altitude propres).
-rc.done	{0} construit sur {1}. Enregistrer dans le jeu l'ajoute comme nouvelle piste.
+rc.data.flat	Route d'OpenStreetMap, plate (pas de données d'altitude).
+rc.done	{0} construit sur {1}.
 rc.err	Impossible de construire {0} : {1}
 rc.err.file	Ce fichier de circuit ne peut pas être lu.
 rc.err.base	La route de cette piste ne peut pas être lue.
 rc.err.p2p	Choisissez un circuit (une boucle) sur lequel construire.
-rc.start	Sa zone de départ et des stands est sur la portion la plus droite du circuit, à {0} m de la vraie ligne de départ.
-rc.err.start	La zone de départ de cette piste n'a pas été faite par le jeu. Choisissez une piste faite dans le Course Maker du jeu.
-rc.err.fit	il n'a pas de ligne droite assez longue pour la zone de départ et des stands de cette piste.
+rc.start	Départ sur la plus longue ligne droite, à {0} m du vrai.
+rc.err.start	Choisissez un circuit créé dans le Course Maker du jeu.
+rc.err.fit	aucune ligne droite assez longue pour le départ et les stands.
 sg.game	Jeu
 sg.as	Enregistrer comme
 sg.new	Un nouveau circuit
 sg.replace	Remplacer un circuit
-sg.nothing	Il n'y a aucun circuit à remplacer dans le jeu.
+sg.nothing	Aucun circuit à remplacer.
 sg.full	La liste de circuits du jeu est pleine.
-sg.target.new	Va à la prochaine place libre de la liste de circuits du jeu. Rien n'est remplacé dans le jeu.
-sg.target.replace	Remplace {0}. Une copie en est d'abord conservée dans le dossier coursemaker_backups.
-sg.ask	Remplacer « {0} » ({1}) par ce circuit ? Une copie du circuit actuel est conservée dans coursemaker_backups, dans le dossier GT5.
-sg.replace.yes	Le remplacer
-sg.keepnote	La route est enregistrée telle que modelée ici. Si le circuit est de nouveau modifié dans le Course Maker du jeu, le jeu reconstruit la route à partir des paramètres et cette forme est perdue.
-sg.nohelper	Une nouvelle place dans la liste de circuits du jeu nécessite l'outil des circuits fourni avec l'installation de GT5 (GT5\\scripts\\course_tracks.py), et il est introuvable. Remplacez plutôt l'un des circuits du jeu.
-sg.nohelper.short	Une nouvelle place nécessite l'outil des circuits de l'installation, qui est introuvable. Remplacez plutôt un circuit.
-sg.running	GT5 est lancé. Fermez d'abord le jeu : il garde sa liste de circuits en mémoire et écraserait la modification.
-sg.done	« {0} » est dans le jeu sous {1}. Lancez le jeu et retrouvez-le dans la liste de circuits du Course Maker.
-sg.listold	La liste de circuits du jeu affiche peut-être encore l'ancien titre et les anciens chiffres de ce circuit (l'outil des circuits de l'installation n'était pas là pour la mettre à jour).
-sg.notlisted	Ce circuit n'a pas d'entrée dans la liste de circuits du jeu, le jeu risque donc de ne pas l'afficher. Enregistrez-le comme nouveau circuit pour l'ajouter à la liste.
-sg.backup	Le circuit qui était là est conservé dans coursemaker_backups, dans le dossier GT5.
+sg.target.new	Rien n'est remplacé dans le jeu.
+sg.target.replace	Remplace {0}. Une copie reste dans coursemaker_backups.
+sg.ask	Remplacer « {0} » ({1}) ? Une copie reste dans GT5\\coursemaker_backups.
+sg.replace.yes	Remplacer
+sg.keepnote	La modifier dans le Course Maker du jeu efface cette forme.
+sg.nohelper	Un nouveau circuit demande GT5\\scripts\\course_tracks.py : mettez à jour ou remplacez-en un.
+sg.nohelper.short	Nouveau circuit : mise à jour requise. Sinon, remplacez-en un.
+sg.running	Fermez d'abord le jeu.
+sg.done	« {0} » est dans le jeu sous {1}.
+sg.listold	La liste du jeu peut encore montrer l'ancien titre et les anciens chiffres.
+sg.notlisted	Absent de la liste du jeu, il peut ne pas s'afficher. Enregistrez-le comme nouveau.
+sg.backup	L'ancien circuit est dans GT5\\coursemaker_backups.
 about.title	À propos de GT5 Course Maker
 about.version	Version {0}
-about.text	Un éditeur de circuits pour la recompilation PC de Gran Turismo 5 : ouvrez les circuits créés dans le Course Maker du jeu, remodelez leur route, modifiez leurs paramètres et enregistrez-les de nouveau dans le jeu.\n\nCet outil a été créé par des fans. Il n'est pas réalisé par Sony Interactive Entertainment ni par Polyphony Digital, et n'a aucun lien avec eux.
+about.text	Éditeur de circuits pour la recompilation PC de Gran Turismo 5.\n\nFait par des fans. Sans lien avec Sony Interactive Entertainment ni Polyphony Digital.
 help.title	Comment ça marche
 help.heading	Créer un circuit
-help.text	Un circuit du Course Maker contient deux choses : la route elle-même (son centre, ses bords et ses bas-côtés, relevés tous les quelques mètres) et les paramètres à partir desquels le jeu l'a créée : décor, circuit ou point à point, longueur, graine, et les sections avec leurs virages, leur serrage, leur largeur et leur dévers.\n\nOuvrez un circuit depuis le jeu et la carte affiche sa route telle qu'elle est enregistrée. Faites glisser la route pour lui donner une nouvelle forme (Portée règle jusqu'où l'effet s'étend), passez dessus avec Lisser, ou faites glisser le profil d'altitude vers le haut et le bas. Un nouveau circuit commence par un aperçu tracé d'après les paramètres ; Rendre la route modifiable permet de la modeler à la main.\n\nEnregistrer dans le jeu remplace l'un des circuits du jeu (une copie est conservée) ou en ajoute un nouveau. Si un circuit est de nouveau modifié dans le Course Maker du jeu, le jeu reconstruit la route à partir des paramètres.
+help.text	1. Ouvrez un circuit du jeu ou partez de l'aperçu.\n2. Faites glisser la route sur la carte ; les hauteurs dans le profil.\n3. Enregistrez dans le jeu.\n\nModifier le circuit dans le Course Maker du jeu reconstruit la route d'après les réglages.
 help.keys	Touches
-help.keylist	Ctrl+N / O / S|Nouveau, ouvrir, enregistrer\nCtrl+Z / Ctrl+Y|Annuler, rétablir (aussi loin que vous voulez)\nCtrl+R|Nouvelle graine\nCtrl+E|Rendre la route modifiable\nCtrl+1 / Ctrl+2|Outil route : tirer, lisser\nInsert / Ctrl+D / Del|Ajouter, dupliquer, supprimer une section\nAlt+Up / Alt+Down|Déplacer la section\nPage Up / Page Down|Choisir la section précédente ou suivante\nCtrl++ / Ctrl+- / Ctrl+0|Zoom avant, zoom arrière, voir tout le circuit\nFlèches (sur la carte)|Déplacer la carte\nCtrl+Shift+O / G|Ouvrir depuis le jeu, enregistrer dans le jeu
+help.keylist	Ctrl+N / O / S|Nouveau, ouvrir, enregistrer\nCtrl+Z / Ctrl+Y|Annuler, rétablir\nCtrl+R|Nouvelle graine\nCtrl+E|Rendre la route modifiable\nCtrl+1 / Ctrl+2|Outil route : tirer, lisser\nInsert / Ctrl+D / Del|Ajouter, dupliquer, supprimer une section\nAlt+Up / Alt+Down|Déplacer la section\nPage Up / Page Down|Choisir la section précédente ou suivante\nCtrl++ / Ctrl+- / Ctrl+0|Zoom avant, zoom arrière, voir tout le circuit\nFlèches (sur la carte)|Déplacer la carte\nCtrl+Shift+O / G|Ouvrir depuis le jeu, enregistrer dans le jeu
 sec.cornerN	{0} virages
 st.warnN	à revoir
 st.noteN	remarques
 chk.tightN	{0} virages sont très serrés (jusqu'à {1} m)
 set.theme.code	Décor {0}
-set.locked	La route garde les paramètres avec lesquels elle a été faite.
-cv.pitnote	La portion hachurée autour du départ et des stands reste telle que le jeu la construit : les stands, les tentes, le portique et les rails à cet endroit ne suivent pas la route, donc les modifications s'arrêtent avant.
+set.locked	Fixe une fois la route créée.
+cv.pitnote	La zone hachurée (départ et stands) est fixe.
 cv.locked	Départ et stands : fixes
-sg.mapnote	La carte et l'icône de la liste « My Tracks » du jeu sont redessinées à partir de cette route à l'enregistrement, et la longueur et les autres chiffres de la liste sont mis à jour.
+sg.mapnote	La carte et les chiffres du jeu sont mis à jour.
 err.rules	La route ne respecte pas encore les règles du jeu : {0}
 rule.rows	la route a trop peu de rangées.
 rule.line	les points de la rangée {0} ne sont pas alignés en travers de la route.
@@ -344,22 +343,20 @@ rule.start	le départ ou l'arrivée est hors de la route.
 rule.zones	les zones de la route ne vont pas du début à la fin.
 rule.bounds	les limites des sections sont dans le désordre ou hors de la route.
 rule.p2p	une route point à point doit avoir son départ à au moins {0} m du début et son arrivée à au moins {1} m avant la fin.
-rule.locked	la portion du départ et des stands a bougé, mais le portique, les stands et les rails du jeu restent où ils étaient. Annulez les modifications à cet endroit.
+rule.locked	la zone de départ et des stands a bougé. Annulez-y les changements.
 help.mouse	Souris
-help.mouselist	Molette|Zoom avant ou arrière sous le pointeur\nFaire glisser le fond|Déplacer la carte\nDouble-clic sur le fond|Voir tout le circuit\nFaire glisser la route|La tirer ou la lisser (une fois la route modifiable)\nFaire glisser le profil d'altitude|Monter ou descendre la route\nClic droit sur une section|L'ajouter, la dupliquer, la supprimer ou la déplacer\nDéposer un fichier sur la fenêtre|L'ouvrir
+help.mouselist	Molette|Zoom avant ou arrière sous le pointeur\nFaire glisser le fond|Déplacer la carte\nDouble-clic sur le fond|Voir tout le circuit\nFaire glisser la route|La tirer ou la lisser\nFaire glisser le profil d'altitude|Monter ou descendre la route\nClic droit sur une section|L'ajouter, la dupliquer, la supprimer ou la déplacer\nDéposer un fichier sur la fenêtre|L'ouvrir
 start.title	Pour commencer
 start.game	Ouvrir un circuit du jeu
-start.game.sub	Un circuit que vous avez créé dans le Course Maker du jeu. Remodelez-le ici et enregistrez-le dans le jeu.
 start.circuit	Nouveau depuis un circuit réel
-start.circuit.sub	Mount Panorama, Silverstone, Red Bull Ring et d'autres, construits sur l'un de vos circuits.
+start.circuit.sub	Sur un de vos circuits
 start.preview	Partir de cet aperçu
-start.preview.sub	Changez les paramètres à gauche, puis rendez la route modifiable et façonnez-la à la main.
 start.recent	Récents
-sec.list.tip	V virages, S serrage, L largeur, D dévers. Faites glisser une section pour la déplacer ; clic droit pour plus.
-st.checks.tip	Cliquez pour voir chaque vérification sur la carte, l'une après l'autre.
+sec.list.tip	V virages, S serrage, L largeur, D dévers. Glisser pour déplacer.
+st.checks.tip	Cliquez pour voir chaque point sur la carte
 sec.kept	fixé par la route
-pf.tip	Faites glisser vers le haut ou le bas pour monter ou descendre la route ici. Portée règle jusqu'où cela s'étend le long de la route.
-set.lentype.first	Plage {0} (l'habituelle du jeu)
+pf.tip	Glissez vers le haut ou le bas pour la hauteur
+set.lentype.first	Plage {0} (habituelle)
 wx.0	Non spécifiée
 wx.1	Ensoleillé
 wx.2	Mouillé

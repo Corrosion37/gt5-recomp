@@ -160,7 +160,7 @@ namespace Gt5Launcher
             track = RaceUi.Combo(c2, y, 300);
             track.SelectedIndexChanged += delegate { TrackChanged(); };
             Controls.Add(track);
-            reverse = new CheckBox { Text = T.Get("rm.reverse"), AutoSize = true, Location = new Point(c2 + 312, y + 2), ForeColor = Look.Text };
+            reverse = new DarkCheck { Text = T.Get("rm.reverse"), AutoSize = true, Location = new Point(c2 + 312, y + 2), ForeColor = Look.Text };
             Controls.Add(reverse);
             Controls.Add(new Label { Text = T.Get("rm.laps"), AutoSize = true, Location = new Point(c2 + 420, y + 3) });
             laps = RaceUi.Num(c2 + 500, y, 70, 1, 200, 5, 1);
@@ -231,11 +231,11 @@ namespace Gt5Launcher
             Controls.Add(tyres);
             y += 34;
             Controls.Add(new Label { Text = T.Get("rm.drive"), AutoSize = true, Location = new Point(x, y + 3) });
-            drive = RaceUi.Combo(c2, y, 80);
+            drive = RaceUi.Combo(c2, y, 100);
             foreach (string d in new[] { "", "FR", "FF", "4WD", "MR" }) drive.Items.Add(new RaceItem(d == "" ? T.Get("rm.any") : d, d, null));
             drive.SelectedIndex = 0;
             Controls.Add(drive);
-            Controls.Add(RaceUi.Dim(T.Get("rm.rules.help"), c2 + 100, y + 4, 520));
+            Controls.Add(RaceUi.Dim(T.Get("rm.rules.help"), c2 + 115, y + 4, 505));
             y += 40;
 
             // where it goes, and sharing
@@ -731,7 +731,6 @@ namespace Gt5Launcher
             sb.Append("\n");
             string car = ModTools.Str(shown, "prize_car");
             sb.Append(car != "" ? string.Format(T.Get("sea.car"), car) : T.Get("sea.nocar"));
-            sb.Append("\n" + T.Get("sea.sourcesnote"));
             detail.Text = sb.ToString();
             var tracks = RaceUi.Strings(shown, "tracks");
             var rr = res != null ? ModTools.Rows(res, "races") : new List<Dictionary<string, object>>();

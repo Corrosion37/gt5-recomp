@@ -354,143 +354,76 @@ namespace Gt5Launcher
             { "nav.controls", new[] { "Controls", "操控" } },
             { "nav.detail", new[] { "Detail", "细节" } },
             // <settings-gen launcher-texts detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
-            { "detail.title", new[] { "Detail: for slow PCs", "细节：适合较慢的电脑" } },
-            { "detail.intro", new[] { "On most PCs the processor sets the pace of this game. Each row here takes work away from it, and the picture gets simpler. Nothing changes until you pick something; every row is also in the game's menu (F1).",
-                                      "在大多数电脑上，决定本游戏速度的是处理器。这里的每一项都会减轻它的负担，画面也会随之简化。在你选择之前不会有任何改变；每一项在游戏菜单（F1）中也有。" } },
-            { "detail.more", new[] { "Resolution (down to 240p), anti-aliasing, shadows and the 30 fps game are on the Display page; the old-console picture is under Colours there.",
-                                     "分辨率（最低 240p）、抗锯齿、阴影和 30 帧模式在“画面”页；老主机画面在该页的“色彩”下。" } },
-            { "detail.parts", new[] { "Each part on its own", "逐项调整" } },
-            { "morespeed", new[] { "More speed options", "更多提速选项" } },
-            { "morespeed.help", new[] { "Less common ways to take work off a slow PC, each with what it costs. They are not in the game's menu (F1). Original in the Detail list puts them back too.",
-                                        "较少用到的减轻慢速电脑负担的方法，每项都写明代价。它们不在游戏菜单（F1）中。细节列表中的“原始”也会把它们恢复。" } },
+            { "detail.title", new[] { "Detail", "细节" } },
             { "detail", new[] { "Detail", "细节" } },
-            { "detail.help", new[] { "How much of the picture to give up for speed, in one step. Lighter: simpler cars sooner, plain shadows. Light: also a simpler track, shorter shadows, no cars in reflections, no spectators. Very light: also no car shadows, fewer shadow layers, no rain on the glass, reflections redrawn less often, 720p, half-size textures, the 30 fps game. 1999: the lowest of everything, no mirror, 240p, big pixels. Each step sets the other rows; change one of them and this says Custom.",
-                                     "一步决定为速度放弃多少画面。较轻：车辆更早简化，普通阴影。轻：赛道也简化，阴影更短，反射中不显示车辆，无观众。很轻：车辆不投射阴影，阴影层更少，车窗无雨滴，反射重绘更少，720p，贴图减半，30 帧模式。1999：一切最低，无后视镜，240p，大像素。每一档都会设置其他各项；改动其中任何一项后，这里显示“自定义”。" } },
+            { "detail.help", new[] { "Also sets the rows under More.", "同时设置“更多”下的各项。" } },
             { "detail.orig", new[] { "Original", "原始" } },
             { "detail.lighter", new[] { "Lighter", "较轻" } },
             { "detail.light", new[] { "Light", "轻" } },
             { "detail.vlight", new[] { "Very light", "很轻" } },
             { "detail.custom", new[] { "Custom", "自定义" } },
             { "autodetail", new[] { "Automatic detail", "自动细节" } },
-            { "autodetail.help", new[] { "While you drive, the game lowers the least noticeable detail for a while when your PC can't keep up, and brings it back when it can. Your own settings stay as they are.",
-                                         "驾驶时，如果电脑跟不上，游戏会暂时降低最不显眼的细节，跟得上时再恢复。你自己的设置保持不变。" } },
-            { "bspeclight", new[] { "Watching B-Spec", "观看 B-Spec" } },
-            { "bspeclight.help", new[] { "While a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows, and lets other programs go first. Your own settings come back the moment you drive. Replays stay as they are.",
-                                         "当屏幕上是无人驾驶的比赛（B-Spec，或你冲线后的那一圈）时，游戏以 30 帧运行，车辆、赛道和阴影更简单，并让其他程序优先。你一开始驾驶，你自己的设置就立即恢复。回放保持原样。" } },
-            { "cool", new[] { "Run cooler", "降低发热" } },
-            { "cool.help", new[] { "For a PC that runs hot or loud: while the game waits for something, the processor rests instead of spinning. 1: waiting threads nap, menus and the pause screen run at 30 fps, and the game gets lighter while its window is behind others; on big processors this cost about 1 % of the frame rate in a test, often nothing. 2: also the game's own short waits nap and frames are timed less tightly; not measured yet, it may cost a few frames a second and now and then a frame shown a little late. 3: also the whole game at 30 fps at real speed, as Frame rate 30, except in a LAN room or online party: the most saved; turn on Frame generation to see 60. Menu frame rate, Lighter in the background and Frame rate, when you set them yourself, win over this.",
-                                   "适合发热或噪音大的电脑：游戏等待时，处理器休息而不是空转。1：等待中的线程会小睡，菜单和暂停画面以 30 帧运行，窗口在其他窗口后面时游戏更轻；在强处理器上的一次测试中约损失 1% 帧率，往往没有影响。2：游戏自身的短暂等待也会小睡，帧的定时不那么紧；尚未测量，可能损失几帧，偶尔有一帧稍晚显示。3：整个游戏也以 30 帧、真实速度运行（同帧率 30），局域网房间或在线派对中除外：节省最多；打开帧生成可看到 60 帧。你自己设置的菜单帧率、后台减负和帧率优先于这里。" } },
-            { "cool.1", new[] { "1: a little cooler", "1：稍凉一些" } },
-            { "cool.2", new[] { "2: cooler", "2：更凉" } },
-            { "cool.3", new[] { "3: coolest (30 fps game)", "3：最凉（30 帧游戏）" } },
-            { "menufps", new[] { "Menu frame rate", "菜单帧率" } },
-            { "menufps.help", new[] { "The game's menus and a race's pause screen at 30 frames a second, still at real speed, with a third less work for the processor. Back to your own frame rate the moment a race runs. Not while the game loads, plays a video or is in a LAN room or online party. With Run cooler: 30 from level 1.",
-                                      "游戏菜单和比赛暂停画面以每秒 30 帧运行，速度不变，处理器负担减少三分之一。比赛一开始就恢复你自己的帧率。加载、播放视频或在局域网房间、在线派对中时不生效。随“降低发热”：从 1 级起为 30。" } },
-            { "menufps.cool", new[] { "With Run cooler", "随“降低发热”" } },
-            { "bglight", new[] { "Lighter in the background", "后台减负" } },
-            { "bglight.help", new[] { "When the game's window is behind other windows or minimized and no pad or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first: in menus, the pause screen and replays, never while a race runs. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
-                                      "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄或按键时，游戏以 30 帧运行并让其他程序优先：仅限菜单、暂停画面和回放，比赛进行中从不生效。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。" } },
+            { "autodetail.help", new[] { "Lowers detail while the PC can't keep up.", "电脑跟不上时降低细节。" } },
             { "racecars", new[] { "Cars in a race", "比赛车辆数" } },
-            { "racecars.help", new[] { "The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.",
-                                       "一场比赛起步时最多有多少辆车：车越少，对慢速处理器的帮助越大。从下一场比赛起生效。驾照考试、任务等自带车辆名单的赛事保持原样。局域网对战中无效。" } },
+            { "racecars.help", new[] { "From the next race.", "下一场比赛起生效。" } },
+            { "cool", new[] { "Power saving", "省电" } },
+            { "cool.1", new[] { "Low", "低" } },
+            { "cool.2", new[] { "Medium", "中" } },
+            { "cool.3", new[] { "High (30 fps)", "高（30 fps）" } },
+            { "bspeclight", new[] { "30 fps while watching B-Spec", "观看 B-Spec 时 30 fps" } },
+            { "menufps", new[] { "Menu frame rate", "菜单帧率" } },
+            { "menufps.cool", new[] { "Auto", "自动" } },
+            { "bglight", new[] { "Power saving in background", "后台省电" } },
             { "cardetail", new[] { "Car detail", "车辆细节" } },
-            { "cardetail.help", new[] { "How far away cars switch to simpler models. Lower: simpler cars sooner, less work for the processor.",
-                                        "车辆切换为简化模型的距离。越低：车辆越早简化，处理器负担越小。" } },
-            { "det.200", new[] { "200 % (more detail)", "200 %（更多细节）" } },
-            { "det.50", new[] { "50 % (faster)", "50 %（更快）" } },
-            { "det.10", new[] { "10 % (simplest)", "10 %（最简）" } },
             { "worlddetail", new[] { "Track detail", "赛道细节" } },
-            { "worlddetail.help", new[] { "How far away the track's objects switch to simpler models. Lower: simpler scenery sooner, less work for the processor.",
-                                          "赛道物体切换为简化模型的距离。越低：景物越早简化，处理器负担越小。" } },
             { "detaildist", new[] { "Detail distance", "细节距离" } },
-            { "detaildist.help", new[] { "For fast PCs: cars and the track keep their detailed models this much further away. Works on top of Car detail and Track detail.",
-                                         "适合高性能电脑：车辆和赛道在更远的距离仍保持精细模型。在“车辆细节”和“赛道细节”之上叠加生效。" } },
-            { "detaildist.300", new[] { "300 % (fast PCs)", "300 %（高性能电脑）" } },
             { "shadowdist", new[] { "Shadow distance", "阴影距离" } },
-            { "shadowdist.help", new[] { "How far from the camera a track's sun shadows reach. Lower: fewer things in the shadow pass, less work for the processor.",
-                                         "赛道上太阳阴影离镜头多远为止。越低：阴影绘制的物体越少，处理器负担越小。" } },
             { "shadowlayers", new[] { "Shadow layers", "阴影层数" } },
-            { "shadowlayers.help", new[] { "A track's sun shadow is drawn in several layers, near to far. Fewer layers: less work, rougher shadows further away. Off: no sun shadows on the track, the least work.",
-                                           "赛道的太阳阴影由近到远分几层绘制。层数越少：负担越小，远处阴影越粗糙。关：赛道上没有太阳阴影，负担最小。" } },
-            { "lampshadows", new[] { "Shadows from lamps", "灯光阴影" } },
-            { "lampshadows.help", new[] { "How many of a track's own lamps cast shadows (night tracks). Fewer: less work for the processor.",
-                                          "赛道自身的灯有多少盏投射阴影（夜间赛道）。越少：处理器负担越小。" } },
+            { "lampshadows", new[] { "Lamp shadows", "灯光阴影" } },
             { "lampshadows.one", new[] { "One lamp", "一盏灯" } },
-            { "shadowrate", new[] { "Sun shadows redrawn", "太阳阴影重绘" } },
-            { "shadowrate.help", new[] { "How often the sun's shadows are redrawn. Less often: less work for the processor, but in a race the shadows of moving cars jump at each redraw and can look like they flicker.",
-                                         "太阳阴影多久重绘一次。次数越少，处理器负担越小，但比赛中移动车辆的阴影会在每次重绘时跳动，看起来像闪烁。" } },
+            { "shadowrate", new[] { "Shadow update rate", "阴影更新频率" } },
+            { "shadowrate.help", new[] { "Lower can make shadows flicker.", "较低时阴影可能闪烁。" } },
             { "redraw.every", new[] { "Every frame", "每帧" } },
-            { "redraw.30", new[] { "30 times a second", "每秒 30 次" } },
-            { "redraw.15", new[] { "15 times a second", "每秒 15 次" } },
-            { "redraw.8", new[] { "8 times a second", "每秒 8 次" } },
-            { "farshadowrate", new[] { "Far shadows redrawn", "远处阴影重绘" } },
-            { "farshadowrate.help", new[] { "How often the sun's shadows further from the camera are redrawn. The shadows near the camera are still redrawn every frame. Less often: less work for the processor; far shadows lag a little behind moving cars.",
-                                            "离镜头较远的太阳阴影多久重绘一次。镜头附近的阴影仍然每帧重绘。次数越少，处理器负担越小；远处阴影会略微落后于移动的车辆。" } },
+            { "redraw.30", new[] { "30 per second", "每秒 30 次" } },
+            { "redraw.15", new[] { "15 per second", "每秒 15 次" } },
+            { "redraw.8", new[] { "8 per second", "每秒 8 次" } },
+            { "farshadowrate", new[] { "Far shadow update rate", "远处阴影更新频率" } },
             { "redraw.far2", new[] { "Every 2nd frame", "每 2 帧" } },
             { "redraw.far3", new[] { "Every 3rd frame", "每 3 帧" } },
             { "redraw.far4", new[] { "Every 4th frame", "每 4 帧" } },
-            { "envrate", new[] { "Reflections redrawn", "反射重绘" } },
-            { "envrate.help", new[] { "How often the surroundings mirrored in the cars' paint are redrawn. Less often: less work for the processor; the reflections lag a little.",
-                                      "车漆上映出的周围环境多久重绘一次。次数越少，处理器负担越小；反射会略有滞后。" } },
+            { "envrate", new[] { "Reflection update rate", "反射更新频率" } },
             { "roughest", new[] { "Simplest models", "最简模型" } },
-            { "roughest.help", new[] { "On a track everything, the cars too, is drawn as its simplest model at any distance. The plainest picture, the least work.",
-                                       "在赛道上，所有物体（包括车辆）在任何距离都用最简模型绘制。画面最朴素，负担最小。" } },
             { "nomirror", new[] { "No rear-view mirror", "无后视镜" } },
-            { "nomirror.help", new[] { "The picture in the rear-view mirrors of the cockpit view and the bumper view is not drawn, so the game no longer draws the track a second time looking back. The mirror housings are part of the car and still show.",
-                                       "不绘制车内视角和保险杠视角后视镜中的画面，游戏不必再向后把赛道绘制一遍。后视镜外壳属于车身，仍会显示。" } },
             { "nocrowd", new[] { "No spectators", "无观众" } },
-            { "nocrowd.help", new[] { "The crowd at the trackside is not drawn.", "不绘制赛道边的观众。" } },
-            { "noglassfx", new[] { "No rain and dirt on the glass", "车窗无雨滴和污渍" } },
-            { "noglassfx.help", new[] { "The cockpit view's rain drops and dirt on the car windows are not run: less work for the processor in that view. The glass itself is still drawn, wet tracks included.",
-                                        "不运行座舱视角车窗上的雨滴和污渍效果：该视角下处理器负担更小。车窗玻璃本身照常绘制，湿滑赛道上也一样。" } },
+            { "noglassfx", new[] { "No rain or dirt on glass", "车窗无雨滴和污渍" } },
             { "nointerior", new[] { "No car interiors", "不加载车内饰" } },
-            { "nointerior.help", new[] { "The cars of a race are loaded without their cockpit interior, the game's own lighter setting. From the next race. Experimental: the cockpit view may look empty.",
-                                         "比赛中的车辆不加载座舱内饰，这是游戏自带的轻量设置。从下一场比赛起生效。实验性：座舱视角可能显得空荡。" } },
-            { "carnoshadow", new[] { "Cars cast no shadows", "车辆不投射阴影" } },
-            { "carnoshadow.help", new[] { "The cars are left out of the shadow pass: less work for the processor. The track's own shadows stay.",
-                                          "车辆不参与阴影绘制：减轻处理器负担。赛道自身的阴影保留。" } },
+            { "nointerior.help", new[] { "The cockpit view may be empty.", "车内视角可能为空。" } },
+            { "carnoshadow", new[] { "No car shadows", "车辆无阴影" } },
             { "carshadownear", new[] { "Car shadows", "车辆阴影" } },
-            { "carshadownear.help", new[] { "Which cars cast a shadow. Fewer: less work for the processor. Your car keeps its shadow; the cars furthest away lose theirs first.",
-                                            "哪些车辆投射阴影。越少：处理器负担越小。你的车始终保留阴影；离得最远的车最先失去阴影。" } },
-            { "csn.all", new[] { "Every car", "所有车辆" } },
-            { "csn.5", new[] { "Yours and the 5 nearest", "你的车和最近的 5 辆" } },
-            { "csn.3", new[] { "Yours and the 3 nearest", "你的车和最近的 3 辆" } },
-            { "csn.1", new[] { "Yours and the nearest", "你的车和最近的 1 辆" } },
-            { "csn.0", new[] { "Only yours", "只有你的车" } },
+            { "csn.all", new[] { "All cars", "所有车辆" } },
+            { "csn.5", new[] { "You + 5 nearest", "你和最近 5 辆" } },
+            { "csn.3", new[] { "You + 3 nearest", "你和最近 3 辆" } },
+            { "csn.1", new[] { "You + nearest", "你和最近 1 辆" } },
+            { "csn.0", new[] { "Only you", "仅你的车" } },
             { "carshadowdist", new[] { "Car shadow distance", "车辆阴影距离" } },
-            { "carshadowdist.help", new[] { "Cars further from the camera than this cast no shadow. Your car keeps its shadow.",
-                                            "比这更远的车辆不投射阴影。你的车始终保留阴影。" } },
-            { "csd.any", new[] { "Any distance", "任何距离" } },
-            { "carshadowrough", new[] { "Simplest cars in shadows", "阴影中使用最简车辆模型" } },
-            { "carshadowrough.help", new[] { "The cars' shadows are drawn from their simplest models: less work for the processor. The cars themselves look as before.",
-                                             "车辆的阴影用其最简模型绘制：减轻处理器负担。车辆本身的样子不变。" } },
+            { "csd.any", new[] { "Unlimited", "不限" } },
+            { "carshadowrough", new[] { "Simple car shadows", "简化车辆阴影" } },
             { "carnoreflect", new[] { "No cars in reflections", "反射中不显示车辆" } },
-            { "carnoreflect.help", new[] { "Other cars don't show in a car's paint and glass: less work for the processor. The track still does.",
-                                           "车漆和玻璃的反射中不再出现其他车辆：减轻处理器负担。赛道仍会反射。" } },
             { "texdetail", new[] { "Texture detail", "贴图细节" } },
-            { "texdetail.help", new[] { "Smaller textures on cars and tracks: a little less work for a slow graphics chip, and the look of an older game.",
-                                        "车辆和赛道使用更小的贴图：略微减轻较慢显卡的负担，并带来老游戏的观感。" } },
             { "texdetail.full", new[] { "Full", "完整" } },
             { "texdetail.half", new[] { "Half", "一半" } },
             { "texdetail.quarter", new[] { "Quarter", "四分之一" } },
             { "texdetail.eighth", new[] { "Eighth", "八分之一" } },
             { "texfilter", new[] { "Texture filtering", "贴图过滤" } },
-            { "texfilter.help", new[] { "Sharp pixels: the textures on cars and tracks are not smoothed, as on a 1990s console. Only a look.",
-                                        "锐利像素：车辆和赛道的贴图不做平滑处理，如同 1990 年代的主机。仅是画面风格。" } },
             { "texfilter.smooth", new[] { "Smooth", "平滑" } },
             { "texfilter.sharp", new[] { "Sharp pixels", "锐利像素" } },
-            { "heavytracks", new[] { "Lighter detail on heavy tracks", "重负载赛道降低细节" } },
-            { "heavytracks.help", new[] { "On the city tracks (Rome, London, Madrid, Tokyo R246, Côte d'Azur, Special Stage Route 5) less is drawn while you drive there: simpler scenery and cars, shorter shadows, and with Much lighter no car shadows. On every other track, in replays and in the menus, your own detail.",
-                                          "在城市赛道（罗马、伦敦、马德里、东京 R246、蔚蓝海岸、特殊赛段 Route 5）上驾驶时少绘制一些：更简单的场景和车辆、更短的阴影，选“大幅减轻”时没有车辆阴影。在其他赛道、回放和菜单中，保持你自己的细节设置。" } },
-            { "heavytracks.1", new[] { "A little lighter", "稍微减轻" } },
-            { "heavytracks.2", new[] { "Lighter", "减轻" } },
-            { "heavytracks.3", new[] { "Much lighter", "大幅减轻" } },
+            { "heavytracks", new[] { "Less detail on city tracks", "城市赛道减少细节" } },
+            { "heavytracks.1", new[] { "A little", "少量" } },
+            { "heavytracks.2", new[] { "Medium", "中等" } },
+            { "heavytracks.3", new[] { "A lot", "大量" } },
             { "drawdist", new[] { "Draw distance", "绘制距离" } },
-            { "drawdist.help", new[] { "On a track that sets its own far distance, only this much of it is drawn: less work for the processor and the graphics card. What lies beyond is cut off, which can look harsh. Most tracks set none, and there it changes nothing.",
-                                       "在自带远景距离的赛道上，只绘制这一比例：减轻处理器和显卡负担。更远处会被直接截掉，可能显得突兀。大多数赛道没有自带远景距离，在那里不会有任何变化。" } },
-            { "aniso", new[] { "Texture sharpness at an angle", "斜视角贴图清晰度" } },
-            { "aniso.help", new[] { "How sharp the road, kerbs and markings stay as they run away from you. Lower helps only a weak graphics chip (most cards don't notice it); the road gets softer in the distance.",
-                                    "路面、路肩和标线向远处延伸时保持多清晰。调低只对较弱的显卡有帮助（大多数显卡察觉不到差别）；远处路面会变得更模糊。" } },
+            { "drawdist.help", new[] { "No effect on most tracks.", "对大多数赛道无效。" } },
+            { "aniso", new[] { "Anisotropic filtering", "各向异性过滤" } },
             // </settings-gen launcher-texts detail>
             { "nav.game", new[] { "Game", "游戏" } },
             { "nav.updates", new[] { "Updates", "更新" } },
@@ -498,13 +431,13 @@ namespace Gt5Launcher
             { "play", new[] { "PLAY", "开始游戏" } },
             { "running", new[] { "RUNNING", "运行中" } },
             { "ready", new[] { "Ready.", "就绪。" } },
-            { "notbuilt", new[] { "The game isn't installed yet: run the installer.", "游戏尚未安装：请运行安装程序。" } },
-            { "noelf", new[] { "The install isn't finished: run the installer again.", "安装尚未完成：请再次运行安装程序。" } },
-            { "novol", new[] { "The game's data is missing: run the installer again and choose your game.", "缺少游戏数据：请再次运行安装程序并选择你的游戏。" } },
-            { "volparts.page", new[] { "The game's data is in pieces: Play joins them first (a few minutes, 12 GB free space).", "游戏数据被分成了多个部分：按“开始游戏”会先合并（几分钟，需 12 GB 可用空间）。" } },
+            { "notbuilt", new[] { "Not installed yet: run the installer.", "尚未安装：请运行安装程序。" } },
+            { "noelf", new[] { "The install isn't finished: run the installer again.", "安装未完成：请重新运行安装程序。" } },
+            { "novol", new[] { "Game data missing: run the installer again.", "缺少游戏数据：请重新运行安装程序。" } },
+            { "volparts.page", new[] { "Play joins the game's data first: a few minutes, 12 GB free.", "开始前会先合并游戏数据：几分钟，需 12 GB 空间。" } },
             { "already", new[] { "The game is already running.", "游戏已经在运行。" } },
             { "started", new[] { "Starting the game...", "正在启动游戏..." } },
-            { "stopped", new[] { "The game has closed.", "游戏已关闭。" } },
+            { "stopped", new[] { "Game closed.", "游戏已关闭。" } },
             // The game ended on its own with an exit code that isn't one of its own (0, or 20 / 21 / 22, where it has told
             // the player itself): what Windows recorded goes to GT5\logs\play.err, not here. The report line's buttons
             // follow it (ProblemReport).
@@ -513,39 +446,39 @@ namespace Gt5Launcher
             { "rep.freeze", new[] { "The game stopped responding.", "游戏停止响应。" } },
             { "rep.nostart", new[] { "The game didn't start properly.", "游戏未能正常启动。" } },
             // The report line's sentence when the log or this PC says for sure why a start went wrong (StartTrouble).
-            { "start.d3d12", new[] { "DirectX 12 couldn't start on this PC. The newest graphics driver usually fixes this.", "无法在此电脑上启动 DirectX 12。最新的显卡驱动程序通常可以解决。" } },
-            { "start.nodriver", new[] { "The graphics card has no driver yet. Install the one from its maker, then play again.", "显卡还没有驱动程序。请安装显卡厂商的驱动程序，然后再开始游戏。" } },
-            { "start.vulkan", new[] { "Vulkan couldn't start. Choose DirectX 12 under Renderer, or install the newest graphics driver.", "无法启动 Vulkan。请在“渲染器”中选择 DirectX 12，或安装最新的显卡驱动程序。" } },
-            { "start.window", new[] { "The game's window couldn't open. The newest graphics driver may help.", "游戏窗口未能打开。最新的显卡驱动程序可能会有帮助。" } },
-            { "start.vcrt", new[] { "Windows is missing {0}. Install Microsoft's Visual C++ Redistributable (x64), then play again.", "Windows 缺少 {0}。请安装 Microsoft Visual C++ 可再发行组件 (x64)，然后再开始游戏。" } },
-            { "start.dll", new[] { "Windows couldn't load a file the game needs (code 0xC0000135).", "Windows 无法加载游戏所需的文件（代码 0xC0000135）。" } },
-            { "start.overlay", new[] { "{0} was inside the game when it stopped. Turn its overlay off, or close it, then play again.", "游戏停止时 {0} 正在游戏中运行。请关闭它的覆盖层或关闭它，然后再开始游戏。" } },
-            { "start.defender", new[] { "Windows Security acted on a GT5 file. Its Protection history says which one.", "Windows 安全中心对一个 GT5 文件采取了操作。它的“保护历史记录”会显示是哪个。" } },
-            { "start.early", new[] { "The game was closed before its first picture. A first start can stay black for a few minutes.", "游戏在显示第一个画面之前被关闭了。首次启动时可能会黑屏几分钟。" } },
-            { "start.modver", new[] { "The game is at update {0}, but its game mod was made for another update: a game update went over the mod. Remove the mod (Help > GT5 Master Mod > Remove it), set the version the mod needs (Help > Game version and DLC), then install the mod again.", "游戏现在是更新 {0}，但它的游戏模组是为另一个更新制作的：有游戏更新覆盖了模组。请移除模组（帮助 > GT5 Master Mod > 移除），设置模组需要的版本（帮助 > 游戏版本和 DLC），然后重新安装模组。" } },
-            { "rep.save", new[] { "Save a report", "保存报告" } },
-            { "rep.page", new[] { "Open the report page", "打开报告页面" } },
+            { "start.d3d12", new[] { "DirectX 12 couldn't start. Update the graphics driver.", "DirectX 12 无法启动。请更新显卡驱动。" } },
+            { "start.nodriver", new[] { "No graphics driver. Install the one from the card's maker.", "没有显卡驱动。请安装显卡厂商的驱动。" } },
+            { "start.vulkan", new[] { "Vulkan couldn't start. Choose DirectX 12 or update the graphics driver.", "Vulkan 无法启动。请改用 DirectX 12 或更新显卡驱动。" } },
+            { "start.window", new[] { "The game's window couldn't open. Update the graphics driver.", "游戏窗口无法打开。请更新显卡驱动。" } },
+            { "start.vcrt", new[] { "{0} is missing. Install Microsoft's Visual C++ Redistributable (x64).", "缺少 {0}。请安装微软 Visual C++ 可再发行组件（x64）。" } },
+            { "start.dll", new[] { "Windows couldn't load a file the game needs (0xC0000135).", "Windows 无法加载游戏所需的文件（0xC0000135）。" } },
+            { "start.overlay", new[] { "{0} was inside the game when it stopped. Turn its overlay off.", "游戏停止时 {0} 正在其中运行。请关闭它的叠加层。" } },
+            { "start.defender", new[] { "Windows Security blocked a GT5 file. See its Protection history.", "Windows 安全中心拦截了一个 GT5 文件。请查看其保护历史记录。" } },
+            { "start.early", new[] { "Closed before the first picture. The first start can take minutes.", "在出现画面前就关闭了。首次启动可能需要几分钟。" } },
+            { "start.modver", new[] { "The game mod doesn't fit game update {0}. Remove it (Mods page), set the version it needs (Help > Game version and DLC), then install it again.", "游戏模组与游戏更新 {0} 不符。请先移除（模组页），设好它需要的版本（帮助 > 游戏版本和 DLC），再重新安装。" } },
+            { "rep.save", new[] { "Save report", "保存报告" } },
+            { "rep.page", new[] { "Open report page", "打开报告页面" } },
             { "rep.hide", new[] { "Hide", "隐藏" } },
-            { "rep.saved", new[] { "Report saved: attach it on the report page.", "报告已保存：请在报告页面附上它。" } },
+            { "rep.saved", new[] { "Report saved. Attach it on the report page.", "报告已保存。请在报告页面附上它。" } },
             { "rep.notsaved", new[] { "The report couldn't be saved.", "无法保存报告。" } },
             // After a run the game left a note about (its own logs\freeze_*.txt / crash_*.txt) or whose graphics stopped
             // (exit code 21): one sentence and one button that makes the ZIP and opens the report page (MakeReport).
-            { "rep.freeze.note", new[] { "The game stopped responding last time and saved a note about what it was doing.", "上次游戏停止了响应，并保存了一份记录，写明它当时在做什么。" } },
-            { "rep.crash.note", new[] { "The game closed unexpectedly last time and saved a note about it.", "上次游戏意外关闭，并保存了一份相关记录。" } },
-            { "rep.gpu.note", new[] { "The graphics stopped working last time; the game saved a note about what the card was doing.", "上次图形停止了工作；游戏保存了一份记录，写明显卡当时在做什么。" } },
-            { "rep.gpu", new[] { "The graphics stopped working last time.", "上次图形停止了工作。" } },
-            { "rep.make", new[] { "Make a report", "生成报告" } },
-            { "rep.made.desk", new[] { "The report {0} is on your desktop: add it to the page that just opened.", "报告 {0} 已保存在桌面上：请把它添加到刚刚打开的页面中。" } },
-            { "rep.made.logs", new[] { "The report {0} is in GT5\\logs\\reports: add it to the page that just opened.", "报告 {0} 已保存在 GT5\\logs\\reports 中：请把它添加到刚刚打开的页面中。" } },
-            { "nostart", new[] { "The game couldn't be started.", "无法启动游戏。" } },
+            { "rep.freeze.note", new[] { "The game stopped responding last time.", "游戏上次停止响应。" } },
+            { "rep.crash.note", new[] { "The game closed unexpectedly last time.", "游戏上次意外关闭。" } },
+            { "rep.gpu.note", new[] { "The graphics stopped working last time.", "上次图形停止工作。" } },
+            { "rep.gpu", new[] { "The graphics stopped working last time.", "上次图形停止工作。" } },
+            { "rep.make", new[] { "Make report", "生成报告" } },
+            { "rep.made.desk", new[] { "Report on your desktop: {0}. Add it to the page that opened.", "报告在桌面上：{0}。请添加到刚打开的页面。" } },
+            { "rep.made.logs", new[] { "Report in GT5\\logs\\reports: {0}. Add it to the page that opened.", "报告在 GT5\\logs\\reports：{0}。请添加到刚打开的页面。" } },
+            { "nostart", new[] { "The game couldn't start.", "游戏无法启动。" } },
             // The game stopped at its start: it was built on a PC with another processor (src/gt5_cpuguard.c, exit code
             // 22, after the install folder moved here). Update now builds it for this one (update.ps1 reads the same line).
-            { "cpu.status", new[] { "The game was built for another processor: Update now builds it for this PC.", "游戏是为另一种处理器构建的：点击“立即更新”即可为这台电脑重新构建。" } },
+            { "cpu.status", new[] { "Built for another processor: press Update now.", "为其他处理器构建：请按“立即更新”。" } },
             { "cpu.ask", new[] { "Build the game for this PC?", "为这台电脑构建游戏？" } },
-            { "cpu.text", new[] { "This copy of the game was built on a PC with another processor. Update now builds it for this one; it takes a while, like the first install. Saves and settings stay.", "此游戏副本是在另一种处理器的电脑上构建的。“立即更新”会为这台电脑重新构建，与首次安装一样需要一些时间。存档和设置会保留。" } },
+            { "cpu.text", new[] { "It was built on a PC with another processor. Takes as long as the first install. Saves and settings stay.", "它是在另一种处理器的电脑上构建的。耗时与首次安装相同。存档和设置保留。" } },
             { "cpu.old", new[] { "This PC's processor is too old for the game.", "这台电脑的处理器太旧，无法运行本游戏。" } },
             // The last update was stopped before the game was built (update.ps1's note .gt5\build-pending.txt).
-            { "upd.unfinished", new[] { "The last update didn't finish: Update now completes it.", "上次更新没有完成：点击“立即更新”即可完成。" } },
+            { "upd.unfinished", new[] { "The last update didn't finish: press Update now.", "上次更新未完成：请按“立即更新”。" } },
             { "version", new[] { "Version", "版本" } },
             { "devbuild", new[] { "development build", "开发版本" } },
             // Display. The rows say what the game's own menu says (ps3recomp runtime\settings\gt5_settings_table.h).
@@ -569,91 +502,81 @@ namespace Gt5Launcher
             { "shadows.ultra", new[] { "Ultra", "极高" } },
             // Car reflections (LD_REFLECTIONS, #164), as the game's menu says it (gt5_settings_table.h, k_ch_reflections).
             { "refl", new[] { "Car reflections", "车身反射" } },
-            { "refl.game", new[] { "As the game draws them", "按游戏原样" } },
-            { "refl.2", new[] { "2x sharper", "清晰 2 倍" } },
-            { "refl.4", new[] { "4x sharper", "清晰 4 倍" } },
-            { "refl.help", new[] { "The reflections in the cars' paint, drawn at 2 or 4 times the PS3's size each way, so they look less blocky on a big screen. A little more work for the graphics card.", "车漆中的反射以 PS3 的 2 倍或 4 倍尺寸绘制，在大屏幕上不再显得粗糙。显卡的负担会稍微增加。" } },
+            { "refl.game", new[] { "Original", "原版" } },
+            { "refl.2", new[] { "2x", "2x" } },
+            { "refl.4", new[] { "4x", "4x" } },
             // New shaders (LD_SHADERS), as the game's menu says it (gt5_settings_table.h, k_ch_shaders).
             { "shaders", new[] { "Asynchronous shader loading", "异步着色器加载" } },
             { "shaders.wait", new[] { "Off", "关" } },
             { "shaders.bg", new[] { "On", "开" } },
             // [prepare] Shaders made before the game starts (gt5.exe --prepare-shaders; GT5_PREPARE_SHADERS=0 off).
-            { "prepare", new[] { "Prepare shaders before playing", "游戏前预先准备着色器" } },
+            { "prepare", new[] { "Prepare shaders", "预先准备着色器" } },
             { "prepare.on", new[] { "On", "开" } },
             { "prepare.off", new[] { "Off", "关" } },
-            { "prepare.help", new[] { "After an update or a settings change, the shaders this PC has used are made before the game starts, so races stutter less. Off: the game makes them when it first needs them.", "更新或更改设置后，会在游戏启动前准备好这台电脑用过的着色器，让比赛更少卡顿。关闭：游戏在第一次需要时才生成它们。" } },
             // The NVIDIA DLSS row under Anti-aliasing (an add-on: see class Addon). [[...]] is the link.
             { "dlss.name", new[] { "NVIDIA DLSS", "NVIDIA DLSS" } },
-            { "dlss.note", new[] { "From NVIDIA, about 60 MB. Adding it accepts [[NVIDIA's licence]].", "来自 NVIDIA，约 60 MB。添加即表示接受 [[NVIDIA 的许可协议]]。" } },
-            { "dlss.note.added", new[] { "NVIDIA's software, under [[NVIDIA's licence]].", "NVIDIA 的软件，适用 [[NVIDIA 的许可协议]]。" } },
+            { "dlss.note", new[] { "About 60 MB. Adding it accepts [[NVIDIA's licence]].", "约 60 MB。添加即表示接受 [[NVIDIA 的许可]]。" } },
+            { "dlss.note.added", new[] { "Under [[NVIDIA's licence]].", "依照 [[NVIDIA 的许可]]。" } },
             { "dlss.title.add", new[] { "Adding NVIDIA DLSS", "正在添加 NVIDIA DLSS" } },
             { "dlss.title.remove", new[] { "Removing NVIDIA DLSS", "正在移除 NVIDIA DLSS" } },
             { "dlss.ask.remove", new[] { "Remove NVIDIA DLSS?", "移除 NVIDIA DLSS？" } },
-            { "dlss.ask.remove.text", new[] { "Anti-aliasing goes back to Off. You can add it again any time.", "抗锯齿会改回关闭。之后可随时再次添加。" } },
-            { "dlss.added", new[] { "NVIDIA DLSS is ready: pick a mode in Anti-aliasing.", "NVIDIA DLSS 已就绪：在“抗锯齿”中选择模式即可。" } },
+            { "dlss.ask.remove.text", new[] { "Anti-aliasing goes back to Off.", "抗锯齿将恢复为关闭。" } },
+            { "dlss.added", new[] { "NVIDIA DLSS added: pick a mode in Anti-aliasing.", "已添加 NVIDIA DLSS：请在抗锯齿中选择模式。" } },
             { "dlss.notadded", new[] { "NVIDIA DLSS wasn't added.", "未添加 NVIDIA DLSS。" } },
-            { "dlss.removed", new[] { "NVIDIA DLSS is removed.", "已移除 NVIDIA DLSS。" } },
+            { "dlss.removed", new[] { "NVIDIA DLSS removed.", "已移除 NVIDIA DLSS。" } },
             { "dlss.notremoved", new[] { "NVIDIA DLSS wasn't removed.", "未能移除 NVIDIA DLSS。" } },
-            { "dlss.first", new[] { "Add NVIDIA DLSS first (the button below).", "请先添加 NVIDIA DLSS（下面的按钮）。" } },
+            { "dlss.first", new[] { "Add NVIDIA DLSS first", "请先添加 NVIDIA DLSS" } },
             { "addon.add", new[] { "Add", "添加" } },
             { "addon.adding", new[] { "Adding...", "正在添加…" } },
             { "addon.added", new[] { "Added", "已添加" } },
             { "addon.remove", new[] { "Remove", "移除" } },
             { "addon.removing", new[] { "Removing...", "正在移除…" } },
             { "shape", new[] { "Screen shape", "画面比例" } },
-            { "shape.help", new[] { "", "" } },
-            { "shape.auto", new[] { "Auto (your monitor)", "自动（跟随显示器）" } },
-            { "vmode", new[] { "Game's video mode", "游戏视频模式" } },
-            { "vmode.help", new[] { "On a screen wider than 16:9, the game's 720p mode draws races at the full width, so they are sharper across. Not every screen is drawn wide, and the screens before a race take more graphics card time. Resolution sets how sharp either mode is drawn.", "在比 16:9 更宽的屏幕上，游戏的 720p 模式会按全宽绘制比赛画面，横向更清晰。并非每个画面都按宽屏绘制，赛前画面也更占显卡。两种模式的清晰度都由“分辨率”决定。" } },
-            { "vmode.1080", new[] { "1080p (default)", "1080p（默认）" } },
-            { "vmode.720", new[] { "720p, drawn wide on wide screens", "720p（宽屏时按全宽绘制）" } },
+            { "shape.auto", new[] { "Auto", "自动" } },
+            { "vmode", new[] { "Game video mode", "游戏视频模式" } },
+            { "vmode.1080", new[] { "1080p", "1080p" } },
+            { "vmode.720", new[] { "720p (for ultrawide screens)", "720p（用于超宽屏）" } },
             { "fill", new[] { "Fill the screen", "铺满画面" } },
-            { "fill.on", new[] { "On (no black border)", "开（无黑边）" } },
-            { "fill.off", new[] { "Off (sharper, black border)", "关（更清晰，有黑边）" } },
+            { "fill.on", new[] { "On", "开" } },
+            { "fill.off", new[] { "Off", "关" } },
             { "conv", new[] { "Sharp final picture", "最终画面锐利读取" } },
-            { "conv.help", new[] { "The game's last copy of the 3D picture to the screen is read sharp instead of smoothed. Small bright details, such as distant lamp posts or rain drops on the windscreen, can break into dots and squares. No difference with DLSS, FSR or SMAA. From the next start.", "游戏把 3D 画面最后复制到屏幕时进行锐利读取，而不是平滑读取。远处的灯杆或挡风玻璃上的雨滴等细小明亮的细节可能变成点和方块。使用 DLSS、FSR 或 SMAA 时没有区别。下次启动生效。" } },
-            { "fsrver", new[] { "AMD FSR version", "AMD FSR 版本" } },
+            { "conv.help", new[] { "No effect with DLSS, FSR or SMAA.", "使用 DLSS、FSR 或 SMAA 时无效。" } },
+            { "fsrver", new[] { "FSR version", "FSR 版本" } },
             { "fsrver.newest", new[] { "FSR 4 (Radeon RX 6000 or newer)", "FSR 4（Radeon RX 6000 及更新）" } },
-            { "fsrver.help", new[] { "For AMD FSR under Anti-aliasing. FSR 4 looks better and costs more speed than FSR 3.1. It runs on a Radeon RX 6000, 7000 or 9000 with AMD's driver 26.10.1 or newer; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.", "用于“抗锯齿”中的 AMD FSR。FSR 4 的画面优于 FSR 3.1，但更耗性能。需要 Radeon RX 6000、7000 或 9000 以及 AMD 驱动 26.10.1 或更新版本；其他显卡仍使用 FSR 3.1。下次启动生效。游戏中，F1 菜单的“抗锯齿”下方会显示正在运行的版本。" } },
+            { "fsrver.help", new[] { "FSR 4 needs AMD's driver 26.10.1 or newer.", "FSR 4 需要 AMD 驱动 26.10.1 或更新版本。" } },
             { "window", new[] { "Window", "窗口" } },
-            { "window.help", new[] { "", "" } },
             { "window.windowed", new[] { "Window", "窗口模式" } },
-            { "window.max", new[] { "Maximized window", "最大化窗口" } },
+            { "window.max", new[] { "Maximized", "最大化" } },
             { "window.borderless", new[] { "Borderless full screen", "无边框全屏" } },
             { "monitor", new[] { "Monitor", "显示器" } },
-            { "monitor.help", new[] { "", "" } },
             { "monitor.mouse", new[] { "Where the mouse is", "鼠标所在的显示器" } },
             { "monitor.main", new[] { "(main)", "（主）" } },
             { "size", new[] { "Window size", "窗口大小" } },
-            { "size.help", new[] { "", "" } },
             { "size.default", new[] { "Default", "默认" } },
             { "speed", new[] { "Frame rate", "帧率" } },
-            { "intro", new[] { "Skip the opening movie", "跳过开场动画" } },
-            { "intro.help", new[] { "", "" } },
+            { "intro", new[] { "Skip opening movie", "跳过开场影片" } },
             // LAN play (BuildLanPage): two or more PCs on one network race each other (the Master Mod's LAN Battle).
             { "nav.lan", new[] { "LAN play", "局域网对战" } },
-            { "lan.on", new[] { "Play on a local network", "在局域网中对战" } },
-            { "lan.on.help", new[] { "Race other PCs on the same network: in the game, Online Race > LAN Battle.", "与同一网络中的其他电脑比赛：在游戏中选择 Online Race > LAN Battle。" } },
-            { "lan.need", new[] { "Needs game update 2.11 with the Master Mod (Help > GT5 Master Mod).", "需要游戏更新 2.11 和 Master Mod（帮助 > GT5 Master Mod）。" } },
-            { "lan.name.help", new[] { "The others see it in the room with the last number of this PC's address, like Jess-23. Letters A-Z, digits, - and _ only.", "其他人在房间里会看到这个名字，后面加上这台电脑地址的最后一个数字，例如 Jess-23。只能使用英文字母、数字、- 和 _。" } },
+            { "lan.on", new[] { "LAN play", "局域网对战" } },
+            { "lan.on.help", new[] { "In the game: Online Race > LAN Battle.", "游戏内：Online Race > LAN Battle。" } },
+            { "lan.need", new[] { "Needs game update 2.11 and the Master Mod (Mods page).", "需要游戏更新 2.11 和 Master Mod（模组页）。" } },
+            { "lan.name.help", new[] { "Letters A-Z, digits, - and _ only.", "仅限字母 A-Z、数字、- 和 _。" } },
             { "lan.ip", new[] { "This PC", "这台电脑" } },
-            { "lan.ip.help", new[] { "The network the other PCs are on. Give them this address.", "其他电脑所在的网络。把这个地址告诉他们。" } },
+            { "lan.ip.help", new[] { "Give the other PCs this address.", "把此地址告诉其他电脑。" } },
             { "lan.ip.none", new[] { "No network found", "未找到网络" } },
             { "lan.peers", new[] { "Other PCs", "其他电脑" } },
-            { "lan.peers.help", new[] { "Their addresses, when their rooms don't show up. Separate them with commas.", "如果看不到他们的房间，在这里填写他们的地址，用逗号分隔。" } },
+            { "lan.peers.help", new[] { "Only if their rooms don't show. Separate with commas.", "仅在看不到对方房间时填写。用逗号分隔。" } },
             { "lan.pw", new[] { "LAN password", "局域网密码" } },
-            { "lan.pw.help", new[] { "Optional. With one, what the game sends on the network is encrypted, and only PCs with the same password see each other's rooms. Every PC needs the same one. Letters, digits, spaces, - and _.", "可选。设置后，游戏在网络上发送的数据会被加密，只有密码相同的电脑才能看到彼此的房间。每台电脑都要填写相同的密码。只能使用英文字母、数字、空格、- 和 _。" } },
-            { "lan.fw", new[] { "Windows may ask once whether the game may use the network: allow it.", "Windows 可能会询问一次是否允许游戏使用网络：请允许。" } },
+            { "lan.pw.help", new[] { "Optional. The same one on every PC.", "可选。每台电脑须相同。" } },
             // Online parties (BuildPartyPage): LAN play over the internet, a player hosting, through GT5Link.exe.
             { "nav.party", new[] { "Online parties", "在线联机" } },
-            { "party.show", new[] { "Online parties (test version)", "在线联机（测试版）" } },
-            { "party.show.help", new[] { "Adds the Online parties page: LAN play over the internet, with a party list to find each other. New, and not yet tried between two real PCs.", "添加“在线联机”页面：通过互联网进行局域网对战，并用派对列表找到彼此。这是新功能，还没有在两台真实电脑之间试过。" } },
-            { "party.intro", new[] { "Race players over the internet. One player hosts, the race goes straight between your PCs, and the party list only brings you together.", "通过互联网与其他玩家比赛。由一名玩家做主机，比赛数据直接在你们的电脑之间传输，派对列表只负责让你们找到彼此。" } },
+            { "party.show", new[] { "Online parties (test)", "在线派对（测试）" } },
+            { "party.show.help", new[] { "LAN play over the internet. Adds a page.", "通过互联网进行局域网对战。会增加一个页面。" } },
             { "party.list", new[] { "Open parties", "开放的派对" } },
             { "party.refresh", new[] { "Refresh", "刷新" } },
-            { "party.loading", new[] { "Loading the parties...", "正在载入派对…" } },
-            { "party.none", new[] { "No open parties right now. Open one below and share its code.", "现在没有开放的派对。可以在下面开一个，并分享它的代码。" } },
-            { "party.offline", new[] { "The party list can't be reached right now.", "现在无法连接派对列表。" } },
+            { "party.loading", new[] { "Loading...", "正在加载..." } },
+            { "party.none", new[] { "No open parties.", "没有开放的派对。" } },
+            { "party.offline", new[] { "The party list can't be reached.", "无法连接派对列表。" } },
             { "party.code", new[] { "Code", "代码" } },
             { "party.pw", new[] { "Password", "密码" } },
             { "party.join", new[] { "Join", "加入" } },
@@ -671,478 +594,377 @@ namespace Gt5Launcher
             { "party.you", new[] { "you", "你" } },
             { "party.leave", new[] { "Leave", "离开" } },
             { "party.invite", new[] { "Copy invite", "复制邀请" } },
-            { "party.copied", new[] { "Invite copied: paste it in Discord.", "邀请已复制：粘贴到 Discord 即可。" } },
+            { "party.copied", new[] { "Invite copied.", "邀请已复制。" } },
             { "party.info", new[] { "Code {0}  ·  you are player {1}", "代码 {0}  ·  你是第 {1} 位玩家" } },
             { "party.st.direct", new[] { "connected", "已连接" } },
-            { "party.st.via", new[] { "connected through {0}", "经由 {0} 连接" } },
+            { "party.st.via", new[] { "through {0}", "经由 {0}" } },
             { "party.st.connecting", new[] { "connecting", "连接中" } },
             { "party.st.reconnecting", new[] { "reconnecting", "重新连接中" } },
-            { "party.starting", new[] { "Getting into the party...", "正在进入派对…" } },
-            { "party.inplay", new[] { "Press Play to start the game in this party. In the game: Online Race > LAN Battle. The host makes the room and the others join it.", "按“开始游戏”在这个派对中启动游戏。在游戏中选择 Online Race > LAN Battle。主机创建房间，其他人加入。" } },
-            { "party.ping", new[] { "Your ping to the host: {0} ms", "你到主机的延迟：{0} 毫秒" } },
+            { "party.starting", new[] { "Joining...", "正在加入..." } },
+            { "party.inplay", new[] { "Press Play, then Online Race > LAN Battle. The host creates the room.", "按“开始”，然后 Online Race > LAN Battle。由房主创建房间。" } },
+            { "party.ping", new[] { "Ping to the host: {0} ms", "到房主的延迟：{0} 毫秒" } },
             { "party.ishost", new[] { "You are the host.", "你是主机。" } },
-            { "party.better", new[] { "{0} would be a better host: the highest ping in the party would be {1} ms instead of {2} ms.", "{0} 做主机会更好：派对中最高的延迟会是 {1} 毫秒，而不是 {2} 毫秒。" } },
-            { "party.options", new[] { "If each player hosted (highest ping / average):", "如果由每位玩家做主机（最高延迟 / 平均）：" } },
+            { "party.better", new[] { "{0} would be a better host: highest ping {1} ms instead of {2} ms.", "{0} 更适合当房主：最高延迟 {1} 毫秒，而不是 {2} 毫秒。" } },
+            { "party.options", new[] { "Highest / average ping by host:", "各房主的最高／平均延迟：" } },
             { "party.err.gone", new[] { "The party has closed.", "派对已关闭。" } },
-            { "party.err.unreach", new[] { "The party list can't be reached right now. Check the internet connection and try again.", "现在无法连接派对列表。请检查网络连接后再试。" } },
+            { "party.err.unreach", new[] { "The party list can't be reached. Check the internet connection.", "无法连接派对列表。请检查网络连接。" } },
             { "party.err.refused", new[] { "Couldn't join: {0}", "无法加入：{0}" } },
             { "party.err.code", new[] { "A party code has 6 letters and digits.", "派对代码由 6 个字母和数字组成。" } },
-            { "party.err.nolink", new[] { "GT5Link.exe isn't there yet: run Update.bat once.", "还没有 GT5Link.exe：请运行一次 Update.bat。" } },
-            { "party.nobat", new[] { "play.bat couldn't be prepared for the party.", "无法为派对准备 play.bat。" } },
-            { "party.fw", new[] { "Windows may ask once whether GT5Link may use the network: allow it.", "Windows 可能会询问一次是否允许 GT5Link 使用网络：请允许。" } },
+            { "party.err.nolink", new[] { "GT5Link.exe is missing: run Update.bat.", "缺少 GT5Link.exe：请运行 Update.bat。" } },
+            { "party.nobat", new[] { "play.bat couldn't be prepared.", "无法准备 play.bat。" } },
+            { "party.fw", new[] { "If Windows asks, allow GT5Link to use the network.", "如果 Windows 询问，请允许 GT5Link 使用网络。" } },
             { "party.help", new[] { "Help", "帮助" } },
-            { "party.tips.title", new[] { "Online parties: how it works", "在线联机：使用方法" } },
-            { "party.tips", new[] {
-                "Hosting\r\n" +
-                "•  Open a party here, press Play, then in the game: Online Race > LAN Battle > Create New.\r\n" +
-                "•  Copy invite and paste the line in Discord, or tell your friends the 6-character code.\r\n\r\n" +
-                "Joining\r\n" +
-                "•  Pick a party in the list (or type its code) and Join. Press Play, then Online Race > LAN Battle and pick the host's room (Triangle refreshes the list).\r\n\r\n" +
-                "Everyone needs\r\n" +
-                "•  Game update 2.11 with the same Master Mod version, and a car in the garage. Parties on another version are greyed in the list.\r\n" +
-                "•  The game started with Play while in the party. Windows may ask once whether GT5Link may use the network: allow it.\r\n\r\n" +
-                "Ping\r\n" +
-                "•  Each player's ping shows in the party. Under 80 ms is smooth; over 150 ms other cars may jump.\r\n" +
-                "•  The page lists how the highest and average ping would look with each player as the host. If another player would be clearly better, the host can Leave and that player opens a new party.\r\n\r\n" +
-                "If something doesn't work\r\n" +
-                "•  \"Reconnecting\": that player's connection dropped. It keeps trying, through another player when it can, and a PC that restarts gets its place back within 2 minutes.\r\n" +
-                "•  No room in the game: check that everyone is in the same party and started the game from here, and has the same game version.\r\n" +
-                "•  Still stuck: Save logs, then ask on Discord with the zip file.",
-                "做主机\r\n" +
-                "•  在这里开一个派对，按“开始游戏”，然后在游戏中选择 Online Race > LAN Battle > Create New。\r\n" +
-                "•  点“复制邀请”并粘贴到 Discord，或把 6 位代码告诉朋友。\r\n\r\n" +
-                "加入\r\n" +
-                "•  在列表中选择派对（或输入代码）并点“加入”。按“开始游戏”，然后选择 Online Race > LAN Battle，选主机的房间（三角键刷新列表）。\r\n\r\n" +
-                "每个人都需要\r\n" +
-                "•  游戏更新 2.11 和相同版本的 Master Mod，车库里至少有一辆车。版本不同的派对在列表中显示为灰色。\r\n" +
-                "•  在派对中用“开始游戏”启动游戏。Windows 可能会询问一次是否允许 GT5Link 使用网络：请允许。\r\n\r\n" +
-                "延迟\r\n" +
-                "•  派对中会显示每位玩家的延迟。低于 80 毫秒很流畅；高于 150 毫秒时其他车可能会跳动。\r\n" +
-                "•  页面会列出由每位玩家做主机时的最高和平均延迟。如果另一位玩家明显更合适，主机可以离开，由那位玩家开新的派对。\r\n\r\n" +
-                "遇到问题时\r\n" +
-                "•  “重新连接中”：那位玩家的连接断了。它会一直重试，能的话经由其他玩家连接；电脑重启后 2 分钟内会回到原来的位置。\r\n" +
-                "•  游戏里看不到房间：确认大家在同一个派对、都从这里启动游戏，并且游戏版本相同。\r\n" +
-                "•  仍然不行：保存日志，然后带着压缩文件到 Discord 提问。" } },
-            { "party.ask", new[] { "Ask on Discord", "到 Discord 提问" } },
+            { "party.tips.title", new[] { "Online parties", "在线派对" } },
+            { "party.tips", new[] { "Host: open a party, press Play, then Online Race > LAN Battle > Create New. Send friends the code.\r\n\r\nJoin: pick a party or type its code, press Play, then Online Race > LAN Battle and pick the room.\r\n\r\nEveryone needs the same game version and Master Mod.\r\n\r\nSomeone can't be reached: let another player host, or allow GT5Link in the firewall.", "开派对：打开派对，按“开始”，然后 Online Race > LAN Battle > Create New。把代码发给朋友。\r\n\r\n加入：选择派对或输入代码，按“开始”，然后 Online Race > LAN Battle 并选择房间。\r\n\r\n所有人需要相同的游戏版本和 Master Mod。\r\n\r\n连接不上某人：换别人当房主，或在防火墙中允许 GT5Link。" } },
+            { "party.ask", new[] { "Ask on Discord", "在 Discord 上提问" } },
             { "party.close", new[] { "Close", "关闭" } },
-            { "party.tip.list", new[] { "Open parties. Double-click one to join it. Greyed: another game version, or full.", "开放的派对。双击即可加入。灰色：游戏版本不同，或已满。" } },
-            { "party.tip.code", new[] { "The party's 6-character code, from the list or from an invite.", "派对的 6 位代码，来自列表或邀请。" } },
-            { "party.tip.pw", new[] { "Only for a party with a padlock: the host gives you the password.", "只有带锁的派对需要：密码由主机告诉你。" } },
-            { "party.tip.slots", new[] { "How many players can join, you included.", "最多可加入的人数，包括你自己。" } },
-            { "party.tip.note", new[] { "Shown in the list: the cars, the rules, a time.", "显示在列表中：用什么车、规则、时间等。" } },
-            { "party.tip.open", new[] { "Opens a party with you as the host. Then press Play and create the room in the game.", "开一个由你做主机的派对。然后按“开始游戏”，在游戏中创建房间。" } },
-            { "party.tip.invite", new[] { "Copies a line with the code to paste in Discord.", "复制一行带代码的文字，可以粘贴到 Discord。" } },
-            { "party.tip.leave", new[] { "Leaves the party. If you are the host, the party closes for everyone.", "离开派对。如果你是主机，派对会为所有人关闭。" } },
-            { "party.tip.members", new[] { "Everyone in the party, with their connection and ping to you.", "派对中的每个人，以及他们的连接和到你的延迟。" } },
-            { "party.vis", new[] { "Who can find it", "谁能找到它" } },
-            { "party.public", new[] { "Public (listed)", "公开（显示在列表中）" } },
-            { "party.private", new[] { "Private (code only)", "私密（只能凭代码加入）" } },
-            { "party.showname", new[] { "Show my name in public lists", "在公开列表中显示我的名字" } },
+            { "party.tip.list", new[] { "Double-click to join. Greyed: another game version, or full.", "双击加入。灰色：游戏版本不同或已满。" } },
+            { "party.tip.code", new[] { "6 characters, from the list or an invite", "6 个字符，来自列表或邀请" } },
+            { "party.tip.pw", new[] { "Only for a party with a padlock", "仅用于带锁的派对" } },
+            { "party.tip.slots", new[] { "You included", "包括你" } },
+            { "party.tip.note", new[] { "Shown in the list", "显示在列表中" } },
+            { "party.tip.open", new[] { "You become the host", "你将成为房主" } },
+            { "party.tip.invite", new[] { "Copies a line with the code", "复制带代码的一行文字" } },
+            { "party.tip.leave", new[] { "If you host, the party closes", "如果你是房主，派对会关闭" } },
+            { "party.tip.members", new[] { "Connection and ping to you", "与你的连接和延迟" } },
+            { "party.vis", new[] { "Visibility", "可见性" } },
+            { "party.public", new[] { "Public", "公开" } },
+            { "party.private", new[] { "Code only", "仅凭代码" } },
+            { "party.showname", new[] { "Show my name in the list", "在列表中显示我的名字" } },
             { "party.hidden", new[] { "Hidden driver", "隐藏的车手" } },
             { "party.totals", new[] { "{0} open  ·  {1} players", "{0} 个开放  ·  {1} 位玩家" } },
             { "party.drivers", new[] { "Drivers: {0}", "车手：{0}" } },
-            { "party.needpw", new[] { "This party has a password: type it next to Password, then press Join.", "这个派对有密码：在“密码”旁输入后，再按“加入”。" } },
-            { "party.info.hidden", new[] { "your name is hidden in public lists", "你的名字在公开列表中隐藏" } },
+            { "party.needpw", new[] { "This party has a password. Type it, then press Join.", "此派对有密码。输入后按“加入”。" } },
+            { "party.info.hidden", new[] { "your name is hidden in the list", "你的名字在列表中隐藏" } },
             { "party.st.lobby", new[] { "through the lobby relay", "经由大厅中继" } },
-            { "party.st.server", new[] { "through a relay server", "经由中继服务器" } },
-            { "party.st.unreach", new[] { "can't be reached yet", "暂时无法连接" } },
-            { "party.unreach", new[] { "Can't reach {0} yet: no direct path has worked so far. The link keeps trying by itself. If it stays like this, the help (?) on this page has what to try.",
-                                       "暂时无法连接 {0}：到目前为止还没有可用的直接连接。连接程序会自己继续尝试。如果一直这样，可以看看本页的帮助 (?)。" } },
-            { "party.unreach.relay", new[] { "Can't reach {0} yet: there is no direct path, and the lobby relay isn't available right now. The link keeps trying by itself.",
-                                             "暂时无法连接 {0}：没有直接连接，大厅中继现在也不可用。连接程序会自己继续尝试。" } },
-            { "party.tip.vis", new[] { "Public: the party is in the list for everyone. Private: it isn't in any list, and players join with its code (Copy invite puts it on the clipboard).",
-                                       "公开：所有人都能在列表中看到这个派对。私密：它不在任何列表中，玩家凭代码加入（“复制邀请”会复制代码）。" } },
-            { "party.tip.showname", new[] { "Untick to show as \"Hidden driver\" in public lists. The members of your party still see your name.",
-                                            "取消勾选后，你在公开列表中显示为“隐藏的车手”。派对里的成员仍然能看到你的名字。" } },
+            { "party.st.server", new[] { "through a relay", "经由中继" } },
+            { "party.st.unreach", new[] { "can't be reached", "无法连接" } },
+            { "party.unreach", new[] { "Can't reach {0}. Still trying. Help lists what to check.", "无法连接 {0}。仍在尝试。“帮助”中列有检查项。" } },
+            { "party.unreach.relay", new[] { "Can't reach {0}: no direct path, and the relay is unavailable. Still trying.", "无法连接 {0}：没有直连路径，中继也不可用。仍在尝试。" } },
+            { "party.tip.vis", new[] { "Code only: not in the list", "仅凭代码：不在列表中" } },
+            { "party.tip.showname", new[] { "Off: shown as \"Hidden driver\". Party members still see it.", "关：显示为“隐藏车手”。派对成员仍可看到。" } },
             // The host's Kick (a button on each other player's row, or a right-click), and why a player is out of a party.
             { "party.kick", new[] { "Kick", "踢出" } },
-            { "party.kick.menu", new[] { "Kick {0} from the party", "将 {0} 踢出派对" } },
-            { "party.kick.title", new[] { "Kick a player", "踢出玩家" } },
-            { "party.kick.ask", new[] { "Kick {0} from the party? They can't join this party again from the same internet connection for 30 minutes.",
-                                        "要将 {0} 踢出派对吗？30 分钟内，对方无法从同一网络连接再次加入这个派对。" } },
-            { "party.kick.done", new[] { "{0} was kicked from the party.", "{0} 已被踢出派对。" } },
+            { "party.kick.menu", new[] { "Kick {0}", "踢出 {0}" } },
+            { "party.kick.title", new[] { "Kick player", "踢出玩家" } },
+            { "party.kick.ask", new[] { "Kick {0}? They can't rejoin for 30 minutes.", "踢出 {0}？30 分钟内无法重新加入。" } },
+            { "party.kick.done", new[] { "{0} was kicked.", "{0} 已被踢出。" } },
             { "party.kick.fail", new[] { "Couldn't kick {0}: {1}", "无法踢出 {0}：{1}" } },
-            { "party.tip.members.host", new[] { "Everyone in the party, with their connection and ping to you. As the host, you can kick a player with the Kick button on their row, or with a right-click.",
-                                                "派对中的每个人，以及他们的连接和到你的延迟。作为主机，你可以用该行的“踢出”按钮或右键单击踢出玩家。" } },
-            { "party.err.kicked", new[] { "The host removed you from the party. You can join other parties right away, and this one again after 30 minutes.",
-                                          "主机把你移出了派对。你可以马上加入其他派对，30 分钟后也可以再次加入这个派对。" } },
+            { "party.tip.members.host", new[] { "Connection and ping to you. Right-click to kick.", "与你的连接和延迟。右键单击可踢出。" } },
+            { "party.err.kicked", new[] { "The host removed you. You can rejoin after 30 minutes.", "房主移除了你。30 分钟后可重新加入。" } },
             { "party.err.removed", new[] { "You were removed from the party.", "你已被移出派对。" } },
             { "party.err.closed", new[] { "This party was closed.", "这个派对已关闭。" } },
-            { "party.err.expired", new[] { "Your place in the party was given up: this PC was out of touch for more than 2 minutes.", "你在派对中的位置已被释放：这台电脑超过 2 分钟没有联系。" } },
+            { "party.err.expired", new[] { "Your place was given up: no contact for 2 minutes.", "你的位置已释放：2 分钟没有联系。" } },
             { "party.err.host", new[] { "Couldn't open the party: {0}", "无法开派对：{0}" } },
             // The lobby relay when it says no: what happens and when it works again ({0}: this PC's time of 00:00 UTC).
-            { "party.relay.flood", new[] { "The lobby relay is paused for you for 10 minutes: too much was sent through it at once. Direct connections still work, and the relay comes back by itself.",
-                                           "大厅中继对你暂停 10 分钟：一次通过它发送的数据太多。直接连接仍然可用，中继之后会自动恢复。" } },
-            { "party.relay.party", new[] { "This party has used its share of the lobby relay for today. It works again at {0}. Direct connections still work.",
-                                           "这个派对今天的大厅中继额度已用完。{0} 后恢复。直接连接仍然可用。" } },
-            { "party.relay.address", new[] { "Your internet connection has used its share of the lobby relay for today. It works again at {0}. Direct connections still work.",
-                                             "你的网络连接今天的大厅中继额度已用完。{0} 后恢复。直接连接仍然可用。" } },
-            { "party.relay.day", new[] { "The lobby relay has reached today's limit for everyone. It works again at {0}. Direct connections still work.",
-                                         "大厅中继今天的总额度已用完。{0} 后恢复。直接连接仍然可用。" } },
-            { "party.relay.busy", new[] { "The lobby relay isn't available right now. The link tries again by itself.", "大厅中继现在不可用。连接程序会自己再试。" } },
+            { "party.relay.flood", new[] { "Relay paused for 10 minutes: too much sent at once. Direct connections still work.", "中继暂停 10 分钟：一次发送过多。直连仍可用。" } },
+            { "party.relay.party", new[] { "This party used up today's relay share. Back at {0}. Direct connections still work.", "此派对已用完今天的中继额度。{0} 恢复。直连仍可用。" } },
+            { "party.relay.address", new[] { "Your connection used up today's relay share. Back at {0}. Direct connections still work.", "你的网络已用完今天的中继额度。{0} 恢复。直连仍可用。" } },
+            { "party.relay.day", new[] { "The relay reached today's limit. Back at {0}. Direct connections still work.", "中继已达今日上限。{0} 恢复。直连仍可用。" } },
+            { "party.relay.busy", new[] { "The relay is unavailable. Still trying.", "中继不可用。仍在尝试。" } },
             // The party list's answers when hosting or joining is refused (its English sentences, in the player's language).
-            { "party.no.hostban", new[] { "Parties can't be opened from this internet connection.", "无法从这个网络连接开派对。" } },
-            { "party.no.joinban", new[] { "Parties can't be joined from this internet connection.", "无法从这个网络连接加入派对。" } },
-            { "party.no.open3", new[] { "This internet connection already has 3 open parties. Close one first.", "这个网络连接已经开了 3 个派对。请先关闭一个。" } },
-            { "party.no.hour", new[] { "Too many new parties from this internet connection in the last hour. Try again later.", "这个网络连接在过去一小时内开的派对太多了。请稍后再试。" } },
-            { "party.no.joins", new[] { "Too many tries to join from this internet connection. Wait a few minutes and try again.", "这个网络连接尝试加入的次数太多了。请等几分钟再试。" } },
-            { "party.no.kicked", new[] { "The host removed you from this party. You can join it again after 30 minutes.", "主机把你移出了这个派对。30 分钟后可以再次加入。" } },
-            { "party.no.pwparty", new[] { "Too many wrong passwords for this party. Wait a few minutes and try again.", "这个派对的密码错误次数太多了。请等几分钟再试。" } },
-            { "party.no.pwaddr", new[] { "Too many wrong passwords from this internet connection. Wait a few minutes and try again.", "这个网络连接输错密码的次数太多了。请等几分钟再试。" } },
-            { "party.no.seats", new[] { "Too many players from this internet connection are in parties already.", "这个网络连接已经有太多玩家在派对中了。" } },
+            { "party.no.hostban", new[] { "This internet connection can't open parties.", "此网络不能打开派对。" } },
+            { "party.no.joinban", new[] { "This internet connection can't join parties.", "此网络不能加入派对。" } },
+            { "party.no.open3", new[] { "3 parties are open from this connection. Close one first.", "此网络已打开 3 个派对。请先关闭一个。" } },
+            { "party.no.hour", new[] { "Too many new parties in the last hour. Try again later.", "过去一小时新派对过多。请稍后再试。" } },
+            { "party.no.joins", new[] { "Too many tries to join. Wait a few minutes.", "加入尝试过多。请等几分钟。" } },
+            { "party.no.kicked", new[] { "The host removed you. You can rejoin after 30 minutes.", "房主移除了你。30 分钟后可重新加入。" } },
+            { "party.no.pwparty", new[] { "Too many wrong passwords. Wait a few minutes.", "密码错误次数过多。请等几分钟。" } },
+            { "party.no.pwaddr", new[] { "Too many wrong passwords. Wait a few minutes.", "密码错误次数过多。请等几分钟。" } },
+            { "party.no.seats", new[] { "Too many players from this connection are in parties.", "此网络在派对中的玩家过多。" } },
             { "party.no.pw", new[] { "Wrong password.", "密码错误。" } },
-            { "party.no.code", new[] { "There is no open party with that code.", "没有使用这个代码的开放派对。" } },
+            { "party.no.code", new[] { "No open party has that code.", "没有使用该代码的开放派对。" } },
             { "party.no.full", new[] { "The party is full.", "派对已满。" } },
-            { "party.no.lobbyfull", new[] { "The party list is full right now. Try again later.", "派对列表现在已满。请稍后再试。" } },
+            { "party.no.lobbyfull", new[] { "The party list is full. Try again later.", "派对列表已满。请稍后再试。" } },
             { "uname", new[] { "Player name", "玩家名称" } },
-            { "uname.help", new[] { "The name the game shows on GT Life and beside the other drivers in a race, up to 16 characters. Empty: User. Used from the next start of the game.",
-                                    "游戏在 GT Life 和比赛中与其他车手并列显示的名字，最多 16 个字符。留空为 User。下次启动游戏时生效。" } },
             // [tune] Find my best settings (the Detail page's button and its window).
-            { "tune.button", new[] { "Find my best settings", "找出最适合我的设置" } },
-            { "tune.button.help", new[] { "A starting point from this PC's parts and from how your last drive ran. You see every change before it is made.",
-                                          "根据这台电脑的配置和你上一次驾驶的运行情况给出起点。每项改动在生效前你都能看到。" } },
-            { "tune.title", new[] { "Find my best settings", "找出最适合我的设置" } },
-            { "tune.intro", new[] { "Suggestions from your PC's parts and from how your last drive ran. Nothing changes until you press Apply. Controls, sound, mods and the number of cars are never touched.",
-                                    "根据你的电脑配置和上一次驾驶的运行情况给出建议。在你按下“应用”之前不会有任何改变。操控、声音、模组和赛车数量永远不会被改动。" } },
+            { "tune.button", new[] { "Suggest settings...", "推荐设置..." } },
+            { "tune.title", new[] { "Suggest settings", "推荐设置" } },
             { "tune.pc", new[] { "Your PC", "你的电脑" } },
             { "tune.pc.cpu", new[] { "Processor: {0} ({1} cores, {2} threads)", "处理器：{0}（{1} 核，{2} 线程）" } },
             { "tune.pc.cpu1", new[] { "Processor: {0} ({1} threads)", "处理器：{0}（{1} 线程）" } },
             { "tune.pc.gpu", new[] { "Graphics card: {0}", "显卡：{0}" } },
-            { "tune.pc.gpumem", new[] { "Graphics card: {0}, {1} GB of its own memory", "显卡：{0}，自带显存 {1} GB" } },
+            { "tune.pc.gpumem", new[] { "Graphics card: {0}, {1} GB", "显卡：{0}，{1} GB" } },
             { "tune.pc.screen", new[] { "Screen: {0} x {1} at {2} Hz", "屏幕：{0} x {1}，{2} Hz" } },
             { "tune.drive", new[] { "Your last drive", "你上一次的驾驶" } },
-            { "tune.drive.none", new[] { "No drive to read yet. Drive any race for half a minute, close the game and open this again: the suggestions then also use how it ran.",
-                                         "还没有可读取的驾驶记录。随便跑一场比赛半分钟，关闭游戏后再打开这里：建议就会同时参考那次的运行情况。" } },
-            { "tune.drive.short", new[] { "The last session had less than half a minute of driving: drive a little longer for a reading.",
-                                          "上一次游戏中的驾驶不到半分钟：多开一会儿才能得到读数。" } },
-            { "tune.drive.fps", new[] { "While you drove: {0} frames a second on average, {1} at the slowest moments (the game aims for {2}).",
-                                        "驾驶时：平均每秒 {0} 帧，最慢时 {1} 帧（游戏的目标是 {2}）。" } },
-            { "tune.drive.changed", new[] { "Your settings changed after that drive, so the list below starts from your PC's parts. Drive once more for a reading of the new ones.",
-                                            "那次驾驶之后你的设置有变动，所以下面的列表以电脑配置为起点。再开一次就能读取新设置的情况。" } },
-            { "tune.limit.cpu", new[] { "What set the pace: the processor. The graphics card had time to spare.", "决定速度的是处理器。显卡还有余力。" } },
-            { "tune.limit.gpu", new[] { "What set the pace: the graphics card. The processor had time to spare.", "决定速度的是显卡。处理器还有余力。" } },
-            { "tune.limit.both", new[] { "Both the processor and the graphics card were busy.", "处理器和显卡都很忙。" } },
-            { "tune.limit.none", new[] { "Your PC kept up: the game held its frame rate the whole drive.", "你的电脑跟得上：整个驾驶过程中游戏都保持了帧率。" } },
-            { "tune.limit.fit", new[] { "These settings fit it well.", "这些设置很合适。" } },
-            { "tune.limit.unclear", new[] { "The numbers don't point at one part. In this game it is usually the processor.", "这些数字没有指向某一个部件。在这个游戏里通常是处理器。" } },
-            { "tune.from.drive", new[] { "From your last drive", "根据上一次驾驶" } },
-            { "tune.from.pc", new[] { "From your PC's parts", "根据电脑配置" } },
-            { "tune.changes.drive", new[] { "Suggested from your last drive", "根据上一次驾驶的建议" } },
-            { "tune.changes.pc", new[] { "Suggested from your PC's parts", "根据电脑配置的建议" } },
-            { "tune.nochange", new[] { "Nothing to change: your settings already fit.", "无需改动：你的设置已经合适。" } },
+            { "tune.drive.none", new[] { "Not read yet. Drive for half a minute, close the game, then open this again.", "尚无数据。驾驶半分钟，关闭游戏，再打开此窗口。" } },
+            { "tune.drive.short", new[] { "Too short to read: drive half a minute or more.", "时间太短：请驾驶半分钟以上。" } },
+            { "tune.drive.fps", new[] { "{0} fps on average, {1} at the lowest (target {2})", "平均 {0} fps，最低 {1}（目标 {2}）" } },
+            { "tune.drive.changed", new[] { "Your settings changed since that drive: drive again for a new reading.", "设置在那次驾驶后已更改：请再驾驶一次。" } },
+            { "tune.limit.cpu", new[] { "Limit: the processor.", "瓶颈：处理器。" } },
+            { "tune.limit.gpu", new[] { "Limit: the graphics card.", "瓶颈：显卡。" } },
+            { "tune.limit.both", new[] { "Limit: processor and graphics card.", "瓶颈：处理器和显卡。" } },
+            { "tune.limit.none", new[] { "The game held its frame rate.", "游戏保持了帧率。" } },
+            { "tune.limit.unclear", new[] { "Limit: unclear, probably the processor.", "瓶颈：不明确，可能是处理器。" } },
+            { "tune.from.drive", new[] { "From your last drive", "根据上次驾驶" } },
+            { "tune.from.pc", new[] { "From this PC's parts", "根据本机配置" } },
+            { "tune.changes.drive", new[] { "Suggested changes", "建议的更改" } },
+            { "tune.changes.pc", new[] { "Suggested changes", "建议的更改" } },
+            { "tune.nochange", new[] { "Nothing to change.", "无需更改。" } },
             { "tune.apply", new[] { "Apply", "应用" } },
-            { "tune.keep", new[] { "Keep mine", "保留我的" } },
+            { "tune.keep", new[] { "Close", "关闭" } },
             { "tune.undo", new[] { "Undo", "撤销" } },
-            { "tune.applied", new[] { "Done. Undo puts back what you had before.", "完成。“撤销”会恢复你之前的设置。" } },
-            { "tune.undone", new[] { "Your earlier settings are back.", "你之前的设置已恢复。" } },
-            { "tune.why.cpu", new[] { "Takes work off the processor, which sets the pace on most PCs in this game.", "减轻处理器的负担；在这个游戏里，大多数电脑的速度由处理器决定。" } },
-            { "tune.why.fast", new[] { "This PC can take the game's full detail.", "这台电脑能承受游戏的完整细节。" } },
-            { "tune.why.gpu", new[] { "Lighter work for the graphics card.", "减轻显卡的负担。" } },
-            { "tune.why.res", new[] { "Matches your screen and graphics card.", "与你的屏幕和显卡相配。" } },
-            { "tune.why.upscale", new[] { "Draws fewer pixels and sharpens them back up: 4K for less work.", "绘制更少的像素再锐化放大：用更少的负担得到 4K。" } },
-            { "tune.why.aa", new[] { "Smooths jagged edges for very little work.", "以很小的代价平滑锯齿。" } },
-            { "tune.why.aaoff", new[] { "Saves the graphics card some work.", "为显卡省下一些工作。" } },
-            { "tune.why.fg", new[] { "Makes a picture between each two, so the screen shows 60 again.", "在每两幅画面之间生成一幅，让屏幕重新显示 60 帧。" } },
-            { "tune.why.fgreplay", new[] { "Replays play smoother on your fast screen; races stay as they are.", "在你的高刷新率屏幕上回放更流畅；比赛保持原样。" } },
-            { "tune.why.fgoff", new[] { "Making extra pictures takes graphics card time that is better spent on the game.", "生成额外画面会占用显卡时间，不如留给游戏本身。" } },
-            { "tune.why.speed", new[] { "The game's own 30 fps: real speed, with a third less work for the processor.", "游戏自带的 30 帧：速度不变，处理器负担减少三分之一。" } },
-            { "tune.why.speed60", new[] { "This step runs at 60 fps.", "这一档以 60 帧运行。" } },
-            { "tune.why.auto", new[] { "Lowers the least noticeable detail only in the moments your PC can't keep up.", "只在电脑跟不上的时候降低最不显眼的细节。" } },
-            { "tune.why.more", new[] { "Your PC had time to spare: a little more detail.", "你的电脑还有余力：多加一点细节。" } },
-            { "tune.why.cpu.measured", new[] { "The processor set the pace on your last drive.", "上一次驾驶时决定速度的是处理器。" } },
-            { "tune.why.gpu.measured", new[] { "The graphics card set the pace on your last drive.", "上一次驾驶时决定速度的是显卡。" } },
-            { "tune.tip.cars", new[] { "Fewer cars in a race (on this page) saves the most work for the processor. That one is your choice, so it isn't changed here.",
-                                       "减少比赛中的车辆（本页）最能减轻处理器的负担。这一项由你决定，这里不会改动。" } },
-            { "tune.tip.res", new[] { "A lower resolution (Display page) gives the graphics card the most room.", "降低分辨率（“画面”页）最能给显卡腾出余力。" } },
-            { "tune.tip.gpu", new[] { "Last time the game ran on {0}. On a laptop, Windows can be told to use the faster graphics card for gt5.exe (Settings > System > Display > Graphics).",
-                                      "上次游戏使用的是 {0}。在笔记本电脑上，可以让 Windows 为 gt5.exe 使用更快的显卡（设置 > 系统 > 屏幕 > 显卡）。" } },
+            { "tune.applied", new[] { "Applied.", "已应用。" } },
+            { "tune.undone", new[] { "Undone.", "已撤销。" } },
+            { "tune.why.cpu", new[] { "Less processor work", "减少处理器负担" } },
+            { "tune.why.fast", new[] { "This PC can run it", "本机可以运行" } },
+            { "tune.why.gpu", new[] { "Less graphics card work", "减少显卡负担" } },
+            { "tune.why.res", new[] { "Fits your screen and graphics card", "适合你的屏幕和显卡" } },
+            { "tune.why.upscale", new[] { "Fewer pixels to draw", "绘制的像素更少" } },
+            { "tune.why.aa", new[] { "Smooth edges at little cost", "以很小代价平滑边缘" } },
+            { "tune.why.aaoff", new[] { "Less graphics card work", "减少显卡负担" } },
+            { "tune.why.fg", new[] { "Shows 60 fps from 30", "由 30 fps 显示为 60 fps" } },
+            { "tune.why.fgreplay", new[] { "For your high-refresh screen", "用于你的高刷新率屏幕" } },
+            { "tune.why.fgoff", new[] { "Costs graphics card time", "占用显卡时间" } },
+            { "tune.why.speed", new[] { "A third less processor work", "处理器负担减少三分之一" } },
+            { "tune.why.speed60", new[] { "This step runs at 60 fps", "此档以 60 fps 运行" } },
+            { "tune.why.auto", new[] { "Lowers detail only when needed", "仅在需要时降低细节" } },
+            { "tune.why.more", new[] { "Your PC had time to spare", "本机仍有余量" } },
+            { "tune.why.cpu.measured", new[] { "The processor was the limit", "处理器是瓶颈" } },
+            { "tune.why.gpu.measured", new[] { "The graphics card was the limit", "显卡是瓶颈" } },
+            { "tune.tip.cars", new[] { "Still too slow: fewer cars in a race (Detail page).", "仍然太慢：减少比赛车辆（细节页）。" } },
+            { "tune.tip.res", new[] { "Still too slow: a lower resolution (Display page).", "仍然太慢：降低分辨率（画面页）。" } },
+            { "tune.tip.gpu", new[] { "The game ran on {0}. Windows Settings > Display > Graphics can give gt5.exe the faster card.", "游戏在 {0} 上运行。可在 Windows 设置 > 显示 > 图形中让 gt5.exe 使用更快的显卡。" } },
             { "speed.full", new[] { "60 fps", "60 fps" } },
             { "speed.30", new[] { "30 fps", "30 fps" } },
-            { "speed.help", new[] { "For PCs that can't hold 60: the game draws 30 pictures a second and still runs at real speed, with less work for the processor.",
-                                    "适合无法保持 60 帧的电脑：游戏每秒绘制 30 幅画面，仍以真实速度运行，处理器负担更轻。" } },
-            { "speed.fgnote", new[] { "Frame generation, the next row, can make a picture between each two, so the screen shows 60 again.",
-                                      "下一项“帧生成”可以在每两幅画面之间生成一幅，让屏幕重新显示 60 帧。" } },
             { "framegen", new[] { "Frame generation", "帧生成" } },
             { "fgmult", new[] { "Multiplier", "倍数" } },
             { "fg.off", new[] { "Off", "关" } },
             { "fg.on", new[] { "On", "开" } },
-            { "fg.replay", new[] { "Only in replays", "仅在回放中" } },
+            { "fg.replay", new[] { "Only in replays", "仅回放" } },
             { "fgmethod", new[] { "Generator", "生成器" } },
-            { "fgmethod.auto", new[] { "Auto (best available)", "自动（最佳可用）" } },
+            { "fgmethod.auto", new[] { "Auto", "自动" } },
             { "fgmethod.builtin", new[] { "Built-in", "内置" } },
-            { "vsync", new[] { "Vertical sync", "垂直同步" } },
+            { "vsync", new[] { "V-sync", "垂直同步" } },
             { "vsync.on", new[] { "On", "开" } },
             { "vsync.off", new[] { "Off", "关" } },
             // The AMD FSR 3 row (an add-on, like NVIDIA DLSS).
             { "fsr.name", new[] { "AMD FSR 3", "AMD FSR 3" } },
-            { "fsr.note", new[] { "From AMD, about 70 MB.", "来自 AMD，约 70 MB。" } },
+            { "fsr.note", new[] { "About 70 MB.", "约 70 MB。" } },
             { "fsr.note.added", new[] { "", "" } },
             { "fsr.title.add", new[] { "Adding AMD FSR 3", "正在添加 AMD FSR 3" } },
             { "fsr.title.remove", new[] { "Removing AMD FSR 3", "正在移除 AMD FSR 3" } },
             { "fsr.ask.remove", new[] { "Remove AMD FSR 3?", "移除 AMD FSR 3？" } },
-            { "fsr.ask.remove.text", new[] { "Frame generation will use another generator, and FSR anti-aliasing goes off. You can add it again any time.", "帧生成将改用其他生成器，FSR 抗锯齿也会关闭。之后可随时再次添加。" } },
-            { "fsr.added", new[] { "AMD FSR 3 is ready.", "AMD FSR 3 已就绪。" } },
+            { "fsr.ask.remove.text", new[] { "Frame generation uses another generator, FSR anti-aliasing goes off.", "帧生成改用其他生成器，FSR 抗锯齿关闭。" } },
+            { "fsr.added", new[] { "AMD FSR 3 added.", "已添加 AMD FSR 3。" } },
             { "fsr.notadded", new[] { "AMD FSR 3 wasn't added.", "未添加 AMD FSR 3。" } },
-            { "fsr.removed", new[] { "AMD FSR 3 is removed.", "已移除 AMD FSR 3。" } },
+            { "fsr.removed", new[] { "AMD FSR 3 removed.", "已移除 AMD FSR 3。" } },
             { "fsr.notremoved", new[] { "AMD FSR 3 wasn't removed.", "未能移除 AMD FSR 3。" } },
-            { "fsr.first", new[] { "Add AMD FSR 3 first (the button below).", "请先添加 AMD FSR 3（下面的按钮）。" } },
+            { "fsr.first", new[] { "Add AMD FSR 3 first", "请先添加 AMD FSR 3" } },
             { "renderer", new[] { "Renderer", "渲染器" } },
             { "renderer.dx12", new[] { "DirectX 12", "DirectX 12" } },
             { "renderer.vk", new[] { "Vulkan (experimental)", "Vulkan（实验性）" } },
             // Under Renderer while Vulkan is chosen: the rows it does nothing with yet are greyed.
             { "renderer.dx12only", new[] { "Greyed settings need DirectX 12.", "灰色的设置需要 DirectX 12。" } },
             { "camera", new[] { "Camera", "视角" } },
-            { "cockpit.game", new[] { "As in the game", "游戏原样" } },
+            { "cockpit.game", new[] { "Original", "原版" } },
             { "cpreset", new[] { "Camera preset", "视角预设" } },
-            { "cpreset.help", new[] { "A preset is the camera settings below under one name: pick one to apply it, then change anything you like. Save keeps the settings as they are now as a preset of your own.",
-                                      "预设是下面这些视角设置的一个组合：选择即可应用，之后仍可随意调整。“保存”会把当前设置存为你自己的预设。" } },
-            { "cpreset.custom", new[] { "Your own settings", "自定义设置" } },
-            { "cpreset.sim", new[] { "Steering wheel: narrow and steady", "方向盘：窄视野、稳定" } },
-            { "cpreset.wide", new[] { "Wide view", "宽视野" } },
-            { "cpreset.steady", new[] { "Steady view", "稳定视角" } },
-            { "cpreset.turns", new[] { "Controller: look into turns", "手柄：转弯时看向弯道" } },
-            { "cpreset.saveas", new[] { "Save as a preset", "保存为预设" } },
-            { "cfov", new[] { "Cockpit field of view", "车内视野" } },
-            { "cfov.help", new[] { "", "" } },
-            { "ofov", new[] { "Outside views' field of view", "车外视野" } },
-            { "ofov.help", new[] { "Bumper, roof and chase views.", "保险杠、车顶和追尾视角。" } },
+            { "cpreset.custom", new[] { "Custom", "自定义" } },
+            { "cpreset.sim", new[] { "Wheel: narrow and steady", "方向盘：窄而稳" } },
+            { "cpreset.wide", new[] { "Wide", "宽" } },
+            { "cpreset.steady", new[] { "Steady", "稳定" } },
+            { "cpreset.turns", new[] { "Look into turns", "看向弯内" } },
+            { "cpreset.saveas", new[] { "Save as preset", "存为预设" } },
+            { "cfov", new[] { "Cockpit FOV", "车内视野" } },
+            { "ofov", new[] { "Outside FOV", "车外视野" } },
             { "chdist", new[] { "Chase view distance", "追尾视角距离" } },
-            { "chdist.help", new[] { "Against each car's own. Lower is closer.", "以每辆车自己的距离为准。数值越低越近。" } },
             { "chhigh", new[] { "Chase view height", "追尾视角高度" } },
-            { "chhigh.help", new[] { "Against each car's own. Lower is nearer the road.", "以每辆车自己的高度为准。数值越低越贴近路面。" } },
-            { "orbit", new[] { "Look around with the right stick", "右摇杆环视" } },
-            { "orbit.help", new[] { "The controller's right stick swings the chase camera around your car and turns the bumper, cockpit and roof views to the side; let go and it swings back.", "手柄右摇杆让追尾镜头绕车转动，并让保险杠、车内和车顶视角转向侧面，松开后回到原位。" } },
+            { "orbit", new[] { "Right stick looks around", "右摇杆环顾" } },
             { "cfov.wider", new[] { "{0}° wider", "加宽 {0}°" } },
             { "cfov.narrower", new[] { "{0}° narrower", "缩小 {0}°" } },
-            { "cseat", new[] { "Seat forward / back", "座椅前后" } },
-            { "cseat.help", new[] { "", "" } },
+            { "cseat", new[] { "Seat position", "座椅前后" } },
             { "cseat.fwd", new[] { "{0} cm forward", "向前 {0} 厘米" } },
             { "cseat.back", new[] { "{0} cm back", "向后 {0} 厘米" } },
             { "cheight", new[] { "Seat height", "座椅高度" } },
             { "cheight.up", new[] { "{0} cm higher", "升高 {0} 厘米" } },
             { "cheight.down", new[] { "{0} cm lower", "降低 {0} 厘米" } },
             { "chead", new[] { "Head movement", "头部晃动" } },
-            { "chead.help", new[] { "How much the driver's head moves with braking, corners and bumps.", "刹车、过弯和颠簸时驾驶员头部的晃动幅度。" } },
             { "chead.none", new[] { "None", "无" } },
-            { "clevel", new[] { "Keep the horizon level", "保持地平线水平" } },
-            { "clevel.help", new[] { "The cockpit view turns with the car but never tilts sideways.", "车内视角随车转动，但不会左右倾斜。" } },
+            { "clevel", new[] { "Level horizon", "保持地平线水平" } },
             { "clook", new[] { "Look into turns", "转弯时看向弯道" } },
-            { "clook.help", new[] { "The cockpit view turns toward the steering (wheel, mouse steering or stick), this far at full lock.", "车内视角随转向（方向盘、鼠标转向或摇杆）转动，满舵时转到此角度。" } },
             { "clook.off", new[] { "Off", "关" } },
             // [stdcockpit] GT5_STD_COCKPIT (gt5_carstats.cpp): standard cars with a premium car's cockpit.
-            { "stdcockpit", new[] { "Cockpit for standard cars (experimental)", "标准车使用高级车驾驶舱（实验性）" } },
-            { "stdcockpit.help", new[] { "Standard cars show a premium car's cockpit instead of the dark inside view: their own where the game has one, else the closest in size of the same maker's premium cars, else one common cockpit (the list: GT5\\mods\\std_cockpit.txt). From the next start. Not tried in a race yet: the cockpit may not show, and the seat, pillars and dials won't match the car's body. If the game misbehaves, turn it off. Windows; Europe 1.00 and 2.11, and the American 2.11.",
-                "标准车不再显示黑色的车内视角，而是使用高级车的驾驶舱：游戏自带的优先，否则用同一厂商尺寸最接近的高级车，再否则用一个通用驾驶舱（列表：GT5\\mods\\std_cockpit.txt）。下次启动起生效。尚未在比赛中试过：驾驶舱可能不显示，座椅、A柱和仪表也不会与车身吻合。如游戏出现异常，请关闭此项。Windows；欧版 1.00 和 2.11，以及美版 2.11。" } },
+            { "stdcockpit", new[] { "Cockpit for standard cars", "标准车的驾驶舱" } },
+            { "stdcockpit.help", new[] { "Experimental. May not show, or not fit.", "实验性。可能不显示或不合适。" } },
             // The game's trophies (TrophiesForm, the Play page's line).
             { "tro.title", new[] { "Trophies", "奖杯" } },
             { "tro.button", new[] { "Trophies...", "奖杯..." } },
             { "tro.line", new[] { "Trophies: {0} of {1}", "奖杯：{0} / {1}" } },
             { "tro.count", new[] { "{0} of {1} earned", "已获得 {0} / {1}" } },
             // The PC's processor check (the Play page's line, AddPcCheckLine; pc-check.ps1).
-            { "cpu.line", new[] { "Processors {0} gave wrong answers in a check on {1}: the game and the build tools keep off them.", "处理器 {0} 在 {1} 的检查中给出了错误的结果：游戏和构建工具不再使用它们。" } },
-            { "cpu.line1", new[] { "Processor {0} gave wrong answers in a check on {1}: the game and the build tools keep off it.", "处理器 {0} 在 {1} 的检查中给出了错误的结果：游戏和构建工具不再使用它。" } },
+            { "cpu.line", new[] { "Processors {0} gave wrong answers on {1}. The game keeps off them.", "处理器 {0} 在 {1} 的检查中出错。游戏会避开它们。" } },
+            { "cpu.line1", new[] { "Processor {0} gave wrong answers on {1}. The game keeps off it.", "处理器 {0} 在 {1} 的检查中出错。游戏会避开它。" } },
             { "cpu.and", new[] { "{0} and {1}", "{0} 和 {1}" } },
             { "cpu.again", new[] { "Check again", "重新检查" } },
             { "cpu.more", new[] { "What to do", "怎么办" } },
             { "cpu.title", new[] { "Checking the processors", "正在检查处理器" } },
-            { "cpu.done", new[] { "The processors were checked again.", "已重新检查处理器。" } },
-            { "tro.intro", new[] { "The game's own trophies, earned as you play. They are kept on this PC (GT5\\gamedata\\trophies) and are not sent to PlayStation Network.", "游戏自带的奖杯，随游玩获得。它们只保存在这台电脑上（GT5\\gamedata\\trophies），不会发送到 PlayStation Network。" } },
+            { "cpu.done", new[] { "Processors checked.", "处理器已检查。" } },
+            { "tro.intro", new[] { "Kept on this PC only.", "仅保存在本机。" } },
             { "tro.hidden", new[] { "Hidden trophy", "隐藏奖杯" } },
-            { "tro.hidden.detail", new[] { "Keep playing to find out.", "继续游玩即可揭晓。" } },
+            { "tro.hidden.detail", new[] { "Not earned yet", "尚未获得" } },
             { "tro.earned", new[] { "Earned", "已获得" } },
             { "tro.p", new[] { "Platinum", "白金" } },
             { "tro.g", new[] { "Gold", "金" } },
             { "tro.s", new[] { "Silver", "银" } },
             { "tro.b", new[] { "Bronze", "铜" } },
             { "htrack", new[] { "Head tracking", "头部追踪" } },
-            { "htrack.help", new[] { "Your own head turns the driver's in the cockpit view. Needs OpenTrack on this PC (or a phone app) with its output set to \"UDP over network\", address 127.0.0.1 (a phone: this PC's address), and the port below. README: Head tracking.", "在车内视角中，你的头部带动驾驶员的头部。需要本机上的 OpenTrack（或手机应用），输出设为“UDP over network”，地址 127.0.0.1（手机：本机地址），端口见下。详见 README：Head tracking。" } },
+            { "htrack.help", new[] { "Needs OpenTrack, output \"UDP over network\".", "需要 OpenTrack，输出为 “UDP over network”。" } },
             { "htrack.off", new[] { "Off", "关" } },
-            { "htrack.pc", new[] { "On: a tracker on this PC", "开：本机上的追踪软件" } },
-            { "htrack.net", new[] { "On: from the network too (phone app)", "开：也接收网络（手机应用）" } },
+            { "htrack.pc", new[] { "From this PC", "来自本机" } },
+            { "htrack.net", new[] { "From the network too", "也来自网络" } },
             { "htport", new[] { "Head tracking port", "头部追踪端口" } },
             { "colours", new[] { "Colours", "色彩" } },
             { "collook", new[] { "Colour look", "色彩风格" } },
-            { "collook.help", new[] { "Changes the colours of the whole picture, the game's own menus included. The four numbers below work on top of it. DirectX 12 only, and not with frame generation. README: Colour look.", "改变整个画面的色彩，包括游戏自带的菜单。下面四个数值在此基础上叠加。仅限 DirectX 12，开启帧生成时无效。README：Colour look。" } },
+            { "collook.help", new[] { "Not with frame generation.", "不能与帧生成同用。" } },
             { "collook.vivid", new[] { "Vivid", "鲜艳" } },
             { "collook.warm", new[] { "Warm", "暖色" } },
             { "collook.cool", new[] { "Cool", "冷色" } },
             { "collook.soft", new[] { "Soft", "柔和" } },
             { "collook.mono", new[] { "Black and white", "黑白" } },
-            { "lcolour", new[] { "Colour strength", "色彩浓度" } },
+            { "lcolour", new[] { "Saturation", "饱和度" } },
             { "lcontrast", new[] { "Contrast", "对比度" } },
             { "lbright", new[] { "Brightness", "亮度" } },
             { "lwarm", new[] { "Warmth", "色温" } },
-            { "lnums.help", new[] { "Colour strength and Contrast: 100 is the game's own. Brightness and Warmth: 0 is the game's own; a higher Warmth is more red, a lower one more blue.", "色彩浓度和对比度：100 为游戏原样。亮度和色温：0 为游戏原样；色温越高越偏红，越低越偏蓝。" } },
             { "inrace", new[] { "In a race", "比赛中" } },
-            { "hmeter", new[] { "Speedometer in a race", "比赛中的车速表" } },
-            { "hmeter.help", new[] { "The game shows two round dials in the bumper view and a digital row in the others. This picks one of them for every view.", "游戏在保险杠视角显示两个圆形仪表，在其他视角显示一排数字。此项为所有视角选定其中一种。" } },
+            { "hmeter", new[] { "Speedometer", "车速表" } },
             { "hmeter.dials", new[] { "Round dials", "圆形仪表" } },
             { "hmeter.digital", new[] { "Digital", "数字显示" } },
-            { "hwide", new[] { "Race display on a wide screen", "宽屏上的比赛显示" } },
-            { "hwide.help", new[] { "With a picture wider than 16:9, the lap, the map and the tyres move out to the left, the times and the rev counter to the right. The round dials and the messages stay in the middle.", "画面宽于 16:9 时，圈数、地图和轮胎移到左侧，时间和转速表移到右侧。圆形仪表和提示信息留在中间。" } },
-            { "hwide.edge", new[] { "At the edges", "在两侧边缘" } },
-            { "hwide.half", new[] { "Halfway to the edges", "在中间与边缘之间" } },
-            { "hinputs", new[] { "Show pedals and steering", "显示踏板和转向" } },
-            { "hinputs.help", new[] { "In a race, bottom right: the steering above, the brake to the left and the accelerator to the right.", "比赛中显示在右下角：上方为转向，左侧为刹车，右侧为油门。" } },
-            { "hdelta", new[] { "Show lap time difference", "显示圈速差" } },
+            { "hwide", new[] { "HUD width", "HUD 宽度" } },
+            { "hwide.edge", new[] { "Screen edges", "屏幕边缘" } },
+            { "hwide.half", new[] { "Halfway", "一半" } },
+            { "hinputs", new[] { "Pedals and steering", "踏板和转向" } },
+            { "hdelta", new[] { "Lap time difference", "单圈时间差" } },
             { "hradar", new[] { "Radar", "雷达" } },
-            { "hradar.help", new[] { "In a race, a small view from above: your car red in the middle, the cars around it blue (amber when beside you), rings at half the range and at the range.", "比赛中显示一个小俯视图：你的车为红色位于中间，周围的车为蓝色（在你旁边时为琥珀色），圆环分别表示一半范围和完整范围。" } },
             { "hradar.off", new[] { "Off", "关" } },
-            { "hradar.on", new[] { "While driving", "驾驶时" } },
-            { "hradar.near", new[] { "Only with a car close by", "仅在附近有车时" } },
+            { "hradar.on", new[] { "On", "开" } },
+            { "hradar.near", new[] { "Only near other cars", "仅在有车靠近时" } },
             { "hradarr", new[] { "Radar range", "雷达范围" } },
-            { "hradarr.help", new[] { "How far the radar looks around your car. Cars farther away are left out.", "雷达在你的车周围探测的距离。更远的车不显示。" } },
             { "hradarp", new[] { "Radar position", "雷达位置" } },
             { "hradarp.left", new[] { "Left", "左侧" } },
             { "hradarp.right", new[] { "Right", "右侧" } },
-            { "hradarp.bottom", new[] { "Bottom middle", "底部中间" } },
+            { "hradarp.bottom", new[] { "Bottom", "下方" } },
             { "hradars", new[] { "Radar size", "雷达大小" } },
             { "hradars.small", new[] { "Small", "小" } },
             { "hradars.normal", new[] { "Normal", "正常" } },
             { "hradars.large", new[] { "Large", "大" } },
-            { "hudt", new[] { "Race display theme", "比赛显示主题" } },
-            { "hudt.help", new[] { "Where the race display's pieces are. Clean: fewer pieces. Corner meter: the round dials in the bottom right corner. Photo: nothing but the wrong-way sign. Wide centre: the pieces at the sides nearer the middle. Your own themes are text files in the hud folder. Single pieces are moved in the game: F1, Game page, Race display: your own places.", "比赛显示各部件的位置。简洁：部件更少。仪表在角落：圆形仪表在右下角。拍照：只保留逆行提示。宽屏居中：两侧部件更靠近中间。你自己的主题是 hud 文件夹中的文本文件。单个部件在游戏中移动：F1，“游戏”页，“比赛显示：你自己的位置”。" } },
+            { "hudt", new[] { "HUD theme", "HUD 主题" } },
             { "hudt.clean", new[] { "Clean", "简洁" } },
             { "hudt.corner", new[] { "Corner meter", "仪表在角落" } },
             { "hudt.photo", new[] { "Photo", "拍照" } },
             { "hudt.wide", new[] { "Wide centre", "宽屏居中" } },
-            { "hudt.open", new[] { "Open the themes folder", "打开主题文件夹" } },
-            { "hudt.reset", new[] { "Back to the theme's places", "恢复为主题的位置" } },
-            { "hsect", new[] { "Show sector times", "显示分段时间" } },
-            { "hsect.help", new[] { "In a race, top left: this lap cut in three by distance, green when it is your best of this drive. They start after one whole lap.", "比赛中显示在左上角：按距离把本圈分成三段，是本次驾驶中最快时显示为绿色。跑完一整圈后开始显示。" } },
-            { "hfuel", new[] { "Show fuel per lap", "显示每圈油耗" } },
-            { "hfuel.help", new[] { "In a race where the car uses fuel, bottom left: what is left, what a lap takes and about how many laps that is (from the second whole lap).", "在会消耗燃油的比赛中显示在左下角：剩余燃油、每圈消耗以及大约还能跑几圈（从第二个完整圈开始）。" } },
+            { "hudt.open", new[] { "Open themes folder", "打开主题文件夹" } },
+            { "hudt.reset", new[] { "Reset positions", "重置位置" } },
+            { "hsect", new[] { "Sector times", "分段时间" } },
+            { "hfuel", new[] { "Fuel per lap", "每圈油耗" } },
             { "spot", new[] { "Spotter", "语音提示" } },
-            { "spot.help", new[] { "In a race: \"car left\", \"car right\", \"three wide\" and \"clear\" when a car is beside you, from the radar's data. Spoken by Windows' own voice, or as beeps on the side the car is on.", "比赛中有车在你旁边时提示“左侧有车”、“右侧有车”、“三车并排”和“安全”，数据来自雷达。由 Windows 自带的语音朗读，或在车所在一侧发出提示音。" } },
-            { "spot.voice", new[] { "Spoken", "语音" } },
+            { "spot.voice", new[] { "Voice", "语音" } },
             { "spot.beep", new[] { "Beeps", "提示音" } },
             { "spotvol", new[] { "Spotter volume", "语音提示音量" } },
             { "hradarl", new[] { "Radar style", "雷达样式" } },
-            { "hradarl.help", new[] { "Standard: rings, the other cars blue (amber beside you). Crosshair: lines through your car, faint rings, light grey cars, and an orange cone toward any car close beside, behind or ahead of you. Minimal: no background, only the cars and a red cone.", "标准：带圆环，其他车为蓝色（在你旁边时为琥珀色）。十字线：穿过你的车的直线、淡淡的圆环、浅灰色的车，并有一个橙色扇形指向紧挨在你旁边、后方或前方的车。极简：没有背景，只有车和红色扇形。" } },
             { "hradarl.std", new[] { "Standard", "标准" } },
             { "hradarl.cross", new[] { "Crosshair", "十字线" } },
             { "hradarl.min", new[] { "Minimal", "极简" } },
-            { "hradarp.top", new[] { "Top middle", "顶部中间" } },
-            { "hradarp.custom", new[] { "Own place", "自定义位置" } },
-            { "hradarp.help", new[] { "Own place: the two rows below say where, in percent of the picture.", "自定义位置：由下面两行设定位置，以画面的百分比表示。" } },
-            { "hradarx", new[] { "Own place: left to right", "自定义位置：左右" } },
-            { "hradarx.help", new[] { "0 % is the left edge, 50 % the middle, 100 % the right edge. The whole radar stays on the picture.", "0% 为左边缘，50% 为中间，100% 为右边缘。雷达始终完整显示在画面内。" } },
-            { "hradary", new[] { "Own place: top to bottom", "自定义位置：上下" } },
-            { "hradary.help", new[] { "0 % is the top edge, 50 % the middle, 100 % the bottom edge. The whole radar stays on the picture.", "0% 为上边缘，50% 为中间，100% 为下边缘。雷达始终完整显示在画面内。" } },
-            { "hdelta.help", new[] { "This lap against your best whole lap of this drive, at the same place on the track. It shows from the lap after your first whole lap.", "当前圈与本次驾驶中最快完整圈在赛道同一位置的时间差。跑完第一个完整圈后的下一圈开始显示。" } },
-            { "tele", new[] { "Send car data to other programs", "向其他程序发送车辆数据" } },
-            { "tele.help", new[] { "For dashboards, rev lights and bass shakers: revs, speed, gear, pedals and lap times go out over UDP while you drive. README: Car data for other programs.", "用于仪表盘、转速灯和震动器：驾驶时通过 UDP 发送转速、速度、挡位、踏板和圈速。详见 README：Car data for other programs。" } },
+            { "hradarp.top", new[] { "Top", "上方" } },
+            { "hradarp.custom", new[] { "Custom", "自定义" } },
+            { "hradarx", new[] { "Radar X", "雷达 X" } },
+            { "hradarx.help", new[] { "0: left edge. 100: right edge.", "0：左边缘。100：右边缘。" } },
+            { "hradary", new[] { "Radar Y", "雷达 Y" } },
+            { "hradary.help", new[] { "0: top edge. 100: bottom edge.", "0：上边缘。100：下边缘。" } },
+            { "tele", new[] { "Telemetry (UDP)", "遥测（UDP）" } },
             { "tele.off", new[] { "Off", "关" } },
-            { "tele.dirt", new[] { "DiRT Rally format (SimHub, port 20777)", "DiRT Rally 格式（SimHub，端口 20777）" } },
-            { "tele.og", new[] { "OutGauge format (rev lights, port 4444)", "OutGauge 格式（转速灯，端口 4444）" } },
-            { "tele.gt7", new[] { "Gran Turismo 7 format (programs made for GT7)", "Gran Turismo 7 格式（为 GT7 制作的程序）" } },   // [gt7]
-            { "teleaddr.gt7", new[] { "With the Gran Turismo 7 format, set the other program's PlayStation address to this PC's. Empty here: only programs on this PC get the data; 0.0.0.0: programs anywhere on your network too.", "使用 Gran Turismo 7 格式时，把另一个程序中的 PlayStation 地址设为本机的地址。此处留空：只有本机上的程序能收到数据；0.0.0.0：网络中任何地方的程序也能收到。" } },
-            { "lpixels", new[] { "Old-console picture", "老主机画面" } },
-            { "lpixels.help", new[] { "Big square pixels and fewer colours, like a late-1990s console. Only a look: the game does not run faster with it. Not with frame generation.",
-                                      "大方块像素、较少颜色，像 1990 年代末的主机。仅是画面风格：游戏不会因此变快。开启帧生成时无效。" } },
+            { "tele.dirt", new[] { "DiRT Rally (port 20777)", "DiRT Rally（端口 20777）" } },
+            { "tele.og", new[] { "OutGauge (port 4444)", "OutGauge（端口 4444）" } },
+            { "tele.gt7", new[] { "Gran Turismo 7", "Gran Turismo 7" } },
+            { "lpixels", new[] { "Retro pixels", "复古像素" } },
+            { "lpixels.help", new[] { "Not with frame generation.", "不能与帧生成同用。" } },
             { "lpixels.off", new[] { "Off", "关" } },
             { "lpixels.480", new[] { "480 lines", "480 行" } },
             { "lpixels.360", new[] { "360 lines", "360 行" } },
-            { "lpixels.240", new[] { "240 lines (1999)", "240 行（1999）" } },
+            { "lpixels.240", new[] { "240 lines", "240 线" } },
             { "lpixels.144", new[] { "144 lines", "144 行" } },
             { "discord", new[] { "Discord application ID", "Discord 应用 ID" } },
-            { "discord.help", new[] { "Shows the game on your Discord profile while you play: the time played, and on track the lap and your position. Make an application at discord.com/developers/applications (its name is what Discord shows) and paste its Application ID here. Empty: off. Used from the next start of the game. README: Discord.",
-                                      "游玩时把游戏显示在你的 Discord 个人资料上：已玩时间，在赛道上还有圈数和名次。在 discord.com/developers/applications 创建一个应用（它的名称就是 Discord 显示的名称），然后把它的 Application ID 粘贴到这里。留空：关闭。下次启动游戏时生效。详见 README：Discord。" } },
-            { "teleaddr", new[] { "Send it to", "发送到" } },
-            { "teleaddr.help", new[] { "Empty: this PC. Another PC or a phone on your network: its address, such as 192.168.1.20. A port can follow: 192.168.1.20:20777.", "留空：本机。网络中的另一台电脑或手机：填其地址，例如 192.168.1.20。可以加端口：192.168.1.20:20777。" } },
+            { "discord.help", new[] { "From discord.com/developers. Empty: off.", "来自 discord.com/developers。留空：关闭。" } },
+            { "teleaddr", new[] { "Telemetry address", "遥测地址" } },
+            { "teleaddr.help", new[] { "Empty: this PC.", "留空：本机。" } },
             // [lapfile] Laps to Discord (LapsForm)
-            { "lappost", new[] { "Note my laps for Discord", "为 Discord 记录我的圈速" } },
-            { "lappost.help", new[] { "The game writes each whole lap you drive to GT5\\laps\\laps.txt. Nothing is sent: the Laps to Discord window posts one to the Workshop Discord's time trial only when you press Post it.", "游戏会把你跑完的每个完整圈写入 GT5\\laps\\laps.txt。不会发送任何内容：只有在“圈速发到 Discord”窗口中按下“发布”时，才会把一圈发到 Workshop Discord 的计时赛。" } },
+            { "lappost", new[] { "Record laps for Discord", "为 Discord 记录圈速" } },
+            { "lappost.help", new[] { "Nothing is sent until you post a lap.", "在你发布之前不会发送任何内容。" } },
             { "lapopen", new[] { "Laps to Discord...", "圈速发到 Discord..." } },
             { "lp.title", new[] { "Laps to Discord", "圈速发到 Discord" } },
-            { "lp.intro", new[] { "Post a lap to the time trial in the Workshop Discord (#gt5-laps) without a screenshot. Type /link there to get a code and put it in below once; then pick a lap and press Post it. Sent: the lap time, the challenge's track and car, and the input and assists you pick. Nothing else. Laps posted from here are marked as sent from the game.", "无需截图即可把一圈发到 Workshop Discord 的计时赛（#gt5-laps）。在那里输入 /link 获取代码，在下面输入一次；然后选一圈并按“发布”。发送内容：圈速、挑战的赛道和车辆，以及你选择的操控方式和辅助。仅此而已。从这里发布的圈速会标记为由游戏发送。" } },
-            { "lp.code", new[] { "Code from /link in Discord:", "Discord 中 /link 给出的代码：" } },
+            { "lp.intro", new[] { "Type /link in #gt5-laps on Discord and enter the code here.\nSent with a lap: its time, track, car, input and assists.", "在 Discord 的 #gt5-laps 输入 /link，再把代码填在这里。\n随圈速发送：时间、赛道、车辆、输入方式和辅助。" } },
+            { "lp.code", new[] { "Code from /link:", "/link 的代码：" } },
             { "lp.link", new[] { "Link", "关联" } },
             { "lp.unlink", new[] { "Unlink", "取消关联" } },
             { "lp.linked", new[] { "Linked as {0}", "已关联为 {0}" } },
-            { "lp.unlinked", new[] { "Unlinked. This PC doesn't send laps any more.", "已取消关联。这台电脑不再发送圈速。" } },
-            { "lp.code.bad", new[] { "A code is 8 letters and numbers, like ABCD-EFGH. Type /link in Discord for a new one.", "代码由 8 个字母和数字组成，例如 ABCD-EFGH。在 Discord 中输入 /link 获取新代码。" } },
+            { "lp.unlinked", new[] { "Unlinked.", "已取消关联。" } },
+            { "lp.code.bad", new[] { "A code looks like ABCD-EFGH. Type /link in Discord for a new one.", "代码形如 ABCD-EFGH。请在 Discord 输入 /link 获取新代码。" } },
             { "lp.col.time", new[] { "Lap", "圈速" } },
             { "lp.col.when", new[] { "Driven", "时间" } },
             { "lp.col.track", new[] { "Track", "赛道" } },
-            { "lp.none", new[] { "No laps yet. Tick \"Note my laps for Discord\" on the Game page, drive in Arcade > Time Trial, and your whole laps show up here.", "还没有圈速。在“游戏”页面勾选“为 Discord 记录我的圈速”，在 Arcade > Time Trial 中驾驶，完整的圈就会显示在这里。" } },
+            { "lp.none", new[] { "No laps yet. Turn on Record laps for Discord, then drive Arcade > Time Trial.", "还没有圈速。打开“为 Discord 记录圈速”，然后跑 Arcade > Time Trial。" } },
             { "lp.input", new[] { "Driven with:", "操控方式：" } },
             { "lp.assists", new[] { "Assists:", "辅助：" } },
-            { "lp.unsaid", new[] { "Don't say", "不说明" } },
-            { "lp.pad", new[] { "Pad", "手柄" } },
+            { "lp.unsaid", new[] { "Not given", "未填写" } },
+            { "lp.pad", new[] { "Controller", "手柄" } },
             { "lp.wheel", new[] { "Wheel", "方向盘" } },
             { "lp.keyboard", new[] { "Keyboard", "键盘" } },
-            { "lp.off", new[] { "Off (no ABS, TCS, ASM, line)", "关闭（无 ABS、TCS、ASM、行车线）" } },
+            { "lp.off", new[] { "No ABS, TCS, ASM, line", "无 ABS、TCS、ASM、行车线" } },
             { "lp.on", new[] { "On", "开启" } },
             { "lp.sure", new[] { "I drove this lap in Arcade > Time Trial on {0} with {1}", "这一圈是我在 Arcade > Time Trial 中用 {1} 在 {0} 跑的" } },
-            { "lp.post", new[] { "Post it", "发布" } },
+            { "lp.post", new[] { "Post", "发布" } },
             { "lp.posted", new[] { "posted", "已发布" } },
-            { "lp.asking", new[] { "Asking the Discord bot...", "正在询问 Discord 机器人..." } },
-            { "lp.offline", new[] { "The Discord bot can't be reached right now. Try again in a minute.", "现在无法连接 Discord 机器人。请一分钟后再试。" } },
+            { "lp.asking", new[] { "Asking Discord...", "正在询问 Discord..." } },
+            { "lp.offline", new[] { "Discord can't be reached. Try again in a minute.", "无法连接 Discord。请稍后再试。" } },
             { "lp.failed", new[] { "That didn't work. Try again in a minute.", "没有成功。请一分钟后再试。" } },
-            { "lp.nochal", new[] { "No time trial is running right now.", "现在没有进行中的计时赛。" } },
-            { "lp.chal", new[] { "This week's time trial: {0} with {1}", "本周计时赛：{0}，车辆 {1}" } },
-            { "lp.best", new[] { "Best on the board: {0}", "排行榜最佳：{0}" } },
+            { "lp.nochal", new[] { "No time trial right now.", "目前没有计时赛。" } },
+            { "lp.chal", new[] { "Time trial: {0} with {1}", "计时赛：{0}，{1}" } },
+            { "lp.best", new[] { "Best: {0}", "最佳：{0}" } },
             { "lp.cars", new[] { "{0} cars", "{0} 辆车" } },
-            { "lp.other", new[] { "not the challenge track", "不是挑战赛道" } },
-            { "lp.changed", new[] { "cars changed by a mod or tyre grip", "车辆被模组或轮胎抓地力改动过" } },
-            { "lp.ai", new[] { "the autopilot drove", "自动驾驶开过车" } },
+            { "lp.other", new[] { "another track", "其他赛道" } },
+            { "lp.changed", new[] { "cars changed by a mod or tyre grip", "车辆被模组或轮胎抓地力更改" } },
+            { "lp.ai", new[] { "driven by the autopilot", "由自动驾驶完成" } },
             // Controls
             { "triggers", new[] { "Triggers", "扳机键" } },
             { "triggers.drive", new[] { "Throttle and brake", "油门和刹车" } },
-            { "triggers.ps3", new[] { "As on a PS3 pad", "与 PS3 手柄相同" } },
+            { "triggers.ps3", new[] { "PS3 layout", "PS3 布局" } },
             { "symbols", new[] { "Button symbols", "按键图标" } },
-            { "symbols.game", new[] { "As in the game", "游戏原样" } },
+            { "symbols.game", new[] { "PlayStation", "PlayStation" } },
             { "symbols.xbox", new[] { "Xbox", "Xbox" } },
             { "symbols.keys", new[] { "Keyboard", "键盘" } },
-            { "symbols.auto", new[] { "Automatic", "自动" } },
-            { "padbg", new[] { "Controller works when the game isn't in front", "游戏不在前台时手柄仍可用" } },
-            { "clip", new[] { "Keep the mouse inside the window", "鼠标限制在窗口内" } },
-            { "curhide", new[] { "Mouse pointer hides after", "鼠标指针隐藏前等待" } },
-            { "curhide.help", new[] { "Over the game's picture, the mouse pointer goes away when it hasn't moved for this many seconds, and comes back when you move the mouse. 0 keeps it shown. The in-game menu always shows it.", "在游戏画面上，鼠标指针在这么多秒未移动后隐藏，移动鼠标即重新出现。0 为一直显示。游戏内菜单始终显示指针。" } },
+            { "symbols.auto", new[] { "Auto", "自动" } },
+            { "padbg", new[] { "Controller works in background", "后台时手柄仍有效" } },
+            { "clip", new[] { "Keep mouse in window", "鼠标限制在窗口内" } },
+            { "curhide", new[] { "Hide mouse pointer after", "隐藏鼠标指针" } },
+            { "curhide.help", new[] { "0: never.", "0：从不。" } },
             { "wheel", new[] { "Steering wheel", "方向盘" } },
-            { "wheel.help", new[] { "", "" } },
-            { "wheel.on", new[] { "Use one if connected", "已连接时使用" } },
-            { "wheel.off", new[] { "Don't look for a wheel", "不使用方向盘" } },
+            { "wheel.on", new[] { "Auto", "自动" } },
+            { "wheel.off", new[] { "Off", "关" } },
             { "range", new[] { "Wheel rotation", "方向盘转角" } },
-            { "range.help", new[] { "", "" } },
-            { "ffb", new[] { "Force feedback strength", "力反馈强度" } },
-            { "ffbinv", new[] { "Forces push the wrong way (invert)", "力反馈方向相反（反转）" } },
+            { "ffb", new[] { "Force feedback", "力反馈" } },
+            { "ffbinv", new[] { "Invert force feedback", "反转力反馈" } },
             { "pedaldz", new[] { "Pedal dead zone", "踏板死区" } },
-            { "mouse", new[] { "Steer with the mouse", "用鼠标转向" } },
-            { "mouse.help", new[] { "", "" } },
-            { "msens", new[] { "Mouse steering speed", "鼠标转向灵敏度" } },
-            { "msens.help", new[] { "", "" } },
-            { "msens.normal", new[] { "Normal", "正常" } },
-            { "mcenter", new[] { "Wheel straightens by itself", "方向盘自动回正" } },
-            { "mcenter.help", new[] { "", "" } },
-            { "mcenter.slow", new[] { "Slowly", "慢" } },
+            { "mouse", new[] { "Mouse steering", "鼠标转向" } },
+            { "msens", new[] { "Mouse sensitivity", "鼠标灵敏度" } },
+            { "mcenter", new[] { "Mouse auto-centre", "鼠标自动回正" } },
+            { "mcenter.slow", new[] { "Slow", "慢" } },
             { "mcenter.mid", new[] { "Medium", "中" } },
-            { "mcenter.fast", new[] { "Quickly", "快" } },
-            { "padsteer", new[] { "Steer with the stick, without delay", "用摇杆转向，无延迟" } },
-            { "padsteer.help", new[] { "", "" } },
+            { "mcenter.fast", new[] { "Fast", "快" } },
+            { "padsteer", new[] { "Direct stick steering", "摇杆直接转向" } },
             { "padlock", new[] { "Stick steering lock", "摇杆转向幅度" } },
-            { "padsteer.short", new[] { "Stick steering", "摇杆转向" } },
-            { "tilt", new[] { "Steer by tilting the controller", "倾斜手柄转向" } },
-            { "tilt.help", new[] { "DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.", "DualSense 和 DualShock 4：比赛中像方向盘一样转动手柄。左摇杆仍可使用。" } },
+            { "tilt", new[] { "Tilt steering", "体感转向" } },
+            { "tilt.help", new[] { "DualSense and DualShock 4.", "DualSense 和 DualShock 4。" } },
             { "tiltangle", new[] { "Tilt for full lock", "满舵所需倾斜角度" } },
-            { "tilt.short", new[] { "Tilt steering", "倾斜转向" } },
             { "rumpct", new[] { "Vibration strength", "振动强度" } },
-            { "rumpct.help", new[] { "How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off. A DualSense vibrates hard even when asked for little, so below 100 % it gets less than the number says: 50 % is a quarter.", "手柄振动的强度。100 % 为游戏要求的强度，0 为关闭。DualSense 即使只要求一点也会振得很强，所以低于 100 % 时它得到的比数值更少：50 % 为四分之一。" } },
-            { "rumboth", new[] { "Vibrate on both sides", "两侧都振动" } },
-            { "rumboth.help", new[] { "GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.", "GT5 只使用手柄左侧的马达。开启后，右侧也会同样振动。" } },
+            { "rumboth", new[] { "Vibrate both sides", "两侧都振动" } },
             { "dstrig", new[] { "DualSense trigger resistance", "DualSense 扳机阻力" } },
-            { "dstrig.help", new[] { "The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.", "刹车越踩越硬，轮胎打滑时两个扳机会振动。需要用扳机控制油门和刹车。" } },
             { "dstrig.light", new[] { "Light", "轻" } },
             { "dstrig.strong", new[] { "Strong", "强" } },
-            { "mouse.short", new[] { "Mouse steering", "鼠标转向" } },
             // The Play page: how to reach the game's own settings ({0}: the menu key, and the controller's buttons).
-            { "menukey", new[] { "In the game, {0} opens the settings.", "游戏中按 {0} 打开设置。" } },
+            { "menukey", new[] { "Settings in the game", "游戏内设置" } },
             // Keyboard keys (PS3_KEYS)
             { "kb.title", new[] { "Keyboard keys", "键盘按键" } },
-            { "kb.help", new[] { "", "" } },
-            { "kb.views", new[] { "Left View, Right View, Flash Lights: give them a button in the game first.", "左视角、右视角、闪灯：先在游戏中为它们分配按钮。" } },
-            { "kb.reset", new[] { "Reset to defaults", "恢复默认" } },
+            { "kb.views", new[] { "Left View, Right View, Flash Lights: set a button in the game first.", "Left View、Right View、Flash Lights：先在游戏内设置按键。" } },
+            { "kb.reset", new[] { "Reset", "重置" } },
             { "kb.press", new[] { "Press a key...", "请按一个键..." } },
             { "kb.none", new[] { "(no key)", "（无按键）" } },
             // The port's own keys (PortKeys)
@@ -1150,51 +972,48 @@ namespace Gt5Launcher
             { "pk.menu", new[] { "Settings in the game", "游戏内设置" } },
             { "pk.freecam", new[] { "Free camera", "自由视角" } },
             { "pk.auto", new[] { "Autopilot", "自动驾驶" } },
-            { "pk.hud", new[] { "Hide the HUD", "隐藏 HUD" } },
+            { "pk.hud", new[] { "Hide HUD", "隐藏 HUD" } },
             { "pk.shot", new[] { "Screenshot", "截图" } },
-            { "pk.next", new[] { "Your music: next song", "自选音乐：下一首" } },
-            { "pk.prev", new[] { "Your music: previous song", "自选音乐：上一首" } },
+            { "pk.next", new[] { "Next song", "下一首" } },
+            { "pk.prev", new[] { "Previous song", "上一首" } },
             // Profiles for one wheel or controller (GT5\controls\*.txt, read by the game's input layer)
-            { "prof.title", new[] { "Profiles for a wheel or controller", "方向盘或手柄的配置文件" } },
-            { "prof.help", new[] { "A profile changes one device only: its buttons, its axes and how its sticks, pedals or rim respond. Nothing changes until you save one. Profiles are small text files in GT5\\controls that you can share.", "配置文件只改变一个设备：它的按键、轴，以及摇杆、踏板或方向盘的响应。保存之前不会有任何改变。配置文件是 GT5\\controls 中的小文本文件，可以分享。" } },
+            { "prof.title", new[] { "Device profiles", "设备配置" } },
             // FH/6 (Discord, 17 Dec 2026): Simagic pedals and shifter would not map here, the F1 page mapped them. A wheel
             // profile reaches only the device the game takes as the wheel (wheel_host_win.c dev_open), this page reads one
             // device through winmm (32 buttons), and it has no Pedals from / Shifter from.
-            { "prof.apart", new[] { "Pedals, wheel buttons or a shifter with their own USB cable are set in the game instead: F1 > Controls > Wheel buttons and pedals. A wheel profile only reaches the device the game uses as the wheel.", "单独插 USB 线的踏板、方向盘按钮或排挡杆请在游戏中设置：F1 > 控制 > 方向盘按钮和踏板。方向盘配置文件只作用于游戏当作方向盘的那个设备。" } },
+            { "prof.apart", new[] { "Separate pedals or shifter: Wheel and pedals.", "独立踏板或换挡器：见“方向盘和踏板”。" } },
             { "prof.device", new[] { "Device", "设备" } },
-            { "prof.rescan", new[] { "Look again", "重新查找" } },
-            { "prof.kind", new[] { "It is a", "类型" } },
+            { "prof.rescan", new[] { "Refresh", "刷新" } },
+            { "prof.kind", new[] { "Type", "类型" } },
             { "prof.kind.wheel", new[] { "Wheel", "方向盘" } },
             { "prof.kind.pad", new[] { "Controller", "手柄" } },
             { "prof.anywheel", new[] { "Every wheel", "所有方向盘" } },
             { "prof.anypad", new[] { "Every controller", "所有手柄" } },
             { "prof.saved", new[] { "{0} (saved, not connected)", "{0}（已保存，未连接）" } },
             { "prof.live", new[] { "Now: buttons held {0}; axes {1}", "当前：按住的按键 {0}；轴 {1}" } },
-            { "prof.live.none", new[] { "Connect the device and press Look again to see what it sends.", "连接设备并按“重新查找”即可看到它发送的内容。" } },
+            { "prof.live.none", new[] { "Connect the device and press Refresh.", "连接设备后按“刷新”。" } },
             { "prof.name", new[] { "Name (optional)", "名称（可选）" } },
             { "prof.axes", new[] { "Axes", "轴" } },
             { "prof.steer", new[] { "Steering", "转向" } },
             { "prof.throttle", new[] { "Throttle pedal", "油门踏板" } },
             { "prof.brake", new[] { "Brake pedal", "刹车踏板" } },
             { "prof.clutch", new[] { "Clutch pedal", "离合踏板" } },
-            { "prof.default", new[] { "As the game sets it", "游戏默认" } },
+            { "prof.default", new[] { "Default", "默认" } },
             { "prof.slider", new[] { "Slider {0}", "滑块 {0}" } },
             { "prof.none", new[] { "None", "无" } },
             { "prof.reversed", new[] { "Reversed", "反向" } },
             { "prof.buttons", new[] { "Buttons", "按键" } },
-            { "prof.wbtn.help", new[] { "Click a row, then press the button on the wheel. × gives the row back to the game.", "点击一行，然后按下方向盘上的按键。× 恢复为游戏默认。" } },
-            { "prof.pbtn.help", new[] { "Which of the controller's buttons gives each PS3 button.", "每个 PS3 按键由手柄上的哪个按键触发。" } },
+            { "prof.wbtn.help", new[] { "Click a row, then press the wheel's button.", "单击一行，再按方向盘上的按钮。" } },
             { "prof.press", new[] { "Press a button...", "请按一个按键..." } },
             { "prof.btn.n", new[] { "Button {0}", "按键 {0}" } },
             { "prof.btn.sh", new[] { "Shifter button {0}", "换挡器按键 {0}" } },
             { "prof.gear", new[] { "Gear {0}", "{0} 挡" } },
             { "prof.gearr", new[] { "Reverse gear", "倒挡" } },
-            { "prof.songnext", new[] { "Your music: next song", "自己的音乐：下一首" } },
-            { "prof.songprev", new[] { "Your music: previous song", "自己的音乐：上一首" } },
+            { "prof.songnext", new[] { "Next song", "下一首" } },
+            { "prof.songprev", new[] { "Previous song", "上一首" } },
             { "prof.curves", new[] { "Response", "响应" } },
-            { "prof.curves.help", new[] { "Dead zone: the first part of the travel does nothing. End: the last part already gives all. Linearity: above 1 is gentler at first, below 1 quicker. Least: the smallest movement past the centre gives this much (with a dead zone of 0). Most: the most it gives.", "死区：行程的开始部分不起作用。末端：行程的最后部分已是全量。线性度：大于 1 起初更柔和，小于 1 更快。最小：越过中心的最小移动给出这么多（死区为 0 时）。最大：给出的最大值。" } },
-            { "prof.own", new[] { "Tick a row to give it a curve of its own. Not ticked, it responds as it does now, as its numbers show.",
-                                  "勾选一行即可为它设置自己的曲线。不勾选时，它的响应和现在一样，如数字所示。" } },
+            { "prof.curves.help", new[] { "Linearity above 1: gentler at first.", "线性大于 1：起初更柔和。" } },
+            { "prof.own", new[] { "Tick a row to change it.", "勾选一行即可更改。" } },
             { "prof.dz", new[] { "Dead zone", "死区" } },
             { "prof.end", new[] { "End", "末端" } },
             { "prof.lin", new[] { "Linearity", "线性度" } },
@@ -1204,19 +1023,18 @@ namespace Gt5Launcher
             { "prof.rstick", new[] { "Right stick", "右摇杆" } },
             { "prof.ltrig", new[] { "L2 trigger", "L2 扳机" } },
             { "prof.rtrig", new[] { "R2 trigger", "R2 扳机" } },
-            { "prof.watch", new[] { "If the wheel stops responding in a race, the game reconnects it", "比赛中方向盘停止响应时，游戏会重新连接它" } },
+            { "prof.watch", new[] { "Reconnect a frozen wheel", "自动重连无响应的方向盘" } },
             { "prof.save", new[] { "Save profile", "保存配置文件" } },
             { "prof.remove", new[] { "Remove profile", "删除配置文件" } },
-            { "prof.folder", new[] { "Open the folder", "打开文件夹" } },
-            { "prof.state.none", new[] { "No profile for this device: the game uses its own settings.", "此设备没有配置文件：游戏使用自己的设置。" } },
-            { "prof.state.any", new[] { "No profile of its own: the game uses {0}, the one for every device of this kind. Saving here makes one for this device only.",
-                                        "没有它自己的配置文件：游戏使用 {0}，即适用于此类所有设备的配置文件。在此保存只会为这个设备创建一个。" } },
+            { "prof.folder", new[] { "Open folder", "打开文件夹" } },
+            { "prof.state.none", new[] { "No profile: default settings.", "没有配置：使用默认设置。" } },
+            { "prof.state.any", new[] { "Uses {0}, for every device of this kind.", "使用 {0}，适用于所有同类设备。" } },
             { "prof.state.file", new[] { "Profile: {0}", "配置文件：{0}" } },
-            { "prof.state.saved", new[] { "Saved as {0}. The game reads it when it starts.", "已保存为 {0}。游戏启动时读取。" } },
-            { "prof.state.changed", new[] { "Changed, not saved yet.", "已更改，尚未保存。" } },
-            { "prof.state.removed", new[] { "Removed. The game uses its own settings for this device.", "已删除。游戏对此设备使用自己的设置。" } },
-            { "prof.state.fail", new[] { "It couldn't be saved: {0}", "无法保存：{0}" } },
-            { "prof.remove.ask", new[] { "Remove the profile {0}?", "删除配置文件 {0}？" } },
+            { "prof.state.saved", new[] { "Saved as {0}.", "已保存为 {0}。" } },
+            { "prof.state.changed", new[] { "Not saved yet.", "尚未保存。" } },
+            { "prof.state.removed", new[] { "Removed.", "已移除。" } },
+            { "prof.state.fail", new[] { "Couldn't save: {0}", "无法保存：{0}" } },
+            { "prof.remove.ask", new[] { "Remove {0}?", "移除 {0}？" } },
             { "kb.stick", new[] { "Sticks (full tilt)", "摇杆（推到底）" } },
             { "kb.a.cross", new[] { "Accelerate, OK", "加速、确定" } },
             { "kb.a.square", new[] { "Brake", "刹车" } },
@@ -1225,28 +1043,28 @@ namespace Gt5Launcher
             { "kb.a.circle", new[] { "Handbrake, Back", "手刹、返回" } },
             { "kb.a.triangle", new[] { "Reverse", "倒车" } },
             { "kb.a.l1", new[] { "Look back", "后视" } },
-            { "kb.a.r1", new[] { "Headlights: flash, high/low beam", "大灯：闪灯、远/近光" } },
+            { "kb.a.r1", new[] { "Headlights", "大灯" } },
             { "kb.a.l3", new[] { "Horn", "喇叭" } },
-            { "kb.a.r3", new[] { "Windscreen wipers", "雨刷" } },
-            { "kb.a.select", new[] { "Change view (camera)", "切换视角" } },
+            { "kb.a.r3", new[] { "Wipers", "雨刷" } },
+            { "kb.a.select", new[] { "Change view", "切换视角" } },
             { "kb.a.start", new[] { "Pause", "暂停" } },
             { "kb.a.up", new[] { "Ghost, menu up", "幽灵车、菜单上" } },
             { "kb.a.down", new[] { "Menu down", "菜单下" } },
             { "kb.a.left", new[] { "Steer left, menu left", "左转、菜单左" } },
             { "kb.a.right", new[] { "Steer right, menu right", "右转、菜单右" } },
-            { "kb.a.lstick_up", new[] { "(nothing by default)", "（默认无）" } },
-            { "kb.a.lstick_down", new[] { "(nothing by default)", "（默认无）" } },
+            { "kb.a.lstick_up", new[] { "(none)", "（无）" } },
+            { "kb.a.lstick_down", new[] { "(none)", "（无）" } },
             { "kb.a.lstick_left", new[] { "Steer left", "左转" } },
             { "kb.a.lstick_right", new[] { "Steer right", "右转" } },
             { "kb.a.rstick_up", new[] { "Accelerate", "加速" } },
             { "kb.a.rstick_down", new[] { "Brake", "刹车" } },
-            { "kb.a.rstick_left", new[] { "(nothing by default)", "（默认无）" } },
-            { "kb.a.rstick_right", new[] { "(nothing by default)", "（默认无）" } },
+            { "kb.a.rstick_left", new[] { "(none)", "（无）" } },
+            { "kb.a.rstick_right", new[] { "(none)", "（无）" } },
             { "kb.b.cross", new[] { "Cross", "✕" } }, { "kb.b.square", new[] { "Square", "□" } },
             { "kb.b.circle", new[] { "Circle", "○" } }, { "kb.b.triangle", new[] { "Triangle", "△" } },
             { "kb.b.l1", new[] { "L1", "L1" } }, { "kb.b.r1", new[] { "R1", "R1" } }, { "kb.b.l2", new[] { "L2", "L2" } },
-            { "kb.b.r2", new[] { "R2", "R2" } }, { "kb.b.l3", new[] { "L3 (left stick press)", "L3（按下左摇杆）" } },
-            { "kb.b.r3", new[] { "R3 (right stick press)", "R3（按下右摇杆）" } },
+            { "kb.b.r2", new[] { "R2", "R2" } }, { "kb.b.l3", new[] { "L3", "L3" } },
+            { "kb.b.r3", new[] { "R3", "R3" } },
             { "kb.b.select", new[] { "Select", "Select" } }, { "kb.b.start", new[] { "Start", "Start" } },
             { "kb.b.up", new[] { "D-pad up", "十字键上" } }, { "kb.b.down", new[] { "D-pad down", "十字键下" } },
             { "kb.b.left", new[] { "D-pad left", "十字键左" } }, { "kb.b.right", new[] { "D-pad right", "十字键右" } },
@@ -1256,93 +1074,77 @@ namespace Gt5Launcher
             { "kb.b.rstick_left", new[] { "Right stick left", "右摇杆左" } }, { "kb.b.rstick_right", new[] { "Right stick right", "右摇杆右" } },
             // [wdrive] profiles: feel rows, a Driving Force GT's buttons, export / import; keys for the wheel's buttons
             { "prof.feel", new[] { "Force feedback and vibration", "力反馈和振动" } },
-            { "prof.feel.whelp", new[] { "For this wheel only, in place of the force feedback and rotation rows at the top of this page. A change made in the game's F1 menu while playing still counts.",
-                                         "仅对此方向盘，代替本页上方的力反馈和转角设置。游戏中在 F1 菜单里所做的更改仍然有效。" } },
-            { "prof.feel.phelp", new[] { "For this controller only, in place of the vibration strength row at the top of this page. A change made in the game's F1 menu while playing still counts.",
-                                         "仅对此手柄，代替本页上方的振动强度设置。游戏中在 F1 菜单里所做的更改仍然有效。" } },
-            { "prof.feel.page", new[] { "As set above", "按上方设置" } },
-            { "prof.ffb", new[] { "Force feedback strength", "力反馈强度" } },
+            { "prof.feel.whelp", new[] { "For this wheel only.", "仅用于此方向盘。" } },
+            { "prof.feel.phelp", new[] { "For this controller only.", "仅用于此手柄。" } },
+            { "prof.feel.page", new[] { "Same as above", "与上面相同" } },
+            { "prof.ffb", new[] { "Force feedback", "力反馈" } },
             { "prof.ffbdir", new[] { "Force feedback direction", "力反馈方向" } },
             { "prof.ffbdir.normal", new[] { "Normal", "正常" } },
             { "prof.ffbdir.inv", new[] { "Reversed", "反向" } },
             { "prof.range", new[] { "Wheel rotation", "方向盘转角" } },
             { "prof.rumble", new[] { "Vibration strength", "振动强度" } },
-            { "prof.dfgt.help", new[] { "The rows below reach the game only while it sees a Driving Force GT (Wheel the game sees, on the Controls page). In a race the game uses +, -, the dial and Enter for the car's settings: traction control, ABS and the like.",
-                                        "以下各行仅在游戏识别为 Driving Force GT 时有效（见“控制”页的“游戏识别的方向盘”）。比赛中游戏用 +、-、旋钮和 Enter 调整车辆设定：牵引力控制、ABS 等。" } },
+            { "prof.dfgt.help", new[] { "Only with the Driving Force GT wheel model.", "仅用于 Driving Force GT 方向盘型号。" } },
             { "kb.b.plus", new[] { "+", "+" } }, { "kb.b.minus", new[] { "-", "-" } },
-            { "kb.b.dialcw", new[] { "Dial, one step right", "旋钮右转一格" } }, { "kb.b.dialccw", new[] { "Dial, one step left", "旋钮左转一格" } },
-            { "kb.b.enter", new[] { "Enter (middle of the dial)", "Enter（旋钮中间）" } }, { "kb.b.ps", new[] { "PS button", "PS 键" } },
+            { "kb.b.dialcw", new[] { "Dial right", "旋钮右转" } }, { "kb.b.dialccw", new[] { "Dial left", "旋钮左转" } },
+            { "kb.b.enter", new[] { "Dial Enter", "旋钮 Enter" } }, { "kb.b.ps", new[] { "PS button", "PS 键" } },
             { "prof.export", new[] { "Export...", "导出..." } },
             { "prof.import", new[] { "Import...", "导入..." } },
             { "prof.filter", new[] { "Controls profile", "控制配置文件" } },
-            { "prof.share.help", new[] { "Export saves this profile and copies it to a file you can give to someone with the same wheel or controller. Import takes such a file in for the device it names: by its model, never a serial number.",
-                                         "“导出”会保存此配置文件，并复制为一个文件，可以给使用相同方向盘或手柄的人。“导入”会把这样的文件用于其中写明的设备：按型号，从不按序列号。" } },
             { "prof.state.exported", new[] { "Saved and exported to {0}.", "已保存并导出到 {0}。" } },
-            { "prof.state.imported", new[] { "Imported for {0} as {1}. The game reads it when it starts.", "已为 {0} 导入为 {1}。游戏启动时读取。" } },
-            { "prof.state.imported.bak", new[] { "Imported for {0} as {1}; the one saved before is kept as {2}. The game reads it when it starts.",
-                                                 "已为 {0} 导入为 {1}；之前保存的保留为 {2}。游戏启动时读取。" } },
-            { "prof.state.notprof", new[] { "That file isn't a controls profile: it needs a \"device = wheel\" or \"device = pad\" line.",
-                                            "该文件不是控制配置文件：需要一行 “device = wheel” 或 “device = pad”。" } },
+            { "prof.state.imported", new[] { "Imported for {0} as {1}.", "已为 {0} 导入为 {1}。" } },
+            { "prof.state.imported.bak", new[] { "Imported for {0} as {1}. The old one is kept as {2}.", "已为 {0} 导入为 {1}。旧的保留为 {2}。" } },
+            { "prof.state.notprof", new[] { "That file isn't a controls profile.", "该文件不是操控配置。" } },
             // [wheelwin] the Wheel and pedals window (GT5Launcher.Wheel.cs)
             { "oops.t", new[] { "GT5 Launcher", "GT5 启动器" } },
-            { "oops", new[] { "That didn't work: {0}\n\nThe launcher stays open and your saves and settings are safe. Help > Report a problem sends the details.",
-                              "操作没有成功：{0}\n\n启动器会保持打开，您的存档和设置没有受影响。“帮助 > 报告问题”会发送详细信息。" } },
+            { "oops", new[] { "That didn't work: {0}\n\nSaves and settings are safe. Details: Help > Report a problem.", "操作失败：{0}\n\n存档和设置没有受影响。详情：帮助 > 报告问题。" } },
             { "ww.open", new[] { "Wheel and pedals...", "方向盘和踏板..." } },
-            { "ww.open.help", new[] { "One place for a wheel, its pedals and a shifter: move each part to tell the game what it is, and see what the game will read.",
-                                      "在一个地方设置方向盘、踏板和排挡杆：动一下每个部件来告诉游戏它是什么，并查看游戏会读到什么。" } },
             { "ww.title", new[] { "Wheel and pedals", "方向盘和踏板" } },
-            { "ww.intro", new[] { "Every game controller Windows sees is listed on the left: pick one to watch its axes and buttons. To tell the game which part is which, press Set on a row, then move that part. Each change is saved at once. Back to how it was puts everything as it was when this window opened. Close the game before using this window.",
-                                  "左侧列出 Windows 识别到的所有游戏控制器：选中一个即可查看它的轴和按钮。要告诉游戏哪个部件是什么，请点击某一行的“设置”，然后动一下那个部件。每次更改都会立即保存。“恢复原样”会把一切恢复到打开此窗口时的样子。使用此窗口前请先关闭游戏。" } },
-            { "ww.devices", new[] { "Game controllers Windows sees", "Windows 识别到的游戏控制器" } },
-            { "ww.setup", new[] { "Your wheel, pedals and shifter", "你的方向盘、踏板和排挡杆" } },
-            { "ww.sees", new[] { "What the game will read", "游戏会读到的" } },
+            { "ww.intro", new[] { "Changes are saved at once.", "更改立即保存。" } },
+            { "ww.devices", new[] { "Connected controllers", "已连接的控制器" } },
+            { "ww.setup", new[] { "Your parts", "你的部件" } },
+            { "ww.sees", new[] { "What the game reads", "游戏读取的内容" } },
             { "ww.steer", new[] { "Steering", "转向" } },
             { "ww.throttle", new[] { "Throttle", "油门" } },
             { "ww.brake", new[] { "Brake", "刹车" } },
             { "ww.clutch", new[] { "Clutch", "离合" } },
             { "ww.shifter", new[] { "Shifter", "排挡杆" } },
-            { "ww.handbrake", new[] { "Handbrake button", "手刹按钮" } },
+            { "ww.handbrake", new[] { "Handbrake", "手刹" } },
             { "ww.set", new[] { "Set", "设置" } },
-            { "ww.auto", new[] { "Automatic", "自动" } },
+            { "ww.auto", new[] { "Auto", "自动" } },
             { "ww.none", new[] { "None", "无" } },
             { "ww.inv", new[] { "Reversed", "反向" } },
             { "ww.dz", new[] { "Pedal dead zone (%)", "踏板死区（%）" } },
             { "ww.test", new[] { "Test force feedback", "测试力反馈" } },
             { "ww.pname", new[] { "Profile name", "配置名称" } },
             { "ww.psave", new[] { "Save as profile", "保存为配置" } },
-            { "ww.back", new[] { "Back to how it was", "恢复原样" } },
-            { "ww.clear", new[] { "Start over", "重新开始" } },
+            { "ww.back", new[] { "Undo all", "全部撤销" } },
+            { "ww.clear", new[] { "Reset", "重置" } },
             { "ww.close", new[] { "Close", "关闭" } },
             { "ww.ready", new[] { "Press Set on a row, then move that part.", "点击某一行的“设置”，然后动一下那个部件。" } },
-            { "ww.nodevices", new[] { "No game controller is connected. Plug the wheel in: it shows up here within a few seconds.",
-                                      "没有连接游戏控制器。请插上方向盘：几秒内就会出现在这里。" } },
-            { "ww.nodi", new[] { "Windows' game controller service (DirectInput) didn't start, so nothing can be listed here.",
-                                 "Windows 的游戏控制器服务（DirectInput）未能启动，因此这里无法列出任何设备。" } },
+            { "ww.nodevices", new[] { "No controller connected.", "未连接控制器。" } },
+            { "ww.nodi", new[] { "Windows' controller service (DirectInput) didn't start.", "Windows 控制器服务（DirectInput）未启动。" } },
             { "ww.pick", new[] { "Pick a controller on the left.", "请在左侧选择一个控制器。" } },
-            { "ww.noread", new[] { "This controller can't be read just now (another program may be using it).", "暂时无法读取此控制器（可能有其他程序正在使用它）。" } },
-            { "ww.skipped", new[] { "This controller's driver stopped when the launcher read it, so it is left out here. The game reads controllers on its own and may still work with it. Report a problem (Help page) sends what stopped.",
-                                    "启动器读取此控制器时，它的驱动程序停止了，因此这里不再读取它。游戏会自行读取控制器，仍可能可以使用它。“帮助”页的“报告问题”会附上停止的原因。" } },
-            { "ww.readend", new[] { "Reading the controllers stopped several times, so nothing moves here. Your settings are safe. Report a problem (Help page) sends what stopped.",
-                                    "读取控制器多次停止，因此这里不会再有变化。您的设置没有受影响。“帮助”页的“报告问题”会附上停止的原因。" } },
-            { "ww.pushstop", new[] { "The wheel's driver stopped during the push. The launcher starts reading it again in a moment.", "推动测试时方向盘的驱动程序停止了。启动器稍后会重新读取它。" } },
+            { "ww.noread", new[] { "Can't be read: another program may be using it.", "无法读取：可能被其他程序占用。" } },
+            { "ww.skipped", new[] { "Left out: its driver stopped when read. The game may still use it.", "已跳过：读取时其驱动停止。游戏可能仍能使用。" } },
+            { "ww.readend", new[] { "Reading the controllers stopped several times. Your settings are safe.", "读取控制器多次中断。你的设置没有受影响。" } },
+            { "ww.pushstop", new[] { "The wheel's driver stopped during the push. Reading it again...", "推动时方向盘驱动停止。正在重新读取..." } },
             { "ww.noaxes", new[] { "No axes.", "没有轴。" } },
             { "ww.btns", new[] { "Buttons", "按钮" } },
             { "ww.hat", new[] { "D-pad:", "方向键：" } },
             { "ww.hat.none", new[] { "centred", "居中" } },
             { "ww.gear", new[] { "Gear", "挡位" } },
             { "ww.notconn", new[] { "not connected", "未连接" } },
-            { "ww.nowheel", new[] { "No wheel found: the game won't use one", "未找到方向盘：游戏不会使用方向盘" } },
+            { "ww.nowheel", new[] { "No wheel found", "未找到方向盘" } },
             { "ww.axisof", new[] { "{0} of {1}", "{1} 的 {0}" } },
-            { "ww.clutchsame", new[] { "None (it was on the throttle's or the brake's axis)", "无（它与油门或刹车在同一个轴上）" } },
-            { "ww.clutchmid", new[] { "None (that axis rests in the middle, so it is no pedal)", "无（该轴静止时位于中间，所以不是踏板）" } },
-            { "ww.noaxis", new[] { "None (that controller has no such axis)", "无（该控制器没有这个轴）" } },
+            { "ww.clutchsame", new[] { "None (same axis as another pedal)", "无（与其他踏板同轴）" } },
+            { "ww.clutchmid", new[] { "None (not a pedal's axis)", "无（不是踏板轴）" } },
+            { "ww.noaxis", new[] { "None (no such axis)", "无（没有该轴）" } },
             { "ww.split", new[] { "shared with the other pedal", "与另一个踏板共用" } },
-            { "ww.bydefault", new[] { "(as the game picks it)", "（游戏自动选择）" } },
+            { "ww.bydefault", new[] { "(default)", "（默认）" } },
             { "ww.curve", new[] { "(the profile's curve)", "（使用配置中的曲线）" } },
-            { "ww.buttons", new[] { "buttons {0}", "按钮 {0}" } },
-            { "ww.gearsdefault", new[] { "gears as the game has them", "挡位按游戏默认" } },
-            { "ww.hbnone", new[] { "Not set: Circle stays as the game has it", "未设置：圆圈键保持游戏默认" } },
-            { "ww.hbset", new[] { "Button {0}, as Circle (GT5's handbrake; Back in menus)", "按钮 {0}，作为圆圈键（GT5 的手刹；菜单中为返回）" } },
+            { "ww.gearsdefault", new[] { "default gears", "默认挡位" } },
+            { "ww.hbnone", new[] { "Not set (Circle)", "未设置（圆圈键）" } },
+            { "ww.hbset", new[] { "Button {0}, as Circle", "按钮 {0}，作为圆圈键" } },
             { "ww.button", new[] { "button {0} of {1}", "{1} 的按钮 {0}" } },
             { "ww.role.wheel", new[] { "the game's wheel", "游戏使用的方向盘" } },
             { "ww.role.pedals", new[] { "pedals", "踏板" } },
@@ -1351,35 +1153,32 @@ namespace Gt5Launcher
             { "ww.kind.pad", new[] { "controller", "手柄" } },
             { "ww.kind.other", new[] { "other", "其他" } },
             { "ww.ff", new[] { "force feedback", "力反馈" } },
-            { "ww.gamerunning", new[] { "Close the game first: it holds the wheel while it runs.", "请先关闭游戏：游戏运行时会占用方向盘。" } },
-            { "ww.wait.steer", new[] { "Turn the wheel a quarter turn to either side... (Esc stops)", "把方向盘向任意一侧转四分之一圈……（Esc 停止）" } },
-            { "ww.wait.pedal", new[] { "Push that pedal all the way down... (Esc stops)", "把那个踏板踩到底……（Esc 停止）" } },
-            { "ww.wait.gear1", new[] { "Put the shifter in 1st gear... (Esc stops)", "把排挡杆挂到 1 挡……（Esc 停止）" } },
+            { "ww.gamerunning", new[] { "Close the game first", "请先关闭游戏" } },
+            { "ww.wait.steer", new[] { "Turn the wheel a quarter turn... (Esc stops)", "转动方向盘四分之一圈...（Esc 停止）" } },
+            { "ww.wait.pedal", new[] { "Push that pedal all the way... (Esc stops)", "把该踏板踩到底...（Esc 停止）" } },
+            { "ww.wait.gear1", new[] { "Shift into 1st gear... (Esc stops)", "挂入 1 挡...（Esc 停止）" } },
             { "ww.wait.gearn", new[] { "Now gear {0}... (Esc stops)", "现在挂 {0} 挡……（Esc 停止）" } },
             { "ww.reverse", new[] { "reverse", "倒挡" } },
-            { "ww.wait.hb", new[] { "Press the button you want as the handbrake... (Esc stops)", "按下你想用作手刹的按钮……（Esc 停止）" } },
-            { "ww.timeout", new[] { "Nothing moved, so nothing was changed.", "没有检测到动作，因此没有更改。" } },
-            { "ww.cancelled", new[] { "Stopped: nothing was changed.", "已停止：没有更改。" } },
+            { "ww.wait.hb", new[] { "Press the handbrake button... (Esc stops)", "按下手刹按钮...（Esc 停止）" } },
+            { "ww.timeout", new[] { "Nothing moved. Nothing changed.", "没有动作。未作更改。" } },
+            { "ww.cancelled", new[] { "Stopped. Nothing changed.", "已停止。未作更改。" } },
             { "ww.got", new[] { "{0}: {1}. Saved.", "{0}：{1}。已保存。" } },
-            { "ww.gearother", new[] { "That was \"{0}\": the gears all come from \"{1}\". Use the same shifter.", "这是“{0}”：所有挡位都来自“{1}”。请使用同一个排挡杆。" } },
-            { "ww.gearsdone", new[] { "All gears are set. Saved.", "所有挡位已设置。已保存。" } },
-            { "ww.paddles", new[] { "\"{0}\" has 3 buttons or fewer, so the game reads it as paddles: button 1 shifts up, button 2 down. Saved.",
-                                    "“{0}”只有 3 个或更少的按钮，所以游戏把它当作换挡拨片：按钮 1 升挡，按钮 2 降挡。已保存。" } },
-            { "ww.hbother", new[] { "That button is on \"{0}\", which the game doesn't read buttons from. Use a button on the wheel or the shifter.",
-                                    "这个按钮在“{0}”上，游戏不会从它读取按钮。请使用方向盘或排挡杆上的按钮。" } },
+            { "ww.gearother", new[] { "That was \"{0}\". Use the same shifter for every gear: \"{1}\".", "那是“{0}”。所有挡位请用同一换挡器：“{1}”。" } },
+            { "ww.gearsdone", new[] { "All gears saved.", "所有挡位已保存。" } },
+            { "ww.paddles", new[] { "\"{0}\" is read as paddles: button 1 shifts up, button 2 down. Saved.", "“{0}”按拨片读取：按钮 1 升挡，按钮 2 降挡。已保存。" } },
+            { "ww.hbother", new[] { "The game doesn't read buttons from \"{0}\". Use the wheel or the shifter.", "游戏不读取“{0}”的按钮。请用方向盘或换挡器。" } },
             { "ww.cleared", new[] { "Cleared. Saved.", "已清除。已保存。" } },
-            { "ww.cleared.all", new[] { "Every wheel and pedal setting is as the game has it with nothing set. Saved.", "所有方向盘和踏板设置都已恢复为游戏的默认状态。已保存。" } },
-            { "ww.clear.ask", new[] { "Put every wheel and pedal setting back to how the game has it with nothing set? A profile in GT5\\controls stays, and Back to how it was still undoes this.",
-                                      "把所有方向盘和踏板设置恢复为游戏的默认状态吗？GT5\\controls 中的配置会保留，“恢复原样”仍可撤销此操作。" } },
-            { "ww.backdone", new[] { "Everything is as it was when this window opened.", "一切已恢复到打开此窗口时的样子。" } },
-            { "ww.testing", new[] { "Gently pushing the wheel one way, then the other...", "正在轻轻地把方向盘推向一侧，然后推向另一侧……" } },
-            { "ww.tested", new[] { "Done. Felt nothing? The wheel's own software may have its force feedback turned off.", "完成。没有感觉？方向盘自带的软件中可能关闭了力反馈。" } },
-            { "ww.ffbbusy", new[] { "Another program is using the wheel; close it and try again.", "有其他程序正在使用方向盘；请关闭它后再试。" } },
-            { "ww.ffbzero", new[] { "Force feedback strength is at 0%: the game sends the wheel no force.", "力反馈强度为 0%：游戏不会向方向盘发送任何力。" } },
-            { "ww.nofx", new[] { "This wheel took no force from Windows (no force feedback driver?).", "此方向盘没有接受 Windows 发送的力（没有力反馈驱动？）。" } },
-            { "ww.psaved", new[] { "Saved as GT5\\controls\\{0} with: {1}. Profiles, below on the Controls page, can share it (Export...).", "已保存为 GT5\\controls\\{0}，包含：{1}。可在“控制”页下方的“配置文件”中分享（导出...）。" } },
-            { "ww.psaved.feel", new[] { "For this wheel the profile's rotation and force feedback lines count, not the Controls page's rows.", "对这个方向盘，以配置中的转角和力反馈为准，而不是“控制”页上的对应项。" } },
-            { "ww.psaved.nofeel", new[] { "Wheel rotation and force feedback stay with the Controls page's rows.", "方向盘转角和力反馈仍以“控制”页上的对应项为准。" } },
+            { "ww.cleared.all", new[] { "Everything reset.", "已全部重置。" } },
+            { "ww.clear.ask", new[] { "Reset every wheel and pedal setting? Profiles stay.", "重置所有方向盘和踏板设置？配置会保留。" } },
+            { "ww.backdone", new[] { "Everything undone.", "已全部撤销。" } },
+            { "ww.testing", new[] { "Pushing the wheel both ways...", "正在向两侧推动方向盘..." } },
+            { "ww.tested", new[] { "Done. Felt nothing? Check force feedback in the wheel's own software.", "完成。没有感觉？请检查方向盘自带软件中的力反馈。" } },
+            { "ww.ffbbusy", new[] { "Another program is using the wheel. Close it.", "其他程序正在使用方向盘。请关闭它。" } },
+            { "ww.ffbzero", new[] { "Force feedback is at 0 %.", "力反馈为 0 %。" } },
+            { "ww.nofx", new[] { "The wheel took no force. Install its driver.", "方向盘没有响应力反馈。请安装其驱动。" } },
+            { "ww.psaved", new[] { "Saved as GT5\\controls\\{0} with: {1}.", "已保存为 GT5\\controls\\{0}，包含：{1}。" } },
+            { "ww.psaved.feel", new[] { "Its rotation and force feedback replace the Controls page's.", "其旋转角度和力反馈取代操控页的设置。" } },
+            { "ww.psaved.nofeel", new[] { "Rotation and force feedback stay on the Controls page.", "旋转角度和力反馈仍在操控页设置。" } },
             { "ww.ph.steer", new[] { "steering axis", "转向轴" } },
             { "ww.ph.pedals", new[] { "pedal axes", "踏板轴" } },
             { "ww.ph.buttons", new[] { "buttons", "按键" } },
@@ -1387,94 +1186,79 @@ namespace Gt5Launcher
             { "ww.ph.range", new[] { "rotation", "转角" } },
             { "ww.ph.ffb", new[] { "force feedback strength", "力反馈强度" } },
             { "ww.psavefail", new[] { "The profile couldn't be saved.", "无法保存配置。" } },
-            { "ww.inprofile", new[] { "This wheel's profile ({0}) sets its own rotation and force feedback: changes to those two go into it.",
-                                      "此方向盘的配置（{0}）设置了自己的转角和力反馈：对这两项的更改会写入该配置。" } },
-            { "ww.hint", new[] { "A wheel is connected ({0}). Wheel and pedals sets it up in one place.", "已连接方向盘（{0}）。可在“方向盘和踏板”中一次设置好。" } },
-            { "kb.wheel", new[] { "A wheel's +, -, dial and Enter: these keys work only while the game sees a Driving Force GT (Wheel the game sees, on the Controls page), a real wheel or one steered by a controller or the mouse.",
-                                  "方向盘的 +、-、旋钮和 Enter：这些按键仅在游戏识别为 Driving Force GT 时有效（见“控制”页的“游戏识别的方向盘”），可以是真实方向盘，也可以是用手柄或鼠标操控的方向盘。" } },
-            { "kb.a.wheel_plus", new[] { "In-race car settings: +", "赛中车辆设定：+" } },
-            { "kb.a.wheel_minus", new[] { "In-race car settings: -", "赛中车辆设定：-" } },
-            { "kb.a.wheel_dial_right", new[] { "In-race car settings: dial right", "赛中车辆设定：旋钮右转" } },
-            { "kb.a.wheel_dial_left", new[] { "In-race car settings: dial left", "赛中车辆设定：旋钮左转" } },
-            { "kb.a.wheel_enter", new[] { "In-race car settings: Enter", "赛中车辆设定：Enter" } },
+            { "ww.inprofile", new[] { "Rotation and force feedback go into this wheel's profile ({0}).", "旋转角度和力反馈写入此方向盘的配置（{0}）。" } },
+            { "ww.hint", new[] { "Wheel connected: {0}", "已连接方向盘：{0}" } },
+            { "kb.wheel", new[] { "Only with the Driving Force GT wheel model.", "仅用于 Driving Force GT 方向盘型号。" } },
+            { "kb.a.wheel_plus", new[] { "Race car settings +", "赛中车辆设定 +" } },
+            { "kb.a.wheel_minus", new[] { "Race car settings -", "赛中车辆设定 -" } },
+            { "kb.a.wheel_dial_right", new[] { "Race car settings: dial right", "赛中车辆设定：旋钮右转" } },
+            { "kb.a.wheel_dial_left", new[] { "Race car settings: dial left", "赛中车辆设定：旋钮左转" } },
+            { "kb.a.wheel_enter", new[] { "Race car settings: Enter", "赛中车辆设定：Enter" } },
             { "kb.b.wheel_plus", new[] { "Wheel +", "方向盘 +" } }, { "kb.b.wheel_minus", new[] { "Wheel -", "方向盘 -" } },
             { "kb.b.wheel_dial_right", new[] { "Wheel dial right", "方向盘旋钮右转" } }, { "kb.b.wheel_dial_left", new[] { "Wheel dial left", "方向盘旋钮左转" } },
             { "kb.b.wheel_enter", new[] { "Wheel Enter", "方向盘 Enter" } },
-            { "wmodel", new[] { "Wheel the game sees", "游戏识别的方向盘" } },
-            { "wmodel.help", new[] { "GT5 reads some parts of a wheel only from the model that has them. As a G27 it uses the clutch and the H-shifter; as a Driving Force GT it uses +, -, the red dial, Enter and the PS button instead.",
-                                     "GT5 只从具备这些部件的型号读取它们。识别为 G27 时可用离合和 H 档；识别为 Driving Force GT 时改为可用 +、-、红色旋钮、Enter 和 PS 键。" } },
-            { "wmodel.g27", new[] { "Logitech G27: clutch and H-shifter", "罗技 G27：离合和 H 档" } },
-            { "wmodel.dfgt", new[] { "Driving Force GT: +, -, dial, Enter and PS", "Driving Force GT：+、-、旋钮、Enter 和 PS" } },
+            { "wmodel", new[] { "Wheel model", "方向盘型号" } },
+            { "wmodel.g27", new[] { "Logitech G27 (clutch, H-shifter)", "Logitech G27（离合、H 挡）" } },
+            { "wmodel.dfgt", new[] { "Driving Force GT (+, -, dial)", "Driving Force GT（+、-、旋钮）" } },
             // [grip] tyre grip in local races
-            { "gripc", new[] { "Tyre grip: Comfort tyres", "轮胎抓地力：舒适胎" } },
-            { "grips", new[] { "Tyre grip: Sports tyres", "轮胎抓地力：运动胎" } },
-            { "gripr", new[] { "Tyre grip: Racing tyres", "轮胎抓地力：赛车胎" } },
-            { "grip.help", new[] { "How much grip every car on those tyres has, AI cars too, in percent of the game's own, from the next start. Only in races on this PC: never in time or drift trials, LAN play, online parties or with ghost sharing on.",
-                                   "使用这类轮胎的每辆车（包括 AI 车）的抓地力，以游戏原有的百分比表示，下次启动时生效。仅用于本机上的比赛：计时赛、漂移赛、局域网游戏、在线组队或开启幽灵分享时都不生效。" } },
+            { "gripc", new[] { "Comfort tyre grip", "舒适胎抓地力" } },
+            { "grips", new[] { "Sports tyre grip", "运动胎抓地力" } },
+            { "gripr", new[] { "Racing tyre grip", "竞速胎抓地力" } },
+            { "grip.help", new[] { "AI cars too. Not in trials or online.", "对电脑车也有效。计时赛和在线时无效。" } },
             // Game
             { "lang", new[] { "Game language", "游戏语言" } },
             { "lang.help", new[] { "Only languages your disc has.", "仅限光盘包含的语言。" } },
-            { "upower", new[] { "Unit for power", "功率单位" } },
-            { "upower.help", new[] { "PS, CV and CH are one unit with three names. Not set, the game goes by its language: HP in American English. A page that is already open shows the change when you open it again.", "PS、CV 和 CH 是同一单位的三种名称。未设置时由游戏语言决定：美式英语为 HP。已打开的页面重新打开后才会显示更改。" } },
-            { "utorque", new[] { "Unit for torque", "扭矩单位" } },
-            { "utorque.help", new[] { "Also goes by the game's language when it is not set. Kilometres or miles: the game's own Options > Units.", "未设置时同样由游戏语言决定。公里或英里：在游戏自带的“选项 > 单位”中选择。" } },
+            { "upower", new[] { "Power unit", "功率单位" } },
+            { "utorque", new[] { "Torque unit", "扭矩单位" } },
             { "feat.units", new[] { "Units for power and torque", "功率和扭矩单位" } },
             { "lang.system", new[] { "Same as Windows", "与 Windows 相同" } },
             { "mods", new[] { "Mods", "模组" } },
             // The Mods page (BuildModsPage), Add patches from RPCS3 (Rpcs3Form), the update window for -Mods.
             { "nav.mods", new[] { "Mods", "模组" } },
-            { "mods.intro", new[] { "Everything that changes the game. A tick takes effect the next time you start the game. A mod that changes the game's code is built into the game, so after adding or removing one the game is built again (about 10 minutes).", "所有改变游戏的内容都在这里。勾选在下次启动游戏时生效。修改游戏代码的模组会构建进游戏，所以添加或移除后需要重新构建游戏（约 10 分钟）。" } },
-            { "mods.game", new[] { "Game mods", "游戏模组" } },
-            { "mods.none", new[] { "No mods yet. Install one someone shared, add patches from RPCS3, or make your own (MODDING.md says how).", "还没有模组。可以安装别人分享的模组、从 RPCS3 添加补丁，或自己制作（见 MODDING.md）。" } },
+            { "mods.none", new[] { "No mods.", "没有模组。" } },
             { "mods.by", new[] { "RPCS3 patch by {0}.", "RPCS3 补丁，作者 {0}。" } },
-            { "mods.code", new[] { "Changes the game's code.", "修改游戏代码。" } },
-            { "mods.data", new[] { "Changes the game's data.", "修改游戏数据。" } },
-            { "mods.cars", new[] { "Changes car stats. In LAN play and online parties your name ends in -mod, so other players can see it.",
-                                   "修改车辆性能数据。在局域网对战和在线派对中，你的名字会以 -mod 结尾，其他玩家都能看到。" } },
-            { "mods.files", new[] { "Replaces files of the game. In LAN play and online parties your name ends in -mod, so other players can see it.",
-                                    "替换游戏的文件。在局域网对战和在线派对中，你的名字会以 -mod 结尾，其他玩家都能看到。" } },
+            { "mods.code", new[] { "Changes the game's code.", "更改游戏代码。" } },
+            { "mods.data", new[] { "Changes the game's data.", "更改游戏数据。" } },
+            { "mods.cars", new[] { "Changes car stats. Online, your name ends in -mod.", "更改车辆数据。在线时名字以 -mod 结尾。" } },
+            { "mods.files", new[] { "Replaces game files. Online, your name ends in -mod.", "替换游戏文件。在线时名字以 -mod 结尾。" } },
             { "mods.remove", new[] { "Remove", "移除" } },
             // Mods as zip files (scripts\mod_tool.py): install one someone shared, share one of your own, and what a
             // mod's row says when it can't work as it is.
             { "mods.share", new[] { "Share...", "分享..." } },
-            { "mods.add", new[] { "Install a mod (.zip)...", "安装模组（.zip）..." } },
-            { "mods.folder", new[] { "Open the mods folder", "打开模组文件夹" } },
-            { "mods.add.help", new[] { "A mod someone shared is a zip with a mod.json in it. Install checks it against this copy of the game and puts it in GT5\\mods; Share makes such a zip from a mod of yours.",
-                                       "别人分享的模组是一个内含 mod.json 的 zip。安装时会按这份游戏进行检查，然后放进 GT5\\mods；分享则把你自己的模组打包成这样的 zip。" } },
+            { "mods.add", new[] { "Add mod (.zip)...", "添加模组（.zip）..." } },
+            { "mods.folder", new[] { "Open mods folder", "打开模组文件夹" } },
             { "mods.author", new[] { "By {0}.", "作者：{0}。" } },
             { "mods.version", new[] { "Version {0}.", "版本 {0}。" } },
-            { "mods.s.other", new[] { "Made for another version of the game: it does nothing on this one.", "为其他版本的游戏制作：在这个版本上不起作用。" } },
-            { "mods.s.notbuilt", new[] { "Not in the game yet: press Build the game again.", "尚未进入游戏：请点“重新构建游戏”。" } },
-            { "mods.s.clash", new[] { "Changes the same place as {0}: only one of them can work at a time.", "与 {0} 修改同一处：同一时间只有其中一个能生效。" } },
-            { "mods.s.bad", new[] { "This mod has a mistake, and the game can't be built while it is here: remove it. ({0})", "这个模组有错误，有它在就无法构建游戏：请移除它。（{0}）" } },
+            { "mods.s.other", new[] { "For another game version: does nothing here.", "适用于其他游戏版本：在此无效。" } },
+            { "mods.s.notbuilt", new[] { "Not in the game yet: press Rebuild game.", "尚未加入游戏：请按“重新构建游戏”。" } },
+            { "mods.s.clash", new[] { "Changes the same place as {0}: only one can work.", "与 {0} 更改同一处：只有一个生效。" } },
+            { "mods.s.bad", new[] { "Has a mistake and blocks the build: remove it. ({0})", "有错误并阻碍构建：请移除。（{0}）" } },
             { "mods.in.wait", new[] { "Checking the mod...", "正在检查模组..." } },
-            { "mods.in.done", new[] { "The mod is installed. It takes effect the next time you start the game.", "模组已安装。下次启动游戏时生效。" } },
-            { "mods.in.code", new[] { "The mod is installed. It changes the game's code, so the game has to be built again.", "模组已安装。它修改游戏代码，所以需要重新构建游戏。" } },
-            { "mods.in.other", new[] { "The mod is installed, but it was made for another version of the game: it does nothing on this one.", "模组已安装，但它是为其他版本的游戏制作的：在这个版本上不起作用。" } },
+            { "mods.in.done", new[] { "Mod installed.", "模组已安装。" } },
+            { "mods.in.code", new[] { "Mod installed. It changes the game's code: rebuild the game.", "模组已安装。它更改游戏代码：需重新构建游戏。" } },
+            { "mods.in.other", new[] { "Mod installed, but for another game version: it does nothing here.", "模组已安装，但适用于其他游戏版本：在此无效。" } },
             { "mods.in.rep.title", new[] { "Replace this mod?", "替换这个模组？" } },
-            { "mods.in.rep.text", new[] { "A mod with this name is already installed. The new one takes its place.", "已安装同名模组。新的会取代它。" } },
+            { "mods.in.rep.text", new[] { "A mod with this name is installed.", "已安装同名模组。" } },
             { "mods.in.rep.yes", new[] { "Replace", "替换" } },
-            { "mods.in.f.nozip", new[] { "That file isn't a zip that can be read.", "这个文件不是可读取的 zip。" } },
-            { "mods.in.f.nomod", new[] { "That zip isn't a mod for GT5\\mods: it has no mod.json. A mod for the game's files and a texture pack each have their own button further down.", "这个 zip 不是 GT5\\mods 的模组：里面没有 mod.json。游戏文件模组和材质包各有自己的按钮，在下方。" } },
-            { "mods.in.f.many", new[] { "That zip holds more than one mod. Install them one at a time.", "这个 zip 里有多个模组。请一次安装一个。" } },
+            { "mods.in.f.nozip", new[] { "That zip can't be read.", "无法读取该 zip。" } },
+            { "mods.in.f.nomod", new[] { "No mod.json in that zip. Game file mods and texture packs have their own buttons.", "该 zip 中没有 mod.json。游戏文件模组和贴图包有各自的按钮。" } },
+            { "mods.in.f.many", new[] { "That zip holds several mods. Install them one at a time.", "该 zip 含多个模组。请逐个安装。" } },
             { "mods.in.f.badjson", new[] { "The mod's mod.json can't be read.", "无法读取该模组的 mod.json。" } },
-            { "mods.in.f.badname", new[] { "The mod has no usable name (lowercase letters, digits and dashes).", "该模组没有可用的名称（小写字母、数字和连字符）。" } },
-            { "mods.in.f.reserved", new[] { "The mod uses a name the port keeps for itself. Its maker has to rename it.", "该模组使用了移植版自用的名称。需要由作者改名。" } },
+            { "mods.in.f.badname", new[] { "The mod's name isn't valid (a-z, digits, dashes).", "模组名称无效（a-z、数字、连字符）。" } },
+            { "mods.in.f.reserved", new[] { "The mod's name is reserved. Its maker has to rename it.", "该模组名称被保留。需由作者改名。" } },
             { "mods.in.f.empty", new[] { "The mod changes nothing.", "该模组没有任何修改。" } },
-            { "mods.in.f.files", new[] { "This mod comes with a files folder, which a zip doesn't carry. Copy the mod's folder into the mods folder by hand (Open the mods folder).",
-                                         "该模组带有 files 文件夹，zip 不包含它。请手动把模组文件夹复制到模组文件夹里（点“打开模组文件夹”）。" } },
-            { "mods.in.f.mistake", new[] { "The mod has a mistake and wasn't installed: {0}", "该模组有错误，未安装：{0}" } },
-            { "mods.in.f.other", new[] { "The mod wasn't installed: {0}", "模组未安装：{0}" } },
-            { "mods.share.done", new[] { "Saved {0}. Anyone with this port can install it from their Mods page.", "已保存 {0}。任何使用本移植版的人都可以在模组页面安装它。" } },
-            { "mods.share.fail", new[] { "The mod couldn't be saved: {0}", "无法保存模组：{0}" } },
+            { "mods.in.f.files", new[] { "This mod's files folder isn't in the zip. Copy its folder into the mods folder.", "该模组的 files 文件夹不在 zip 中。请把其文件夹复制到模组文件夹。" } },
+            { "mods.in.f.mistake", new[] { "Not installed, the mod has a mistake: {0}", "未安装，模组有错误：{0}" } },
+            { "mods.in.f.other", new[] { "Not installed: {0}", "未安装：{0}" } },
+            { "mods.share.done", new[] { "Saved {0}.", "已保存 {0}。" } },
+            { "mods.share.fail", new[] { "Couldn't save the mod: {0}", "无法保存模组：{0}" } },
             // The mods' order (GT5\mods\order.txt, top first) and what two mods both change (mod_tool.py status "conflicts").
-            { "mods.order.help", new[] { "When two mods change the same thing, the one higher in this list wins. ▲ and ▼ move a mod; the order is used the next time you start the game. For the game's code the name first in the alphabet wins instead.",
-                                         "两个模组修改同一项内容时，列表中靠上的那个生效。用 ▲ 和 ▼ 移动模组；新的顺序在下次启动游戏时生效。游戏代码例外：名称按字母顺序靠前的那个生效。" } },
+            { "mods.order.help", new[] { "Same change in two mods: the higher one wins.", "两个模组更改相同内容时：靠上的生效。" } },
             { "mods.up", new[] { "Move up", "上移" } },
             { "mods.down", new[] { "Move down", "下移" } },
-            { "mods.cf.note", new[] { "This mod and {0} both change {1}; {2} wins.", "这个模组和 {0} 都修改了{1}；{2}生效。" } },
+            { "mods.cf.note", new[] { "{0} also changes {1}: {2} wins.", "{0} 也更改{1}：{2}生效。" } },
             { "mods.cf.this", new[] { "this mod", "这个模组" } },
-            { "mods.cf.code", new[] { "For the game's code the name first in the alphabet wins, whatever the order.", "对于游戏代码，无论顺序如何，名称按字母顺序靠前的那个生效。" } },
+            { "mods.cf.code", new[] { "For code, the first name in the alphabet wins.", "对代码，按字母顺序靠前的生效。" } },
             { "mods.cf.k.code", new[] { "the game's code", "游戏代码" } },
             { "mods.cf.k.data", new[] { "the game's data", "游戏数据" } },
             { "mods.cf.k.cars", new[] { "car values", "车辆数值" } },
@@ -1483,13 +1267,12 @@ namespace Gt5Launcher
             // Find mods: the list of shared mods (mods-index.json in the published repository), downloaded only when asked.
             { "mods.find", new[] { "Find mods...", "查找模组..." } },
             { "mb.title", new[] { "Find mods", "查找模组" } },
-            { "mb.intro", new[] { "Mods other players have shared. Nothing is downloaded until you press a button. Get the list downloads the list of mods from {0}. Install downloads that one mod's zip from the address shown under the list, checks that it is the very file the list names, and installs it the way Install a mod (.zip) does.",
-                                  "其他玩家分享的模组。只有在你按下按钮时才会下载。“获取列表”从 {0} 下载模组列表。“安装”从列表下方显示的地址下载该模组的 zip，确认它正是列表中指定的文件，然后像“安装模组（.zip）”一样安装它。" } },
-            { "mb.get", new[] { "Get the list", "获取列表" } },
+            { "mb.intro", new[] { "The list comes from {0}.", "列表来自 {0}。" } },
+            { "mb.get", new[] { "Get list", "获取列表" } },
             { "mb.wait", new[] { "Getting the list...", "正在获取列表..." } },
-            { "mb.none", new[] { "The list has no mods in it yet.", "列表中还没有模组。" } },
-            { "mb.fail", new[] { "The list could not be read: {0}", "无法读取列表：{0}" } },
-            { "mb.count", new[] { "{0} mod(s) in the list.", "列表中有 {0} 个模组。" } },
+            { "mb.none", new[] { "The list is empty.", "列表为空。" } },
+            { "mb.fail", new[] { "Couldn't read the list: {0}", "无法读取列表：{0}" } },
+            { "mb.count", new[] { "{0} mods", "{0} 个模组" } },
             { "mb.col.name", new[] { "Mod", "模组" } },
             { "mb.col.by", new[] { "By", "作者" } },
             { "mb.col.ver", new[] { "Version", "版本" } },
@@ -1498,169 +1281,155 @@ namespace Gt5Launcher
             { "mb.fits", new[] { "this copy of the game", "这份游戏" } },
             { "mb.other", new[] { "another version", "其他版本" } },
             { "mb.any", new[] { "any version", "任何版本" } },
-            { "mb.from", new[] { "Install downloads {0} KB from {1}.", "“安装”会从 {1} 下载 {0} KB。" } },
+            { "mb.from", new[] { "{0} KB from {1}", "{0} KB，来自 {1}" } },
             { "mb.install", new[] { "Install", "安装" } },
-            { "mb.page", new[] { "Open its page", "打开其页面" } },
+            { "mb.page", new[] { "Open page", "打开页面" } },
             { "mb.dl", new[] { "Downloading from {0}...", "正在从 {0} 下载..." } },
-            { "mb.bad", new[] { "The file that arrived is not the one the list names, so it was not installed.", "下载到的文件不是列表中指定的文件，因此未安装。" } },
-            { "mb.dlfail", new[] { "The download did not finish: {0}", "下载未完成：{0}" } },
-            { "mb.https", new[] { "This mod's address is not an https address, so it is not downloaded.", "这个模组的地址不是 https 地址，因此不会下载。" } },
+            { "mb.bad", new[] { "Not installed: the file isn't the one in the list.", "未安装：文件与列表中的不符。" } },
+            { "mb.dlfail", new[] { "The download didn't finish: {0}", "下载未完成：{0}" } },
+            { "mb.https", new[] { "Not downloaded: the address isn't https.", "未下载：地址不是 https。" } },
             // Find mods: what is here (Installed, Update), Remove, and how a mod gets into the list.
-            { "mb.listed", new[] { "How a mod of yours gets into this list: MODDING.md, The shared list (a pull request on GitHub).", "如何让你的模组进入这个列表：见 MODDING.md 的“共享列表”（在 GitHub 上提交拉取请求）。" } },
             { "mb.col.size", new[] { "Size", "大小" } },
             { "mb.col.here", new[] { "Here", "本机" } },
             { "mb.here.yes", new[] { "Installed", "已安装" } },
             { "mb.here.up", new[] { "Update: {0}", "可更新：{0}" } },
             { "mb.update", new[] { "Update", "更新" } },
-            { "mb.d.here", new[] { "Installed here: version {0}, in GT5\\mods\\{1}.", "已安装在本机：版本 {0}，位于 GT5\\mods\\{1}。" } },
-            { "mb.d.update", new[] { "Installed here: version {0}, in GT5\\mods\\{1}. The list has another copy of it: Update puts that one in its place.",
-                                     "已安装在本机：版本 {0}，位于 GT5\\mods\\{1}。列表中有它的另一个版本：“更新”会用那个版本替换它。" } },
-            { "mb.wait.close", new[] { "Wait until this finishes, then close the window.", "请等这一步完成后再关闭窗口。" } },
-            { "mb.in.done", new[] { "{0} is installed. It takes effect the next time you start the game.", "{0} 已安装。下次启动游戏时生效。" } },
-            { "mb.up.done", new[] { "{0} is updated. It takes effect the next time you start the game.", "{0} 已更新。下次启动游戏时生效。" } },
-            { "mb.in.code", new[] { "{0} is installed. It changes the game's code: when you close this window, the launcher offers to build the game again.",
-                                    "{0} 已安装。它修改游戏代码：关闭此窗口后，启动器会提示重新构建游戏。" } },
-            { "mb.there", new[] { "A mod named {0} is already here, and it didn't come from this list. Remove it on the Mods page first to install this one.",
-                                  "本机已有一个名为 {0} 的模组，且它不是从这个列表安装的。请先在模组页面移除它，再安装这个。" } },
-            { "mb.rm.ask", new[] { "Remove {0}?\n\nIts folder GT5\\mods\\{1} is deleted.", "移除 {0}？\n\n它的文件夹 GT5\\mods\\{1} 将被删除。" } },
-            { "mb.rm.done", new[] { "{0} was removed.", "{0} 已移除。" } },
+            { "mb.d.here", new[] { "Installed: version {0}, GT5\\mods\\{1}", "已安装：版本 {0}，GT5\\mods\\{1}" } },
+            { "mb.d.update", new[] { "Installed: version {0}, GT5\\mods\\{1}. Update replaces it.", "已安装：版本 {0}，GT5\\mods\\{1}。更新会替换它。" } },
+            { "mb.wait.close", new[] { "Wait until this finishes.", "请等待完成。" } },
+            { "mb.in.done", new[] { "{0} installed.", "已安装 {0}。" } },
+            { "mb.up.done", new[] { "{0} updated.", "已更新 {0}。" } },
+            { "mb.in.code", new[] { "{0} installed. The game must be rebuilt: close this window to start.", "已安装 {0}。需重新构建游戏：关闭此窗口后开始。" } },
+            { "mb.there", new[] { "Another mod is named {0}. Remove it on the Mods page first.", "已有另一个名为 {0} 的模组。请先在模组页移除。" } },
+            { "mb.rm.ask", new[] { "Remove {0}?\n\nGT5\\mods\\{1} is deleted.", "移除 {0}？\n\nGT5\\mods\\{1} 会被删除。" } },
+            { "mb.rm.done", new[] { "{0} removed.", "已移除 {0}。" } },
             // Mod profiles (scripts\mod_profile.py): named sets of mods, and the race code players compare before a LAN race.
             { "mods.profiles", new[] { "Mod profiles...", "模组配置..." } },
             { "mp.title", new[] { "Mod profiles", "模组配置" } },
-            { "mp.intro", new[] { "A profile keeps which mods are on, under a name of your choice: Use turns those mods on and every other mod off. The race code sums up the mods that are on and change a race: car values, the game's code and data, and game files. Before a LAN race, compare it with the other players': the same code means the same cars and the same rules.",
-                                  "配置会以你起的名字保存哪些模组处于开启状态：“使用”会开启这些模组并关闭其他所有模组。比赛代码概括了已开启且会影响比赛的模组：车辆数值、游戏代码和数据，以及游戏文件。局域网比赛前，请和其他玩家对比：代码相同就表示车辆和规则相同。" } },
-            { "mp.code", new[] { "Your race code", "你的比赛代码" } },
+            { "mp.intro", new[] { "Same race code: same cars and rules.", "竞赛代码相同：车辆和规则相同。" } },
+            { "mp.code", new[] { "Your race code", "你的竞赛代码" } },
             { "mp.copy", new[] { "Copy my list", "复制我的列表" } },
             { "mp.working", new[] { "Working it out...", "正在计算..." } },
-            { "mp.none", new[] { "No mod that changes a race is on.", "没有开启会影响比赛的模组。" } },
-            { "mp.counts", new[] { "Mods that count: {0}.", "计入的模组：{0}。" } },
+            { "mp.none", new[] { "No mod that changes a race is on.", "没有开启影响比赛的模组。" } },
+            { "mp.counts", new[] { "Counted: {0}", "计入：{0}" } },
             { "mp.fail", new[] { "That didn't work: {0}", "操作失败：{0}" } },
             { "mp.friend", new[] { "A friend's code or list:", "好友的代码或列表：" } },
             { "mp.compare", new[] { "Compare", "对比" } },
-            { "mp.c.empty", new[] { "Paste a friend's race code or list first.", "请先粘贴好友的比赛代码或列表。" } },
-            { "mp.c.same", new[] { "The same mods for racing ({0}).", "比赛用的模组相同（{0}）。" } },
-            { "mp.c.not", new[] { "Not the same mods for racing: yours is {0}, theirs {1}.", "比赛用的模组不同：你的是 {0}，对方的是 {1}。" } },
-            { "mp.c.only_mine", new[] { "Only you have: {0}.", "只有你有：{0}。" } },
-            { "mp.c.only_theirs", new[] { "Only they have: {0}.", "只有对方有：{0}。" } },
-            { "mp.c.differ", new[] { "Both have, but not the same copy of: {0}.", "双方都有但版本不同：{0}。" } },
-            { "mp.c.order", new[] { "The same mods, but where two change the same thing another one wins: put them in the same order on the Mods page.",
-                                    "模组相同，但在两个模组修改同一内容时生效的是另一个：请在模组页面把它们排成相同的顺序。" } },
-            { "mp.c.codeonly", new[] { "With their whole list instead of only the code, this says which mods differ (Copy my list makes one).",
-                                       "如果对方发来完整列表而不只是代码，这里会说明哪些模组不同（“复制我的列表”可以生成列表）。" } },
+            { "mp.c.empty", new[] { "Paste a friend's code or list first.", "请先粘贴朋友的代码或列表。" } },
+            { "mp.c.same", new[] { "Same mods ({0}).", "模组相同（{0}）。" } },
+            { "mp.c.not", new[] { "Different mods: yours {0}, theirs {1}.", "模组不同：你的 {0}，对方 {1}。" } },
+            { "mp.c.only_mine", new[] { "Only you: {0}.", "只有你有：{0}。" } },
+            { "mp.c.only_theirs", new[] { "Only they: {0}.", "只有对方有：{0}。" } },
+            { "mp.c.differ", new[] { "Different versions: {0}.", "版本不同：{0}。" } },
+            { "mp.c.order", new[] { "Same mods, other order: sort them alike on the Mods page.", "模组相同但顺序不同：请在模组页排成一样。" } },
+            { "mp.c.codeonly", new[] { "To see which mods differ, paste their list (Copy my list).", "要查看哪些模组不同，请粘贴对方的列表（“复制我的列表”）。" } },
             { "mp.list", new[] { "Profiles", "配置" } },
             { "mp.use", new[] { "Use", "使用" } },
             { "mp.delete", new[] { "Delete", "删除" } },
             { "mp.name", new[] { "Name:", "名称：" } },
-            { "mp.save", new[] { "Save the mods that are on now", "保存当前开启的模组" } },
-            { "mp.help", new[] { "Use sets which mods are on from the next start of the game. Mods a profile names that aren't here are listed: Find mods may have them. The frame-rate mods belong to the Display page and stay as they are.",
-                                 "“使用”会从下次启动游戏起设定开启哪些模组。配置中列出但本机没有的模组会被列出：“查找模组”中可能有它们。帧率模组属于显示页面，保持不变。" } },
-            { "mp.n", new[] { "{0} mod(s)", "{0} 个模组" } },
-            { "mp.missing", new[] { "{0} not here", "{0} 个不在本机" } },
-            { "mp.now", new[] { "(on now)", "（当前）" } },
-            { "mp.empty", new[] { "No profiles yet: give the mods that are on now a name and save them.", "还没有配置：给当前开启的模组起个名字并保存。" } },
-            { "mp.pnone", new[] { "This profile has no mods on.", "这个配置没有开启任何模组。" } },
-            { "mp.pmods", new[] { "On in this profile: {0}.", "此配置开启：{0}。" } },
-            { "mp.copied", new[] { "Your list is on the clipboard: paste it to the other players.", "你的列表已复制到剪贴板：粘贴给其他玩家即可。" } },
-            { "mp.noname", new[] { "Give the profile a name first.", "请先给配置起个名字。" } },
-            { "mp.saved", new[] { "Saved the profile {0}.", "已保存配置 {0}。" } },
-            { "mp.saved.again", new[] { "Saved the profile {0} again, with the mods that are on now.", "已用当前开启的模组重新保存配置 {0}。" } },
-            { "mp.used", new[] { "The profile {0} is on. It takes effect the next time you start the game.", "配置 {0} 已启用。下次启动游戏时生效。" } },
-            { "mp.used.missing", new[] { "Not here: {0}.", "本机没有：{0}。" } },
-            { "mp.del.ask", new[] { "Delete the profile {0}? The mods themselves stay.", "删除配置 {0}？模组本身会保留。" } },
-            { "mp.deleted", new[] { "Deleted the profile {0}.", "已删除配置 {0}。" } },
+            { "mp.save", new[] { "Save current mods", "保存当前模组" } },
+            { "mp.help", new[] { "Use turns on the profile's mods and all others off.", "“使用”会开启该配置的模组并关闭其他模组。" } },
+            { "mp.n", new[] { "{0} mods", "{0} 个模组" } },
+            { "mp.missing", new[] { "{0} missing", "缺少 {0} 个" } },
+            { "mp.now", new[] { "(on)", "（已开启）" } },
+            { "mp.empty", new[] { "No profiles.", "没有配置。" } },
+            { "mp.pnone", new[] { "No mods in this profile.", "此配置中没有模组。" } },
+            { "mp.pmods", new[] { "Mods: {0}.", "模组：{0}。" } },
+            { "mp.copied", new[] { "List copied.", "列表已复制。" } },
+            { "mp.noname", new[] { "Type a name first.", "请先输入名称。" } },
+            { "mp.saved", new[] { "Saved {0}.", "已保存 {0}。" } },
+            { "mp.saved.again", new[] { "Saved {0} again.", "已重新保存 {0}。" } },
+            { "mp.used", new[] { "{0} is on.", "已启用 {0}。" } },
+            { "mp.used.missing", new[] { "Missing: {0}.", "缺少：{0}。" } },
+            { "mp.del.ask", new[] { "Delete the profile {0}? The mods stay.", "删除配置 {0}？模组会保留。" } },
+            { "mp.deleted", new[] { "Deleted {0}.", "已删除 {0}。" } },
             // The race code on the LAN page.
-            { "rc.working", new[] { "Your race code: working it out...", "你的比赛代码：正在计算..." } },
-            { "rc.line", new[] { "Your race code: {0} ({1} mod(s) that change a race are on).", "你的比赛代码：{0}（开启了 {1} 个会影响比赛的模组）。" } },
-            { "rc.line0", new[] { "Your race code: {0} (no mod that changes a race is on).", "你的比赛代码：{0}（没有开启会影响比赛的模组）。" } },
-            { "rc.tool", new[] { "Your race code can't be worked out here: update first (Updates page).", "这里无法计算你的比赛代码：请先更新（更新页面）。" } },
-            { "rc.help", new[] { "Before a race, check that everyone in the room has the same race code: the same code means the same cars and the same rules. Mod profiles compares two lists and says which mods differ.",
-                                 "比赛前，请确认房间里每个人的比赛代码相同：代码相同就表示车辆和规则相同。“模组配置”可以对比两份列表并说明哪些模组不同。" } },
+            { "rc.working", new[] { "Race code: ...", "竞赛代码：..." } },
+            { "rc.line", new[] { "Race code: {0} ({1} mods)", "竞赛代码：{0}（{1} 个模组）" } },
+            { "rc.line0", new[] { "Race code: {0} (no mods)", "竞赛代码：{0}（无模组）" } },
+            { "rc.tool", new[] { "Race code: update first.", "竞赛代码：请先更新。" } },
+            { "rc.help", new[] { "Everyone in the room needs the same one.", "房间内所有人须相同。" } },
             // Save backups (scripts\save_backup.py): the whole save as a zip in GT5\save_backups.
-            { "mods.saves", new[] { "Save backups", "存档备份" } },
-            { "mods.saves.help", new[] { "A backup holds your whole save: progress, garage, replays, ghosts and tracks. One is made by itself before a mod for the game's files goes on or comes off.",
-                                         "备份包含你的完整存档：进度、车库、回放、幽灵车和赛道。在安装或移除游戏文件模组之前会自动备份一次。" } },
-            { "mods.saves.last", new[] { "Newest backup: {0}.", "最新备份：{0}。" } },
-            { "mods.saves.none", new[] { "No backups yet.", "还没有备份。" } },
-            { "mods.saves.now", new[] { "Back up the save now", "立即备份存档" } },
-            { "mods.saves.restore", new[] { "Restore a backup...", "恢复备份..." } },
-            { "mods.saves.folder", new[] { "Open the backups folder", "打开备份文件夹" } },
+            { "mods.saves", new[] { "Save tools", "存档工具" } },
+            { "mods.saves.last", new[] { "Newest backup: {0}", "最新备份：{0}" } },
+            { "mods.saves.none", new[] { "No backups.", "没有备份。" } },
+            { "mods.saves.now", new[] { "Back up save", "备份存档" } },
+            { "mods.saves.restore", new[] { "Restore backup...", "恢复备份..." } },
+            { "mods.saves.folder", new[] { "Open backups folder", "打开备份文件夹" } },
             { "mods.saves.edit", new[] { "Credits and levels...", "积分与等级..." } },
             { "se.title", new[] { "Credits and levels", "积分与等级" } },
-            { "se.intro", new[] { "Change the credits and the A-Spec and B-Spec levels in your save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. With a higher level the game tells you, level by level, what it opens the next time you go into GT Mode. Close the game first.",
-                                  "修改存档中的积分以及 A-Spec、B-Spec 等级。修改前会先备份整个存档，可用模组页面的“恢复备份...”撤销。等级提高后，下次进入 GT 模式时游戏会逐级提示解锁的内容。请先关闭游戏。" } },
+            { "se.intro", new[] { "The save is backed up first. Close the game.", "会先备份存档。请关闭游戏。" } },
             { "se.credits", new[] { "Credits (Cr.)", "积分 (Cr.)" } },
             { "se.aspec", new[] { "A-Spec level", "A-Spec 等级" } },
             { "se.bspec", new[] { "B-Spec level", "B-Spec 等级" } },
             { "se.wait", new[] { "Reading the save...", "正在读取存档..." } },
             { "se.saving", new[] { "Backing up and saving...", "正在备份并保存..." } },
-            { "se.bad", new[] { "\"{0}\" has to be a whole number from 0 to {1}.", "“{0}”必须是 0 到 {1} 之间的整数。" } },
-            { "se.saved", new[] { "Saved. The save as it was is in {0}.", "已保存。原存档保存在 {0}。" } },
-            { "se.same", new[] { "Nothing to change: the save already has those numbers.", "无需更改：存档中已是这些数值。" } },
-            { "se.layout", new[] { "This save is laid out in a way the launcher does not know. Nothing was changed.", "此存档的格式启动器无法识别。未作任何更改。" } },
-            { "se.fail", new[] { "The save could not be changed: {0}", "无法修改存档：{0}" } },
+            { "se.bad", new[] { "\"{0}\" must be a whole number from 0 to {1}.", "“{0}”须为 0 到 {1} 的整数。" } },
+            { "se.saved", new[] { "Saved. The old save is in {0}.", "已保存。旧存档在 {0}。" } },
+            { "se.same", new[] { "Nothing to change.", "无需更改。" } },
+            { "se.layout", new[] { "Unknown save layout. Nothing changed.", "未知的存档格式。未作更改。" } },
+            { "se.fail", new[] { "Couldn't change the save: {0}", "无法更改存档：{0}" } },
             // Garage and gifts (scripts\save_edit.py garage / cars / add-car / remove-car / add-paint / remove-gift).
             { "mods.saves.garage", new[] { "Garage and gifts...", "车库与礼物..." } },
             { "ge.title", new[] { "Garage and gifts", "车库与礼物" } },
-            { "ge.intro", new[] { "Add a car as a gift, take a car out of the garage, or get more of a paint item you have. A car you add arrives in GT Mode under Gifts as a Special Car Coupon: open it there and the game puts the car in your garage. The whole save is backed up first. Close the game before you change anything.",
-                                  "以礼物形式添加车辆、把车辆移出车库，或复制你已有的涂装道具。添加的车辆会以“特别车辆兑换券”的形式出现在 GT 模式的“礼物”中：在那里打开它，游戏就会把车辆放进你的车库。修改前会先备份整个存档。请先关闭游戏再做任何修改。" } },
+            { "ge.intro", new[] { "Added cars arrive in GT Mode > Gifts. The save is backed up first. Close the game.", "添加的车辆在 GT Mode > Gifts 中。会先备份存档。请关闭游戏。" } },
             { "ge.cars", new[] { "Your garage", "你的车库" } },
             { "ge.gifts", new[] { "Waiting in Gifts", "礼物中待领取" } },
-            { "ge.drive", new[] { "(you drive this one)", "（当前驾驶）" } },
+            { "ge.drive", new[] { "(current car)", "（当前车辆）" } },
             { "ge.add", new[] { "Add a car", "添加车辆" } },
             { "ge.find", new[] { "Find a car:", "查找车辆：" } },
             { "ge.count", new[] { "How many:", "数量：" } },
-            { "ge.addbtn", new[] { "Add as a gift", "作为礼物添加" } },
-            { "ge.remove", new[] { "Remove from the garage", "移出车库" } },
-            { "ge.remove.ask", new[] { "Take car {0} ({1}) out of the garage? It can be put back with Restore a backup.", "把车辆 {0}（{1}）移出车库？可以用“恢复备份”找回。" } },
+            { "ge.addbtn", new[] { "Add as gift", "作为礼物添加" } },
+            { "ge.remove", new[] { "Remove from garage", "从车库移除" } },
+            { "ge.remove.ask", new[] { "Remove car {0} ({1}) from the garage? The backup brings it back.", "从车库移除车辆 {0}（{1}）？可用备份恢复。" } },
             { "ge.more", new[] { "One more", "再来一个" } },
             { "ge.giftrm", new[] { "Remove from Gifts", "从礼物中移除" } },
-            { "ge.gift.ask", new[] { "Take gift {0} ({1}) out of Gifts?", "把礼物 {0}（{1}）从礼物中移除？" } },
+            { "ge.gift.ask", new[] { "Remove gift {0} ({1})?", "移除礼物 {0}（{1}）？" } },
             { "ge.selall", new[] { "Select all", "全选" } },
-            { "ge.giftsel", new[] { "{0} selected. Ctrl and Shift work as in Explorer.", "已选 {0} 项。可像资源管理器一样使用 Ctrl 和 Shift。" } },
-            { "ge.gifts.ask", new[] { "Take these {0} gifts out of Gifts? {1} of them are car coupons. Restore a backup puts them back.", "把这 {0} 件礼物从礼物中移除？其中 {1} 件是车辆兑换券。可以用“恢复备份”找回。" } },
+            { "ge.giftsel", new[] { "{0} selected", "已选择 {0} 个" } },
+            { "ge.gifts.ask", new[] { "Remove {0} gifts, {1} of them cars? The backup brings them back.", "移除 {0} 个礼物（其中 {1} 个为车辆）？可用备份恢复。" } },
             { "ge.coupon", new[] { "Car coupon: {0}", "车辆兑换券：{0}" } },
             { "ge.paint", new[] { "Paint item: {0}", "涂装道具：{0}" } },
             { "ge.other", new[] { "Other gift", "其他礼物" } },
-            { "ge.addsaved", new[] { "Saved. Open Gifts in GT Mode to get the car. The save as it was is in {0}.", "已保存。在 GT 模式中打开“礼物”即可获得车辆。原存档保存在 {0}。" } },
-            { "ge.left", new[] { "The game's second copy of the save was different and was left as it was.", "游戏的第二份存档副本与之不同，已保持原样。" } },
-            { "ge.nocars", new[] { "The list of the game's cars couldn't be read. Start GT Mode once with this save, then try again.", "无法读取游戏的车辆列表。请用这个存档进入一次 GT 模式，然后再试。" } },
-            { "ge.nolabel", new[] { "Pick a car from the list.", "请从列表中选择一辆车。" } },
-            { "ge.inuse", new[] { "That is the car you drive (or lend online). Pick another car in the game first.", "这是你当前驾驶（或在线出借）的车辆。请先在游戏中选择另一辆车。" } },
-            { "ge.last", new[] { "That is the last car in the garage.", "这是车库中的最后一辆车。" } },
+            { "ge.addsaved", new[] { "Saved. Get the car in GT Mode > Gifts. The old save is in {0}.", "已保存。在 GT Mode > Gifts 中领取。旧存档在 {0}。" } },
+            { "ge.left", new[] { "The game's second copy of the save differed and was left alone.", "游戏的第二份存档不同，未改动。" } },
+            { "ge.nocars", new[] { "No car list. Start GT Mode once with this save.", "没有车辆列表。请用此存档进入一次 GT Mode。" } },
+            { "ge.nolabel", new[] { "Pick a car first.", "请先选择车辆。" } },
+            { "ge.inuse", new[] { "That's your current (or lent) car. Pick another in the game first.", "那是你当前（或借出）的车辆。请先在游戏中换车。" } },
+            { "ge.last", new[] { "That's the last car in the garage.", "那是车库中最后一辆车。" } },
             { "ge.full", new[] { "Gifts is full.", "礼物已满。" } },
             // [paint] A garage car's colour (GT5Launcher.Paint.cs, scripts\save_edit.py set-colour).
             { "pt.button", new[] { "Colour...", "颜色..." } },
             { "pt.title", new[] { "Car colour", "车辆颜色" } },
-            { "pt.intro", new[] { "Give this car another of the colours the game has for it, as if it came in that colour. The save is backed up first. Not the car you drive, and not while the game is running.", "把这辆车换成游戏为它准备的另一种颜色，就像它出厂就是这个颜色。会先备份存档。不能用于你正在驾驶的车，游戏运行时也不能使用。" } },
+            { "pt.intro", new[] { "The save is backed up first. Close the game.", "会先备份存档。请关闭游戏。" } },
             { "pt.car", new[] { "{0}: colour {1} now", "{0}：当前颜色 {1}" } },
-            { "pt.nolist", new[] { "The game's list of colours isn't there yet: tick \"Let the game write its list of cars\" in the Car collection window and start the game once.", "游戏的颜色列表还没有生成：请在“车辆收藏”窗口中勾选“让游戏在启动时写出它的车辆列表”，然后启动一次游戏。" } },
-            { "pt.none", new[] { "The game's list has no colours for this car.", "游戏的列表中没有这辆车的颜色。" } },
+            { "pt.nolist", new[] { "No colour list yet. In Car collection, turn on the car list and start the game once.", "还没有颜色列表。请在“车辆收藏”中打开车辆列表并启动一次游戏。" } },
+            { "pt.none", new[] { "No colours listed for this car.", "此车没有列出颜色。" } },
             { "pt.c.n", new[] { "No.", "编号" } },
             { "pt.c.name", new[] { "Colour", "颜色" } },
             { "pt.now", new[] { "(now)", "（当前）" } },
-            { "pt.any", new[] { "Any colour number, also one the game doesn't list for this car:", "任意颜色编号，包括游戏没有为这辆车列出的：" } },
-            { "pt.any.help", new[] { "Not known: what the game shows for a number it doesn't list for the car (another colour, the first one, or something else). The backup puts it back.", "未知：对于没有为这辆车列出的编号，游戏会显示什么（另一种颜色、第一种颜色或其他）。可以用备份恢复。" } },
+            { "pt.any", new[] { "Any number (may show another colour):", "任意编号（可能显示其他颜色）：" } },
             { "pt.save", new[] { "Save colour", "保存颜色" } },
-            { "pt.notlisted", new[] { "The game doesn't list that colour for this car. Nothing was changed.", "游戏没有为这辆车列出该颜色。未作任何更改。" } },
-            { "pt.saved", new[] { "Saved: car {0} is now colour {1}. The save as it was is in {2} (GT5\\save_backups).", "已保存：车辆 {0} 现在是颜色 {1}。原来的存档在 {2}（GT5\\save_backups）。" } },
+            { "pt.notlisted", new[] { "That colour isn't listed for this car. Nothing changed.", "该颜色未列给此车。未作更改。" } },
+            { "pt.saved", new[] { "Saved: car {0} has colour {1}. The old save is in {2}.", "已保存：车辆 {0} 的颜色为 {1}。旧存档在 {2}。" } },
             // [tracker] Progress and trophies (GT5Launcher.Progress.cs, scripts\save_tracker.py progress).
             { "pg.open", new[] { "Progress and trophies...", "进度与奖杯..." } },
             { "pg.title", new[] { "Progress and trophies", "进度与奖杯" } },
-            { "pg.intro", new[] { "Your medals and progress from the save, and each trophy with what is left for it. Read only, so the game may be running. Some trophies are about things the save does not keep (photos, top speeds, distance driven, money spent and the like): those say so. Series and \"gold everywhere\" are judged on the A-Spec races; B-Spec is shown beside them.", "存档中的奖牌与进度，以及每个奖杯还差什么。只读取，因此游戏运行时也可以使用。有些奖杯涉及存档不记录的内容（照片、最高速度、行驶距离、花费的金钱等）：这些会如实注明。系列赛和“全部金牌”按 A-Spec 赛事判断；B-Spec 列在旁边。" } },
-            { "pg.sum", new[] { "A-Spec level {0}, B-Spec level {1}. Wins: A-Spec {2}, B-Spec {3}. Races finished: A-Spec {4}, B-Spec {5}. Credits: {6}.", "A-Spec 等级 {0}，B-Spec 等级 {1}。胜场：A-Spec {2}，B-Spec {3}。完成比赛：A-Spec {4}，B-Spec {5}。资金：{6}。" } },
-            { "pg.medals", new[] { "Medals and places", "奖牌与名次" } },
+            { "pg.intro", new[] { "Read only.", "只读。" } },
+            { "pg.sum", new[] { "Level: A-Spec {0}, B-Spec {1}. Wins: A-Spec {2}, B-Spec {3}. Finished: A-Spec {4}, B-Spec {5}. Credits: {6}.", "等级：A-Spec {0}，B-Spec {1}。胜场：A-Spec {2}，B-Spec {3}。完赛：A-Spec {4}，B-Spec {5}。积分：{6}。" } },
+            { "pg.medals", new[] { "Medals", "奖牌" } },
             { "pg.c.part", new[] { "Event", "项目" } },
-            { "pg.c.gold", new[] { "Gold / 1st", "金 / 第1" } },
-            { "pg.c.silver", new[] { "Silver / 2nd", "银 / 第2" } },
-            { "pg.c.bronze", new[] { "Bronze / 3rd", "铜 / 第3" } },
-            { "pg.c.other", new[] { "Further back", "更靠后" } },
+            { "pg.c.gold", new[] { "Gold", "金" } },
+            { "pg.c.silver", new[] { "Silver", "银" } },
+            { "pg.c.bronze", new[] { "Bronze", "铜" } },
+            { "pg.c.other", new[] { "Lower", "更低" } },
             { "pg.c.none", new[] { "Not done", "未完成" } },
             { "pg.lic", new[] { "Licence {0}", "{0} 驾照" } },
             { "pg.t.c.name", new[] { "Trophy", "奖杯" } },
             { "pg.t.c.grade", new[] { "Grade", "等级" } },
-            { "pg.t.c.earned", new[] { "Earned here", "在此获得" } },
-            { "pg.t.c.save", new[] { "The save says", "存档显示" } },
-            { "pg.t.c.left", new[] { "What is left", "还差什么" } },
+            { "pg.t.c.earned", new[] { "Earned", "已获得" } },
+            { "pg.t.c.save", new[] { "In the save", "存档中" } },
+            { "pg.t.c.left", new[] { "Left", "剩余" } },
             { "pg.st.done", new[] { "Done", "已完成" } },
             { "pg.st.left", new[] { "Not yet", "尚未" } },
             { "pg.st.unknown", new[] { "Can't tell", "无法判断" } },
@@ -1668,63 +1437,63 @@ namespace Gt5Launcher
             { "pg.hidden.show", new[] { "Show hidden trophies", "显示隐藏奖杯" } },
             { "pg.k.gold", new[] { "A-Spec races without a win: {0} (B-Spec: {1}). Licence tests without gold: {2}. Special event races without gold: {3}.", "未获胜的 A-Spec 赛事：{0}（B-Spec：{1}）。未获金牌的驾照测试：{2}。未获金牌的特别赛事：{3}。" } },
             { "pg.k.level", new[] { "Level {0} of 40.", "等级 {0} / 40。" } },
-            { "pg.k.ending", new[] { "The save marks it as seen.", "存档标记为已观看。" } },
+            { "pg.k.ending", new[] { "Seen.", "已看过。" } },
             { "pg.k.series", new[] { "Races without bronze or better: A-Spec {0}, B-Spec {1}.", "未获铜牌或更好成绩的赛事：A-Spec {0}，B-Spec {1}。" } },
             { "pg.k.licence", new[] { "{0} of {1} tests without a medal.", "{1} 项测试中有 {0} 项未获奖牌。" } },
             { "pg.k.special", new[] { "{0} of {1} races without a medal.", "{1} 场比赛中有 {0} 场未获奖牌。" } },
-            { "pg.k.win", new[] { "Wins so far: {0}.", "目前胜场：{0}。" } },
-            { "pg.k.garage", new[] { "{0} of 1,000 cars in the garage.", "车库中有 {0} / 1000 辆车。" } },
+            { "pg.k.win", new[] { "Wins: {0}.", "胜场：{0}。" } },
+            { "pg.k.garage", new[] { "{0} of 1,000 cars.", "{0} / 1,000 辆。" } },
             { "pg.k.old", new[] { "Your oldest car: {0}.", "你最老的车：{0} 年。" } },
-            { "pg.k.old.none", new[] { "No car with a year in the garage yet.", "车库里还没有标有年份的车。" } },
+            { "pg.k.old.none", new[] { "No car with a year yet.", "还没有带年份的车辆。" } },
             { "pg.k.decades", new[] { "Missing: {0}.", "缺少：{0}。" } },
-            { "pg.k.unknown", new[] { "The save doesn't keep this.", "存档不记录这一项。" } },
-            { "pg.count", new[] { "Earned in this port: {0} of {1}. From the save: {2} done, {3} not yet, {4} it can't tell.", "在本移植版中已获得：{0} / {1}。根据存档：{2} 个已完成，{3} 个尚未，{4} 个无法判断。" } },
-            { "pg.notrp", new[] { "The game's trophy file wasn't found, so the trophies are shown by number.", "未找到游戏的奖杯文件，因此奖杯以编号显示。" } },
-            { "pg.fail", new[] { "The progress couldn't be read: {0}", "无法读取进度：{0}" } },
+            { "pg.k.unknown", new[] { "Not in the save.", "存档中没有。" } },
+            { "pg.count", new[] { "Earned: {0} of {1}. By the save: {2} done, {3} not yet, {4} unknown.", "已获得：{0} / {1}。按存档：{2} 已完成，{3} 未完成，{4} 未知。" } },
+            { "pg.notrp", new[] { "Trophy file not found: shown by number.", "找不到奖杯文件：按编号显示。" } },
+            { "pg.fail", new[] { "Couldn't read the progress: {0}", "无法读取进度：{0}" } },
             // [tracker] Car collection (GT5Launcher.Tracker.cs, scripts\save_tracker.py cars).
             { "col.open", new[] { "Car collection...", "车辆收藏..." } },
             { "col.title", new[] { "Car collection", "车辆收藏" } },
-            { "col.intro", new[] { "Every car of the game against the cars in your garage, and where to get each one. Read from your save and the game's own files; nothing is changed, so the game may be running.", "游戏中的每一辆车与你车库中的车辆对照，以及每辆车的获得方式。内容读取自你的存档和游戏自身的文件；不会作任何更改，因此游戏运行时也可以使用。" } },
-            { "col.sum", new[] { "In your garage: {0} cars, {1} different.", "你的车库：{0} 辆车，{1} 种不同车型。" } },
+            { "col.intro", new[] { "Read only.", "只读。" } },
+            { "col.sum", new[] { "Garage: {0} cars, {1} different.", "车库：{0} 辆，{1} 种。" } },
             { "col.k1000", new[] { "{0} more for the 1,000-car trophy.", "距离 1000 辆车的奖杯还差 {0} 辆。" } },
             { "col.k1000.done", new[] { "Enough for the 1,000-car trophy.", "已达到 1000 辆车奖杯的数量。" } },
-            { "col.known", new[] { "Cars of the game listed here: {0}. You have {1} of them ({2} %).", "此处列出的游戏车辆：{0} 辆。你拥有其中 {1} 辆（{2}%）。" } },
-            { "col.nolist", new[] { "Prizes, the used car lot and the gift lists name cars in their own way. To match them to the cars, tick the box below and start the game once: it then writes its list of cars. Until then they are at the end of the list, by the game's short name.", "奖品、二手车行和礼物列表用游戏自己的方式命名车辆。要把它们对应到车辆上，请勾选下面的选项并启动一次游戏：游戏会写出它的车辆列表。在此之前，它们以游戏的简称列在列表末尾。" } },
-            { "col.listbox", new[] { "Let the game write its list of cars when it starts (only when it's missing or the game changed)", "让游戏在启动时写出它的车辆列表（仅在列表缺失或游戏有变化时）" } },
-            { "col.listold", new[] { "The game's list of cars lacks {0} cars of this game version: delete GT5\\mods\\car_codes.txt, then start the game once more with the box ticked.", "游戏的车辆列表缺少此游戏版本的 {0} 辆车：请删除 GT5\\mods\\car_codes.txt，然后在勾选该选项的情况下再启动一次游戏。" } },
-            { "col.premium", new[] { "Version 1.00's own list has only its premium cars; the standard cars you have are counted too.", "1.00 版本自身的列表只包含高级车；你拥有的标准车也已计入。" } },
-            { "col.lot2xx", new[] { "Used car days on 2.xx are worked out from the game's code and not yet compared with a 2.xx save.", "2.xx 上二手车出现的日子是根据游戏代码推算的，尚未与 2.xx 存档对照。" } },
+            { "col.known", new[] { "Listed: {0}. You have {1} ({2} %).", "已列出：{0}。你有 {1}（{2} %）。" } },
+            { "col.nolist", new[] { "Some cars can't be matched yet: tick the box and start the game once.", "部分车辆尚无法匹配：请勾选并启动一次游戏。" } },
+            { "col.listbox", new[] { "Write the game's car list at the next start", "下次启动时写出游戏的车辆列表" } },
+            { "col.listold", new[] { "{0} cars are missing from the list: delete GT5\\mods\\car_codes.txt, tick the box and start the game once.", "列表缺少 {0} 辆车：删除 GT5\\mods\\car_codes.txt，勾选并启动一次游戏。" } },
+            { "col.premium", new[] { "On 1.00 the list has only premium cars; your standard cars are counted.", "1.00 的列表只有高级车；你的标准车也计入。" } },
+            { "col.lot2xx", new[] { "Used car days on 2.xx are calculated, not checked.", "2.xx 的二手车日期为计算值，未经核对。" } },
             { "col.find", new[] { "Find:", "查找：" } },
             { "col.show.all", new[] { "All cars", "全部车辆" } },
-            { "col.show.missing", new[] { "Cars I don't have", "我没有的车" } },
-            { "col.show.have", new[] { "Cars I have", "我拥有的车" } },
-            { "col.maker.all", new[] { "Every maker", "所有厂商" } },
-            { "col.country.all", new[] { "Every country", "所有国家" } },
-            { "col.kind.all", new[] { "Premium and standard", "高级车和标准车" } },
+            { "col.show.missing", new[] { "Missing cars", "缺少的车辆" } },
+            { "col.show.have", new[] { "My cars", "我的车辆" } },
+            { "col.maker.all", new[] { "All makers", "所有厂商" } },
+            { "col.country.all", new[] { "All countries", "所有国家" } },
+            { "col.kind.all", new[] { "All kinds", "所有类型" } },
             { "col.kind.premium", new[] { "Premium", "高级车" } },
             { "col.kind.standard", new[] { "Standard", "标准车" } },
-            { "col.way.all", new[] { "Any way", "任何方式" } },
+            { "col.way.all", new[] { "All sources", "所有来源" } },
             { "col.way.dealer", new[] { "New car dealer", "新车经销商" } },
             { "col.way.used", new[] { "Used car lot", "二手车行" } },
             { "col.way.prize", new[] { "Prizes", "奖品" } },
             { "col.way.gift", new[] { "Gift lists", "礼物列表" } },
             { "col.way.code", new[] { "Codes and DLC", "兑换码和 DLC" } },
-            { "col.way.none", new[] { "No way found", "未找到获得方式" } },
+            { "col.way.none", new[] { "No source", "无来源" } },
             { "col.c.car", new[] { "Car", "车辆" } },
             { "col.c.maker", new[] { "Maker", "厂商" } },
             { "col.c.country", new[] { "Country", "国家" } },
             { "col.c.year", new[] { "Year", "年份" } },
             { "col.c.kind", new[] { "Kind", "类型" } },
             { "col.c.have", new[] { "Have", "拥有" } },
-            { "col.c.ways", new[] { "Where to get it", "获得方式" } },
+            { "col.c.ways", new[] { "Source", "来源" } },
             { "col.of", new[] { "{0} ({1} of {2})", "{0}（{1}/{2}）" } },
             { "col.count", new[] { "{0} shown", "显示 {0} 辆" } },
             { "col.apart", new[] { "Not matched", "未对应" } },
-            { "col.fail", new[] { "The save couldn't be read: {0}", "无法读取存档：{0}" } },
+            { "col.fail", new[] { "Couldn't read the save: {0}", "无法读取存档：{0}" } },
             { "col.d.have", new[] { "(you have {0})", "（你有 {0} 辆）" } },
-            { "col.d.label", new[] { "The game's short name: {0}", "游戏中的简称：{0}" } },
-            { "col.d.apart", new[] { "Not matched to the list of cars yet (see above), so it may also be one you have.", "尚未与车辆列表对应（见上方），所以也可能是你已拥有的车。" } },
-            { "col.w.none", new[] { "Not in the game's dealer, used car, prize or gift lists", "不在游戏的经销商、二手车、奖品或礼物列表中" } },
+            { "col.d.label", new[] { "Short name: {0}", "简称：{0}" } },
+            { "col.d.apart", new[] { "Not matched yet: you may have it.", "尚未匹配：你可能已有。" } },
+            { "col.w.none", new[] { "No dealer, used car, prize or gift", "无经销商、二手车、奖品或礼物" } },
             { "col.w.more", new[] { "{0} (+{1} more)", "{0}（另有 {1} 种）" } },
             { "col.w.dealer", new[] { "New car dealer", "新车经销商" } },
             { "col.w.dealer.lv", new[] { "New car dealer, from level {0}", "新车经销商，等级 {0} 起" } },
@@ -1732,11 +1501,11 @@ namespace Gt5Launcher
             { "col.w.today", new[] { "today", "今天" } },
             { "col.w.days", new[] { "in {0} days", "{0} 天后" } },
             { "col.w.used.later", new[] { "Used car lot (not in the next {0} days)", "二手车行（未来 {0} 天内没有）" } },
-            { "col.w.sold", new[] { "(you bought that one)", "（那辆你已买下）" } },
-            { "col.w.voucher", new[] { "A code (voucher) from a special edition or offer", "特别版或优惠活动的兑换码" } },
-            { "col.w.dlc", new[] { "Downloadable content", "可下载内容" } },
-            { "col.w.gift", new[] { "Random gift car list: {0}", "随机礼物车列表：{0}" } },
-            { "col.w.giftby", new[] { "Random gift car list: {0} (given for: {1})", "随机礼物车列表：{0}（获得条件：{1}）" } },
+            { "col.w.sold", new[] { "(bought)", "（已购买）" } },
+            { "col.w.voucher", new[] { "Voucher code", "兑换码" } },
+            { "col.w.dlc", new[] { "DLC", "DLC" } },
+            { "col.w.gift", new[] { "Random gift: {0}", "随机礼物：{0}" } },
+            { "col.w.giftby", new[] { "Random gift: {0} (for: {1})", "随机礼物：{0}（来自：{1}）" } },
             { "col.w.alevel", new[] { "Gift at A-Spec level {0}", "A-Spec 等级 {0} 的礼物" } },
             { "col.w.blevel", new[] { "Gift at B-Spec level {0}", "B-Spec 等级 {0} 的礼物" } },
             { "col.w.aspec", new[] { "Prize of A-Spec {0}, event {1}", "A-Spec {0} 第 {1} 项赛事的奖品" } },
@@ -1781,122 +1550,114 @@ namespace Gt5Launcher
             { "mods.saves.lic", new[] { "Licences...", "驾照..." } },
             { "mods.saves.drv", new[] { "B-Spec drivers...", "B-Spec 车手..." } },
             { "lc.title", new[] { "Licences", "驾照" } },
-            { "lc.intro", new[] { "The medal you have in each licence test. Click a test to change it, or use the list at the end of the row for all ten, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. When all ten tests of a licence have a medal, the licence is complete and the game gives its prize cars the next time you go into GT Mode. Close the game first.",
-                                  "每项驾照测试中你获得的奖牌。点击某项测试即可更改，或用行末的列表一次设置全部十项，然后按“保存”。修改前会先备份整个存档，可用模组页面的“恢复备份...”撤销。某个驾照的十项测试都有奖牌时，该驾照即完成，下次进入 GT 模式时游戏会发放奖励车辆。请先关闭游戏。" } },
+            { "lc.intro", new[] { "Click a test to change its medal. The save is backed up first. Close the game.", "单击一项测试更改奖牌。会先备份存档。请关闭游戏。" } },
             { "lc.gold", new[] { "Gold", "金" } },
             { "lc.silver", new[] { "Silver", "银" } },
             { "lc.bronze", new[] { "Bronze", "铜" } },
             { "lc.none", new[] { "Not done", "未完成" } },
-            { "lc.row", new[] { "Set all ten...", "设置全部十项..." } },
+            { "lc.row", new[] { "Set all...", "全部设为..." } },
             { "lc.everything", new[] { "All licences:", "全部驾照：" } },
-            { "lc.every", new[] { "Set every test...", "设置所有测试..." } },
-            { "lc.same", new[] { "Nothing to change: the save already has those medals.", "无需更改：存档中已是这些奖牌。" } },
-            { "lc.new", new[] { "This save has no licence tests yet. Open the licences in GT Mode once, then try again.", "此存档还没有驾照测试。请先在 GT 模式中打开一次驾照，然后再试。" } },
+            { "lc.every", new[] { "Set all...", "全部设为..." } },
+            { "lc.same", new[] { "Nothing to change.", "无需更改。" } },
+            { "lc.new", new[] { "No licence tests in this save. Open the licences in GT Mode once.", "此存档中没有执照测试。请在 GT Mode 中打开一次执照。" } },
             { "dn.title", new[] { "B-Spec drivers", "B-Spec 车手" } },
-            { "dn.intro", new[] { "The names of the B-Spec drivers in your team, up to {0} letters each. Change them, then press Save. The whole save is backed up first, so Restore a backup... on the Mods page undoes it. Close the game first.", "您车队中 B-Spec 车手的名字，每个最多 {0} 个字符。修改后按“保存”。会先备份整个存档，因此可以用“模组”页上的“还原备份...”撤销。请先关闭游戏。" } },
-            { "dn.none", new[] { "No B-Spec driver is in this save yet. Take one on in GT Mode's B-Spec first.", "此存档中还没有 B-Spec 车手。请先在 GT 模式的 B-Spec 中招募一名。" } },
+            { "dn.intro", new[] { "Up to {0} letters each. The save is backed up first. Close the game.", "每个最多 {0} 个字符。会先备份存档。请关闭游戏。" } },
+            { "dn.none", new[] { "No B-Spec driver in this save.", "此存档中没有 B-Spec 车手。" } },
             { "dn.empty", new[] { "Every driver needs a name.", "每位车手都需要一个名字。" } },
-            { "dn.same", new[] { "Nothing to change: the save already has those names.", "无需更改：存档中已是这些名字。" } },
+            { "dn.same", new[] { "Nothing to change.", "无需更改。" } },
             { "mods.saves.pics", new[] { "Profile pictures...", "个人资料图片..." } },
             { "pp.title", new[] { "Profile pictures", "个人资料图片" } },
-            { "pp.intro", new[] { "Your profile pictures from the game. To make one, go to GT Mode > Basic Information > Take Profile Picture in the game and pick any of the nine. Then choose it here and use a picture of your own: it is cut to a square and saved over the game's picture. Leave GT Mode and go back in to see it. The game's picture is kept, so Put the game's back undoes it.",
-                                  "游戏中的个人资料图片。制作方法：在游戏中进入 GT 模式 > 基本信息 > 拍摄个人资料图片，任选九张中的一张。然后在这里选中它，换成你自己的图片：图片会被裁成正方形并覆盖游戏的图片。退出 GT 模式再进入即可看到。游戏的原图会保留，“恢复游戏的图片”可撤销。" } },
-            { "pp.use", new[] { "Use a picture of mine...", "使用我的图片..." } },
-            { "pp.back", new[] { "Put the game's back", "恢复游戏的图片" } },
+            { "pp.intro", new[] { "Replaces a picture made with GT Mode > Basic Information > Take Profile Picture.", "替换由 GT Mode > Basic Information > Take Profile Picture 拍摄的照片。" } },
+            { "pp.use", new[] { "Use my picture...", "使用我的图片..." } },
+            { "pp.back", new[] { "Restore original", "恢复原图" } },
             { "pp.files", new[] { "Pictures", "图片" } },
             { "pp.yours", new[] { "{0} (yours)", "{0}（你的）" } },
-            { "pp.pick", new[] { "Choose a profile picture in the list first.", "请先在列表中选择一张个人资料图片。" } },
-            { "pp.none", new[] { "No profile pictures yet. Take one in the game first (GT Mode > Basic Information > Take Profile Picture), then open this again.", "还没有个人资料图片。请先在游戏中拍摄一张（GT 模式 > 基本信息 > 拍摄个人资料图片），然后再打开这里。" } },
-            { "pp.nogame", new[] { "The game's data folder isn't there yet: start the game once first.", "游戏的数据文件夹还不存在：请先启动一次游戏。" } },
-            { "pp.done", new[] { "Done. Leave GT Mode and go back in to see it.", "完成。退出 GT 模式再进入即可看到。" } },
-            { "pp.undone", new[] { "The game's picture is back.", "游戏的图片已恢复。" } },
-            { "pp.nokept", new[] { "That one is still the game's own picture.", "这张仍是游戏自己的图片。" } },
+            { "pp.pick", new[] { "Pick a picture in the list first.", "请先在列表中选择图片。" } },
+            { "pp.none", new[] { "No profile pictures. Take one in the game first.", "没有头像。请先在游戏中拍一张。" } },
+            { "pp.nogame", new[] { "Start the game once first.", "请先启动一次游戏。" } },
+            { "pp.done", new[] { "Done. Leave GT Mode and go back in to see it.", "完成。退出并重新进入 GT Mode 即可看到。" } },
+            { "pp.undone", new[] { "Original restored.", "已恢复原图。" } },
+            { "pp.nokept", new[] { "That is the original.", "那就是原图。" } },
             { "pp.fail", new[] { "That didn't work: {0}", "操作失败：{0}" } },
-            { "pp.badfile", new[] { "The launcher can't read {0} as a picture.", "启动器无法将 {0} 读取为图片。" } },
+            { "pp.badfile", new[] { "Can't read {0} as a picture.", "无法将 {0} 读取为图片。" } },
             { "save.wait", new[] { "Backing up the save...", "正在备份存档..." } },
-            { "save.done", new[] { "The save is backed up: {0}.", "存档已备份：{0}。" } },
-            { "save.fail", new[] { "The save couldn't be backed up: {0}", "无法备份存档：{0}" } },
-            { "save.nosave", new[] { "There's no save yet. Play the game once first.", "还没有存档。请先玩一次游戏。" } },
-            { "save.ask.title", new[] { "Put this backup back?", "恢复这个备份？" } },
-            { "save.ask.text", new[] { "Your save becomes what it was when the backup was made. The save as it is now is backed up first, so this can be undone.", "你的存档会变回备份时的状态。当前存档会先被备份，所以可以撤销。" } },
+            { "save.done", new[] { "Save backed up: {0}.", "存档已备份：{0}。" } },
+            { "save.fail", new[] { "Couldn't back up the save: {0}", "无法备份存档：{0}" } },
+            { "save.nosave", new[] { "No save yet.", "还没有存档。" } },
+            { "save.ask.title", new[] { "Restore this backup?", "恢复此备份？" } },
+            { "save.ask.text", new[] { "It replaces your save. The current one is backed up first.", "它会替换你的存档。会先备份当前存档。" } },
             { "save.ask.yes", new[] { "Restore", "恢复" } },
             { "save.r.wait", new[] { "Restoring the save...", "正在恢复存档..." } },
-            { "save.r.done", new[] { "The save is restored. The save as it was is kept as {0}.", "存档已恢复。之前的存档保留为 {0}。" } },
-            { "save.r.fail", new[] { "The save wasn't restored: {0}", "存档未恢复：{0}" } },
-            { "save.r.notbackup", new[] { "That file isn't a save backup made here.", "这个文件不是这里生成的存档备份。" } },
-            { "save.r.other", new[] { "That backup is from another release of the game.", "这个备份来自其他发行版本的游戏。" } },
+            { "save.r.done", new[] { "Save restored. The old one is kept as {0}.", "存档已恢复。旧存档保留为 {0}。" } },
+            { "save.r.fail", new[] { "Save not restored: {0}", "存档未恢复：{0}" } },
+            { "save.r.notbackup", new[] { "That file isn't a save backup.", "该文件不是存档备份。" } },
+            { "save.r.other", new[] { "That backup is from another game version.", "该备份来自其他游戏版本。" } },
             // Save profiles (scripts\save_profiles.py): several saves side by side, one in the game at a time (class SaveProfilesForm).
             { "sp.button", new[] { "Save profiles...", "存档档案..." } },
             { "sp.title", new[] { "Save profiles", "存档档案" } },
-            { "sp.intro", new[] { "Keep several saves side by side, for example one to play with and one to try things in. One of them is in the game at a time: Switch puts the one you pick into the game and keeps the other one aside. Nothing is copied or lost when you switch. Close the game before you change anything here.",
-                                  "并排保存多个存档，例如一个用来正常游玩，一个用来尝试各种东西。同一时间只有一个在游戏中：“切换”会把你选中的那个放进游戏，并把另一个放到一边。切换时不会复制或丢失任何内容。在这里做任何更改之前请先关闭游戏。" } },
+            { "sp.intro", new[] { "Several saves side by side. One is in the game.", "多个存档并存。其中一个在游戏中。" } },
             { "sp.col.name", new[] { "Profile", "档案" } },
             { "sp.col.size", new[] { "Size", "大小" } },
             { "sp.col.state", new[] { "Status", "状态" } },
-            { "sp.ingame", new[] { "in the game now", "当前在游戏中" } },
+            { "sp.ingame", new[] { "in the game", "在游戏中" } },
             { "sp.nosave", new[] { "no save yet", "还没有存档" } },
             { "sp.name", new[] { "Name:", "名称：" } },
-            { "sp.namehelp", new[] { "The name for a new profile, or the new name for the one picked in the list.", "新档案的名称，或列表中所选档案的新名称。" } },
-            { "sp.new", new[] { "New empty profile", "新建空档案" } },
-            { "sp.copy", new[] { "Copy of the one in the game", "复制游戏中的档案" } },
+            { "sp.new", new[] { "New empty", "新建空白" } },
+            { "sp.copy", new[] { "Copy current", "复制当前" } },
             { "sp.rename", new[] { "Rename", "重命名" } },
-            { "sp.switch", new[] { "Switch to this one", "切换到这个" } },
+            { "sp.switch", new[] { "Switch", "切换" } },
             { "sp.delete", new[] { "Delete...", "删除..." } },
-            { "sp.del.ask", new[] { "Delete the profile {0}? Its save is written to a backup in GT5\\save_backups first, so Restore a backup... on the Mods page can still bring it back.",
-                                    "删除档案 {0}？它的存档会先写入 GT5\\save_backups 中的备份，所以仍可用模组页面的“恢复备份...”找回。" } },
-            { "sp.working", new[] { "Working on it...", "正在处理..." } },
-            { "sp.made", new[] { "{0} is made, a copy of the save in the game. Pick it and press Switch to this one to play with it.", "已创建 {0}，它是游戏中存档的副本。选中它并点“切换到这个”即可用它游玩。" } },
-            { "sp.made.empty", new[] { "{0} is made. Switch to it and the game starts a new save in it.", "已创建 {0}。切换到它后，游戏会在其中开始一个新存档。" } },
+            { "sp.del.ask", new[] { "Delete the profile {0}? Its save goes to a backup in GT5\\save_backups first.", "删除配置 {0}？会先把其存档备份到 GT5\\save_backups。" } },
+            { "sp.working", new[] { "Working...", "处理中..." } },
+            { "sp.made", new[] { "{0} created, a copy of the current save.", "已创建 {0}，为当前存档的副本。" } },
+            { "sp.made.empty", new[] { "{0} created, empty.", "已创建 {0}，空白。" } },
             { "sp.renamed", new[] { "Renamed to {0}.", "已重命名为 {0}。" } },
-            { "sp.deleted", new[] { "{0} is deleted. Its save is kept as {1} in the backups folder.", "{0} 已删除。它的存档保留为备份文件夹中的 {1}。" } },
-            { "sp.deleted0", new[] { "{0} is deleted (it had no save).", "{0} 已删除（它没有存档）。" } },
-            { "sp.switched", new[] { "{0} is now the save in the game. {1} is kept aside.", "{0} 现在是游戏中的存档。{1} 已放到一边保存。" } },
-            { "sp.same", new[] { "{0} is already the one in the game.", "{0} 已经是游戏中的档案。" } },
-            { "sp.kept", new[] { "Something was in the way and is kept in GT5\\save_profiles\\{0}.", "有东西挡在原位，已保留在 GT5\\save_profiles\\{0}。" } },
-            { "sp.pick", new[] { "Pick a profile in the list first.", "请先在列表中选择一个档案。" } },
+            { "sp.deleted", new[] { "{0} deleted. Its save is in the backup {1}.", "已删除 {0}。其存档在备份 {1} 中。" } },
+            { "sp.deleted0", new[] { "{0} deleted (it had no save).", "已删除 {0}（没有存档）。" } },
+            { "sp.switched", new[] { "{0} is in the game. {1} is kept.", "{0} 已在游戏中。{1} 已保留。" } },
+            { "sp.same", new[] { "{0} is already in the game.", "{0} 已在游戏中。" } },
+            { "sp.kept", new[] { "Something in the way was moved to GT5\\save_profiles\\{0}.", "冲突的内容已移至 GT5\\save_profiles\\{0}。" } },
+            { "sp.pick", new[] { "Pick a profile first.", "请先选择配置。" } },
             { "sp.typename", new[] { "Type a name first.", "请先输入名称。" } },
-            { "sp.taken", new[] { "There is already a profile with that name.", "已有同名的档案。" } },
-            { "sp.active", new[] { "That one is in the game now. Switch to another profile first.", "这个档案当前在游戏中。请先切换到其他档案。" } },
-            { "sp.space", new[] { "There isn't enough free space on the drive for a copy of the save.", "磁盘上没有足够的空间来复制存档。" } },
-            { "sp.half", new[] { "The switch stopped half-way. Nothing is lost: the launcher finishes it the next time it starts.", "切换在中途停止。没有任何丢失：启动器下次启动时会完成它。" } },
+            { "sp.taken", new[] { "That name is taken.", "该名称已被使用。" } },
+            { "sp.active", new[] { "That one is in the game. Switch first.", "该配置在游戏中。请先切换。" } },
+            { "sp.space", new[] { "Not enough free space for a copy.", "空间不足，无法复制。" } },
+            { "sp.half", new[] { "The switch stopped half-way. The next launcher start finishes it. Nothing is lost.", "切换中断。下次启动启动器时会完成。没有丢失数据。" } },
             { "sp.fail", new[] { "That didn't work: {0}", "操作失败：{0}" } },
             { "sp.defname", new[] { "Profile {0}", "档案 {0}" } },
             // Start the game over (Game page; save_profiles.py fresh): a new empty profile, switched to at once.
-            { "ng.title", new[] { "Your save", "你的存档" } },
-            { "ng.button", new[] { "Start a new game...", "开始新游戏..." } },
-            { "ng.help", new[] { "Play from the beginning without losing the save you have: it is kept under Save profiles..., where you can switch between the two.",
-                                 "从头开始玩，而不会丢失现有的存档：它会保留在“存档档案...”中，你可以在两者之间切换。" } },
+            { "ng.button", new[] { "New game...", "新游戏..." } },
             { "ng.ask.title", new[] { "Start a new game?", "开始新游戏？" } },
-            { "ng.ask.text", new[] { "The game starts from the beginning: no cars, no progress. Your save isn't deleted. To go back to it, open Save profiles..., pick it and press Switch to this one.",
-                                     "游戏将从头开始：没有车辆，也没有进度。你的存档不会被删除。想回到它时，打开“存档档案...”，选中它并点“切换到这个”。" } },
-            { "ng.yes", new[] { "Start a new game", "开始新游戏" } },
+            { "ng.ask.text", new[] { "Your save is kept under Save profiles.", "你的存档保留在“存档配置”中。" } },
+            { "ng.yes", new[] { "New game", "新游戏" } },
             { "ng.name", new[] { "New game", "新游戏" } },
-            { "ng.done", new[] { "The game starts from the beginning the next time you press Play. Your save is kept in the profile {0}.", "下次按“开始”时，游戏会从头开始。你的存档保留在档案 {0} 中。" } },
-            { "ng.empty", new[] { "There's no save in the game yet, so it starts from the beginning anyway.", "游戏里还没有存档，所以本来就会从头开始。" } },
+            { "ng.done", new[] { "Play starts a new game. Your save is kept as {0}.", "按“开始”即为新游戏。你的存档保留为 {0}。" } },
+            { "ng.empty", new[] { "No save yet: the game starts from the beginning.", "还没有存档：游戏会从头开始。" } },
             { "sp.play", new[] { "Save profile: {0}", "存档档案：{0}" } },
-            { "sp.repaired", new[] { "A save profile switch that was cut short is now finished.", "一次被中断的存档档案切换现已完成。" } },
-            { "sp.repair.fail", new[] { "A save profile switch that was cut short couldn't be finished yet: {0}", "一次被中断的存档档案切换暂时无法完成：{0}" } },
-            { "fold.inuse", new[] { "({0} set)", "（已设置 {0} 项）" } },
-            { "sp.unfinished", new[] { "A save profile switch was cut short. It is finished before the game starts: press Play again in a moment.", "一次存档档案切换被中断。它会在游戏启动前完成：请稍后再按“开始”。" } },
+            { "sp.repaired", new[] { "An interrupted profile switch was finished.", "中断的配置切换已完成。" } },
+            { "sp.repair.fail", new[] { "An interrupted profile switch isn't finished: {0}", "中断的配置切换未完成：{0}" } },
+            { "more", new[] { "More", "更多" } },
+            { "more.set", new[] { "{0} changed", "已更改 {0} 项" } },
+            { "guide", new[] { "Guide", "说明" } },
+            { "sp.unfinished", new[] { "Finishing an interrupted profile switch. Press Play again.", "正在完成中断的配置切换。请再按“开始”。" } },
             { "mods.carstats", new[] { "Car stats...", "车辆参数..." } },
             { "mod.car-stats", new[] { "Car stats", "车辆参数" } },
             { "mod.event-changes", new[] { "Event changes", "赛事修改" } },
             // The real-prices mod the port ships (GT5\mods\real-prices): its name, and a line of its own (".about").
             { "mod.real-prices", new[] { "Real-world car prices", "真实世界的车价" } },
-            { "mod.real-prices.about", new[] { "Cars cost what they do in the real world, one credit to the US dollar: new cars their list price, older and collector cars what a good one sells for now. Cars it has no price for keep the game's. Every price, with notes: prices.txt in the mod's folder.", "车价与真实世界一致，1 点数等于 1 美元：新车按官方售价，老车和收藏车按如今一辆好车的成交价。没有价格的车保持游戏原价。所有价格及说明见模组文件夹中的 prices.txt。" } },
+            { "mod.real-prices.about", new[] { "One credit per US dollar. Prices: prices.txt in the mod's folder.", "一积分等于一美元。价格见模组文件夹的 prices.txt。" } },
             { "mods.events", new[] { "Events...", "赛事..." } },
-            { "mods.evpart", new[] { "Changes the game's events (prize money, experience, laps).", "修改游戏的赛事（奖金、经验、圈数）。" } },
+            { "mods.evpart", new[] { "Changes event prizes, experience and laps.", "更改赛事奖金、经验和圈数。" } },
             // [races] the Race maker and Seasonal Events windows (GT5Launcher.Races.cs; race_maker.py, seasonal.py)
             { "mods.racemaker", new[] { "Race maker...", "自制赛事..." } },
             { "mods.seasonal", new[] { "Seasonal Events...", "季节赛事..." } },
             { "rm.title", new[] { "Race maker", "自制赛事" } },
-            { "rm.over", new[] { "There is already a race called {0}. Put this one over it?", "已有名为 {0} 的比赛。要用这一个替换它吗？" } },
-            { "rm.over.no", new[] { "The race that was there stays. Give this one another name to have both.", "原来的比赛保留不变。换一个名称即可两个都保留。" } },
-            { "rm.intro", new[] { "Make a race of your own: the track, laps, weather, the cars you race against and the rules for your car. The game can't add new events yet, so your race takes the place of an A-Spec event you choose. It is a mod on the Mods page: tick it off and the game's own event is back. With the GT5 Master Mod it can also go in My Game as a new event. Share a race as a code or a .gt5race file.",
-                                  "制作你自己的比赛：赛道、圈数、天气、对手的车以及你的车需要满足的规则。游戏暂时还不能加入新的赛事，所以你的比赛会替换一项由你选择的 A-Spec 赛事。它是模组页面上的一个模组：取消勾选后，游戏原来的赛事就会回来。装有 GT5 Master Mod 时，它也可以作为新赛事放进 My Game。比赛可以用代码或 .gt5race 文件分享。" } },
+            { "rm.over", new[] { "Replace the race {0}?", "替换比赛 {0}？" } },
+            { "rm.over.no", new[] { "Not replaced. Use another name to keep both.", "未替换。换个名称即可两者并存。" } },
+            { "rm.intro", new[] { "Your race replaces an A-Spec event. Turn its mod off to get the event back.", "你的比赛会替换一个 A-Spec 赛事。关闭其模组即可恢复原赛事。" } },
             { "rm.name", new[] { "Name", "名称" } },
             { "rm.track", new[] { "Track", "赛道" } },
-            { "rm.reverse", new[] { "Reverse", "反向" } },
+            { "rm.reverse", new[] { "Reversed", "反向" } },
             { "rm.laps", new[] { "Laps", "圈数" } },
             { "rm.weather", new[] { "Weather", "天气" } },
             { "rm.w.dry", new[] { "Dry", "晴天" } },
@@ -1907,132 +1668,124 @@ namespace Gt5Launcher
             { "rm.s.grid", new[] { "Grid start", "发车格起步" } },
             { "rm.s.rolling", new[] { "Rolling start", "滚动起步" } },
             { "rm.prize", new[] { "Prize for 1st", "冠军奖金" } },
-            { "rm.add", new[] { "Add this race", "加入这场比赛" } },
+            { "rm.add", new[] { "Add race", "添加比赛" } },
             { "rm.races", new[] { "Races", "比赛" } },
             { "rm.remove", new[] { "Remove race", "移除比赛" } },
             { "rm.cars", new[] { "Opponents' cars", "对手的车" } },
             { "rm.pick", new[] { "Pick by power", "按马力挑选" } },
             { "rm.count", new[] { "Cars", "车辆数" } },
             { "rm.grid", new[] { "You start", "你的起步位置" } },
-            { "rm.g.back", new[] { "At the back", "最后" } },
-            { "rm.g.middle", new[] { "In the middle", "中间" } },
-            { "rm.g.front", new[] { "At the front", "最前" } },
-            { "rm.maxpower", new[] { "Most power (PS)", "最大马力 (PS)" } },
-            { "rm.maxpp", new[] { "Most PP", "最高 PP" } },
+            { "rm.g.back", new[] { "Last", "最后" } },
+            { "rm.g.middle", new[] { "Middle", "中间" } },
+            { "rm.g.front", new[] { "First", "最前" } },
+            { "rm.maxpower", new[] { "Max power (PS)", "最大功率（PS）" } },
+            { "rm.maxpp", new[] { "Max PP", "最大 PP" } },
             { "rm.tyres", new[] { "Softest tyres", "最软轮胎" } },
             { "rm.any", new[] { "Any", "不限" } },
             { "rm.drive", new[] { "Drive", "驱动方式" } },
-            { "rm.rules.help", new[] { "0 = no limit. These are the rules for your car. A PP limit needs game version 2.00 or later: on 1.00 use the power limit.",
-                                       "0 = 不限。这些是对你的车的规则。PP 限制需要游戏版本 2.00 或更高：1.00 版请使用马力限制。" } },
-            { "rm.place", new[] { "Takes the place of", "替换" } },
+            { "rm.rules.help", new[] { "For your car. 0: no limit. PP needs game 2.00 or later.", "针对你的车辆。0：不限。PP 需要游戏 2.00 或更高版本。" } },
+            { "rm.place", new[] { "Replaces", "替换" } },
             { "rm.placeline", new[] { "Place {0}, level {1}: {2}", "位置 {0}，等级 {1}：{2}" } },
             { "rm.champ", new[] { "championship", "锦标赛" } },
-            { "rm.install", new[] { "Put it in the game", "放进游戏" } },
+            { "rm.install", new[] { "Add to A-Spec", "加入 A-Spec" } },
             { "rm.mygame", new[] { "Add to My Game", "加入 My Game" } },
-            { "rm.code", new[] { "Copy race code", "复制比赛代码" } },
-            { "rm.paste", new[] { "Open a race code", "打开比赛代码" } },
-            { "rm.save", new[] { "Save as a file...", "保存为文件..." } },
-            { "rm.load", new[] { "Open a file...", "打开文件..." } },
+            { "rm.code", new[] { "Copy code", "复制代码" } },
+            { "rm.paste", new[] { "Paste code", "粘贴代码" } },
+            { "rm.save", new[] { "Save file...", "保存文件..." } },
+            { "rm.load", new[] { "Open file...", "打开文件..." } },
             { "rm.filter", new[] { "GT5 race", "GT5 比赛" } },
-            { "rm.wait", new[] { "Reading the tracks, places and cars of your game...", "正在读取你游戏中的赛道、赛事位置和车辆..." } },
+            { "rm.wait", new[] { "Reading your game...", "正在读取你的游戏..." } },
             { "rm.working", new[] { "Working...", "处理中..." } },
             { "rm.fail", new[] { "That didn't work: {0}", "没有成功：{0}" } },
             { "rm.six", new[] { "Six races at most.", "最多六场比赛。" } },
-            { "rm.nocars", new[] { "The game hasn't written its car list yet: start the game once, then open this again.", "游戏还没有写出它的车辆列表：请先启动一次游戏，然后再打开这里。" } },
-            { "rm.nopick", new[] { "No car with a known power figure fits these limits. Type the cars' labels in the box instead.", "没有已知马力的车辆符合这些限制。请直接在框中输入车辆标签。" } },
+            { "rm.nocars", new[] { "No car list yet: start the game once.", "还没有车辆列表：请先启动一次游戏。" } },
+            { "rm.nopick", new[] { "No car fits these limits. Type car labels instead.", "没有符合限制的车辆。请直接输入车辆标签。" } },
             { "rm.noraces", new[] { "Add a race first.", "请先加入一场比赛。" } },
-            { "rm.installed", new[] { "Saved as the mod {0} in place {1}. It is in the game from the next start.", "已保存为模组 {0}，位于位置 {1}。下次启动游戏时生效。" } },
-            { "rm.added", new[] { "Added to My Game: {0}. It is in the game from the next start.", "已加入 My Game：{0}。下次启动游戏时生效。" } },
-            { "rm.copied", new[] { "The race code is copied: paste it to a friend.", "比赛代码已复制：粘贴给朋友即可。" } },
-            { "rm.nocode", new[] { "Copy a race code (it starts with GT5R-) first, then press this.", "请先复制一个比赛代码（以 GT5R- 开头），然后再按这里。" } },
+            { "rm.installed", new[] { "Saved as the mod {0}, in place {1}.", "已保存为模组 {0}，位于位置 {1}。" } },
+            { "rm.added", new[] { "Added to My Game: {0}.", "已加入 My Game：{0}。" } },
+            { "rm.copied", new[] { "Code copied.", "代码已复制。" } },
+            { "rm.nocode", new[] { "Copy a race code (GT5R-...) first.", "请先复制比赛代码（GT5R-...）。" } },
             { "rm.saved", new[] { "Saved: {0}", "已保存：{0}" } },
-            { "rm.opened", new[] { "Opened. Change what you like, then put it in the game.", "已打开。按你的想法修改，然后放进游戏。" } },
+            { "rm.opened", new[] { "Opened.", "已打开。" } },
             { "rm.nlaps", new[] { "{0} laps", "{0} 圈" } },
             { "rm.nmin", new[] { "{0} minutes", "{0} 分钟" } },
             { "sea.title", new[] { "Seasonal Events", "季节赛事" } },
-            { "sea.intro", new[] { "Gran Turismo 5's Seasonal Events ended when its servers closed. These packs bring back their rules and prize money: one pack a week (marked *), and any of them whenever you like. Putting a pack in the game takes the place of A-Spec events at your level (with the GT5 Master Mod: new My Game events); taking it out brings them back. Your results stay on this PC. Win every race of a pack for its prize car.",
-                                   "GT5 的季节赛事在服务器关闭后就结束了。这些赛事包带回了它们的规则和奖金：每周一个（标有 *），其余的也随时可以玩。把一个赛事包放进游戏会替换你等级范围内的 A-Spec 赛事（装有 GT5 Master Mod 时：作为新的 My Game 赛事）；拿出来后原来的赛事就会回来。你的成绩保存在这台电脑上。赢下一个赛事包的所有比赛即可获得奖励车。" } },
+            { "sea.intro", new[] { "Old Seasonal Events, one pack a week (*). A pack replaces A-Spec events at your level.\nWin every race of a pack for its prize car.", "旧的季节赛事，每周一包（*）。一包会替换你等级的 A-Spec 赛事。\n赢得一包的全部比赛即可获得奖励车。" } },
             { "sea.week", new[] { "This week: {0}", "本周：{0}" } },
             { "sea.ingame", new[] { "in the game", "已在游戏中" } },
             { "sea.ran", new[] { "first ran {0}", "首次举办于 {0}" } },
-            { "sea.car", new[] { "Prize car for winning every race: {0}", "赢下所有比赛的奖励车：{0}" } },
+            { "sea.car", new[] { "Prize car: {0}", "奖励车：{0}" } },
             { "sea.nocar", new[] { "No prize car.", "没有奖励车。" } },
-            { "sea.sourcesnote", new[] { "The rules and prize money come from public lists of the original events. What the port had to choose itself is named in the pack's file.",
-                                         "规则和奖金来自原版赛事的公开资料。移植版自行决定的部分写在赛事包的文件里。" } },
             { "sea.wonmark", new[] { "won", "已赢" } },
             { "sea.best", new[] { "best lap {0}", "最快圈 {0}" } },
-            { "sea.install", new[] { "Put it in the game", "放进游戏" } },
-            { "sea.remove", new[] { "Take it out", "拿出游戏" } },
+            { "sea.install", new[] { "Add to game", "加入游戏" } },
+            { "sea.remove", new[] { "Remove", "移除" } },
             { "sea.won", new[] { "Won / not won", "已赢 / 未赢" } },
-            { "sea.claim", new[] { "Get the prize car", "领取奖励车" } },
-            { "sea.folder", new[] { "Open the packs folder", "打开赛事包文件夹" } },
-            { "sea.none", new[] { "There are no packs in GT5\\seasonal.", "GT5\\seasonal 中没有赛事包。" } },
-            { "sea.done.install", new[] { "It is in the game from the next start.", "下次启动游戏时生效。" } },
-            { "sea.done.remove", new[] { "Taken out: the game's own events are back from the next start.", "已拿出：下次启动游戏时恢复游戏原来的赛事。" } },
-            { "sea.done.claim", new[] { "The prize car is in GT Mode under Gifts as a Special Car Coupon. Your save was backed up first.", "奖励车已作为特别车辆兑换券放在 GT 模式的礼物中。你的存档已事先备份。" } },
-            { "sea.claimed", new[] { "The prize car of this pack has been given.", "这个赛事包的奖励车已经领取过了。" } },
-            { "sea.pickrace", new[] { "Pick a race in the list first.", "请先在列表中选择一场比赛。" } },
+            { "sea.claim", new[] { "Get prize car", "领取奖励车" } },
+            { "sea.folder", new[] { "Open packs folder", "打开赛事包文件夹" } },
+            { "sea.none", new[] { "No packs in GT5\\seasonal.", "GT5\\seasonal 中没有赛事包。" } },
+            { "sea.done.install", new[] { "Added.", "已加入。" } },
+            { "sea.done.remove", new[] { "Removed. The game's own events are back.", "已移除。已恢复游戏原赛事。" } },
+            { "sea.done.claim", new[] { "The prize car is in GT Mode > Gifts. The save was backed up first.", "奖励车在 GT Mode > Gifts 中。已先备份存档。" } },
+            { "sea.claimed", new[] { "Prize car already given.", "奖励车已领取。" } },
+            { "sea.pickrace", new[] { "Pick a race first.", "请先选择比赛。" } },
             // [/races]
             { "ev.title", new[] { "Event changes", "赛事修改" } },
-            { "ev.intro", new[] { "Change every event of the game's career at once: A-Spec, B-Spec and the special events. A number sets the value, x2 multiplies it, +1 or -1 adds to it, and an empty box keeps the game's own. Prize money and experience are what each finishing place pays; laps are for races counted in laps. The changes take effect the next time you start the game, and with the tick off on the Mods page every event is as it always was. A single event, or other numbers of an event, can be changed by hand: MODDING.md says how.",
-                                  "一次修改游戏生涯中的所有赛事：A-Spec、B-Spec 和特别赛事。填数字是直接设定，x2 是乘以倍数，+1 或 -1 是加减，留空则保持游戏原值。奖金和经验是每个名次获得的数值；圈数只对按圈数计算的比赛有效。更改在下次启动游戏时生效；在模组页面取消勾选后，所有赛事恢复原样。单个赛事或赛事的其他数值可以手动修改，详见 MODDING.md。" } },
+            { "ev.intro", new[] { "5000 = set, x2 = multiply, +1 = add. Empty: original.", "5000 = 设定，x2 = 相乘，+1 = 相加。留空：原值。" } },
             { "ev.prize", new[] { "Prize money", "奖金" } },
             { "ev.exp", new[] { "Experience", "经验" } },
             { "ev.laps", new[] { "Laps", "圈数" } },
-            { "ev.saved.none", new[] { "Saved with no changes: every event is the game's own.", "已保存，没有任何修改：所有赛事保持游戏原样。" } },
-            { "ev.start", new[] { "Start of A-Spec races", "A-Spec 比赛的起步" } },
-            { "ev.start.game", new[] { "As the game has it", "保持游戏原样" } },
+            { "ev.saved.none", new[] { "Saved without changes.", "已保存，无更改。" } },
+            { "ev.start", new[] { "A-Spec start", "A-Spec 起步" } },
+            { "ev.start.game", new[] { "Original", "原版" } },
             { "ev.start.grid", new[] { "Grid start", "发车格起步" } },
             { "ev.start.rolling", new[] { "Rolling start", "滚动起步" } },
-            { "ev.start.help", new[] { "The start changes only A-Spec races that start on the grid or rolling; licences, special events and endurance races keep their own.", "起步方式只改变原本为发车格或滚动起步的 A-Spec 比赛；驾照、特殊赛事和耐力赛保持原样。" } },
+            { "ev.start.help", new[] { "Not licences, special events or endurance races.", "不含执照、特殊赛事和耐力赛。" } },
             { "car.open", new[] { "Career...", "生涯..." } },
             { "car.title", new[] { "Career", "生涯" } },
-            { "car.intro", new[] { "The career, outside the game. A change backs the whole save up first and is made only with the game closed.", "在游戏之外处理生涯。每次修改前都会先备份整个存档，并且只在游戏关闭时进行。" } },
+            { "car.intro", new[] { "The save is backed up first. Close the game.", "会先备份存档。请关闭游戏。" } },
             { "car.gifts", new[] { "Gifts", "礼物" } },
-            { "car.paint", new[] { "Paint items are not used up", "涂装道具不会用完" } },
-            { "car.paint.help", new[] { "A paint item stays in Gifts after you paint a car with it. This is kept in the save; untick it to have them used up again. While it is on, throwing a paint item away in the game does nothing either: take it out in Garage and gifts.", "用涂装道具给车上漆后，道具仍留在礼物中。此设置保存在存档里；取消勾选即可恢复为用完即消失。开启期间，在游戏中丢弃涂装道具也不会生效：请在“车库与礼物”中移除。" } },
+            { "car.paint", new[] { "Unlimited paint items", "油漆道具无限使用" } },
             { "car.lot", new[] { "Used car lot", "二手车行" } },
-            { "car.lot.help", new[] { "The cars the used car lot has today and on the next days, worked out from your save. Look for: words of a car's name, with commas between.", "根据你的存档推算出二手车行今天和之后几天的车辆。查找：车名中的词，用逗号分隔。" } },
+            { "car.lot.help", new[] { "Look for: words of car names, with commas.", "查找：车名中的词，用逗号分隔。" } },
             { "car.days", new[] { "Days", "天数" } },
             { "car.look", new[] { "Look for", "查找" } },
             { "car.show", new[] { "Show", "显示" } },
-            { "car.next", new[] { "Move on one day...", "前进一天..." } },
+            { "car.next", new[] { "Next day...", "下一天..." } },
             { "car.col.day", new[] { "Day", "日期" } },
             { "car.col.car", new[] { "Car", "车辆" } },
             { "car.col.km", new[] { "km", "公里" } },
             { "car.col.price", new[] { "Price", "价格" } },
             { "car.today", new[] { "Today", "今天" } },
-            { "car.inday", new[] { "In {0} day(s)", "{0} 天后" } },
+            { "car.inday", new[] { "In {0} days", "{0} 天后" } },
             { "car.sold", new[] { "Bought", "已购买" } },
-            { "car.none", new[] { "None of those cars on these days.", "这些天里没有这些车。" } },
-            { "car.lot.2xx", new[] { "This save is of an updated game (2.xx): the list is worked out from the game's code and has not been checked against such a save yet.", "此存档来自更新后的游戏（2.xx）：列表根据游戏代码推算，尚未用这类存档核对过。" } },
-            { "car.next.ask", new[] { "Move the game's day on by one? The used car lot changes 6 of its 30 cars, as after a race. Nothing else in the save changes.", "将游戏日期前进一天？二手车行的 30 辆车中有 6 辆会更换，就像一场比赛之后那样。存档中的其他内容不变。" } },
-            { "ev.opp", new[] { "Opponents' skill", "对手水平" } },
+            { "car.none", new[] { "None on these days.", "这些天没有。" } },
+            { "car.lot.2xx", new[] { "On 2.xx this list is calculated, not checked.", "2.xx 的列表为计算值，未经核对。" } },
+            { "car.next.ask", new[] { "Go to the next day? 6 of the 30 used cars change.", "进入下一天？30 辆二手车中有 6 辆会更换。" } },
+            { "ev.opp", new[] { "Opponent skill", "对手水平" } },
             { "ev.catch", new[] { "Catch-up", "追赶" } },
-            { "ev.opp.help", new[] { "Opponents' skill: the computer drivers' skill in every event (most have 100; x0.8 is a fifth less). Catch-up: the game's own rubber band, which keeps the field together (0 = none, as some of its own events have). How much either changes a race has not been tried yet.", "对手水平：每项赛事中电脑车手的水平（大多数为 100；x0.8 即减少五分之一）。追赶：游戏自带的“橡皮筋”机制，让车队保持接近（0 = 不使用，游戏自己的部分赛事就是如此）。两者在比赛中的实际效果尚未测试。" } },
-            { "car.shuf", new[] { "Shuffled career", "随机生涯" } },
-            { "car.shuf.help", new[] { "The A-Spec and B-Spec events change places, among places with the same number of races and a required level at most a few levels apart. Every event keeps its own rules and is there once, so the career can still be finished. The same number gives the same career. Results stay with the places, so it suits a new career best.", "A-Spec 与 B-Spec 赛事互换位置，只在比赛场数相同、要求等级相近的位置之间互换。每项赛事保留自己的规则且只出现一次，因此生涯仍可完成。相同的数字得到相同的生涯。成绩留在原来的位置上，因此最适合在新生涯中使用。" } },
+            { "ev.opp.help", new[] { "Skill: most events have 100. Catch-up 0: none.", "水平：多数赛事为 100。追赶 0：无。" } },
+            { "car.shuf", new[] { "Shuffle career", "打乱生涯" } },
+            { "car.shuf.help", new[] { "Swaps A-Spec and B-Spec events. Same number, same order.", "互换 A-Spec 和 B-Spec 赛事。编号相同则顺序相同。" } },
             { "car.seed", new[] { "Number", "数字" } },
-            { "car.shuf.cars", new[] { "Shuffle the prize cars too", "奖励车辆也随机" } },
-            { "car.shuf.go", new[] { "Make the shuffled career", "生成随机生涯" } },
-            { "car.shuf.done", new[] { "Saved as the mod shuffled-career: it takes effect the next time you start the game. The Mods page turns it off.", "已保存为模组 shuffled-career：下次启动游戏时生效。可在模组页面关闭。" } },
-            { "car.shuf.done.cars", new[] { "Saved as the mod shuffled-career, and the prize cars shuffled. The save as it was is in {0}.", "已保存为模组 shuffled-career，奖励车辆也已随机。原存档保存在 {0}。" } },
+            { "car.shuf.cars", new[] { "Prize cars too", "包括奖励车" } },
+            { "car.shuf.go", new[] { "Shuffle", "打乱" } },
+            { "car.shuf.done", new[] { "Saved as the mod shuffled-career.", "已保存为模组 shuffled-career。" } },
+            { "car.shuf.done.cars", new[] { "Saved as the mod shuffled-career, prize cars too. The old save is in {0}.", "已保存为模组 shuffled-career，包括奖励车。旧存档在 {0}。" } },
             { "car.ngp", new[] { "New Game+", "新游戏+" } },
-            { "car.ngp.help", new[] { "A new career that keeps your garage, gifts and credits: every A-Spec, B-Spec and special event back to not done, and their prizes to be won again.", "保留车库、礼物和积分的新生涯：所有 A-Spec、B-Spec 和特殊赛事恢复为未完成，奖品可以再次赢取。" } },
+            { "car.ngp.help", new[] { "All events back to not done. Garage, gifts and credits stay.", "所有赛事恢复为未完成。车库、礼物和积分保留。" } },
             { "car.ngp.lic", new[] { "Licences too", "驾照也重置" } },
             { "car.ngp.lv", new[] { "Levels back to 0", "等级归零" } },
-            { "car.ngp.go", new[] { "Start a new career...", "开始新生涯..." } },
-            { "car.ngp.ask", new[] { "Start a new career? Every event goes back to not done. The garage, the gifts and the credits stay. The save is backed up first.", "开始新生涯？所有赛事都将恢复为未完成。车库、礼物和积分保持不变。会先备份存档。" } },
-            { "car.horn", new[] { "Horn No.", "喇叭编号" } },
-            { "car.horn.go", new[] { "Put in Gifts", "放入礼物" } },
-            { "car.horn.help", new[] { "One of the game's own horns (1 to 278) as a horn item in Gifts. In GT Mode, with the car you want it on as your car, pick it in Gifts: the game plays it, then fits it.", "将游戏自带的一种喇叭（1 至 278）作为喇叭道具放入礼物。在 GT 模式中，把想装喇叭的车设为当前车辆，然后在礼物中选择它：游戏会先播放，再安装。" } },
-            { "car.horn.bad", new[] { "The horn's number is a whole number from 1 to 278.", "喇叭编号必须是 1 至 278 之间的整数。" } },
+            { "car.ngp.go", new[] { "Start New Game+...", "开始 New Game+..." } },
+            { "car.ngp.ask", new[] { "Set every event back to not done? Garage, gifts and credits stay. The save is backed up first.", "把所有赛事恢复为未完成？车库、礼物和积分保留。会先备份存档。" } },
+            { "car.horn", new[] { "Horn (1-278)", "喇叭（1-278）" } },
+            { "car.horn.go", new[] { "Add to Gifts", "加入 Gifts" } },
+            { "car.horn.help", new[] { "In GT Mode, pick it in Gifts to fit it.", "在 GT Mode 的 Gifts 中选择即可安装。" } },
+            { "car.horn.bad", new[] { "The horn is a number from 1 to 278.", "喇叭编号为 1 到 278。" } },
             { "cs.title", new[] { "Car stats", "车辆参数" } },
-            { "cs.intro", new[] { "Change a car's numbers. A number sets the value, x1.5 multiplies it, +20 or -20 adds to it, and an empty box keeps the game's value. Weight is in kg, power in PS (1 PS is 0.986 hp), torque in kgfm, the rev limit in rpm, drag as the Cd figure (for example 0.30), front weight as the share of the weight on the front wheels, and the price in credits. The car * is every car that has no line of its own. The changes take effect the next time you start the game. While this is on, your name ends in -mod in LAN play and online parties.",
-                                  "修改车辆的数值。填数字即设为该值，x1.5 表示乘以 1.5，+20 或 -20 表示加减，留空则保持游戏原值。重量单位为 kg，马力为 PS（1 PS 约等于 0.986 hp），扭矩为 kgfm，转速上限为 rpm，风阻填 Cd 值（例如 0.30），前轴配重为前轮承担的重量比例，价格为游戏内的 Cr.。车辆 * 代表所有没有单独一行的车辆。更改在下次启动游戏时生效。开启期间，你在局域网对战和在线派对中的名字会以 -mod 结尾。" } },
+            { "cs.intro", new[] { "300 = set, x1.5 = multiply, +20 = add. Empty: original. Car *: all others.\nOnline, your name ends in -mod.", "300 = 设定，x1.5 = 相乘，+20 = 相加。留空：原值。车辆 *：其他所有车辆。\n在线时名字以 -mod 结尾。" } },
             { "cs.car", new[] { "Car", "车辆" } },
-            { "cs.nolist", new[] { "The list of cars shows here after you save, start the game and reach a car screen once (GT Mode's cars, or a race), then quit and open this window again. Until then, type a car's label (for example _500_f_68).",
-                                   "保存设置、启动游戏并进入一次车辆画面（GT 模式的车辆或一场比赛），然后退出游戏并重新打开此窗口，这里就会显示车辆列表。在此之前，请输入车辆的标签（例如 _500_f_68）。" } },
+            { "cs.nolist", new[] { "No car list yet: save here, start the game and open GT Mode's cars. Until then, type a label (_500_f_68).", "还没有车辆列表：先在此保存，启动游戏并打开 GT Mode 的车辆。在此之前请输入标签（_500_f_68）。" } },
             { "cs.weight", new[] { "Weight (kg)", "重量 (kg)" } },
             { "cs.power", new[] { "Power (PS)", "马力 (PS)" } },
             { "cs.torque", new[] { "Torque (kgfm)", "扭矩 (kgfm)" } },
@@ -2041,465 +1794,412 @@ namespace Gt5Launcher
             { "cs.frontw", new[] { "Front weight (%)", "前轴配重 (%)" } },
             { "cs.price", new[] { "Price (Cr.)", "价格 (Cr.)" } },
             { "cs.finaldrive", new[] { "Final gear", "最终传动比" } },
-            { "cs.gearmax", new[] { "Max Speed up to (km/h)", "最高速度上限 (km/h)" } },
-            { "cs.intro.gear", new[] { "Final gear is the final gear ratio the car starts with, for example 3.500: a smaller number gives longer gears and a higher top speed. It goes to every gearbox of the car, and the tuning screen's range grows to take it in. Max Speed up to is the top of the Max Speed setting of a customizable gearbox, in km/h.",
-                                       "最终传动比是车辆初始的最终齿轮比，例如 3.500：数值越小，齿比越长，极速越高。它会应用到该车的每一个变速箱，调校画面的可调范围也会随之扩大。最高速度上限是可调式变速箱“最高速度”设定的上限，单位为 km/h。" } },
+            { "cs.gearmax", new[] { "Top of Max Speed (km/h)", "Max Speed 上限（km/h）" } },
+            { "cs.intro.gear", new[] { "Final gear: lower is a higher top speed.", "最终传动比：越低极速越高。" } },
             { "cs.add", new[] { "Add or change", "添加或修改" } },
             { "cs.remove", new[] { "Remove car", "移除车辆" } },
             { "cs.save", new[] { "Save", "保存" } },
             { "cs.pick", new[] { "Pick a car first.", "请先选择一辆车。" } },
-            { "cs.unknown", new[] { "\"{0}\" is not in this game's list of cars.", "“{0}”不在本游戏的车辆列表中。" } },
-            { "cs.bad", new[] { "\"{0}\" is not a number, x1.5 or +20.", "“{0}”不是数字、x1.5 或 +20 这样的写法。" } },
+            { "cs.unknown", new[] { "\"{0}\" isn't in the car list.", "“{0}”不在车辆列表中。" } },
+            { "cs.bad", new[] { "\"{0}\" isn't a number, x1.5 or +20.", "“{0}”不是数字、x1.5 或 +20。" } },
             { "cs.empty", new[] { "Fill in at least one box.", "请至少填写一项。" } },
-            { "cs.added", new[] { "{0} is in the list. Save to keep it.", "{0} 已加入列表。点保存以保留。" } },
-            { "cs.saved", new[] { "Saved. The changes take effect the next time you start the game.", "已保存。更改在下次启动游戏时生效。" } },
-            { "cs.saved.none", new[] { "Saved with no cars. Start the game once and the list of cars shows here.", "已保存（没有车辆）。启动一次游戏后，这里会显示车辆列表。" } },
+            { "cs.added", new[] { "{0} added. Not saved yet.", "已添加 {0}。尚未保存。" } },
+            { "cs.saved", new[] { "Saved.", "已保存。" } },
+            { "cs.saved.none", new[] { "Saved without cars.", "已保存，无车辆。" } },
             // Engine swap (Mods page): EngineSwapForm, GT5\mods\engine-swap
             { "mods.engineswap", new[] { "Engine swap...", "引擎换装..." } },
             { "mod.engine-swap", new[] { "Engine swaps", "引擎换装" } },
             { "es.title", new[] { "Engine swap", "引擎换装" } },
-            { "es.intro", new[] { "Give a car the engine of another car: its power and torque curve, its rev limit, the figures the game shows and its engine sound. The gearbox, the drivetrain and the weight stay the car's own; give a new weight below if you like. Every copy of the car changes: yours, the dealers' and the computer's. The figures here are the game's own, before any other mod. The swaps take effect the next time you start the game, and with the tick off on the Mods page every car is as it always was. Share them with the Share... button of the mod's row. While this is on, your name ends in -mod in LAN play and online parties. On Windows, with Europe 1.00 and 2.11 and the American 2.11.",
-                                  "把另一辆车的引擎装到这辆车上：包括它的马力和扭矩曲线、转速上限、游戏中显示的数据以及引擎声音。变速箱、驱动方式和重量保持这辆车原有的；如有需要，可在下面填写新的重量。这辆车的所有副本都会改变：你的、车行的和电脑对手的。这里的数据是游戏原值，不含其他模组的修改。更改在下次启动游戏时生效；在模组页面取消勾选后，所有车辆恢复原样。可以用该模组一行的“分享...”按钮分享。开启期间，你在局域网对战和在线派对中的名字会以 -mod 结尾。适用于 Windows 上的欧版 1.00 和 2.11 以及美版 2.11。" } },
+            { "es.intro", new[] { "Every copy of the car changes, AI cars too. Gearbox and drivetrain stay.\nOnline, your name ends in -mod.", "该车型全部更改，包括电脑车。变速箱和传动系统不变。\n在线时名字以 -mod 结尾。" } },
             { "es.car", new[] { "Car", "车辆" } },
             { "es.donor", new[] { "Engine from", "引擎来自" } },
-            { "es.nolist", new[] { "The list of cars and their figures show here after you save, start the game and reach a car screen once (GT Mode's cars, or a race), then quit and open this window again. Until then, type the cars' labels (for example _180sx_x_96).",
-                                   "保存设置、启动游戏并进入一次车辆画面（GT 模式的车辆或一场比赛），然后退出游戏并重新打开此窗口，这里就会显示车辆列表和数据。在此之前，请输入车辆的标签（例如 _180sx_x_96）。" } },
-            { "es.ownsound", new[] { "Keep this car's own engine sound", "保留这辆车原有的引擎声音" } },
+            { "es.nolist", new[] { "No car list yet: save here, start the game and open GT Mode's cars. Until then, type labels (_180sx_x_96).", "还没有车辆列表：先在此保存，启动游戏并打开 GT Mode 的车辆。在此之前请输入标签（_180sx_x_96）。" } },
+            { "es.ownsound", new[] { "Keep the car's own sound", "保留原车声音" } },
             { "es.weight", new[] { "New weight (kg)", "新重量 (kg)" } },
-            { "es.weight.help", new[] { "Empty keeps the car's own weight.", "留空则保持这辆车原有的重量。" } },
+            { "es.weight.help", new[] { "Empty: unchanged.", "留空：不变。" } },
             { "es.col.car", new[] { "This car", "这辆车" } },
-            { "es.col.donor", new[] { "The engine's car", "引擎来源车辆" } },
-            { "es.col.after", new[] { "With the swap", "换装之后" } },
+            { "es.col.donor", new[] { "Engine's car", "引擎来源车" } },
+            { "es.col.after", new[] { "After the swap", "更换后" } },
             { "es.sound", new[] { "Engine sound", "引擎声音" } },
-            { "es.sound.own", new[] { "Its own", "原有的" } },
-            { "es.sound.donor", new[] { "The engine's car's", "引擎来源车辆的" } },
+            { "es.sound.own", new[] { "Own", "自身" } },
+            { "es.sound.donor", new[] { "The engine's", "引擎的" } },
             { "es.ppt", new[] { "PS per tonne", "每吨马力 (PS)" } },
             { "es.drive", new[] { "Drive", "驱动方式" } },
             { "es.soundno", new[] { "Engine sound number", "引擎声音编号" } },
-            { "es.same", new[] { "A car can't take its own engine: pick another car.", "车辆不能换装自己的引擎：请选择另一辆车。" } },
-            { "es.badweight", new[] { "\"{0}\" is not a weight in kg.", "“{0}”不是以 kg 为单位的重量。" } },
-            { "es.empty", new[] { "Pick the car the engine comes from, or give a weight.", "请选择引擎来源车辆，或填写重量。" } },
-            { "es.saved.none", new[] { "Saved with no swaps. Start the game once and the list of cars shows here.", "已保存（没有换装）。启动一次游戏后，这里会显示车辆列表。" } },
-            { "mods.rpcs3", new[] { "Add patches from RPCS3...", "从 RPCS3 添加补丁..." } },
-            { "mods.rebuild", new[] { "Build the game again", "重新构建游戏" } },
-            { "mods.rpcs3.help", new[] { "RPCS3's community patches for this copy of the game, the ones that can work in this port. The list comes from rpcs3.net when you ask for it.", "RPCS3 社区为这份游戏制作的补丁中，能在本移植版中使用的那些。列表在你请求时从 rpcs3.net 获取。" } },
+            { "es.same", new[] { "Pick another car: that is its own engine.", "请选择其他车辆：那是它自己的引擎。" } },
+            { "es.badweight", new[] { "\"{0}\" isn't a weight in kg.", "“{0}”不是以 kg 表示的重量。" } },
+            { "es.empty", new[] { "Pick an engine's car or give a weight.", "请选择引擎来源车或填写重量。" } },
+            { "es.saved.none", new[] { "Saved without swaps.", "已保存，无更换。" } },
+            { "mods.rpcs3", new[] { "RPCS3 patches...", "RPCS3 补丁..." } },
+            { "mods.rebuild", new[] { "Rebuild game...", "重新构建游戏..." } },
             { "mods.mm.on", new[] { "Installed: {0}", "已安装：{0}" } },
-            { "mods.mm.off", new[] { "Not installed. It brings back unused tracks and adds LAN Battle, among other things, for the game at version 2.11.", "未安装。它为 2.11 版游戏恢复未使用的赛道并加入局域网对战等内容。" } },
+            { "mods.mm.off", new[] { "Extra tracks and LAN Battle. For game 2.11.", "额外赛道和 LAN Battle。适用于游戏 2.11。" } },
             { "mods.mm.open", new[] { "GT5 Master Mod...", "GT5 Master Mod..." } },
-            { "mods.file.add", new[] { "Install a mod for the game's files (.zip)...", "安装游戏文件模组（.zip）..." } },
-            { "mods.file.remove", new[] { "Remove the installed mod", "移除已安装的模组" } },
-            { "mods.file.help", new[] { "Mods for the game's files replace files in the game's update data, one mod at a time. The Master Mod is one of them.", "游戏文件模组会替换游戏更新数据中的文件，一次只能装一个。Master Mod 就是其中之一。" } },
+            { "mods.file.add", new[] { "Add game file mod (.zip)...", "添加游戏文件模组（.zip）..." } },
+            { "mods.file.remove", new[] { "Remove game file mod", "移除游戏文件模组" } },
             // The Master Mod's Debug Cam add-on (install_mod.ps1 -Addon), a tick shown only when it can be used.
             { "mods.dcam", new[] { "Debug Cam add-on", "Debug Cam 附加组件" } },
-            { "mods.dcam.help", new[] { "Part of the Master Mod, off unless ticked: in Photo Mode during a replay, a free debug camera takes the place of the walking camera. Takes effect the next time you start the game; untick to put the Master Mod's own files back.",
-                                        "Master Mod 的一部分，勾选后才会开启：在回放的照片模式中，自由的调试镜头会取代步行镜头。下次启动游戏时生效；取消勾选即可恢复 Master Mod 原本的文件。" } },
             { "dcam.title", new[] { "Turning on the Debug Cam add-on", "正在开启 Debug Cam 附加组件" } },
             { "dcam.rtitle", new[] { "Turning off the Debug Cam add-on", "正在关闭 Debug Cam 附加组件" } },
-            { "dcam.on", new[] { "The Debug Cam add-on is on from the next start of the game.", "Debug Cam 附加组件将在下次启动游戏时开启。" } },
-            { "dcam.off", new[] { "The Debug Cam add-on is off: the Master Mod's own files are back.", "Debug Cam 附加组件已关闭：Master Mod 原本的文件已恢复。" } },
-            { "dcam.fail", new[] { "The Debug Cam add-on wasn't changed. The log says why.", "Debug Cam 附加组件未更改。详情见日志。" } },
+            { "dcam.on", new[] { "Debug Cam add-on on.", "Debug Cam 附加组件已开启。" } },
+            { "dcam.off", new[] { "Debug Cam add-on off.", "Debug Cam 附加组件已关闭。" } },
+            { "dcam.fail", new[] { "Debug Cam add-on not changed. See the log.", "Debug Cam 附加组件未更改。请查看日志。" } },
             // Lunard's GT5 Sound mod (install_mod.ps1 with its zip, then -Addon GT5_Sound_mod): a tick once it is here, else two buttons.
             { "mods.gsm", new[] { "GT5 Sound mod", "GT5 Sound mod" } },
-            { "mods.gsm.help", new[] { "By Lunard: new engine sounds for most cars, and other music in some shops and menus. Takes effect the next time you start the game; untick to put the Master Mod's own files back. It and the Debug Cam add-on can't be on at the same time.",
-                                       "作者 Lunard：为大多数车辆提供新的引擎声，并在部分商店和菜单中使用不同的音乐。下次启动游戏时生效；取消勾选即可恢复 Master Mod 原本的文件。它与 Debug Cam 附加组件不能同时开启。" } },
-            { "mods.gsm.get", new[] { "Get the GT5 Sound mod...", "获取 GT5 Sound mod..." } },
-            { "mods.gsm.zip", new[] { "Install the Sound mod's zip...", "安装 Sound mod 的 zip..." } },
-            { "mods.gsm.none", new[] { "The GT5 Sound mod by Lunard goes on top of the Master Mod: new engine sounds for most cars, and other music in some shops and menus. Download its zip from GTPlanet (3.1 GB), then choose it here as it is, without unpacking it.",
-                                       "Lunard 的 GT5 Sound mod 安装在 Master Mod 之上：为大多数车辆提供新的引擎声，并在部分商店和菜单中使用不同的音乐。从 GTPlanet 下载它的 zip（3.1 GB），然后直接在这里选择，无需解压。" } },
+            { "mods.gsm.get", new[] { "Get it (3.1 GB)...", "获取（3.1 GB）..." } },
+            { "mods.gsm.zip", new[] { "Add its zip...", "添加其 zip..." } },
             // [sndorig] Original sounds (OriginalSoundsForm): cars that keep the game's own engine sound with the Sound mod on.
             { "os.button", new[] { "Original sounds...", "原版声音..." } },
             { "os.title", new[] { "Original sounds", "原版声音" } },
-            { "os.intro", new[] { "Tick the cars that should keep the game's own engine sound while the GT5 Sound mod is on. The game keeps a copy of those sounds the next time it starts with the Sound mod off: after you save, untick the GT5 Sound mod on the Mods page, start the game once until its menu shows, close it and tick the Sound mod again. Cars that share an engine sound change together. Only engine sounds: the Sound mod's other sounds stay. This has not been tried in a game yet; if a car sounds wrong, untick it here.",
-                                     "勾选在开启 GT5 Sound mod 时仍使用游戏原版引擎声的车辆。游戏会在下一次关闭 Sound mod 启动时保存这些声音的副本：保存后，在模组页面取消勾选 GT5 Sound mod，启动一次游戏直到出现菜单，关闭游戏，然后重新勾选 Sound mod。共用同一引擎声的车辆会一起改变。仅限引擎声：Sound mod 的其他声音保持不变。此功能尚未在游戏中试过；如果某辆车声音不对，请在这里取消勾选。" } },
-            { "os.nolist", new[] { "The list of cars shows here after the game has been started once and reached a car screen (GT Mode's cars, or a race). Close this window, do that, and open it again.",
-                                      "启动一次游戏并进入过车辆画面（GT 模式的车辆或一场比赛）后，这里才会显示车辆列表。请关闭此窗口，完成上述操作后再打开。" } },
+            { "os.intro", new[] { "Ticked cars keep their original engine sound.\nTheir sounds are copied at a game start with the Sound mod off.", "勾选的车辆保留原版引擎声。\n在关闭 Sound mod 启动游戏时会复制其声音。" } },
+            { "os.nolist", new[] { "No car list yet: start the game once and open GT Mode's cars.", "还没有车辆列表：请启动一次游戏并打开 GT Mode 的车辆。" } },
             { "os.find", new[] { "Find:", "查找：" } },
             { "os.col.shared", new[] { "Same sound", "相同声音" } },
-            { "os.col.kept", new[] { "Kept", "已保存" } },
-            { "os.shared", new[] { "{0} other car(s)", "另有 {0} 辆" } },
-            { "os.kept.yes", new[] { "Kept", "已保存" } },
+            { "os.col.kept", new[] { "Copied", "已复制" } },
+            { "os.shared", new[] { "{0} other cars", "另外 {0} 辆" } },
+            { "os.kept.yes", new[] { "Yes", "是" } },
             { "os.kept.no", new[] { "Not yet", "尚未" } },
-            { "os.state", new[] { "{0} car(s) ticked, {1} engine sound(s), {2} kept so far.", "已勾选 {0} 辆车，{1} 个引擎声，已保存 {2} 个。" } },
+            { "os.state", new[] { "{0} cars ticked, {1} sounds, {2} copied", "已勾选 {0} 辆，{1} 种声音，已复制 {2}" } },
             { "gsm.title", new[] { "Turning on the GT5 Sound mod", "正在开启 GT5 Sound mod" } },
             { "gsm.rtitle", new[] { "Turning off the GT5 Sound mod", "正在关闭 GT5 Sound mod" } },
-            { "gsm.on", new[] { "The GT5 Sound mod is on from the next start of the game.", "GT5 Sound mod 将在下次启动游戏时开启。" } },
-            { "gsm.off", new[] { "The GT5 Sound mod is off: the Master Mod's own files are back.", "GT5 Sound mod 已关闭：Master Mod 原本的文件已恢复。" } },
-            { "gsm.fail", new[] { "The GT5 Sound mod wasn't changed. The log says why.", "GT5 Sound mod 未更改。详情见日志。" } },
+            { "gsm.on", new[] { "GT5 Sound mod on.", "GT5 Sound mod 已开启。" } },
+            { "gsm.off", new[] { "GT5 Sound mod off.", "GT5 Sound mod 已关闭。" } },
+            { "gsm.fail", new[] { "GT5 Sound mod not changed. See the log.", "GT5 Sound mod 未更改。请查看日志。" } },
             // Course Maker tracks (TracksForm): the game's own saved tracks, exported to a .zip and imported from one.
-            { "mods.tracks", new[] { "Course Maker tracks", "赛道编辑器赛道" } },
             { "mods.tracks.open", new[] { "Tracks...", "赛道..." } },
             // GT5 Course Maker (GT5CourseMaker.exe, built next to the launcher from coursemaker\): the track editor.
             { "mods.coursemaker", new[] { "Course Maker...", "赛道编辑器..." } },
-            { "mods.coursemaker.none", new[] { "GT5CourseMaker.exe isn't there yet: run Update.bat once.", "还没有 GT5CourseMaker.exe：请运行一次 Update.bat。" } },
-            { "mods.tracks.help", new[] { "Tracks made in the game's Course Maker: export one as a .zip to share it, or import one someone sent you.", "在游戏的赛道编辑器中制作的赛道：可以导出为 .zip 分享，也可以导入别人发给你的赛道。" } },
+            { "mods.coursemaker.none", new[] { "GT5CourseMaker.exe is missing: run Update.bat.", "缺少 GT5CourseMaker.exe：请运行 Update.bat。" } },
             { "trk.title", new[] { "Course Maker tracks", "赛道编辑器赛道" } },
-            { "trk.intro", new[] { "The tracks you made in the game's Course Maker. Export saves one as a .zip to share. Import adds a track from such a .zip as your next free track and puts it in the game's own track list (a copy of that list is kept first).",
-                                   "你在游戏赛道编辑器中制作的赛道。“导出”把一条赛道存为 .zip 用于分享。“导入”把这样的 .zip 中的赛道加为你的下一条空位赛道，并把它加入游戏自己的赛道列表（会先保留一份该列表的副本）。" } },
-            { "trk.test", new[] { "Import is a test feature. It has been tried in the game: an imported track showed in Arcade > My Tracks and raced (European game, 1.00). Your own tracks stay as they are.",
-                                  "导入是测试功能。已在游戏中试过：导入的赛道出现在街机模式 > 我的赛道中，并且可以比赛（欧版游戏 1.00）。你自己的赛道不会受影响。" } },
-            { "trk.busy", new[] { "Still working: the window can be closed once this is done.", "仍在处理中：完成后才能关闭此窗口。" } },
-            { "trk.none", new[] { "No tracks yet. Tracks you make in the game's Course Maker show here.", "还没有赛道。你在游戏赛道编辑器中制作的赛道会显示在这里。" } },
-            { "trk.nodata", new[] { "The game's data folder isn't there yet. Start the game once, then try again.", "游戏的数据文件夹还不存在。请先启动一次游戏，然后再试。" } },
+            { "trk.test", new[] { "Import is a test feature. Your own tracks stay.", "导入为测试功能。你自己的赛道保留。" } },
+            { "trk.busy", new[] { "Still working.", "仍在处理。" } },
+            { "trk.none", new[] { "No Course Maker tracks yet.", "还没有 Course Maker 赛道。" } },
+            { "trk.nodata", new[] { "Start the game once first.", "请先启动一次游戏。" } },
             { "trk.col.track", new[] { "Track", "赛道" } },
             { "trk.col.author", new[] { "Made by", "制作者" } },
             { "trk.col.length", new[] { "Length", "长度" } },
             { "trk.col.corners", new[] { "Corners", "弯道" } },
-            { "trk.col.inlist", new[] { "Shown in game", "游戏中显示" } },
+            { "trk.col.inlist", new[] { "In the game", "在游戏中" } },
             { "trk.listed", new[] { "yes", "是" } },
             { "trk.notlisted", new[] { "no", "否" } },
             { "trk.export", new[] { "Export...", "导出..." } },
             { "trk.import", new[] { "Import (test)...", "导入（测试）..." } },
-            { "trk.folder", new[] { "Open the folder", "打开文件夹" } },
+            { "trk.folder", new[] { "Open folder", "打开文件夹" } },
             { "trk.pick", new[] { "Pick a track first.", "请先选择一条赛道。" } },
             { "trk.working", new[] { "Working...", "处理中..." } },
             { "trk.exported", new[] { "Saved as {0}.", "已保存为 {0}。" } },
-            { "trk.imported", new[] { "Added. Start the game to see it in your track list.", "已加入。启动游戏即可在你的赛道列表中看到它。" } },
-            { "trk.noscript", new[] { "This needs the course tracks tool that comes with the install (GT5\\scripts\\course_tracks.py). Update the install, then try again.",
-                                      "这需要安装附带的赛道工具（GT5\\scripts\\course_tracks.py）。请更新安装后再试。" } },
-            { "trk.game", new[] { "Close the game first: it keeps its list of tracks while it runs.", "请先关闭游戏：游戏运行时会占用赛道列表。" } },
+            { "trk.imported", new[] { "Track added.", "赛道已添加。" } },
+            { "trk.noscript", new[] { "Update first: the tracks tool is missing.", "请先更新：缺少赛道工具。" } },
+            { "trk.game", new[] { "Close the game first.", "请先关闭游戏。" } },
             { "trk.fail", new[] { "That didn't work: {0}", "未成功：{0}" } },
-            { "mods.ghosts", new[] { "Ghost laps", "幽灵圈" } },
-            { "ghost.share", new[] { "Ghost sharing", "幽灵分享" } },
-            { "ghost.share.help", new[] { "Share your Time Trial ghost laps with a short code you can post on Discord, and add other players' ghosts to race against.",
-                                          "用一个可以发到 Discord 的短代码分享你的计时赛幽灵圈，也可以加入其他玩家的幽灵来比赛。" } },
+            { "mods.ghosts", new[] { "Sharing", "分享" } },
+            { "ghost.share", new[] { "Share ghost laps", "分享幽灵圈" } },
             { "ghost.open", new[] { "Ghosts...", "幽灵..." } },
             { "gh.title", new[] { "Ghost laps", "幽灵圈" } },
-            { "gh.intro", new[] { "Your one-lap ghosts from Time Trial. Share one to get a 6-letter code for Discord; the code works for 90 days. Sharing sends the lap (course, car, time), the driver name the game shows, when the lap was saved, and the game's title ID and version. Nothing else. To race someone else's ghost, type their code below and add it, then pick Load Ghost Replay in Time Trial on that course.",
-                                  "你在计时赛中保存的单圈幽灵。分享一个即可得到一个 6 个字母的代码，发到 Discord；代码 90 天内有效。分享会发送这一圈（赛道、车辆、时间）、游戏中显示的车手名字、这一圈的保存时间，以及游戏的标题 ID 和版本，不会发送其他内容。要和别人的幽灵比赛，在下面输入对方的代码并加入，然后在该赛道的计时赛中选择读取幽灵。" } },
+            { "gh.intro", new[] { "A code works for 90 days.\nSent: the lap, your driver name, its date and the game version.", "代码有效期 90 天。\n发送内容：圈速、你的车手名、日期和游戏版本。" } },
             { "gh.col.course", new[] { "Track", "赛道" } },
             { "gh.col.car", new[] { "Car", "车辆" } },
             { "gh.col.time", new[] { "Lap time", "单圈时间" } },
             { "gh.col.date", new[] { "Saved", "保存时间" } },
-            { "gh.none", new[] { "No ghosts yet. In Time Trial, drive a lap, then save it as a ghost from the pause menu. It shows here after that.",
-                                 "还没有幽灵。在计时赛中跑一圈，然后在暂停菜单中把它存为幽灵，之后就会显示在这里。" } },
-            { "gh.share", new[] { "Share this ghost", "分享这个幽灵" } },
+            { "gh.none", new[] { "No ghosts yet. Save a Time Trial lap as a ghost in the pause menu.", "还没有幽灵。请在计时赛的暂停菜单中保存一圈为幽灵。" } },
+            { "gh.share", new[] { "Get code", "获取代码" } },
             { "gh.sending", new[] { "Sending...", "正在发送..." } },
             { "gh.copy", new[] { "Copy for Discord", "复制到 Discord" } },
             { "gh.line", new[] { "GT5 ghost lap: {0}. Add it in the GT5 PC launcher (Mods > Ghost laps > Ghosts...) with the code {1}",
                                  "GT5 幽灵圈：{0}。在 GT5 PC 启动器中（模组 > 幽灵圈 > 幽灵...）用代码 {1} 加入" } },
-            { "gh.shared", new[] { "Shared. The code works until {0}. Copy it and post it on Discord.", "已分享。代码有效期至 {0}。复制后发到 Discord 即可。" } },
-            { "gh.shared.nodate", new[] { "Shared. Copy the code and post it on Discord.", "已分享。复制代码后发到 Discord 即可。" } },
-            { "gh.copied", new[] { "Copied. Paste it in Discord.", "已复制。粘贴到 Discord 即可。" } },
-            { "gh.add.label", new[] { "Someone's code (6 letters):", "别人的代码（6 个字母）：" } },
-            { "gh.add", new[] { "Add the ghost", "加入幽灵" } },
-            { "gh.badcode", new[] { "A ghost code is 6 letters, such as KTRWXA.", "幽灵代码是 6 个字母，例如 KTRWXA。" } },
+            { "gh.shared", new[] { "The code works until {0}.", "代码有效至 {0}。" } },
+            { "gh.shared.nodate", new[] { "The code is ready.", "代码已就绪。" } },
+            { "gh.copied", new[] { "Copied.", "已复制。" } },
+            { "gh.add.label", new[] { "Ghost code:", "幽灵代码：" } },
+            { "gh.add", new[] { "Add ghost", "添加幽灵" } },
+            { "gh.badcode", new[] { "A ghost code has 6 letters.", "幽灵代码为 6 个字母。" } },
             { "gh.fetching", new[] { "Getting the ghost...", "正在获取幽灵..." } },
-            { "gh.added", new[] { "Added. In Time Trial on that course, pick Load Ghost Replay.", "已加入。在该赛道的计时赛中选择读取幽灵。" } },
+            { "gh.added", new[] { "Added. In Time Trial on that track: Load Ghost Replay.", "已添加。在该赛道的计时赛中：Load Ghost Replay。" } },
             { "gh.pick", new[] { "Pick a ghost first.", "请先选择一个幽灵。" } },
-            { "gh.game", new[] { "Close the game first: it keeps its list of replays while it runs.", "请先关闭游戏：游戏运行时会占用回放列表。" } },
-            { "gh.noscript", new[] { "This needs the ghosts tool that comes with the install (GT5\\scripts\\ghosts.py). Update the install, then try again.",
-                                     "这需要安装附带的幽灵工具（GT5\\scripts\\ghosts.py）。请更新安装后再试。" } },
-            { "gh.export", new[] { "Save as a file...", "存为文件..." } },
-            { "gh.import", new[] { "Add from a file...", "从文件加入..." } },
+            { "gh.game", new[] { "Close the game first.", "请先关闭游戏。" } },
+            { "gh.noscript", new[] { "Update first: the ghosts tool is missing.", "请先更新：缺少幽灵工具。" } },
+            { "gh.export", new[] { "Save file...", "保存文件..." } },
+            { "gh.import", new[] { "Open file...", "打开文件..." } },
             { "gh.remove", new[] { "Remove...", "移除..." } },
-            { "gh.remove.ask", new[] { "Take the ghost \"{0}\" out of the game? A copy of its lap and of the replay list is kept.",
-                                       "要把幽灵“{0}”从游戏中移除吗？会保留这一圈和回放列表的副本。" } },
-            { "gh.removed", new[] { "Removed. Time Trial no longer offers it.", "已移除。计时赛中将不再提供它。" } },
-            { "mods.friendcars", new[] { "Cars for friends", "送车给朋友" } },
-            { "cars.share", new[] { "Car sharing", "车辆分享" } },
-            { "cars.share.help", new[] { "Send a car from your garage to a friend with a 6-letter code or a small file, and put the cars friends send you into your garage.",
-                                         "用一个 6 个字母的代码或一个小文件把车库里的车送给朋友，也可以把朋友送来的车放进你的车库。" } },
+            { "gh.remove.ask", new[] { "Remove the ghost \"{0}\"? A copy is kept.", "移除幽灵“{0}”？会保留副本。" } },
+            { "gh.removed", new[] { "Removed.", "已移除。" } },
+            { "cars.share", new[] { "Share cars with friends", "与朋友分享车辆" } },
             { "cars.open", new[] { "Cars...", "车辆..." } },
             { "fc.title", new[] { "Cars for friends", "送车给朋友" } },
-            { "fc.intro", new[] { "Pick a car from your garage and get a code. Your friend types the code in their launcher and the car arrives in their garage with its colour, parts, settings and mileage. Shared, you both have the car. Given away, it leaves your garage (a copy of its file stays in GT5\\cars\\given). Cars move only between saves of the same game version: 1.00 with 1.00, 2.xx with 2.xx. The whole save is backed up before every change. Sending a car sends only that car, nothing about you. Giving cars runs on trust between friends.",
-                                  "从车库里选一辆车并生成一个代码。朋友在他们的启动器中输入这个代码，这辆车就会连同颜色、零件、设定和里程一起出现在他们的车库里。分享时你们都拥有这辆车；赠送时它会离开你的车库（它的文件副本会保留在 GT5\\cars\\given 中）。车辆只能在同一游戏版本的存档之间移动：1.00 对 1.00，2.xx 对 2.xx。每次更改前都会备份整个存档。发送车辆只会发送这辆车，不会发送任何关于你的信息。赠送车辆靠的是朋友之间的信任。" } },
+            { "fc.intro", new[] { "Only between saves of the same game version. The save is backed up first.\nOnly the car is sent.", "仅限相同游戏版本的存档之间。会先备份存档。\n只发送车辆。" } },
             { "fc.col.no", new[] { "No.", "编号" } },
             { "fc.col.car", new[] { "Car", "车辆" } },
             { "fc.col.colour", new[] { "Colour", "颜色" } },
             { "fc.col.pp", new[] { "PP", "PP" } },
             { "fc.col.note", new[] { "Note", "备注" } },
-            { "fc.drive", new[] { "the car you drive", "你正在驾驶的车" } },
-            { "fc.friend", new[] { "lent to friends online", "借给在线好友的车" } },
+            { "fc.drive", new[] { "current car", "当前车辆" } },
+            { "fc.friend", new[] { "lent online", "在线借出" } },
             { "fc.cant", new[] { "can't be sent: {0}", "无法发送：{0}" } },
-            { "fc.cantgive", new[] { "This car can't be given away: it is the car you drive, the car you lend to friends online, or your last car. Pick another car in the game first, or untick Give it away to share it.",
-                                     "这辆车无法赠送：它是你正在驾驶的车、借给在线好友的车，或你的最后一辆车。请先在游戏中换一辆车，或取消勾选“赠送”来分享它。" } },
-            { "fc.give", new[] { "Give it away (the car leaves my garage)", "赠送（这辆车会离开我的车库）" } },
-            { "fc.code", new[] { "Get a code", "生成代码" } },
+            { "fc.cantgive", new[] { "Can't be given: it's your current, lent or last car.", "不能赠送：它是你当前、借出或最后一辆车。" } },
+            { "fc.give", new[] { "Give it away (it leaves my garage)", "赠送（离开我的车库）" } },
+            { "fc.code", new[] { "Get code", "获取代码" } },
             { "fc.line", new[] { "GT5 car: {0}. Get it in the GT5 PC launcher (Mods > Cars for friends > Cars...) with the code {1}",
                                  "GT5 车辆：{0}。在 GT5 PC 启动器中（模组 > 送车给朋友 > 车辆...）用代码 {1} 领取" } },
-            { "fc.shared", new[] { "Shared. The code works until {0}. Copy it and send it to your friend.", "已分享。代码有效期至 {0}。复制后发给你的朋友即可。" } },
-            { "fc.given", new[] { "Given. The car has left your garage. The code works once, until {0}.", "已赠送。这辆车已离开你的车库。代码只能使用一次，有效期至 {0}。" } },
-            { "fc.given.kept", new[] { "The code is made, but the car couldn't leave your garage, so you keep it too: {0}", "代码已生成，但这辆车无法离开你的车库，所以你也保留着它：{0}" } },
-            { "fc.add.label", new[] { "A friend's code (6 letters):", "朋友的代码（6 个字母）：" } },
-            { "fc.add", new[] { "Get the car", "领取车辆" } },
-            { "fc.badcode", new[] { "A car code is 6 letters, such as KTRWXA.", "车辆代码是 6 个字母，例如 KTRWXA。" } },
+            { "fc.shared", new[] { "The code works until {0}.", "代码有效至 {0}。" } },
+            { "fc.given", new[] { "The car left your garage. The code works once, until {0}.", "车辆已离开你的车库。代码仅可用一次，有效至 {0}。" } },
+            { "fc.given.kept", new[] { "The code is made, but you keep the car too: {0}", "代码已生成，但你仍保留该车：{0}" } },
+            { "fc.add.label", new[] { "Car code:", "车辆代码：" } },
+            { "fc.add", new[] { "Get car", "获取车辆" } },
+            { "fc.badcode", new[] { "A car code has 6 letters.", "车辆代码为 6 个字母。" } },
             { "fc.fetching", new[] { "Getting the car...", "正在获取车辆..." } },
-            { "fc.added", new[] { "{0} is in your garage now (car {1}).", "{0} 已在你的车库中（第 {1} 号车）。" } },
+            { "fc.added", new[] { "{0} is in your garage (car {1}).", "{0} 已在你的车库（车辆 {1}）。" } },
             { "fc.pick", new[] { "Pick a car first.", "请先选择一辆车。" } },
-            { "fc.none", new[] { "No cars in the garage yet.", "车库里还没有车。" } },
-            { "fc.game", new[] { "Close the game first: it keeps the save in memory while it runs.", "请先关闭游戏：游戏运行时会把存档保存在内存中。" } },
-            { "fc.noscript", new[] { "This needs the car tool that comes with the install (GT5\\scripts\\car_share.py). Update the install, then try again.",
-                                     "这需要安装附带的车辆工具（GT5\\scripts\\car_share.py）。请更新安装后再试。" } },
-            { "fc.export", new[] { "Save as a file...", "存为文件..." } },
-            { "fc.import", new[] { "Add from a file...", "从文件加入..." } },
-            { "fc.give.ask", new[] { "Give \"{0}\" away? It leaves your garage as soon as the code or the file is made. A copy of the file stays in GT5\\cars\\given, and the whole save is backed up first.",
-                                     "要赠送“{0}”吗？代码或文件一生成，它就会离开你的车库。文件副本会保留在 GT5\\cars\\given 中，并且会先备份整个存档。" } },
-            { "fc.saved", new[] { "Saved as {0}. Send the file to your friend.", "已存为 {0}。把文件发给你的朋友即可。" } },
-            { "fc.saved.given", new[] { "Saved as {0}. The car has left your garage.", "已存为 {0}。这辆车已离开你的车库。" } },
-            { "fc.why.release", new[] { "That car comes from a save of another game version. Cars move only between 1.00 and 1.00, or 2.xx and 2.xx.",
-                                        "这辆车来自另一个游戏版本的存档。车辆只能在 1.00 与 1.00、或 2.xx 与 2.xx 之间移动。" } },
-            { "fc.why.again", new[] { "This PC took that given car already.", "这台电脑已经领取过这辆赠送的车。" } },
-            { "fc.why.full", new[] { "Your garage is full (2000 cars, the most the game allows).", "你的车库已满（2000 辆，游戏允许的最大数量）。" } },
-            { "fc.why.game", new[] { "Close the game first: it keeps the save in memory while it runs.", "请先关闭游戏：游戏运行时会把存档保存在内存中。" } },
-            { "fc.why.other_car", new[] { "That code holds another car than the one that was put up, so nothing was added.", "这个代码里的车不是押上的那辆，所以没有加入任何车辆。" } },
+            { "fc.none", new[] { "No cars in the garage.", "车库中没有车辆。" } },
+            { "fc.game", new[] { "Close the game first.", "请先关闭游戏。" } },
+            { "fc.noscript", new[] { "Update first: the car tool is missing.", "请先更新：缺少车辆工具。" } },
+            { "fc.export", new[] { "Save file...", "保存文件..." } },
+            { "fc.import", new[] { "Open file...", "打开文件..." } },
+            { "fc.give.ask", new[] { "Give \"{0}\" away? It leaves your garage. A copy stays in GT5\\cars\\given, and the save is backed up first.", "赠送“{0}”？它会离开你的车库。副本保留在 GT5\\cars\\given，并会先备份存档。" } },
+            { "fc.saved", new[] { "Saved as {0}.", "已保存为 {0}。" } },
+            { "fc.saved.given", new[] { "Saved as {0}. The car left your garage.", "已保存为 {0}。车辆已离开你的车库。" } },
+            { "fc.why.release", new[] { "That car is from another game version.", "该车来自其他游戏版本。" } },
+            { "fc.why.again", new[] { "You already have that car.", "你已领取过该车。" } },
+            { "fc.why.full", new[] { "Your garage is full (2000 cars).", "你的车库已满（2000 辆）。" } },
+            { "fc.why.game", new[] { "Close the game first.", "请先关闭游戏。" } },
+            { "fc.why.other_car", new[] { "That code holds another car. Nothing added.", "该代码对应的是另一辆车。未添加。" } },
             // Online parties, 65 wants: cruise parties and the host check.
             { "party.cruise", new[] { "Cruise (no race)", "巡游（不比赛）" } },
-            { "party.cruise.box", new[] { "Cruise: drive together, no race", "巡游：一起开车，不比赛" } },
-            { "party.tip.cruise", new[] { "The party is listed as a cruise. When you open the room in the game, pick Free Run, so nobody races or counts laps.",
-                                          "派对会标为巡游。在游戏中开房间时选择 Free Run（自由行驶），这样没人比赛，也不计圈数。" } },
-            { "party.cruise.host", new[] { "A cruise: when you open the room in the game, pick Free Run.", "巡游：在游戏中开房间时选择 Free Run（自由行驶）。" } },
-            { "party.hc", new[] { "Who should host?", "谁做主机更好？" } },
-            { "party.tip.hc", new[] { "Checks everyone's upload: each PC in turn sends a short burst to the others, about 4 seconds each. Best done before the room is opened in the game.",
-                                      "检查每个人的上传：每台电脑轮流向其他人发送一小段数据，每台约 4 秒。最好在游戏里开房间之前进行。" } },
-            { "party.hc.running", new[] { "Host check running, about {0} s left: each PC sends a short burst in turn.", "主机检查进行中，还剩约 {0} 秒：每台电脑轮流发送一小段数据。" } },
-            { "party.hc.done", new[] { "Host check done {0} min ago: the advice counts each player's upload too.", "主机检查已在 {0} 分钟前完成：建议也计入了每位玩家的上传。" } },
-            { "party.hc.wait", new[] { "A host check ran a moment ago: try again in a few seconds.", "刚刚进行过主机检查：请过几秒再试。" } },
-            { "party.better.up", new[] { "{0} would be a better host: in the host check {1}'s upload reached the others up to {2} ms uneven.",
-                                         "{0} 做主机会更好：在主机检查中，{1} 的上传到达其他人时最多相差 {2} 毫秒。" } },
-            { "party.opt.up", new[] { "upload up to {0} ms uneven, {1} % lost", "上传最多相差 {0} 毫秒，丢失 {1}%" } },
+            { "party.cruise.box", new[] { "Cruise (no race)", "巡游（不比赛）" } },
+            { "party.tip.cruise", new[] { "In the game, open the room as Free Run", "在游戏中以 Free Run 开房" } },
+            { "party.cruise.host", new[] { "Cruise: open the room as Free Run.", "巡游：请以 Free Run 开房。" } },
+            { "party.hc", new[] { "Check host", "检查房主" } },
+            { "party.tip.hc", new[] { "Tests everyone's upload, about 4 seconds each", "测试每人的上传，各约 4 秒" } },
+            { "party.hc.running", new[] { "Checking upload, about {0} s left", "正在检查上传，约剩 {0} 秒" } },
+            { "party.hc.done", new[] { "Upload checked {0} min ago", "{0} 分钟前检查过上传" } },
+            { "party.hc.wait", new[] { "Just checked: wait a few seconds.", "刚检查过：请等几秒。" } },
+            { "party.better.up", new[] { "{0} would be a better host: {1}'s upload varies by up to {2} ms.", "{0} 更适合当房主：{1} 的上传波动达 {2} 毫秒。" } },
+            { "party.opt.up", new[] { "upload varies {0} ms, {1} % lost", "上传波动 {0} 毫秒，丢失 {1} %" } },
             // Pink slips (65 wants): a race for each other's car between two members of a party.
             { "slip.open", new[] { "Pink slips...", "赌车比赛..." } },
-            { "slip.tip.open", new[] { "Race a friend in this party for each other's car.", "与派对中的朋友比赛，赢的人得到对方的车。" } },
-            { "slip.tip.cars", new[] { "Tick Cars for friends on the Mods page first: pink slips move cars the same way.", "请先在模组页面勾选“送车给朋友”：赌车比赛用同样的方式转移车辆。" } },
+            { "slip.tip.open", new[] { "Race a friend for each other's car", "与朋友以车为注比赛" } },
+            { "slip.tip.cars", new[] { "Turn on Share cars with friends (Mods page) first", "请先打开“与朋友分享车辆”（模组页）" } },
             { "slip.title", new[] { "Pink slips", "赌车比赛" } },
-            { "slip.intro", new[] { "Race a friend in this party for each other's car. Both of you put up a car and click Agree, then race in the game, and afterwards both say who won. The one who lost clicks Give my car: the save is backed up, the car leaves that garage, and the winner clicks Take the car to put it in theirs. Nothing moves until both of you clicked, and either can call it off until the car is handed over. This runs on trust between friends: the launcher can't see the race, so only race people you trust. Close the game before a car moves.",
-                                    "与派对中的朋友比赛，赢的人得到对方的车。双方各押上一辆车并点击“同意”，然后在游戏中比赛，赛后双方都说出谁赢了。输的一方点击“交出我的车”：存档会先备份，这辆车离开那个车库，赢的一方点击“领取车辆”把它放进自己的车库。双方都点击之前什么都不会移动，在车交出之前任何一方都可以取消。这靠的是朋友之间的信任：启动器看不到比赛，所以只和你信任的人比。移动车辆前请先关闭游戏。" } },
+            { "slip.intro", new[] { "Both put up a car, race, then say who won. The loser gives their car.\nThe launcher can't see the race. Close the game before a car moves.", "双方各押一辆车，比赛后各自说明谁赢。输家交出车辆。\n启动器看不到比赛。转移车辆前请关闭游戏。" } },
             { "slip.who", new[] { "Race against", "对手" } },
             { "slip.mine", new[] { "Your car", "你的车" } },
             { "slip.theirs", new[] { "Their car: {0}", "对方的车：{0}" } },
-            { "slip.theirs.none", new[] { "Their car: not put up yet", "对方的车：尚未押上" } },
-            { "slip.offer", new[] { "Offer a pink slip race", "发起赌车比赛" } },
-            { "slip.put", new[] { "Put up this car", "押上这辆车" } },
+            { "slip.theirs.none", new[] { "Their car: none yet", "对方车辆：尚无" } },
+            { "slip.offer", new[] { "Offer race", "发起比赛" } },
+            { "slip.put", new[] { "Put up car", "押上车辆" } },
             { "slip.agree", new[] { "Agree", "同意" } },
             { "slip.iwon", new[] { "I won", "我赢了" } },
             { "slip.theywon", new[] { "{0} won", "{0} 赢了" } },
-            { "slip.give", new[] { "Give my car", "交出我的车" } },
-            { "slip.take", new[] { "Take the car", "领取车辆" } },
-            { "slip.off", new[] { "Call it off", "取消" } },
+            { "slip.give", new[] { "Give car", "交出车辆" } },
+            { "slip.take", new[] { "Take car", "领取车辆" } },
+            { "slip.off", new[] { "Call off", "取消" } },
             { "slip.clear", new[] { "Clear", "清除" } },
-            { "slip.st.none", new[] { "No pink slip race in this party yet. Pick who to race and your car, then offer it.", "这个派对里还没有赌车比赛。选择对手和你的车，然后发起比赛。" } },
-            { "slip.st.offered", new[] { "You offered {0} a pink slip race. Waiting for them to put up a car.", "你向 {0} 发起了赌车比赛。正在等待对方押上一辆车。" } },
-            { "slip.st.asked", new[] { "{0} offers you a pink slip race. Put up one of your cars to go on, or call it off.", "{0} 向你发起了赌车比赛。押上你的一辆车继续，或者取消。" } },
-            { "slip.st.others", new[] { "{0} and {1} have a pink slip race on. One at a time per party.", "{0} 和 {1} 正在进行赌车比赛。每个派对一次只能有一场。" } },
-            { "slip.st.set", new[] { "Both cars are up. Click Agree if you want to race for them ({0} of 2 agreed).", "双方的车都已押上。如果你想为它们比赛，请点击“同意”（已有 {0}/2 人同意）。" } },
-            { "slip.st.racing", new[] { "Agreed. Race in the game now; afterwards both of you say who won.", "已同意。现在去游戏里比赛；赛后双方都说出谁赢了。" } },
-            { "slip.st.said", new[] { "You said {0} won. Waiting for {1}.", "你说 {0} 赢了。正在等待 {1}。" } },
-            { "slip.st.lost", new[] { "Both of you said {0} won. Click Give my car to hand your car over.", "双方都说 {0} 赢了。点击“交出我的车”把你的车交出去。" } },
-            { "slip.st.won", new[] { "Both of you said you won. Waiting for {0} to give their car.", "双方都说你赢了。正在等待 {0} 交出他们的车。" } },
-            { "slip.st.handed", new[] { "{0} gave their car. Click Take the car to put it in your garage.", "{0} 已交出他们的车。点击“领取车辆”把它放进你的车库。" } },
-            { "slip.st.gave", new[] { "You gave your car. Waiting for {0} to take it.", "你已交出你的车。正在等待 {0} 领取。" } },
-            { "slip.st.done", new[] { "Done: the car is in {0}'s garage.", "完成：这辆车已在 {0} 的车库中。" } },
-            { "slip.st.off", new[] { "Called off. Nothing moved.", "已取消。什么都没有移动。" } },
-            { "slip.st.left", new[] { "Called off: {0} left the party. Nothing moved.", "已取消：{0} 离开了派对。什么都没有移动。" } },
-            { "slip.st.disputed", new[] { "You two said different winners, so nothing moves. Talk it over and start again.", "你们说的赢家不一样，所以什么都不会移动。商量一下再重新开始。" } },
-            { "slip.ask.agree", new[] { "Race for {0} with your {1}? If you lose and both of you say so, your car leaves your garage.", "用你的 {1} 赌 {0} 吗？如果你输了并且双方都这么说，你的车会离开你的车库。" } },
-            { "slip.ask.result", new[] { "Say that {0} won? Once both of you said the same, it can't be changed.", "确定 {0} 赢了吗？双方说法一致后就无法更改。" } },
-            { "slip.ask.give", new[] { "Give your {0} to {1} now? It leaves your garage. The whole save is backed up first, and a copy of the car stays in GT5\\cars\\given.",
-                                       "现在把你的 {0} 交给 {1} 吗？它会离开你的车库。会先备份整个存档，并在 GT5\\cars\\given 中保留这辆车的副本。" } },
-            { "slip.ask.off", new[] { "Call off this pink slip race?", "要取消这场赌车比赛吗？" } },
-            { "slip.pick", new[] { "Pick who to race and one of your cars that can be given away.", "请选择对手，以及一辆可以赠送的车。" } },
+            { "slip.st.none", new[] { "Pick who to race and your car.", "选择对手和你的车辆。" } },
+            { "slip.st.offered", new[] { "Waiting for {0} to put up a car.", "等待 {0} 押上车辆。" } },
+            { "slip.st.asked", new[] { "{0} offers a race: put up a car, or call it off.", "{0} 发起比赛：押上车辆或取消。" } },
+            { "slip.st.others", new[] { "{0} and {1} have a race on. One at a time.", "{0} 和 {1} 正在进行。一次只能一场。" } },
+            { "slip.st.set", new[] { "Both cars are up. {0} of 2 agreed.", "双方车辆已押上。{0} / 2 已同意。" } },
+            { "slip.st.racing", new[] { "Race now, then both say who won.", "现在比赛，之后双方说明谁赢。" } },
+            { "slip.st.said", new[] { "You said {0} won. Waiting for {1}.", "你说 {0} 赢了。等待 {1}。" } },
+            { "slip.st.lost", new[] { "{0} won. Give your car.", "{0} 赢了。请交出车辆。" } },
+            { "slip.st.won", new[] { "You won. Waiting for {0} to give the car.", "你赢了。等待 {0} 交出车辆。" } },
+            { "slip.st.handed", new[] { "{0} gave the car. Take it.", "{0} 已交出车辆。请领取。" } },
+            { "slip.st.gave", new[] { "Waiting for {0} to take your car.", "等待 {0} 领取你的车辆。" } },
+            { "slip.st.done", new[] { "Done: the car is in {0}'s garage.", "完成：车辆在 {0} 的车库。" } },
+            { "slip.st.off", new[] { "Called off. Nothing moved.", "已取消。没有转移。" } },
+            { "slip.st.left", new[] { "{0} left the party. Nothing moved.", "{0} 离开了派对。没有转移。" } },
+            { "slip.st.disputed", new[] { "You named different winners. Nothing moved.", "双方说法不同。没有转移。" } },
+            { "slip.ask.agree", new[] { "Race for {0} with your {1}? If you lose, your car leaves your garage.", "用你的 {1} 争夺 {0}？如果输了，你的车会离开车库。" } },
+            { "slip.ask.result", new[] { "{0} won? This can't be changed once both agree.", "{0} 赢了？双方一致后无法更改。" } },
+            { "slip.ask.give", new[] { "Give your {0} to {1}? It leaves your garage. A copy stays in GT5\\cars\\given, and the save is backed up first.", "把你的 {0} 交给 {1}？它会离开你的车库。副本保留在 GT5\\cars\\given，并会先备份存档。" } },
+            { "slip.ask.off", new[] { "Call off this race?", "取消这场比赛？" } },
+            { "slip.pick", new[] { "Pick who to race and a car you can give.", "请选择对手和可交出的车辆。" } },
             { "slip.noparty", new[] { "You are not in an online party.", "你不在在线派对中。" } },
-            { "slip.oldlobby", new[] { "The party list doesn't take pink slips yet: it needs its next update.", "派对列表还不支持赌车比赛：需要等它下一次更新。" } },
-            { "slip.lobby", new[] { "The party list said: {0}", "派对列表回复：{0}" } },
-            { "slip.offline", new[] { "The party list can't be reached right now. Trying again.", "现在无法连接派对列表。正在重试。" } },
-            { "slip.notmine", new[] { "The car you put up isn't in your garage any more. Call it off, or put up another car.", "你押上的车已经不在你的车库里了。请取消，或押上另一辆车。" } },
-            { "slip.nopost", new[] { "Your car left as code {0}, but the party list didn't take the code. Tell {1} the code {0}: they can add it in Cars for friends.",
-                                     "你的车已经以代码 {0} 交出，但派对列表没有收到这个代码。请把代码 {0} 告诉 {1}：对方可以在“送车给朋友”中领取。" } },
-            { "slip.took", new[] { "{0} is in your garage now (car {1}).", "{0} 已在你的车库中（第 {1} 号车）。" } },
+            { "slip.oldlobby", new[] { "The party list doesn't support pink slips yet.", "派对列表尚不支持以车为注。" } },
+            { "slip.lobby", new[] { "Party list: {0}", "派对列表：{0}" } },
+            { "slip.offline", new[] { "The party list can't be reached. Trying again.", "无法连接派对列表。正在重试。" } },
+            { "slip.notmine", new[] { "Your car isn't in your garage any more. Put up another, or call it off.", "你的车已不在车库。请押上另一辆或取消。" } },
+            { "slip.nopost", new[] { "Your car left as code {0}, but the list didn't take it. Tell {1} the code: it works under Cars for friends.", "你的车已以代码 {0} 转出，但列表未收到。请把代码告诉 {1}：可在“给朋友的车辆”中使用。" } },
+            { "slip.took", new[] { "{0} is in your garage (car {1}).", "{0} 已在你的车库（车辆 {1}）。" } },
             { "mods.tex", new[] { "Texture packs", "纹理包" } },
-            { "mods.tex.none", new[] { "No texture packs yet. A pack is a folder of pictures in GT5\\textures\\replace.", "还没有纹理包。纹理包是 GT5\\textures\\replace 中的一个图片文件夹。" } },
-            { "mods.tex.add", new[] { "Install a texture pack (.zip)...", "安装纹理包（.zip）..." } },
-            { "mods.tex.folder", new[] { "Open the textures folder", "打开纹理文件夹" } },
-            { "mods.tex.help", new[] { "Ticked packs are used the next time you start the game. To make your own, tick Save the game's textures: what the game draws is saved in GT5\\textures\\dump, named the way a pack needs.", "勾选的纹理包会在下次启动游戏时使用。要自己制作，请勾选“保存游戏的纹理”：游戏绘制的内容会以纹理包需要的名称保存到 GT5\\textures\\dump。" } },
-            { "texdump", new[] { "Save the game's textures", "保存游戏的纹理" } },
-            { "mods.rb.title", new[] { "Build the game again?", "重新构建游戏？" } },
-            { "mods.rb.text", new[] { "Mods that change the game's code are built into it. This takes about 10 minutes; the launcher closes and opens again when it's done.", "修改游戏代码的模组需要构建进游戏。大约需要 10 分钟；启动器会关闭，完成后再次打开。" } },
-            { "mods.rb.yes", new[] { "Build now", "立即构建" } },
+            { "mods.tex.add", new[] { "Add texture pack (.zip)...", "添加贴图包（.zip）..." } },
+            { "mods.tex.folder", new[] { "Open textures folder", "打开贴图文件夹" } },
+            { "texdump", new[] { "Save the game's textures", "保存游戏贴图" } },
+            { "mods.rb.title", new[] { "Rebuild the game?", "重新构建游戏？" } },
+            { "mods.rb.text", new[] { "About 10 minutes. The launcher closes and opens again.", "约 10 分钟。启动器会关闭并重新打开。" } },
+            { "mods.rb.yes", new[] { "Rebuild", "重新构建" } },
             { "mods.rb.later", new[] { "Later", "稍后" } },
             { "mods.rm.title", new[] { "Remove this mod?", "移除此模组？" } },
-            { "mods.rm.text", new[] { "Its folder in GT5\\mods is deleted.", "它在 GT5\\mods 中的文件夹将被删除。" } },
-            { "mods.rm.done", new[] { "The mod was removed.", "模组已移除。" } },
-            { "mods.rm.fail", new[] { "The mod couldn't be removed: {0}", "无法移除模组：{0}" } },
-            { "mods.nolist", new[] { "Get RPCS3's list first: Add patches from RPCS3, then Get RPCS3's GT5 patches.", "请先获取 RPCS3 的列表：点击“从 RPCS3 添加补丁”，再点“获取 RPCS3 的 GT5 补丁”。" } },
+            { "mods.rm.text", new[] { "Its folder in GT5\\mods is deleted.", "GT5\\mods 中的文件夹会被删除。" } },
+            { "mods.rm.done", new[] { "Mod removed.", "模组已移除。" } },
+            { "mods.rm.fail", new[] { "Couldn't remove the mod: {0}", "无法移除模组：{0}" } },
+            { "mods.nolist", new[] { "Get the list first: RPCS3 patches > Get list.", "请先获取列表：RPCS3 补丁 > 获取列表。" } },
             { "mods.val.wait", new[] { "Changing the mod...", "正在更改模组..." } },
-            { "mods.val.done", new[] { "Done. It takes effect the next time you start the game.", "完成。下次启动游戏时生效。" } },
-            { "mods.val.fail", new[] { "The mod couldn't be changed: {0}", "无法更改模组：{0}" } },
+            { "mods.val.done", new[] { "Changed.", "已更改。" } },
+            { "mods.val.fail", new[] { "Couldn't change the mod: {0}", "无法更改模组：{0}" } },
             { "tex.title", new[] { "Adding a texture pack", "正在添加纹理包" } },
-            { "tex.done", new[] { "The pack is used the next time you start the game.", "纹理包会在下次启动游戏时使用。" } },
-            { "tex.notdone", new[] { "The pack wasn't added.", "纹理包未添加。" } },
-            { "tex.on", new[] { "The pack is used the next time you start the game.", "纹理包会在下次启动游戏时使用。" } },
-            { "tex.off", new[] { "The pack is kept but not used.", "纹理包已保留，但不会使用。" } },
-            { "tex.fail", new[] { "The pack couldn't be moved: {0}", "无法移动纹理包：{0}" } },
-            { "tex.f.none", new[] { "This zip has no texture files (.dds or .png) in it.", "此 zip 中没有纹理文件（.dds 或 .png）。" } },
-            { "tex.f.there", new[] { "A pack with that name is already there. Remove it first.", "已有同名的纹理包。请先移除它。" } },
+            { "tex.done", new[] { "Texture pack added.", "贴图包已添加。" } },
+            { "tex.notdone", new[] { "Texture pack not added.", "贴图包未添加。" } },
+            { "tex.on", new[] { "Texture pack on.", "贴图包已开启。" } },
+            { "tex.off", new[] { "Texture pack off.", "贴图包已关闭。" } },
+            { "tex.fail", new[] { "Couldn't move the pack: {0}", "无法移动贴图包：{0}" } },
+            { "tex.f.none", new[] { "No .dds or .png files in this zip.", "该 zip 中没有 .dds 或 .png 文件。" } },
+            { "tex.f.there", new[] { "A pack with that name exists. Remove it first.", "已有同名贴图包。请先移除。" } },
             // [wtex] HD packs made on this PC, liveries, theme packs (the Mods page, AddHdPackRows)
-            { "hdp.head", new[] { "Make an HD pack on this PC", "在本机制作高清纹理包" } },
-            { "hdp.help", new[] { "Makes the textures the game saved bigger and sharper, as a pack of its own. Tick Save the game's textures above, play the tracks and cars you want, then make the pack here. It is made from the game's own pictures, so it stays on this PC: never share it.", "把游戏保存下来的纹理放大并变清晰，做成一个单独的纹理包。先勾选上方的“保存游戏的纹理”，玩一玩你想要的赛道和车辆，然后在这里制作。它由游戏自己的图片做成，所以只留在本机：请勿分享。" } },
-            { "hdp.est.none", new[] { "No textures saved yet.", "还没有保存的纹理。" } },
-            { "hdp.est", new[] { "Saved so far: {0} textures. An HD pack x2 of them takes about {1} on disk and at most {2} of video memory; x4 about {3} and {4}. {5} free on that drive.", "目前已保存：{0} 个纹理。做成高清纹理包 x2 约占磁盘 {1}，最多占显存 {2}；x4 约 {3} 和 {4}。该磁盘剩余 {5}。" } },
-            { "hdp.only", new[] { "Which textures", "哪些纹理" } },
-            { "hdp.only.all", new[] { "All of them", "全部" } },
-            { "hdp.only.world", new[] { "Tracks and cars (not menus)", "赛道和车辆（不含菜单）" } },
-            { "hdp.only.cars", new[] { "Cars only", "仅车辆" } },
-            { "hdp.only.std", new[] { "Standard cars only", "仅标准车" } },
-            { "hdp.only.help", new[] { "Standard cars are the ones from GT4 with the simpler models. To tell cars apart, the game notes which car a texture belongs to while it saves textures: look at cars one at a time in a dealer or your garage.", "标准车是来自 GT4、模型较简单的车辆。为了区分车辆，游戏在保存纹理时会记录纹理属于哪辆车：请在车行或车库里一次看一辆车。" } },
+            { "hdp.head", new[] { "HD pack from your textures", "由你的贴图制作 HD 包" } },
+            { "hdp.help", new[] { "From saved textures. For this PC only: never share it.", "由已保存的贴图制作。仅供本机：请勿分享。" } },
+            { "hdp.est.none", new[] { "No textures saved.", "没有已保存的贴图。" } },
+            { "hdp.est", new[] { "{0} textures. x2: {1} on disk, up to {2} video memory. x4: {3} and {4}. Free: {5}.", "{0} 个贴图。x2：磁盘 {1}，显存至多 {2}。x4：{3} 和 {4}。可用：{5}。" } },
+            { "hdp.only", new[] { "Textures", "贴图" } },
+            { "hdp.only.all", new[] { "All", "全部" } },
+            { "hdp.only.world", new[] { "Tracks and cars", "赛道和车辆" } },
+            { "hdp.only.cars", new[] { "Cars", "车辆" } },
+            { "hdp.only.std", new[] { "Standard cars", "标准车" } },
             { "hdp.up", new[] { "Upscaler", "放大方式" } },
-            { "hdp.up.builtin", new[] { "Built in (nothing to download)", "内置（无需下载）" } },
+            { "hdp.up.builtin", new[] { "Built-in", "内置" } },
             { "hdp.up.esrgan", new[] { "Real-ESRGAN", "Real-ESRGAN" } },
-            { "hdp.esr.there", new[] { "Real-ESRGAN is set up. Licences: BSD 3-Clause (Real-ESRGAN, its model, ncnn) and MIT (its Vulkan program).", "Real-ESRGAN 已就绪。许可证：BSD 3-Clause（Real-ESRGAN、其模型、ncnn）和 MIT（其 Vulkan 程序）。" } },
-            { "hdp.esr.none", new[] { "Real-ESRGAN draws more detail into colour textures, on the graphics card. It is Xintao Wang and others' program, under the BSD 3-Clause and MIT licences: nothing to accept.", "Real-ESRGAN 会在显卡上为彩色纹理补出更多细节。它是 Xintao Wang 等人的程序，采用 BSD 3-Clause 和 MIT 许可证：无需同意任何条款。" } },
+            { "hdp.esr.there", new[] { "Licences: BSD 3-Clause and MIT.", "许可：BSD 3-Clause 和 MIT。" } },
+            { "hdp.esr.none", new[] { "Real-ESRGAN: licences BSD 3-Clause and MIT.", "Real-ESRGAN：许可为 BSD 3-Clause 和 MIT。" } },
             { "hdp.esr.add", new[] { "Add Real-ESRGAN", "添加 Real-ESRGAN" } },
-            { "hdp.esr.path", new[] { "Use a copy I have...", "使用我已有的副本..." } },
+            { "hdp.esr.path", new[] { "Choose folder...", "选择文件夹..." } },
             { "hdp.esr.remove", new[] { "Remove Real-ESRGAN", "移除 Real-ESRGAN" } },
-            { "hdp.esr.pick", new[] { "The folder of Real-ESRGAN ncnn Vulkan (the one with realesrgan-ncnn-vulkan.exe)", "Real-ESRGAN ncnn Vulkan 所在的文件夹（包含 realesrgan-ncnn-vulkan.exe 的那个）" } },
+            { "hdp.esr.pick", new[] { "The folder with realesrgan-ncnn-vulkan.exe", "含 realesrgan-ncnn-vulkan.exe 的文件夹" } },
             { "hdp.esr.title", new[] { "Adding Real-ESRGAN", "正在添加 Real-ESRGAN" } },
             { "hdp.esr.rtitle", new[] { "Removing Real-ESRGAN", "正在移除 Real-ESRGAN" } },
-            { "hdp.esr.done", new[] { "The HD pack maker can use Real-ESRGAN now.", "高清纹理包制作器现在可以使用 Real-ESRGAN 了。" } },
-            { "hdp.esr.removed", new[] { "Real-ESRGAN is removed. The built-in upscaler is used.", "Real-ESRGAN 已移除。将使用内置放大方式。" } },
-            { "hdp.esr.unpinned", new[] { "Fetching Real-ESRGAN isn't switched on in this version yet. If you have Real-ESRGAN ncnn Vulkan, choose Use a copy I have.", "此版本尚未开放下载 Real-ESRGAN。如果你已有 Real-ESRGAN ncnn Vulkan，请选择“使用我已有的副本”。" } },
-            { "hdp.esr.notit", new[] { "That folder doesn't hold realesrgan-ncnn-vulkan.exe and its models folder.", "该文件夹中没有 realesrgan-ncnn-vulkan.exe 及其 models 文件夹。" } },
-            { "hdp.make2", new[] { "Make an HD pack x2", "制作高清纹理包 x2" } },
-            { "hdp.make4", new[] { "Make an HD pack x4", "制作高清纹理包 x4" } },
-            { "hdp.remove", new[] { "Remove the HD packs", "移除高清纹理包" } },
-            { "hdp.make.help", new[] { "Making one can take a while; the bar shows how far it is. You can cancel any time: making it again carries on where it stopped. One HD pack is used at a time, and a texture another pack of yours has a picture for is left to that pack.", "制作可能需要一段时间，进度条会显示进度。随时可以取消：再次制作会从中断处继续。一次只使用一个高清纹理包；如果你的其他纹理包已有某个纹理的图片，就交给那个包。" } },
+            { "hdp.esr.done", new[] { "Real-ESRGAN added.", "已添加 Real-ESRGAN。" } },
+            { "hdp.esr.removed", new[] { "Real-ESRGAN removed.", "已移除 Real-ESRGAN。" } },
+            { "hdp.esr.unpinned", new[] { "Can't be downloaded yet. Use Choose folder if you have it.", "尚不能下载。如已有，请用“选择文件夹”。" } },
+            { "hdp.esr.notit", new[] { "realesrgan-ncnn-vulkan.exe or its models folder isn't there.", "那里没有 realesrgan-ncnn-vulkan.exe 或其 models 文件夹。" } },
+            { "hdp.make2", new[] { "Make HD pack x2", "制作 HD 包 x2" } },
+            { "hdp.make4", new[] { "Make HD pack x4", "制作 HD 包 x4" } },
+            { "hdp.remove", new[] { "Remove HD packs", "移除 HD 包" } },
+            { "hdp.make.help", new[] { "Can take a while. Cancelled, it continues next time.", "可能需要较长时间。取消后下次会继续。" } },
             { "hdp.title2", new[] { "Making an HD pack x2", "正在制作高清纹理包 x2" } },
             { "hdp.title4", new[] { "Making an HD pack x4", "正在制作高清纹理包 x4" } },
             { "hdp.rtitle", new[] { "Removing the HD packs", "正在移除高清纹理包" } },
-            { "hdp.removed", new[] { "The HD packs are removed.", "高清纹理包已移除。" } },
+            { "hdp.removed", new[] { "HD packs removed.", "HD 包已移除。" } },
             { "hdp.hint", new[] { "{0} of {1} textures made", "已完成 {0}/{1} 个纹理" } },
-            { "hdp.f.nodump", new[] { "No textures saved yet: tick Save the game's textures, play, then try again.", "还没有保存的纹理：请勾选“保存游戏的纹理”，玩一会儿，然后再试。" } },
-            { "hdp.f.nocars", new[] { "The saved textures don't say which car they belong to yet. Save textures again while you look at cars in a dealer or your garage, one car at a time.", "保存的纹理还不知道属于哪辆车。请在车行或车库里一次看一辆车，同时再次保存纹理。" } },
-            { "hdp.smooth", new[] { "Load big pack textures a little at a time (smoother)", "分批加载大型纹理包图片（更流畅）" } },
-            { "hdp.smooth.help", new[] { "New pack textures go to the graphics card a few per frame instead of all at once, so a new part of a track doesn't stop the picture for a moment; they show a few frames later. DirectX 12 only.", "新的纹理包图片每帧只送几张到显卡，而不是一次全部送出，这样进入赛道新区段时画面不会顿一下；它们会晚几帧显示。仅限 DirectX 12。" } },
+            { "hdp.f.nodump", new[] { "No textures saved: turn on Save the game's textures and play.", "没有已保存的贴图：打开“保存游戏贴图”并游玩。" } },
+            { "hdp.f.nocars", new[] { "The textures aren't matched to cars. Save them again, viewing one car at a time.", "贴图未与车辆匹配。请逐辆查看并重新保存。" } },
+            { "hdp.smooth", new[] { "Load big textures gradually", "逐步加载大贴图" } },
+            { "hdp.smooth.help", new[] { "DirectX 12 only.", "仅 DirectX 12。" } },
             { "hdp.liv.head", new[] { "Liveries", "涂装" } },
-            { "hdp.liv.help", new[] { "Paint your own stickers and colours over a car. New livery puts the textures saved in the last 15 minutes in a folder to paint on (show the car first with Save the game's textures ticked); the README there says the rest. Make liveries puts them in the game. Share a livery makes a zip of only your own pictures.", "在车上绘制你自己的贴纸和颜色。“新建涂装”会把最近 15 分钟保存的纹理放进一个文件夹供你绘制（请先在勾选“保存游戏的纹理”时展示这辆车）；其余说明见该文件夹中的 README。“生成涂装”会把它们放进游戏。“分享涂装”只会把你自己的图片打包成 zip。" } },
+            { "hdp.liv.help", new[] { "New livery uses textures saved in the last 15 minutes.", "新涂装使用最近 15 分钟内保存的贴图。" } },
             { "hdp.liv.new", new[] { "New livery", "新建涂装" } },
             { "hdp.liv.make", new[] { "Make liveries", "生成涂装" } },
-            { "hdp.liv.folder", new[] { "Open the liveries folder", "打开涂装文件夹" } },
-            { "hdp.liv.share", new[] { "Share a livery...", "分享涂装..." } },
-            { "hdp.liv.install", new[] { "Install a livery (.zip)...", "安装涂装（.zip）..." } },
-            { "hdp.liv.pick", new[] { "The livery to share (a folder in GT5\\liveries)", "要分享的涂装（GT5\\liveries 中的一个文件夹）" } },
+            { "hdp.liv.folder", new[] { "Open liveries folder", "打开涂装文件夹" } },
+            { "hdp.liv.share", new[] { "Share livery...", "分享涂装..." } },
+            { "hdp.liv.install", new[] { "Add livery (.zip)...", "添加涂装（.zip）..." } },
+            { "hdp.liv.pick", new[] { "A folder in GT5\\liveries", "GT5\\liveries 中的文件夹" } },
             { "hdp.liv.title.new", new[] { "Making a new livery", "正在新建涂装" } },
             { "hdp.liv.title.make", new[] { "Making liveries", "正在生成涂装" } },
             { "hdp.liv.title.share", new[] { "Sharing a livery", "正在分享涂装" } },
             { "hdp.liv.title.install", new[] { "Installing a livery", "正在安装涂装" } },
-            { "hdp.liv.newdone", new[] { "The templates are in the livery's folder.", "模板已放在涂装文件夹中。" } },
-            { "hdp.liv.made", new[] { "The liveries are used the next time you start the game.", "涂装会在下次启动游戏时使用。" } },
-            { "hdp.liv.shared", new[] { "The zip is saved. It holds only your own pictures.", "zip 已保存，其中只有你自己的图片。" } },
-            { "hdp.f.nopics", new[] { "This livery has no pictures of its own yet: paint one over a template first.", "这个涂装还没有你自己的图片：请先在模板上绘制一张。" } },
-            { "hdp.f.livthere", new[] { "A livery with that name is already there: delete its folder in the liveries folder first.", "已有同名的涂装：请先在涂装文件夹中删除它的文件夹。" } },
-            { "hdp.f.notlivery", new[] { "This zip has no livery pictures in it.", "此 zip 中没有涂装图片。" } },
+            { "hdp.liv.newdone", new[] { "Livery created.", "涂装已创建。" } },
+            { "hdp.liv.made", new[] { "Liveries made.", "涂装已制作。" } },
+            { "hdp.liv.shared", new[] { "Zip saved, with your own pictures only.", "zip 已保存，仅含你自己的图片。" } },
+            { "hdp.f.nopics", new[] { "No pictures in this livery: paint over a template first.", "此涂装没有图片：请先在模板上绘制。" } },
+            { "hdp.f.livthere", new[] { "A livery with that name exists. Delete its folder first.", "已有同名涂装。请先删除其文件夹。" } },
+            { "hdp.f.notlivery", new[] { "No livery pictures in this zip.", "该 zip 中没有涂装图片。" } },
             { "hdp.th.head", new[] { "Theme packs", "主题包" } },
-            { "hdp.th.help", new[] { "A theme pack brings menu pictures, liveries and music in one zip. MODDING.md says how to make one.", "主题包把菜单图片、涂装和音乐放在一个 zip 中。制作方法见 MODDING.md。" } },
-            { "hdp.th.install", new[] { "Install a theme pack (.zip)...", "安装主题包（.zip）..." } },
+            { "hdp.th.install", new[] { "Add theme pack (.zip)...", "添加主题包（.zip）..." } },
             { "hdp.th.title", new[] { "Installing a theme pack", "正在安装主题包" } },
             { "hdp.th.rtitle", new[] { "Removing a theme pack", "正在移除主题包" } },
-            { "hdp.th.done", new[] { "The theme is used the next time you start the game.", "主题会在下次启动游戏时使用。" } },
-            { "hdp.th.removed", new[] { "The theme is removed.", "主题已移除。" } },
-            { "hdp.th.music", new[] { "Play this theme's music in the game? It takes the place of the music folders set for those situations.", "要在游戏中播放这个主题的音乐吗？它会取代这些场合已设置的音乐文件夹。" } },
-            { "hdp.th.yes", new[] { "Play its music", "播放其音乐" } },
+            { "hdp.th.done", new[] { "Theme pack added.", "主题包已添加。" } },
+            { "hdp.th.removed", new[] { "Theme pack removed.", "主题包已移除。" } },
+            { "hdp.th.music", new[] { "Use this theme's music? It replaces your music folders.", "使用此主题的音乐？它会替换你的音乐文件夹。" } },
+            { "hdp.th.yes", new[] { "Use", "使用" } },
             { "hdp.th.no", new[] { "Not now", "暂不" } },
-            { "hdp.th.musicon", new[] { "The theme's music plays from the next start, where the game's Options > Sound use your own music (once, as for your own music).", "主题音乐将从下次启动开始播放，前提是游戏的“选项 > 声音”已设为使用你自己的音乐（只需设置一次，和你自己的音乐一样）。" } },
-            { "hdp.f.nottheme", new[] { "This zip has no theme.json: it isn't a theme pack.", "此 zip 中没有 theme.json：它不是主题包。" } },
-            { "hdp.f.themethere", new[] { "A theme with that name is already there. Remove it first.", "已有同名的主题。请先移除它。" } },
-            { "hdp.f.themeempty", new[] { "Nothing in this zip is something the game can use.", "此 zip 中没有游戏能用的内容。" } },
-            { "r3.title", new[] { "Patches from RPCS3", "来自 RPCS3 的补丁" } },
-            { "r3.intro", new[] { "RPCS3's community patches for this copy of the game, made by the people named with each. Tick the ones you want and press Apply. Greyed ones can't work in this port (it says why). A patch that changes the game's code needs the game built again.", "RPCS3 社区为这份游戏制作的补丁，作者列在每一项旁边。勾选想要的补丁后点“应用”。灰色的无法在本移植版中使用（会说明原因）。修改游戏代码的补丁需要重新构建游戏。" } },
-            { "r3.get", new[] { "Get RPCS3's GT5 patches", "获取 RPCS3 的 GT5 补丁" } },
+            { "hdp.th.musicon", new[] { "Theme music on. In the game: Options > Sound, your own music.", "主题音乐已开启。游戏内：Options > Sound，选择自己的音乐。" } },
+            { "hdp.f.nottheme", new[] { "No theme.json in this zip.", "该 zip 中没有 theme.json。" } },
+            { "hdp.f.themethere", new[] { "A theme with that name exists. Remove it first.", "已有同名主题。请先移除。" } },
+            { "hdp.f.themeempty", new[] { "Nothing in this zip fits the game.", "该 zip 中没有适用于游戏的内容。" } },
+            { "r3.title", new[] { "RPCS3 patches", "RPCS3 补丁" } },
+            { "r3.intro", new[] { "Community patches from rpcs3.net. Greyed: don't work here.", "来自 rpcs3.net 的社区补丁。灰色：在此无效。" } },
+            { "r3.get", new[] { "Get list", "获取列表" } },
             { "r3.apply", new[] { "Apply", "应用" } },
-            { "r3.none", new[] { "Press Get RPCS3's GT5 patches: it downloads the patch list RPCS3 itself uses (from rpcs3.net) and shows which patches fit your game. Nothing is downloaded until you press it.", "点击“获取 RPCS3 的 GT5 补丁”：会下载 RPCS3 自己使用的补丁列表（来自 rpcs3.net），并显示哪些补丁适合你的游戏。按下之前不会下载任何东西。" } },
+            { "r3.none", new[] { "No list yet.", "还没有列表。" } },
             { "r3.getting", new[] { "Getting the list from rpcs3.net...", "正在从 rpcs3.net 获取列表..." } },
             { "r3.reading", new[] { "Reading the list...", "正在读取列表..." } },
             { "r3.applying", new[] { "Applying...", "正在应用..." } },
-            { "r3.listed", new[] { "{0} patches for this copy, {1} can be used. List from {2}.", "这份游戏有 {0} 个补丁，其中 {1} 个可用。列表日期 {2}。" } },
-            { "r3.empty", new[] { "RPCS3's list has no patches for this copy of the game.", "RPCS3 的列表中没有适用于这份游戏的补丁。" } },
+            { "r3.listed", new[] { "{0} patches, {1} usable. List from {2}.", "{0} 个补丁，{1} 个可用。列表日期 {2}。" } },
+            { "r3.empty", new[] { "No patches for this game version.", "没有适用于此游戏版本的补丁。" } },
             { "r3.fail", new[] { "That didn't work: {0}", "未成功：{0}" } },
-            { "r3.no", new[] { "Can't be used: {0}.", "无法使用：{0}。" } },
-            { "r3.kcode", new[] { "Changes code (build again)", "修改代码（需重新构建）" } },
-            { "r3.kdata", new[] { "Changes data", "修改数据" } },
-            { "uw.mtitle", new[] { "Building the game with your mods", "正在用你的模组构建游戏" } },
-            { "uw.mdone", new[] { "Built with your mods", "已用你的模组构建" } },
+            { "r3.no", new[] { "Not usable: {0}.", "不可用：{0}。" } },
+            { "r3.kcode", new[] { "Code (rebuild)", "代码（需重建）" } },
+            { "r3.kdata", new[] { "Data", "数据" } },
+            { "uw.mtitle", new[] { "Rebuilding with your mods", "正在用你的模组重新构建" } },
+            { "uw.mdone", new[] { "Rebuilt with your mods", "已用你的模组重新构建" } },
             // Mods the port ships have a few words here by their folder name ("mod.<name>", GT5\mods\<name>) in place of
             // mod.json's text; another mod shows its own name only. (half-rate is Frame rate's 30 now: no tick of its own.)
+            { "photos", new[] { "Photos", "照片" } },
             { "sound", new[] { "Sound", "声音" } },
             { "volume", new[] { "Volume", "音量" } },
-            { "bgmute", new[] { "Mute when in the background", "在后台时静音" } },
+            { "bgmute", new[] { "Mute in background", "后台时静音" } },
             // Speakers (PS3_AUDIO_CHANNELS): the same words as the game's Sound page (gt5_settings_table.h).
             { "speakers", new[] { "Speakers", "扬声器" } },
-            { "speakers.help", new[] { "Stereo suits headphones and two speakers. 5.1 and 7.1 give the game's surround sound to a surround system set up in Windows; with fewer speakers it is mixed down.", "立体声适合耳机和两个扬声器。5.1 和 7.1 会把游戏的环绕声送到在 Windows 中设置好的环绕声系统；扬声器较少时会自动缩混。" } },
             { "speakers.stereo", new[] { "Stereo", "立体声" } },
-            { "mymusic", new[] { "Play my own music in the game", "在游戏中播放我自己的音乐" } },
-            { "mymusic.help", new[] { "Where the game offers music from the PS3's music library (its options call it your own or personal music), it gets the files in the music folder, in name order: MP3, M4A, FLAC, OGG, Opus, WAV, WMA and others. README: Your own music.", "游戏中提供 PS3 音乐库音乐的地方（游戏选项里称为自选或个人音乐）将播放音乐文件夹中的文件，按名称排序：MP3、M4A、FLAC、OGG、Opus、WAV、WMA 等。README：Your own music。" } },
+            { "mymusic", new[] { "My own music", "我自己的音乐" } },
+            { "mymusic.help", new[] { "Also pick it in the game: Options > Sound.", "也需在游戏内选择：Options > Sound。" } },
             { "musicdir", new[] { "Music folder", "音乐文件夹" } },
-            { "musicdir.help", new[] { "Empty: the folder named music beside the game. Folders inside it are played too.", "留空：游戏旁名为 music 的文件夹。其中的子文件夹也会播放。" } },
-            { "musicmenu", new[] { "Menu music folder", "菜单音乐文件夹" } },
-            { "musicrace", new[] { "Race music folder", "比赛音乐文件夹" } },
-            { "musicslide", new[] { "Slideshow music folder", "幻灯片音乐文件夹" } },
-            { "musicpre", new[] { "Music before a race", "赛前音乐" } },
-            { "musicpost", new[] { "Music after a race", "赛后音乐" } },
-            { "musicfinish", new[] { "Music when a race is finished", "比赛结束时的音乐" } },
-            { "musicfinishline", new[] { "Finish music at the line", "终点线播放终点音乐" } },
-            { "musicfinishline.help", new[] { "Starts your finish music as your car crosses the finish line, instead of at the results screen. Off (default): it starts at the results screen.", "你的车越过终点线时就开始播放终点音乐，而不是等到结果画面。关闭（默认）：在结果画面开始。" } },
-            { "musicsit.help", new[] { "Empty: the music folder above. Plays where the game's own options use your own music for this. Europe 1.00 and 2.11.", "留空：上面的音乐文件夹。仅在游戏自身选项中此项使用你自己的音乐时播放。欧版 1.00 和 2.11。" } },
-            { "musicquick.help", new[] { "The screens just before or after a race, where the game plays its menu music. Empty: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.", "比赛前后的画面，游戏在此播放菜单音乐。留空：菜单音乐文件夹。需要在游戏选项中将菜单音乐设为你自己的音乐。欧版 1.00 和 2.11。" } },
-            { "musicfinish.help", new[] { "Once your car has crossed the finish line the race music fades out and this folder plays. Empty: the race music plays on. Needs your own music for races in the game's options. Europe 1.00 and 2.11.", "你的车冲过终点线后，比赛音乐淡出并播放此文件夹。留空：比赛音乐继续播放。需要在游戏选项中将比赛音乐设为你自己的音乐。欧版 1.00 和 2.11。" } },
-            { "musicdealer", new[] { "New car dealership music", "新车经销商音乐" } },
-            { "musicused", new[] { "Used car dealership music", "二手车经销商音乐" } },
-            { "musicgtauto", new[] { "GT Auto music", "GT Auto 音乐" } },
-            { "musictuning", new[] { "Tuning shop music", "改装店音乐" } },
-            { "musicreward", new[] { "Car reward screen music", "获得车辆画面的音乐" } },
-            { "musicdealerkeep", new[] { "Keep the music playing at the new car dealerships", "在新车经销商处继续播放当前音乐" } },
-            { "musicusedkeep", new[] { "Keep the music playing at the used car dealership", "在二手车经销商处继续播放当前音乐" } },
-            { "musicgtautokeep", new[] { "Keep the music playing at GT Auto", "在 GT Auto 继续播放当前音乐" } },
-            { "musictuningkeep", new[] { "Keep the music playing at the tuning shop", "在改装店继续播放当前音乐" } },
-            { "musicrewardkeep", new[] { "Keep the music playing on the car reward screen", "在获得车辆画面继续播放当前音乐" } },
-            { "musicshop.help", new[] { "Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.", "在这个 GT 模式画面播放你自己的音乐，代替游戏的音乐。获得车辆画面出现在买车或打开车辆兑换券之后。留空：和以前一样播放游戏自己的音乐。文件夹里没有音乐：使用菜单音乐文件夹。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。" } },
-            { "musickeep.help", new[] { "The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.", "正在播放的菜单音乐在这里继续播放，代替这个画面自己的音乐，离开后也继续。优先于上面的文件夹。在 GT Auto，以及从 GT 模式菜单进入获得车辆画面时，游戏加载该画面期间音乐继续播放；如果加载比平时久，音乐仍可能淡出后再恢复。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。" } },
-            { "mshuffle", new[] { "Shuffle the music", "随机播放音乐" } },
-            { "mshuffle.help", new[] { "In the game, F5 skips to the next song of your own music and Shift+F5 goes back to the previous one.", "在游戏中，F5 跳到自己音乐的下一首，Shift+F5 返回上一首。" } },
-            { "musicopen", new[] { "Open the music folder", "打开音乐文件夹" } },
-            { "photodir", new[] { "Photos folder", "照片文件夹" } },
-            { "photodir.help", new[] { "Photo Mode's export saves a file here. Empty: the folder named photos beside the game.", "照片模式的导出会在此保存文件。留空：游戏旁名为 photos 的文件夹。" } },
+            { "musicdir.help", new[] { "Empty: GT5\\music.", "留空：GT5\\music。" } },
+            { "musicmenu", new[] { "Menu folder", "菜单文件夹" } },
+            { "musicrace", new[] { "Race folder", "比赛文件夹" } },
+            { "musicslide", new[] { "Slideshow folder", "幻灯片文件夹" } },
+            { "musicpre", new[] { "Before a race", "比赛前" } },
+            { "musicpost", new[] { "After a race", "比赛后" } },
+            { "musicfinish", new[] { "Race finished", "完赛" } },
+            { "musicfinishline", new[] { "Finish music at the line", "冲线时播放完赛音乐" } },
+            { "musicdealer", new[] { "New car dealership", "新车经销商" } },
+            { "musicused", new[] { "Used car dealership", "二手车经销商" } },
+            { "musicgtauto", new[] { "GT Auto", "GT Auto" } },
+            { "musictuning", new[] { "Tuning shop", "改装店" } },
+            { "musicreward", new[] { "Car reward screen", "奖励车画面" } },
+            { "musicdealerkeep", new[] { "Keep menu music: new cars", "保持菜单音乐：新车" } },
+            { "musicusedkeep", new[] { "Keep menu music: used cars", "保持菜单音乐：二手车" } },
+            { "musicgtautokeep", new[] { "Keep menu music: GT Auto", "保持菜单音乐：GT Auto" } },
+            { "musictuningkeep", new[] { "Keep menu music: tuning shop", "保持菜单音乐：改装店" } },
+            { "musicrewardkeep", new[] { "Keep menu music: car reward", "保持菜单音乐：奖励车" } },
+            { "mshuffle", new[] { "Shuffle", "随机播放" } },
+            { "musicopen", new[] { "Open music folder", "打开音乐文件夹" } },
+            { "photodir", new[] { "Photo folder", "照片文件夹" } },
+            { "photodir.help", new[] { "Empty: GT5\\photos.", "留空：GT5\\photos。" } },
             // [photo] [campath] [musiclayout] [news] [texpic]
-            { "pcrop", new[] { "Photos: crop", "照片：裁切" } },
-            { "pcrop.help", new[] { "Photos from Photo Mode in the free camera (P) and F8 screenshots also get a framed copy beside them, with this crop, the border and the caption. The original file stays as it is.", "自由镜头照片模式（P）拍的照片和 F8 截图会在旁边另存一份带框的副本，使用这里的裁切、边框和说明文字。原文件保持不变。" } },
-            { "pcrop.whole", new[] { "Whole picture", "整张画面" } },
-            { "pborder", new[] { "Photos: border", "照片：边框" } },
+            { "pcrop", new[] { "Photo crop", "照片裁剪" } },
+            { "pcrop.help", new[] { "Saved as a second file.", "另存为第二个文件。" } },
+            { "pcrop.whole", new[] { "None", "无" } },
+            { "pborder", new[] { "Photo border", "照片边框" } },
             { "pborder.none", new[] { "None", "无" } },
             { "pborder.white", new[] { "White", "白色" } },
             { "pborder.black", new[] { "Black", "黑色" } },
-            { "pborder.gallery", new[] { "Wide white margin", "宽白边" } },
-            { "pcaption", new[] { "Photos: caption", "照片：说明文字" } },
-            { "pcaption.help", new[] { "Written under the picture on the framed copy. date = the date and time; or your own words, with {date} where the date goes. Empty: none.", "写在带框副本的画面下方。date = 日期和时间；也可以写自己的文字，{date} 处会换成日期。留空：不写。" } },
+            { "pborder.gallery", new[] { "Wide white", "宽白边" } },
+            { "pcaption", new[] { "Photo caption", "照片文字" } },
+            { "pcaption.help", new[] { "Your text; {date} adds the date.", "你的文字；{date} 加入日期。" } },
             { "campathfile", new[] { "Camera path file", "镜头路径文件" } },
-            { "campathfile.help", new[] { "The free camera's camera path: K adds a point, L plays it (see the FAQ). Empty: camera\\path.txt beside the game. A name alone is looked for in that camera folder, so a path someone shared can be put there and named here.", "自由镜头的镜头路径：K 添加一个点，L 播放（见 FAQ）。留空：游戏旁的 camera\\path.txt。只写文件名时会在该 camera 文件夹中查找，所以别人分享的路径文件可以放在那里并在此填写其名称。" } },
+            { "campathfile.help", new[] { "Empty: camera\\path.txt.", "留空：camera\\path.txt。" } },
             { "mlayout.save", new[] { "Save music layout...", "保存音乐布局..." } },
             { "mlayout.load", new[] { "Load music layout...", "载入音乐布局..." } },
-            { "mlayout.help", new[] { "A layout is a small text file saying which folder plays where, with the switches above. It holds folder names only, no songs and no paths of this PC, so it can be shared. Loading one sets the folders inside your music folder and makes any that are missing.", "布局是一个小文本文件，记录哪个文件夹在哪里播放，以及上面的开关。它只包含文件夹名称，没有歌曲，也没有这台电脑的路径，所以可以分享。载入后会把这些文件夹设在你的音乐文件夹内，并新建缺少的文件夹。" } },
             { "mlayout.filter", new[] { "Music layout", "音乐布局" } },
             { "mlayout.saved", new[] { "Saved as {0}.", "已保存为 {0}。" } },
-            { "mlayout.outside", new[] { "Folders outside the music folder are saved by their name only.", "音乐文件夹以外的文件夹只保存其名称。" } },
-            { "mlayout.fail", new[] { "The file could not be written or read.", "无法写入或读取该文件。" } },
-            { "mlayout.not", new[] { "That file is not a music layout: nothing was changed.", "该文件不是音乐布局：没有任何更改。" } },
-            { "mlayout.loaded", new[] { "Layout loaded. Folders made: {0}. Put your songs in them.", "布局已载入。新建文件夹：{0}。请把歌曲放进去。" } },
-            { "updnews", new[] { "Show what's new while updating", "更新时显示新内容" } },
-            { "updnews.help", new[] { "A small card in the update window goes through the new version's changes, one at a time. A click on it hides it.", "更新窗口中的小卡片会逐条显示新版本的更改。点击即可隐藏。" } },
+            { "mlayout.outside", new[] { "Folders outside the music folder: name only.", "音乐文件夹以外的文件夹：仅保存名称。" } },
+            { "mlayout.fail", new[] { "The file couldn't be read or written.", "无法读取或写入该文件。" } },
+            { "mlayout.not", new[] { "That file isn't a music layout.", "该文件不是音乐布局。" } },
+            { "mlayout.loaded", new[] { "Layout loaded, {0} folders made.", "布局已加载，创建了 {0} 个文件夹。" } },
+            { "updnews", new[] { "Show changes while updating", "更新时显示更改内容" } },
             { "news.head", new[] { "What's new", "新内容" } },
-            { "texpic.btn", new[] { "Use my own picture for a texture...", "用自己的图片替换纹理..." } },
-            { "texpic", new[] { "Own picture for a texture", "自己的纹理图片" } },
-            { "texpic.help", new[] { "For a menu background, say: tick Save the game's textures, go to that screen in the game, then pick its file in textures\\dump and a picture of your own. The picture is cut to the texture's shape and saved in the pack My pictures. Only the file's name is used: nothing of the game's is copied. Animated backgrounds are not saved, so they can't be changed this way.", "例如菜单背景：勾选“保存游戏的纹理”，在游戏中进入该画面，然后选择 textures\\dump 中对应的文件和你自己的图片。图片会裁切成纹理的形状，保存在“My pictures”纹理包中。只使用文件名，不复制游戏的任何内容。动态背景不会被保存，因此无法这样更换。" } },
-            { "texpic.pick1", new[] { "The game's texture (in textures\\dump)", "游戏的纹理（在 textures\\dump 中）" } },
+            { "texpic.btn", new[] { "Replace a texture...", "替换贴图..." } },
+            { "texpic", new[] { "Replace a texture", "替换贴图" } },
+            { "texpic.pick1", new[] { "The game's texture (textures\\dump)", "游戏贴图（textures\\dump）" } },
             { "texpic.filter1", new[] { "Saved textures", "已保存的纹理" } },
             { "texpic.pick2", new[] { "Your picture", "你的图片" } },
             { "texpic.filter2", new[] { "Pictures", "图片" } },
-            { "texpic.notdump", new[] { "That is not one of the files Save the game's textures makes. Their names start with 16 letters and numbers, then the size, for example 543D80602521D493_1024x512_dxt1.dds.", "这不是“保存游戏的纹理”生成的文件。这些文件的名称以 16 个字母和数字开头，然后是尺寸，例如 543D80602521D493_1024x512_dxt1.dds。" } },
-            { "texpic.flip", new[] { "Is that texture upside down when you open it? Some of the game's are stored that way. If you can't tell, choose No; if your picture then shows upside down in the game, make it again with Yes.", "打开该纹理时它是上下颠倒的吗？游戏中有些纹理是这样存储的。如果看不出来，请选“否”；如果之后你的图片在游戏中显示为颠倒，请再做一次并选“是”。" } },
-            { "texpic.fail", new[] { "The picture could not be made: {0}", "无法生成图片：{0}" } },
-            { "texpic.done", new[] { "Saved as {0} in the pack My pictures. It shows from the next start of the game.", "已保存为 {0}，位于“My pictures”纹理包中。下次启动游戏时生效。" } },
+            { "texpic.notdump", new[] { "That isn't a saved game texture. Example: 543D80602521D493_1024x512_dxt1.dds", "那不是已保存的游戏贴图。示例：543D80602521D493_1024x512_dxt1.dds" } },
+            { "texpic.flip", new[] { "Is that texture upside down when you open it?", "打开该贴图时是上下颠倒的吗？" } },
+            { "texpic.fail", new[] { "Couldn't make the picture: {0}", "无法制作图片：{0}" } },
+            { "texpic.done", new[] { "Saved as {0} in the pack My pictures.", "已保存为 {0}，在贴图包 My pictures 中。" } },
             { "launcher", new[] { "Launcher", "启动器" } },
             { "ui", new[] { "Launcher language", "启动器语言" } },
-            { "hide", new[] { "Minimize the launcher while playing", "游戏时最小化启动器" } },
-            { "autocheck", new[] { "Check for updates when the launcher opens", "打开启动器时检查更新" } },
+            { "hide", new[] { "Minimize launcher while playing", "游戏时最小化启动器" } },
+            { "autocheck", new[] { "Check for updates at start", "启动时检查更新" } },
             // Updates
             { "upd.installed", new[] { "Installed", "已安装" } },
             { "upd.latest", new[] { "Newest release", "最新版本" } },
@@ -2507,70 +2207,62 @@ namespace Gt5Launcher
             { "upd.now", new[] { "Update now", "立即更新" } },
             { "upd.checking", new[] { "Checking...", "正在检查..." } },
             { "upd.uptodate", new[] { "You're up to date.", "已是最新版本。" } },
-            { "upd.available", new[] { "Update available: {0}", "有可用更新：{0}" } },
+            { "upd.available", new[] { "Update: {0}", "更新：{0}" } },
             { "upd.failed", new[] { "Couldn't check for updates.", "无法检查更新。" } },
             { "upd.notes", new[] { "What's new", "更新内容" } },
-            { "upd.running", new[] { "The game is running: close it before updating.", "游戏正在运行：请先关闭游戏再更新。" } },
-            { "upd.nogit", new[] { "Updating needs an install made by the installer.", "需要由安装程序创建的安装才能更新。" } },
+            { "upd.running", new[] { "Close the game first.", "请先关闭游戏。" } },
+            { "upd.nogit", new[] { "Updating needs an install made by the installer.", "更新需要由安装程序进行的安装。" } },
             // Update channels (channels.json, .gt5\channel.txt) and going back to the version before.
-            { "upd.chan", new[] { "Updates", "更新渠道" } },
-            { "upd.chan.test", new[] { "Newest: every release as it comes out", "最新：每个版本一发布就更新" } },
-            { "upd.chan.weekly", new[] { "Weekly: a release players have tried for a few days", "每周：玩家已试用几天的版本" } },
-            { "upd.chan.stable", new[] { "Stable: the release tried longest", "稳定：试用最久的版本" } },
-            { "upd.chan.help", new[] { "Which release Update now gives. Newest gets every release on the day it comes out; Weekly and Stable wait until players have tried it for a while.",
-                                       "“立即更新”会给你哪个版本。“最新”在每个版本发布当天就更新；“每周”和“稳定”会等玩家试用一段时间后再更新。" } },
+            { "upd.chan", new[] { "Channel", "渠道" } },
+            { "upd.chan.test", new[] { "Newest", "最新" } },
+            { "upd.chan.weekly", new[] { "Weekly", "每周" } },
+            { "upd.chan.stable", new[] { "Stable", "稳定" } },
             { "upd.chan.line", new[] { "Stable: {0}   Weekly: {1}   Newest: {2}", "稳定：{0}   每周：{1}   最新：{2}" } },
-            { "upd.chanrel", new[] { "Release for your channel", "你的更新渠道的版本" } },
-            { "upd.pulled", new[] { "{0} was taken back: Update now goes to {1}.", "{0} 已被撤回：“立即更新”会转到 {1}。" } },
-            { "upd.chan.notsaved", new[] { "The choice couldn't be saved (is the install folder read-only?).", "无法保存此选择（安装文件夹是否为只读？）。" } },
-            { "upd.chan.ask", new[] { "Go to {0} now?", "现在转到 {0}？" } },
-            { "upd.chan.ask.text", new[] { "That channel is on {0}, older than {1} on this PC. Go there now (saves and settings stay), or keep {1} until the channel moves past it.",
-                                           "该渠道目前是 {0}，比这台电脑上的 {1} 旧。可以现在转过去（存档和设置都会保留），或保留 {1} 直到该渠道超过它。" } },
-            { "upd.chan.ask.yes", new[] { "Go now", "现在转到" } },
-            { "upd.chan.ask.no", new[] { "Keep this version", "保留此版本" } },
+            { "upd.chanrel", new[] { "Newest in your channel", "你的渠道中最新" } },
+            { "upd.pulled", new[] { "{0} was withdrawn: Update now goes to {1}.", "{0} 已撤回：“立即更新”会更新到 {1}。" } },
+            { "upd.chan.notsaved", new[] { "Couldn't save the choice. Is the install folder read-only?", "无法保存选择。安装文件夹是否只读？" } },
+            { "upd.chan.ask", new[] { "Go back to {0} now?", "现在回到 {0}？" } },
+            { "upd.chan.ask.text", new[] { "That channel has {0}, older than your {1}. Saves and settings stay.", "该渠道为 {0}，比你的 {1} 旧。存档和设置保留。" } },
+            { "upd.chan.ask.yes", new[] { "Go back", "回退" } },
+            { "upd.chan.ask.no", new[] { "Stay", "不回退" } },
             { "upd.goback", new[] { "Back to {0}", "回到 {0}" } },
-            { "upd.goback.line", new[] { "The version you had before. Its build is kept on this PC, so going back takes a few seconds.", "你之前的版本。它的构建保留在这台电脑上，回去只需几秒。" } },
-            { "upd.goback.slow", new[] { "The version you had before. It is built again for this PC, which takes as long as an update.", "你之前的版本。需要为这台电脑重新构建，耗时与一次更新相同。" } },
             { "upd.goback.ask", new[] { "Go back to {0}?", "回到 {0}？" } },
-            { "upd.goback.ask.text", new[] { "The game and the launcher go back to {0} in a few seconds. Saves and settings stay, and Update now brings the newer version back at any time.",
-                                             "游戏和启动器会在几秒内回到 {0}。存档和设置都会保留，随时可用“立即更新”回到较新的版本。" } },
-            { "upd.goback.ask.slow", new[] { "{0} is built again for this PC, which takes as long as an update. Saves and settings stay, and Update now brings the newer version back at any time.",
-                                             "{0} 需要为这台电脑重新构建，耗时与一次更新相同。存档和设置都会保留，随时可用“立即更新”回到较新的版本。" } },
+            { "upd.goback.ask.text", new[] { "Takes a few seconds. Saves and settings stay.", "需几秒。存档和设置保留。" } },
+            { "upd.goback.ask.slow", new[] { "Takes as long as an update. Saves and settings stay.", "耗时与更新相同。存档和设置保留。" } },
             { "upd.goback.yes", new[] { "Go back", "回去" } },
             // Test builds next to Update now: what is being tried before the next release, with its own notes.
             { "upd.test.try", new[] { "Try test build {0}", "试用测试版 {0}" } },
             { "upd.test.update", new[] { "Update to test build {0}", "更新到测试版 {0}" } },
-            { "upd.test.none", new[] { "No test build now", "目前没有测试版" } },
+            { "upd.test.none", new[] { "No test build", "没有测试版" } },
             { "upd.test.on", new[] { "On the test build", "正在使用测试版" } },
             { "upd.back", new[] { "Back to the release", "回到正式版" } },
-            { "upd.test.line", new[] { "Test build {0} ({1}): changes still being tried before the next release. Its notes are below. Update now goes back to the release at any time.",
-                                       "测试版 {0}（{1}）：下一个正式版之前仍在试用的改动。说明见下方。随时可用“立即更新”回到正式版。" } },
-            { "upd.test.line.none", new[] { "Test builds: none newer than the release right now. New ones are posted in #gt5-test-builds on the Discord.",
-                                            "测试版：目前没有比正式版更新的测试版。新的测试版会发布在 Discord 的 #gt5-test-builds。" } },
-            { "upd.test.line.on", new[] { "You're on test build {0}. Back to the release (or Update now) returns to the release; saves and settings stay.",
-                                          "你正在使用测试版 {0}。“回到正式版”（或“立即更新”）会回到正式版；存档和设置都会保留。" } },
             { "upd.notes.release", new[] { "Release {0}", "正式版 {0}" } },
             { "upd.notes.test", new[] { "Test build {0}", "测试版 {0}" } },
             { "upd.updated", new[] { "Updated to {0}.", "已更新到 {0}。" } },
             { "upd.whatchanged", new[] { "What changed", "有哪些改动" } },
-            { "upd.tester", new[] { "What needs a tester", "需要有人试的内容" } },
-            { "upd.tester.intro", new[] { "Not tried here yet. If your PC can try one of these, a short note on GitHub or Discord helps.",
-                                          "这些还没有在这里试过。如果你的电脑能试其中一项，在 GitHub 或 Discord 留个简短的说明会很有帮助。" } },
+            { "upd.tester", new[] { "Untested parts", "未测试部分" } },
+            { "upd.tester.intro", new[] { "Not tried yet: reports on GitHub or Discord help.", "尚未测试：欢迎在 GitHub 或 Discord 反馈。" } },
             { "upd.test.ask", new[] { "Try test build {0}?", "试用测试版 {0}？" } },
-            { "upd.test.ask.text", new[] { "A test build has changes still being tried out, so something may be wrong that the release gets right. Saves and settings stay, and Update now goes back to the release at any time.",
-                                           "测试版包含仍在试用的改动，可能有正式版里没有的问题。存档和设置都会保留，随时可用“立即更新”回到正式版。" } },
-            { "upd.test.ask.yes", new[] { "Try it", "试用" } },
+            { "upd.test.ask.text", new[] { "May have new problems. Saves and settings stay.", "可能有新问题。存档和设置保留。" } },
+            { "upd.test.ask.yes", new[] { "Try", "试用" } },
             { "devtest", new[] { "test build", "测试版" } },
             // The update window
-            { "uw.title", new[] { "Updating Gran Turismo 5", "正在更新 Gran Turismo 5" } },
-            { "uw.start", new[] { "Starting the update", "正在开始更新" } },
-            { "uw.fetch", new[] { "Getting the new version", "正在获取新版本" } },
-            { "uw.prep", new[] { "Getting the build ready", "正在准备构建" } },
-            { "uw.relift", new[] { "Translating the game's code again (about 10 minutes)", "正在重新转换游戏代码（约 10 分钟）" } },
-            { "uw.relift2", new[] { "Translating the game's code again", "正在重新转换游戏代码" } },
+            { "big.title", new[] { "This is a big update", "这是一次大更新" } },
+            { "big.text", new[] { "The part that turns your PS3 game into a PC game has changed. Your PC converts and builds the whole game again, like the first install.", "把 PS3 游戏转换为 PC 游戏的部分有改动。电脑会像首次安装时一样重新转换并编译整个游戏。" } },
+            { "big.time", new[] { "Time: about {0} minutes on this PC", "时间：在这台电脑上约 {0} 分钟" } },
+            { "big.time0", new[] { "Time: as long as the first install", "时间：与首次安装相同" } },
+            { "big.keep", new[] { "Saves and settings stay. Updates after this one are short again.", "存档和设置会保留。之后的更新又会很快。" } },
+            { "big.yes", new[] { "Update now", "立即更新" } },
+            { "big.no", new[] { "Later", "稍后" } },
+            { "uw.title", new[] { "Updating GT5 Recomp", "正在更新 GT5 Recomp" } },
+            { "uw.start", new[] { "Starting", "正在开始" } },
+            { "uw.fetch", new[] { "Downloading", "正在下载" } },
+            { "uw.prep", new[] { "Preparing the build", "正在准备构建" } },
+            { "uw.relift", new[] { "Converting the game (about 10 minutes)", "正在转换游戏（约 10 分钟）" } },
+            { "uw.relift2", new[] { "Converting the game", "正在转换游戏" } },
             // How long this update takes on this PC (GT5\scripts\update_estimate.py: its "GT5_ESTIMATE" line)
-            { "uw.eta", new[] { "About {0} minutes on this PC", "在这台电脑上大约需要 {0} 分钟" } },
-            { "uw.eta1", new[] { "About a minute on this PC", "在这台电脑上大约需要 1 分钟" } },
+            { "uw.eta", new[] { "About {0} minutes", "约 {0} 分钟" } },
+            { "uw.eta1", new[] { "About a minute", "约一分钟" } },
             // What the build is working on, from the step ninja names
             { "uw.b.main", new[] { "The game's main code", "游戏的主要代码" } },
             { "uw.b.spu", new[] { "The game's co-processor code", "游戏的协处理器代码" } },
@@ -2588,99 +2280,99 @@ namespace Gt5Launcher
             { "uw.done", new[] { "Updated to {0}", "已更新到 {0}" } },
             { "uw.donegen", new[] { "Update finished", "更新完成" } },
             { "uw.uptodate", new[] { "Already up to date", "已是最新版本" } },
-            { "uw.back", new[] { "Putting back the build kept on this PC", "正在恢复保留在这台电脑上的构建" } },
-            { "uw.backdone", new[] { "Now on {0}", "现在是 {0}" } },
+            { "uw.back", new[] { "Restoring the earlier build", "正在恢复之前的构建" } },
+            { "uw.backdone", new[] { "Now on {0}", "当前为 {0}" } },
             { "uw.opening", new[] { "Opening the launcher...", "正在打开启动器..." } },
             { "uw.failed", new[] { "The update stopped", "更新已中止" } },
-            { "uw.f.game", new[] { "Close the game, then update again.", "请关闭游戏后再次更新。" } },
-            { "uw.f.net", new[] { "Couldn't connect. Check the internet connection and try again.", "无法连接。请检查网络连接后重试。" } },
-            { "uw.f.cert", new[] { "An antivirus or the network blocked GitHub's secure connection. Allow github.com in it, then try again.", "杀毒软件或网络拦截了 GitHub 的安全连接。请在其中允许 github.com，然后重试。" } },
-            { "uw.f.blocked", new[] { "GitHub didn't answer from this PC: it may be blocked on this network. A VPN may help.", "GitHub 没有响应：它可能在此网络上被屏蔽。使用 VPN 可能会有帮助。" } },
-            { "uw.f.other", new[] { "It stopped before the end. Run Update now again to carry on.", "更新在完成前中断。再次点击“立即更新”即可继续。" } },
-            { "uw.log", new[] { "The full text is under Details.", "完整内容见“详细信息”。" } },
+            { "uw.f.game", new[] { "Close the game, then update again.", "请关闭游戏后重新更新。" } },
+            { "uw.f.net", new[] { "No connection. Check the internet and try again.", "无法连接。请检查网络后重试。" } },
+            { "uw.f.cert", new[] { "An antivirus or the network blocks github.com. Allow it, then try again.", "杀毒软件或网络拦截了 github.com。请允许后重试。" } },
+            { "uw.f.blocked", new[] { "GitHub doesn't answer: this network may block it. A VPN may help.", "GitHub 无响应：此网络可能屏蔽了它。可尝试 VPN。" } },
+            { "uw.f.other", new[] { "Press Update now to continue.", "按“立即更新”继续。" } },
+            { "uw.log", new[] { "The log is under Details.", "日志在“详情”中。" } },
             { "uw.details", new[] { "Details", "详细信息" } },
             { "uw.hide", new[] { "Hide details", "隐藏详细信息" } },
-            { "uw.open", new[] { "Open the launcher", "打开启动器" } },
+            { "uw.open", new[] { "Open launcher", "打开启动器" } },
             { "uw.close", new[] { "Close", "关闭" } },
-            { "uw.stop", new[] { "Stop the update?\n\nRun Update now again later to finish it.", "要停止更新吗？\n\n之后再次点击“立即更新”即可完成。" } },
+            { "uw.stop", new[] { "Stop the update?\n\nUpdate now continues it later.", "停止更新？\n\n稍后按“立即更新”可继续。" } },
             // Help
-            { "help.logs", new[] { "Open the logs folder", "打开日志文件夹" } },
-            { "help.save", new[] { "Save logs for a report", "保存日志用于报告" } },
-            { "help.saved", new[] { "Saved to your desktop: {0}. Attach them to your report.", "已保存到桌面：{0}。请附加到报告中。" } },
-            { "help.nologs", new[] { "No logs yet: start the game once first.", "还没有日志：请先启动一次游戏。" } },
+            { "help.logs", new[] { "Open logs folder", "打开日志文件夹" } },
+            { "help.save", new[] { "Save report", "保存报告" } },
+            { "help.saved", new[] { "Saved to your desktop: {0}", "已保存到桌面：{0}" } },
+            { "help.nologs", new[] { "No logs yet.", "还没有日志。" } },
             { "help.report", new[] { "Report a problem", "报告问题" } },
-            { "help.shaders", new[] { "Clear the shader cache", "清除着色器缓存" } },
-            { "help.pkg", new[] { "Install a game update or DLC (.pkg)", "安装游戏更新或 DLC（.pkg）" } },
-            { "pkg.title", new[] { "Installing game updates and DLC", "正在安装游戏更新和 DLC" } },
+            { "help.shaders", new[] { "Clear shader cache", "清除着色器缓存" } },
+            { "help.pkg", new[] { "Install update or DLC (.pkg)", "安装更新或 DLC（.pkg）" } },
+            { "pkg.title", new[] { "Installing updates and DLC", "正在安装更新和 DLC" } },
             { "pkg.done", new[] { "Installed.", "已安装。" } },
-            { "pkg.next", new[] { "Installed. The game is now built for this update (about 20 minutes).", "已安装。现在为这个更新构建游戏（约 20 分钟）。" } },
-            { "pkg.next.manual", new[] { "Installed. To play the update, run setup.bat in the install folder once (about an hour).", "已安装。要玩这个更新，请在安装文件夹中运行一次 setup.bat（约一小时）。" } },
-            { "pkg.build.title", new[] { "Building the game for the update", "正在为更新构建游戏" } },
-            { "pkg.build.done", new[] { "The game is built for the update. Press Play.", "游戏已为更新构建完成。请按“开始游戏”。" } },
-            { "pkg.build.notdone", new[] { "Building the game didn't finish. Help > Save logs for a report makes a file to send.", "构建游戏未完成。“帮助 > 保存日志用于报告”会生成可发送的文件。" } },
-            { "pkg.dlc", new[] { "Installed. Each DLC also needs its licence key (README, DLC).", "已安装。每个 DLC 还需要对应的许可密钥（见 README 的 DLC 部分）。" } },
-            { "pkg.notdone", new[] { "The packages weren't all installed.", "部分安装包未能安装。" } },
-            { "pkg.nounpack", new[] { "This install is missing a part it needs to unpack packages. Press Update now on the Updates page, then try again.", "此安装缺少解包所需的组件。请先在“更新”页点击“立即更新”，然后重试。" } },
-            { "pkg.notpkg", new[] { "Those files aren't PS3 game packages.", "这些文件不是 PS3 游戏包。" } },
-            { "pkg.some", new[] { "Some packages weren't installed. The log says which.", "部分安装包未能安装。详情见日志。" } },
-            { "pkg.order", new[] { "Updates install only in order, and some before these are missing (Details says which). Pick every update from 1.05 on, or use Help > Game version and DLC, which downloads them for you.", "更新只能按顺序安装，前面缺少一些更新（详情中列出）。请选择从 1.05 起的所有更新，或使用“帮助 > 游戏版本和 DLC”，它会为你下载。" } },
+            { "pkg.next", new[] { "Installed. Now building the game (about 20 minutes).", "已安装。正在构建游戏（约 20 分钟）。" } },
+            { "pkg.next.manual", new[] { "Installed. Now run setup.bat once (about an hour).", "已安装。请运行一次 setup.bat（约一小时）。" } },
+            { "pkg.build.title", new[] { "Building the game", "正在构建游戏" } },
+            { "pkg.build.done", new[] { "Built. Press Play.", "已构建。请按“开始”。" } },
+            { "pkg.build.notdone", new[] { "The build didn't finish. Help > Save report makes a file to send.", "构建未完成。帮助 > 保存报告可生成发送文件。" } },
+            { "pkg.dlc", new[] { "Installed. DLC also needs its licence key (see the FAQ).", "已安装。DLC 还需要许可密钥（见常见问题）。" } },
+            { "pkg.notdone", new[] { "Not all packages were installed.", "部分安装包未安装。" } },
+            { "pkg.nounpack", new[] { "A part is missing: press Update now, then try again.", "缺少组件：请按“立即更新”后重试。" } },
+            { "pkg.notpkg", new[] { "Those aren't PS3 packages.", "这些不是 PS3 安装包。" } },
+            { "pkg.some", new[] { "Some packages weren't installed. See the log.", "部分安装包未安装。请查看日志。" } },
+            { "pkg.order", new[] { "Earlier updates are missing (see Details). Use Help > Game version and DLC instead.", "缺少之前的更新（见详情）。请改用 帮助 > 游戏版本和 DLC。" } },
             // The game's version (1.00 or an official update up to 2.17) and DLC: game_version.ps1, VersionForm
             { "help.version", new[] { "Game version and DLC", "游戏版本和 DLC" } },
             { "ver.title", new[] { "Changing the game version", "正在更改游戏版本" } },
             { "ver.heading", new[] { "Game version", "游戏版本" } },
             { "ver.yours", new[] { "Your game: {0} ({1}), version {2}", "你的游戏：{0}（{1}），版本 {2}" } },
-            { "ver.unknown", new[] { "The game's version couldn't be read (is the game installed?).", "无法读取游戏版本（游戏是否已安装？）。" } },
-            { "ver.yours.upd", new[] { "Your game: {0} ({1}), with a game update whose version can't be read", "你的游戏：{0}（{1}），已装游戏更新，但无法读取其版本" } },
+            { "ver.unknown", new[] { "The game's version couldn't be read.", "无法读取游戏版本。" } },
+            { "ver.yours.upd", new[] { "Your game: {0} ({1}), unknown update", "你的游戏：{0}（{1}），未知更新" } },
             { "ver.to", new[] { "Change to", "更改为" } },
-            { "ver.disc", new[] { "{0} (the disc)", "{0}（光盘版）" } },
-            { "ver.mm", new[] { "{0} (the one the Master Mod needs)", "{0}（Master Mod 需要的版本）" } },
-            { "ver.newest", new[] { "{0} (the newest)", "{0}（最新）" } },
-            { "ver.same", new[] { "This is the version installed now.", "这是当前安装的版本。" } },
-            { "ver.modon", new[] { "A game mod is installed: remove it first (Help > GT5 Master Mod > Remove it), then change the version.", "已安装游戏模组：请先移除（帮助 > GT5 Master Mod > 移除），再更改版本。" } },
-            { "ver.to100", new[] { "The updates' data is removed and the game is built again for the disc's version (about 20 minutes).", "将移除更新数据，并为光盘版重新构建游戏（约 20 分钟）。" } },
-            { "ver.dl", new[] { "Downloads {0} MB of official updates from Sony and installs them, then builds the game for that version (about 20 minutes once they're downloaded).", "从 Sony 下载 {0} MB 官方更新并安装，然后为该版本构建游戏（下载完成后约 20 分钟）。" } },
-            { "ver.dl0", new[] { "The updates it needs are already downloaded: installs them, then builds the game for that version (about 20 minutes).", "所需更新已下载：安装后为该版本构建游戏（约 20 分钟）。" } },
-            { "ver.back", new[] { "Going back installs the updates from 1.05 on again.", "回退会从 1.05 起重新安装更新。" } },
-            { "ver.note", new[] { "Updates come straight from Sony's servers, the same ones a PS3 gets, and each is checked against Sony's list before it's used. Your saves aren't touched.", "更新直接来自 Sony 的服务器（与 PS3 获取的相同），使用前会按 Sony 的列表逐一校验。你的存档不会被改动。" } },
+            { "ver.disc", new[] { "{0} (disc)", "{0}（光盘）" } },
+            { "ver.mm", new[] { "{0} (for the Master Mod)", "{0}（用于 Master Mod）" } },
+            { "ver.newest", new[] { "{0} (newest)", "{0}（最新）" } },
+            { "ver.same", new[] { "Installed.", "已安装。" } },
+            { "ver.modon", new[] { "Remove the game mod first (Mods page).", "请先移除游戏模组（模组页）。" } },
+            { "ver.to100", new[] { "Removes the updates and builds the game again (about 20 minutes).", "移除更新并重新构建游戏（约 20 分钟）。" } },
+            { "ver.dl", new[] { "Downloads {0} MB from Sony, then builds the game again (about 20 minutes).", "从索尼下载 {0} MB，然后重新构建游戏（约 20 分钟）。" } },
+            { "ver.dl0", new[] { "Already downloaded. Builds the game again (about 20 minutes).", "已下载。重新构建游戏（约 20 分钟）。" } },
+            { "ver.back", new[] { "Installs the updates from 1.05 on again.", "重新安装 1.05 起的更新。" } },
+            { "ver.note", new[] { "Saves stay.", "存档保留。" } },
             { "ver.dlc.head", new[] { "DLC", "DLC" } },
-            { "ver.dlc.text", new[] { "DLC is bought content, so it can't be downloaded here: install the packages you have. Each also needs its licence key (README, DLC).", "DLC 是付费内容，无法在这里下载：请安装你已有的安装包。每个 DLC 还需要对应的许可密钥（见 README 的 DLC 部分）。" } },
+            { "ver.dlc.text", new[] { "Needs your own packages and their licence keys (see the FAQ).", "需要你自己的安装包及其许可密钥（见常见问题）。" } },
             { "ver.dlc.btn", new[] { "Install DLC (.pkg)...", "安装 DLC（.pkg）..." } },
             { "ver.change", new[] { "Change", "更改" } },
-            { "ver.done", new[] { "The game is at the version you chose.", "游戏已是你选择的版本。" } },
-            { "ver.notdone", new[] { "The version wasn't changed; the game is as it was. The log says why.", "版本未更改，游戏保持原样。详情见日志。" } },
-            { "ver.space", new[] { "There isn't enough free disk space for the updates (the log says how much is needed).", "磁盘空间不足，无法下载更新（日志中写明需要多少）。" } },
-            { "ver.net", new[] { "Downloading from Sony didn't work. Try again later: what's downloaded is kept.", "从 Sony 下载失败。请稍后再试：已下载的部分会保留。" } },
+            { "ver.done", new[] { "Game version changed.", "游戏版本已更改。" } },
+            { "ver.notdone", new[] { "Game version not changed. See the log.", "游戏版本未更改。请查看日志。" } },
+            { "ver.space", new[] { "Not enough free space. The log says how much is needed.", "空间不足。日志中有所需大小。" } },
+            { "ver.net", new[] { "The download from Sony failed. Try again later: it continues.", "从索尼下载失败。请稍后重试：会继续下载。" } },
             // A change of version that didn't get as far as a built game: the version before comes back (VersionChange)
-            { "ver.untried", new[] { "Version {0} hasn't been tried with this port yet; 1.00, 2.01, 2.11 and 2.17 work. For 2.17, which DLC needs, use Help > Game version and DLC.", "版本 {0} 尚未在此移植版上测试过；1.00、2.01、2.11 和 2.17 可以使用。DLC 需要的 2.17 请通过“帮助 > 游戏版本和 DLC”安装。" } },
-            { "ver.untried.here", new[] { "This version hasn't been tried with this port yet; 1.00, 2.01, 2.11 and 2.17 work.", "此版本尚未在此移植版上测试过；1.00、2.01、2.11 和 2.17 可以使用。" } },
-            { "vc.title", new[] { "Going back to the version before", "正在恢复之前的版本" } },
-            { "vc.build.title", new[] { "Building the game for the version before", "正在为之前的版本构建游戏" } },
-            { "vc.failed", new[] { "The game couldn't be built for version {0}, so it is back at {1} and works as before.", "无法为版本 {0} 构建游戏，因此已恢复到 {1}，可照常游玩。" } },
-            { "vc.notin", new[] { "An update didn't install, so the game is back at {0} and works as before.", "有更新未能安装，因此游戏已恢复到 {0}，可照常游玩。" } },
-            { "vc.stopped", new[] { "The game is at version {0} again and works as before.", "游戏已恢复到版本 {0}，可照常游玩。" } },
-            { "vc.cut", new[] { "A change to another version was cut short, so the game is back at {0} and works as before.", "更改版本的过程中断，因此游戏已恢复到 {0}，可照常游玩。" } },
-            { "vc.mod", new[] { "The mod put in with it was taken out again.", "随之安装的模组也已移除。" } },
-            { "vc.report", new[] { "To report this, send the file from Help > Save logs for a report.", "如需报告，请发送“帮助 > 保存日志用于报告”生成的文件。" } },
-            { "vc.newest", new[] { "For 2.17, the newest version and the one DLC needs, use Help > Game version and DLC: it comes straight from Sony.", "最新版本 2.17（DLC 需要它）可通过“帮助 > 游戏版本和 DLC”安装，直接来自 Sony。" } },
-            { "vc.rebuild", new[] { "The game goes back to version {0}, which is built now (about 20 minutes).", "游戏将恢复到版本 {0}，现在开始构建（约 20 分钟）。" } },
-            { "vc.inuse", new[] { "A file of the game is in use, so the version before isn't back yet. Close the game, then press Play: it goes on from there.", "游戏的某个文件正在使用中，之前的版本尚未恢复。请关闭游戏，然后按“开始游戏”：会从中断处继续。" } },
-            { "vc.busy", new[] { "The game's version is being changed in another window. Wait until it's finished.", "另一个窗口正在更改游戏版本，请等待完成。" } },
-            { "vc.ask", new[] { "The game isn't built for version {0} yet", "游戏尚未为版本 {0} 构建" } },
-            { "vc.ask.text", new[] { "The change from {0} to {1} stopped before the game was built. Finish it now (about 20 minutes), or go back to {0}.", "从 {0} 更改到 {1} 的过程在构建游戏前停止了。可以现在完成（约 20 分钟），或恢复到 {0}。" } },
-            { "vc.finish", new[] { "Finish it", "完成它" } },
+            { "ver.untried", new[] { "Version {0} is untested. 1.00, 2.01, 2.11 and 2.17 work.", "版本 {0} 未经测试。1.00、2.01、2.11 和 2.17 可用。" } },
+            { "ver.untried.here", new[] { "Untested. 1.00, 2.01, 2.11 and 2.17 work.", "未经测试。1.00、2.01、2.11 和 2.17 可用。" } },
+            { "vc.title", new[] { "Restoring the earlier version", "正在恢复之前的版本" } },
+            { "vc.build.title", new[] { "Building the earlier version", "正在构建之前的版本" } },
+            { "vc.failed", new[] { "Version {0} couldn't be built. The game is back at {1}.", "无法构建版本 {0}。游戏已恢复为 {1}。" } },
+            { "vc.notin", new[] { "An update didn't install. The game is back at {0}.", "更新未安装。游戏已恢复为 {0}。" } },
+            { "vc.stopped", new[] { "The game is back at version {0}.", "游戏已恢复为版本 {0}。" } },
+            { "vc.cut", new[] { "A version change was interrupted. The game is back at {0}.", "版本更改中断。游戏已恢复为 {0}。" } },
+            { "vc.mod", new[] { "Its mod was removed again.", "其模组已移除。" } },
+            { "vc.report", new[] { "To report it: Help > Save report.", "如需反馈：帮助 > 保存报告。" } },
+            { "vc.newest", new[] { "For 2.17 use Help > Game version and DLC.", "2.17 请用 帮助 > 游戏版本和 DLC。" } },
+            { "vc.rebuild", new[] { "Building version {0} again (about 20 minutes).", "正在重新构建版本 {0}（约 20 分钟）。" } },
+            { "vc.inuse", new[] { "A game file is in use. Close the game, then press Play.", "游戏文件正被使用。请关闭游戏后按“开始”。" } },
+            { "vc.busy", new[] { "Another window is changing the game version.", "另一个窗口正在更改游戏版本。" } },
+            { "vc.ask", new[] { "Finish the version change?", "完成版本更改？" } },
+            { "vc.ask.text", new[] { "The change from {0} to {1} isn't built yet (about 20 minutes).", "从 {0} 到 {1} 的更改尚未构建（约 20 分钟）。" } },
+            { "vc.finish", new[] { "Finish", "完成" } },
             { "vc.goback", new[] { "Go back to {0}", "恢复到 {0}" } },
-            { "vc.page", new[] { "The change to another game version isn't finished: press Play to finish it or go back.", "更改游戏版本尚未完成：请按“开始游戏”来完成或恢复。" } },
+            { "vc.page", new[] { "Version change unfinished: press Play to finish it or go back.", "版本更改未完成：按“开始”以完成或回退。" } },
             { "vc.status", new[] { "The game is at version {0}.", "游戏版本为 {0}。" } },
             // What this game version has (VersionForm's button, FeaturesForm): GT5\logs\features.txt from gt5_features.cpp
-            { "feat.btn", new[] { "What this version has...", "此版本有哪些功能..." } },
-            { "feat.head", new[] { "What this game version has", "此游戏版本有哪些功能" } },
-            { "feat.from", new[] { "Checked by the game at its last start ({0}).", "由游戏在上次启动时检查（{0}）。" } },
+            { "feat.btn", new[] { "Features...", "功能..." } },
+            { "feat.head", new[] { "Features of this version", "此版本的功能" } },
+            { "feat.from", new[] { "Checked at the last game start ({0}).", "在上次启动游戏时检查（{0}）。" } },
             { "feat.game", new[] { "Your game: {0} ({1})", "你的游戏：{0}（{1}）" } },
             { "feat.works", new[] { "works", "可用" } },
-            { "feat.not", new[] { "not on this version", "此版本没有" } },
-            { "feat.none", new[] { "The game makes this list each time it starts: start it once, then look here again.", "游戏每次启动时都会生成此列表：先启动一次游戏，再来这里查看。" } },
-            { "feat.old", new[] { "The game has been built again since then: start it once to bring this list up to date.", "此后游戏已重新构建：启动一次游戏即可更新此列表。" } },
-            { "feat.note", new[] { "A setting for something this version doesn't have is kept, but does nothing there.", "此版本没有的功能，其设置会保留，但在此版本中不起作用。" } },
+            { "feat.not", new[] { "not available", "不可用" } },
+            { "feat.none", new[] { "Start the game once to fill this list.", "启动一次游戏即可生成此列表。" } },
+            { "feat.old", new[] { "Start the game once to update this list.", "启动一次游戏即可更新此列表。" } },
+            { "feat.note", new[] { "Settings for missing features do nothing.", "缺少的功能，其设置无效。" } },
             { "feat.ultrawide", new[] { "Ultrawide (wider than 16:9)", "超宽屏（比 16:9 更宽）" } },
             { "feat.cockpit", new[] { "Cockpit view: field of view, seat, horizon, head", "车内视角：视野、座椅、水平、头部" } },
             { "feat.freecam", new[] { "Free camera", "自由视角" } },
@@ -2691,61 +2383,59 @@ namespace Gt5Launcher
             { "feat.fixerrors", new[] { "Fix: script errors (Time Trial)", "修复：脚本错误（计时赛）" } },
             { "feat.fixonemake", new[] { "Fix: one-make races", "修复：单一车型赛" } },
             // A game mod that comes as a zip of PDIPFS files (the GT5 Master Mod): install_mod.ps1
-            { "help.mod", new[] { "Install a game mod (.zip)", "安装游戏模组（.zip）" } },
-            { "help.modremove", new[] { "Remove the game mod", "移除游戏模组" } },
-            { "mod.title", new[] { "Installing the game mod", "正在安装游戏模组" } },
-            { "mod.rtitle", new[] { "Removing the game mod", "正在移除游戏模组" } },
-            { "mod.done", new[] { "Installed. The first start after this can take a while.", "已安装。之后的第一次启动可能需要一些时间。" } },
-            { "mod.notdone", new[] { "The mod wasn't installed. Nothing was changed.", "模组未安装。没有任何更改。" } },
-            { "mod.removed", new[] { "Removed. The game's own files are back.", "已移除。游戏原本的文件已恢复。" } },
-            { "mod.notremoved", new[] { "The mod wasn't removed.", "模组未能移除。" } },
-            { "mod.nofit", new[] { "This mod doesn't fit the game installed here. The Master Mod needs game update 2.11 exactly, and the zip made for your game's region.", "这个模组与这里安装的游戏不匹配。Master Mod 需要游戏更新 2.11（不能更高或更低），并且要用对应你游戏地区的 zip。" } },
-            { "mod.noupdate", new[] { "Install the game update the mod needs first (the button above).", "请先安装模组所需的游戏更新（上面的按钮）。" } },
-            { "mod.notmod", new[] { "That zip isn't a mod this can install.", "这个 zip 不是可以安装的模组。" } },
-            { "mod.needmm", new[] { "The GT5 Sound mod needs the GT5 Master Mod first. Install that, then choose this zip again.", "GT5 Sound mod 需要先安装 GT5 Master Mod。安装后请再次选择这个 zip。" } },
-            { "mod.sndver", new[] { "This Sound mod was made for another version of the Master Mod than the one installed here.", "这个 Sound mod 是为另一个版本的 Master Mod 制作的，与这里安装的版本不同。" } },
-            { "mod.space", new[] { "There isn't enough free disk space for the mod (the log says how much is needed).", "磁盘空间不足，无法安装模组（日志中写明需要多少）。" } },
-            { "mod.sndpart", new[] { "That is only one part of the Sound mod. Choose the whole zip as you downloaded it.", "这只是 Sound mod 的一部分。请选择下载的完整 zip。" } },
-            { "mod.ask.remove", new[] { "Remove the game mod?", "移除游戏模组？" } },
-            { "mod.ask.remove.text", new[] { "The game's own files come back. A save made with the mod may not load without it.", "游戏原本的文件会恢复。用模组存的存档在没有模组时可能无法读取。" } },
+            { "help.mod", new[] { "Add game file mod (.zip)", "添加游戏文件模组（.zip）" } },
+            { "mod.title", new[] { "Installing the mod", "正在安装模组" } },
+            { "mod.rtitle", new[] { "Removing the mod", "正在移除模组" } },
+            { "mod.done", new[] { "Installed. The next start takes longer.", "已安装。下次启动耗时更长。" } },
+            { "mod.notdone", new[] { "Not installed. Nothing changed.", "未安装。未作更改。" } },
+            { "mod.removed", new[] { "Mod removed.", "模组已移除。" } },
+            { "mod.notremoved", new[] { "Mod not removed.", "模组未移除。" } },
+            { "mod.nofit", new[] { "This mod doesn't fit your game. The Master Mod needs update 2.11 and your region's zip.", "此模组与你的游戏不符。Master Mod 需要 2.11 更新和你所在地区的 zip。" } },
+            { "mod.noupdate", new[] { "Install the game update the mod needs first.", "请先安装模组需要的游戏更新。" } },
+            { "mod.notmod", new[] { "That zip isn't a game file mod.", "该 zip 不是游戏文件模组。" } },
+            { "mod.needmm", new[] { "Install the GT5 Master Mod first.", "请先安装 GT5 Master Mod。" } },
+            { "mod.sndver", new[] { "This Sound mod is for another Master Mod version.", "此 Sound mod 适用于其他 Master Mod 版本。" } },
+            { "mod.space", new[] { "Not enough free space. The log says how much is needed.", "空间不足。日志中有所需大小。" } },
+            { "mod.sndpart", new[] { "That's one part of the Sound mod. Choose the whole zip.", "那只是 Sound mod 的一部分。请选择完整的 zip。" } },
+            { "mod.ask.remove", new[] { "Remove the game file mod?", "移除游戏文件模组？" } },
+            { "mod.ask.remove.text", new[] { "Saves made with it may not load without it.", "用它创建的存档在移除后可能无法加载。" } },
             // The GT5 Master Mod in one window (MasterModForm): master_mod.ps1 finds the newest version on the mod's own site,
             // downloads the zip for the game's ID and installs it; the game is taken to 2.11 first when it isn't there.
             { "help.mm", new[] { "GT5 Master Mod", "GT5 Master Mod" } },
-            { "mm.about", new[] { "Nenkai's and ddm's mod for update 2.11: restored debug features and PS2 tracks, new dealerships, Arcade's Master difficulty, custom events and more. It comes straight from the mod's own site, gt5mm.gt-mod.site.", "Nenkai 和 ddm 为 2.11 更新制作的模组：恢复调试功能和 PS2 赛道、新的车行、街机模式 Master 难度、自定义赛事等。直接从模组官网 gt5mm.gt-mod.site 下载。" } },
+            { "mm.about", new[] { "For game update 2.11. From gt5mm.gt-mod.site.", "适用于游戏更新 2.11。来自 gt5mm.gt-mod.site。" } },
             { "mm.installed", new[] { "Installed: Master Mod {0}", "已安装：Master Mod {0}" } },
             { "mm.installed.other", new[] { "Installed: {0}", "已安装：{0}" } },
             { "mm.none", new[] { "Not installed", "未安装" } },
-            { "mm.newest", new[] { "Newest on the mod's site: {0}", "模组官网上的最新版本：{0}" } },
-            { "mm.offline", new[] { "The mod's site couldn't be reached just now.", "暂时无法连接模组官网。" } },
-            { "mm.do.ver", new[] { "Takes the game to update 2.11 first (the version the mod needs; downloads {0} MB from Sony), then downloads the Master Mod for your release (about 400 MB) and installs it, then builds the game for 2.11 (about 20 minutes).", "先把游戏更新到 2.11（模组需要的版本；从 Sony 下载 {0} MB），再下载适合你版本的 Master Mod（约 400 MB）并安装，然后为 2.11 构建游戏（约 20 分钟）。" } },
-            { "mm.do.ver0", new[] { "Takes the game to update 2.11 first (the version the mod needs; its updates are already downloaded), then downloads the Master Mod for your release (about 400 MB) and installs it, then builds the game for 2.11 (about 20 minutes).", "先把游戏更新到 2.11（模组需要的版本；所需更新已下载），再下载适合你版本的 Master Mod（约 400 MB）并安装，然后为 2.11 构建游戏（约 20 分钟）。" } },
-            { "mm.do.new", new[] { "Downloads the Master Mod {0} made for your release (about 400 MB) and installs it. A copy you put in by hand is replaced; your saves stay. The first start afterwards takes longer.", "下载适合你版本的 Master Mod {0}（约 400 MB）并安装。你手动复制的版本会被替换；你的存档不变。之后的第一次启动会比较慢。" } },
-            { "mm.do.upd", new[] { "Downloads the Master Mod {0} and puts it in place of the one installed. Your saves stay.", "下载 Master Mod {0} 并替换已安装的版本。你的存档不变。" } },
-            { "mm.do.same", new[] { "You have the newest version.", "你已经是最新版本。" } },
-            { "mm.do.offline", new[] { "Try again later. A zip you downloaded yourself from the mod's site installs with From a zip.", "请稍后再试。你自己从模组官网下载的 zip 可以用“从 zip 安装”安装。" } },
-            { "mm.save", new[] { "A save made with the mod may not load without it: keep a copy of your save from before (the GT5\\gamedata folder).", "用模组存的存档在没有模组时可能无法读取：请先备份存档（GT5\\gamedata 文件夹）。" } },
-            { "mm.btn.install", new[] { "Install it", "安装" } },
+            { "mm.newest", new[] { "Newest: {0}", "最新：{0}" } },
+            { "mm.offline", new[] { "The mod's site can't be reached.", "无法连接模组网站。" } },
+            { "mm.do.ver", new[] { "Downloads update 2.11 ({0} MB) and the mod (400 MB), then builds the game (about 20 minutes).", "下载 2.11 更新（{0} MB）和模组（400 MB），然后构建游戏（约 20 分钟）。" } },
+            { "mm.do.ver0", new[] { "Installs update 2.11, downloads the mod (400 MB), then builds the game (about 20 minutes).", "安装 2.11 更新，下载模组（400 MB），然后构建游戏（约 20 分钟）。" } },
+            { "mm.do.new", new[] { "Downloads version {0} (400 MB). A copy added by hand is replaced. Saves stay.", "下载版本 {0}（400 MB）。手动添加的副本会被替换。存档保留。" } },
+            { "mm.do.upd", new[] { "Replaces it with version {0}. Saves stay.", "替换为版本 {0}。存档保留。" } },
+            { "mm.do.same", new[] { "Up to date.", "已是最新。" } },
+            { "mm.do.offline", new[] { "Try again later, or use From a zip.", "请稍后重试，或使用“从 zip”。" } },
+            { "mm.save", new[] { "Saves made with the mod may not load without it: back up first.", "用模组创建的存档在移除后可能无法加载：请先备份。" } },
+            { "mm.btn.install", new[] { "Install", "安装" } },
             { "mm.btn.update", new[] { "Update to {0}", "更新到 {0}" } },
             { "mm.btn.same", new[] { "Installed", "已安装" } },
-            { "mm.btn.remove", new[] { "Remove it", "移除" } },
+            { "mm.btn.remove", new[] { "Remove", "移除" } },
             { "mm.btn.zip", new[] { "From a zip...", "从 zip 安装..." } },
             { "mm.title", new[] { "Installing the Master Mod", "正在安装 Master Mod" } },
-            { "mm.done", new[] { "Installed. The first start after this can take a while.", "已安装。之后的第一次启动可能需要一些时间。" } },
-            { "mm.notdone", new[] { "The Master Mod wasn't installed. The log says why.", "Master Mod 未安装。详情见日志。" } },
-            { "mm.net", new[] { "The mod's site couldn't be reached. Try again later: what's downloaded is kept.", "无法连接模组官网。请稍后再试：已下载的部分会保留。" } },
-            { "mm.not211", new[] { "The game isn't at update 2.11, which the Master Mod needs.", "游戏不是 Master Mod 需要的 2.11 更新。" } },
+            { "mm.done", new[] { "Installed. The next start takes longer.", "已安装。下次启动耗时更长。" } },
+            { "mm.notdone", new[] { "Master Mod not installed. See the log.", "Master Mod 未安装。请查看日志。" } },
+            { "mm.net", new[] { "The mod's site can't be reached. Try again later: it continues.", "无法连接模组网站。请稍后重试：会继续下载。" } },
+            { "mm.not211", new[] { "The Master Mod needs game update 2.11.", "Master Mod 需要游戏更新 2.11。" } },
             // Joining GT.VOL when it was copied in pieces (Play)
             { "vol.ask", new[] { "Join the game's data?", "合并游戏数据？" } },
-            { "vol.text", new[] { "The game's data was copied in pieces, as happens with some USB drives. The game needs it in one piece: joining takes a few minutes and about 12 GB of free space.", "游戏数据是分成多个部分复制的（某些 U 盘会这样）。游戏需要完整的一份：合并需要几分钟和约 12 GB 可用空间。" } },
+            { "vol.text", new[] { "It was copied in pieces. Joining takes a few minutes and 12 GB of free space.", "数据被分块复制。合并需几分钟和 12 GB 可用空间。" } },
             { "vol.join", new[] { "Join", "合并" } },
             { "vol.title", new[] { "Joining the game's data", "正在合并游戏数据" } },
-            { "vol.done", new[] { "The game's data is in one piece.", "游戏数据已合并完成。" } },
-            { "vol.failed", new[] { "The game's data wasn't joined, so the game can't start yet.", "游戏数据未能合并，游戏暂时无法启动。" } },
+            { "vol.done", new[] { "Game data joined.", "游戏数据已合并。" } },
+            { "vol.failed", new[] { "Game data not joined: the game can't start yet.", "游戏数据未合并：游戏暂时无法启动。" } },
             // The task strip: questions and progress at the bottom of the page area (class TaskStrip)
-            { "ask.add", new[] { "Add it", "添加" } },
             { "ask.notnow", new[] { "Not now", "暂不" } },
-            { "ask.keep", new[] { "Keep it", "保留" } },
-            { "busy", new[] { "One thing at a time: wait until this one finishes.", "请等当前任务完成后再试。" } },
+            { "ask.keep", new[] { "Keep", "保留" } },
+            { "busy", new[] { "Wait until this finishes.", "请等待完成。" } },
             { "st.start", new[] { "Starting", "正在开始" } },
             { "st.download", new[] { "Downloading", "正在下载" } },
             { "st.unpack", new[] { "Unpacking", "正在解包" } },
@@ -2759,27 +2449,23 @@ namespace Gt5Launcher
             { "st.working", new[] { "Working", "正在处理" } },
             { "st.shaders", new[] { "Preparing shaders", "正在准备着色器" } },
             { "st.stopping", new[] { "Stopping", "正在停止" } },
-            { "st.closing", new[] { "The launcher closes when this is done", "完成后启动器将关闭" } },
+            { "st.closing", new[] { "The launcher closes when this is done.", "完成后启动器会关闭。" } },
             { "st.done", new[] { "Done.", "完成。" } },
             { "st.failed", new[] { "Didn't finish.", "未完成。" } },
             { "st.stopped", new[] { "Stopped.", "已停止。" } },
-            { "st.again", new[] { "You can try again any time.", "之后可随时重试。" } },
             { "st.cancel", new[] { "Cancel", "取消" } },
-            { "st.log", new[] { "Open the log", "打开日志" } },
-            { "st.closeask", new[] { "This isn't finished yet. Stop it and close the launcher?", "尚未完成。要停止并关闭启动器吗？" } },
+            { "st.log", new[] { "Open log", "打开日志" } },
+            { "st.closeask", new[] { "Not finished. Stop it and close the launcher?", "尚未完成。停止并关闭启动器？" } },
             { "st.stopclose", new[] { "Stop and close", "停止并关闭" } },
-            { "st.keepgoing", new[] { "Keep going", "继续" } },
-            // [sofa] Basics, the search box, the big-screen layout and the button hints (the end of LauncherForm).
-            { "nav.basics", new[] { "Basics", "基本" } },
+            { "st.keepgoing", new[] { "Continue", "继续" } },
+            // [sofa] The search box, the big-screen layout and the button hints (the end of LauncherForm).
             { "sofa.advanced", new[] { "Advanced", "高级" } },
-            { "sofa.intro", new[] { "The main settings. The search box at the top finds every other one.", "主要设置。顶部的搜索框可以找到其他所有设置。" } },
-            { "sofa.allpages", new[] { "Show every page", "显示所有页面" } },
+            { "sofa.allpages", new[] { "Only Play in the page list", "页面列表只显示“开始”" } },
             { "sofa.big", new[] { "Big-screen layout", "大屏幕布局" } },
-            { "sofa.big.help", new[] { "For a TV or a handheld. Key: F11.", "适合电视或掌机。按键：F11。" } },
             { "sofa.big.ask", new[] { "Use the big-screen layout?", "使用大屏幕布局？" } },
-            { "sofa.big.text", new[] { "Larger text, filling the whole screen. F11 switches back at any time.", "更大的文字，铺满整个屏幕。随时按 F11 切换回来。" } },
-            { "sofa.big.yes", new[] { "Use it", "使用" } },
-            { "sofa.big.no", new[] { "Keep this layout", "保持当前布局" } },
+            { "sofa.big.text", new[] { "F11 switches back.", "F11 可切回。" } },
+            { "sofa.big.yes", new[] { "Use", "使用" } },
+            { "sofa.big.no", new[] { "Not now", "暂不" } },
             { "sofa.cue", new[] { "Search settings", "搜索设置" } },
             { "sofa.search", new[] { "Search", "搜索" } },
             { "sofa.none", new[] { "Nothing found.", "没有找到。" } },
@@ -2789,88 +2475,71 @@ namespace Gt5Launcher
             { "sofa.bigscreen", new[] { "Big screen", "大屏幕" } },
             { "sofa.normal", new[] { "Normal window", "普通窗口" } },
             { "sofa.close", new[] { "Close the launcher?", "关闭启动器？" } },
-            { "sofa.keep", new[] { "Keep it open", "保持打开" } },
-            { "fail.net", new[] { "The download didn't finish. Check the internet connection and try again.", "下载未完成。请检查网络连接后重试。" } },
-            { "fail.game", new[] { "The game is running. Close it, then try again.", "游戏正在运行。请关闭后重试。" } },
-            { "fail.update", new[] { "This needs the newest version first: update on the Updates page.", "需要先更新到最新版本（更新页面）。" } },
+            { "sofa.keep", new[] { "Keep open", "保持打开" } },
+            { "fail.net", new[] { "The download didn't finish. Check the internet and try again.", "下载未完成。请检查网络后重试。" } },
+            { "fail.game", new[] { "Close the game first.", "请先关闭游戏。" } },
+            { "fail.update", new[] { "Update first (Updates page).", "请先更新（更新页）。" } },
             { "fail.notbuilt", new[] { "The game isn't built yet: finish the setup first.", "游戏尚未构建：请先完成安装。" } },
-            { "fail.tools", new[] { "The game's build tools weren't found. Running the installer again sets them up.", "未找到游戏的构建工具。重新运行安装程序即可安装。" } },
-            { "fail.space", new[] { "There isn't enough free disk space. Free some, then try again.", "磁盘可用空间不足。请释放一些空间后重试。" } },
-            { "fail.nonvidia", new[] { "DLSS needs an NVIDIA graphics card, and none was found in this PC.", "DLSS 需要 NVIDIA 显卡，这台电脑上没有找到。" } },
-            { "fail.build", new[] { "The build stopped before the end. The log says why: attach it if you report this.", "构建在完成前中断。原因见日志，报告问题时请附上。" } },
-            { "fail.other", new[] { "It stopped before the end. The log says why.", "在完成前中断。原因见日志。" } },
-            { "fail.start", new[] { "It couldn't be started. The log says why.", "无法启动。原因见日志。" } },
-            { "shaders.ask", new[] { "Delete the shader cache ({0} files, {1:0} MB)?\n\nThe game makes them again as you play, with some stutter at first. Saves and settings stay.", "删除着色器缓存（{0} 个文件，{1:0} MB）？\n\n游戏会在游玩时重新生成，起初会有些卡顿。存档和设置不受影响。" } },
-            { "shaders.empty", new[] { "The shader cache is already empty.", "着色器缓存已经是空的。" } },
-            { "shaders.done", new[] { "Shader cache cleared. The game compiles its shaders again as you play.", "已清除着色器缓存。游戏会在你游玩时重新编译着色器。" } },
-            { "shaders.partly", new[] { "Some files couldn't be deleted: close the game and try again.", "部分文件无法删除：请关闭游戏后重试。" } },
-            { "shaders.running", new[] { "The game is running: close it first.", "游戏正在运行：请先关闭游戏。" } },
-            { "help.readme", new[] { "Read the FAQ", "常见问题" } },
+            { "fail.tools", new[] { "Build tools missing: run the installer again.", "缺少构建工具：请重新运行安装程序。" } },
+            { "fail.space", new[] { "Not enough free disk space.", "磁盘空间不足。" } },
+            { "fail.nonvidia", new[] { "DLSS needs an NVIDIA graphics card.", "DLSS 需要 NVIDIA 显卡。" } },
+            { "fail.build", new[] { "The build stopped. See the log.", "构建中止。请查看日志。" } },
+            { "fail.other", new[] { "It stopped before the end. See the log.", "中途停止。请查看日志。" } },
+            { "fail.start", new[] { "It couldn't start. See the log.", "无法启动。请查看日志。" } },
+            { "shaders.ask", new[] { "Delete the shader cache ({0} files, {1:0} MB)?\n\nThe game stutters at first while it makes them again.", "删除着色器缓存（{0} 个文件，{1:0} MB）？\n\n重新生成时游戏起初会卡顿。" } },
+            { "shaders.empty", new[] { "The shader cache is empty.", "着色器缓存为空。" } },
+            { "shaders.done", new[] { "Shader cache cleared.", "着色器缓存已清除。" } },
+            { "shaders.partly", new[] { "Some files couldn't be deleted. Close the game and try again.", "部分文件无法删除。请关闭游戏后重试。" } },
+            { "shaders.running", new[] { "Close the game first.", "请先关闭游戏。" } },
+            { "help.readme", new[] { "FAQ", "常见问题" } },
             { "help.changes", new[] { "Changelog", "更新日志" } },
             { "help.discord", new[] { "Discord", "Discord" } },
-            { "help.about", new[] { "An unofficial PC port of Gran Turismo 5 made by static recompilation. It needs your own copy of the game; nothing from the game is distributed.", "通过静态重编译制作的非官方《GT赛车5》PC 移植版。需要你自己拥有的游戏副本；不分发任何游戏内容。" } },
+            { "help.about", new[] { "Unofficial. Needs your own copy of Gran Turismo 5.", "非官方。需要你自己的 Gran Turismo 5。" } },
             { "on", new[] { "On", "开" } },
             // [wlook] job wlook's rows (17 Dec): LauncherForm's Wlook* methods at the end of this file.
-            { "shadowreach", new[] { "Sun shadow reach", "阳光阴影范围" } },
-            { "shadowreach.help", new[] { "Longer: the sun's shadows reach further from the camera, the far ones softer. Sharper close up: the shadows near you finer, the far ones softer. Best with Shadows: Ultra. A shorter Shadow distance wins over Longer.",
-                                          "更远：阳光阴影延伸到离镜头更远的地方，远处的更柔和。近处更清晰：你附近的阴影更精细，远处的更柔和。配合“阴影：极高”效果最好。较短的“阴影距离”优先于“更远”。" } },
-            { "reach.sharp", new[] { "Sharper close up", "近处更清晰" } },
-            { "reach.long", new[] { "Longer", "更远" } },
-            { "reach.longer2", new[] { "Much longer", "远得多" } },
-            { "trackshadows", new[] { "Scenery shadows on the track", "景物阴影投在赛道上" } },
-            { "trackshadows.help", new[] { "Trees, fences and other scenery cast their sharp sun shadows on the track too, as they already do on the cars. The game leaves them off the track, which only has soft shadows of its own, so shaded places get darker. Always so while Sun shadows redrawn or Far shadows redrawn is not at every frame.",
-                                           "树木、围栏等景物的清晰阳光阴影也会投在赛道上，就像它们已经投在车上那样。游戏原本不把它们投在赛道上（赛道只有自己的柔和阴影），所以阴影处会更暗。当“太阳阴影重绘”或“远处阴影重绘”不是每帧时，始终如此。" } },
+            { "shadowreach", new[] { "Sun shadow range", "阳光阴影范围" } },
+            { "reach.sharp", new[] { "Short (sharper)", "短（更清晰）" } },
+            { "reach.long", new[] { "Long", "长" } },
+            { "reach.longer2", new[] { "Very long", "很长" } },
+            { "trackshadows", new[] { "Scenery shadows on the track", "场景阴影投到赛道" } },
             { "sunglare", new[] { "Sun glare", "阳光眩光" } },
-            { "sunglare.help", new[] { "How strongly the sun and other bright lights glow and flare over the picture. Softer if the sun washes out the scenery. The game's brightness is not changed.",
-                                       "阳光和其他强光在画面上的光晕和光斑强度。如果阳光让景物发白，可以调柔和些。游戏的亮度不变。" } },
-            { "glare.75", new[] { "Softer", "柔和" } },
-            { "glare.50", new[] { "Much softer", "更柔和" } },
+            { "glare.75", new[] { "Low", "低" } },
+            { "glare.50", new[] { "Very low", "很低" } },
             { "glare.25", new[] { "Faint", "微弱" } },
-            { "shadowfade", new[] { "Car shadows come and go", "车辆阴影出现和消失" } },
-            { "shadowfade.help", new[] { "With Car shadows or Car shadow distance set (Detail page): how a car's shadow goes when the car moves out of the list, and comes back. Over half a second instead of at once.",
-                                         "设置了“车辆阴影”或“车辆阴影距离”（细节页）时：车辆移出名单时阴影如何消失、回来时如何出现。在半秒内完成，而不是立即。" } },
-            { "fade.once", new[] { "At once", "立即" } },
-            { "fade.shrink", new[] { "Shrink away", "缩小消失" } },
-            { "fade.lighter", new[] { "Fade lighter (DirectX 12)", "逐渐变淡（DirectX 12）" } },
+            { "shadowfade", new[] { "Car shadow fade", "车辆阴影淡出" } },
+            { "shadowfade.help", new[] { "Only with Car shadows or Car shadow distance set.", "仅在设置了车辆阴影或其距离时有效。" } },
+            { "fade.once", new[] { "Off", "关" } },
+            { "fade.shrink", new[] { "Shrink", "缩小" } },
+            { "fade.lighter", new[] { "Fade (DirectX 12)", "淡出（DirectX 12）" } },
             { "collook.film", new[] { "Film", "胶片" } },
             { "collook.dramatic", new[] { "Dramatic", "浓烈" } },
             { "collook.faded", new[] { "Faded", "褪色" } },
             { "collook.vintage", new[] { "Vintage", "复古" } },
             { "collook.bleach", new[] { "Bleach bypass", "漂白效果" } },
             { "lgrain", new[] { "Film grain", "胶片颗粒" } },
-            { "lgrain.help", new[] { "A fine noise over the picture, new each frame, as on film.", "画面上覆盖一层细小的噪点，每帧都不同，如同胶片。" } },
-            { "lvignette", new[] { "Darker corners", "暗角" } },
-            { "lvignette.help", new[] { "The picture gets a little darker toward its corners (a vignette).", "画面越靠近四角越暗（暗角效果）。" } },
+            { "lvignette", new[] { "Vignette", "暗角" } },
             { "lsharpen", new[] { "Sharpen", "锐化" } },
-            { "lsharpen.help", new[] { "Edges and fine detail stand out more. It never goes past the colours around a pixel, so edges get no bright or dark rims.",
-                                       "边缘和细节更加清晰。不会超出像素周围的颜色，因此边缘不会出现亮边或暗边。" } },
             { "lvl.light", new[] { "Light", "轻" } },
             { "lvl.medium", new[] { "Medium", "中" } },
             { "lvl.strong", new[] { "Strong", "强" } },
             { "llut", new[] { "Colour table (.cube)", "颜色表（.cube）" } },
-            { "llut.help", new[] { "A colour table as photo and video editors make them, from the looks folder (GT5\\looks). Put .cube files there and they show in this list.",
-                                   "照片和视频编辑软件制作的颜色表，来自 looks 文件夹（GT5\\looks）。把 .cube 文件放进去，它们就会出现在此列表中。" } },
+            { "llut.help", new[] { "From GT5\\looks.", "来自 GT5\\looks。" } },
             { "llut.none", new[] { "None", "无" } },
             { "llutmix", new[] { "Colour table strength", "颜色表强度" } },
-            { "llutmix.all", new[] { "All of it", "全部" } },
-            { "llutmix.half", new[] { "Half", "一半" } },
+            { "llutmix.all", new[] { "100 %", "100 %" } },
+            { "llutmix.half", new[] { "50 %", "50 %" } },
             { "lfile", new[] { "Saved look", "已保存的风格" } },
-            { "lfile.help", new[] { "A look saved in the launcher (Display, Colours, Save look) or one someone shared: a small file in GT5\\looks. While one is chosen it sets all the colour rows.",
-                                    "在启动器中保存的风格（画面 > 色彩 > 保存风格），或别人分享的风格：GT5\\looks 中的一个小文件。选中后，它决定所有色彩设置。" } },
-            { "lfile.none", new[] { "None: the rows above", "无：使用上面的设置" } },
-            { "looksave", new[] { "Save this look as", "将此风格保存为" } },
-            { "looksave.btn", new[] { "Save look", "保存风格" } },
-            { "looksave.help", new[] { "A small text file in GT5\\looks: share it, and pick it under Saved look. A colour table it uses is named in it, not copied: share the .cube file with it.",
-                                       "GT5\\looks 中的一个小文本文件：可以分享，并在“已保存的风格”中选择。它用到的颜色表只记下名字而不复制：请把 .cube 文件一起分享。" } },
+            { "lfile.help", new[] { "Replaces the colour rows.", "取代上面的颜色设置。" } },
+            { "lfile.none", new[] { "None", "无" } },
+            { "looksave", new[] { "Save look as", "外观另存为" } },
+            { "looksave.btn", new[] { "Save look", "保存外观" } },
             { "looksave.done", new[] { "Saved: {0}", "已保存：{0}" } },
-            { "looksave.bad", new[] { "Use letters, numbers, spaces, - and _ only.", "只能使用字母、数字、空格、- 和 _。" } },
-            { "looksave.fail", new[] { "That couldn't be saved.", "无法保存。" } },
-            { "looks.folder", new[] { "Open the looks folder", "打开 looks 文件夹" } },
-            { "looks.addcube", new[] { "Add a .cube file...", "添加 .cube 文件..." } },
+            { "looksave.bad", new[] { "Letters, numbers, spaces, - and _ only.", "仅限字母、数字、空格、- 和 _。" } },
+            { "looksave.fail", new[] { "Couldn't save.", "无法保存。" } },
+            { "looks.folder", new[] { "Open looks folder", "打开外观文件夹" } },
+            { "looks.addcube", new[] { "Add .cube file...", "添加 .cube 文件..." } },
             { "looks.added", new[] { "Added: {0}", "已添加：{0}" } },
-            { "hdrift", new[] { "Show drift angle and points", "显示漂移角度和得分" } },
-            { "hdrift.help", new[] { "In a race, top centre: the angle between where your car points and where it goes, the points of the drift going on and your best this session. The points are this display's own, not the game's drift trial score.",
-                                     "比赛中显示在顶部中间：车头朝向与行驶方向之间的角度、当前漂移的得分以及本次游戏的最佳得分。得分由此显示自行计算，不是游戏漂移挑战的分数。" } },
+            { "hdrift", new[] { "Drift angle and points", "漂移角度和得分" } },
             // [/wlook]
             { "off", new[] { "Off", "关" } },
         };
@@ -2985,7 +2654,7 @@ namespace Gt5Launcher
             new[] { "LD_WATCH", "" }, new[] { "SPURS_EXTRA_SPUS", "2" }, new[] { "PAD_BACKGROUND", "1" },
             new[] { "PAD_CURSOR_CLIP", "" }, new[] { "GT5_CURSOR_HIDE", "" }, new[] { "PS3_WHEEL", "" }, new[] { "PS3_WHEEL_RANGE", "" },
             new[] { "PS3_WHEEL_FFB", "" }, new[] { "PS3_WHEEL_FFB_INVERT", "" }, new[] { "PS3_WHEEL_PEDAL_DEADZONE", "" }, new[] { "PS3_WHEEL_MODEL", "" }, new[] { "GT5_GRIP_COMFORT", "" }, new[] { "GT5_GRIP_SPORTS", "" }, new[] { "GT5_GRIP_RACING", "" }, new[] { "PS3_LANG", "" },
-            new[] { "GT5_LAUNCH_WINDOW", "borderless" }, new[] { "GT5_LAUNCHER_LANG", "" },
+            new[] { "GT5_LAUNCH_WINDOW", "borderless" }, new[] { "GT5_LAUNCHER_LANG", "" }, new[] { "GT5_LAUNCHER_MORE", "" }, new[] { "GT5_MENU_MORE", "" },
             new[] { "GT5_LAUNCHER_HIDE", "1" }, new[] { "GT5_LAUNCHER_AUTOCHECK", "1" },
             new[] { "GT5_SPEED", "" }, new[] { "PS3_SKIP_INTRO", "1" }, new[] { "LD_WATCH_DRAW", "" },
             new[] { "LD_FG_METHOD", "" }, new[] { "LD_FRAMEGEN", "" }, new[] { "LD_FRAMEGEN_MULT", "" }, new[] { "LD_RES_TARGET", "" }, new[] { "LD_AA", "" }, new[] { "LD_FILL", "" }, new[] { "LD_CONV_FILTER", "" }, new[] { "GT5_FSR_UP_VERSION", "" }, new[] { "GT5_RENDERER", "" }, new[] { "PS3_TEX_DUMP", "" },
@@ -3005,8 +2674,8 @@ namespace Gt5Launcher
             new[] { "PS3_OUTSIDE_FOV", "" }, new[] { "PS3_CHASE_DIST", "" }, new[] { "PS3_CHASE_HEIGHT", "" }, new[] { "GT5_ORBIT_CAM", "" }, new[] { "PS3_USER_NAME", "" }, new[] { "GT5_DISCORD_APP", "" },
             // The Detail page (BuildDetailPage): for slow PCs. "" = the game's own.
             // <settings-gen launcher-keys detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
-            new[] { "GT5_DETAIL", "" }, new[] { "GT5_AUTO_DETAIL", "" }, new[] { "GT5_BSPEC_LIGHT", "" }, new[] { "GT5_COOL", "" }, new[] { "GT5_MENU_FPS", "" }, new[] { "GT5_BACKGROUND", "" },
-            new[] { "PS3_RACE_CARS", "" }, new[] { "PS3_CAR_DETAIL", "" }, new[] { "PS3_WORLD_DETAIL", "" }, new[] { "PS3_DETAIL_DIST", "" }, new[] { "PS3_SHADOW_DIST", "" }, new[] { "PS3_SHADOW_CASCADES", "" },
+            new[] { "GT5_DETAIL", "" }, new[] { "GT5_AUTO_DETAIL", "" }, new[] { "PS3_RACE_CARS", "" }, new[] { "GT5_COOL", "" }, new[] { "GT5_BSPEC_LIGHT", "" }, new[] { "GT5_MENU_FPS", "" },
+            new[] { "GT5_BACKGROUND", "" }, new[] { "PS3_CAR_DETAIL", "" }, new[] { "PS3_WORLD_DETAIL", "" }, new[] { "PS3_DETAIL_DIST", "" }, new[] { "PS3_SHADOW_DIST", "" }, new[] { "PS3_SHADOW_CASCADES", "" },
             new[] { "PS3_LIGHT_SHADOWS", "" }, new[] { "PS3_SHADOW_RATE", "" }, new[] { "PS3_SHADOW_FAR_RATE", "" }, new[] { "PS3_ENVMAP_RATE", "" }, new[] { "PS3_WORLD_ROUGHEST", "" }, new[] { "PS3_NO_MIRROR", "" },
             new[] { "PS3_NO_CROWD", "" }, new[] { "PS3_NO_WINDOW_FX", "" }, new[] { "PS3_NO_INTERIOR", "" }, new[] { "PS3_CAR_NO_SHADOW", "" }, new[] { "PS3_CAR_SHADOW_NEAR", "" }, new[] { "PS3_CAR_SHADOW_DIST", "" },
             new[] { "PS3_CAR_SHADOW_ROUGH", "" }, new[] { "PS3_CAR_NO_REFLECT", "" }, new[] { "LD_TEX_DETAIL", "" }, new[] { "LD_TEX_FILTER", "" }, new[] { "GT5_HEAVY_TRACKS", "" }, new[] { "PS3_DRAW_DIST", "" },
@@ -3015,6 +2684,11 @@ namespace Gt5Launcher
             // LAN play (BuildLanPage; play.bat turns them into the game's network settings).
             new[] { "GT5_LAN", "" }, new[] { "GT5_LAN_IP", "" }, new[] { "GT5_LAN_PEERS", "" }, new[] { "GT5_LAN_ID", "" }, new[] { "GT5_LAN_PASSWORD", "" },
         };
+        public static string Default(string k)
+        {
+            foreach (var d in Defaults) if (d[0].Equals(k, StringComparison.OrdinalIgnoreCase)) return d[1];
+            return "";
+        }
         // True when there was no settings.bat yet: the launcher's first start on this install.
         public bool Fresh;
         public Dictionary<string, string> V = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -4216,7 +3890,7 @@ namespace Gt5Launcher
                 Controls.Add(nl);
                 y += nl.PreferredHeight + 6;
             }
-            ownSound = new CheckBox { Text = T.Get("es.ownsound"), AutoSize = true, Location = new Point(x + 170, y), ForeColor = Look.Text };
+            ownSound = new DarkCheck { Text = T.Get("es.ownsound"), AutoSize = true, Location = new Point(x + 170, y), ForeColor = Look.Text };
             ownSound.CheckedChanged += delegate { ShowCompare(); };
             Controls.Add(ownSound);
             y += 30;
@@ -4496,6 +4170,7 @@ namespace Gt5Launcher
                 y += 32;
             }
             y = more.Add(this, x, y, 10 + N);
+            ClientSize = new Size(660, y + 70);
             state = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, ClientSize.Height - 52), Size = new Size(350, 40),
                                 TextAlign = ContentAlignment.MiddleLeft };
             Controls.Add(state);
@@ -4892,11 +4567,11 @@ namespace Gt5Launcher
         int AddGifts(int x, int y)
         {
             y = Heading(T.Get("car.gifts"), x, y);
-            paint = new CheckBox { Text = T.Get("car.paint"), AutoSize = true, Location = new Point(x, y), ForeColor = Look.Text, Enabled = false };
+            paint = new DarkCheck { Text = T.Get("car.paint"), AutoSize = true, Location = new Point(x, y), ForeColor = Look.Text, Enabled = false };
             paint.CheckedChanged += delegate { if (!quiet) KeepPaint(paint.Checked); };
             Controls.Add(paint);
             Shown += delegate { ReadPaint(); };
-            y = Help(T.Get("car.paint.help"), x + 22, y + 26) + 4;
+            y += 34;
             Controls.Add(new Label { Text = T.Get("car.horn"), AutoSize = true, Location = new Point(x, y + 4) });
             horn = Box(x + 120, y, 60, "1");
             Button(T.Get("car.horn.go"), x + 200, y - 2, 180, AddHorn);
@@ -4939,8 +4614,8 @@ namespace Gt5Launcher
         {
             y = Heading(T.Get("car.ngp"), x, y);
             y = Help(T.Get("car.ngp.help"), x, y);
-            ngpLic = new CheckBox { Text = T.Get("car.ngp.lic"), AutoSize = true, Location = new Point(x, y), ForeColor = Look.Text };
-            ngpLv = new CheckBox { Text = T.Get("car.ngp.lv"), AutoSize = true, Location = new Point(x + 220, y), ForeColor = Look.Text };
+            ngpLic = new DarkCheck { Text = T.Get("car.ngp.lic"), AutoSize = true, Location = new Point(x, y), ForeColor = Look.Text };
+            ngpLv = new DarkCheck { Text = T.Get("car.ngp.lv"), AutoSize = true, Location = new Point(x + 220, y), ForeColor = Look.Text };
             Controls.Add(ngpLic); Controls.Add(ngpLv);
             Button(T.Get("car.ngp.go"), x + 560, y - 4, 300, NewGamePlus);
             return y + 40;
@@ -4965,7 +4640,7 @@ namespace Gt5Launcher
             y = Help(T.Get("car.shuf.help"), x, y);
             Controls.Add(new Label { Text = T.Get("car.seed"), AutoSize = true, Location = new Point(x, y + 4) });
             seed = Box(x + 120, y, 120, new Random().Next(1, 99999).ToString(CultureInfo.InvariantCulture));
-            shufCars = new CheckBox { Text = T.Get("car.shuf.cars"), AutoSize = true, Location = new Point(x + 260, y + 2), ForeColor = Look.Text };
+            shufCars = new DarkCheck { Text = T.Get("car.shuf.cars"), AutoSize = true, Location = new Point(x + 260, y + 2), ForeColor = Look.Text };
             Controls.Add(shufCars);
             Button(T.Get("car.shuf.go"), x + 560, y - 4, 300, Shuffle);
             return y + 40;
@@ -5847,11 +5522,7 @@ namespace Gt5Launcher
             name = new TextBox { Location = new Point(x + Math.Max(70, nl.PreferredWidth + 10), y), Width = 300, MaxLength = 32, BackColor = Look.Panel, ForeColor = Look.Text,
                                  BorderStyle = BorderStyle.FixedSingle };
             Controls.Add(name);
-            y += 30;
-            var nh = new Label { Text = T.Get("sp.namehelp"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
-                                 MaximumSize = new Size(620, 0), AutoSize = true };
-            Controls.Add(nh);
-            y += nh.PreferredHeight + 10;
+            y += 40;
             bNew = new FlatButton(T.Get("sp.new"), Look.Panel, Look.NavHot) { Location = new Point(x, y), Size = new Size(200, 34) };
             bNew.Click += delegate { Make(false); };
             bCopy = new FlatButton(T.Get("sp.copy"), Look.Panel, Look.NavHot) { Location = new Point(x + 210, y), Size = new Size(260, 34) };
@@ -6027,14 +5698,30 @@ namespace Gt5Launcher
 
         // Game page: start the game over (save_profiles.py fresh: a new empty profile, switched to; the save in the game is
         // kept in its own profile), and the profiles' window to go back.
-        int AddNewGameRow(Panel p, int y)
+        // The save: a new game, the save profiles, a backup. The rest of the save's tools are under More (AddSaveTools).
+        Label saveNewest;
+        int AddSaveButtons(Panel p, int y)
         {
-            y = AddSubHeading(p, T.Get("ng.title"), y);
-            var b = PageButton(p, T.Get("ng.button"), 0, y, 260);
-            b.Click += delegate { StartNewGame(); };
-            var b2 = PageButton(p, T.Get("sp.button"), 270, y, 220);
-            b2.Click += delegate { OpenSaveProfiles(); };
-            return AddHelp(p, T.Get("ng.help"), y + 42, 0);
+            y = PageButtons(p, y, "ng.button", (Action)StartNewGame, "sp.button", (Action)OpenSaveProfiles, "mods.saves.now", (Action)BackupSave);
+            saveNewest = new Label { ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular), AutoSize = true, Location = new Point(0, y - 4) };
+            p.Controls.Add(saveNewest);
+            SaveNewestLine();
+            p.VisibleChanged += delegate { if (p.Visible) SaveNewestLine(); };
+            return y + 26;
+        }
+        void SaveNewestLine()
+        {
+            if (saveNewest == null || saveNewest.IsDisposed) return;
+            string newest = NewestSaveBackup();
+            saveNewest.Text = newest != "" ? string.Format(T.Get("mods.saves.last"), newest) : T.Get("mods.saves.none");
+        }
+        int AddSaveTools(Panel p, int y)
+        {
+            y = AddSubHeading(p, T.Get("mods.saves"), y);
+            return PageButtons(p, y, "mods.saves.restore", (Action)RestoreSave, "mods.saves.folder", (Action)delegate { OpenFolder(SaveBackupDir()); },
+                               "mods.saves.edit", (Action)OpenSaveEdit, "mods.saves.garage", (Action)OpenGarage, "mods.saves.lic", (Action)OpenLicences,
+                               "mods.saves.drv", (Action)OpenDrivers, "mods.saves.pics", (Action)OpenProfilePics, "car.open", (Action)OpenCareer,
+                               "col.open", (Action)OpenCollection, "pg.open", (Action)OpenProgress);
         }
 
         void StartNewGame()
@@ -6059,24 +5746,20 @@ namespace Gt5Launcher
         }
 
         // The Play page: which save profile is in the game, only when there is more than one, with the window's button.
-        Action AddSaveProfileLine(Panel p, int x, int y)
+        Action AddSaveProfileLine(Panel p, ref int y)
         {
-            var line = new Label { ForeColor = Look.Dim, AutoSize = true, Location = new Point(x, y), MaximumSize = new Size(700 - x, 0),
-                                   Font = Look.F(10f, FontStyle.Regular), Visible = false };
-            var open = new FlatButton(T.Get("sp.button"), Look.Panel, Look.NavHot) { Location = new Point(x, y + 26), Size = new Size(200, 32), Visible = false };
+            int c0 = p.Controls.Count, y0 = y;
+            var line = new Label { ForeColor = Look.Text, AutoSize = false, AutoEllipsis = true, Location = new Point(0, y + 8), Size = new Size(240, 20) };
+            p.Controls.Add(line);
+            var open = PageButton(p, T.Get("sp.button"), 250, y, 180);
             open.Click += delegate { OpenSaveProfiles(); };
-            p.Controls.Add(line); p.Controls.Add(open);
+            y += 42;
+            Own("play.profiles", p, c0, y0, y);
             return delegate
             {
                 string active;
-                bool show = SaveProfiles.Read(P, out active) > 1;
-                if (show)
-                {
-                    line.Text = string.Format(T.Get("sp.play"), active);
-                    // A long name (32 letters) or a longer language takes two lines: the button goes under them.
-                    open.Top = y + Math.Max(26, line.GetPreferredSize(new Size(700 - x, 0)).Height + 6);
-                }
-                line.Visible = open.Visible = show;
+                playProfiles = SaveProfiles.Read(P, out active) > 1;
+                if (playProfiles) line.Text = string.Format(T.Get("sp.play"), active);
             };
         }
 
@@ -6142,95 +5825,109 @@ namespace Gt5Launcher
         }
     }
 
-    // ---- [fold] A box of rows the player opens and closes (Detail page: More speed options) ----------------------------
-    // GT5/config/settings.toml: a page group with fold = true; settings_gen.py writes BeginFold before its first row and
-    // EndFold after its last. Closed, its rows are idle (RowIdle: hidden, and the rows below move up); its title is the
-    // button that opens it and says how many of its rows are set, so nothing set is out of sight unnoticed. Every start
-    // of the launcher has it closed. A help line under the title shows either way.
+    // ---- [more] One More switch a page ---------------------------------------------------------------------------------
+    // A page shows what most people change; BeginMore ... EndMore put the rest under one switch at its end. Closed, all of
+    // it is hidden and takes no room. Which pages have it open is remembered (GT5_LAUNCHER_MORE: their names with commas;
+    // nothing = all closed), and the switch says how many of its rows are not at their default. The search finds the rows
+    // in a closed one too, and opens it (SofaGoTo). The Detail page's two calls are made by settings_gen.py.
     partial class LauncherForm
     {
-        class Fold
+        class MoreBox
         {
-            public string Title; public bool Open; public FlatButton Head; public int From;
-            public readonly HashSet<string> Keys = new HashSet<string>();
-            public readonly List<Control> Ctl = new List<Control>();
+            public string Id; public bool Open; public Panel Page; public FlatButton Head; public int From, Top, Bottom;
+            public readonly List<string> Keys = new List<string>();
+            public readonly List<Control> Loose = new List<Control>();      // its controls that belong to no row
+            public readonly HashSet<Control> Was = new HashSet<Control>();  // those of them that were shown when it closed
         }
-        readonly Dictionary<string, Fold> folds = new Dictionary<string, Fold>();
-        Fold foldBuilding;
+        readonly Dictionary<string, MoreBox> mores = new Dictionary<string, MoreBox>();
 
-        int BeginFold(Panel p, string title, string help, string id, int y)
+        int BeginMore(Panel p, string id, int y)
         {
-            var f = new Fold { Title = title };
-            folds[id] = f;
-            int c0 = p.Controls.Count, y0 = y;
-            f.Head = new FlatButton("", Look.Bg, Look.NavHot) { Location = new Point(0, y + 8), Size = new Size(560, 32), TextAlign = ContentAlignment.MiddleLeft,
+            var m = new MoreBox { Id = id, Page = p, Open = MoreList().Contains(id) };
+            mores[id] = m;
+            m.Head = new FlatButton("", Look.Bg, Look.NavHot) { Location = new Point(0, y + 8), Size = new Size(240, 32), TextAlign = ContentAlignment.MiddleLeft,
                                                                 Font = Look.F(10.5f, FontStyle.Bold) };
-            f.Head.Click += delegate { f.Open = !f.Open; FoldText(f); ApplyRows(); p.Invalidate(); };
-            p.Controls.Add(f.Head);
-            y += 44;
-            if (!string.IsNullOrEmpty(help)) y = AddHelp(p, help, y - 2, 0);
-            Own("fold." + id, p, c0, y0, y);
-            f.From = c0;
-            foldBuilding = f;
-            refreshers.Add(delegate { FoldText(f); });
+            m.Head.Click += delegate { MoreOpen(m, !m.Open); };
+            p.Controls.Add(m.Head);
+            m.From = p.Controls.Count;
+            m.Top = y + 50;
+            return m.Top;
+        }
+        int EndMore(Panel p, int y)
+        {
+            MoreBox m = null;
+            foreach (var x in mores.Values) if (x.Page == p) m = x;
+            if (m == null) return y;
+            m.Bottom = y;
+            var inRow = new HashSet<Control>();
+            foreach (var r in rows.Values)
+            {
+                if (r.Page != p) continue;
+                foreach (Control c in r.Ctl) inRow.Add(c);
+                if (r.Ctl.Count > 0 && p.Controls.IndexOf(r.Ctl[0]) >= m.From) { r.More = m; m.Keys.Add(r.Key); }
+            }
+            for (int i = m.From; i < p.Controls.Count; i++) if (!inRow.Contains(p.Controls[i])) m.Loose.Add(p.Controls[i]);
+            MoreText(m);
+            refreshers.Add(delegate { MoreText(m); });
             return y;
         }
-        int EndFold(Panel p, int y)
+        List<string> MoreList() { return new List<string>(S.Get("GT5_LAUNCHER_MORE").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)); }
+        void MoreOpen(MoreBox m, bool open)
         {
-            var f = foldBuilding; foldBuilding = null;
-            if (f == null) return y;
-            for (int i = f.From; i < p.Controls.Count; i++) f.Ctl.Add(p.Controls[i]);
-            foreach (var r in rows.Values)
-                if (r.Page == p && !r.Key.StartsWith("fold.", StringComparison.Ordinal))
-                    foreach (Control c in r.Ctl) if (f.Ctl.Contains(c)) { f.Keys.Add(r.Key); break; }
-            FoldText(f);
-            // A thin frame around what of it is shown, as a box has ([box] EndBox).
-            foreach (Control c in f.Ctl) if (c != f.Head) c.Left += BoxIndent;
-            p.Paint += delegate(object s, PaintEventArgs e)
-            {
-                int top = int.MaxValue, bottom = int.MinValue, right = 0;
-                foreach (Control c in f.Ctl)
-                    if (c.Visible) { top = Math.Min(top, c.Top); bottom = Math.Max(bottom, c.Bottom); right = Math.Max(right, c.Right); }
-                if (top == int.MaxValue) return;
-                int w = Math.Min(p.ClientSize.Width - 3, right + 12);
-                using (var pen = new Pen(Look.Line)) e.Graphics.DrawRectangle(pen, 1, top - 4, w - 1, bottom - top + 14);
-            };
-            return y + 8;
+            m.Open = open;
+            var l = MoreList();
+            l.Remove(m.Id);
+            if (open) l.Add(m.Id);
+            S.Set("GT5_LAUNCHER_MORE", string.Join(",", l.ToArray())); SaveQuiet();
+            MoreText(m); ApplyRows(); m.Page.Invalidate();
+            if (playRefresh != null) playRefresh();
         }
-        // RowIdle: a row in a closed box is not shown.
-        bool FoldHides(string key)
+        // For the pictures and the tests: every page's at once, nothing saved.
+        void MoreOpenAll(bool open) { foreach (var m in mores.Values) { m.Open = open; MoreText(m); } ApplyRows(); }
+        void MoreText(MoreBox m)
         {
-            foreach (var f in folds.Values) if (!f.Open && f.Keys.Contains(key)) return true;
-            return false;
-        }
-        void FoldText(Fold f)
-        {
-            if (f.Head == null || f.Head.IsDisposed) return;
+            if (m.Head == null || m.Head.IsDisposed) return;
             int n = 0;
-            foreach (string k in f.Keys) if ((S.Get(k) ?? "").Trim() != "") n++;
-            f.Head.Text = (f.Open ? "▾  " : "▸  ") + f.Title + (n > 0 ? "    " + string.Format(T.Get("fold.inuse"), n) : "");
+            foreach (string k in m.Keys) if (SofaSwitch.IsMatch(k) && S.Get(k).Trim() != Settings.Default(k)) n++;
+            m.Head.Text = (m.Open ? "▾  " : "▸  ") + T.Get("more") + (n > 0 ? "    " + string.Format(T.Get("more.set"), n) : "");
         }
-        // --screenshot: each such box open, as launcher_<page>_<box>.png, scrolled to it; then closed again.
-        void FoldShots(string dir)
+        // The controls that belong to no row: as they were when it closed.
+        void MoreApply(MoreBox m)
         {
-            foreach (var kv in folds)
+            foreach (Control c in m.Loose)
             {
-                Panel pg = kv.Value.Head.Parent as Panel;
-                string page = null;
-                foreach (var pk in pages) if (pk.Value == pg) page = pk.Key;
-                if (page == null) continue;
-                kv.Value.Open = true; FoldText(kv.Value); ApplyRows();
-                ShowPage(page); Application.DoEvents();
-                pg.AutoScrollPosition = new Point(0, Math.Max(0, kv.Value.Head.Top - pg.AutoScrollPosition.Y - 40)); Application.DoEvents();
-                pg.Invalidate(); Application.DoEvents();
-                using (var bmp = new Bitmap(Width, Height))
-                {
-                    DrawToBitmap(bmp, new Rectangle(0, 0, Width, Height));
-                    bmp.Save(Path.Combine(dir, "launcher_" + page.Substring(4) + "_" + kv.Key + ".png"), System.Drawing.Imaging.ImageFormat.Png);
-                }
-                pg.AutoScrollPosition = new Point(0, 0);
-                kv.Value.Open = false; FoldText(kv.Value); ApplyRows();
+                if (c.IsDisposed) continue;
+                if (!m.Open) { if (SofaOwnVisible(c)) { m.Was.Add(c); c.Visible = false; } }
+                else if (m.Was.Remove(c)) c.Visible = true;
             }
+        }
+        MoreBox MoreShut(Panel p) { foreach (var m in mores.Values) if (m.Page == p && !m.Open) return m; return null; }
+        // The closed More a control sits in (null: in none, or in an open one).
+        MoreBox MoreOf(Control c)
+        {
+            foreach (var m in mores.Values)
+            {
+                if (m.Open || m.Page.IsDisposed) continue;
+                Control x = c;
+                while (x != null && x.Parent != m.Page) x = x.Parent;
+                if (x != null && m.Page.Controls.IndexOf(x) >= m.From) return m;
+            }
+            return null;
+        }
+
+        // A page's heading, and a small ? beside it: that page's guide (docs\*.md in the published repository).
+        const string Guide = "https://github.com/MormonFTP-hub/gt5-recomp/blob/main/";
+        int AddPageHead(Panel p, string titleKey, string guide, int y)
+        {
+            var l = new Label { Text = T.Get(titleKey), Font = Look.F(13f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y) };
+            p.Controls.Add(l);
+            if (guide != null)
+            {
+                var b = new FlatButton("?", Look.Bg, Look.NavHot) { ForeColor = Look.Dim, Font = Look.F(10f, FontStyle.Bold), Size = new Size(26, 26), Location = new Point(l.PreferredWidth + 6, y), AccessibleName = T.Get("guide") };
+                b.Click += delegate { OpenLink(Guide + guide); };
+                p.Controls.Add(b);
+            }
+            return y + 38;
         }
     }
 
@@ -6280,9 +5977,6 @@ namespace Gt5Launcher
             get = new FlatButton(T.Get("mb.get"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x, y), Size = new Size(200, 34) };
             get.Click += delegate { GetList(); };
             Controls.Add(get);
-            var listed = new Label { Text = T.Get("mb.listed"), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular), AutoSize = false,
-                                     Location = new Point(x + 214, y), Size = new Size(566, 34), TextAlign = ContentAlignment.MiddleLeft };
-            Controls.Add(listed);
             y += 44;
             list = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, BackColor = Look.Panel, ForeColor = Look.Text,
                                   BorderStyle = BorderStyle.None, Location = new Point(x, y), Size = new Size(780, 250), HeaderStyle = ColumnHeaderStyle.Nonclickable };
@@ -7157,10 +6851,6 @@ namespace Gt5Launcher
             int x = 20, y = 16;
             Controls.Add(new Label { Text = T.Get("trk.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
             y += 40;
-            var intro = new Label { Text = T.Get("trk.intro"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y),
-                                    MaximumSize = new Size(720, 0), AutoSize = true };
-            Controls.Add(intro);
-            y += intro.PreferredHeight + 12;
             pics = new ImageList { ImageSize = new Size(128, 72), ColorDepth = ColorDepth.Depth32Bit };
             list = new ListView { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, SmallImageList = pics,
                                   BackColor = Look.Panel, ForeColor = Look.Text, BorderStyle = BorderStyle.None,
@@ -7572,7 +7262,7 @@ namespace Gt5Launcher
             Controls.Add(new Label { Text = T.Get("lp.assists"), AutoSize = true, Location = new Point(x + 360, y + 5) });
             assists = Combo(x + 470, y, new[] { new Choice("", T.Get("lp.unsaid")), new Choice("off", T.Get("lp.off")), new Choice("on", T.Get("lp.on")) });
             y += 40;
-            sure = new CheckBox { AutoSize = false, Size = new Size(720, 26), Location = new Point(x, y), ForeColor = Look.Text, Visible = false };
+            sure = new DarkCheck { AutoSize = false, Size = new Size(720, 26), Location = new Point(x, y), ForeColor = Look.Text, Visible = false };
             sure.CheckedChanged += delegate { Enable(); };
             Controls.Add(sure);
             y += 34;
@@ -8266,7 +7956,7 @@ namespace Gt5Launcher
             Controls.Add(list);
 
             // Send: share (a copy) or give (the car leaves), as a code or as a file.
-            give = new CheckBox { Text = T.Get("fc.give"), AutoSize = true, Location = new Point(x, 392), ForeColor = Look.Text };
+            give = new DarkCheck { Text = T.Get("fc.give"), AutoSize = true, Location = new Point(x, 392), ForeColor = Look.Text };
             Controls.Add(give);
             var send = new FlatButton(T.Get("fc.code"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(x, 422), Size = new Size(200, 34) };
             send.Click += delegate { Send(); };
@@ -9419,6 +9109,7 @@ namespace Gt5Launcher
         public static readonly Color NavHot = Color.FromArgb(34, 38, 50);
         public static readonly Color Text = Color.FromArgb(232, 234, 240);
         public static readonly Color Dim = Color.FromArgb(150, 156, 172);
+        public static readonly Color Grey = Color.FromArgb(100, 106, 120);   // a greyed row
         public static readonly Color Accent = Color.FromArgb(214, 32, 40);
         public static readonly Color AccentHot = Color.FromArgb(236, 56, 62);
         public static readonly Color Blue = Color.FromArgb(64, 140, 230);
@@ -9437,6 +9128,50 @@ namespace Gt5Launcher
             FlatStyle = FlatStyle.Flat; FlatAppearance.BorderSize = 0; Cursor = Cursors.Hand;
             FlatAppearance.MouseOverBackColor = hot; FlatAppearance.MouseDownBackColor = hot;
             Font = Look.F(10f, FontStyle.Regular); UseVisualStyleBackColor = false;
+        }
+        // Greyed, Windows writes the text almost black: unreadable on this background.
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Enabled) { base.OnPaint(e); return; }
+            e.Graphics.Clear(BackColor == Look.Bg ? Look.Bg : Look.Panel);
+            var r = new Rectangle(Padding.Left, 0, Width - Padding.Horizontal, Height);
+            TextRenderer.DrawText(e.Graphics, Text, Font, r, Look.Grey, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis |
+                                  (TextAlign == ContentAlignment.MiddleLeft ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter));
+        }
+    }
+
+    // A tick box whose text stays readable greyed (Windows writes it almost black on this background).
+    class DarkCheck : CheckBox
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            if (Enabled || Text == "") return;
+            var r = new Rectangle(17, 0, Width - 17, Height);
+            using (var b = new SolidBrush(BackColor)) e.Graphics.FillRectangle(b, r);
+            TextRenderer.DrawText(e.Graphics, Text, Font, r, Look.Grey, TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+        }
+    }
+
+    // The same for a label and a round tick on the Online parties page, which is greyed as a whole.
+    class DarkLabel : Label
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Enabled) { base.OnPaint(e); return; }
+            var f = TextFormatFlags.WordBreak | (TextAlign == ContentAlignment.MiddleLeft ? TextFormatFlags.VerticalCenter : TextFormatFlags.Top);
+            TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, Look.Grey, f);
+        }
+    }
+    class DarkRadio : RadioButton
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            if (Enabled || Text == "") return;
+            var r = new Rectangle(17, 0, Width - 17, Height);
+            using (var b = new SolidBrush(BackColor)) e.Graphics.FillRectangle(b, r);
+            TextRenderer.DrawText(e.Graphics, Text, Font, r, Look.Grey, TextFormatFlags.VerticalCenter);
         }
     }
 
@@ -10211,10 +9946,7 @@ namespace Gt5Launcher
             int c0 = p.Controls.Count, y0 = y;
             var save = PageButton(p, T.Get("mlayout.save"), 250, y, 220);
             var load = PageButton(p, T.Get("mlayout.load"), 480, y, 220);
-            y = AddHelp(p, T.Get("mlayout.help"), y + 42, 250);
-            var status = new Label { AutoSize = false, Size = new Size(450, 20), ForeColor = Look.Dim, Location = new Point(250, y - 8), Font = Look.F(9f, FontStyle.Regular) };
-            p.Controls.Add(status);
-            y += 18;
+            y += 46;
             string filter = T.Get("mlayout.filter") + " (*.txt)|*.txt";
             save.Click += delegate
             {
@@ -10250,7 +9982,7 @@ namespace Gt5Launcher
                     if (r.Made.Count > 0) OpenFolder(MusicLayout.Base(P.Gt5, S.Get("GT5_MUSIC_DIR")));
                 }
             };
-            Own("musiclayout.row", p, c0, y0, y);
+            Own("music.layout", p, c0, y0, y);
             return y;
         }
 
@@ -10269,13 +10001,6 @@ namespace Gt5Launcher
 
         // [texpic] Mods page, under the texture packs: one of the game's saved textures (textures\dump) and a picture of the
         // player's own (TexturePicture).
-        int AddTexturePictureRow(Panel p, int y)
-        {
-            var b = PageButton(p, T.Get("texpic.btn"), 0, y, 320);
-            b.Click += delegate { MakeTexturePicture(); };
-            return AddHelp(p, T.Get("texpic.help"), y + 42, 0);
-        }
-
         void MakeTexturePicture()
         {
             string dump = TexDir("dump"), tex, pic;
@@ -10306,6 +10031,43 @@ namespace Gt5Launcher
         }
     }
 
+    // Before an update that converts and builds the whole game again (channels.json "big", or what update.ps1 finds after
+    // the download): what it is, how long, two buttons. OK = Update now.
+    class BigUpdateForm : Form
+    {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        // minutes: 0 = not known
+        public BigUpdateForm(int minutes)
+        {
+            Text = "GT5 Recomp"; BackColor = Look.Bg; ForeColor = Look.Text; Font = Look.F(10f, FontStyle.Regular);
+            FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(500, 300);
+            const int x = 24, w = 452;
+            int y = 20;
+            var title = new Label { Text = T.Get("big.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) };
+            Controls.Add(title);
+            y += title.PreferredHeight + 10;
+            if (minutes > 20) minutes = (int)(Math.Round(minutes / 5.0) * 5);
+            foreach (string s in new[] { T.Get("big.text"), minutes > 0 ? string.Format(T.Get("big.time"), minutes) : T.Get("big.time0"), T.Get("big.keep") })
+            {
+                var l = new Label { Text = s, AutoSize = true, MaximumSize = new Size(w, 0), Location = new Point(x, y) };
+                Controls.Add(l);
+                y += l.PreferredHeight + 10;
+            }
+            y += 10;
+            var no = new FlatButton(T.Get("big.no"), Look.Panel, Look.NavHot) { Size = new Size(130, 36), Location = new Point(x + w - 130, y), DialogResult = DialogResult.Cancel };
+            var yes = new FlatButton(T.Get("big.yes"), Look.Blue, Color.FromArgb(90, 160, 240)) { Size = new Size(170, 36), Location = new Point(x + w - 310, y), DialogResult = DialogResult.OK };
+            Controls.Add(yes); Controls.Add(no);
+            AcceptButton = yes; CancelButton = no;
+            ClientSize = new Size(500, y + 56);
+        }
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try { int on = 1; if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); } catch { }
+        }
+    }
+
     class UpdateForm : Form
     {
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
@@ -10321,6 +10083,8 @@ namespace Gt5Launcher
         readonly Paths P;
         readonly string relaunch;
         readonly string[] updArgs;
+        bool bigOk;               // -BigOk (the launcher asked already), or Update now pressed here
+        int bigAsk;               // update.ps1's "GT5_BIG minutes": it stopped before changing anything, to ask
         readonly bool modsOnly;   // -Mods: the game built again for the mods (Mods page), no switch
         Process proc;
         readonly object qlock = new object();
@@ -10349,7 +10113,8 @@ namespace Gt5Launcher
         {
             P = new Paths(root);
             relaunch = launcher;
-            updArgs = args;
+            bigOk = Array.IndexOf(args, "-BigOk") >= 0;
+            updArgs = Array.FindAll(args, delegate(string s) { return s != "-BigOk"; });
             modsOnly = Array.IndexOf(args, "-Mods") >= 0;
             try { T.SetLang(new Settings(P.Settings).Get("GT5_LAUNCHER_LANG")); } catch { }
             step = T.Get("uw.start");
@@ -10459,6 +10224,7 @@ namespace Gt5Launcher
             psi.RedirectStandardOutput = true; psi.RedirectStandardError = true; psi.RedirectStandardInput = true;
             psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
             psi.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
+            psi.EnvironmentVariables["GT5_BIG"] = bigOk ? "ok" : "ask";
             try
             {
                 proc = new Process { StartInfo = psi };
@@ -10524,6 +10290,7 @@ namespace Gt5Launcher
                 }
                 return;
             }
+            if (t.StartsWith("GT5_BIG ")) { int.TryParse(t.Substring(8), out bigAsk); return; }
             m = EstimateLine.Match(t);
             if (m.Success)
             {
@@ -10587,7 +10354,11 @@ namespace Gt5Launcher
             {
                 // The last lines arrive just after the exit.
                 if (exitSeen == DateTime.MinValue) exitSeen = DateTime.Now;
-                else if ((DateTime.Now - exitSeen).TotalSeconds > 1.5) Finish(proc.ExitCode);
+                else if ((DateTime.Now - exitSeen).TotalSeconds > 1.5)
+                {
+                    if (bigAsk > 0 && proc.ExitCode == 12) { AskBig(); return; }
+                    Finish(proc.ExitCode);
+                }
             }
             if (!finished && !counted)
             {
@@ -10605,6 +10376,21 @@ namespace Gt5Launcher
                 opened = true; OpenLauncher(); Close(); return;
             }
             Invalidate();
+        }
+
+        // Found after the download: a big update nobody was asked about yet. Nothing has changed so far.
+        void AskBig()
+        {
+            int mins = bigAsk;
+            bigAsk = 0; exitSeen = DateTime.MinValue;
+            tick.Stop();
+            bool go;
+            using (var f = new BigUpdateForm(mins)) go = f.ShowDialog(this) == DialogResult.OK;
+            if (!go) { finished = true; OpenLauncher(); Close(); return; }
+            bigOk = true;
+            if (log != null) { try { log.Dispose(); } catch { } log = null; }
+            Step(0, 0.05, T.Get("uw.start"), 20);
+            Start();
         }
 
         void Finish(int code)
@@ -11555,13 +11341,13 @@ namespace Gt5Launcher
             if (!stopped) { End(false, "st.failed", Explained(false) ?? ByPhase()); return; }
             // Stopped while downloading: what was half fetched goes, so the next try starts clean.
             string clean = job.CleanOnStop;
-            if (clean == null || phase != "st.download" || !Inside(clean, Gt5)) { End(false, "st.stopped", "st.again"); return; }
+            if (clean == null || phase != "st.download" || !Inside(clean, Gt5)) { End(false, "st.stopped", ""); return; }
             cleaning = true;
             AddLine("[launcher] removing the part-downloaded " + clean);
             var th = new Thread(delegate ()
             {
                 DeleteTree(clean);
-                try { BeginInvoke((MethodInvoker)delegate { cleaning = false; End(false, "st.stopped", "st.again"); }); } catch { }
+                try { BeginInvoke((MethodInvoker)delegate { cleaning = false; End(false, "st.stopped", ""); }); } catch { }
             });
             th.IsBackground = true;
             th.Start();
@@ -11803,7 +11589,7 @@ namespace Gt5Launcher
     }
 
     // ---- The window -----------------------------------------------------------------------------------
-    // (partial: the controller, keyboard, big-screen, Basics and search part is at the end of this file, [sofa].)
+    // (partial: the controller, keyboard, big-screen and search part is at the end of this file, [sofa].)
     partial class LauncherForm : Form
     {
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
@@ -11825,7 +11611,6 @@ namespace Gt5Launcher
         FlatButton updateButton;
         // The test build beside Update now (a GitHub pre-release named test-build-<n>, made by ship-test.ps1).
         FlatButton testButton, notesRelBtn, notesTestBtn;
-        Label testLabel;
         string testTag = "", testBody = "", testDate = "", relBody = "";
         bool testNewer;
         // Update channels (channels.json, published next to update.ps1): the release each channel gives, as read at
@@ -11834,7 +11619,7 @@ namespace Gt5Launcher
         Dictionary<string, string> chanTags;
         List<string> chanPulled = new List<string>();
         ComboBox chanCombo;
-        Label chanLine, backLine;
+        Label chanLine;
         FlatButton backButton;
         bool chanQuiet;
         static readonly Color Amber = Color.FromArgb(196, 128, 36), AmberHot = Color.FromArgb(222, 152, 56);
@@ -11861,7 +11646,7 @@ namespace Gt5Launcher
         DateTime runStart;       // when the running game was started (its report files are the ones written since)
         // Each setting's row, by its key (label, list or tick box, help line; an add-on row joins the row of the
         // setting it serves): a row can be greyed as a whole, and hidden as a whole with the rows below moving up.
-        class Row { public string Key; public Panel Page; public int Top, Bottom; public readonly List<Control> Ctl = new List<Control>(); }
+        class Row { public string Key; public Panel Page; public MoreBox More; public int Top, Bottom; public readonly List<Control> Ctl = new List<Control>(); }
         readonly Dictionary<string, Row> rows = new Dictionary<string, Row>();
         // Every page control's place as the page was built (rows hidden above it move it up by their height).
         readonly Dictionary<Control, int> builtTop = new Dictionary<Control, int>();
@@ -12062,7 +11847,6 @@ namespace Gt5Launcher
                     f.Close();
                 }
             SaveProfilesShot(dir);
-            FoldShots(dir);
         }
 
         // (A first start used to pick 720p from the processor count: a graphics choice made from the CPU, while the
@@ -12195,7 +11979,7 @@ namespace Gt5Launcher
         // -- layout --
         void Build()
         {
-            Controls.Clear(); pages.Clear(); navButtons.Clear(); combos.Clear(); addonRows.Clear(); rows.Clear();
+            Controls.Clear(); pages.Clear(); navButtons.Clear(); combos.Clear(); addonRows.Clear(); rows.Clear(); mores.Clear();
             builtTop.Clear(); refreshers.Clear(); playRefresh = null; keyMap = null;
             // The pages of the Build before (the launcher's language changed) go. They used to stay in the page area,
             // and the one that was showing kept covering the new pages.
@@ -12241,7 +12025,6 @@ namespace Gt5Launcher
             Controls.Add(content); Controls.Add(nav); Controls.Add(bottom); Controls.Add(header);
 
             addons = Addons();
-            pages["nav.play"] = BuildPlayPage();
             pages["nav.display"] = BuildDisplayPage();
             pages["nav.detail"] = BuildDetailPage();
             pages["nav.controls"] = BuildControlsPage();
@@ -12251,6 +12034,7 @@ namespace Gt5Launcher
             if (parties) pages["nav.party"] = BuildPartyPage();
             pages["nav.updates"] = BuildUpdatesPage();
             pages["nav.help"] = BuildHelpPage();
+            pages["nav.play"] = BuildPlayPage();   // last: it copies the other pages' lists
             foreach (var p in pages.Values)
             {
                 foreach (Control c in p.Controls) builtTop[c] = c.Top;   // where each one was put, before any row hides
@@ -12412,17 +12196,24 @@ namespace Gt5Launcher
         // (gt5_menu_ui.cpp, row_idle_reason): nothing greyed out, no reasons to read.
         bool RowIdle(string key)
         {
-            if (FoldHides(key)) return true;   // [fold] in a closed box
             // [look] The colour look is drawn where frame generation's frames don't pass: with it always on the look
             // never shows (Desturno). In replays only, races keep it. The game's menu greys the same rows.
             if (key.StartsWith("GT5_LOOK", StringComparison.Ordinal) && FgOn() && S.Get("LD_FRAMEGEN") != "replay") return true;
+            // Rows that only say how a switched-off part works.
+            if ((key.StartsWith("GT5_MUSIC_", StringComparison.Ordinal) || key.StartsWith("music.", StringComparison.Ordinal)) && !IsOn(S.Get("GT5_MUSIC"))) return true;
             switch (key)
             {
                 case "renderer.note": return !VulkanChosen();
+                case "play.warn": return playWarn == "";
+                case "play.cpu": return !playCpu;
+                case "play.profiles": return !playProfiles;
+                case "play.wheel": return !playWheel;
+                case "play.trophies": return !playTrophies;
+                case "GT5_SPOTTER_VOLUME": return !IsOn(S.Get("GT5_SPOTTER"));
+                case "GT5_TELEMETRY_ADDR": return !IsOn(S.Get("GT5_TELEMETRY"));
+                case "PS3_HEADTRACK_PORT": return !IsOn(S.Get("PS3_HEADTRACK"));
                 // 30 is the half-rate mod's switch: no row without it (as the game's menu leaves it out then).
                 case "GT5_SPEED": return !HalfRateBuilt();
-                // [fps30] Under Frame rate while 30 is chosen and frame generation is off: the next row can show 60.
-                case "speed.fgnote": return !HalfRateBuilt() || S.Get("GT5_SPEED") != "30" || FgOn() || RowOff("LD_FRAMEGEN");
                 case "LD_FG_METHOD": return !FgOn();
                 case "GT5_FSR_UP_VERSION": return !S.Get("LD_AA").StartsWith("fsr", StringComparison.OrdinalIgnoreCase);
                 case "LD_FRAMEGEN_MULT": return !FgOn() || FgOneFrame();
@@ -12454,6 +12245,7 @@ namespace Gt5Launcher
             return false;
         }
 
+        readonly Dictionary<Control, Color> rowText = new Dictionary<Control, Color>();   // a row's labels: their own colour
         // Every row as the settings are now: hidden or shown, greyed or not, and the rows below a hidden one moved up.
         void ApplyRows()
         {
@@ -12463,15 +12255,22 @@ namespace Gt5Launcher
             foreach (var a in addonRows.Values) { addonCtl.Add(a.Add); addonCtl.Add(a.Tick); addonCtl.Add(a.Added); addonCtl.Add(a.Remove); }
             foreach (var r in rows.Values)
             {
-                bool hide = RowIdle(r.Key), off = RowOff(r.Key);
+                bool hide = (r.More != null && !r.More.Open) || RowIdle(r.Key), off = RowOff(r.Key);   // [more] in a closed More
                 foreach (var c in r.Ctl)
                 {
                     if (hide) c.Visible = false;
                     else if (!addonCtl.Contains(c)) c.Visible = true;   // Add or Added/Remove: ShowAddonRow
-                    if (!(c is FlatButton)) c.Enabled = !off;            // add-on buttons: ShowAddonRow
+                    if (c is Label && !(c is LinkLabel))                 // greyed, Windows writes it almost black
+                    {
+                        Color was;
+                        if (!rowText.TryGetValue(c, out was)) rowText[c] = was = c.ForeColor;
+                        if (off || c.ForeColor == Look.Grey) c.ForeColor = off ? Look.Grey : was;
+                    }
+                    else if (!(c is FlatButton)) c.Enabled = !off;       // add-on buttons: ShowAddonRow
                 }
             }
-            foreach (var a in addonRows.Values) { Row r; if (!rows.TryGetValue(a.A.ForKey ?? "", out r) || !RowIdle(r.Key)) ShowAddonRow(a); }
+            foreach (var a in addonRows.Values) { Row r; if (!rows.TryGetValue(a.A.ForKey ?? "", out r) || !(RowIdle(r.Key) || (r.More != null && !r.More.Open))) ShowAddonRow(a); }
+            foreach (var m in mores.Values) if (!m.Page.IsDisposed) MoreApply(m);
             foreach (var p in pages.Values) Relayout(p);
             foreach (var cb in combos.Values) cb.Invalidate();
         }
@@ -12481,7 +12280,8 @@ namespace Gt5Launcher
         void Relayout(Panel p)
         {
             var hidden = new List<Row>();
-            foreach (var r in rows.Values) if (r.Page == p && RowIdle(r.Key)) hidden.Add(r);
+            MoreBox shut = MoreShut(p);   // [more] closed: all of it goes, not row by row
+            foreach (var r in rows.Values) if (r.Page == p && (shut == null || r.More != shut) && RowIdle(r.Key)) hidden.Add(r);
             int sy = p.AutoScrollPosition.Y;
             p.SuspendLayout();
             foreach (Control c in p.Controls)
@@ -12490,6 +12290,7 @@ namespace Gt5Launcher
                 if (!builtTop.TryGetValue(c, out b)) continue;
                 int up = 0;
                 foreach (var r in hidden) if (r.Top <= b && !r.Ctl.Contains(c)) up += r.Bottom - r.Top;
+                if (shut != null && b >= shut.Bottom) up += shut.Bottom - shut.Top;
                 int top = b - up + sy;
                 if (c.Top != top) c.Top = top;
             }
@@ -12557,39 +12358,9 @@ namespace Gt5Launcher
         int AddHelp(Panel p, string text, int y, int x)
         {
             if (string.IsNullOrEmpty(text)) return y + 6;   // nothing to say: the label is enough
-            var l = new Label { Text = text, ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular), Location = new Point(x, y), MaximumSize = new Size(700 - x, 0), AutoSize = true };
+            var l = new DarkLabel { Text = text, ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular), Location = new Point(x, y), MaximumSize = new Size(700 - x, 0), AutoSize = true };
             p.Controls.Add(l);
             return y + l.PreferredHeight + 12;
-        }
-        // [box] A run of rows in one box (GT5/config/settings.toml: a page's [page.NAME.group.X], from its first row to its
-        // last; settings_gen.py writes the two calls around them): its title inside at the top, the rows moved right a
-        // little, and a thin frame the page draws around whatever of them is shown (a row that hides takes the frame's
-        // bottom up with it; scrolling moves it with the rows).
-        const int BoxIndent = 14;
-        int boxFrom = -1;
-        int BeginBox(Panel p, string title, int y)
-        {
-            boxFrom = p.Controls.Count;
-            p.Controls.Add(new Label { Text = title, Font = Look.F(10.5f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 14) });
-            return y + 44;
-        }
-        int EndBox(Panel p, int y)
-        {
-            int from = boxFrom; boxFrom = -1;
-            if (from < 0 || from >= p.Controls.Count) return y;
-            var inBox = new List<Control>();
-            for (int i = from; i < p.Controls.Count; i++) { Control c = p.Controls[i]; c.Left += BoxIndent; inBox.Add(c); }
-            p.Paint += delegate(object s, PaintEventArgs e)
-            {
-                int top = int.MaxValue, bottom = int.MinValue, right = 0;
-                foreach (Control c in inBox)
-                    if (c.Visible) { top = Math.Min(top, c.Top); bottom = Math.Max(bottom, c.Bottom); right = Math.Max(right, c.Right); }
-                if (top == int.MaxValue) return;
-                int w = Math.Min(p.ClientSize.Width - 3, right + 12);
-                using (var pen = new Pen(Look.Line)) e.Graphics.DrawRectangle(pen, 1, top - 10, w - 1, bottom - top + 20);
-            };
-            p.Layout += delegate { p.Invalidate(); };
-            return y + 8;
         }
         // Frame generation as older versions wrote it (a multiplier alone meant "on", and LD_FRAMEGEN could name
         // the generator), put the way the game's menu writes it: LD_FRAMEGEN = 1 for on with a multiplier of 2 or
@@ -12772,7 +12543,7 @@ namespace Gt5Launcher
         int AddCheck(Panel p, string labelKey, string helpKey, string key, string onValue, int y)
         {
             int c0 = p.Controls.Count, y0 = y;
-            var c = new CheckBox { Text = T.Get(labelKey), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = S.Get(key) == onValue };
+            var c = new DarkCheck { Text = T.Get(labelKey), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = S.Get(key) == onValue };
             c.CheckedChanged += delegate
             {
                 if (comboQuiet) return;
@@ -12836,36 +12607,82 @@ namespace Gt5Launcher
         }
 
         // -- pages --
+        // Play: the settings most people change (copies of the lists on their own pages, SofaMirror), what would stop the
+        // game (not installed, its data missing or in pieces: Play is greyed while it can't start), and the few lines that
+        // only show when there is something to say. Built after the other pages, whose lists it copies.
+        bool playCpu, playProfiles, playWheel, playTrophies;
+        string playWarn = "";
         Panel BuildPlayPage()
         {
-            var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("nav.play"), y);
-            var summary = new Label { ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y), MaximumSize = new Size(700, 0), Font = Look.F(10.5f, FontStyle.Regular) };
-            p.Controls.Add(summary);
-            // Under the settings: how to reach the game's own settings, and what would stop the game (not installed,
-            // its data missing or in pieces), in plain text: Play is greyed while it can't start.
-            var menu = new Label { ForeColor = Look.Dim, AutoSize = true, Location = new Point(0, y + 150), MaximumSize = new Size(700, 0), Font = Look.F(10f, FontStyle.Regular) };
-            var warn = new Label { ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 186), MaximumSize = new Size(700, 0), Font = Look.F(10f, FontStyle.Regular) };
-            p.Controls.Add(menu); p.Controls.Add(warn);
-            // The game's trophies: how many are earned, and the list (only when this install has the game's trophy file).
-            var troLine = new Label { ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 246), Font = Look.F(10f, FontStyle.Regular), Visible = false };
-            var troBtn = new FlatButton(T.Get("tro.button"), Look.Panel, Look.NavHot) { Location = new Point(0, y + 274), Size = new Size(170, 32), Visible = false };
-            troBtn.Click += delegate { OpenTrophies(); };
-            p.Controls.Add(troLine); p.Controls.Add(troBtn);
-            Action cpu = AddPcCheckLine(p, y + 322);   // processors the PC's check left out (none: nothing shows)
-            Action saveProfile = AddSaveProfileLine(p, 420, y);   // which save profile is in the game (only with two or more)
-            AddWheelHintLine(p, y + 412);   // [wheelwin] a wheel connected and nothing set up: said once (GT5Launcher.Wheel.cs)
-            Action trophies = delegate
+            var p = NewPage(); int y = 0, c0, y0;
+            sofaBasics.Clear();
+            y = AddPageHead(p, "nav.play", "docs/FAQ.md", y);
+            c0 = p.Controls.Count; y0 = y;
+            var warn = new Label { ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y), MaximumSize = new Size(700, 0), Font = Look.F(10f, FontStyle.Regular) };
+            p.Controls.Add(warn);
+            y += 44;
+            Own("play.warn", p, c0, y0, y);
+            y = SofaMirror(p, "res", "LD_RES_TARGET", y);
+            y = SofaMirror(p, "detail", "GT5_DETAIL", y);
+            y = SofaMirror(p, "renderer", "GT5_RENDERER", y);
+            y = SofaMirror(p, "triggers", "PAD_TRIGGERS", y);
+            y = SofaMirror(p, "symbols", "GT5_BUTTON_SYMBOLS", y);
+            y = SofaMirror(p, "lang", "PS3_LANG", y);
+            y = SofaMirror(p, "ui", "GT5_LAUNCHER_LANG", y);
+            var menuName = new Label { Text = T.Get("menukey"), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 4) };
+            var menu = new Label { ForeColor = Look.Dim, AutoSize = true, Location = new Point(250, y + 4) };
+            p.Controls.Add(menuName); p.Controls.Add(menu);
+            y += 38;
+            Action trophies = AddTrophyLine(p, ref y);         // only when this install has the game's trophy file
+            Action saveProfile = AddSaveProfileLine(p, ref y); // which save profile is in the game (only with two or more)
+            Action cpu = AddPcCheckLine(p, ref y);             // processors the PC's check left out (none: nothing shows)
+            AddWheelHintLine(p, ref y);                        // [wheelwin] a wheel connected and nothing set up: said once (GT5Launcher.Wheel.cs)
+            y = BeginMore(p, "play", y);
+            c0 = p.Controls.Count; y0 = y;
+            var big = new DarkCheck { Text = T.Get("sofa.big"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = SofaBig() };
+            big.CheckedChanged += delegate { if (!sofaMirrorQuiet) SofaSetBig(big.Checked); };
+            p.Controls.Add(big);
+            sofaBasics["GT5_LAUNCHER_BIG"] = big;
+            y += 32;
+            Own("play.big", p, c0, y0, y);
+            c0 = p.Controls.Count; y0 = y;
+            var few = new DarkCheck { Text = T.Get("sofa.allpages"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = SofaSimple() };
+            few.CheckedChanged += delegate { if (!sofaMirrorQuiet) SofaSetSimple(few.Checked); };
+            p.Controls.Add(few);
+            sofaBasics["GT5_LAUNCHER_SIMPLE"] = few;
+            y += 32;
+            Own("play.simple", p, c0, y0, y);
+            y = AddCheck(p, "hide", null, "GT5_LAUNCHER_HIDE", "1", y);
+            y = EndMore(p, y);
+            Action refresh = delegate
             {
-                TrophySet set = TrophySet.Load(P, T.Lang, false);
-                troLine.Visible = troBtn.Visible = set != null;
-                if (set != null) troLine.Text = string.Format(T.Get("tro.line"), set.Earned, set.List.Count);
+                if (warn.IsDisposed) return;
+                menu.Text = MenuKeys(); warn.Text = playWarn = Warning(); RefreshPlayButton();
+                trophies(); saveProfile(); cpu();
+                if (builtTop.ContainsKey(warn)) ApplyRows();
             };
-            Action refresh = delegate { summary.Text = Summary(); menu.Text = string.Format(T.Get("menukey"), MenuKeys()); warn.Text = Warning(); RefreshPlayButton(); trophies(); cpu(); saveProfile(); };
-            p.VisibleChanged += delegate { if (p.Visible) refresh(); };
+            p.VisibleChanged += delegate { if (p.Visible) { refresh(); SofaSyncBasics(); } };
             playRefresh = refresh;
             refresh();
             return p;
+        }
+
+        // The game's trophies: how many are earned, and the list.
+        Action AddTrophyLine(Panel p, ref int y)
+        {
+            int c0 = p.Controls.Count, y0 = y;
+            var line = new Label { ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 8) };
+            p.Controls.Add(line);
+            var b = PageButton(p, T.Get("tro.button"), 250, y, 180);
+            b.Click += delegate { OpenTrophies(); };
+            y += 42;
+            Own("play.trophies", p, c0, y0, y);
+            return delegate
+            {
+                TrophySet set = TrophySet.Load(P, T.Lang, false);
+                playTrophies = set != null;
+                if (set != null) line.Text = string.Format(T.Get("tro.line"), set.Earned, set.List.Count);
+            };
         }
 
         void OpenTrophies()
@@ -12886,12 +12703,6 @@ namespace Gt5Launcher
                 new Choice("sv", "Svenska"), new Choice("da", "Dansk"), new Choice("no", "Norsk"), new Choice("ja", "日本語"),
                 new Choice("ko", "한국어"), new Choice("zh-t", "中文（繁體）"), new Choice("zh-s", "中文（简体）") };
         }
-        static string LabelOf(Choice[] list, string v)
-        {
-            foreach (var c in list) if (string.Equals(c.Value, v, StringComparison.OrdinalIgnoreCase)) return c.Label;
-            return v;
-        }
-
         // The menu key (GT5_MENU_KEY, F1 when not set) and the controller's buttons for it (GT5_MENU_PAD).
         string MenuKeys()
         {
@@ -12900,30 +12711,6 @@ namespace Gt5Launcher
             string pad = S.Get("GT5_MENU_PAD").Trim().ToLowerInvariant();
             if (pad == "off") return k;
             return k + " (" + (pad == "l3r3" ? "L3 + R3" : pad == "guide" ? "Xbox button" : "Select + Start") + ")";
-        }
-
-        // What the game will start with, as it reads the settings.
-        string Summary()
-        {
-            bool vk = VulkanChosen();
-            // Both renderers draw at the Resolution row (Vulkan too since its [res] work: rsx_draw_engine.c reads
-            // LD_RES_TARGET, and the row is not in VulkanLacks). This said 1080p whenever Vulkan was chosen.
-            string t = Same("LD_RES_TARGET", S.Get("LD_RES_TARGET"));
-            string res = t == "" ? "1080p" : t == "720" ? "720p" : t == "1440" ? "1440p" : t == "2160" ? "4K" : t == "2880" ? "5K" : t;
-            string wm = S.Get("GT5_LAUNCH_WINDOW").ToLowerInvariant();
-            string win = wm == "borderless" ? T.Get("window.borderless") : wm == "max" ? T.Get("window.max") : T.Get("window.windowed");
-            string size = S.Get("PS3_WINDOW_SIZE");
-            if (wm != "borderless" && wm != "max" && size != "") win += ", " + Unlisted("PS3_WINDOW_SIZE", size);
-            string wheel = IsOn(S.Get("PS3_MOUSE_STEER")) ? T.Get("mouse.short") : IsOn(S.Get("PS3_TILT_STEER")) ? T.Get("tilt.short") : IsOn(S.Get("PS3_PAD_STEER")) ? T.Get("padsteer.short") : S.Get("PS3_WHEEL").ToLowerInvariant() == "off" ? T.Get("off") : T.Get("wheel.on");
-            var sb = new StringBuilder();
-            sb.AppendLine(string.Format("{0}:  {1}", T.Get("renderer"), T.Get(vk ? "renderer.vk" : "renderer.dx12")));
-            sb.AppendLine(string.Format("{0}:  {1}", T.Get("res"), res));
-            if (S.Get("PS3_VIDEO_MODE") == "720") sb.AppendLine(string.Format("{0}:  {1}", T.Get("vmode"), "720p"));
-            sb.AppendLine(string.Format("{0}:  {1}", T.Get("window"), win));
-            sb.AppendLine(string.Format("{0}:  {1}", T.Get("speed"), T.Get(S.Get("GT5_SPEED") == "30" ? "speed.30" : "speed.full")));
-            sb.AppendLine(string.Format("{0}:  {1}", T.Get("wheel"), wheel));
-            sb.AppendLine(string.Format("{0}:  {1}", T.Get("lang"), LabelOf(LangChoices(), S.Get("PS3_LANG"))));
-            return sb.ToString();
         }
 
         string Warning()
@@ -12947,7 +12734,7 @@ namespace Gt5Launcher
         Panel BuildDisplayPage()
         {
             var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("nav.display"), y);
+            y = AddPageHead(p, "nav.display", "docs/SETTINGS.md", y);
             // The renderers this gt5.exe has: Vulkan is built in by setup and updates (build\SDL2.dll says so); a game
             // built without it (its libraries couldn't be had) lists DirectX 12 alone until the next update adds it.
             if (VulkanBuilt())
@@ -12993,27 +12780,11 @@ namespace Gt5Launcher
             if (fsr != null) y = AddCombo(p, "fsrver", "fsrver.help", "GT5_FSR_UP_VERSION", new[] { new Choice("", "FSR 3.1"), new Choice("auto", T.Get("fsrver.newest")) }, y);
             // Shadows: DirectX 12 draws the sun's shadow map at 2x (High, the default) or 4x with soft edges.
             y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")), new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);
-            y = WlookShadowRows(p, y);   // [wlook] sun shadow reach, scenery shadows on the track, sun glare, car shadows' fade
-            // Car reflections: DirectX 12 draws the reflection cube in the cars' paint at 2x or 4x a side (#164; rsx_live_draw.c
-            // [refl]). Off by default; greyed with Vulkan (VulkanLacks).
-            y = AddCombo(p, "refl", "refl.help", "LD_REFLECTIONS", new[] { new Choice("", T.Get("refl.game")), new Choice("2", T.Get("refl.2")), new Choice("4", T.Get("refl.4")) }, y);
-            // New shaders: wait for them, or build them in the background (DirectX 12; Vulkan always builds in the background).
-            y = AddCombo(p, "shaders", null, "LD_SHADERS", ShadersBgDefault
-                ? new[] { new Choice("", T.Get("shaders.bg")), new Choice("wait", T.Get("shaders.wait")) }
-                : new[] { new Choice("", T.Get("shaders.wait")), new Choice("bg", T.Get("shaders.bg")) }, y);
-            // [prepare] Shaders made before the game starts (PrepareFirst; setup and updates run the same step, which
-            // reads the setting itself): on unless set to 0. DirectX 12 only (VulkanLacks: Vulkan keeps its own list).
-            y = AddCombo(p, "prepare", "prepare.help", "GT5_PREPARE_SHADERS", new[] { new Choice("", T.Get("prepare.on")), new Choice("0", T.Get("prepare.off")) }, y);
             p.VisibleChanged += delegate { if (p.Visible) RefreshAddons(); };
             // Frame rate: 30 fps is the game's own 30 frames a second, at real speed (its half rate: the game's menu,
             // Performance page; libs\video\rsx_frame_rate.c). Right above Frame generation, which fills it back up to
-            // 60 on both renderers (LD_FRAMEGEN_FILL); while 30 is chosen and frame generation is off, one line says so.
-            y = AddCombo(p, "speed", "speed.help", "GT5_SPEED", new[] { new Choice("", T.Get("speed.full")), new Choice("30", T.Get("speed.30")) }, y);
-            {
-                int c0 = p.Controls.Count, y0 = y;
-                y = AddHelp(p, T.Get("speed.fgnote"), y - 6, 250) + 4;
-                Own("speed.fgnote", p, c0, y0, y);
-            }
+            // 60 on both renderers (LD_FRAMEGEN_FILL).
+            y = AddCombo(p, "speed", null, "GT5_SPEED", new[] { new Choice("", T.Get("speed.full")), new Choice("30", T.Get("speed.30")) }, y);
             // Frame generation, as in the game's menu: one switch; the generator (automatic unless one is named;
             // NVIDIA's and AMD's each need their add-on) and the multiplier only while it is on.
             y = AddCombo(p, "framegen", null, "LD_FRAMEGEN", new[] { new Choice("", T.Get("fg.off")), new Choice("1", T.Get("fg.on")), new Choice("replay", T.Get("fg.replay")) }, y);
@@ -13029,15 +12800,27 @@ namespace Gt5Launcher
             // Vertical sync, as the game's menu has it (LD_PRESENT_SYNC: on unless 0). Off lets a G-Sync / FreeSync
             // screen follow uneven frames (it tears on a fixed-refresh one).
             y = AddCombo(p, "vsync", null, "LD_PRESENT_SYNC", new[] { new Choice("", T.Get("vsync.on")), new Choice("0", T.Get("vsync.off")) }, y);
-            y = AddCombo(p, "window", "window.help", "GT5_LAUNCH_WINDOW", new[] { new Choice("windowed", T.Get("window.windowed")), new Choice("max", T.Get("window.max")), new Choice("borderless", T.Get("window.borderless")) }, y);
+            y = AddCombo(p, "window", null, "GT5_LAUNCH_WINDOW", new[] { new Choice("windowed", T.Get("window.windowed")), new Choice("max", T.Get("window.max")), new Choice("borderless", T.Get("window.borderless")) }, y);
             // [mon] (#89) The monitor the game opens on (libs\video\display_aspect.c, PS3_MONITOR: the n of \\.\DISPLAYn).
-            y = AddCombo(p, "monitor", "monitor.help", "PS3_MONITOR", MonitorChoices(), y);
-            y = AddCombo(p, "size", "size.help", "PS3_WINDOW_SIZE", WindowSizes(), y);
-            y = AddCombo(p, "shape", "shape.help", "PS3_ASPECT", new[] { new Choice("auto", T.Get("shape.auto")), new Choice("16:9", "16:9"), new Choice("21:9", "21:9"), new Choice("32:9", "32:9") }, y);
+            y = AddCombo(p, "monitor", null, "PS3_MONITOR", MonitorChoices(), y);
+            y = AddCombo(p, "size", null, "PS3_WINDOW_SIZE", WindowSizes(), y);
+            y = AddCombo(p, "shape", null, "PS3_ASPECT", new[] { new Choice("auto", T.Get("shape.auto")), new Choice("16:9", "16:9"), new Choice("21:9", "21:9"), new Choice("32:9", "32:9") }, y);
+            y = BeginMore(p, "display", y);
+            y = WlookShadowRows(p, y);   // [wlook] sun shadow reach, scenery shadows on the track, sun glare, car shadows' fade
+            // Car reflections: DirectX 12 draws the reflection cube in the cars' paint at 2x or 4x a side (#164; rsx_live_draw.c
+            // [refl]). Off by default; greyed with Vulkan (VulkanLacks).
+            y = AddCombo(p, "refl", null, "LD_REFLECTIONS", new[] { new Choice("", T.Get("refl.game")), new Choice("2", T.Get("refl.2")), new Choice("4", T.Get("refl.4")) }, y);
+            // New shaders: wait for them, or build them in the background (DirectX 12; Vulkan always builds in the background).
+            y = AddCombo(p, "shaders", null, "LD_SHADERS", ShadersBgDefault
+                ? new[] { new Choice("", T.Get("shaders.bg")), new Choice("wait", T.Get("shaders.wait")) }
+                : new[] { new Choice("", T.Get("shaders.wait")), new Choice("bg", T.Get("shaders.bg")) }, y);
+            // [prepare] Shaders made before the game starts (PrepareFirst; setup and updates run the same step, which
+            // reads the setting itself): on unless set to 0. DirectX 12 only (VulkanLacks: Vulkan keeps its own list).
+            y = AddCombo(p, "prepare", null, "GT5_PREPARE_SHADERS", new[] { new Choice("", T.Get("prepare.on")), new Choice("0", T.Get("prepare.off")) }, y);
             // [vmode] (#64) The video mode the game is offered (PS3_VIDEO_MODE, libs\video\cellVideoOut.c). 1080p draws
             // the race 1280 pixels across and, on a wider screen, stretches it; 720p draws it at the screen's shape
             // (display_aspect.c, up to 1920x720), measured much sharper across at 21:9 (TacticalTurtleneck, 9 Dec).
-            y = AddCombo(p, "vmode", "vmode.help", "PS3_VIDEO_MODE", new[] { new Choice("1080", T.Get("vmode.1080")), new Choice("720", T.Get("vmode.720")) }, y);
+            y = AddCombo(p, "vmode", null, "PS3_VIDEO_MODE", new[] { new Choice("1080", T.Get("vmode.1080")), new Choice("720", T.Get("vmode.720")) }, y);
             // [fill] LD_FILL (on unless 0): GT5 draws inside a 90 % frame with a black border; on, the window shows only
             // the part drawn in (enlarged by 1/0.9); off, the whole frame 1:1, border and all (JohnnyGusta, #ideas, 6 Dec).
             y = AddCombo(p, "fill", null, "LD_FILL", new[] { new Choice("", T.Get("fill.on")), new Choice("0", T.Get("fill.off")) }, y);
@@ -13047,7 +12830,7 @@ namespace Gt5Launcher
             y = AddCheck(p, "conv", "conv.help", "LD_CONV_FILTER", "point", y);
             // The colour look (GT5\src\menu\gt5_look_dx12.cpp, DirectX 12): a named look ("" = none), and four numbers
             // on top of it (nothing written = the game's own: 100, 100, 0, 0).
-            y = AddHeading(p, T.Get("colours"), y + 10);
+            y = AddSubHeading(p, T.Get("colours"), y + 10);
             y = AddCombo(p, "collook", "collook.help", "GT5_LOOK", new[] { new Choice("", T.Get("cockpit.game")), new Choice("vivid", T.Get("collook.vivid")),
                 new Choice("warm", T.Get("collook.warm")), new Choice("cool", T.Get("collook.cool")), new Choice("soft", T.Get("collook.soft")),
                 new Choice("mono", T.Get("collook.mono")),
@@ -13057,11 +12840,12 @@ namespace Gt5Launcher
             y = AddNumber(p, "lcolour", null, "GT5_LOOK_COLOUR", 0m, 200m, 5m, 100m, 0, "%", y);
             y = AddNumber(p, "lcontrast", null, "GT5_LOOK_CONTRAST", 50m, 150m, 2m, 100m, 0, "%", y);
             y = AddNumber(p, "lbright", null, "GT5_LOOK_BRIGHT", -20m, 20m, 1m, 0m, 0, "", y);
-            y = AddNumber(p, "lwarm", "lnums.help", "GT5_LOOK_WARM", -20m, 20m, 1m, 0m, 0, "", y);
+            y = AddNumber(p, "lwarm", null, "GT5_LOOK_WARM", -20m, 20m, 1m, 0m, 0, "", y);
             // The old-console picture (gt5_look_dx12.cpp, the same pass): big pixels, fewer colours. "" = off.
             y = AddCombo(p, "lpixels", "lpixels.help", "GT5_LOOK_PIXELS", new[] { new Choice("", T.Get("lpixels.off")), new Choice("480", T.Get("lpixels.480")),
                 new Choice("360", T.Get("lpixels.360")), new Choice("240", T.Get("lpixels.240")), new Choice("144", T.Get("lpixels.144")) }, y + 4);
             y = WlookLookRows(p, y);   // [wlook] grain, corners, sharpen, colour table, saved looks
+            y = EndMore(p, y);
             return p;
         }
 
@@ -13161,8 +12945,7 @@ namespace Gt5Launcher
         Panel BuildDetailPage()
         {
             var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("detail.title"), y);
-            y = AddHelp(p, T.Get("detail.intro"), y, 0) + 6;
+            y = AddPageHead(p, "nav.detail", "docs/SETTINGS.md", y);
             refreshers.Add(DetailSync);   // before the list's own refresher, which then shows what this left
             DetailSync();
             y = AddTuneButton(p, y);   // [tune] Find my best settings
@@ -13172,64 +12955,61 @@ namespace Gt5Launcher
                 new Choice("vlight", T.Get("detail.vlight")), new Choice("1999", "1999"), new Choice("custom", T.Get("detail.custom")) }, y);
             DetailHook();
             y = AddCheck(p, "autodetail", "autodetail.help", "GT5_AUTO_DETAIL", "1", y + 2);
-            y = AddCheck(p, "bspeclight", "bspeclight.help", "GT5_BSPEC_LIGHT", "1", y);
-            y = AddCombo(p, "cool", "cool.help", "GT5_COOL", new[] { new Choice("", T.Get("off")), new Choice("1", T.Get("cool.1")),
-                new Choice("2", T.Get("cool.2")), new Choice("3", T.Get("cool.3")) }, y + 2);
-            y = AddCombo(p, "menufps", "menufps.help", "GT5_MENU_FPS", new[] { new Choice("", T.Get("menufps.cool")),
-                new Choice("30", T.Get("speed.30")), new Choice("60", T.Get("speed.full")) }, y);
-            y = AddCombo(p, "bglight", "bglight.help", "GT5_BACKGROUND", new[] { new Choice("", T.Get("menufps.cool")), new Choice("1", T.Get("on")),
-                new Choice("0", T.Get("off")) }, y);
-            y = BeginBox(p, T.Get("detail.parts"), y);
             y = AddCombo(p, "racecars", "racecars.help", "PS3_RACE_CARS", new[] { new Choice("", T.Get("cockpit.game")), new Choice("12", "12"),
                 new Choice("8", "8"), new Choice("6", "6"), new Choice("4", "4") }, y + 6);
-            y = AddCombo(p, "cardetail", "cardetail.help", "PS3_CAR_DETAIL", new[] { new Choice("", T.Get("cockpit.game")),
-                new Choice("200", T.Get("det.200")), new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", T.Get("det.50")),
-                new Choice("35", "35 %"), new Choice("20", "20 %"), new Choice("10", T.Get("det.10")) }, y);
-            y = AddCombo(p, "worlddetail", "worlddetail.help", "PS3_WORLD_DETAIL", new[] { new Choice("", T.Get("cockpit.game")),
-                new Choice("200", T.Get("det.200")), new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", T.Get("det.50")),
-                new Choice("35", "35 %"), new Choice("20", "20 %"), new Choice("10", T.Get("det.10")) }, y);
-            y = AddCombo(p, "detaildist", "detaildist.help", "PS3_DETAIL_DIST", new[] { new Choice("", T.Get("cockpit.game")),
-                new Choice("150", "150 %"), new Choice("200", "200 %"), new Choice("300", T.Get("detaildist.300")) }, y);
-            y = AddCombo(p, "shadowdist", "shadowdist.help", "PS3_SHADOW_DIST", new[] { new Choice("", T.Get("cockpit.game")),
-                new Choice("75", "75 %"), new Choice("50", "50 %"), new Choice("25", "25 %"), new Choice("10", "10 %") }, y);
-            y = AddCombo(p, "shadowlayers", "shadowlayers.help", "PS3_SHADOW_CASCADES", new[] { new Choice("", T.Get("cockpit.game")),
-                new Choice("2", "2"), new Choice("1", "1"), new Choice("0", T.Get("off")) }, y);
-            y = AddCombo(p, "lampshadows", "lampshadows.help", "PS3_LIGHT_SHADOWS", new[] { new Choice("", T.Get("cockpit.game")),
+            y = AddCombo(p, "cool", null, "GT5_COOL", new[] { new Choice("", T.Get("off")), new Choice("1", T.Get("cool.1")),
+                new Choice("2", T.Get("cool.2")), new Choice("3", T.Get("cool.3")) }, y + 2);
+            y = BeginMore(p, "detail", y);
+            y = AddCheck(p, "bspeclight", null, "GT5_BSPEC_LIGHT", "1", y);
+            y = AddCombo(p, "menufps", null, "GT5_MENU_FPS", new[] { new Choice("", T.Get("menufps.cool")), new Choice("30", T.Get("speed.30")),
+                new Choice("60", T.Get("speed.full")) }, y);
+            y = AddCombo(p, "bglight", null, "GT5_BACKGROUND", new[] { new Choice("", T.Get("menufps.cool")), new Choice("1", T.Get("on")),
+                new Choice("0", T.Get("off")) }, y);
+            y = AddCombo(p, "cardetail", null, "PS3_CAR_DETAIL", new[] { new Choice("", T.Get("cockpit.game")), new Choice("200", "200 %"),
+                new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", "50 %"), new Choice("35", "35 %"), new Choice("20", "20 %"),
+                new Choice("10", "10 %") }, y);
+            y = AddCombo(p, "worlddetail", null, "PS3_WORLD_DETAIL", new[] { new Choice("", T.Get("cockpit.game")), new Choice("200", "200 %"),
+                new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", "50 %"), new Choice("35", "35 %"), new Choice("20", "20 %"),
+                new Choice("10", "10 %") }, y);
+            y = AddCombo(p, "detaildist", null, "PS3_DETAIL_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("150", "150 %"),
+                new Choice("200", "200 %"), new Choice("300", "300 %") }, y);
+            y = AddCombo(p, "shadowdist", null, "PS3_SHADOW_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
+                new Choice("50", "50 %"), new Choice("25", "25 %"), new Choice("10", "10 %") }, y);
+            y = AddCombo(p, "shadowlayers", null, "PS3_SHADOW_CASCADES", new[] { new Choice("", T.Get("cockpit.game")), new Choice("2", "2"),
+                new Choice("1", "1"), new Choice("0", T.Get("off")) }, y);
+            y = AddCombo(p, "lampshadows", null, "PS3_LIGHT_SHADOWS", new[] { new Choice("", T.Get("cockpit.game")),
                 new Choice("1", T.Get("lampshadows.one")), new Choice("0", T.Get("chead.none")) }, y);
             y = AddCombo(p, "shadowrate", "shadowrate.help", "PS3_SHADOW_RATE", new[] { new Choice("", T.Get("redraw.every")),
                 new Choice("2", T.Get("redraw.30")), new Choice("4", T.Get("redraw.15")), new Choice("8", T.Get("redraw.8")) }, y);
-            y = AddCombo(p, "farshadowrate", "farshadowrate.help", "PS3_SHADOW_FAR_RATE", new[] { new Choice("", T.Get("redraw.every")),
+            y = AddCombo(p, "farshadowrate", null, "PS3_SHADOW_FAR_RATE", new[] { new Choice("", T.Get("redraw.every")),
                 new Choice("2", T.Get("redraw.far2")), new Choice("3", T.Get("redraw.far3")), new Choice("4", T.Get("redraw.far4")) }, y);
-            y = AddCombo(p, "envrate", "envrate.help", "PS3_ENVMAP_RATE", new[] { new Choice("", T.Get("redraw.every")),
-                new Choice("2", T.Get("redraw.30")), new Choice("4", T.Get("redraw.15")), new Choice("8", T.Get("redraw.8")) }, y);
-            y = AddCheck(p, "roughest", "roughest.help", "PS3_WORLD_ROUGHEST", "1", y + 4);
-            y = AddCheck(p, "nomirror", "nomirror.help", "PS3_NO_MIRROR", "1", y);
-            y = AddCheck(p, "nocrowd", "nocrowd.help", "PS3_NO_CROWD", "1", y);
-            y = AddCheck(p, "noglassfx", "noglassfx.help", "PS3_NO_WINDOW_FX", "1", y);
+            y = AddCombo(p, "envrate", null, "PS3_ENVMAP_RATE", new[] { new Choice("", T.Get("redraw.every")), new Choice("2", T.Get("redraw.30")),
+                new Choice("4", T.Get("redraw.15")), new Choice("8", T.Get("redraw.8")) }, y);
+            y = AddCheck(p, "roughest", null, "PS3_WORLD_ROUGHEST", "1", y + 4);
+            y = AddCheck(p, "nomirror", null, "PS3_NO_MIRROR", "1", y);
+            y = AddCheck(p, "nocrowd", null, "PS3_NO_CROWD", "1", y);
+            y = AddCheck(p, "noglassfx", null, "PS3_NO_WINDOW_FX", "1", y);
             y = AddCheck(p, "nointerior", "nointerior.help", "PS3_NO_INTERIOR", "1", y);
-            y = AddCheck(p, "carnoshadow", "carnoshadow.help", "PS3_CAR_NO_SHADOW", "1", y);
-            y = AddCombo(p, "carshadownear", "carshadownear.help", "PS3_CAR_SHADOW_NEAR", new[] { new Choice("", T.Get("csn.all")),
-                new Choice("5", T.Get("csn.5")), new Choice("3", T.Get("csn.3")), new Choice("1", T.Get("csn.1")), new Choice("0", T.Get("csn.0")) }, y);
-            y = AddCombo(p, "carshadowdist", "carshadowdist.help", "PS3_CAR_SHADOW_DIST", new[] { new Choice("", T.Get("csd.any")),
-                new Choice("80", "80 m"), new Choice("50", "50 m"), new Choice("30", "30 m"), new Choice("15", "15 m") }, y);
-            y = AddCheck(p, "carshadowrough", "carshadowrough.help", "PS3_CAR_SHADOW_ROUGH", "1", y);
-            y = AddCheck(p, "carnoreflect", "carnoreflect.help", "PS3_CAR_NO_REFLECT", "1", y);
-            y = AddCombo(p, "texdetail", "texdetail.help", "LD_TEX_DETAIL", new[] { new Choice("", T.Get("texdetail.full")),
+            y = AddCheck(p, "carnoshadow", null, "PS3_CAR_NO_SHADOW", "1", y);
+            y = AddCombo(p, "carshadownear", null, "PS3_CAR_SHADOW_NEAR", new[] { new Choice("", T.Get("csn.all")), new Choice("5", T.Get("csn.5")),
+                new Choice("3", T.Get("csn.3")), new Choice("1", T.Get("csn.1")), new Choice("0", T.Get("csn.0")) }, y);
+            y = AddCombo(p, "carshadowdist", null, "PS3_CAR_SHADOW_DIST", new[] { new Choice("", T.Get("csd.any")), new Choice("80", "80 m"),
+                new Choice("50", "50 m"), new Choice("30", "30 m"), new Choice("15", "15 m") }, y);
+            y = AddCheck(p, "carshadowrough", null, "PS3_CAR_SHADOW_ROUGH", "1", y);
+            y = AddCheck(p, "carnoreflect", null, "PS3_CAR_NO_REFLECT", "1", y);
+            y = AddCombo(p, "texdetail", null, "LD_TEX_DETAIL", new[] { new Choice("", T.Get("texdetail.full")),
                 new Choice("half", T.Get("texdetail.half")), new Choice("quarter", T.Get("texdetail.quarter")),
                 new Choice("eighth", T.Get("texdetail.eighth")) }, y + 4);
-            y = AddCombo(p, "texfilter", "texfilter.help", "LD_TEX_FILTER", new[] { new Choice("", T.Get("texfilter.smooth")),
+            y = AddCombo(p, "texfilter", null, "LD_TEX_FILTER", new[] { new Choice("", T.Get("texfilter.smooth")),
                 new Choice("sharp", T.Get("texfilter.sharp")) }, y);
-            y = EndBox(p, y);
-            y = BeginFold(p, T.Get("morespeed"), T.Get("morespeed.help"), "morespeed", y);
-            y = AddCombo(p, "heavytracks", "heavytracks.help", "GT5_HEAVY_TRACKS", new[] { new Choice("", T.Get("off")),
-                new Choice("1", T.Get("heavytracks.1")), new Choice("2", T.Get("heavytracks.2")), new Choice("3", T.Get("heavytracks.3")) }, y);
+            y = AddCombo(p, "heavytracks", null, "GT5_HEAVY_TRACKS", new[] { new Choice("", T.Get("off")), new Choice("1", T.Get("heavytracks.1")),
+                new Choice("2", T.Get("heavytracks.2")), new Choice("3", T.Get("heavytracks.3")) }, y);
             y = AddCombo(p, "drawdist", "drawdist.help", "PS3_DRAW_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
                 new Choice("50", "50 %"), new Choice("25", "25 %") }, y);
-            y = AddCombo(p, "aniso", "aniso.help", "LD_ANISO", new[] { new Choice("", "16x"), new Choice("8", "8x"), new Choice("4", "4x"),
+            y = AddCombo(p, "aniso", null, "LD_ANISO", new[] { new Choice("", "16x"), new Choice("8", "8x"), new Choice("4", "4x"),
                 new Choice("2", "2x"), new Choice("1", T.Get("off")) }, y);
-            y = EndFold(p, y);
+            y = EndMore(p, y);
             // </settings-gen launcher-rows detail>
-            y = AddHelp(p, T.Get("detail.more"), y + 6, 0);
             return p;
         }
 
@@ -13406,7 +13186,7 @@ namespace Gt5Launcher
             fill();
             refreshers.Add(delegate { fill(); });   // a Camera row changed: the preset the settings match now
             p.Controls.Add(cb); p.Controls.Add(del); p.Controls.Add(name); p.Controls.Add(save);
-            return AddHelp(p, T.Get("cpreset.help"), y + 68, 250);
+            return y + 70;
         }
 
         // "As in the game", then each step labelled with the text for its direction.
@@ -13427,40 +13207,41 @@ namespace Gt5Launcher
         Panel BuildControlsPage()
         {
             var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("nav.controls"), y);
+            y = AddPageHead(p, "nav.controls", "docs/CONTROLS.md", y);
             // A controller's triggers while driving (cellPad.c, PAD_TRIGGERS): as on a PS3 pad (the game's own layout,
             // the default), or throttle and brake.
             y = AddCombo(p, "triggers", null, "PAD_TRIGGERS", new[] { new Choice("", T.Get("triggers.ps3")), new Choice("drive", T.Get("triggers.drive")) }, y);
             // [strength] #159 (cellPad.c, PAD_RUMBLE_STRENGTH).
-            y = AddNumber(p, "rumpct", "rumpct.help", "PAD_RUMBLE_STRENGTH", 0m, 200m, 1m, 100m, 0, "%", y);
-            // [both] GT5 only drives the left motor (cellPad.c, PAD_RUMBLE_BOTH). #154
-            y = AddCheck(p, "rumboth", "rumboth.help", "PAD_RUMBLE_BOTH", "1", y);
-            // [dstrig] A DualSense's adaptive triggers while driving (cellPad.c, PAD_DS_TRIGGERS).
-            y = AddCombo(p, "dstrig", "dstrig.help", "PAD_DS_TRIGGERS", new[] { new Choice("", T.Get("off")), new Choice("light", T.Get("dstrig.light")), new Choice("strong", T.Get("dstrig.strong")) }, y);
+            y = AddNumber(p, "rumpct", null, "PAD_RUMBLE_STRENGTH", 0m, 200m, 1m, 100m, 0, "%", y);
             // The game's button symbols (GT5\src\gt5_glyphs.cpp, GT5_BUTTON_SYMBOLS): the game's own (the default), an
             // Xbox pad's, the keys bound below, or by the device used last. The same row as in the game's menu.
             y = AddCombo(p, "symbols", null, "GT5_BUTTON_SYMBOLS", new[] { new Choice("", T.Get("symbols.game")), new Choice("xbox", T.Get("symbols.xbox")),
                 new Choice("keys", T.Get("symbols.keys")), new Choice("auto", T.Get("symbols.auto")) }, y);
+            y = AddCombo(p, "wheel", null, "PS3_WHEEL", new[] { new Choice("", T.Get("wheel.on")), new Choice("off", T.Get("wheel.off")) }, y + 8);
+            y = AddCombo(p, "range", null, "PS3_WHEEL_RANGE", new[] { new Choice("", T.Get("size.default")), new Choice("270", "270°"), new Choice("540", "540°"), new Choice("720", "720°"), new Choice("900", "900°"), new Choice("1080", "1080°") }, y);
+            var ffb = new List<Choice> { new Choice("", T.Get("size.default")) };
+            for (int v = 100; v >= 0; v -= 10) ffb.Add(new Choice(v.ToString(), v + "%"));
+            y = AddCombo(p, "ffb", null, "PS3_WHEEL_FFB", ffb.ToArray(), y);
+            y = AddWheelWindowRow(p, y + 4);   // [wheelwin] GT5Launcher.Wheel.cs
+            y = BeginMore(p, "controls", y);
+            // [both] GT5 only drives the left motor (cellPad.c, PAD_RUMBLE_BOTH). #154
+            y = AddCheck(p, "rumboth", null, "PAD_RUMBLE_BOTH", "1", y);
+            // [dstrig] A DualSense's adaptive triggers while driving (cellPad.c, PAD_DS_TRIGGERS).
+            y = AddCombo(p, "dstrig", null, "PAD_DS_TRIGGERS", new[] { new Choice("", T.Get("off")), new Choice("light", T.Get("dstrig.light")), new Choice("strong", T.Get("dstrig.strong")) }, y);
             y = AddCheck(p, "padbg", null, "PAD_BACKGROUND", "1", y);
             y = AddCheck(p, "clip", null, "PAD_CURSOR_CLIP", "1", y);
             // [curhide] #185 (GT5\src\menu\gt5_menu.cpp): seconds still over the picture before the pointer goes, 0 = never.
             y = AddNumber(p, "curhide", "curhide.help", "GT5_CURSOR_HIDE", 0m, 60m, 1m, 3m, 0, "s", y);
-            y = AddCombo(p, "wheel", "wheel.help", "PS3_WHEEL", new[] { new Choice("", T.Get("wheel.on")), new Choice("off", T.Get("wheel.off")) }, y + 8);
-            y = AddCombo(p, "range", "range.help", "PS3_WHEEL_RANGE", new[] { new Choice("", T.Get("size.default")), new Choice("270", "270°"), new Choice("540", "540°"), new Choice("720", "720°"), new Choice("900", "900°"), new Choice("1080", "1080°") }, y);
-            var ffb = new List<Choice> { new Choice("", T.Get("size.default")) };
-            for (int v = 100; v >= 0; v -= 10) ffb.Add(new Choice(v.ToString(), v + "%"));
-            y = AddCombo(p, "ffb", null, "PS3_WHEEL_FFB", ffb.ToArray(), y);
             y = AddCheck(p, "ffbinv", null, "PS3_WHEEL_FFB_INVERT", "1", y);
             // [rtakeys] The wheel the game is shown (wheel_g27.c): its +, -, dial and Enter only as a Driving Force GT.
-            y = AddCombo(p, "wmodel", "wmodel.help", "PS3_WHEEL_MODEL", new[] { new Choice("", T.Get("wmodel.g27")), new Choice("dfgt", T.Get("wmodel.dfgt")) }, y);
+            y = AddCombo(p, "wmodel", null, "PS3_WHEEL_MODEL", new[] { new Choice("", T.Get("wmodel.g27")), new Choice("dfgt", T.Get("wmodel.dfgt")) }, y);
             // [pedaldz] The first part of each pedal's travel reads as released (wheel_host_win.c pedal(); "" = 2 %).
             y = AddNumber(p, "pedaldz", null, "PS3_WHEEL_PEDAL_DEADZONE", 0m, 30m, 1m, 2m, 0, "%", y);
-            y = AddWheelWindowRow(p, y + 6);   // [wheelwin] GT5Launcher.Wheel.cs
-            y = AddCheck(p, "mouse", "mouse.help", "PS3_MOUSE_STEER", "1", y + 10);
-            y = AddNumber(p, "msens", "msens.help", "PS3_MOUSE_STEER_SENS", 1m, 1000m, 0.5m, 100m, 1, "%", y);
-            y = AddCombo(p, "mcenter", "mcenter.help", "PS3_MOUSE_STEER_CENTER", new[] { new Choice("", T.Get("off")), new Choice("50", T.Get("mcenter.slow")), new Choice("100", T.Get("mcenter.mid")), new Choice("200", T.Get("mcenter.fast")) }, y);
+            y = AddCheck(p, "mouse", null, "PS3_MOUSE_STEER", "1", y + 4);
+            y = AddNumber(p, "msens", null, "PS3_MOUSE_STEER_SENS", 1m, 1000m, 0.5m, 100m, 1, "%", y);
+            y = AddCombo(p, "mcenter", null, "PS3_MOUSE_STEER_CENTER", new[] { new Choice("", T.Get("off")), new Choice("50", T.Get("mcenter.slow")), new Choice("100", T.Get("mcenter.mid")), new Choice("200", T.Get("mcenter.fast")) }, y);
             // [padsteer] #86: the stick steers the emulated G27 in races, without the game's easing.
-            y = AddCheck(p, "padsteer", "padsteer.help", "PS3_PAD_STEER", "1", y + 10);
+            y = AddCheck(p, "padsteer", null, "PS3_PAD_STEER", "1", y + 4);
             y = AddNumber(p, "padlock", null, "PS3_PAD_STEER_LOCK", 10m, 100m, 5m, 100m, 0, "%", y);
             // [tilt] the same wheel, turned by a DualSense's or DualShock 4's tilt.
             y = AddCheck(p, "tilt", "tilt.help", "PS3_TILT_STEER", "1", y);
@@ -13468,6 +13249,7 @@ namespace Gt5Launcher
             y = AddKeyRows(p, y + 14);
             // [inl] One wheel's or controller's own profile (GT5\controls): last on the page, as its rows change with the device.
             y = AddProfiles(p, y + 20);
+            y = EndMore(p, y);
             return p;
         }
 
@@ -13520,8 +13302,7 @@ namespace Gt5Launcher
             keyButtons.Clear();
             keyWait = null;
             if (catcher == null) { catcher = new KeyCatcher(this); Application.AddMessageFilter(catcher); }
-            y = AddHeading(p, T.Get("kb.title"), y);
-            y = AddHelp(p, T.Get("kb.help"), y - 4, 0);
+            y = AddSubHeading(p, T.Get("kb.title"), y);
             var reset = new FlatButton(T.Get("kb.reset"), Look.Panel, Look.NavHot) { Size = new Size(240, 30), Location = new Point(0, y) };
             reset.Click += delegate { keyWait = null; keyMap = KeyBinds.Defaults(); foreach (var pk in PortKeys) S.Set(pk[0], ""); SaveKeys(); };
             p.Controls.Add(reset);
@@ -13575,7 +13356,7 @@ namespace Gt5Launcher
 
         int AddPortKeyRows(Panel p, int y)
         {
-            y = AddHeading(p, T.Get("pk.title"), y);
+            y = AddSubHeading(p, T.Get("pk.title"), y);
             foreach (var row in PortKeys)
             {
                 string set = row[0];
@@ -13735,8 +13516,7 @@ namespace Gt5Launcher
 
         int AddProfiles(Panel p, int y)
         {
-            y = AddHeading(p, T.Get("prof.title"), y);
-            y = AddHelp(p, T.Get("prof.help"), y - 4, 0);
+            y = AddSubHeading(p, T.Get("prof.title"), y);
             y = AddHelp(p, T.Get("prof.apart"), y - 4, 0);   // FH/6: separate pedals / shifter go in F1
             p.Controls.Add(new Label { Text = T.Get("prof.device"), AutoSize = true, Location = new Point(0, y + 4), ForeColor = Look.Text });
             profDevBox = ProfCombo(250, y, 300);
@@ -14035,7 +13815,7 @@ namespace Gt5Launcher
                 y = AddHelp(b, T.Get("prof.wbtn.help"), y - 6, 0);
                 foreach (var name in ProfWheelBtns) y = ProfWheelBtnRow(b, name, y);
                 y = ProfDfgtRows(b, y);   // [rtakeys]
-                profWatch = new CheckBox { Text = T.Get("prof.watch"), AutoSize = true, Location = new Point(0, y + 6), ForeColor = Look.Text, Checked = profReopen };
+                profWatch = new DarkCheck { Text = T.Get("prof.watch"), AutoSize = true, Location = new Point(0, y + 6), ForeColor = Look.Text, Checked = profReopen };
                 profWatch.CheckedChanged += delegate { if (profQuiet) return; profReopen = profWatch.Checked; ProfChanged(); };
                 b.Controls.Add(profWatch);
                 y += 38;
@@ -14043,7 +13823,6 @@ namespace Gt5Launcher
             else
             {
                 y = ProfSub(b, T.Get("prof.buttons"), y);
-                y = AddHelp(b, T.Get("prof.pbtn.help"), y - 6, 0);
                 foreach (var name in ProfPadBtns) y = ProfPadBtnRow(b, name, y);
             }
             y = ProfFeelRows(b, y);   // [feel]
@@ -14052,8 +13831,8 @@ namespace Gt5Launcher
             y = AddHelp(b, T.Get("prof.own"), y - 8, 0);
             string[] cols = { "prof.dz", "prof.end", "prof.lin", "prof.start", "prof.max" };
             for (int k = 0; k < cols.Length; k++)
-                b.Controls.Add(new Label { Text = T.Get(cols[k]) + (k == 2 ? "" : " %"), AutoSize = false, Size = new Size(74, 18), Location = new Point(250 + k * 76, y),
-                                           ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular) });
+                b.Controls.Add(new Label { Text = T.Get(cols[k]) + (k == 2 ? "" : " %"), AutoSize = false, Size = new Size(77, 18), Location = new Point(249 + k * 77, y),
+                                           ForeColor = Look.Dim, Font = Look.F(7.5f, FontStyle.Regular) });
             y += 22;
             if (profWheel)
             {
@@ -14119,7 +13898,7 @@ namespace Gt5Launcher
             CheckBox rev = null;
             if (ax != "steer")
             {
-                rev = new CheckBox { Text = T.Get("prof.reversed"), AutoSize = true, Location = new Point(462, y + 3), ForeColor = Look.Text, Checked = inv };
+                rev = new DarkCheck { Text = T.Get("prof.reversed"), AutoSize = true, Location = new Point(462, y + 3), ForeColor = Look.Text, Checked = inv };
                 b.Controls.Add(rev);
             }
             EventHandler set = delegate
@@ -14220,7 +13999,7 @@ namespace Gt5Launcher
             bool on = profCurve.TryGetValue(name, out cur);
             decimal[] v = on ? new decimal[] { 0m, 0m, 1m, 0m, 100m } : ProfCurveDefaults(name, kind);   // a line's missing words are these
             if (on) ProfCurveParse(cur, v);
-            r.On = new CheckBox { Text = label, AutoSize = false, Size = new Size(240, 26), Location = new Point(0, y + 2), ForeColor = Look.Text, Checked = on };
+            r.On = new DarkCheck { Text = label, AutoSize = false, Size = new Size(240, 26), Location = new Point(0, y + 2), ForeColor = Look.Text, Checked = on };
             b.Controls.Add(r.On);
             decimal[] lo = { 0m, 0m, 0.2m, 0m, 10m }, hi = { 50m, 70m, 5m, 50m, 100m }, step = { 1m, 1m, 0.1m, 1m, 5m };
             int[] dec = { 0, 0, 1, 0, 0 };
@@ -14228,7 +14007,7 @@ namespace Gt5Launcher
             for (int k = 0; k < 5; k++)
             {
                 var n = new NumericUpDown { Minimum = lo[k], Maximum = hi[k], Increment = step[k], DecimalPlaces = dec[k], BackColor = Look.Panel, ForeColor = Look.Text,
-                                            BorderStyle = BorderStyle.FixedSingle, Location = new Point(250 + k * 76, y), Width = 66, TextAlign = HorizontalAlignment.Right };
+                                            BorderStyle = BorderStyle.FixedSingle, Location = new Point(250 + k * 77, y), Width = 66, TextAlign = HorizontalAlignment.Right };
                 n.Value = Math.Max(lo[k], Math.Min(hi[k], v[k]));
                 WheelScrollsPage(n);
                 n.ValueChanged += delegate { if (profQuiet) return; r.Draw.Invalidate(); ProfChanged(); };
@@ -14387,7 +14166,8 @@ namespace Gt5Launcher
         void ProfTick()
         {
             if (profDevBox == null || profDevBox.IsDisposed || profLive == null) return;
-            if (page != "nav.controls")
+            MoreBox more;
+            if (page != "nav.controls" || (mores.TryGetValue("controls", out more) && !more.Open))
             {
                 if (profWait != null) { profWait = null; ProfShowBtns(); }
                 return;
@@ -14583,7 +14363,7 @@ namespace Gt5Launcher
             exp.Click += delegate { ProfExport(); };
             imp.Click += delegate { ProfImport(); };
             b.Controls.Add(exp); b.Controls.Add(imp);
-            return AddHelp(b, T.Get("prof.share.help"), y + 38, 0);
+            return y + 42;
         }
 
         // The file name a profile for that device is saved under (as ProfNewName, for a kind given).
@@ -14694,27 +14474,47 @@ namespace Gt5Launcher
         Panel BuildGamePage()
         {
             var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("nav.game"), y);
-            y = AddNewGameRow(p, y) + 6;
-            // In the game's order (its Game page): the cockpit view, the language, the opening movie.
-            // Camera: the cockpit view and the outside views (GT5\src\gt5_cockpit.cpp): "" = the game's own camera.
-            p.Controls.Add(new Label { Text = T.Get("camera"), Font = Look.F(11f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 2) });
-            y += 34;
+            y = AddPageHead(p, "nav.game", "docs/MODS-AND-SAVES.md", y);
+            y = AddSaveButtons(p, y);
+            y = AddCombo(p, "lang", "lang.help", "PS3_LANG", LangChoices(), y + 8);
+            var uiLangs = new List<Choice> { new Choice("", T.Get("lang.system")), new Choice("en", "English"), new Choice("zh", "中文（简体）") };
+            foreach (var l in T.More) if (T.Has(l[0])) uiLangs.Add(new Choice(l[0], l[1]));
+            y = AddCombo(p, "ui", null, "GT5_LAUNCHER_LANG", uiLangs.ToArray(), y);
+            // [units] Power and torque in a unit of the player's (GT5\src\gt5_units.cpp): "" = by the game's language.
+            y = AddCombo(p, "upower", null, "GT5_UNIT_POWER", new[] { new Choice("", T.Get("cockpit.game")), new Choice("hp", "HP"),
+                new Choice("ps", "PS"), new Choice("cv", "CV"), new Choice("ch", "CH"), new Choice("kw", "kW") }, y);
+            y = AddCombo(p, "utorque", null, "GT5_UNIT_TORQUE", new[] { new Choice("", T.Get("cockpit.game")), new Choice("ftlb", "ft-lb"),
+                new Choice("kgfm", "kgf-m"), new Choice("nm", "Nm") }, y);
+            y = AddCheck(p, "intro", null, "PS3_SKIP_INTRO", "1", y + 4);
+            // The player's name (PS3_USER_NAME, ps3recomp libs\system\cellUserInfo.c): "" = the game's "User".
+            y = AddText(p, "uname", null, "PS3_USER_NAME", 16, y + 4);
+            // The cockpit view and the outside views (GT5\src\gt5_cockpit.cpp): "" = the game's own camera.
+            y = AddCombo(p, "cfov", null, "PS3_COCKPIT_FOV", CockpitChoices(new[] { -10, -5, 5, 10, 15, 20, 25, 30, 40 }, "cfov.wider", "cfov.narrower"), y);
+            y = AddCombo(p, "ofov", null, "PS3_OUTSIDE_FOV", CockpitChoices(new[] { -10, -5, 5, 10, 15, 20, 25, 30, 40 }, "cfov.wider", "cfov.narrower"), y);
+            // Sound, as on the game's Sound page (cellAudio.c): the volume of what reaches the speakers, 0-100 % in steps
+            // of 5 (100 = nothing written), and quiet while another window is in front.
+            y = AddNumber(p, "volume", null, "GT5_VOLUME", 0m, 100m, 5m, 100m, 0, "%", y);
+            y = AddCheck(p, "bgmute", null, "GT5_MUTE_BACKGROUND", "1", y);
+            // Speakers: how many channels the game is told the output has and the PC gets (cellAudio.c, cellAvconfExt.c);
+            // "" = stereo as always. Read as the game starts.
+            y = AddCombo(p, "speakers", null, "PS3_AUDIO_CHANNELS", new[] { new Choice("", T.Get("speakers.stereo")),
+                new Choice("6", "5.1"), new Choice("8", "7.1") }, y + 4);
+            y = BeginMore(p, "game", y);
+            y = AddSaveTools(p, y);
+            y = AddSubHeading(p, T.Get("camera"), y + 6);
             y = AddCameraPresets(p, y);
-            y = AddCombo(p, "cfov", "cfov.help", "PS3_COCKPIT_FOV", CockpitChoices(new[] { -10, -5, 5, 10, 15, 20, 25, 30, 40 }, "cfov.wider", "cfov.narrower"), y);
-            y = AddCombo(p, "ofov", "ofov.help", "PS3_OUTSIDE_FOV", CockpitChoices(new[] { -10, -5, 5, 10, 15, 20, 25, 30, 40 }, "cfov.wider", "cfov.narrower"), y);
             // [chasecam] #65: the chase view's distance and height, percent of each car's own (gt5_cockpit.cpp).
-            y = AddCombo(p, "chdist", "chdist.help", "PS3_CHASE_DIST", ChasePct(), y);
-            y = AddCombo(p, "chhigh", "chhigh.help", "PS3_CHASE_HEIGHT", ChasePct(), y);
-            y = AddCheck(p, "orbit", "orbit.help", "GT5_ORBIT_CAM", "1", y + 4);   // [orbit] gt5_cockpit.cpp
-            y = AddCombo(p, "cseat", "cseat.help", "PS3_COCKPIT_SEAT", CockpitChoices(new[] { -30, -20, -10, -5, 5, 10, 20, 30 }, "cseat.fwd", "cseat.back"), y + 4);
+            y = AddCombo(p, "chdist", null, "PS3_CHASE_DIST", ChasePct(), y);
+            y = AddCombo(p, "chhigh", null, "PS3_CHASE_HEIGHT", ChasePct(), y);
+            y = AddCheck(p, "orbit", null, "GT5_ORBIT_CAM", "1", y + 4);   // [orbit] gt5_cockpit.cpp
+            y = AddCombo(p, "cseat", null, "PS3_COCKPIT_SEAT", CockpitChoices(new[] { -30, -20, -10, -5, 5, 10, 20, 30 }, "cseat.fwd", "cseat.back"), y + 4);
             y = AddCombo(p, "cheight", null, "PS3_COCKPIT_HEIGHT", CockpitChoices(new[] { -10, -5, 5, 10 }, "cheight.up", "cheight.down"), y);
             // The driver's head movement (percent kept, "" = all of the game's) and a level horizon (gt5_cockpit.cpp).
-            y = AddCombo(p, "chead", "chead.help", "PS3_COCKPIT_HEAD", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
+            y = AddCombo(p, "chead", null, "PS3_COCKPIT_HEAD", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
                 new Choice("50", "50 %"), new Choice("25", "25 %"), new Choice("0", T.Get("chead.none")) }, y);
-            y = AddCheck(p, "clevel", "clevel.help", "PS3_COCKPIT_LEVEL", "1", y + 4);
+            y = AddCheck(p, "clevel", null, "PS3_COCKPIT_LEVEL", "1", y + 4);
             // Look into turns: degrees the cockpit view turns toward the steering at full lock ("" = off).
-            y = AddCombo(p, "clook", "clook.help", "PS3_COCKPIT_LOOK", new[] { new Choice("", T.Get("clook.off")), new Choice("10", "10°"),
+            y = AddCombo(p, "clook", null, "PS3_COCKPIT_LOOK", new[] { new Choice("", T.Get("clook.off")), new Choice("10", "10°"),
                 new Choice("20", "20°"), new Choice("30", "30°"), new Choice("45", "45°"), new Choice("60", "60°") }, y + 4);
             // [stdcockpit] Standard cars with a premium car's cockpit (gt5_carstats.cpp; experimental, from the next start).
             y = AddCheck(p, "stdcockpit", "stdcockpit.help", "GT5_STD_COCKPIT", "1", y + 4);
@@ -14722,36 +14522,25 @@ namespace Gt5Launcher
             y = AddCombo(p, "htrack", "htrack.help", "PS3_HEADTRACK", new[] { new Choice("", T.Get("htrack.off")), new Choice("1", T.Get("htrack.pc")),
                 new Choice("2", T.Get("htrack.net")) }, y + 4);
             y = AddNumber(p, "htport", null, "PS3_HEADTRACK_PORT", 1024m, 65535m, 1m, 4242m, 0, "", y);
-            y = AddCombo(p, "lang", "lang.help", "PS3_LANG", LangChoices(), y + 8);
-            // [units] Power and torque in a unit of the player's (GT5\src\gt5_units.cpp): "" = by the game's language.
-            y = AddCombo(p, "upower", "upower.help", "GT5_UNIT_POWER", new[] { new Choice("", T.Get("cockpit.game")), new Choice("hp", "HP"),
-                new Choice("ps", "PS"), new Choice("cv", "CV"), new Choice("ch", "CH"), new Choice("kw", "kW") }, y);
-            y = AddCombo(p, "utorque", "utorque.help", "GT5_UNIT_TORQUE", new[] { new Choice("", T.Get("cockpit.game")), new Choice("ftlb", "ft-lb"),
-                new Choice("kgfm", "kgf-m"), new Choice("nm", "Nm") }, y);
-            y = AddCheck(p, "intro", "intro.help", "PS3_SKIP_INTRO", "1", y + 4);
-            // The player's name (PS3_USER_NAME, ps3recomp libs\system\cellUserInfo.c): "" = the game's "User".
-            y = AddText(p, "uname", "uname.help", "PS3_USER_NAME", 16, y + 4);
-            // The game on the player's Discord profile (GT5\src\gt5_discord.cpp): the id of an application of their own.
-            y = AddText(p, "discord", "discord.help", "GT5_DISCORD_APP", 22, y, null, true);
             // In a race (GT5\src\gt5_telemetry.cpp): the two displays the in-game menu draws from the car's data, and that
             // data for other programs over UDP ("" = off; the address "" = this PC and the format's usual port).
-            y = AddHeading(p, T.Get("inrace"), y + 10);
+            y = AddSubHeading(p, T.Get("inrace"), y + 10);
             // [gamehud] The game's own display (GT5\src\gt5_hud.cpp): which speedometer, its pieces at a wide picture's edges.
-            y = AddCombo(p, "hmeter", "hmeter.help", "GT5_HUD_METER", new[] { new Choice("", T.Get("cockpit.game")), new Choice("dials", T.Get("hmeter.dials")),
+            y = AddCombo(p, "hmeter", null, "GT5_HUD_METER", new[] { new Choice("", T.Get("cockpit.game")), new Choice("dials", T.Get("hmeter.dials")),
                 new Choice("digital", T.Get("hmeter.digital")) }, y);
-            y = AddCombo(p, "hwide", "hwide.help", "GT5_HUD_WIDE", new[] { new Choice("", T.Get("cockpit.game")), new Choice("1", T.Get("hwide.edge")),
+            y = AddCombo(p, "hwide", null, "GT5_HUD_WIDE", new[] { new Choice("", T.Get("cockpit.game")), new Choice("1", T.Get("hwide.edge")),
                 new Choice("half", T.Get("hwide.half")) }, y);
-            y = AddCheck(p, "hinputs", "hinputs.help", "GT5_HUD_INPUTS", "1", y + 4);
-            y = AddCheck(p, "hdelta", "hdelta.help", "GT5_HUD_DELTA", "1", y);
+            y = AddCheck(p, "hinputs", null, "GT5_HUD_INPUTS", "1", y + 4);
+            y = AddCheck(p, "hdelta", null, "GT5_HUD_DELTA", "1", y);
             y = AddRaceDisplayRows(p, y);   // [hudlay] themes, sector times, fuel per lap
             // [radar] The cars around yours from above (gt5_telemetry.cpp reads where they are; gt5_menu_ui.cpp draws it).
-            y = AddCombo(p, "hradar", "hradar.help", "GT5_HUD_RADAR", new[] { new Choice("", T.Get("hradar.off")), new Choice("1", T.Get("hradar.on")),
+            y = AddCombo(p, "hradar", null, "GT5_HUD_RADAR", new[] { new Choice("", T.Get("hradar.off")), new Choice("1", T.Get("hradar.on")),
                 new Choice("near", T.Get("hradar.near")) }, y + 4);
-            y = AddCombo(p, "hradarl", "hradarl.help", "GT5_HUD_RADAR_STYLE", new[] { new Choice("", T.Get("hradarl.std")), new Choice("cross", T.Get("hradarl.cross")),
+            y = AddCombo(p, "hradarl", null, "GT5_HUD_RADAR_STYLE", new[] { new Choice("", T.Get("hradarl.std")), new Choice("cross", T.Get("hradarl.cross")),
                 new Choice("minimal", T.Get("hradarl.min")) }, y);
-            y = AddCombo(p, "hradarr", "hradarr.help", "GT5_HUD_RADAR_RANGE", new[] { new Choice("20", "20 m"), new Choice("", "30 m"),
+            y = AddCombo(p, "hradarr", null, "GT5_HUD_RADAR_RANGE", new[] { new Choice("20", "20 m"), new Choice("", "30 m"),
                 new Choice("50", "50 m"), new Choice("80", "80 m") }, y);
-            y = AddCombo(p, "hradarp", "hradarp.help", "GT5_HUD_RADAR_POS", new[] { new Choice("", T.Get("hradarp.left")), new Choice("right", T.Get("hradarp.right")),
+            y = AddCombo(p, "hradarp", null, "GT5_HUD_RADAR_POS", new[] { new Choice("", T.Get("hradarp.left")), new Choice("right", T.Get("hradarp.right")),
                 new Choice("bottom", T.Get("hradarp.bottom")), new Choice("top", T.Get("hradarp.top")), new Choice("custom", T.Get("hradarp.custom")) }, y);
             y = AddNumber(p, "hradarx", "hradarx.help", "GT5_HUD_RADAR_X", 0m, 100m, 1m, 50m, 0, "%", y);
             y = AddNumber(p, "hradary", "hradary.help", "GT5_HUD_RADAR_Y", 0m, 100m, 1m, 50m, 0, "%", y);
@@ -14759,10 +14548,9 @@ namespace Gt5Launcher
                 new Choice("140", T.Get("hradars.large")) }, y);
             y = WlookDriftRow(p, y);   // [wlook] drift angle and points
             y = AddSpotterRows(p, y);       // [spotter]
-            y = AddCombo(p, "tele", "tele.help", "GT5_TELEMETRY", new[] { new Choice("", T.Get("tele.off")), new Choice("dirt", T.Get("tele.dirt")),
+            y = AddCombo(p, "tele", null, "GT5_TELEMETRY", new[] { new Choice("", T.Get("tele.off")), new Choice("dirt", T.Get("tele.dirt")),
                 new Choice("outgauge", T.Get("tele.og")), new Choice("gt7", T.Get("tele.gt7")) }, y + 4);   // [gt7]
             y = AddText(p, "teleaddr", "teleaddr.help", "GT5_TELEMETRY_ADDR", 40, y);
-            y = AddHelp(p, T.Get("teleaddr.gt7"), y - 4, 250);   // [gt7] where GT7 programs find the game
             // [lapfile] Laps to Discord: the game writes whole laps to GT5\laps\laps.txt (gt5_telemetry.cpp); the window
             // posts one to the Workshop Discord's time trial when the player presses Post it (LapsForm).
             y = AddCheck(p, "lappost", "lappost.help", "GT5_LAP_POST", "1", y + 4);
@@ -14770,21 +14558,16 @@ namespace Gt5Launcher
             lapsBtn.Click += delegate { using (var f = new LapsForm(P)) f.ShowDialog(this); };
             y += 46;
             y = AddGripRows(p, y);   // [grip]
-            // Sound, as on the game's Sound page (cellAudio.c): the volume of what reaches the speakers, 0-100 % in steps
-            // of 5 (100 = nothing written), and quiet while another window is in front.
-            y = AddHeading(p, T.Get("sound"), y + 10);
-            y = AddNumber(p, "volume", null, "GT5_VOLUME", 0m, 100m, 5m, 100m, 0, "%", y);
-            y = AddCheck(p, "bgmute", null, "GT5_MUTE_BACKGROUND", "1", y);
-            // Speakers: how many channels the game is told the output has and the PC gets (cellAudio.c, cellAvconfExt.c);
-            // "" = stereo as always. Read as the game starts.
-            y = AddCombo(p, "speakers", "speakers.help", "PS3_AUDIO_CHANNELS", new[] { new Choice("", T.Get("speakers.stereo")),
-                new Choice("6", "5.1"), new Choice("8", "7.1") }, y + 4);
+            // The game on the player's Discord profile (GT5\src\gt5_discord.cpp): the id of an application of their own.
+            y = AddText(p, "discord", "discord.help", "GT5_DISCORD_APP", 22, y, null, true);
+            y = AddSubHeading(p, T.Get("sound"), y + 10);
             // Your own music (ps3recomp libs/codec/music_host.c, libs/misc/cellMusicDecode2_hle.c): where the game asks
             // the PS3 for music from its library it gets a folder of files ("" = off; the folder "" = GT5/music).
             // Photo Mode's export (libs/misc/cellPhotoExport_hle.c) saves a file ("" = GT5/photos).
             y = AddCheck(p, "mymusic", "mymusic.help", "GT5_MUSIC", "1", y + 4);
             y = AddText(p, "musicdir", "musicdir.help", "GT5_MUSIC_DIR", 240, y);
-            y = AddCheck(p, "mshuffle", "mshuffle.help", "GT5_MUSIC_SHUFFLE", "1", y);
+            y = AddCheck(p, "mshuffle", null, "GT5_MUSIC_SHUFFLE", "1", y);
+            int m0 = p.Controls.Count, my0 = y;
             var mo = PageButton(p, T.Get("musicopen"), 250, y, 240);
             mo.Click += delegate
             {
@@ -14793,37 +14576,33 @@ namespace Gt5Launcher
                 try { if (!Path.IsPathRooted(d)) d = Path.Combine(P.Gt5, d); Directory.CreateDirectory(d); OpenFolder(d); } catch { }
             };
             y += 46;
+            Own("music.open", p, m0, my0, y);
             // A folder per situation (GT5/src/gt5_music.cpp tells music_host.c which of the game's music starts; the race
             // finish reads the car's lap record). "" = the music folder (before/after a race: the menu one; finish: none).
-            y = AddText(p, "musicmenu", "musicsit.help", "GT5_MUSIC_MENU_DIR", 240, y);
-            y = AddText(p, "musicrace", "musicsit.help", "GT5_MUSIC_RACE_DIR", 240, y);
-            y = AddText(p, "musicslide", "musicsit.help", "GT5_MUSIC_SLIDESHOW_DIR", 240, y);
-            y = AddText(p, "musicpre", "musicquick.help", "GT5_MUSIC_PRERACE_DIR", 240, y);
-            y = AddText(p, "musicpost", "musicquick.help", "GT5_MUSIC_POSTRACE_DIR", 240, y);
-            y = AddText(p, "musicfinish", "musicfinish.help", "GT5_MUSIC_FINISH_DIR", 240, y);
-            y = AddCheck(p, "musicfinishline", "musicfinishline.help", "GT5_MUSIC_FINISH_AT", "line", y);
+            y = AddText(p, "musicmenu", null, "GT5_MUSIC_MENU_DIR", 240, y);
+            y = AddText(p, "musicrace", null, "GT5_MUSIC_RACE_DIR", 240, y);
+            y = AddText(p, "musicslide", null, "GT5_MUSIC_SLIDESHOW_DIR", 240, y);
+            y = AddText(p, "musicpre", null, "GT5_MUSIC_PRERACE_DIR", 240, y);
+            y = AddText(p, "musicpost", null, "GT5_MUSIC_POSTRACE_DIR", 240, y);
+            y = AddText(p, "musicfinish", null, "GT5_MUSIC_FINISH_DIR", 240, y);
+            y = AddCheck(p, "musicfinishline", null, "GT5_MUSIC_FINISH_AT", "line", y);
             // [shops] GT Mode shops and the car reward screen (gt5_music.cpp kShops): a folder of your own music and a
             // switch that keeps the menu music playing there. "" = the game's own music, as before.
-            y = AddText(p, "musicdealer", "musicshop.help", "GT5_MUSIC_DEALER_DIR", 240, y);
-            y = AddCheck(p, "musicdealerkeep", "musickeep.help", "GT5_MUSIC_DEALER_KEEP", "1", y);
-            y = AddText(p, "musicused", "musicshop.help", "GT5_MUSIC_USEDCAR_DIR", 240, y);
-            y = AddCheck(p, "musicusedkeep", "musickeep.help", "GT5_MUSIC_USEDCAR_KEEP", "1", y);
-            y = AddText(p, "musicgtauto", "musicshop.help", "GT5_MUSIC_GTAUTO_DIR", 240, y);
-            y = AddCheck(p, "musicgtautokeep", "musickeep.help", "GT5_MUSIC_GTAUTO_KEEP", "1", y);
-            y = AddText(p, "musictuning", "musicshop.help", "GT5_MUSIC_TUNING_DIR", 240, y);
-            y = AddCheck(p, "musictuningkeep", "musickeep.help", "GT5_MUSIC_TUNING_KEEP", "1", y);
-            y = AddText(p, "musicreward", "musicshop.help", "GT5_MUSIC_REWARD_DIR", 240, y);
-            y = AddCheck(p, "musicrewardkeep", "musickeep.help", "GT5_MUSIC_REWARD_KEEP", "1", y);
+            y = AddText(p, "musicdealer", null, "GT5_MUSIC_DEALER_DIR", 240, y);
+            y = AddCheck(p, "musicdealerkeep", null, "GT5_MUSIC_DEALER_KEEP", "1", y);
+            y = AddText(p, "musicused", null, "GT5_MUSIC_USEDCAR_DIR", 240, y);
+            y = AddCheck(p, "musicusedkeep", null, "GT5_MUSIC_USEDCAR_KEEP", "1", y);
+            y = AddText(p, "musicgtauto", null, "GT5_MUSIC_GTAUTO_DIR", 240, y);
+            y = AddCheck(p, "musicgtautokeep", null, "GT5_MUSIC_GTAUTO_KEEP", "1", y);
+            y = AddText(p, "musictuning", null, "GT5_MUSIC_TUNING_DIR", 240, y);
+            y = AddCheck(p, "musictuningkeep", null, "GT5_MUSIC_TUNING_KEEP", "1", y);
+            y = AddText(p, "musicreward", null, "GT5_MUSIC_REWARD_DIR", 240, y);
+            y = AddCheck(p, "musicrewardkeep", null, "GT5_MUSIC_REWARD_KEEP", "1", y);
             y = AddMusicLayoutRow(p, y);   // [musiclayout] the folders above as a file to share, without songs
+            y = AddSubHeading(p, T.Get("photos"), y);
             y = AddText(p, "photodir", "photodir.help", "GT5_PHOTO_DIR", 240, y);
             y = AddPhotoRows(p, y);        // [photo] [campath] the framed copy; the camera path file
-            // Mods: the Mods page.
-            y = AddHeading(p, T.Get("launcher"), y + 10);
-            var uiLangs = new List<Choice> { new Choice("", T.Get("lang.system")), new Choice("en", "English"), new Choice("zh", "中文（简体）") };
-            foreach (var l in T.More) if (T.Has(l[0])) uiLangs.Add(new Choice(l[0], l[1]));
-            y = AddCombo(p, "ui", null, "GT5_LAUNCHER_LANG", uiLangs.ToArray(), y);
-            y = AddCheck(p, "hide", null, "GT5_LAUNCHER_HIDE", "1", y);
-            y = AddCheck(p, "autocheck", null, "GT5_LAUNCHER_AUTOCHECK", "1", y);
+            y = EndMore(p, y);
             return p;
         }
 
@@ -14841,7 +14620,7 @@ namespace Gt5Launcher
         {
             var p = NewPage(); int y = 0;
             lanReady = MasterModInstalled();
-            y = AddHeading(p, T.Get("nav.lan"), y);
+            y = AddPageHead(p, "nav.lan", "docs/LAN.md", y);
             if (!lanReady) y = AddHelp(p, T.Get("lan.need"), y, 0) + 4;
             int c0 = p.Controls.Count;
             y = AddCheck(p, "lan.on", "lan.on.help", "GT5_LAN", "1", y);
@@ -14855,7 +14634,6 @@ namespace Gt5Launcher
             y = AddCombo(p, "lan.ip", "lan.ip.help", "GT5_LAN_IP", LanAddressChoices(), y);
             y = AddText(p, "lan.peers", "lan.peers.help", "GT5_LAN_PEERS", 160, y);
             y = AddText(p, "lan.pw", "lan.pw.help", "GT5_LAN_PASSWORD", 32, y, null, true);
-            y = AddHelp(p, T.Get("lan.fw"), y + 6, 0);
             y = AddRaceCodeLine(p, y);
             // Online parties, opt-in while it is new: ticked, the pages are made again with its page in the list.
             int c1 = p.Controls.Count;
@@ -14996,7 +14774,6 @@ namespace Gt5Launcher
             help.Click += delegate { PartyHelp(); };
             p.Controls.Add(help);
             y = AddHeading(p, T.Get("nav.party"), y);
-            y = AddHelp(p, T.Get("party.intro"), y, 0);
             if (!lanReady) y = AddHelp(p, T.Get("lan.need"), y, 0) + 4;
             myGame = PartyGame(out myRegion);
             // Two views in one place: the list (Join, Open a party), and the party this PC is in.
@@ -15028,16 +14805,16 @@ namespace Gt5Launcher
             b.Controls.Add(t);
             return t;
         }
-        void PartyLabel(Panel b, string key, int x, int y) { b.Controls.Add(new Label { Text = T.Get(key), ForeColor = Look.Text, AutoSize = true, Location = new Point(x, y + 4) }); }
+        void PartyLabel(Panel b, string key, int x, int y) { b.Controls.Add(new DarkLabel { Text = T.Get(key), ForeColor = Look.Text, AutoSize = true, Location = new Point(x, y + 4) }); }
 
         void BuildPartyBrowse(Panel b)
         {
             int y = 0;
-            b.Controls.Add(new Label { Text = T.Get("party.list"), Font = Look.F(11f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 4) });
+            b.Controls.Add(new DarkLabel { Text = T.Get("party.list"), Font = Look.F(11f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 4) });
             var refresh = new FlatButton(T.Get("party.refresh"), Look.Panel, Look.NavHot) { Size = new Size(110, 30), Location = new Point(590, y) };
             refresh.Click += delegate { partyListAt = DateTime.MinValue; PartyFetch(); };
             b.Controls.Add(refresh);
-            partyTotals = new Label { ForeColor = Look.Dim, AutoSize = false, Size = new Size(300, 22), Location = new Point(280, y + 5), TextAlign = ContentAlignment.MiddleRight };
+            partyTotals = new DarkLabel { ForeColor = Look.Dim, AutoSize = false, Size = new Size(300, 22), Location = new Point(280, y + 5), TextAlign = ContentAlignment.MiddleRight };
             b.Controls.Add(partyTotals);
             y += 38;
             // Kept up to date while the page is in view (PartyTick, every 5 s): public parties only, private ones never show.
@@ -15062,7 +14839,7 @@ namespace Gt5Launcher
             };
             partyList.DoubleClick += delegate { PartyJoin(); };
             // The note ("no open parties", "can't be reached") sits inside the list, over its empty space.
-            partyListNote = new Label { ForeColor = Look.Dim, AutoSize = false, Size = new Size(660, 40), Location = new Point(12, 16), BackColor = Look.Panel, Text = T.Get("party.loading") };
+            partyListNote = new DarkLabel { ForeColor = Look.Dim, AutoSize = false, Size = new Size(660, 40), Location = new Point(12, 16), BackColor = Look.Panel, Text = T.Get("party.loading") };
             partyList.Controls.Add(partyListNote);
             b.Controls.Add(partyList);
             y += 278;
@@ -15076,11 +14853,11 @@ namespace Gt5Launcher
             b.Controls.Add(join);
             y += 38;
             // For joining and for opening a party; kept in settings.bat. Unticked: "Hidden driver" in public lists (--hide-name).
-            partyShowName = new CheckBox { Text = T.Get("party.showname"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = S.Get("GT5_PARTY_HIDE_NAME") != "1" };
+            partyShowName = new DarkCheck { Text = T.Get("party.showname"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = S.Get("GT5_PARTY_HIDE_NAME") != "1" };
             partyShowName.CheckedChanged += delegate { S.Set("GT5_PARTY_HIDE_NAME", partyShowName.Checked ? "" : "1"); SaveQuiet(); };
             b.Controls.Add(partyShowName);
             y += 40;
-            b.Controls.Add(new Label { Text = T.Get("party.open"), Font = Look.F(11f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y) });
+            b.Controls.Add(new DarkLabel { Text = T.Get("party.open"), Font = Look.F(11f, FontStyle.Bold), ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y) });
             y += 32;
             PartyLabel(b, "party.name", 0, y);
             partyNameBox = PartyBox(b, 90, y, 380, 40);
@@ -15094,15 +14871,15 @@ namespace Gt5Launcher
             partyNoteBox = PartyBox(b, 350, y, 350, 80);
             y += 38;
             PartyLabel(b, "party.vis", 0, y);
-            partyPublic = new RadioButton { Text = T.Get("party.public"), AutoSize = true, Location = new Point(180, y + 2), ForeColor = Look.Text, Checked = true };
-            partyPrivate = new RadioButton { Text = T.Get("party.private"), AutoSize = true, Location = new Point(410, y + 2), ForeColor = Look.Text };
+            partyPublic = new DarkRadio { Text = T.Get("party.public"), AutoSize = true, Location = new Point(180, y + 2), ForeColor = Look.Text, Checked = true };
+            partyPrivate = new DarkRadio { Text = T.Get("party.private"), AutoSize = true, Location = new Point(410, y + 2), ForeColor = Look.Text };
             b.Controls.Add(partyPublic); b.Controls.Add(partyPrivate);
             y += 38;
             y = AddPartyCruiseRow(b, y);
             var open = new FlatButton(T.Get("party.openbtn"), Look.Accent, Look.AccentHot) { Size = new Size(160, 34), Location = new Point(0, y), Font = Look.F(10f, FontStyle.Bold) };
             open.Click += delegate { PartyOpen(); };
             b.Controls.Add(open);
-            partyErr = new Label { ForeColor = Look.Text, AutoSize = false, Size = new Size(520, 40), Location = new Point(180, y - 3), TextAlign = ContentAlignment.MiddleLeft };
+            partyErr = new DarkLabel { ForeColor = Look.Text, AutoSize = false, Size = new Size(520, 40), Location = new Point(180, y - 3), TextAlign = ContentAlignment.MiddleLeft };
             b.Controls.Add(partyErr);
             y += 46;
             AddHelp(b, T.Get("party.fw"), y, 0);
@@ -15120,17 +14897,17 @@ namespace Gt5Launcher
         // Help on the Online parties page: how hosting, joining and ping work, what to do when stuck, and the way to ask.
         Form PartyHelpForm(Action<string> pick)
         {
-            var f = new Form { Text = T.Get("party.tips.title"), ClientSize = new Size(660, 600), StartPosition = FormStartPosition.CenterParent,
+            var f = new Form { Text = T.Get("party.tips.title"), ClientSize = new Size(660, 350), StartPosition = FormStartPosition.CenterParent,
                                FormBorderStyle = FormBorderStyle.FixedSingle, MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false,
                                BackColor = Look.Bg, ForeColor = Look.Text, Font = Look.F(10f, FontStyle.Regular) };
             try { f.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             f.Controls.Add(new Label { Text = T.Get("party.tips.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(24, 16) });
-            f.Controls.Add(new Label { Text = T.Get("party.tips"), AutoSize = false, Location = new Point(24, 58), Size = new Size(612, 470), Font = Look.F(9.5f, FontStyle.Regular), UseMnemonic = false });
-            var ask = new FlatButton(T.Get("party.ask"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(24, 544), Size = new Size(170, 36) };
+            f.Controls.Add(new Label { Text = T.Get("party.tips"), AutoSize = false, Location = new Point(24, 58), Size = new Size(612, 220), Font = Look.F(9.5f, FontStyle.Regular), UseMnemonic = false });
+            var ask = new FlatButton(T.Get("party.ask"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(24, 294), Size = new Size(170, 36) };
             ask.Click += delegate { f.Close(); pick("https://discord.gg/xvhGcuD7Kk"); };
-            var save = new FlatButton(T.Get("help.save"), Look.Panel, Look.NavHot) { Location = new Point(204, 544), Size = new Size(240, 36) };
+            var save = new FlatButton(T.Get("help.save"), Look.Panel, Look.NavHot) { Location = new Point(204, 294), Size = new Size(240, 36) };
             save.Click += delegate { f.Close(); pick("save"); };
-            var close = new FlatButton(T.Get("party.close"), Look.Panel, Look.NavHot) { Location = new Point(536, 544), Size = new Size(100, 36) };
+            var close = new FlatButton(T.Get("party.close"), Look.Panel, Look.NavHot) { Location = new Point(536, 294), Size = new Size(100, 36) };
             close.Click += delegate { f.Close(); };
             f.Controls.Add(ask); f.Controls.Add(save); f.Controls.Add(close);
             return f;
@@ -15700,14 +15477,12 @@ namespace Gt5Launcher
             // The lobby relay said no: why, and when it works again.
             string relayText = PartyRelayText(relay);
             if (relayText != "") { sb.AppendLine(relayText); sb.AppendLine(); }
-            // Who can't be reached, and why, in one plain sentence each (GT5Link's own in English, else the launcher's).
+            // Who can't be reached, and why, in one line each (the long reason is in the party log).
             if (members != null) foreach (object o in members)
             {
                 var m = o as Dictionary<string, object>;
                 if (PStr(m, "state") != "unreachable") continue;
-                string err = PStr(m, "error");
-                sb.AppendLine(T.Lang == "en" && err != "" ? err
-                              : string.Format(T.Get(PStr(relay, "state") == "refused" ? "party.unreach.relay" : "party.unreach"), PStr(m, "name")));
+                sb.AppendLine(string.Format(T.Get(PStr(relay, "state") == "refused" ? "party.unreach.relay" : "party.unreach"), PStr(m, "name")));
             }
             if (sb.Length > 0) sb.AppendLine();
             PartyExtrasText(st, sb);
@@ -15753,7 +15528,7 @@ namespace Gt5Launcher
         // Open a party: the cruise tick (GT5Link --kind cruise; the lobby lists it as one, older lobbies as a race).
         int AddPartyCruiseRow(Panel b, int y)
         {
-            partyCruise = new CheckBox { Text = T.Get("party.cruise.box"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text };
+            partyCruise = new DarkCheck { Text = T.Get("party.cruise.box"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text };
             b.Controls.Add(partyCruise);
             partyTips.SetToolTip(partyCruise, T.Get("party.tip.cruise"));
             return y + 34;
@@ -15930,165 +15705,76 @@ namespace Gt5Launcher
         Panel BuildModsPage()
         {
             var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("nav.mods"), y);
-            y = AddHelp(p, T.Get("mods.intro"), y - 6, 0);
-
-            y = AddSubHeading(p, T.Get("mods.game"), y + 2);
+            y = AddPageHead(p, "nav.mods", "docs/MODS-AND-SAVES.md", y);
             // In the game's order (GT5\mods\order.txt, top first): where two mods change the same thing the higher one wins.
             var mods = OrderMods(LoadMods());
             modsShown = mods;
-            if (mods.Count == 0) y = AddHelp(p, T.Get("mods.none"), y - 6, 0);
+            if (mods.Count == 0) y = AddHelp(p, T.Get("mods.none"), y - 4, 0);
             else NeedModStates();
             for (int i = 0; i < mods.Count; i++) y = AddModRow(p, mods[i], y, i);
             if (mods.Count > 1) y = AddHelp(p, T.Get("mods.order.help"), y - 4, 0);
-            var rp = PageButton(p, T.Get("mods.rpcs3"), 0, y + 2, 260);
-            rp.Click += delegate { OpenRpcs3(); };
-            var rb = PageButton(p, T.Get("mods.rebuild"), 270, y + 2, 220);
-            rb.Click += delegate { AskModRebuild(); };
-            var cs = PageButton(p, T.Get("mods.carstats"), 500, y + 2, 200);
-            cs.Click += delegate { OpenCarStats(); };
-            y = AddHelp(p, T.Get("mods.rpcs3.help"), y + 44, 0);
-            var am = PageButton(p, T.Get("mods.add"), 0, y, 260);
-            am.Click += delegate { InstallModZip(); };
-            var mf = PageButton(p, T.Get("mods.folder"), 270, y, 220);
-            mf.Click += delegate { OpenFolder(P.Mods); };
-            var evb = PageButton(p, T.Get("mods.events"), 500, y, 200);
-            evb.Click += delegate { OpenEvents(); };
-            y += 40;
-            var fm = PageButton(p, T.Get("mods.find"), 0, y, 260);
-            fm.Click += delegate { OpenModBrowser(); };
-            var mpb = PageButton(p, T.Get("mods.profiles"), 270, y, 220);
-            mpb.Click += delegate { OpenModProfiles(); };
-            var esb = PageButton(p, T.Get("mods.engineswap"), 500, y, 200);
-            esb.Click += delegate { OpenEngineSwap(); };
-            y += 40;
-            var rmk = PageButton(p, T.Get("mods.racemaker"), 0, y, 260);   // [races] GT5Launcher.Races.cs
-            rmk.Click += delegate { OpenRaceWindow(false); };
-            var sea = PageButton(p, T.Get("mods.seasonal"), 270, y, 220);
-            sea.Click += delegate { OpenRaceWindow(true); };
-            y = AddHelp(p, T.Get("mods.add.help"), y + 42, 0);
+            y = PageButtons(p, y + 2, "mods.find", (Action)OpenModBrowser, "mods.add", (Action)InstallModZip, "mods.rebuild", (Action)AskModRebuild);
 
-            // Course Maker tracks high on the page, so both buttons show without scrolling.
-            y = AddSubHeading(p, T.Get("mods.tracks"), y + 8);
-            var tk = PageButton(p, T.Get("mods.tracks.open"), 0, y, 260);
-            tk.Click += delegate { OpenTracks(); };
-            var cmb = PageButton(p, T.Get("mods.coursemaker"), 270, y, 220);
-            cmb.Click += delegate { OpenCourseMaker(); };
-            y = AddHelp(p, T.Get("mods.tracks.help"), y + 42, 0);
-
-            y = AddSubHeading(p, T.Get("help.mm"), y + 8);
+            y = AddSubHeading(p, T.Get("help.mm"), y + 6);
             string inst = GameFileModName();
             y = AddHelp(p, inst != "" ? string.Format(T.Get("mods.mm.on"), inst) : T.Get("mods.mm.off"), y - 6, 0);
-            var mm = PageButton(p, T.Get("mods.mm.open"), 0, y, 260);
-            mm.Click += delegate { OpenMasterMod(); };
-            var gz = PageButton(p, T.Get(inst != "" ? "mods.file.remove" : "mods.file.add"), 270, y, 300);
-            gz.Click += delegate { OpenGameFileMod(); };
-            y = AddHelp(p, T.Get("mods.file.help"), y + 42, 0);
+            y = PageButtons(p, y, "mods.mm.open", (Action)OpenMasterMod, inst != "" ? "mods.file.remove" : "mods.file.add", (Action)OpenGameFileMod);
             // The Master Mod's Debug Cam add-on: only when the Master Mod is installed and the add-on's files are here.
             string dcZip, dc = DebugCamState(out dcZip);
             if (dc != "")
             {
-                var dcBox = new CheckBox { Text = T.Get("mods.dcam"), AutoSize = true, Location = new Point(0, y + 2), ForeColor = Look.Text, Checked = dc == "on" };
+                var dcBox = new DarkCheck { Text = T.Get("mods.dcam"), AutoSize = true, Location = new Point(0, y + 2), ForeColor = Look.Text, Checked = dc == "on" };
                 dcBox.CheckedChanged += delegate { if (comboQuiet) return; SetAddon(DebugCam, "dcam", dcBox.Checked, dcZip, dcBox); };
                 p.Controls.Add(dcBox);
-                y = AddHelp(p, T.Get("mods.dcam.help"), y + 26, 22);
+                y += 32;
             }
             // Lunard's GT5 Sound mod, which goes over the Master Mod too: a tick once its zip was installed, until then where
             // to get it (its site lets only a browser download it) and a button for the zip.
             string gsm = SoundModState();
             if (gsm == "none")
             {
-                var sg = PageButton(p, T.Get("mods.gsm.get"), 0, y + 4, 260);
-                sg.Click += delegate { OpenLink("https://www.gtplanet.net/forum/downloads/gran-turismo-5-sound-mod.7146/"); };
-                var sz = PageButton(p, T.Get("mods.gsm.zip"), 270, y + 4, 300);
-                sz.Click += delegate { PickSoundMod(); };
-                y = AddHelp(p, T.Get("mods.gsm.none"), y + 46, 0);
+                y = AddSubHeading(p, T.Get("mods.gsm"), y + 6);
+                y = PageButtons(p, y, "mods.gsm.get", (Action)delegate { OpenLink("https://www.gtplanet.net/forum/downloads/gran-turismo-5-sound-mod.7146/"); },
+                                "mods.gsm.zip", (Action)PickSoundMod);
             }
             else if (gsm != "")
             {
-                var gsBox = new CheckBox { Text = T.Get("mods.gsm"), AutoSize = true, Location = new Point(0, y + 2), ForeColor = Look.Text, Checked = gsm == "on" };
+                var gsBox = new DarkCheck { Text = T.Get("mods.gsm"), AutoSize = true, Location = new Point(0, y + 2), ForeColor = Look.Text, Checked = gsm == "on" };
                 gsBox.CheckedChanged += delegate { if (comboQuiet) return; SetAddon(SoundMod, "gsm", gsBox.Checked, null, gsBox); };
                 p.Controls.Add(gsBox);
-                y = AddHelp(p, T.Get("mods.gsm.help"), y + 26, 22);
-                // [sndorig] cars that keep the game's own engine sound with the Sound mod on (GT5_SOUND_ORIGINAL)
-                var osb = PageButton(p, T.Get("os.button"), 22, y, 260);
-                osb.Click += delegate { OpenOriginalSounds(); };
-                y += 42;
+                y += 34;
             }
 
-            // Save backups: the whole save as a zip (save_backup.py). install_mod.ps1 makes one by itself before a mod
-            // for the game's files goes on or comes off, which is why this sits under those.
-            y = AddSubHeading(p, T.Get("mods.saves"), y + 8);
-            string newest = NewestSaveBackup();
-            y = AddHelp(p, (newest != "" ? string.Format(T.Get("mods.saves.last"), newest) : T.Get("mods.saves.none")) + " " + T.Get("mods.saves.help"), y - 6, 0);
-            var sb1 = PageButton(p, T.Get("mods.saves.now"), 0, y, 260);
-            sb1.Click += delegate { BackupSave(); };
-            var sb2 = PageButton(p, T.Get("mods.saves.restore"), 270, y, 220);
-            sb2.Click += delegate { RestoreSave(); };
-            var sb3 = PageButton(p, T.Get("mods.saves.folder"), 500, y, 200);
-            sb3.Click += delegate { OpenFolder(SaveBackupDir()); };
-            y += 40;
-            var sb4 = PageButton(p, T.Get("mods.saves.edit"), 0, y, 260);
-            sb4.Click += delegate { OpenSaveEdit(); };
-            var sb5 = PageButton(p, T.Get("mods.saves.pics"), 270, y, 220);
-            sb5.Click += delegate { OpenProfilePics(); };
-            var sb6 = PageButton(p, T.Get("mods.saves.garage"), 500, y, 200);
-            sb6.Click += delegate { OpenGarage(); };
-            y += 42;
-            var sb7 = PageButton(p, T.Get("mods.saves.lic"), 0, y, 260);
-            sb7.Click += delegate { OpenLicences(); };
-            var sb8 = PageButton(p, T.Get("mods.saves.drv"), 270, y, 220);
-            sb8.Click += delegate { OpenDrivers(); };
-            var sb9 = PageButton(p, T.Get("sp.button"), 500, y, 200);
-            sb9.Click += delegate { OpenSaveProfiles(); };
-            y += 42;
-            var career = PageButton(p, T.Get("car.open"), 0, y, 260);   // the Career window (class CareerForm)
-            career.Click += delegate { OpenCareer(); };
-            var collection = PageButton(p, T.Get("col.open"), 270, y, 220);   // [tracker] GT5Launcher.Tracker.cs
-            collection.Click += delegate { OpenCollection(); };
-            var progress = PageButton(p, T.Get("pg.open"), 500, y, 220);   // [tracker] GT5Launcher.Progress.cs
-            progress.Click += delegate { OpenProgress(); };
-            y += 46;
+            y = BeginMore(p, "mods", y);
+            // The tools that make mods, and what goes with them. [races] GT5Launcher.Races.cs; [sndorig] cars that keep the
+            // game's own engine sound with the Sound mod on (GT5_SOUND_ORIGINAL).
+            var tools = new List<object> {
+                "mods.profiles", (Action)OpenModProfiles, "mods.folder", (Action)delegate { OpenFolder(P.Mods); }, "mods.rpcs3", (Action)OpenRpcs3,
+                "mods.carstats", (Action)OpenCarStats, "mods.engineswap", (Action)OpenEngineSwap, "mods.events", (Action)OpenEvents,
+                "mods.racemaker", (Action)delegate { OpenRaceWindow(false); }, "mods.seasonal", (Action)delegate { OpenRaceWindow(true); },
+                "mods.tracks.open", (Action)OpenTracks, "mods.coursemaker", (Action)OpenCourseMaker };
+            if (gsm != "" && gsm != "none") { tools.Add("os.button"); tools.Add((Action)OpenOriginalSounds); }
+            y = PageButtons(p, y, tools.ToArray());
 
-            // Ghost laps: off unless ticked (GT5_GHOSTS); ticked, the Ghosts window's button shows.
-            y = AddSubHeading(p, T.Get("mods.ghosts"), y + 8);
-            bool ghostsOn = S.Get("GT5_GHOSTS") == "1";
-            var ghBox = new CheckBox { Text = T.Get("ghost.share"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = ghostsOn };
-            ghBox.CheckedChanged += delegate
-            {
-                if (comboQuiet) return;
-                S.Set("GT5_GHOSTS", ghBox.Checked ? "1" : ""); SaveQuiet();
-                BeginInvoke((MethodInvoker)RebuildModsPage);
-            };
-            p.Controls.Add(ghBox);
-            y = AddHelp(p, T.Get("ghost.share.help"), y + 26, 22);
-            if (ghostsOn)
-            {
-                var gh = PageButton(p, T.Get("ghost.open"), 22, y, 220);
-                gh.Click += delegate { OpenGhosts(); };
-                y += 42;
-            }
-            y = AddCarSharing(p, y);
+            // Ghost laps and car files over the internet: each off unless ticked (GT5_GHOSTS, GT5_CARS); ticked, its window's
+            // button is enabled.
+            y = AddSubHeading(p, T.Get("mods.ghosts"), y + 6);
+            y = AddSharing(p, "ghost.share", "GT5_GHOSTS", "ghost.open", OpenGhosts, y);
+            y = AddSharing(p, "cars.share", "GT5_CARS", "cars.open", delegate { using (var f = new CarShareForm(P, GameRunning)) f.ShowDialog(this); }, y);
 
-            y = AddSubHeading(p, T.Get("mods.tex"), y + 8);
-            var packs = TexturePacks();
-            if (packs.Count == 0) y = AddHelp(p, T.Get("mods.tex.none"), y - 6, 0);
-            foreach (var pk in packs)
+            y = AddSubHeading(p, T.Get("mods.tex"), y + 6);
+            foreach (var pk in TexturePacks())
             {
-                var c = new CheckBox { Text = pk[0], AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = pk[1] == "1" };
+                var c = new DarkCheck { Text = pk[0], AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = pk[1] == "1" };
                 string name = pk[0];
                 c.CheckedChanged += delegate { if (comboQuiet) return; SetTexturePack(name, c.Checked, c); };
                 p.Controls.Add(c);
                 y += 30;
             }
             y = AddCheck(p, "texdump", null, "PS3_TEX_DUMP", "1", y + 2);
-            var ti = PageButton(p, T.Get("mods.tex.add"), 0, y + 2, 260);
-            ti.Click += delegate { AddTexturePack(); };
-            var tf = PageButton(p, T.Get("mods.tex.folder"), 270, y + 2, 220);
-            tf.Click += delegate { OpenTextureFolder(); };
-            y = AddHelp(p, T.Get("mods.tex.help"), y + 44, 0);
+            y = PageButtons(p, y + 2, "mods.tex.add", (Action)AddTexturePack, "mods.tex.folder", (Action)OpenTextureFolder, "texpic.btn", (Action)MakeTexturePicture);
             y = AddHdPackRows(p, y);   // [wtex] HD packs made on this PC, liveries, theme packs
-            y = AddTexturePictureRow(p, y);   // [texpic]
+            y = EndMore(p, y);
             modsSig = ModsSignature();
             return p;
         }
@@ -16126,7 +15812,7 @@ namespace Gt5Launcher
                 }
             }
             catch { }
-            y = AddCombo(p, "hudt", "hudt.help", "GT5_HUD_THEME", themes.ToArray(), y + 4);
+            y = AddCombo(p, "hudt", null, "GT5_HUD_THEME", themes.ToArray(), y + 4);
             var open = PageButton(p, T.Get("hudt.open"), 250, y, 240);
             open.Click += delegate
             {
@@ -16137,18 +15823,30 @@ namespace Gt5Launcher
             back.Click += delegate { S.Set("GT5_HUD_LAYOUT", ""); SaveQuiet(); back.Enabled = false; };
             refreshers.Add(delegate { back.Enabled = S.Get("GT5_HUD_LAYOUT") != ""; });
             y += 46;
-            y = AddCheck(p, "hsect", "hsect.help", "GT5_HUD_SECTORS", "1", y);
-            y = AddCheck(p, "hfuel", "hfuel.help", "GT5_HUD_FUEL", "1", y);
+            y = AddCheck(p, "hsect", null, "GT5_HUD_SECTORS", "1", y);
+            y = AddCheck(p, "hfuel", null, "GT5_HUD_FUEL", "1", y);
             return y;
         }
         // [spotter] "Car left / right / clear" from the radar's data (GT5\src\gt5_spotter.cpp): Windows' own voice or beeps,
         // at a volume of its own.
         int AddSpotterRows(Panel p, int y)
         {
-            y = AddCombo(p, "spot", "spot.help", "GT5_SPOTTER", new[] { new Choice("", T.Get("hradar.off")), new Choice("voice", T.Get("spot.voice")),
+            y = AddCombo(p, "spot", null, "GT5_SPOTTER", new[] { new Choice("", T.Get("hradar.off")), new Choice("voice", T.Get("spot.voice")),
                 new Choice("beep", T.Get("spot.beep")) }, y + 4);
             y = AddNumber(p, "spotvol", null, "GT5_SPOTTER_VOLUME", 0m, 100m, 5m, 50m, 0, "%", y);
             return y;
+        }
+
+        // Buttons three to a line: the text's key and what it does, for each.
+        int PageButtons(Panel p, int y, params object[] b)
+        {
+            for (int i = 0; i * 2 < b.Length; i++)
+            {
+                var act = (Action)b[i * 2 + 1];
+                var k = PageButton(p, T.Get((string)b[i * 2]), i % 3 * 236, y + i / 3 * 40, 226);
+                k.Click += delegate { act(); };
+            }
+            return y + (b.Length / 2 + 2) / 3 * 40 + 6;
         }
 
         FlatButton PageButton(Panel p, string text, int x, int y, int w)
@@ -16163,7 +15861,7 @@ namespace Gt5Launcher
         int AddModRow(Panel p, ModInfo m, int y, int index)
         {
             var mod = m;
-            var c = new CheckBox { Text = m.Name, AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text };
+            var c = new DarkCheck { Text = m.Name, AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text };
             c.Checked = ModIsOn(mod);
             // The notes on what two mods both change name only mods that are on: the page is made again.
             c.CheckedChanged += delegate
@@ -16749,26 +16447,20 @@ namespace Gt5Launcher
         }
 
         // Mods page: Cars for friends. Off unless ticked (GT5_CARS); ticked, the Cars window's button shows.
-        int AddCarSharing(Panel p, int y)
+        int AddSharing(Panel p, string labelKey, string key, string openKey, Action open, int y)
         {
-            y = AddSubHeading(p, T.Get("mods.friendcars"), y + 8);
-            bool on = S.Get("GT5_CARS") == "1";
-            var box = new CheckBox { Text = T.Get("cars.share"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = on };
+            var box = new DarkCheck { Text = T.Get(labelKey), AutoSize = true, Location = new Point(0, y + 6), ForeColor = Look.Text, Checked = S.Get(key) == "1" };
+            var b = PageButton(p, T.Get(openKey), 472, y, 226);
+            b.Enabled = box.Checked;
+            b.Click += delegate { open(); };
             box.CheckedChanged += delegate
             {
                 if (comboQuiet) return;
-                S.Set("GT5_CARS", box.Checked ? "1" : ""); SaveQuiet();
+                S.Set(key, box.Checked ? "1" : ""); SaveQuiet();
                 BeginInvoke((MethodInvoker)RebuildModsPage);
             };
             p.Controls.Add(box);
-            y = AddHelp(p, T.Get("cars.share.help"), y + 26, 22);
-            if (on)
-            {
-                var b = PageButton(p, T.Get("cars.open"), 22, y, 220);
-                b.Click += delegate { using (var f = new CarShareForm(P, GameRunning)) f.ShowDialog(this); };
-                y += 42;
-            }
-            return y;
+            return y + 40;
         }
 
         // GT5 Course Maker, with this install's GT5 folder (where the game's save and track helper are).
@@ -16888,7 +16580,8 @@ namespace Gt5Launcher
             Panel old;
             if (!pages.TryGetValue("nav.mods", out old)) return;
             int sy = old.AutoScrollPosition.Y;
-            rows.Remove("PS3_TEX_DUMP");   // the page's one settings row: made again with the page
+            foreach (var k in new List<string>(rows.Keys)) if (rows[k].Page == old) rows.Remove(k);   // made again with the page
+            SaveNewestLine();   // the Game page's line on the newest save backup
             var np = BuildModsPage();
             foreach (Control c in np.Controls) builtTop[c] = c.Top;
             np.Dock = DockStyle.Fill; np.Visible = old.Visible;
@@ -16923,7 +16616,6 @@ namespace Gt5Launcher
             }
             catch { }
             foreach (var pk in TexturePacks()) sb.Append('|').Append(pk[0]).Append(pk[1]);
-            sb.Append("|save ").Append(NewestSaveBackup());
             return sb.ToString();
         }
 
@@ -17070,12 +16762,12 @@ namespace Gt5Launcher
         Panel BuildUpdatesPage()
         {
             var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("nav.updates"), y);
+            y = AddPageHead(p, "nav.updates", "docs/UPDATING.md", y);
             y = AddUpdatedLine(p, y);   // [updated] after an update: "Updated to vX. What changed"
             installedLabel = new Label { AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Font = Look.F(10.5f, FontStyle.Regular) };
             latestLabel = new Label { AutoSize = true, Location = new Point(0, y + 28), ForeColor = Look.Text, Font = Look.F(10.5f, FontStyle.Regular) };
             p.Controls.Add(installedLabel); p.Controls.Add(latestLabel);
-            y += 66;
+            y += 62;
             var check = new FlatButton(T.Get("upd.check"), Look.Panel, Look.NavHot) { Location = new Point(0, y), Size = new Size(150, 38) };
             check.Click += delegate { CheckForUpdates(true); };
             updateButton = new FlatButton(T.Get("upd.now"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(162, y), Size = new Size(170, 38), Font = Look.F(10.5f, FontStyle.Bold) };
@@ -17085,14 +16777,11 @@ namespace Gt5Launcher
             testButton = new FlatButton(T.Get("upd.test.none"), Look.Panel, Look.NavHot) { Location = new Point(344, y), Size = new Size(240, 38), Font = Look.F(10.5f, FontStyle.Bold) };
             testButton.Click += delegate { AskTestBuild(); };
             p.Controls.Add(testButton);
-            y += 46;
-            testLabel = new Label { AutoSize = false, Location = new Point(0, y), Size = new Size(700, 40), ForeColor = Look.Dim, Font = Look.F(9.5f, FontStyle.Regular), Text = T.Get("upd.test.line.none") };
-            p.Controls.Add(testLabel);
-            y += 44;
+            y += 50;
             // The update channel: which release Update now gives (.gt5\channel.txt; none = Newest, every release).
             p.Controls.Add(new Label { Text = T.Get("upd.chan"), AutoSize = true, Location = new Point(0, y + 4), ForeColor = Look.Text, Font = Look.F(10.5f, FontStyle.Regular) });
             chanCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Look.Panel, ForeColor = Look.Text,
-                                       Location = new Point(130, y), Width = 380, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22 };
+                                       Location = new Point(130, y), Width = 202, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22 };
             chanCombo.DrawItem += DrawDarkItem;
             WheelScrollsPage(chanCombo);
             chanCombo.Items.Add(new Choice("test", T.Get("upd.chan.test")));
@@ -17104,17 +16793,16 @@ namespace Gt5Launcher
             chanQuiet = false;
             chanCombo.SelectedIndexChanged += delegate { if (!chanQuiet) ChannelChosen(((Choice)chanCombo.SelectedItem).Value); };
             p.Controls.Add(chanCombo);
-            y += 34;
-            chanLine = new Label { AutoSize = false, Location = new Point(0, y), Size = new Size(700, 40), ForeColor = Look.Dim, Font = Look.F(9.5f, FontStyle.Regular), Text = T.Get("upd.chan.help") };
-            p.Controls.Add(chanLine);
-            y += 44;
-            y = AddCheck(p, "updnews", "updnews.help", "GT5_UPDATE_NEWS", "1", y);   // [news] the update window's card
             // Back to the version this install had before (update.ps1 -Back): only while there is one to go back to.
-            backButton = new FlatButton("", Look.Panel, Look.NavHot) { Location = new Point(0, y), Size = new Size(240, 34), Font = Look.F(10f, FontStyle.Regular), Visible = false };
+            backButton = new FlatButton("", Look.Panel, Look.NavHot) { Location = new Point(344, y - 3), Size = new Size(240, 34), Font = Look.F(10f, FontStyle.Regular), Visible = false };
             backButton.Click += delegate { AskGoBack(); };
-            backLine = new Label { AutoSize = false, Location = new Point(252, y), Size = new Size(448, 34), ForeColor = Look.Dim, Font = Look.F(9.5f, FontStyle.Regular), TextAlign = ContentAlignment.MiddleLeft, Visible = false };
-            p.Controls.Add(backButton); p.Controls.Add(backLine);
-            y += 44;
+            p.Controls.Add(backButton);
+            y += 34;
+            chanLine = new Label { AutoSize = false, Location = new Point(0, y), Size = new Size(700, 34), ForeColor = Look.Dim, Font = Look.F(9.5f, FontStyle.Regular), Text = "" };
+            p.Controls.Add(chanLine);
+            y += 36;
+            y = AddCheck(p, "autocheck", null, "GT5_LAUNCHER_AUTOCHECK", "1", y);
+            y = AddCheck(p, "updnews", null, "GT5_UPDATE_NEWS", "1", y) + 6;   // [news] the update window's card
             p.Controls.Add(new Label { Text = T.Get("upd.notes"), AutoSize = true, Location = new Point(0, y + 4), Font = Look.F(10.5f, FontStyle.Bold), ForeColor = Look.Text });
             // Which notes the box shows: the release's or the test build's (only while there is a test build to show).
             notesRelBtn = new FlatButton("", Look.NavHot, Look.NavHot) { Location = new Point(130, y), Size = new Size(170, 28), Font = Look.F(9f, FontStyle.Regular), Visible = false };
@@ -17134,7 +16822,6 @@ namespace Gt5Launcher
             {
                 if (nb.IsDisposed) return;
                 nb.Width = Math.Min(1100, Math.Max(700, p.ClientSize.Width - 4));   // wider than that is hard to read
-                if (testLabel != null && !testLabel.IsDisposed) testLabel.Width = nb.Width;
                 if (chanLine != null && !chanLine.IsDisposed) chanLine.Width = nb.Width;
                 nb.Height = Math.Max(170, p.ClientSize.Height - (nb.Top - p.AutoScrollPosition.Y) - 8);
             };
@@ -17334,7 +17021,7 @@ namespace Gt5Launcher
         {
             if (chanLine == null || chanLine.IsDisposed) return;
             string inst = P.InstalledVersion();
-            if (chanTags == null) { chanLine.Text = T.Get("upd.chan.help"); chanLine.ForeColor = Look.Dim; return; }
+            if (chanTags == null) { chanLine.Text = ""; chanLine.ForeColor = Look.Dim; return; }
             string s = string.Format(T.Get("upd.chan.line"), chanTags["stable"], chanTags["weekly"], chanTags["test"]);
             bool pulled = chanPulled.Contains(inst) && latestTag != "" && latestTag != inst;
             if (pulled) s += "\n" + string.Format(T.Get("upd.pulled"), inst, latestTag);
@@ -17373,10 +17060,9 @@ namespace Gt5Launcher
             bool ready;
             string kept = P.KeptVersion(out ready), inst = P.InstalledVersion();
             bool show = kept != "" && inst != "" && !string.Equals(kept, inst, StringComparison.OrdinalIgnoreCase) && !Newer(kept, inst);
-            backButton.Visible = backLine.Visible = show;
+            backButton.Visible = show;
             if (!show) return;
             backButton.Text = string.Format(T.Get("upd.goback"), kept);
-            backLine.Text = T.Get(ready ? "upd.goback.line" : "upd.goback.slow");
         }
 
         void AskGoBack()
@@ -17408,12 +17094,6 @@ namespace Gt5Launcher
             testButton.FlatAppearance.MouseOverBackColor = testButton.FlatAppearance.MouseDownBackColor = offer ? AmberHot : Look.NavHot;
             testButton.BackColor = testButton.Normal;
             testButton.ForeColor = offer ? Look.Text : Look.Dim;
-            if (testLabel != null)
-            {
-                testLabel.Text = test ? string.Format(T.Get("upd.test.line.on"), TestNumber(inst))
-                               : testNewer ? string.Format(T.Get("upd.test.line"), n, testDate) : T.Get("upd.test.line.none");
-                testLabel.ForeColor = test || testNewer ? Look.Text : Look.Dim;
-            }
             bool both = testBody != "" && (testNewer || test);
             if (notesRelBtn != null)
             {
@@ -17456,13 +17136,13 @@ namespace Gt5Launcher
         Panel BuildHelpPage()
         {
             var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("nav.help"), y);
+            y = AddPageHead(p, "nav.help", null, y);
             string[][] links = {
                 new[] { "help.save", "save" }, new[] { "help.logs", "logs" }, new[] { "help.report", "https://github.com/MormonFTP-hub/gt5-recomp/issues/new/choose" },
                 new[] { "help.readme", "https://github.com/MormonFTP-hub/gt5-recomp#faq" },
                 new[] { "help.changes", "https://github.com/MormonFTP-hub/gt5-recomp/blob/main/CHANGELOG.md" },
                 new[] { "help.discord", "https://discord.gg/xvhGcuD7Kk" },
-                new[] { "help.shaders", "shaders" }, new[] { "help.version", "version" }, new[] { "help.pkg", "pkg" }, new[] { "help.mm", "mm" },
+                new[] { "help.shaders", "shaders" }, new[] { "help.version", "version" }, new[] { "help.pkg", "pkg" },
             };
             // Two columns (the list no longer fits in one without scrolling): the first half down the left.
             int rows = (links.Length + 1) / 2, y0 = y;
@@ -17677,11 +17357,13 @@ namespace Gt5Launcher
                 catch (Exception e) { err = e.Message; }
                 var cpulled = new List<string>();
                 var ctags = err == "" ? ReadChannels(cjson, cpulled) : null;
+                var cbig = ReadBig(cjson);
+                int cmins = bigMins == 0 && IsBig(cbig, P.InstalledVersion(), ctags != null ? ctags[P.Channel()] : tag) ? BigMinutes() : bigMins;
                 try
                 {
                     BeginInvoke((MethodInvoker)delegate
                     {
-                        chanTags = ctags; chanPulled = cpulled;
+                        chanTags = ctags; chanPulled = cpulled; bigTags = cbig; bigMins = cmins;
                         string ch = P.Channel();
                         // What Update now gives: the channel's release (Newest = every release); without channels.json,
                         // the newest release, as before. Its notes and date when it is in the list.
@@ -17731,6 +17413,59 @@ namespace Gt5Launcher
                 catch { }
             });
             th.IsBackground = true; th.Start();
+        }
+
+        List<string> bigTags = new List<string>();   // channels.json "big": releases that convert and build the whole game again
+        int bigMins;                                 // how long that takes on this PC, 0 while not known
+        // One of them lies between the installed version and the one this update goes to. A test build's is only known
+        // after the download: the update window asks then (update.ps1).
+        bool IsBig(string extra)
+        {
+            if (extra == "-Mods" || extra == "-Back") return false;
+            string to = latestTag;
+            if (extra != null && extra.StartsWith("-Channel ")) { if (chanTags == null || !chanTags.TryGetValue(extra.Substring(9), out to)) return false; }
+            try   // the version kept on this PC is put back in seconds, not built
+            {
+                string kept = Path.Combine(P.Root, ".gt5", "previous.txt");
+                if (File.Exists(kept) && Array.IndexOf(File.ReadAllLines(kept), "version " + to) >= 0) return false;
+            }
+            catch { }
+            return IsBig(bigTags, P.InstalledVersion(), to);
+        }
+        internal static bool IsBig(List<string> tags, string from, string to)
+        {
+            if (!ReleaseTag.IsMatch(from ?? "") || !ReleaseTag.IsMatch(to ?? "")) return false;
+            foreach (string t in tags) if (ReleaseTag.IsMatch(t) && Newer(t, from) != Newer(t, to)) return true;
+            return false;
+        }
+        static readonly Regex ReleaseTag = new Regex(@"^v\d+\.\d+\.\d+$");
+        static List<string> ReadBig(string json)
+        {
+            var r = new List<string>();
+            try
+            {
+                object o;
+                var l = string.IsNullOrEmpty(json) || !new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json).TryGetValue("big", out o) ? null : o as System.Collections.IEnumerable;
+                if (l != null && !(l is string)) foreach (var x in l) if (x != null) r.Add(x.ToString());
+            }
+            catch { }
+            return r;
+        }
+        // GT5\scripts\update_estimate.py: the minutes a full conversion and build takes on this PC (a second or two).
+        int BigMinutes()
+        {
+            try
+            {
+                string py = Path.Combine(P.Root, "venv", "Scripts", "python.exe"), script = Path.Combine(P.Gt5, "scripts", "update_estimate.py");
+                if (!File.Exists(py) || !File.Exists(script)) return 0;
+                var psi = new ProcessStartInfo(py, "\"" + script + "\" big --always 1") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, WorkingDirectory = P.Gt5 };
+                using (var pr = Process.Start(psi))
+                {
+                    var m = Regex.Match(pr.StandardOutput.ReadToEnd(), @"GT5_BIG (\d+)");
+                    return m.Success ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
+                }
+            }
+            catch { return 0; }
         }
 
         // channels.json: the release each channel gives (one with none of its own gives the next faster one's:
@@ -18431,6 +18166,11 @@ namespace Gt5Launcher
         // extra: an update.ps1 option for the update window ("-Test" for the test build), or null for the release.
         void RunUpdate(string extra)
         {
+            if (!strip.Busy && !running && !GameRunning() && IsBig(extra))
+            {
+                using (var f = new BigUpdateForm(bigMins)) if (f.ShowDialog(this) != DialogResult.OK) return;
+                extra = (extra == null ? "" : extra + " ") + "-BigOk";
+            }
             if (strip.Busy) { status.Text = T.Get("busy"); return; }
             if (GameRunning() || running) { strip.Note("upd.now", "upd.running"); return; }
             if (!File.Exists(P.Update) || !Directory.Exists(Path.Combine(P.Root, ".git"))) { strip.Note("upd.now", "upd.nogit"); return; }
@@ -18802,12 +18542,13 @@ namespace Gt5Launcher
 
         // The Play page's line when the PC's check left processors out (nothing on a PC where none failed), with Check
         // again (pc-check.ps1 -Save: a fresh check; one that passes gives them back) and What to do (the README).
-        Action AddPcCheckLine(Panel p, int y)
+        Action AddPcCheckLine(Panel p, ref int y)
         {
             KeepOffBadProcessors();
-            var line = new Label { ForeColor = Look.Dim, AutoSize = true, Location = new Point(0, y), MaximumSize = new Size(700, 0), Font = Look.F(10f, FontStyle.Regular), Visible = false };
-            var again = new FlatButton(T.Get("cpu.again"), Look.Panel, Look.NavHot) { Location = new Point(0, y + 48), Size = new Size(170, 32), Visible = false };
-            var more = new FlatButton(T.Get("cpu.more"), Look.Panel, Look.NavHot) { Location = new Point(180, y + 48), Size = new Size(170, 32), Visible = false };
+            int c0 = p.Controls.Count, y0 = y;
+            var line = new Label { ForeColor = Look.Dim, AutoSize = true, Location = new Point(0, y + 6), MaximumSize = new Size(700, 0) };
+            var again = new FlatButton(T.Get("cpu.again"), Look.Panel, Look.NavHot) { Location = new Point(0, y + 42), Size = new Size(170, 32) };
+            var more = new FlatButton(T.Get("cpu.more"), Look.Panel, Look.NavHot) { Location = new Point(180, y + 42), Size = new Size(170, 32) };
             string script = P.Root == null ? null : Path.Combine(P.Root, "pc-check.ps1");
             more.Click += delegate { OpenLink("https://github.com/MormonFTP-hub/gt5-recomp/blob/main/docs/FAQ.md#processor-check"); };
             again.Click += delegate
@@ -18819,6 +18560,9 @@ namespace Gt5Launcher
                 StartJob(j);
             };
             p.Controls.Add(line); p.Controls.Add(again); p.Controls.Add(more);
+            again.Enabled = script != null && File.Exists(script);
+            y += 86;
+            Own("play.cpu", p, c0, y0, y);
             return delegate
             {
                 GoodProcessors();
@@ -18829,8 +18573,7 @@ namespace Gt5Launcher
                     string ids = pcBad.Count == 1 ? last : string.Format(T.Get("cpu.and"), string.Join(", ", pcBad.GetRange(0, pcBad.Count - 1)), last);
                     line.Text = string.Format(T.Get(pcBad.Count == 1 ? "cpu.line1" : "cpu.line"), ids, pcDate);
                 }
-                line.Visible = more.Visible = show;
-                again.Visible = show && script != null && File.Exists(script);
+                playCpu = show;
             };
         }
 
@@ -19886,8 +19629,6 @@ namespace Gt5Launcher
             int y = 16;
             Controls.Add(new Label { Text = T.Get("tune.title"), Font = Look.F(14f, FontStyle.Bold), AutoSize = true, Location = new Point(X, y) });
             y += 38;
-            y = Para(T.Get("tune.intro"), y, Look.Dim, 9f) + 6;
-
             y = Head(T.Get("tune.pc"), y);
             y = Para(PcText(), y, Look.Text, 9.5f) + 4;
 
@@ -19969,7 +19710,6 @@ namespace Gt5Launcher
             sb.Append(string.Format(T.Get("tune.drive.fps"), Math.Round(run.Fps).ToString(CultureInfo.CurrentCulture),
                                     Math.Round(run.Low).ToString(CultureInfo.CurrentCulture), run.Half ? 30 : 60));
             sb.Append(" ").Append(T.Get("tune.limit." + limit));
-            if (limit == "none" && !room) sb.Append(" ").Append(T.Get("tune.limit.fit"));
             if (driveNote != null) sb.Append("\n").Append(T.Get(driveNote));
             // A laptop's game on its built-in graphics while a faster card is there.
             if (run.GpuName != "" && pc.Gpu != "" && run.GpuName != pc.Gpu && Regex.IsMatch(run.GpuName, @"Intel|Radeon\(TM\) Graphics|Radeon Graphics", RegexOptions.IgnoreCase))
@@ -20037,7 +19777,7 @@ namespace Gt5Launcher
             int y = 10;
             foreach (var c in TuneRules.Changes(a, cur)) if (!pc.Off.Contains(c.Key))
             {
-                var cb = new CheckBox { Checked = true, AutoSize = false, Size = new Size(W - 40, 24), Location = new Point(12, y),
+                var cb = new DarkCheck { Checked = true, AutoSize = false, Size = new Size(W - 40, 24), Location = new Point(12, y),
                                         Text = LabelOf(c.Key) + ":  " + ValueText(c.Key, c.From) + "  \u2192  " + ValueText(c.Key, c.To),
                                         ForeColor = Look.Text, Font = Look.F(10f, FontStyle.Regular) };
                 list.Controls.Add(cb);
@@ -20081,10 +19821,7 @@ namespace Gt5Launcher
             b.Width = Math.Min(330, Math.Max(230, b.GetPreferredSize(Size.Empty).Width + 12));   // pt-br's name is longer
             b.Click += delegate { OpenTune(); };
             p.Controls.Add(b);
-            var l = new Label { Text = T.Get("tune.button.help"), ForeColor = Look.Dim, Font = Look.F(8.75f, FontStyle.Regular),
-                                Location = new Point(b.Right + 14, y + 1), MaximumSize = new Size(700 - b.Right - 14, 0), AutoSize = true };
-            p.Controls.Add(l);
-            return y + Math.Max(34, l.PreferredHeight) + 14;
+            return y + 46;
         }
 
         string TuneUndoFile() { return Path.Combine(P.Root ?? P.Gt5, ".gt5", "tune-undo.txt"); }
@@ -21475,7 +21212,7 @@ namespace Gt5Launcher
             y = AddSubHeading(p, T.Get("hdp.head"), y + 8);
             y = AddHelp(p, T.Get("hdp.help"), y - 6, 0);
             y = AddHelp(p, HdpEstimate(S.Get("GT5_TEXPACK_ONLY")), y - 4, 0);
-            y = HdpCombo(p, "hdp.only", "hdp.only.help", "GT5_TEXPACK_ONLY", new[] {
+            y = HdpCombo(p, "hdp.only", null, "GT5_TEXPACK_ONLY", new[] {
                 new Choice("", T.Get("hdp.only.all")), new Choice("world", T.Get("hdp.only.world")),
                 new Choice("cars", T.Get("hdp.only.cars")), new Choice("standard", T.Get("hdp.only.std")) }, y);
             y = HdpCombo(p, "hdp.up", null, "GT5_TEXPACK_UPSCALER", new[] {
@@ -21508,7 +21245,7 @@ namespace Gt5Launcher
             rm.Click += delegate { HdpRun("hdp.rtitle", "hdp.removed", "hdp.removed", null, "remove", "--hd"); };
             y = AddHelp(p, T.Get("hdp.make.help"), y + 44, 0);
             // Pack files sent to the graphics card a few a frame (the game: PS3_TEX_UPLOAD_MB, DirectX 12 only).
-            var sm = new CheckBox { Text = T.Get("hdp.smooth"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = S.Get("PS3_TEX_UPLOAD_MB") != "" };
+            var sm = new DarkCheck { Text = T.Get("hdp.smooth"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = S.Get("PS3_TEX_UPLOAD_MB") != "" };
             sm.Enabled = !VulkanChosen();
             sm.CheckedChanged += delegate
             {
@@ -21547,7 +21284,6 @@ namespace Gt5Launcher
 
             // Theme packs
             y = AddSubHeading(p, T.Get("hdp.th.head"), y + 8);
-            y = AddHelp(p, T.Get("hdp.th.help"), y - 6, 0);
             foreach (var th in HdpThemes())
             {
                 string name = th;
@@ -21975,7 +21711,7 @@ namespace Gt5Launcher
         }
     }
 
-    // ---- [sofa] The launcher from the sofa: a controller or the keys alone, a big-screen layout, Basics, a search ----
+    // ---- [sofa] The launcher from the sofa: a controller or the keys alone, a big-screen layout, a search ----
     // All of it comes on top of the window as it was: the mouse works as before, and nothing looks different until the
     // arrow keys or a controller are used. Then a blue outline shows where the focus is, and a line of button hints
     // appears above the Play bar.
@@ -21985,9 +21721,9 @@ namespace Gt5Launcher
     //    The keys do the same: arrows, Enter, Esc, Page Up / Down, Ctrl+Enter, Ctrl+F, F11.
     //  - GT5_LAUNCHER_BIG=1: the big-screen layout (the whole screen, everything larger, the same pages). Offered once
     //    (it is "0" from then on) on a small screen or at the first controller press; never switched on by itself.
-    //  - Basics (nav.basics): the main settings again. Each list there is a copy of the one on its own page, and picking
-    //    in it picks in that one, which saves as it always did. GT5_LAUNCHER_SIMPLE=1 (set at a new install's first
-    //    start): only Basics and Advanced in the page list; Advanced, or "Show every page", brings the others back.
+    //  - The Play page's lists are copies of the ones on their own pages: picking in one picks in the page's own, which
+    //    saves as it always did. GT5_LAUNCHER_SIMPLE=1 (set at a new install's first start): only Play and Advanced in
+    //    the page list; Advanced, or the tick under More, brings the others back.
     //  - The search box in the header: every row of every page, by its name, help line, choices and switch name.
     partial class LauncherForm
     {
@@ -22031,7 +21767,6 @@ namespace Gt5Launcher
         string sofaBefore, sofaQuery, sofaWantKey;
         List<SofaHit> sofaHits = new List<SofaHit>();
         readonly Dictionary<string, Control> sofaBasics = new Dictionary<string, Control>();
-        Action sofaBasicsFill;
         bool sofaMirrorQuiet, sofaReady, sofaFontBusy, sofaPlacing, sofaPlaceQueued, sofaFull;
         float sofaK = 1f;                            // the big-screen layout's size (1: the usual window)
         Rectangle sofaNormalBounds;
@@ -22061,13 +21796,13 @@ namespace Gt5Launcher
 
         bool SofaBig() { return !shots && S.Get("GT5_LAUNCHER_BIG") == "1"; }
         bool SofaSimple() { return !shots && S.Get("GT5_LAUNCHER_SIMPLE") == "1"; }
-        string SofaStart() { return SofaSimple() ? "nav.basics" : "nav.play"; }
+        string SofaStart() { return "nav.play"; }
         int SofaS(float v) { return (int)Math.Round(v * sofaK); }
 
         // In the constructor, before the first Build.
         void SofaInit()
         {
-            // A new install: Basics first, the other pages behind Advanced (the player's choice stays after that).
+            // A new install: Play first, the other pages behind Advanced (the player's choice stays after that).
             if (S.Fresh && !shots && !S.V.ContainsKey("GT5_LAUNCHER_SIMPLE")) S.Set("GT5_LAUNCHER_SIMPLE", "1");
             sofaSearchTimer = new System.Windows.Forms.Timer { Interval = 200 };
             sofaSearchTimer.Tick += delegate { sofaSearchTimer.Stop(); SofaRunSearch(); };
@@ -22076,7 +21811,7 @@ namespace Gt5Launcher
             content.ControlAdded += SofaPageAdded;
             if (shots) return;
             // GT5_LAUNCHER_NAV=0 (a line in settings.bat): no controller is read and the arrow keys, Enter and Esc are
-            // left to the window as before; Basics, the search box and the big-screen tick stay.
+            // left to the window as before; the search box and the big-screen tick stay.
             if (S.Get("GT5_LAUNCHER_NAV") != "0")
             {
                 sofaTimer = new System.Windows.Forms.Timer { Interval = 33 };
@@ -22092,13 +21827,11 @@ namespace Gt5Launcher
                 if (sofaTimer != null) sofaTimer.Stop();
                 SofaKeepPlacement();
             };
-            // The simple view opens on Basics (the constructor shows the Play page after Build): before the first paint.
-            Load += delegate { if (SofaSimple() && pages.ContainsKey("nav.basics")) ShowPage("nav.basics"); };
             Shown += delegate { SofaShown(); };
             if (SofaBig()) SofaWindow(true);
         }
 
-        // At the end of every Build: Basics, the search box and its page, the hints line, the page list again, and the
+        // At the end of every Build: the search box and its page, the hints line, the page list again, and the
         // big-screen layout's sizes.
         void SofaBuilt()
         {
@@ -22124,13 +21857,12 @@ namespace Gt5Launcher
             if (sofaHeader == null || sofaNavPanel == null || sofaBottom == null) { sofaReady = true; return; }
             sofaK = sofaFull ? SofaFactor() : 1f;
 
-            // The page list: Basics first, then the pages as Build placed them (Advanced instead in the simple view).
+            // The page list: Play first, then the pages as Build placed them (Advanced instead in the simple view).
             sofaNavOrder = new List<FlatButton>(navButtons.Values);
             sofaNavOrder.Sort(delegate(FlatButton a, FlatButton b) { return a.Top.CompareTo(b.Top); });
             if (sofaNavOrder.Count > 0) sofaNavPitch = sofaNavOrder[0].Height + 2;
-            sofaBasicsBtn = SofaNavButton("   " + T.Get("nav.basics"));
-            sofaBasicsBtn.Click += delegate { ShowPage("nav.basics"); };
-            navButtons["nav.basics"] = sofaBasicsBtn;
+            sofaBasicsBtn = navButtons["nav.play"];
+            sofaNavOrder.Remove(sofaBasicsBtn);
             sofaAdvBtn = SofaNavButton("   " + T.Get("sofa.advanced") + "  ›");
             sofaAdvBtn.ForeColor = Look.Dim;
             sofaAdvBtn.Click += delegate { SofaShowAll(); };
@@ -22155,10 +21887,8 @@ namespace Gt5Launcher
             Controls.Add(sofaHints);
             Controls.SetChildIndex(sofaHints, Controls.GetChildIndex(sofaBottom));
 
-            // Basics, and the search's own page (it has no entry in the list; none for the screenshots, where it would
-            // be an empty page).
+            // The search's own page (it has no entry in the list; none for the screenshots, where it would be an empty page).
             var mine = new Dictionary<string, Panel>();
-            mine["nav.basics"] = SofaBasicsPage();
             sofaResults = null;
             if (!shots) mine["nav.search"] = sofaResults = SofaResultsPage();
             foreach (var kv in mine)
@@ -22187,7 +21917,7 @@ namespace Gt5Launcher
             EventHandler place = delegate { if (!sofaPlacing && !sofaPlaceQueued) { sofaPlaceQueued = true; SofaLater(SofaPlaceHeader); } };
             versionLabel.SizeChanged += place; versionLabel.LocationChanged += place;
             updateBadge.SizeChanged += place; updateBadge.LocationChanged += place; updateBadge.VisibleChanged += place;
-            // After every change of a setting (RefreshControls ends with the Play page's refresh): Basics and the
+            // After every change of a setting (RefreshControls ends with the Play page's refresh): its lists and the
             // add-on rows follow.
             var inner = playRefresh;
             playRefresh = delegate { if (inner != null) inner(); SofaAfterRows(); };
@@ -22286,7 +22016,7 @@ namespace Gt5Launcher
             PlaceReport();
         }
 
-        // After every change: Basics shows what the pages show, the add-on rows sit at the big layout's places, and
+        // After every change: the Play page's lists show what the pages show, the add-on rows sit at the big layout's places, and
         // the outline is drawn where its control is now.
         void SofaAfterRows()
         {
@@ -22359,7 +22089,7 @@ namespace Gt5Launcher
             return Math.Min(2.5f, k);
         }
 
-        // On or off (Basics' tick, F11, the controller's View button): saved, then the window made again at its size.
+        // On or off (the Play page's tick, F11, the controller's View button): saved, then the window made again at its size.
         void SofaSetBig(bool on)
         {
             if (shots) return;
@@ -22466,6 +22196,7 @@ namespace Gt5Launcher
             if (p == null || p == strip || p.IsDisposed || sofaK == 1f || !sofaScaled.Add(p)) return;
             foreach (Control c in p.Controls) { int b; if (builtTop.TryGetValue(c, out b)) builtTop[c] = SofaS(b); }
             foreach (var r in rows.Values) if (r.Page == p) { r.Top = SofaS(r.Top); r.Bottom = SofaS(r.Bottom); }
+            foreach (var m in mores.Values) if (m.Page == p) { m.Top = SofaS(m.Top); m.Bottom = SofaS(m.Bottom); }
             SofaScale(p);
         }
 
@@ -22505,47 +22236,7 @@ namespace Gt5Launcher
             g.DrawImage(logo, new Rectangle(SofaS(24), SofaS(11), w, h));
         }
 
-        // ---- Basics, and the page list's simple view ----
-
-        Panel SofaBasicsPage()
-        {
-            sofaBasics.Clear();
-            var p = NewPage(); int y = 0;
-            y = AddHeading(p, T.Get("nav.basics"), y);
-            y = AddHelp(p, T.Get("sofa.intro"), y - 4, 0) + 6;
-            // The presets, the renderer, the resolution, the languages and the controller: the lists of their pages.
-            y = SofaMirror(p, "detail", "GT5_DETAIL", y);
-            y = SofaMirror(p, "renderer", "GT5_RENDERER", y);
-            y = SofaMirror(p, "res", "LD_RES_TARGET", y);
-            y = SofaMirror(p, "lang", "PS3_LANG", y);
-            y = SofaMirror(p, "ui", "GT5_LAUNCHER_LANG", y);
-            y = SofaMirror(p, "triggers", "PAD_TRIGGERS", y);
-            y = SofaMirror(p, "symbols", "GT5_BUTTON_SYMBOLS", y);
-            y += 10;
-            var big = new CheckBox { Text = T.Get("sofa.big"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = SofaBig() };
-            big.CheckedChanged += delegate { if (!sofaMirrorQuiet) SofaSetBig(big.Checked); };
-            p.Controls.Add(big);
-            sofaBasics["GT5_LAUNCHER_BIG"] = big;
-            y = AddHelp(p, T.Get("sofa.big.help"), y + 26, 20);
-            var all = new CheckBox { Text = T.Get("sofa.allpages"), AutoSize = true, Location = new Point(0, y), ForeColor = Look.Text, Checked = !SofaSimple() };
-            all.CheckedChanged += delegate { if (!sofaMirrorQuiet) SofaSetSimple(!all.Checked); };
-            p.Controls.Add(all);
-            sofaBasics["GT5_LAUNCHER_SIMPLE"] = all;
-            y += 44;
-            // As on the Play page: the game's own settings key, and what would stop the game.
-            var menu = new Label { ForeColor = Look.Dim, AutoSize = true, Location = new Point(0, y), MaximumSize = new Size(700, 0), Font = Look.F(10f, FontStyle.Regular) };
-            var warn = new Label { ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 36), MaximumSize = new Size(700, 0), Font = Look.F(10f, FontStyle.Regular) };
-            p.Controls.Add(menu); p.Controls.Add(warn);
-            sofaBasicsFill = delegate
-            {
-                if (menu.IsDisposed) return;
-                menu.Text = string.Format(T.Get("menukey"), MenuKeys());
-                warn.Text = Warning();
-            };
-            sofaBasicsFill();
-            p.VisibleChanged += delegate { if (p.Visible) SofaSyncBasics(); };
-            return p;
-        }
+        // ---- the Play page's lists, and the page list's simple view ----
 
         // A copy of a page's list: picking in it picks in the page's own list, which saves and does the rest.
         int SofaMirror(Panel p, string labelKey, string key, int y)
@@ -22607,10 +22298,9 @@ namespace Gt5Launcher
                 }
                 Control c;
                 if (sofaBasics.TryGetValue("GT5_LAUNCHER_BIG", out c) && !c.IsDisposed) ((CheckBox)c).Checked = SofaBig();
-                if (sofaBasics.TryGetValue("GT5_LAUNCHER_SIMPLE", out c) && !c.IsDisposed) ((CheckBox)c).Checked = !SofaSimple();
+                if (sofaBasics.TryGetValue("GT5_LAUNCHER_SIMPLE", out c) && !c.IsDisposed) ((CheckBox)c).Checked = SofaSimple();
             }
             finally { sofaMirrorQuiet = was; }
-            if (sofaBasicsFill != null) sofaBasicsFill();
         }
 
         void SofaSetSimple(bool on)
@@ -22704,7 +22394,7 @@ namespace Gt5Launcher
                     foreach (var c in r.Ctl)
                     {
                         if (c.IsDisposed) continue;
-                        if (main == null && SofaKind(c) && SofaShownIn(c, pg)) main = c;
+                        if (main == null && SofaKind(c) && (SofaShownIn(c, pg) || (r.More != null && !r.More.Open))) main = c;
                         var cb = c as ComboBox;
                         if (cb != null) { foreach (object o in cb.Items) hay.Append('\n').Append(o); }
                         else if (c is Label || c is ButtonBase) hay.Append('\n').Append(c.Text);
@@ -22714,12 +22404,14 @@ namespace Gt5Launcher
                     if (sw) hay.Append('\n').Append(r.Key);
                     SofaAddHit(hits, words, name, hay.ToString(), sw ? where + "  ·  " + r.Key : where, kv.Key, main);
                 }
-                // Buttons and tick boxes that are no setting's row (Help's buttons, the mods on the Mods page, Basics' ticks).
+                // Buttons and tick boxes that are no setting's row (Help's buttons, the mods on the Mods page).
                 var all = new List<Control>();
                 SofaAll(pg, all);
                 foreach (var c in all)
                 {
-                    if (taken.Contains(c) || !(c is ButtonBase) || c.IsDisposed || !SofaShownIn(c, pg)) continue;
+                    if (taken.Contains(c) || !(c is ButtonBase) || c.IsDisposed) continue;
+                    MoreBox shut = MoreOf(c);
+                    if (!SofaShownIn(c, pg) && (shut == null || !shut.Was.Contains(c))) continue;
                     string name = c.Text.Replace('\n', ' ').Trim();
                     if (name.Length < 2) continue;
                     SofaAddHit(hits, words, name, name, where, kv.Key, c);
@@ -22755,6 +22447,8 @@ namespace Gt5Launcher
         {
             if (h == null || h.Target == null || h.Target.IsDisposed) { sofaQuery = null; SofaRunSearch(); return; }
             ShowPage(h.PageKey);
+            MoreBox shut = MoreOf(h.Target);
+            if (shut != null) MoreOpen(shut, true);
             sofaNav = true;
             SofaSetFocus(h.Target);
         }
@@ -22884,7 +22578,7 @@ namespace Gt5Launcher
             if (key == "nav.search") key = sofaBefore;
             FlatButton b;
             if (key != null && navButtons.TryGetValue(key, out b) && !b.IsDisposed && SofaOwnVisible(b)) return b;
-            if (SofaSimple() && key != "nav.basics" && sofaAdvBtn != null && !sofaAdvBtn.IsDisposed) return sofaAdvBtn;
+            if (SofaSimple() && key != "nav.play" && sofaAdvBtn != null && !sofaAdvBtn.IsDisposed) return sofaAdvBtn;
             return sofaBasicsBtn;
         }
         // Up and Down in the page list show each page at once, as in the game's own menu.
@@ -23028,7 +22722,7 @@ namespace Gt5Launcher
             sofaWantKey = null;
             if (!sofaNav || SofaValid(sofaFocus)) return;
             Control c = null;
-            if (k != null && page == "nav.basics") sofaBasics.TryGetValue(k, out c);
+            if (k != null && page == "nav.play") sofaBasics.TryGetValue(k, out c);
             if (c == null && k != null) { ComboBox cb; if (combos.TryGetValue(k, out cb)) c = cb; }
             if (c != null && SofaValid(c)) SofaSetFocus(c); else SofaFallback();
         }
@@ -23726,10 +23420,10 @@ namespace Gt5Launcher
         // Display page, under Shadows.
         int WlookShadowRows(Panel p, int y)
         {
-            y = AddCombo(p, "shadowreach", "shadowreach.help", "PS3_SHADOW_REACH", new[] { new Choice("", T.Get("cockpit.game")),
+            y = AddCombo(p, "shadowreach", null, "PS3_SHADOW_REACH", new[] { new Choice("", T.Get("cockpit.game")),
                 new Choice("sharp", T.Get("reach.sharp")), new Choice("long", T.Get("reach.long")), new Choice("longer2", T.Get("reach.longer2")) }, y);
-            y = AddCheck(p, "trackshadows", "trackshadows.help", "PS3_TRACK_SHADOWS", "1", y);   // [track] gt5_envshadow.cpp
-            y = AddCombo(p, "sunglare", "sunglare.help", "PS3_SUN_GLARE", new[] { new Choice("", T.Get("cockpit.game")),
+            y = AddCheck(p, "trackshadows", null, "PS3_TRACK_SHADOWS", "1", y);   // [track] gt5_envshadow.cpp
+            y = AddCombo(p, "sunglare", null, "PS3_SUN_GLARE", new[] { new Choice("", T.Get("cockpit.game")),
                 new Choice("75", T.Get("glare.75")), new Choice("50", T.Get("glare.50")), new Choice("25", T.Get("glare.25")),
                 new Choice("0", T.Get("off")) }, y);
             // [fade] how a car's shadow goes and comes back when Car shadows / Car shadow distance (Detail page) take it away
@@ -23743,10 +23437,10 @@ namespace Gt5Launcher
         {
             Func<Choice[]> levels = () => new[] { new Choice("", T.Get("off")), new Choice("30", T.Get("lvl.light")),
                 new Choice("60", T.Get("lvl.medium")), new Choice("100", T.Get("lvl.strong")) };
-            y = AddCombo(p, "lgrain", "lgrain.help", "GT5_LOOK_GRAIN", levels(), y + 4);
-            y = AddCombo(p, "lvignette", "lvignette.help", "GT5_LOOK_VIGNETTE", new[] { new Choice("", T.Get("off")),
+            y = AddCombo(p, "lgrain", null, "GT5_LOOK_GRAIN", levels(), y + 4);
+            y = AddCombo(p, "lvignette", null, "GT5_LOOK_VIGNETTE", new[] { new Choice("", T.Get("off")),
                 new Choice("35", T.Get("lvl.light")), new Choice("60", T.Get("lvl.medium")), new Choice("100", T.Get("lvl.strong")) }, y);
-            y = AddCombo(p, "lsharpen", "lsharpen.help", "GT5_LOOK_SHARPEN", levels(), y);
+            y = AddCombo(p, "lsharpen", null, "GT5_LOOK_SHARPEN", levels(), y);
             y = AddCombo(p, "llut", "llut.help", "GT5_LOOK_LUT", WlookFileChoices(".cube", "llut.none"), y);
             y = AddCombo(p, "llutmix", null, "GT5_LOOK_LUT_MIX", new[] { new Choice("", T.Get("llutmix.all")), new Choice("75", "75 %"),
                 new Choice("50", T.Get("llutmix.half")), new Choice("25", "25 %") }, y);
@@ -23767,7 +23461,6 @@ namespace Gt5Launcher
             p.Controls.Add(folder);
             p.Controls.Add(addCube);
             y += 34;
-            y = AddHelp(p, T.Get("looksave.help"), y, 250);
             save.Click += delegate
             {
                 string n = name.Text.Trim();
@@ -23811,7 +23504,7 @@ namespace Gt5Launcher
         // Game page, In a race, under the radar's rows.
         int WlookDriftRow(Panel p, int y)
         {
-            return AddCheck(p, "hdrift", "hdrift.help", "GT5_HUD_DRIFT", "1", y + 4);
+            return AddCheck(p, "hdrift", null, "GT5_HUD_DRIFT", "1", y + 4);
         }
     }
 }

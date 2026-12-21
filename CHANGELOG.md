@@ -9,6 +9,26 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 21 Dec 2026
 
+🏷️ Released as **v0.1.272**
+
+🐧 **Linux and Steam Deck** (#44, #99). Checked on a Linux build machine and with the renderer's own tests, not yet in a race. To be confirmed by players.
+- Five of the ready-made parts of the game's sound and picture work never ran on Linux, because a file had other line endings there. They run now.
+- The Detail settings, mirrors, reflections, the chase camera and mods that replace game files are in every Linux build. Before, you had to ask for them with `GT5_LINUX_FULL=1`. `GT5_LINUX_FULL=0 bash setup.sh` leaves them out. Your first update takes as long as the first build because of this.
+- Waiting threads sleep as briefly as they do on Windows, and wake straight away when another thread is done (`PS3_FUTEX_WAIT=0`: as before).
+- A Steam Deck keeps more textures while there is memory for them, so fewer are loaded again.
+
+🖼️ **Vulkan draws faster** (Linux, and Windows with Renderer on Vulkan)
+- A draw only sets and copies what the draw before it didn't. Meshes that don't change stay on the graphics card. Small textures share memory. In the renderer's own test a small draw went from 5.5 to about 4.5 µs of processor time, a larger one from 13 to 6-8 µs. No race has been measured yet.
+- If something on screen looks wrong since this version, try `VK_VCACHE=0`, then `VK_TEX_TRACK=0`, and tell us which one helped.
+
+🧹 **Short menus**
+- The launcher, the F1 menu, the installer and the Linux settings say less: less than half the words of before in the launcher, a third in the F1 menu. Every page shows its main settings; the rest is under one **More**, and the pages remember if you opened it.
+- The main settings are on the **Play** page now, and the Basics page is gone. **?** opens the help page for a setting.
+- All six languages were redone with it. If a translation reads wrong, tell us.
+
+📣 **Big updates ask first**
+- When an update has to convert and build the whole game again, the launcher says so before it starts: why, about how long on your PC, and that saves and settings stay. You can pick **Later**. The next such update is being worked on.
+
 🏷️ Released as **v0.1.271**
 
 🧾 **When the game closes by itself** (#143, #183)

@@ -107,8 +107,8 @@ lists every such feature and whether your release has it; the game writes the sa
   launcher, installer or F1 menu, so nothing the F1 menu draws over the game: no radar, pedal display, lap time
   difference or colour looks. Also not on Linux: screenshots and recording, steering wheels, mouse and stick
   steering, monitor choice, ultrawide, Automatic detail and car-stats mods. The Detail settings and the parts
-  that hook into the game's code (mirrors, reflections, the chase camera, mods that replace game files) need
-  the build made with `GT5_LINUX_FULL=1 bash setup.sh`, which has not been tried in a race. `play.sh` names any
+  that hook into the game's code (mirrors, reflections, the chase camera, mods that replace game files) are in
+  every build since v0.1.272, not yet tried in a race. `play.sh` names any
   setting the Linux build doesn't use. v0.1.248 didn't build on Linux; v0.1.249 does again.
 - **Steam Deck**: the Linux build runs in a distrobox. A player's Deck gave 15 to 20 frames a second in races,
   with pauses of up to 0.8 seconds ([#44](https://github.com/MormonFTP-hub/gt5-recomp/pull/44)); the car list

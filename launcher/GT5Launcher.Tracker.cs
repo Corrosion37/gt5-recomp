@@ -88,7 +88,7 @@ namespace Gt5Launcher
             notice = new Label { ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(x, y), Size = new Size(w, 34) };
             Controls.Add(notice);
             y += 36;
-            listBox = new CheckBox { Text = T.Get("col.listbox"), AutoSize = true, Location = new Point(x, y), ForeColor = Look.Text,
+            listBox = new DarkCheck { Text = T.Get("col.listbox"), AutoSize = true, Location = new Point(x, y), ForeColor = Look.Text,
                                      Checked = getSetting("GT5_CAR_LIST") == "1" };
             listBox.CheckedChanged += delegate { if (!filling) setSetting("GT5_CAR_LIST", listBox.Checked ? "1" : ""); };
             Controls.Add(listBox);
@@ -120,7 +120,7 @@ namespace Gt5Launcher
             Controls.Add(list);
             y += 386;
             details = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Look.Panel, ForeColor = Look.Text,
-                                    BorderStyle = BorderStyle.None, Location = new Point(x, y), Size = new Size(w, 120), Font = Look.F(9f, FontStyle.Regular) };
+                                    BorderStyle = BorderStyle.None, Location = new Point(x, y), Size = new Size(w, ClientSize.Height - 56 - y), Font = Look.F(9f, FontStyle.Regular) };
             Controls.Add(details);
             state = new Label { ForeColor = Look.Text, Font = Look.F(9f, FontStyle.Regular), AutoSize = false, Location = new Point(x, ClientSize.Height - 50),
                                 Size = new Size(w - 140, 40), TextAlign = ContentAlignment.MiddleLeft };

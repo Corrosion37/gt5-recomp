@@ -228,7 +228,7 @@ function Get-GameInfo([string]$pick) {
     $g = Find-Ps3Game $folder
     $info = @{ Ok = $false; Iso = $iso; Ps3Game = $g }
     if (-not $g) {
-        $info.Text = "No PS3_GAME folder with PARAM.SFO in there. Pick the folder of your disc dump (the one with PS3_GAME in it)."
+        $info.Text = "No game here. Pick the folder with PS3_GAME in it."
     } else {
         $sfo = Read-Sfo (Join-Path $g "PARAM.SFO")
         $id = if ($sfo) { [string]$sfo["TITLE_ID"] } else { "" }
@@ -237,20 +237,20 @@ function Get-GameInfo([string]$pick) {
         $info.TitleId = $id
         $eboot = Join-Path $g "USRDIR\EBOOT.BIN"
         if (-not (Test-Path -LiteralPath $eboot)) {
-            $info.Text = "Found $id, but PS3_GAME\USRDIR\EBOOT.BIN is missing: the dump isn't complete."
+            $info.Text = "$id is not complete: PS3_GAME\USRDIR\EBOOT.BIN is missing."
         } elseif (-not (Test-ExeHeader $eboot)) {
             # An encrypted disc image (a "Redump" .iso) shows its folders and PARAM.SFO, but its files read as noise
             # (#92: it used to be found only in step 5, after the 17 GB copy).
-            $info.Text = "Found $id, but its files can't be read: this looks like an encrypted disc image (a 'Redump' .iso). Decrypt it first, or use a folder dump of the disc."
+            $info.Text = "$id is encrypted (a Redump .iso?). Decrypt it, or use a folder dump."
         } elseif ($Supported.ContainsKey($id) -and -not (Test-Path -LiteralPath (Join-Path $g "USRDIR\GT.VOL"))) {
-            $info.Text = "Found $id, but PS3_GAME\USRDIR\GT.VOL (the game's data) is missing: the dump isn't complete."
+            $info.Text = "$id is not complete: PS3_GAME\USRDIR\GT.VOL is missing."
         } elseif ($Supported.ContainsKey($id)) {
             $info.Ok = $true; $info.Text = "Found: $title, $($Supported[$id]) ($id)"
         } elseif ($title -notmatch $Prologue -and ($title -match $Gt5Title -or $OtherIds -contains $id)) {
             # Other releases: the Asian BCAS20108 runs (v0.1.18); the rest are let through with a warning.
             $info.Ok = $true
-            if ($id -eq "BCAS20108") { $info.Text = "Found: $title ($id), the Hong Kong / Asian release. It runs (tested with disc 01.00 and update 2.01)." }
-            else { $info.Text = "Found: $title ($id). Not tried yet (Europe, North America and Hong Kong/Asia work): it may work; please report how it goes." }
+            if ($id -eq "BCAS20108") { $info.Text = "Found: $title, Hong Kong / Asia ($id)" }
+            else { $info.Text = "Found: $title ($id). This release is untested." }
         } else {
             $info.Text = "That's $title ($id), not Gran Turismo 5."
         }
@@ -258,7 +258,7 @@ function Get-GameInfo([string]$pick) {
         # update's. 2.01 runs (v0.1.22) but also needs the update's data, which the installer doesn't copy.
         $v = 0.0
         if ($info.Ok -and [double]::TryParse($appVer, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$v) -and $v -ge 2) {
-            $info.Text = "Found: $title ($id), game version $appVer (an update is built in). Update 2.01 is tested, others aren't yet. The update's data (USRDIR, PDIPFS) must also go in GT5\hdd0: README, Game updates."
+            $info.Text = "Found: $title ($id), version $appVer. Its update data must also go in GT5\hdd0 (README, Game updates)."
         }
         # Its size, for the space check (a disc's PS3_GAME is a few dozen files).
         if ($info.Ok) {
@@ -323,22 +323,22 @@ function Get-DestState([string]$d, [double]$gameGB = 0, [bool]$needTc = $false) 
     $new = -not $existing -and -not $resume
     $pathBad = if ($new) { Get-PathTrouble $full } else { "" }
     if ($new -and (Test-Path -LiteralPath $full) -and (Get-ChildItem -LiteralPath $full -Force | Select-Object -First 1)) {
-        $st.Ok = $false; $st.Text = "That folder isn't empty. Choose an empty or new folder."
+        $st.Ok = $false; $st.Text = "This folder isn't empty. Choose an empty or new one."
     } elseif ($new -and $net) {
-        $st.Ok = $false; $st.Text = "That's a network drive: the build needs a drive inside this PC. Choose a folder on one."
+        $st.Ok = $false; $st.Text = "Network drives don't work. Choose a drive in this PC."
     } elseif ($new -and $fs -match '^FAT') {
         # FAT32 holds no file over 4 GB, and the game's data is one 12 GB file.
-        $st.Ok = $false; $st.Text = "Drive $root can't hold the game's data. Choose another drive."
+        $st.Ok = $false; $st.Text = "Drive $root can't hold the game. Choose another drive."
     } elseif ($new -and $full -match '[^\x20-\x7E]') {
         # The tools and the game read folder names in the PC's code page: letters outside it break them.
-        $st.Ok = $false; $st.Text = "Choose a folder whose path has only English letters and numbers."
+        $st.Ok = $false; $st.Text = "Choose a path with only English letters and numbers."
     } elseif ($pathBad) {
         $st.Ok = $false; $st.Text = $pathBad
     } elseif ($free -lt $need) {
-        $st.Ok = $false; $st.Text = "Only $free GB free on $root; about $need GB is needed. Free some space there, or choose another drive."
-    } elseif ($existing -and (Test-Mark $full "started")) { $st.Text = "An unfinished install is here: $(Get-ResumeShort $full) $free GB free." }
-    elseif ($existing) { $st.Text = "Already installed here: it will be updated and rebuilt. $free GB free." }
-    elseif ($resume) { $st.Text = "An unfinished install is here: $(Get-ResumeShort $full) $free GB free." }
+        $st.Ok = $false; $st.Text = "$free GB free on $root, $need GB needed. Free some space or choose another drive."
+    } elseif ($existing -and (Test-Mark $full "started")) { $st.Text = "Unfinished install: $(Get-ResumeShort $full) $free GB free." }
+    elseif ($existing) { $st.Text = "Installed here: will be updated. $free GB free." }
+    elseif ($resume) { $st.Text = "Unfinished install: $(Get-ResumeShort $full) $free GB free." }
     else { $st.Text = "$free GB free." }
     return $st
 }
@@ -383,9 +383,9 @@ function Get-ResumeText([string]$base) {
 # where it stopped."
 function Get-ResumeShort([string]$base) {
     $k = Get-StepsDone $base
-    if ($k -lt 1) { return "it carries on where it stopped." }
+    if ($k -lt 1) { return "Install continues it." }
     $span = if ($k -eq 1) { "step 1 of $Total is" } else { "steps 1-$k of $Total are" }
-    return "$span done; Install carries on with step $($k + 1)."
+    return "$span done. Install continues."
 }
 function Write-StepDone([int]$n) {
     if (-not $script:Base -or $n -lt 1 -or -not (Test-Mark $script:Base "started")) { return }
@@ -404,13 +404,13 @@ function Get-Preflight($st) {
     if ($env:GT5_INSTALL_WINVER) { try { $ver = [version]"$env:GT5_INSTALL_WINVER" } catch {} }
     $script:PfFacts += "Windows $ver$(if ([Environment]::Is64BitOperatingSystem) { ' 64-bit' } else { ' 32-bit' })"
     try { $script:PfFacts += "code pages ANSI $([Text.Encoding]::Default.CodePage), OEM $([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)" } catch {}
-    if ($ver.Major -lt 10) { return "This Windows is too old for the game's tools: Windows 10 or 11 (64-bit) is needed." }
-    if (-not [Environment]::Is64BitOperatingSystem) { return "This is a 32-bit Windows: the game needs a 64-bit Windows 10 or 11." }
+    if ($ver.Major -lt 10) { return "Windows 10 or 11 (64-bit) needed." }
+    if (-not [Environment]::Is64BitOperatingSystem) { return "Windows 10 or 11 (64-bit) needed." }
     # Windows' own programs the install runs: robocopy copies the game, cmd.exe runs the build.
     $gone = @("$env:GT5_INSTALL_NOTOOL" -split '[,;\s]+' | Where-Object { $_ })
     foreach ($t in @(@{ N = "robocopy"; F = "robocopy.exe" }, @{ N = "cmd"; F = "cmd.exe" })) {
         if (($gone -contains $t.N) -or -not (Get-Command $t.F -CommandType Application -ErrorAction SilentlyContinue)) {
-            return "Windows' own $($t.F) can't be found, and the install needs it. Check that C:\Windows\System32 is in the PATH setting (Settings, System, About, Advanced system settings, Environment Variables), then run the installer again."
+            return "Windows' $($t.F) wasn't found. Add C:\Windows\System32 to PATH, then run the installer again."
         }
     }
     if (-not $st -or -not $st.Ok -or $st.Existing -or $st.Resume) { return "" }
@@ -419,12 +419,12 @@ function Get-Preflight($st) {
     # marks Windows puts on their folders. Syncing would upload the 25 GB install and hold its files while the build
     # writes them.
     foreach ($c in @($env:OneDrive, $env:OneDriveConsumer, $env:OneDriveCommercial)) {
-        if ($c -and (Test-Under $full $c)) { return "That folder is in OneDrive, which would upload the whole install and get in the build's way. Choose a folder outside it, such as C:\Games\GT5-PC." }
+        if ($c -and (Test-Under $full $c)) { return "This folder is in OneDrive. Choose another one, such as C:\Games\GT5-PC." }
     }
     $anc = Get-ExistingAncestor $full
-    if ($anc -and (Test-CloudFolder $anc)) { return "That folder is synced to the internet (OneDrive, Dropbox or the like), which would get in the build's way. Choose a folder outside it, such as C:\Games\GT5-PC." }
+    if ($anc -and (Test-CloudFolder $anc)) { return "This folder is synced to the internet. Choose another one, such as C:\Games\GT5-PC." }
     foreach ($s in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432, $env:windir)) {
-        if ($s -and (Test-Under $full $s)) { return "Windows protects $s, so the game couldn't save its files there. Choose a folder such as C:\Games\GT5-PC." }
+        if ($s -and (Test-Under $full $s)) { return "Windows protects $s. Choose another folder, such as C:\Games\GT5-PC." }
     }
     # Controlled folder access (Windows Security, Ransomware protection) stops programs it doesn't know (the compiler,
     # Python, the game) from writing in Documents, Pictures, Videos, Music, Desktop and Favorites.
@@ -432,10 +432,10 @@ function Get-Preflight($st) {
         $script:PfFacts += "Controlled folder access on"
         foreach ($k in "MyDocuments", "MyPictures", "MyVideos", "MyMusic", "Desktop", "DesktopDirectory", "Favorites") {
             $p = ""; try { $p = [Environment]::GetFolderPath($k) } catch {}
-            if ($p -and (Test-Under $full $p)) { return "Windows' ransomware protection (Controlled folder access) would block the build tools in that folder. Choose a folder such as C:\Games\GT5-PC." }
+            if ($p -and (Test-Under $full $p)) { return "Windows' Controlled folder access blocks this folder. Choose another one, such as C:\Games\GT5-PC." }
         }
     }
-    if (-not $anc -or -not (Test-Writable $anc)) { return "The installer isn't allowed to write in $(if ($anc) { $anc } else { $full }). Choose another folder, such as C:\Games\GT5-PC." }
+    if (-not $anc -or -not (Test-Writable $anc)) { return "No permission to write in $(if ($anc) { $anc } else { $full }). Choose another folder, such as C:\Games\GT5-PC." }
     return ""
 }
 function Test-Under([string]$path, [string]$dir) {
@@ -542,12 +542,12 @@ function Get-PcProblem {
     }
     if ($env:GT5_INSTALL_NOSSE42) { $sse42 = $false; $how = "GT5_INSTALL_NOSSE42" }
     $script:PcFacts = "processor: $how"
-    if (-not $sse42) { return "This PC's processor is too old for the game." }
+    if (-not $sse42) { return "This PC's processor is too old (no SSE4.2)." }
     $gb = 0
     try { $kb = [uint64]0; if ([Gt5Pc.Cpu]::GetPhysicallyInstalledSystemMemory([ref]$kb)) { $gb = [int][math]::Round($kb / 1MB) } } catch {}
     if ($env:GT5_INSTALL_RAMGB) { $gb = [int]$env:GT5_INSTALL_RAMGB }
     $script:PcFacts += ", memory: $gb GB"
-    if ($gb -gt 0 -and $gb -lt $NeedRamGB) { return "This PC has $gb GB of memory; the game needs at least $NeedRamGB GB." }
+    if ($gb -gt 0 -and $gb -lt $NeedRamGB) { return "This PC has $gb GB of memory, $NeedRamGB GB needed." }
     return ""
 }
 
@@ -736,11 +736,11 @@ function Stop-Install([string]$t) {
         $where = if ($step -ge 1) { " in step $step of $Total ($($StepTitles[$step - 1]))" } else { "" }
         Write-Host ""
         Write-Host "Stopped$($where): $t" -ForegroundColor Red
-        if ($fix) { Write-Host "What to do: $fix" -ForegroundColor Yellow }
-        if ($key) { Write-Host "From the log: $key" }
-        Write-Host "Fix that and run GT5-Installer.bat again: it skips everything that's already done."
-        Write-Host "The whole log: $LogPath"
-        Write-Host "Stuck? Report it here and attach the log: $HelpPage"
+        if ($fix) { Write-Host $fix -ForegroundColor Yellow }
+        if ($key) { Write-Host "Log: $key" }
+        Write-Host "Run GT5-Installer.bat again to continue."
+        Write-Host "Whole log: $LogPath"
+        Write-Host "Report it with the log: $HelpPage"
         Write-LogLine ""; Write-LogLine "Stopped: $t"
         if ($where) { Write-LogLine "  Step:$where" }
         if ($fix) { Write-LogLine "  What to do: $fix" }
@@ -772,33 +772,33 @@ function Get-KeyLine([string[]]$lines) {
 # first that matches any line of the step.
 $FixTable = @(
     @{ Re = 'no space left|not enough space|disk is full|ERROR_DISK_FULL|WinError 112|0x80070070|There is not enough space'
-       Fix = "The drive ran out of space. Free some space on it (the first page says how much is needed), then press Try again." }
+       Fix = "The drive is full. Free some space, then press Try again." }
     @{ Re = 'inflate: data stream error|inflate returned|pack has bad object|invalid distance too far back|incorrect data check|delta replay|serious inflate inconsistency|came out damaged'
-       Fix = "Git found what it downloaded or unpacked damaged on this PC: that points at a processor calculating wrongly, not at the internet. Press Try again; if it stops the same way, see 'A processor that calculates wrongly' in README.md (a BIOS update usually helps)." }
+       Fix = "Downloaded files were damaged on this PC. Press Try again. If it repeats, see README.md: A processor that calculates wrongly." }
     @{ Re = 'not a SELF|encrypted disc image'
-       Fix = "Your game looks like an encrypted disc image (a 'Redump' .iso). Decrypt it first, or use a folder dump of the disc, then press Try again." }
+       Fix = "The game is encrypted (a Redump .iso?). Decrypt it or use a folder dump, then press Try again." }
     @{ Re = 'dubious ownership'
-       Fix = "Git doesn't trust folders on this drive. Install to a folder on an NTFS drive (most drives inside a PC are), then run the installer again." }
+       Fix = "This drive doesn't work. Install to an NTFS drive, then run the installer again." }
     @{ Re = 'trust anchors|SSL certificate|certificate verify|CRYPT_E_|SEC_E_|unable to get local issuer|schannel'
-       Fix = "A secure connection couldn't be made. Antivirus web protection or a company network may be checking the traffic: allow GitHub in it, or try another network, then press Try again." }
+       Fix = "No secure connection. Allow github.com in your antivirus or try another network, then press Try again." }
     @{ Re = 'Could not resolve host|Failed to connect|Connection (timed out|reset|refused)|Operation timed out|getaddrinfo|No such host|remote name could not be resolved|Unable to connect|unable to access|couldn''t reach GitHub'
-       Fix = "The internet couldn't be reached. Check the connection (and any VPN or firewall), then press Try again." }
+       Fix = "No internet. Check the connection, VPN and firewall, then press Try again." }
     @{ Re = 'contains a virus|potentially unwanted|WinError 225|0x800700E1'
-       Fix = "Your antivirus took away a file the install needs. Allow the install folder in it, then press Try again." }
+       Fix = "Your antivirus removed a file. Allow the install folder, then press Try again." }
     @{ Re = 'Access is denied|Permission denied|PermissionError|WinError 5\b|being used by another process|WinError 32\b|EBUSY|EACCES|Unlink of file|LNK1104: cannot open file ''[^'']*\.(exe|pdb|dll)'''
-       Fix = "Windows wouldn't let a tool use a file in the install folder. Close the game, the launcher and any window showing that folder, allow the folder in your antivirus, then press Try again." }
+       Fix = "A file is in use. Close the game, the launcher and the install folder, then press Try again." }
     @{ Re = 'MemoryError|out of memory|bad_alloc|not enough memory|\bC1060\b|\bC1076\b|\bC3859\b|paging file|0xC0000017'
-       Fix = "The PC ran out of memory. Close other programs (browsers, games), then press Try again." }
+       Fix = "Not enough memory. Close other programs, then press Try again." }
     @{ Re = 'filename or extension is too long|path too long|WinError 206|ENAMETOOLONG|exceeds the maximum path'
-       Fix = "A file path got too long for Windows' tools. Install to a folder with a shorter path, such as C:\Games\GT5-PC." }
+       Fix = "The path is too long. Choose a shorter one, such as C:\Games\GT5-PC." }
     @{ Re = 'kernel32\.lib|user32\.lib|has no Windows SDK|windows\.h.{0,20}not found'
-       Fix = "Visual Studio has no Windows SDK. Add one in the Visual Studio Installer (Modify, Individual components, Windows 11 SDK), then press Try again." }
+       Fix = "Visual Studio has no Windows SDK. Add the Windows 11 SDK in the Visual Studio Installer, then press Try again." }
     @{ Re = 'portable tools .* missing or unfinished'
-       Fix = "The compiler tools in the install folder aren't complete. Delete its tools\toolchain folder, then press Try again: they are fetched again." }
+       Fix = "The build tools aren't complete. Delete the tools\toolchain folder, then press Try again." }
     @{ Re = 'vcvars64|Visual Studio with .Desktop development with C\+\+. and .C\+\+ Clang tools'
-       Fix = "Visual Studio's C++ tools aren't complete. Repair Visual Studio in the Visual Studio Installer, then press Try again." }
+       Fix = "Visual Studio's C++ tools aren't complete. Repair Visual Studio, then press Try again." }
     @{ Re = 'UnicodeEncodeError|UnicodeDecodeError|codec can''t (en|de)code'
-       Fix = "A tool tripped over this PC's language settings. Press Try again; if it stops the same way, use Report a problem and attach the log." }
+       Fix = "A tool failed on this PC's language settings. Press Try again. If it repeats, report it with the log." }
     @{ Re = 'Illegal instruction|0xC000001D|too old for the game'
        Fix = "This PC's processor can't run the game." }
 )
@@ -1008,7 +1008,7 @@ function Get-LicenceParts([string]$base, [bool]$vsOk, [bool]$rtx) {
 }
 function Get-LicenceLine($parts) {
     if (-not $parts -or $parts.Count -eq 0) { return "" }
-    return "By installing you accept the licences of the parts it downloads: " + (($parts | ForEach-Object { $_.Name }) -join ", ")
+    return "By installing you accept these licences: " + (($parts | ForEach-Object { $_.Name }) -join ", ")
 }
 # .gt5\installer-licences.txt: one line per part whose licence the player accepted ("dlss <link> <date>").
 # setup.ps1 and update.ps1 add NVIDIA DLSS (add_dlss.ps1 -Accept) only when it names dlss.
@@ -1028,23 +1028,23 @@ function Install-PortableGit([string]$dir) {
     New-Item -ItemType Directory -Force $work | Out-Null
     $zip = Join-Path $work $GitPin.File
     if (-not (Get-Download $GitPin.Url $zip $GitPin.Size "Git $($GitPin.Version) (MinGit, Git for Windows' portable build)")) {
-        Stop-Install "downloading Git (MinGit, from github.com/git-for-windows) failed. Check the internet connection and press Try again, or install Git yourself (https://git-scm.com)."
+        Stop-Install "Git couldn't be downloaded. Check the internet connection, then press Try again."
     }
     $h = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
     if ($h -ne $GitPin.Sha256) {
         Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
-        Stop-Install "the Git download isn't the expected file (SHA-256 $h). It was deleted. Press Try again, and report it if it happens again."
+        Stop-Install "the Git download is damaged (SHA-256 $h) and was deleted. Press Try again. If it repeats, report it."
     }
     Set-Now "Setting up"; Set-Pct -1
     try {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         [IO.Compression.ZipFile]::ExtractToDirectory($zip, (Join-Path $work "x"))
-    } catch { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue; Stop-Install "unpacking Git failed ($($_.Exception.Message))." }
+    } catch { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue; Stop-Install "Git couldn't be unpacked ($($_.Exception.Message))." }
     $exe = Join-Path $work "x\cmd\git.exe"
     $sig = if (Test-Path -LiteralPath $exe) { Get-AuthenticodeSignature -LiteralPath $exe } else { $null }
     if (-not $sig -or $sig.Status -ne "Valid" -or "$($sig.SignerCertificate.Subject)" -notmatch [regex]::Escape($GitPin.Signer)) {
         Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
-        Stop-Install "the unpacked Git isn't signed by Git for Windows' maintainer. Nothing was kept; please report it."
+        Stop-Install "the Git download isn't signed by its maker and was deleted. Please report it."
     }
     Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
     Move-Item -LiteralPath (Join-Path $work "x") -Destination $dir
@@ -1078,7 +1078,7 @@ function Get-Code([string]$base) {
     $git = $script:GitExe
     Remove-GitLocks $base
     if (-not (Test-Path -LiteralPath (Join-Path $base ".git"))) {
-        if ((Invoke-Tool $git @("-C", $base, "init", "--quiet")) -ne 0) { Stop-Install "Git couldn't start a repository in $base (see Details)." }
+        if ((Invoke-Tool $git @("-C", $base, "init", "--quiet")) -ne 0) { Stop-Install "Git doesn't work in $base. See Details." }
     }
     if ((Invoke-Tool $git @("-C", $base, "remote", "add", "origin", $RepoUrl) -Quiet) -ne 0) {
         [void](Invoke-Tool $git @("-C", $base, "remote", "set-url", "origin", $RepoUrl) -Quiet)
@@ -1089,11 +1089,11 @@ function Get-Code([string]$base) {
     if ($code -ne 0 -and (Test-DamagedDownload $seen.ToArray())) {
         # Git found what arrived damaged: this PC calculating wrongly, not the connection. The processor check needs
         # the Python that comes with this code (step 3), so here only a second try.
-        Note "The download came out damaged on this PC (git checks what arrives): trying once more."
+        Note "Download damaged. Trying once more."
         $seen.Clear()
         $code = Invoke-Tool $git @("-C", $base, "fetch", "--progress", "--tags", "origin") -OnLine { param($l) $seen.Add($l); Read-GitProgress $l }
         if ($code -ne 0 -and (Test-DamagedDownload $seen.ToArray())) {
-            Stop-Install "the download came out damaged twice on this PC (git checks what arrives). That points at a processor calculating wrongly, not at the internet: 'Processor check' in the README (https://github.com/MormonFTP-hub/gt5-recomp#processor-check) says what helps. Press Try again."
+            Stop-Install "the download was damaged twice on this PC. Press Try again, or see https://github.com/MormonFTP-hub/gt5-recomp#processor-check"
         }
     }
     if ($code -ne 0) {
@@ -1105,11 +1105,11 @@ function Get-Code([string]$base) {
         $code = Invoke-Tool $git @("-C", $base, "fetch", "--progress", "--tags", "origin") -OnLine { param($l) Read-GitProgress $l }
         if ($code -ne 0) { [void](Invoke-Tool $git @("-C", $base, "config", "--unset", "http.sslBackend") -Quiet) }
     }
-    if ($code -ne 0) { Stop-Install "downloading the code from GitHub failed (is the internet connection up?)." }
+    if ($code -ne 0) { Stop-Install "the download failed. Check the internet connection." }
     Set-Now "Unpacking the code"; Set-Pct -1
     $code = Invoke-Tool $git @("-C", $base, "checkout", "--progress", "-f", "-B", "main", "--track", "origin/main") -OnLine { param($l) Read-GitProgress $l }
     [void](Invoke-Tool $git @("-C", $base, "remote", "set-head", "origin", "main") -Quiet)
-    if ($code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $base "setup.ps1"))) { Stop-Install "unpacking the code from GitHub failed (see Details)." }
+    if ($code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $base "setup.ps1"))) { Stop-Install "the download couldn't be unpacked. See Details." }
     Use-UpdateChannel $base
 }
 # The update channel of a new install: channels.json in the code just fetched names the release each channel gives
@@ -1175,9 +1175,9 @@ function Invoke-Ps3Unlock([string[]]$a, [string]$now, [string]$hint, [scriptbloc
 function Unlock-Eboot([string]$bin, [string]$elf) {
     $u = Invoke-Ps3Unlock @("eboot", $bin, $elf) "Unlocking EBOOT.BIN" "A few seconds."
     if ($u.Code -eq 0 -and (Test-ElfFile $elf)) { return $true }
-    if ($u.Code -eq 3) { Stop-Install "unlocking EBOOT.BIN failed: $($u.Line). If your game is an encrypted disc image (a 'Redump' .iso), decrypt the image first or use a folder dump of the disc." }
-    if ($u.Code -eq 2) { Stop-Install "couldn't get what unlocking the game needs from GitHub ($($u.Line)). Check the internet connection and press Try again." }
-    if ($u.Code -eq 99) { Stop-Install "this copy of the code has no unlock tool (see Details). Press Try again." }
+    if ($u.Code -eq 3) { Stop-Install "the game couldn't be unlocked: $($u.Line). If it's an encrypted .iso, decrypt it or use a folder dump." }
+    if ($u.Code -eq 2) { Stop-Install "the download for unlocking the game failed ($($u.Line)). Check the internet connection, then press Try again." }
+    if ($u.Code -eq 99) { Stop-Install "the unlock tool is missing. Press Try again." }
     Say "  Unlocking EBOOT.BIN didn't work ($(if ($u.Line) { $u.Line } else { "code $($u.Code)" }))."
     return $false
 }
@@ -1223,7 +1223,7 @@ function Invoke-Install {
     elseif (-not $script:Pipe) {
         $parts = Get-LicenceParts $base $useVs (Test-RtxCard)
         if ($parts.Count -gt 0) {
-            if (-not (Ask-Licences $parts)) { Stop-Install "the licences weren't accepted, so nothing was installed." }
+            if (-not (Ask-Licences $parts)) { Stop-Install "licences not accepted. Nothing was installed." }
             $accepted = @($parts | ForEach-Object { $_.Id })
         }
     }
@@ -1295,7 +1295,7 @@ function Invoke-Install {
             if ($accepted -notcontains "msvc") {
                 # The line by the Install button didn't name them (this PC changed since the window looked):
                 # back to the first page, where it now does.
-                Stop-Install "choose Install again: the compiler tools have to be fetched, and the line by the Install button now names their licence."
+                Stop-Install "choose Install again. The build tools must be downloaded, and their licence is now listed."
             }
         }
     }
@@ -1331,14 +1331,14 @@ function Invoke-Install {
                 $false
             }
             if ($code -ne 0) {
-                if ($up.Fail -match 'close the game') { Stop-Install "Gran Turismo 5 is running from this install folder: close it, then press Try again." }
+                if ($up.Fail -match 'close the game') { Stop-Install "The game is running. Close it, then press Try again." }
                 # Only a newer version that couldn't be fetched lets the install carry on with the one already here: an
                 # update that stopped part way could leave a mix of two versions to build.
                 # (a download git found damaged on this PC leaves the version here as it was: update.ps1 says so)
                 if ($up.Fail -notmatch "couldn't reach GitHub|isn't out yet|no releases yet|came out damaged") {
-                    Stop-Install "updating the code didn't finish ($(if ($up.Fail) { $up.Fail } else { "code $code" }))."
+                    Stop-Install "the update didn't finish ($(if ($up.Fail) { $up.Fail } else { "code $code" }))."
                 }
-                Note "Couldn't get the newest version: carrying on with the one already here."; Say "  Updating the code didn't work ($(if ($up.Fail) { $up.Fail } else { "code $code" })): carrying on with the version already here."
+                Note "No newer version downloaded. Using the one here."; Say "  Updating the code didn't work ($(if ($up.Fail) { $up.Fail } else { "code $code" })): carrying on with the version already here."
                 Step-End "done" "Not updated"
             } else { Step-End "done" $(if ($up.Label) { "$($up.Label)" } else { "Up to date" }) }
         } else { Step-End "skip" "Already here" }
@@ -1364,7 +1364,7 @@ function Invoke-Install {
             $n = 0; try { $n = @([IO.Directory]::EnumerateFiles($pyw.Dir, "*", [IO.SearchOption]::AllDirectories)).Count } catch {}
             if ($n -gt 1) { Set-Pct -1 "$n files unpacked" }
         })
-        if (-not (Test-Path -LiteralPath (Join-Path $tools "python\python.exe"))) { Stop-Install "the port's own Python wasn't fetched (see Details; is the internet connection up?)." }
+        if (-not (Test-Path -LiteralPath (Join-Path $tools "python\python.exe"))) { Stop-Install "Python couldn't be downloaded. Check the internet connection." }
     } else { Say "  This copy of the code has no get-python.ps1 yet: setup.ps1 fetches Python." }
     $env:GT5_OWN_PYTHON = "1"
     # Processors that calculate wrongly are left out of everything this installer starts from here on
@@ -1382,9 +1382,9 @@ function Invoke-Install {
         if (-not $tc) {
             $getTc = Join-Path $base "get-toolchain.ps1"
             if (-not (Test-Path -LiteralPath $getTc) -or ([IO.File]::ReadAllText($getTc) -notmatch '\[switch\]\$AcceptLicence')) {
-                Stop-Install "this copy of the code is too old to fetch its compiler tools from the installer window. Run Update.bat in $base, then run the installer again."
+                Stop-Install "this copy is too old. Run Update.bat in $base, then run the installer again."
             }
-            Set-Now "Downloading build tools (about 1.5 GB)" "10 to 30 minutes, once."
+            Set-Now "Downloading build tools (1.5 GB)" "10 to 30 minutes"
             # -AcceptLicence: the player accepted Microsoft's licence with the Install button, whose line named it
             # (or, in the console, by answering its one question).
             $code = Invoke-Ps $getTc @("-Path", (Join-Path $tools "toolchain"), "-AcceptLicence") -Dir $base -OnLine {
@@ -1393,14 +1393,14 @@ function Invoke-Install {
                 if ($l -match '^\s*#[#\s]*$|^\s*$') { return $true }
                 if ($l -match 'downloading (.+?)\.\.\.$') { Set-Now "Downloading build tools" }
                 elseif ($l -match 'unpacking the parts of LLVM') { Set-Now "Setting up build tools"; Set-Pct -1 }
-                elseif ($l -match 'running portable-msvc\.py') { Set-Now "Downloading build tools from Microsoft" "5 to 15 minutes."; Set-Pct -1 }
+                elseif ($l -match 'running portable-msvc\.py') { Set-Now "Downloading build tools" "5 to 15 minutes"; Set-Pct -1 }
                 elseif ($l -match '^(.+?) \.\.\. (\d+)%$') { Set-Pct -1 "$($Matches[1]) $($Matches[2])%"; return $true }
                 elseif ($l -match '^Unpacking msi files') { Set-Now "Setting up build tools"; Set-Pct -1 }
                 $false
             }
             $tc = Find-Toolchain $base
             if (-not $tc) {
-                Stop-Install "the compiler tools weren't fetched (see Details). Press Try again: what was downloaded is kept. If you would rather use Visual Studio, install Visual Studio 2022 with 'Desktop development with C++', 'C++ Clang tools for Windows' and a Windows 11 SDK yourself, then run this again."
+                Stop-Install "the build tools couldn't be downloaded. Press Try again. See Details."
             }
         }
         Say "  Compiler tools: ready in $tc"
@@ -1424,7 +1424,7 @@ function Invoke-Install {
         if ($game.Iso) {
             Set-Now "Opening your game"
             $m = Mount-Iso $game.Iso
-            if (-not $m) { Stop-Install "couldn't open the .iso. Double-click it in Explorer and choose its drive as the game folder instead." }
+            if (-not $m) { Stop-Install "the .iso didn't open. Double-click it in Explorer, then choose its drive as the game folder." }
             if ($m.Ours) { Set-Mounted $game.Iso }
             $src = Find-Ps3Game $m.Root
         } else { $src = $game.Ps3Game }
@@ -1447,14 +1447,14 @@ function Invoke-Install {
                 }
             }
             if ($script:Mounted) { Dismount-Iso $script:Mounted; Set-Mounted $null }
-            if ($code -ge 8 -or $code -lt 0) { Say "  robocopy ended with code $code"; Stop-Install "copying the game files didn't finish. Is there enough free space?" }
+            if ($code -ge 8 -or $code -lt 0) { Say "  robocopy ended with code $code"; Stop-Install "the game files weren't copied. Check the free space." }
             Clear-Mark $base "game-partial"
             Step-End "done" "Done"
         }
         if ($script:Mounted) { Dismount-Iso $script:Mounted; Set-Mounted $null }
     } elseif ((Test-Path -LiteralPath (Join-Path $vfsGame "USRDIR")) -and -not (Test-Mark $base "game-partial")) { Step-End "skip" "Done" }
-    elseif (Test-Mark $base "game-partial") { Stop-Install "copying your game files didn't finish last time: choose your GT5 game (its folder or .iso) in the installer window so the copy can be completed." }
-    else { Stop-Install "choose your GT5 game (its folder or .iso) in the installer window." }
+    elseif (Test-Mark $base "game-partial") { Stop-Install "the last copy didn't finish. Choose your GT5 folder or .iso." }
+    else { Stop-Install "choose your GT5 folder or .iso." }
 
     # ---- 5. Unlock EBOOT.BIN ------------------------------------------------------------------------------
     $elf = Join-Path $gt5 "input\EBOOT.elf"
@@ -1466,9 +1466,9 @@ function Invoke-Install {
         if (Test-ElfFile $bin) {
             # Already a plain ELF.
             try { Copy-Item -LiteralPath $bin -Destination $elf -Force -ErrorAction Stop } catch { Say "  $($_.Exception.Message)" }
-            if (-not (Test-ElfFile $elf)) { Stop-Install "copying EBOOT.BIN into GT5\input didn't work." }
+            if (-not (Test-ElfFile $elf)) { Stop-Install "EBOOT.BIN couldn't be copied to GT5\input." }
         } elseif (-not (Unlock-Eboot $bin $elf)) {
-            Stop-Install "unlocking EBOOT.BIN failed. If your game is an encrypted disc image (a 'Redump' .iso), decrypt the image first or use a folder dump of the disc."
+            Stop-Install "the game couldn't be unlocked. If it's an encrypted .iso, decrypt it or use a folder dump."
         }
         $sha = (Get-FileHash -LiteralPath $elf -Algorithm SHA1).Hash
         Say "  EBOOT.elf SHA-1 $sha"
@@ -1477,7 +1477,7 @@ function Invoke-Install {
 
     # ---- 6 and 7. Game code and build: setup.ps1 ----------------------------------------------------------
     Step-Start 6 "About 10 minutes."
-    Set-Now "Checking everything is in place" "About 10 minutes."; Set-Pct -1
+    Set-Now "Checking" "About 10 minutes"; Set-Pct -1
     Remove-GitLocks $base 10
     # Code generation: relift.ps1's phases ("== name") and how much of the time each takes.
     $sp = @{ Msg = ""; Missing = @(); Phase = ""; Built = $false; Gen = $false; Lost = @()
@@ -1491,9 +1491,9 @@ function Invoke-Install {
         $t = $l.Trim()
         if ($t -match '^\[missing\]\s+(.*)$') { $sp.Missing += $Matches[1] }
         elseif ($t -match '^setup stopped: (.*)$') { $sp.Msg = $Matches[1] }
-        elseif ($t -match '^downloading FFmpeg') { Set-Now "Downloading the video player (about 75 MB)" }
+        elseif ($t -match '^downloading FFmpeg') { Set-Now "Downloading the video player (75 MB)" }
         # An optional part that didn't come: the install goes on, and the finish page says in a few words what is missing.
-        elseif ($t -match '^\[note\]\s+FFmpeg') { $sp.Lost += "The game's movies won't play until the next update." }
+        elseif ($t -match '^\[note\]\s+FFmpeg') { $sp.Lost += "The game's movies need the next update." }
         # setup.ps1's estimate for this PC (GT5\scripts\update_estimate.py): "GT5_ESTIMATE total convert build finish",
         # seconds. The two steps' hints say it instead of the general figures.
         elseif ($t -match '^GT5_ESTIMATE \d+ (\d+) (\d+) (\d+)$') {
@@ -1561,7 +1561,7 @@ function Invoke-Install {
         if ($script:Pipe) { Send "done" @($base, "nobuild") }
         Exit-Engine 0
     }
-    if (-not (Test-Path -LiteralPath (Join-Path $gt5 "build\gt5.exe"))) { Stop-Install "the build didn't produce GT5\build\gt5.exe (see Details)." }
+    if (-not (Test-Path -LiteralPath (Join-Path $gt5 "build\gt5.exe"))) { Stop-Install "the build made no gt5.exe. See Details." }
     if ($script:CurStep -eq 8) { Step-End "done" "Done" }
     Clear-Mark $base "started"; Clear-Mark $base "steps"
     if ($tmpWhy) { Remove-Item -LiteralPath (Join-Path $base ".gt5\tmp") -Recurse -Force -ErrorAction SilentlyContinue }
@@ -1569,11 +1569,10 @@ function Invoke-Install {
     if ($script:Pipe) { Send "done" @($base, "built"); Exit-Engine 0 }
     $lnk = New-Shortcut $base
     Write-Host ""
-    Write-Host "  Done! GT5 Recomp is installed." -ForegroundColor Green
-    Write-Host "  Start it with 'Gran Turismo 5 (PC)' on your desktop: the launcher, with settings (resolution,"
-    Write-Host "  full screen, wheel, language), Play and Updates. (Or $gt5\play.bat directly.)"
-    Write-Host "  Keyboard: Z = Cross, X = Circle, arrows, Enter = Start. Pads work too. More in README.md."
-    Write-Host "  To update later: the launcher's Updates page, or double-click Update.bat in $base."
+    Write-Host "  Installed" -ForegroundColor Green
+    Write-Host "  Start: Gran Turismo 5 (PC) on the desktop"
+    Write-Host "  Keyboard: Z Cross, X Circle, arrows, Enter Start"
+    Write-Host "  Updates: in the launcher"
     Write-LogLine "Done: installed in $base (shortcut $lnk)"
     Save-InstallLog $base
     Exit-Engine 0
@@ -1594,7 +1593,7 @@ function Invoke-Engine {
         Write-Host "  (log: $LogPath)" -ForegroundColor DarkGray
     }
     try { Invoke-Install }
-    catch { Stop-Install "the installer itself hit an error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))." }
+    catch { Stop-Install "installer error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))." }
 }
 
 # =====================================================================================================
@@ -1714,9 +1713,9 @@ function Show-Page([string]$name) {
     foreach ($k in @($U.Pages.Keys)) { $U.Pages[$k].Visible = ($k -eq $name) }
     $U.Page = $name
     $U.Sub.Text = switch ($name) {
-        "pick" { "Builds the PC version from your own copy of the game. Choose the two things below and press Install." }
-        "work" { if ($U.Mode -eq "run") { "Installing. You can keep using your PC." } else { $U.Sub.Text } }
-        "fin"  { "Finished." }
+        "pick" { "Installer" }
+        "work" { if ($U.Mode -eq "run") { "Installing" } else { $U.Sub.Text } }
+        "fin"  { "Finished" }
     }
     Request-Snap $name
 }
@@ -1748,18 +1747,18 @@ function Build-PickPage($pg) {
         $st = New-Ctl "Label" $pg 22 ($y + 76) 716 22; $st.AutoEllipsis = $true
         return @{ Box = $tb; Status = $st; Y = $y + 45 }
     }
-    $rg = New-Row 14  "1.  Your Gran Turismo 5 game" "Your disc dump: its folder (the one with PS3_GAME in it) or an .iso file. Europe or US."
-    $rd = New-Row 118 "2.  Install to" "A new or empty folder. About $NeedGB GB of space."
+    $rg = New-Row 14  "Game" "Your GT5 disc: the folder with PS3_GAME in it, or an .iso."
+    $rd = New-Row 118 "Install to" "Needs $NeedGB GB."
     $U.Rg = $rg; $U.Rd = $rd
     $bgF = New-Btn $pg "Folder..." 502 $rg.Y 110; $bgI = New-Btn $pg "ISO file..." 620 $rg.Y 118
     $bdB = New-Btn $pg "Browse..." 502 $rd.Y 110
     $note = New-Ctl "Label" $pg 22 222 716 40; $note.ForeColor = $U.Dim
-    $note.Text = "Takes about an hour the first time. Everything goes into the install folder. Nothing from your game is uploaded or shared."
+    $note.Text = "Time: about an hour, plus downloads."
     # This PC can't run the game (no SSE4.2, too little memory): that line instead, and no Install. Asked once.
     $U.PcProblem = Get-PcProblem
     # Otherwise this PC's own figure for the first time (Get-InstallMinutes), when it can tell.
     $mins = if (-not $U.PcProblem) { Get-InstallMinutes } else { 0 }
-    if ($mins -gt 0) { $note.Text = "Takes about $mins minutes on this PC the first time, plus the downloads. Everything goes into the install folder. Nothing from your game is uploaded or shared." }
+    if ($mins -gt 0) { $note.Text = "Time: about $mins minutes on this PC, plus downloads." }
     Write-UiLog "PC: $script:PcFacts$(if ($U.PcProblem) { " -> $($U.PcProblem)" })"
     if ($U.PcProblem) { $note.Text = $U.PcProblem; $note.ForeColor = $U.Bad; $note.Font = $U.Bold }
     # A check of Windows or of the folder that failed (Get-Preflight) takes this line too, while it fails.
@@ -1809,7 +1808,7 @@ function Build-PickPage($pg) {
         }
         if ($g -and $g.Ok) { $U.Rg.Status.Text = $g.Text; $U.Rg.Status.ForeColor = $U.Ok }
         elseif ($g -and $g.Text) { $U.Rg.Status.Text = $g.Text; $U.Rg.Status.ForeColor = $U.Bad }
-        elseif ($d.Ok -and $d.HasGame) { $U.Rg.Status.Text = "Not needed: the game is already in the install folder."; $U.Rg.Status.ForeColor = $U.Ok }
+        elseif ($d.Ok -and $d.HasGame) { $U.Rg.Status.Text = "Already in the install folder."; $U.Rg.Status.ForeColor = $U.Ok }
         else { $U.Rg.Status.Text = "" }
         $gameReady = ($g -and $g.Ok) -or ((-not $gp) -and $d.Ok -and $d.HasGame)
         $U.Go.Enabled = [bool]($d.Ok -and $gameReady -and -not $U.PcProblem -and -not $pf)
@@ -1824,7 +1823,7 @@ function Build-PickPage($pg) {
         $U.Lic.Visible = [bool]$line
     }
     foreach ($r in @($rg, $rd)) { $r.Box.Add_Leave({ try { & $script:U.Check } catch {} }) }
-    $bgF.Add_Click({ $dlg = New-Object Windows.Forms.FolderBrowserDialog; $dlg.Description = "Choose your GT5 disc dump (the folder with PS3_GAME in it)"
+    $bgF.Add_Click({ $dlg = New-Object Windows.Forms.FolderBrowserDialog; $dlg.Description = "Choose the folder with PS3_GAME in it"
                      if ($dlg.ShowDialog($script:U.Form) -eq "OK") { $script:U.Rg.Box.Text = $dlg.SelectedPath; & $script:U.Check } })
     $bgI.Add_Click({ $dlg = New-Object Windows.Forms.OpenFileDialog; $dlg.Filter = "Disc image (*.iso)|*.iso"; $dlg.Title = "Choose your GT5 .iso"
                      if ($dlg.ShowDialog($script:U.Form) -eq "OK") { $script:U.Rg.Box.Text = $dlg.FileName; & $script:U.Check } })
@@ -1986,11 +1985,11 @@ function Draw-Bar([Drawing.Graphics]$g, [int]$w, [int]$h) {
 # ---- Page: finished ---------------------------------------------------------------------------------------
 function Build-FinishPage($pg) {
     $U = $script:U
-    $U.FinBig = New-Ctl "Label" $pg 22 18 716 40 "Done! GT5 Recomp is installed."; $U.FinBig.Font = $U.Big; $U.FinBig.ForeColor = $U.Ok
+    $U.FinBig = New-Ctl "Label" $pg 22 18 716 40 "Installed"; $U.FinBig.Font = $U.Big; $U.FinBig.ForeColor = $U.Ok
     $U.FinWhere = New-Ctl "Label" $pg 22 64 716 22; $U.FinWhere.AutoEllipsis = $true
     $tips = New-Ctl "Label" $pg 22 100 716 110
-    $tips.Text = "Play opens the launcher: settings (resolution, full screen, wheel, language), Play and Updates.`r`n`r`nKeyboard: Z = Cross, X = Circle, arrows, Enter = Start. Pads work too. More in README.md.`r`nTo update later: the launcher's Updates page, or Update.bat in the install folder."
-    $U.LnkTick = New-Ctl "CheckBox" $pg 22 230 716 26 "Put 'Gran Turismo 5 (PC)' on the desktop"
+    $tips.Text = "Keyboard: Z Cross, X Circle, arrows, Enter Start.`r`nUpdates: in the launcher."
+    $U.LnkTick = New-Ctl "CheckBox" $pg 22 230 716 26 "Desktop shortcut"
     $U.LnkTick.Checked = $true
     # An optional part that didn't come this time (the install went on without it): what that means, in a few words.
     $U.FinLost = New-Ctl "Label" $pg 22 270 716 44; $U.FinLost.ForeColor = $U.Dim
@@ -2036,7 +2035,7 @@ function Start-Engine {
     $U.NoteL.Text = ""; $U.NoteL.ForeColor = $U.Amber
     $U.StepT0 = Get-Date; $U.RunT0 = Get-Date; $U.ExitSeen = 0; $U.LastSnapT = [Environment]::TickCount
     Set-WorkMode "run"
-    $U.Sub.Text = "Installing. You can keep using your PC."
+    $U.Sub.Text = "Installing"
     $psi = New-Object Diagnostics.ProcessStartInfo (Join-Path $PSHOME "powershell.exe")
     $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -Command "iex ([IO.File]::ReadAllText($env:GT5_INSTALLER))"'
     $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
@@ -2085,7 +2084,7 @@ function Request-Cancel {
     if (-not $U.Proc) { return $true }
     $sure = $true
     if (-not $env:GT5_INSTALL_TESTCANCEL) {
-        $sure = ([Windows.Forms.MessageBox]::Show($U.Form, "Stop the installation?`r`n`r`nWhat's done so far is kept: run the installer again (or press Try again) to carry on from here.", "GT5 Recomp - installer", "YesNo", "Question") -eq "Yes")
+        $sure = ([Windows.Forms.MessageBox]::Show($U.Form, "Stop the installation?`r`n`r`nTry again continues from here.", "GT5 Recomp - installer", "YesNo", "Question") -eq "Yes")
     }
     if (-not $sure -or -not $U.Proc) { return $false }
     $U.Cancelled = $true
@@ -2094,9 +2093,9 @@ function Request-Cancel {
     if ($U.Cur -ge 1) { $U.St[$U.Cur - 1] = "stop"; $U.StNote[$U.Cur - 1] = "stopped" }
     $U.Now = "Stopped."; $U.Pct = -1; $U.Shown = -1; $U.SubText = ""; $U.Hint = ""
     $U.NoteL.ForeColor = $U.Amber
-    $U.NoteL.Text = "Stopped. It's safe to run the installer again (or press Try again): it carries on where it stopped."
+    $U.NoteL.Text = "Try again continues from here."
     Set-WorkMode "stop"
-    $U.Sub.Text = "Stopped. Nothing is lost: it carries on from here next time."
+    $U.Sub.Text = "Stopped"
     if ($U.Page -ne "work") { Show-Page "work" } else { Request-Snap "stopped" }
     return $true
 }
@@ -2106,22 +2105,22 @@ function Show-Failed([string]$msg) {
     $U = $script:U
     if ($U.Cur -ge 1 -and $U.St[$U.Cur - 1] -eq "run") { $U.St[$U.Cur - 1] = "fail"; $U.StNote[$U.Cur - 1] = "stopped here" }
     $sn = [int]$U.StopStep
-    $U.Now = if ($sn -ge 1) { "Stopped in step $sn of $($Total): $($StepTitles[$sn - 1])" } else { "Stopped: something needs fixing." }
+    $U.Now = if ($sn -ge 1) { "Stopped in step $sn of $($Total): $($StepTitles[$sn - 1])" } else { "Stopped" }
     $U.Pct = -1; $U.Shown = -1; $U.SubText = ""; $U.Hint = ""
     $m = $msg.Trim()
     if ($m.Length -gt 0) { $m = $m.Substring(0, 1).ToUpper() + $m.Substring(1) }
     $U.NoteL.ForeColor = $U.Bad
     if ($U.StopFix) { $m += " " + $U.StopFix }
-    elseif ($m -notmatch '(?i)again') { $m += " Then press Try again: what's done is kept." }
+    elseif ($m -notmatch '(?i)again') { $m += " Press Try again." }
     if ($U.StopKey) {
         $k = $U.StopKey
         if ($k.Length -gt 110) { $k = $k.Substring(0, 50) + " ... " + $k.Substring($k.Length - 55) }
-        $m += "`r`nFrom the log: $k"
+        $m += "`r`nLog: $k"
     }
-    $m += "`r`nThe whole log: $LogPath"
+    $m += "`r`nWhole log: $LogPath"
     $U.NoteL.Text = $m
     Set-WorkMode "fail"
-    $U.Sub.Text = "Stopped. Nothing is lost: it carries on from here once that's fixed."
+    $U.Sub.Text = "Stopped"
     if ($U.Page -ne "work") { Show-Page "work" } else { Request-Snap "failed" }
     if (-not $U.SnapDir) { $U.Form.Activate() }
 }
@@ -2167,7 +2166,7 @@ function On-EngineLine([string]$l) {
             if ($U.StopFix) { Add-Detail "  What to do: $($U.StopFix)"; Write-UiLog "  What to do: $($U.StopFix)" }
             if ($U.StopKey) { Add-Detail "  From the log: $($U.StopKey)"; Write-UiLog "  From the log: $($U.StopKey)" }
         }
-        "resume" { $U.Sub.Text = "$($f[2]) You can keep using your PC."; Write-UiLog "  $($f[2])" }
+        "resume" { $U.Sub.Text = "Installing. $($f[2])"; Write-UiLog "  $($f[2])" }
         "done" { $U.Done = @{ Base = $f[2]; Kind = $f[3] }; Write-UiLog "Done ($($f[3])): $($f[2])" }
         "lost" { $U.Lost = @($U.Lost) + $f[2]; Add-Detail "  $($f[2])"; Write-UiLog "  Left out: $($f[2])" }
         "mount" { $U.Mounted = $f[2] }
@@ -2266,7 +2265,7 @@ if ($Role -eq "ui") {
     catch {
         $m = "The installer window hit an error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))."
         try { [IO.File]::AppendAllText($LogPath, "`r`n$m`r`n") } catch {}
-        try { [void][Windows.Forms.MessageBox]::Show("$m`r`n`r`nThe log is $LogPath. Running GT5-Installer.bat with GT5_INSTALL_NOGUI=1 works without the window.", "GT5 Recomp - installer") } catch {}
+        try { [void][Windows.Forms.MessageBox]::Show("$m`r`n`r`nLog: $LogPath`r`nWithout a window: set GT5_INSTALL_NOGUI=1", "GT5 Recomp - installer") } catch {}
         if ($script:U.Proc) { Stop-Engine }
     }
     exit 0

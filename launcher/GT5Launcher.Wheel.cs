@@ -1232,6 +1232,7 @@ namespace Gt5Launcher
                 int part = i;
                 Controls.Add(new Label { Text = T.Get(PartKey[i]), AutoSize = false, Size = new Size(130, 24), Location = new Point(20, y + 6), AutoEllipsis = true });
                 partFrom[i] = new Label { AutoSize = false, Size = new Size(340, 24), Location = new Point(150, y + 6), ForeColor = Look.Dim, AutoEllipsis = true };
+                if (i == 4) partFrom[i].Font = fSmall;   // seven gears in one line
                 Controls.Add(partFrom[i]);
                 var set = new FlatButton(T.Get("ww.set"), Look.Panel, Look.NavHot) { Size = new Size(100, 28), Location = new Point(496, y + 2) };
                 set.Click += delegate { StartWait(part); };
@@ -1241,7 +1242,7 @@ namespace Gt5Launcher
                 Controls.Add(none);
                 if (i >= 1 && i <= 3)
                 {
-                    partInv[i - 1] = new CheckBox { Text = T.Get("ww.inv"), AutoSize = true, Location = new Point(716, y + 6), ForeColor = Look.Text, Font = fSmall };
+                    partInv[i - 1] = new DarkCheck { Text = T.Get("ww.inv"), AutoSize = true, Location = new Point(716, y + 6), ForeColor = Look.Text, Font = fSmall };
                     partInv[i - 1].CheckedChanged += delegate { if (!quiet) SetInv(part - 1, partInv[part - 1].Checked); };
                     Controls.Add(partInv[i - 1]);
                 }
@@ -1262,7 +1263,7 @@ namespace Gt5Launcher
             Controls.Add(range);
             y += 34;
             Controls.Add(new Label { Text = T.Get("ffb"), AutoSize = true, Location = new Point(20, y + 4) });
-            ffb = Combo(220, y, 90);
+            ffb = Combo(220, y, 150);
             ffb.Items.Add(new Choice("", T.Get("size.default")));
             for (int v = 100; v >= 0; v -= 10) ffb.Items.Add(new Choice(v.ToString(CultureInfo.InvariantCulture), v + "%"));
             ffb.SelectedIndexChanged += delegate { if (!quiet) { ffbPick = ((Choice)ffb.SelectedItem).Value; SetFeel("PS3_WHEEL_FFB", "ffb", ffbPick); } };
@@ -1281,7 +1282,7 @@ namespace Gt5Launcher
             save.Click += delegate { SaveProfile(); };
             Controls.Add(save);
             y += 44;
-            var back = new FlatButton(T.Get("ww.back"), Look.Accent, Look.AccentHot) { Size = new Size(200, 32), Location = new Point(20, y) };
+            var back = new FlatButton(T.Get("ww.back"), Look.Panel, Look.NavHot) { Size = new Size(200, 32), Location = new Point(20, y) };
             back.Click += delegate { BackToBefore(); };
             Controls.Add(back);
             var clear = new FlatButton(T.Get("ww.clear"), Look.Panel, Look.NavHot) { Size = new Size(150, 32), Location = new Point(230, y) };
@@ -1476,7 +1477,7 @@ namespace Gt5Launcher
                     if (v != "") nums.Add((g < 6 ? (g + 1).ToString(CultureInfo.InvariantCulture) : "R") + "=" + v);
                 }
                 string head = sd == null ? T.Get("ww.notconn") + (setup.ShifterFrom != "" ? ": \"" + setup.ShifterFrom + "\"" : "") : DevName(sd);
-                return head + ", " + (nums.Count > 0 ? string.Format(T.Get("ww.buttons"), string.Join(" ", nums.ToArray())) : T.Get("ww.gearsdefault"));
+                return nums.Count > 0 ? head + ": " + string.Join(" ", nums.ToArray()) : head + ", " + T.Get("ww.gearsdefault");
             }
             string hb = WheelSetup.GetWord(setup.Buttons, "circle");
             return hb == "" ? T.Get("ww.hbnone") : string.Format(T.Get("ww.hbset"), hb);
@@ -1991,10 +1992,7 @@ namespace Gt5Launcher
             var b = new FlatButton(T.Get("ww.open"), Look.Panel, Look.NavHot) { Size = new Size(240, 32), Location = new Point(0, y) };
             b.Click += delegate { OpenWheelWindow(); };
             p.Controls.Add(b);
-            var help = new Label { Text = T.Get("ww.open.help"), ForeColor = Look.Dim, Font = Look.F(9f, FontStyle.Regular), Location = new Point(252, y + 2),
-                                   MaximumSize = new Size(460, 0), AutoSize = true };
-            p.Controls.Add(help);
-            return y + Math.Max(40, help.PreferredHeight + 10);
+            return y + 44;
         }
 
         // ---- The Play page's line, said once: a wheel is connected and nothing of a wheel was ever set up. Looked for
@@ -2020,12 +2018,15 @@ namespace Gt5Launcher
             return false;
         }
 
-        void AddWheelHintLine(Panel p, int y)
+        void AddWheelHintLine(Panel p, ref int y)
         {
-            var line = new Label { ForeColor = Look.Text, AutoSize = true, Location = new Point(0, y + 6), MaximumSize = new Size(480, 0), Font = Look.F(10f, FontStyle.Regular), Visible = false };
-            var open = new FlatButton(T.Get("ww.open"), Look.Panel, Look.NavHot) { Location = new Point(490, y), Size = new Size(210, 32), Visible = false };
-            open.Click += delegate { line.Visible = open.Visible = false; OpenWheelWindow(); };
+            int c0 = p.Controls.Count, y0 = y;
+            var line = new Label { ForeColor = Look.Text, AutoSize = false, AutoEllipsis = true, Location = new Point(0, y + 8), Size = new Size(440, 20) };
+            var open = new FlatButton(T.Get("ww.open"), Look.Panel, Look.NavHot) { Location = new Point(450, y), Size = new Size(210, 34) };
+            open.Click += delegate { playWheel = false; ApplyRows(); OpenWheelWindow(); };
             p.Controls.Add(line); p.Controls.Add(open);
+            y += 42;
+            Own("play.wheel", p, c0, y0, y);
             if (Program.Screenshot || Interlocked.Exchange(ref wheelHintLooked, 1) != 0) return;
             if (File.Exists(WheelHintFile()) || WheelSetUpBefore()) return;
             ThreadPool.QueueUserWorkItem(delegate
@@ -2055,7 +2056,7 @@ namespace Gt5Launcher
                     {
                         if (line.IsDisposed) return;
                         line.Text = string.Format(T.Get("ww.hint"), found);
-                        line.Visible = open.Visible = true;
+                        playWheel = true; ApplyRows();
                         WheelHintSeen();
                     });
                 }

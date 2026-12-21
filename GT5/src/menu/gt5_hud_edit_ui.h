@@ -320,7 +320,7 @@ bool hudlay_layout_row(float width, bool* focused, bool* hovered)
     int own = 0;
     for (int i = 0; i < gt5_hudlay_count(); i++) own += gt5_hudlay_own(i) ? 1 : 0;
     char text[96];
-    if (own) snprintf(text, sizeof text, T("Change...   (%d pieces of your own)", "更改...   （%d 个自定义部件）"), own);
+    if (own) snprintf(text, sizeof text, T("Change...   (%d changed)", "更改...   （已改 %d 项）"), own);
     else snprintf(text, sizeof text, "%s", T("Change...", "更改..."));
     if (value_button(text, width)) {
         ui.sub = SUB_HUD;
@@ -354,17 +354,17 @@ const char* piece_label(int i, void*)
     static const N k[] = {
         { "position", "Position and lap", "名次和圈数" },
         { "times", "Race and lap times", "比赛和单圈时间" },
-        { "drivers", "List of drivers", "车手列表" },
-        { "laptime", "Lap time in the middle", "中间的单圈时间" },
-        { "map", "Course map", "赛道地图" },
+        { "drivers", "Driver list", "车手列表" },
+        { "laptime", "Centre lap time", "中间的单圈时间" },
+        { "map", "Track map", "赛道地图" },
         { "dials", "Round dials", "圆形仪表" },
-        { "row", "Digital row, all of it", "整排数字显示" },
+        { "row", "Digital row", "整排数字显示" },
         { "tyres", "Tyres", "轮胎" },
         { "fuel", "Fuel", "燃油" },
-        { "pedals", "Pedals in the row", "数字显示中的踏板" },
+        { "pedals", "Digital pedals", "数字显示的踏板" },
         { "speed", "Speed", "车速" },
-        { "gear", "Gear and warning lights", "挡位和警示灯" },
-        { "revs", "Rev counter in the row", "数字显示中的转速表" },
+        { "gear", "Gear and warnings", "挡位和警示灯" },
+        { "revs", "Digital rev counter", "数字显示的转速表" },
         { "boost", "Boost", "增压" },
         { "gbar", "G bar", "G 值条" },
         { "messages", "Wrong-way sign", "逆行提示" },
@@ -680,15 +680,15 @@ void hud_edit_screen(const PadEdges& pad, bool back)
     ImGui::Begin("##hudedit", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
                                        ImGuiWindowFlags_NoScrollWithMouse);
     ImGui::PushFont(nullptr, b * 1.18f);
-    ImGui::TextUnformatted(T("Race display", "比赛显示"));
+    ImGui::TextUnformatted(T("Edit HUD", "编辑 HUD"));
     ImGui::PopFont();
     ImGui::PushFont(nullptr, small_px());
     ImGui::PushTextWrapPos(0.0f);
     if (!(gt5_hud_found() & 4))
-        ImGui::TextColored(kDim, "%s", T("GT5's own pieces can't be moved in this game version: only the port's.", "此游戏版本中无法移动 GT5 自带的部件：只能移动移植版自己的部件。"));
+        ImGui::TextColored(kDim, "%s", T("This game version: added pieces only.", "此游戏版本：仅限新增部件。"));
     else if (!(gt5_hud_found() & 8))
-        ImGui::TextColored(kDim, "%s", T("GT5's own pieces can be moved in this game version, not sized, faded or hidden.", "此游戏版本中 GT5 自带的部件只能移动，不能缩放、调透明度或隐藏。"));
-    ImGui::TextColored(kDim, "%s", T("The outlines show where each piece goes. GT5's own pieces change on the picture when the race goes on.", "框线显示每个部件的位置。GT5 自带的部件在比赛继续后在画面上改变。"));
+        ImGui::TextColored(kDim, "%s", T("This game version: GT5's pieces only move.", "此游戏版本：GT5 部件只能移动。"));
+    ImGui::TextColored(kDim, "%s", T("GT5's pieces change when the race resumes.", "GT5 部件在比赛继续后改变。"));
     ImGui::PopTextWrapPos();
     ImGui::PopFont();
     ImGui::Dummy(ImVec2(0, S(4)));
@@ -713,10 +713,10 @@ void hud_edit_screen(const PadEdges& pad, bool back)
     gt5_hudlay_get(i, &e);
     ImGui::BeginDisabled(!can);
     // place
-    edit_label(T("Place", "位置"), lw);
+    edit_label(T("Position", "位置"), lw);
     {
         char v[96];
-        if (g_he.moving) snprintf(v, sizeof v, "%s", T("Moving: arrows or d-pad; Enter or Cross stops", "移动中：方向键；按 Enter 或 ✕ 停止"));
+        if (g_he.moving) snprintf(v, sizeof v, "%s", T("Arrows or d-pad. Enter: done", "方向键移动，Enter 完成"));
         else snprintf(v, sizeof v, T("Move...   (%d, %d)", "移动...   (%d, %d)"), e.dx, e.dy);
         if (g_he.moving) ImGui::PushStyleColor(ImGuiCol_Button, kAccent);
         ImGui::PushID("move");
@@ -743,14 +743,14 @@ void hud_edit_screen(const PadEdges& pad, bool back)
     // put back, save
     const float bw = floorf((pw - ImGui::GetStyle().WindowPadding.x * 2.0f - S(8)) * 0.5f);
     ImGui::PushID("back1");
-    if (value_button(T("Put this piece back", "恢复此部件"), bw, nullptr, true)) { gt5_hudlay_reset(i); changed(); }
+    if (value_button(T("Reset piece", "重置部件"), bw, nullptr, true)) { gt5_hudlay_reset(i); changed(); }
     ImGui::PopID();
     ImGui::SameLine(0.0f, S(8));
     ImGui::PushID("backall");
-    if (value_button(T("Put all back", "全部恢复"), bw, nullptr, true)) { gt5_hudlay_reset(-1); changed(); hud_say(T("Every piece is where the theme has it.", "所有部件已回到主题的位置。")); }
+    if (value_button(T("Reset all", "全部重置"), bw, nullptr, true)) { gt5_hudlay_reset(-1); changed(); hud_say(T("Positions reset.", "位置已重置。")); }
     ImGui::PopID();
     ImGui::PushID("save");
-    const bool save = value_button(T("Save as a theme", "另存为主题"), pw - ImGui::GetStyle().WindowPadding.x * 2.0f, nullptr, true);
+    const bool save = value_button(T("Save as theme", "另存为主题"), pw - ImGui::GetStyle().WindowPadding.x * 2.0f, nullptr, true);
     ImGui::PopID();
     if (save) {
         char name[48], line[200];
@@ -759,15 +759,15 @@ void hud_edit_screen(const PadEdges& pad, bool back)
         themes_now(true);
         changed();
         if (why) snprintf(line, sizeof line, "%s: %s", T("Not saved", "未保存"), why);
-        else snprintf(line, sizeof line, T("Saved as GT5\\hud\\%s.txt and picked. Rename the file there if you like.", "已保存为 GT5\\hud\\%s.txt 并选用。可以在那里重命名该文件。"), name);
+        else snprintf(line, sizeof line, T("Saved: GT5\\hud\\%s.txt", "已保存：GT5\\hud\\%s.txt"), name);
         hud_say(line);
     }
     // what happened, and the keys
     ImGui::PushFont(nullptr, small_px());
     ImGui::PushTextWrapPos(0.0f);
     if (g_he.said[0] && now_s() < g_he.said_until) ImGui::TextColored(kLive, "%s", g_he.said);
-    ImGui::TextColored(kDim, "%s", T("L1/R1: next piece. Right stick or Move and the arrows: move it (L2/R2 or Shift: faster). Mouse: drag a piece, the wheel sizes it. Esc or Circle: back.",
-                                     "L1/R1：下一个部件。右摇杆，或“移动”后用方向键：移动它（L2/R2 或 Shift：更快）。鼠标：拖动部件，滚轮调整大小。Esc 或 ○：返回。"));
+    ImGui::TextColored(kDim, "%s", T("L1/R1: next. Right stick: move. Mouse: drag, wheel resizes. Esc: back.",
+                                     "L1/R1：下一个。右摇杆：移动。鼠标：拖动，滚轮缩放。Esc：返回。"));
     ImGui::PopTextWrapPos();
     ImGui::PopFont();
     ImGui::End();

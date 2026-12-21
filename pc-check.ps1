@@ -68,12 +68,12 @@ function Get-LeftOutNote {
     param([int[]]$Bad)
     $good = [Environment]::ProcessorCount - $Bad.Count
     if ($good -lt 2) {
-        return "Most processors of this PC failed the check, so none is left out; the install may not finish. (More in README.md: 'A processor that calculates wrongly'.)"
+        return "Most processors failed the check. The install may not finish. See README.md: A processor that calculates wrongly"
     }
     $err = Set-ProcessorsLeftOut -Bad $Bad
     $which = if ($Bad.Count -eq 1) { "Processor $($Bad[0])" } else { "Processors $($Bad -join ', ')" }
-    if ($err) { return "$which failed the check, but could not be left out ($err)." }
-    return "$which failed the check and won't be used; the other $good will. (More in README.md: 'A processor that calculates wrongly'.)"
+    if ($err) { return "$which failed the check but couldn't be left out ($err)." }
+    return "$which failed the check and won't be used. See README.md: A processor that calculates wrongly"
 }
 
 function Use-KnownGoodProcessors {
@@ -123,7 +123,7 @@ function Use-GoodProcessors {
         try { if (Test-Path -LiteralPath $tmp) { $j = Get-Content -LiteralPath $tmp -Raw | ConvertFrom-Json } } catch { }
         Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
         if (-not $j -or $code -eq 2) {
-            Write-Host "            (the check could not run here; going on without it)"
+            Write-Host "            The check couldn't run."
             $bad = $old
         } else {
             # the whole core of each processor that went wrong (pc_check.py's leave_out; older ones: just those)
@@ -140,7 +140,7 @@ function Use-GoodProcessors {
                                     bad = @($bad); found = "$found"; jobs = @($j.jobs); result = @($result) } | ConvertTo-Json
                 [IO.File]::WriteAllText((Join-Path $Base ".gt5\pc-check.json"), $save)
             } catch { }
-            if (-not $bad.Count) { Write-Host "            This PC passed the check." }
+            if (-not $bad.Count) { Write-Host "            Passed" }
         }
     }
     if (-not $bad.Count) { return }

@@ -40,7 +40,7 @@ An update brings a new executable and data (in `PDIPFS`); the port needs both, m
 `powershell -ExecutionPolicy Bypass -File GT5\scripts\game_version.ps1 -To 2.11`. On Linux: `bash setup.sh --game-version 2.11`
 ([more](LINUX.md#linux-game-version)).
 
-**From your own `.pkg` files:** launcher > **Help** > **Install a game update or DLC (.pkg)**. Pick every
+**From your own `.pkg` files:** launcher > **Help** > **Install update or DLC (.pkg)**. Pick every
 update from 1.05 up to the one you want (they install in order). Without the launcher:
 `GT5\scripts\install_pkg.ps1 <folder with the .pkg files>`, then `Update.bat`.
 
@@ -53,10 +53,10 @@ disc's executable, the game stops on a black screen before the main menu.
 
 ### Game mods (the GT5 Master Mod)
 
-Launcher > **Mods** (or **Help**) > **GT5 Master Mod** > **Install it**. It brings the game to 2.11 if needed, downloads
+Launcher > **Mods** (or **Help**) > **GT5 Master Mod** > **Install**. It brings the game to 2.11 if needed, downloads
 the newest [Master Mod](https://gt5mm.gt-mod.site/) (by Nenkai and ddm) for your release from the mod's site
 (about 400 MB), checks that it fits your game, installs it and rebuilds. When a new version comes out the
-button reads **Update to x.y.z**; **Remove it** restores the game's own files. **From a zip...** installs
+button reads **Update to x.y.z**; **Remove** restores the game's own files. **From a zip...** installs
 another `PDIPFS` mod or a zip you downloaded.
 
 Replaced files are kept in `USRDIR\PDIPFS_before_mod`, and nothing in the zip is run. The first start
@@ -78,7 +78,7 @@ goes on top of the Master Mod: new engine sounds for most cars, and other music 
 
 1. Install the Master Mod as above.
 2. Download the Sound mod's zip (3.1 GB) from its GTPlanet page with your browser, and leave it packed.
-3. Launcher > **Mods** > **Install the Sound mod's zip...** and choose it. The zip holds a copy for each release of
+3. Launcher > **Mods** > **Add its zip...** and choose it. The zip holds a copy for each release of
    the game; the launcher takes yours.
 
 The page then has a **GT5 Sound mod** tick to turn it off and on. It keeps a 0.4 GB copy for that, so you can delete the
@@ -103,7 +103,7 @@ with the Sound mod off.) The setting is `GT5_SOUND_ORIGINAL=<numbers>` (see [set
 DLC you bought works with update 2.17: the car packs, the Course Pack, Speed Test, Twin Ring Motegi and the
 gift cars.
 
-1. **Vouchers:** pick the DLC `.pkg` files in launcher > **Help** > **Install a game update or DLC (.pkg)**,
+1. **Vouchers:** pick the DLC `.pkg` files in launcher > **Help** > **Install update or DLC (.pkg)**,
    or copy `dev_hdd0\game\<title ID>\USRDIR\vou` from your PS3 to `GT5\hdd0\game\<title ID>\USRDIR\vou`.
 2. **Licence keys:** each voucher needs the 16-byte key of your licence, saved as
    `GT5\hdd0\home\00000001\exdata\<content ID>.rifkey` (the content ID is the `.rap` file's name). This

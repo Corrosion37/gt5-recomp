@@ -89,7 +89,8 @@ def strip(s):
 def main():
     src, outdir = sys.argv[1], sys.argv[2]
     raw = open(src, "rb").read()
-    h = hashlib.sha1(raw).hexdigest()
+    # with Windows' line ends, whatever this system writes
+    h = hashlib.sha1(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest()
     if h != EXPECT_SHA1:
         sys.exit("spu_recomp.c changed (sha1 %s): rebuild and re-run the harness against it, then update "
                  "EXPECT_SHA1 in gen_7DC8.py" % h)

@@ -1,11 +1,12 @@
 {
   "format": 1,
-  "about": "Which release each update channel gives. The launcher's Updates page and update.ps1 read this file from GitHub's main branch. test = every new release as it comes out (what an install that never picked a channel gets), weekly = a release players have tried for a few days, stable = the one tried longest. fresh = the channel a new install follows, and the release GitHub marks Latest. pulled = releases taken back: an install on one goes to its channel's release even when that is older. An empty tag = the same as the next faster channel (stable -> weekly -> test).",
+  "about": "Which release each update channel gives. The launcher's Updates page and update.ps1 read this file from GitHub's main branch. test = every new release as it comes out (what an install that never picked a channel gets), weekly = a release players have tried for a few days, stable = the one tried longest. fresh = the channel a new install follows, and the release GitHub marks Latest. pulled = releases taken back: an install on one goes to its channel's release even when that is older. big = releases that convert and build the whole game again: the launcher asks before an update that passes one. An empty tag = the same as the next faster channel (stable -> weekly -> test).",
   "fresh": "weekly",
   "channels": {
     "stable": { "version": "", "tag": "", "since": "" },
     "weekly": { "version": "", "tag": "", "since": "" },
-    "test": { "version": "v0.1.271", "tag": "v0.1.271", "since": "2026-12-21" }
+    "test": { "version": "v0.1.272", "tag": "v0.1.272", "since": "2026-12-21" }
   },
-  "pulled": []
+  "pulled": [],
+  "big": []
 }

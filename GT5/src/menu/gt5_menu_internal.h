@@ -46,8 +46,6 @@ struct Ui {
     int  focus_row = -1;            // ... or on this row of a map screen
     bool popup_was_open = false;
     bool keyboard_last = true;      // the last input was keys or the pad (not the mouse)
-    char help_key[64] = "";         // the setting whose help is shown
-    char help_text[640] = "";       // or this text (map screens)
     bool zh = false;
     const gt5_lang_table* lang = nullptr;   // a translation of the English texts (Spanish, ...), or none
     float scale = 1.0f;             // the size of everything in the window's pixels: 1 = 100 % scaling, Normal size

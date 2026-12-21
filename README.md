@@ -133,14 +133,14 @@ installer. This repository and RecompLauncher are the only official places to ge
 - **Ask:** the [Workshop Discord](https://discord.gg/9cVPS7r5Ha) (#gt5-help) or the
   [discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions).
 - **Report a problem:** the [problem form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
-  with the `.zip` from launcher > **Help** > **Save logs for a report** (your user name and folders are taken
+  with the `.zip` from launcher > **Help** > **Save report** (your user name and folders are taken
   out of it).
 
 ## Contents
 
 - **Start here:** [What this is](#what-this-is) · [What you need](#what-you-need) · [Install](#install) · [Help](#help) · [The launcher](#launcher) · [Updating](#updating) · [Feedback](#feedback) · [FAQ](#faq)
 - **Before you install:** [Will it run on my PC?](docs/WILL-IT-RUN.md) · [Is it safe?](docs/SAFETY.md) · [Game versions, mods, wheels and pads](docs/COMPATIBILITY.md) · [Where it is going](docs/ROADMAP.md)
-- **Pages:** [The launcher](docs/LAUNCHER.md) · [Updating](docs/UPDATING.md) · [Controls and steering wheels](docs/CONTROLS.md) · [LAN play, online parties and ghost laps](docs/LAN.md) · [Questions and answers](docs/FAQ.md) · [Linux and the Steam Deck](docs/LINUX.md) · [Game versions, game updates and DLC](docs/GAME-VERSIONS.md) · [Mods and saves](docs/MODS-AND-SAVES.md) · [Requirements and setup by hand](docs/SETUP.md) · [Switches](docs/SETTINGS.md) · [What needs a tester](docs/TESTING.md)
+- **Pages:** [The launcher](docs/LAUNCHER.md) · [Updating](docs/UPDATING.md) · [Controls and steering wheels](docs/CONTROLS.md) · [LAN play, online parties and ghost laps](docs/LAN.md) · [Questions and answers](docs/FAQ.md) · [Linux and the Steam Deck](docs/LINUX.md) · [Game versions, game updates and DLC](docs/GAME-VERSIONS.md) · [Mods and saves](docs/MODS-AND-SAVES.md) · [Requirements and setup by hand](docs/SETUP.md) · [Switches](docs/SETTINGS.md) · [Untested parts](docs/TESTING.md)
 - **More:** [Status](STATUS.md) · [Changelog](CHANGELOG.md) · [Version history](VERSIONS.md) · [Modding guide](MODDING.md) · [Contributing](CONTRIBUTING.md)
 - **About:** [What this repository contains](#repo-contents) · [Modding](#modding) · [Credits](#credits) · [License](#license)
 
@@ -172,7 +172,7 @@ own menu: **F1**, or hold **Select + Start** on a controller. The launcher and t
 Spanish, Portuguese (Brazil), French, Italian, German and Chinese. What each page has:
 [The launcher](docs/LAUNCHER.md).
 
-<a id="launcher-sofa"></a>**Basics, search, controller and big screen:** the launcher can be used with a
+<a id="launcher-sofa"></a>**Search, controller and big screen:** the launcher can be used with a
 controller or the keyboard alone, and has a big-screen layout for a TV
 ([more](docs/LAUNCHER.md#launcher-sofa)).
 
@@ -222,13 +222,13 @@ Launcher > **Controls** > **Keyboard keys**, or `PS3_KEYS`: [Your own keys](docs
 
 ### Mouse steering
 
-*Steer with the mouse* on the launcher's Controls page: [Mouse steering](docs/CONTROLS.md#mouse-steering).
+*Mouse steering* on the launcher's Controls page: [Mouse steering](docs/CONTROLS.md#mouse-steering).
 
 <a id="stick-steering"></a>
 
 ### Stick steering without delay
 
-*Steer with the stick, without delay* on the launcher's Controls page: [Stick steering](docs/CONTROLS.md#stick-steering).
+*Direct stick steering* on the launcher's Controls page: [Stick steering](docs/CONTROLS.md#stick-steering).
 
 ### DualSense: tilt steering and trigger resistance
 
@@ -266,7 +266,7 @@ Send a car from your garage to a friend the same way: [Cars for friends](docs/LA
 **Playable.** Most of the game's modes work. The picture above is the development PC; what players got on
 other processors is in [Will it run on my PC?](docs/WILL-IT-RUN.md). [STATUS.md](STATUS.md) has what works on each release of the
 game, what doesn't and the known problems; [CHANGELOG.md](CHANGELOG.md) has every change with dates.
-[What needs a tester](docs/TESTING.md) lists the settings nobody has tried in a race yet. Releases are also
+[Untested parts](docs/TESTING.md) lists the settings nobody has tried in a race yet. Releases are also
 posted in [Announcements](https://github.com/MormonFTP-hub/gt5-recomp/discussions/categories/announcements).
 
 <a id="feedback"></a>
@@ -283,7 +283,7 @@ Every report helps, good or bad, especially from laptops, integrated graphics an
 | Share results or ask for help | [Discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions/1) |
 | Chat | [The Workshop Discord](https://discord.gg/9cVPS7r5Ha): #gt5-help, #gt5-test-reports, #gt5-chat (**mormonftp** there) |
 
-To attach your logs, use launcher > **Help** > **Save logs for a report**: it makes a `.zip` on the desktop
+To attach your logs, use launcher > **Help** > **Save report**: it makes a `.zip` on the desktop
 that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 
 <a id="faq"></a>
@@ -336,7 +336,7 @@ Every answer in full: [Questions and answers](docs/FAQ.md). Where the longer ans
 - <a id="head-tracking"></a>**Head tracking:** OpenTrack, TrackIR, a webcam or a phone, in the cockpit view ([more](docs/FAQ.md#head-tracking)).
 - <a id="free-camera"></a>**Free camera:** **F6** in a race or replay ([more](docs/FAQ.md#free-camera)).
 - <a id="autopilot"></a>**Autopilot:** the game's AI drives your car ([more](docs/FAQ.md#autopilot)).
-- <a id="hide-hud"></a>**Hide the HUD:** **F7** ([more](docs/FAQ.md#hide-hud)).
+- <a id="hide-hud"></a>**Hide HUD:** **F7** ([more](docs/FAQ.md#hide-hud)).
 - <a id="screenshots"></a>**Screenshots:** **F8** ([more](docs/FAQ.md#screenshots)).
 - <a id="replay-video"></a>**A replay as a video:** a key that records the window ([more](docs/FAQ.md#replay-video)).
 - <a id="discord"></a>**Discord:** the game on your Discord profile ([more](docs/FAQ.md#discord)).
@@ -344,7 +344,7 @@ Every answer in full: [Questions and answers](docs/FAQ.md). Where the longer ans
 - <a id="race-displays"></a>**Race displays:** pedals and steering, lap time difference, radar ([more](docs/FAQ.md#race-displays)).
 - <a id="colour-look"></a>**Colour look:** Vivid, Warm, Cool, Soft, Black and white, Old-console picture ([more](docs/FAQ.md#colour-look)).
 - <a id="own-music"></a>**Your own music:** a folder of your files in races and menus ([more](docs/FAQ.md#own-music)).
-- <a id="surround"></a>**5.1 and 7.1 sound:** launcher > **Game** > **Sound** > **Speakers** ([more](docs/FAQ.md#surround)).
+- <a id="surround"></a>**5.1 and 7.1 sound:** launcher > **Game** > **Speakers** ([more](docs/FAQ.md#surround)).
 - <a id="sound-gaps"></a>**Sound gaps on a busy processor:** three switches to try ([more](docs/FAQ.md#sound-gaps)).
 - <a id="photo-export"></a>**Photo Mode pictures:** saved in the `photos` folder ([more](docs/FAQ.md#photo-export)).
 - <a id="slow-pc"></a>**A slow PC or laptop:** the launcher's **Detail** page ([more](docs/FAQ.md#slow-pc)).
@@ -415,7 +415,7 @@ up to 2.17: [Game updates](docs/GAME-VERSIONS.md#game-updates).
 
 ### Game mods (the GT5 Master Mod)
 
-Launcher > **Mods** > **GT5 Master Mod** > **Install it**: [Game mods](docs/GAME-VERSIONS.md#game-mods).
+Launcher > **Mods** > **GT5 Master Mod** > **Install**: [Game mods](docs/GAME-VERSIONS.md#game-mods).
 
 <a id="dlc"></a>
 

@@ -70,16 +70,12 @@ def check_registry(reg):
             need(prev == (t["en"], t.get("zh")), "%s: launcher text %s has two different wordings" % (where, t["t"]))
 
     for name, page in reg.get("page", {}).items():
-        for part in ("title", "intro", "more"):
+        for part in ("title",):
             if part in page:
                 text("page %s %s" % (name, part), page[part])
-        for g, grp in page.get("group", {}).items():
-            text("page %s group %s title" % (name, g), grp.get("title"))
-            need(grp["title"].get("t"), "page %s group %s: its title needs t (the launcher's text key)" % (name, g))
-            need(isinstance(grp.get("fold", False), bool), "page %s group %s: fold is true or false" % (name, g))
-            if "help" in grp:
-                text("page %s group %s help" % (name, g), grp["help"])
-                need(grp["help"].get("t"), "page %s group %s: its help needs t (the launcher's text key)" % (name, g))
+        if "more" in page:
+            need(page["more"] in [s.get("key") for s in reg.get("setting", []) if s.get("launcher", {}).get("page") == name],
+                 "page %s: more is the key of one of its rows (the first one under More)" % name)
     for s in reg.get("setting", []):
         k = s.get("key", "?")
         need(KEY_RE.match(k), "%s: not a switch name (CAPITALS_WITH_UNDERSCORES)" % k)
@@ -91,7 +87,7 @@ def check_registry(reg):
         need(s.get("visibility") in VISIBILITY, "%s: visibility must be one of %s" % (k, sorted(VISIBILITY)))
         need(s.get("renderers") in RENDERERS, "%s: renderers must be one of %s" % (k, sorted(RENDERERS)))
         if s["visibility"] == "player":
-            need("label" in s and "help" in s, "%s: a player's switch needs label and help" % k)
+            need("label" in s, "%s: a player's switch needs a label" % k)
         for part in ("label", "help"):
             if part in s:
                 text(k + " " + part, s[part])
@@ -132,25 +128,6 @@ def check_registry(reg):
             s = setting(reg, key)
             need(s and "menu" in s, "menu_array %s: %s is not a [[setting]] with a [setting.menu]" % (a["name"], key))
         need(a["kind"] == "rows" or len(a["keys"]) == 1, "menu_array %s: a row has one key" % a["name"])
-    for name in reg.get("page", {}):
-        page_groups(reg, name)   # raises when a group's rows are not on the page, out of order or overlap
-
-
-def page_groups(reg, page):
-    """A page's boxes ([page.NAME.group.X]: title, first, last; fold = true: a box the player opens and closes, with an
-    optional help line under its title): {first key: (title, last key, X, the group)}. Each runs from its first row to
-    its last in the page's order; boxes do not overlap."""
-    keys = [s["key"] for s in page_settings(reg, page)]
-    out, spans = {}, []
-    for g, grp in reg["page"][page].get("group", {}).items():
-        a, b = grp.get("first"), grp.get("last")
-        need(a in keys and b in keys, "page %s group %s: first and last must be rows of the page" % (page, g))
-        i, j = keys.index(a), keys.index(b)
-        need(i <= j, "page %s group %s: its first row comes after its last" % (page, g))
-        need(all(j2 < i or i2 > j for i2, j2 in spans), "page %s group %s: overlaps another group" % (page, g))
-        spans.append((i, j))
-        out[a] = (grp["title"], b, g, grp)
-    return out
 
 
 def setting(reg, key):
@@ -208,12 +185,7 @@ def launcher_texts(reg, page, indent):
         else:
             out.append(indent + head + lit(t["en"]) + ",")
             out.append(" " * (len(indent) + len(head)) + lit(t.get("zh") or "") + " } },")
-    pg = reg["page"][page]
-    for part in ("title", "intro", "more"):
-        emit(pg.get(part))
-    for grp in pg.get("group", {}).values():
-        emit(grp["title"])
-        emit(grp.get("help"))
+    emit(reg["page"][page].get("title"))
     for s in page_settings(reg, page):
         emit(s.get("label"))
         emit(s.get("help"))
@@ -238,16 +210,10 @@ def launcher_choice(c):
 
 
 def launcher_rows(reg, page, indent):
-    out, boxes, box_last, fold = [], page_groups(reg, page), None, False
+    out, more = [], reg["page"][page].get("more")
     for s in page_settings(reg, page):
-        if s["key"] in boxes:   # a box's rows: BeginBox before its first, EndBox after its last (the launcher's [box])
-            title, box_last, gname, grp = boxes[s["key"]]
-            fold = bool(grp.get("fold"))
-            if fold:            # [fold] closed until the player opens it (BeginFold / EndFold)
-                help_ = "T.Get(%s)" % lit(grp["help"]["t"]) if grp.get("help") else "null"
-                out.append(indent + "y = BeginFold(p, T.Get(%s), %s, %s, y);" % (lit(title["t"]), help_, lit(gname)))
-            else:
-                out.append(indent + "y = BeginBox(p, T.Get(%s), y);" % lit(title["t"]))
+        if s["key"] == more:   # the page's More switch: this row and the ones after it (the launcher's [more])
+            out.append(indent + "y = BeginMore(p, %s, y);" % lit(page))
         L = s["launcher"]
         y = "y + %d" % L["gap"] if L.get("gap") else "y"
         label, help_ = lit(s["label"]["t"]), lit(s["help"]["t"]) if s.get("help", {}).get("t") else "null"
@@ -268,9 +234,8 @@ def launcher_rows(reg, page, indent):
             raise RegistryError("%s: the launcher generator has no %s rows yet" % (s["key"], s["type"]))
         if L.get("after"):
             out.append(indent + L["after"])
-        if s["key"] == box_last:
-            out.append(indent + ("y = EndFold(p, y);" if fold else "y = EndBox(p, y);"))
-            box_last, fold = None, False
+    if more:
+        out.append(indent + "y = EndMore(p, y);")
     return out
 
 
@@ -314,7 +279,7 @@ def menu_def(reg, s, indent):
     lines = ["%s, %s, %s, GT5_PAGE_%s, 0, %s," % (lit(s["key"]), t, apply_, m["page"].upper(), lit(s["default"])),
              "%s, %s," % (lit(s["label"]["en"]), c_lit(s["label"].get("zh")))]
     h = s.get("help")
-    lines += ["%s," % c_lit(h["en"]), "%s," % c_lit(h.get("zh"))] if h else ["NULL, NULL,"]
+    lines += ["%s," % c_lit(h["en"]), "%s," % c_lit(h.get("zh"))] if h else ["NULL,", "NULL,"]
     if s["type"] == "bool":
         lines.append('%s, "", 0, 0, 0, 0, NULL, NULL, 0' % lit(s["on_value"]))
     elif s["type"] == "choice":
@@ -457,7 +422,7 @@ def readme_rows(reg):
         if "menu" in s:
             where.append("F1: %s" % s["menu"]["page"].capitalize())
         when = "" if s["apply"] == "live" else " From the next start."
-        out.append("| `%s` | %s%s (%s) |" % (name, s["help"]["en"], when, "; ".join(where)))
+        out.append("| `%s` | %s%s (%s) |" % (name, (s.get("help") or s["label"])["en"], when, "; ".join(where)))
     return out
 
 
@@ -470,12 +435,7 @@ def strings_list(reg):
             seen.add(t["en"])
             out.append("# %s\n%s\t" % (where, t["en"]))
     for name, page in reg.get("page", {}).items():
-        for part in ("title", "intro", "more"):
-            add(page.get(part), "launcher %s" % (page.get(part) or {}).get("t"))
-        for grp in page.get("group", {}).values():
-            add(grp["title"], "launcher %s" % grp["title"]["t"])
-            if grp.get("help"):
-                add(grp["help"], "launcher %s" % grp["help"]["t"])
+        add(page.get("title"), "launcher %s" % (page.get("title") or {}).get("t"))
     for s in reg.get("setting", []):
         add(s.get("label"), s["key"] + " label")
         add(s.get("help"), s["key"] + " help")

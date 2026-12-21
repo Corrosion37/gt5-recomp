@@ -66,7 +66,7 @@ each one does: [It's slow on my PC](FAQ.md#slow-pc).
 | Your processor | Start with |
 |---|---|
 | 4 cores, or a laptop | **Very light** (720p and the game's own 30 frames a second), Cars in a race 8 |
-| 6 cores without extra threads (such as i5-9400F, i5-8400) | **Light**, or Car detail at 50 % and Cars cast no shadows |
+| 6 cores without extra threads (such as i5-9400F, i5-8400) | **Light**, or Car detail at 50 % and No car shadows |
 | 6 cores with 12 threads, older (Ryzen 5 3600, Intel 10th and 11th generation) | **Lighter**, Car detail at 50 % |
 | Recent 6 or 8 cores (Ryzen 5000 and later, Intel 12th generation and later) | **Original**; Car detail at 50 % if full grids dip |
 
@@ -74,7 +74,7 @@ each one does: [It's slow on my PC](FAQ.md#slow-pc).
 it back when it can. **Frame rate: 30 fps** runs the game at its own half rate at full speed: a steady 30
 instead of a rate that swings between 30 and 60.
 
-The launcher's **Find my best settings** button (Detail page, since v0.1.248) suggests a step from your
+The launcher's **Suggest settings** button (Detail page, since v0.1.248) suggests a step from your
 processor, graphics card and screen, and later from the numbers of your last drive. It is new and has been
 tried on few PCs: check what it suggests before you press **Apply**.
 
@@ -94,7 +94,7 @@ changes nothing, needs no administrator rights and does not use the internet.
 powershell -ExecutionPolicy Bypass -File check-my-pc.ps1
 ```
 
-It compares your PC with the table above, using the same rules as the launcher's **Find my best settings**. A
+It compares your PC with the table above, using the same rules as the launcher's **Suggest settings**. A
 processor it doesn't know is judged by its clock speed, which is only a rough guess.
 
 This is not the same as `pc-check.ps1`, which tests whether a processor calculates correctly under load

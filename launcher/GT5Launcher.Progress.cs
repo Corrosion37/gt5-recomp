@@ -77,7 +77,7 @@ namespace Gt5Launcher
             y += 28;
             Controls.Add(new Label { Text = T.Get("pg.medals"), Font = Look.F(10f, FontStyle.Bold), AutoSize = true, Location = new Point(x, y) });
             Controls.Add(new Label { Text = T.Get("tro.title"), Font = Look.F(10f, FontStyle.Bold), AutoSize = true, Location = new Point(x + 545, y) });
-            hidden = new CheckBox { Text = T.Get("pg.hidden.show"), AutoSize = true, ForeColor = Look.Text, Location = new Point(x + 820, y - 2) };
+            hidden = new DarkCheck { Text = T.Get("pg.hidden.show"), AutoSize = true, ForeColor = Look.Text, Location = new Point(x + 820, y - 2) };
             hidden.CheckedChanged += delegate { FillTrophies(); };
             Controls.Add(hidden);
             y += 26;

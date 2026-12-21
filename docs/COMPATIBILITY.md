@@ -31,7 +31,7 @@ Master Mod are added from the launcher.
   DLC). Other editions: not tried.
 - **Features by copy:** a few of the port's features change the game's code in known places, so they are only on
   some copies: [STATUS.md](../STATUS.md#releases) has the table, and the launcher's **Help** > **Game version and
-  DLC** > **What this version has...** lists them for your copy.
+  DLC** > **Features...** lists them for your copy.
 - **Saves** from a PS3 or from RPCS3 can be copied over ([saves](FAQ.md#saves)). A save from 2.11 doesn't work on
   1.00: the game says so since v0.1.226.
 
@@ -63,11 +63,11 @@ the game's menu: **F1** > **Controls**. Settings and fixes for each problem: [St
 
 | Wheel | State | Notes |
 |---|---|---|
-| Logitech G29 | Works | +, -, the red dial and Enter reach the game with **Wheel the game sees: Driving Force GT** (v0.1.225, confirmed). |
+| Logitech G29 | Works | +, -, the red dial and Enter reach the game with **Wheel model: Driving Force GT** (v0.1.225, confirmed). |
 | Logitech G923 | Works | The clutch fix of v0.1.132 confirmed. The same Driving Force GT setting for its buttons. |
 | Logitech Driving Force Pro | Works | Without a clutch pedal the brake acted as the clutch; fixed in v0.1.118. |
 | Logitech G27-class pedals on their own USB | Works with a setting | Pedals and buttons on separate devices: F1 > Controls (since v0.1.113). |
-| Thrustmaster T-GT | Works | Force feedback strength fixed in v0.1.138 ("50 % feels really good"). |
+| Thrustmaster T-GT | Works | Force feedback fixed in v0.1.138 ("50 % feels really good"). |
 | MOZA R16, MOZA R5 | Works | Force feedback on the R16. The R5 needed a settings line at first. |
 | PXN VD4 with an ODDOR shifter on its own USB | Works | Shifter on its own USB since v0.1.199 (confirmed). |
 | Paddles or a sequential shifter on their own USB | Works | Since v0.1.212 ([#120](https://github.com/MormonFTP-hub/gt5-recomp/issues/120), confirmed). |

@@ -55,16 +55,16 @@ stop() { echo; echo "${R}setup stopped: $1${N}"; exit 1; }
 have() { command -v "$1" > /dev/null 2>&1; }
 
 [ -f "$GT5/scripts/relift.sh" ] && [ -f "$GT5/linux/CMakeLists.txt" ] ||
-    stop "run this from the gt5-recomp folder (the one with setup.sh, README.md and the GT5 folder)."
-[ "$(uname -s)" = Linux ] || stop "this is the Linux setup. On Windows use setup.ps1 (or GT5-Installer.bat)."
-case "$(uname -m)" in x86_64|amd64) ;; *) stop "only x86-64 PCs are supported so far (this is $(uname -m))." ;; esac
+    stop "run this in the gt5-recomp folder."
+[ "$(uname -s)" = Linux ] || stop "this is the Linux setup. On Windows use GT5-Installer.bat."
+case "$(uname -m)" in x86_64|amd64) ;; *) stop "x86-64 only (this is $(uname -m))." ;; esac
 # --deck / --deck off: "export GT5_PRESET=deck" in GT5/settings.sh, or out of it again; the file's other lines stay.
 # play.sh then starts with the Steam Deck settings (its deck block) without the word deck in Steam's launch options.
 if [ -n "$DECK" ]; then
-    case "$DECK" in on|off) ;; *) stop "--deck takes on or off (nothing means on)." ;; esac
+    case "$DECK" in on|off) ;; *) stop "--deck takes on or off." ;; esac
     f="$GT5/settings.sh"
     if [ "$DECK" = off ] && ! grep -qs '^[[:space:]]*export[[:space:]][[:space:]]*GT5_PRESET=' "$f"; then
-        echo "The Steam Deck settings were not on in GT5/settings.sh: nothing to change."
+        echo "Steam Deck settings are already off."
         exit 0
     fi
     { [ -f "$f" ] && grep -v '^[[:space:]]*export[[:space:]][[:space:]]*GT5_PRESET=' "$f"; } > "$f.new"
@@ -74,15 +74,14 @@ if [ -n "$DECK" ]; then
     fi
     mv -f "$f.new" "$f" || stop "GT5/settings.sh could not be written."
     if [ "$DECK" = off ]; then
-        echo "The Steam Deck settings are off (GT5/settings.sh). The game starts with its usual settings again."
+        echo "Steam Deck settings: off"
         exit 0
     fi
-    echo "${G}The Steam Deck settings are on${N} (GT5/settings.sh: export GT5_PRESET=deck): 1280x800, 30 frames a second"
-    echo "at the game's normal speed, and the Detail step Very light. Start the game as before (bash GT5/play.sh, or Steam)."
+    echo "${G}Steam Deck settings: on${N} (1280x800, 30 fps, Detail: Very light)"
     grep -qs '^GT5_LINUX_DETAIL:[A-Z]*=ON' "$GT5/build-linux/CMakeCache.txt" ||
-        echo "Its car, track and shadow settings need a build with them: GT5_LINUX_FULL=1 bash setup.sh"
-    echo "On the Deck: refresh rate 60 Hz (60 or 90 on the OLED model), frame limit off. Gyro steering and the"
-    echo "trackpads are set in Steam Input (LINUX.md, Steam Deck). Off again: bash setup.sh --deck off"
+        echo "Detail settings need another build: bash setup.sh"
+    echo "On the Deck: 60 Hz, frame limit off (OLED: 60 or 90 Hz). More: LINUX.md, Steam Deck"
+    echo "Off: bash setup.sh --deck off"
     exit 0
 fi
 # The processor the game code is built for (GT5_CPU in GT5/linux/CMakeLists.txt), from the flags the kernel lists
@@ -95,17 +94,16 @@ elif cpu_has avx2 fma bmi1 bmi2 movbe abm popcnt; then CPU_LEVEL=avx2
 elif cpu_has avx fma popcnt; then CPU_LEVEL=avx-fma
 elif cpu_has avx popcnt; then CPU_LEVEL=avx
 elif cpu_has sse4_2 popcnt; then CPU_LEVEL=sse42
-else stop "this CPU is too old for the game: it needs SSE4.2 (Intel 2008 / AMD 2011 and later)."
+else stop "this processor is too old (no SSE4.2)."
 fi
 # SteamOS (Steam Deck): its system files are read-only and every update resets them, so the build tools
 # can't be installed there. Inside a distrobox (an Ubuntu container) /etc/os-release is Ubuntu's.
 if grep -qs '^ID=steamos' /etc/os-release; then
-    echo "This is SteamOS: its system files are read-only, so build GT5 inside a distrobox (part of SteamOS"
-    echo "3.5 and later). In desktop mode, in Konsole:"
+    echo "SteamOS: build in a distrobox (SteamOS 3.5 or later). Desktop mode, Konsole:"
     echo "  distrobox create --name gt5 --image ubuntu:24.04"
     echo "  distrobox enter gt5"
     echo "  cd \"$BASE\" && bash setup.sh --install-deps"
-    echo "README.md, Steam Deck, has the rest (adding the game to Steam)."
+    echo "More: LINUX.md, Steam Deck"
     exit 1
 fi
 echo "== GT5 Recomp setup (Linux) in $BASE"
@@ -128,7 +126,7 @@ elif have zypper; then
     PKGS="git python3 clang lld cmake ninja pkg-config libSDL2-devel vulkan-headers libvulkan1 glslang-devel ffmpeg-7-libavcodec-devel"
 fi
 if [ "$INSTALL" = 1 ]; then
-    [ -n "$PM" ] || stop "no apt, dnf, pacman or zypper here: install the tools listed below by hand."
+    [ -n "$PM" ] || stop "no apt, dnf, pacman or zypper. Install the tools below by hand."
     echo "  installing: $PKGS"
     $PM $PKGS || stop "installing the packages failed (see above)."
 fi
@@ -154,14 +152,14 @@ if [ "$missing_tools" = 1 ]; then
         echo "  $PM $PKGS"
         echo "or run: bash setup.sh --install-deps"
     else
-        echo "Install them with your distribution's package manager (development packages of SDL2, Vulkan,"
-        echo "glslang and FFmpeg's libavcodec, plus git, python3, clang, cmake and ninja)."
+        echo "Install: git, python3, clang, cmake, ninja, and the development packages of SDL2, Vulkan,"
+        echo "glslang and libavcodec."
     fi
     stop "tools missing (see above)."
 fi
 if have vulkaninfo; then
     vulkaninfo --summary 2> /dev/null | grep -q "deviceName" && ok "a Vulkan graphics driver" ||
-        echo "            ${Y}vulkaninfo found no Vulkan device: install your graphics card's Vulkan driver (Mesa for AMD/Intel, the NVIDIA driver).${N}"
+        echo "            ${Y}No Vulkan device. Install the Vulkan driver (Mesa for AMD/Intel, NVIDIA's for NVIDIA).${N}"
 fi
 
 # ---- ps3recomp at this version's base commit, plus this version's patch (what update.ps1 does) ----------
@@ -171,7 +169,7 @@ NEWBASE="$(tr -d '\r\n ' < "$GT5/patches/ps3recomp-base.txt")"
 if [ ! -d "$RC/.git" ]; then
     # No line-ending conversion: the patch matches the files as stored upstream.
     git clone --quiet --config core.autocrlf=false https://github.com/sp00nznet/ps3recomp.git "$RC" ||
-        stop "couldn't clone ps3recomp (is the internet reachable?)"
+        stop "couldn't download ps3recomp. Check the internet connection."
 fi
 OLDPATCH="$STATE/applied.patch"
 OLDBASE="$(cat "$STATE/applied-base.txt" 2> /dev/null | tr -d '\r\n ')"
@@ -188,7 +186,7 @@ else
         mkdir -p "$BASE/backups"
         own="$BASE/backups/ps3recomp-changes-$(date +%Y-%m-%d_%H%M).patch"
         git -C "$RC" add -A && git -C "$RC" diff --cached --binary > "$own" && git -C "$RC" reset --quiet
-        echo "            ${Y}ps3recomp had changes besides the patch (your own edits?). Saved in backups/$(basename "$own").${N}"
+        echo "            ${Y}Your edits to ps3recomp are saved in backups/$(basename "$own").${N}"
     fi
     # 2. The ps3recomp commit this version's patch was made against.
     git -C "$RC" cat-file -e "$NEWBASE^{commit}" 2> /dev/null || git -C "$RC" fetch --quiet origin "$NEWBASE"
@@ -217,7 +215,7 @@ ok "Python environment and packages"
 
 # ---- Your game files -----------------------------------------------------------------------------------
 echo
-echo "Your files (see Linux in README.md for where each comes from):"
+echo "Your files:"
 mkdir -p "$GT5/input" "$GT5/vfs"
 ELF="$GT5/input/EBOOT.elf"
 # The game's executable is locked as it comes on the disc (EBOOT.BIN). The port's own tool unlocks it
@@ -239,12 +237,12 @@ if [ -n "$LOCKED" ] && [ ! -f "$ELF" ]; then
     fi
 fi
 if [ ! -f "$ELF" ]; then
-    todo "GT5/input/EBOOT.elf (your game's executable)" "Copy your disc's PS3_GAME folder to GT5/vfs (so that GT5/vfs/PS3_GAME/USRDIR/EBOOT.BIN exists) and run setup again: it unlocks the executable by itself."
+    todo "GT5/input/EBOOT.elf (your game's executable)" "Copy your disc's PS3_GAME folder to GT5/vfs, then run setup again."
 else
     magic="$(head -c 4 "$ELF" | od -An -tx1 | tr -d ' \n')"
     sha1="$(sha1sum "$ELF" | cut -d' ' -f1 | tr a-f A-F)"
     if [ "$magic" != "7f454c46" ]; then
-        todo "a valid GT5/input/EBOOT.elf" "This file isn't a PS3 executable. Delete it and run setup again: it is made from your disc's PS3_GAME/USRDIR/EBOOT.BIN."
+        todo "a valid GT5/input/EBOOT.elf" "Not a PS3 executable. Delete it, then run setup again."
     else
         case "$sha1" in
             1535B865EC7DD58E7704B378B8621532ECF844E1) ok "GT5/input/EBOOT.elf: Europe BCES00569, version 01.00 (the tested one)" ;;
@@ -255,8 +253,8 @@ else
             306F86C62B9F03041C903BE96AC59E5C3F130452) ok "GT5/input/EBOOT.elf: Europe BCES00569, update 2.17 (tested; needs the update's data in GT5/hdd0, README: Game updates)" ;;
             *) ok "GT5/input/EBOOT.elf (SHA-1 $sha1)"
                installed="$("$PY" "$GT5/scripts/game_version.py" show 2> /dev/null | sed -n 's/^version: *//p')"
-               if [ -n "$installed" ] && [ "$installed" != 1.00 ]; then echo "            GT5/hdd0 has the data of game update $installed."
-               else echo "            ${Y}Not one tried yet. Another disc version may well work: please report how it goes.${N}"; fi ;;
+               if [ -n "$installed" ] && [ "$installed" != 1.00 ]; then echo "            GT5/hdd0: game update $installed"
+               else echo "            ${Y}Untested version.${N}"; fi ;;
         esac
     fi
 fi
@@ -269,51 +267,61 @@ if [ -d "$GAME/USRDIR" ]; then
             whole="${first%.66600}"
             parts=(); i=0
             while [ -f "$(printf '%s.666%02d' "$whole" "$i")" ]; do parts+=("$(printf '%s.666%02d' "$whole" "$i")"); i=$((i + 1)); done
-            echo "            joining ${whole#$GAME/} from ${#parts[@]} pieces (a few minutes)..."
+            echo "            joining ${whole#$GAME/} from ${#parts[@]} pieces..."
             if cat "${parts[@]}" > "$whole.joining" && mv -f "$whole.joining" "$whole"; then
                 rm -f "${parts[@]}"
             else
-                rm -f "$whole.joining"; echo "            ${Y}couldn't join them (disk full?). Copy the whole file from your dump instead.${N}"
+                rm -f "$whole.joining"; echo "            ${Y}couldn't join them. Check the free space, or copy the whole file.${N}"
             fi
         done < <(find "$GAME" -type f -name '*.66600' 2> /dev/null)
         if [ -f "$GAME/USRDIR/GT.VOL" ]; then ok "GT5/vfs/PS3_GAME (your disc's game data)"
-        else todo "GT5/vfs/PS3_GAME/USRDIR/GT.VOL (the game's data, about 12 GB)" "Copy it from PS3_GAME/USRDIR in your disc dump (or its pieces GT.VOL.66600, .66601, ...: they're joined automatically)."
+        else todo "GT5/vfs/PS3_GAME/USRDIR/GT.VOL (the game's data, about 12 GB)" "Copy it from PS3_GAME/USRDIR on your disc (or its pieces GT.VOL.66600, .66601, ...)."
         fi
     else
-        todo "GT5/vfs/PS3_GAME/PARAM.SFO" "Copy the whole PS3_GAME folder from your disc, including PARAM.SFO."
+        todo "GT5/vfs/PS3_GAME/PARAM.SFO" "Copy it from PS3_GAME on your disc."
     fi
 elif [ -d "$GAME/PS3_GAME/USRDIR" ]; then
-    todo "GT5/vfs/PS3_GAME at the right level" "It's one folder too deep: move the contents of GT5/vfs/PS3_GAME/PS3_GAME up into GT5/vfs/PS3_GAME."
+    todo "GT5/vfs/PS3_GAME at the right level" "One folder too deep. Move GT5/vfs/PS3_GAME/PS3_GAME up to GT5/vfs."
 else
-    todo "GT5/vfs/PS3_GAME (your disc's game data, about 17 GB)" "Copy the PS3_GAME folder from your disc dump to GT5/vfs, so that GT5/vfs/PS3_GAME/USRDIR exists."
+    todo "GT5/vfs/PS3_GAME (your disc's game data, about 17 GB)" "Copy your disc's PS3_GAME folder to GT5/vfs."
 fi
 
 # The PS3's system software (GT5/dev_flash) is not needed: the game never reads it.
 
 echo
 if [ "$TODO" -gt 0 ]; then
-    echo "${Y}$TODO thing(s) still to do (marked [missing] above). Sort them out, then run setup.sh again.${N}"
+    echo "${Y}$TODO missing (see above). Fix that, then run setup.sh again.${N}"
     exit 1
 fi
 # ---- The game's version and the Master Mod (--game-version, --master-mod, --remove-mod) -------------------
 # Without one of them this only makes GT5/input/EBOOT.elf match update data that was copied into GT5/hdd0 by hand.
 if [ "${#CHANGE[@]}" -gt 0 ]; then
     "$PY" "$GT5/scripts/game_version.py" "${CHANGE[@]}" ||
-        stop "that didn't work (see above). bash setup.sh without it builds the game as it is now."
+        stop "the game version wasn't changed (see above). To build the current one: bash setup.sh"
     echo
 else
-    "$PY" "$GT5/scripts/game_version.py" exe || stop "the update's data is in GT5/hdd0, but its executable isn't ready (see above)."
+    "$PY" "$GT5/scripts/game_version.py" exe || stop "the game update in GT5/hdd0 isn't complete (see above)."
 fi
-if [ "$NOBUILD" = 1 ]; then echo "${G}Everything is in place. Run setup.sh without --no-build to build the game.${N}"; exit 0; fi
+if [ "$NOBUILD" = 1 ]; then echo "${G}Ready to build. Run setup.sh without --no-build.${N}"; exit 0; fi
 
 # ---- Generate the game code (only when it's missing or out of date), then build ---------------------------
 cd "$GT5" || exit 1
 if ! "$PY" scripts/lift_stamp.py --check > /dev/null 2>&1 || [ ! -f generated/ppu_recomp.h ]; then
-    echo "Generating the game code from your EBOOT.elf (about 10 to 20 minutes)..."
+    # An update that converts and builds the whole game again (a game built here before; not a change of its version).
+    if [ -f analysis/lift_stamp.txt ] && [ -x build-linux/gt5 ] && [ "${#CHANGE[@]}" -eq 0 ]; then
+        mins="$("$PY" scripts/update_estimate.py big --always 1 2> /dev/null | sed -n 's/^GT5_BIG \([0-9]*\).*/\1/p')"
+        echo
+        echo "This is a big update"
+        echo "The part that turns your PS3 game into a PC game has changed. Your PC converts and builds the whole game again, like the first install."
+        if [ -n "$mins" ]; then echo "Time: about $mins minutes on this PC"; else echo "Time: as long as the first install"; fi
+        echo "Saves and settings stay. Updates after this one are short again."
+        echo
+    fi
+    echo "Converting the game (10 to 20 minutes)..."
     bash scripts/relift.sh ||
-        stop "generating the game code failed (see above). Please report it with that output: https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml"
+        stop "the game couldn't be converted. Report it with the output above: https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml"
 else
-    echo "The game code is already generated and current."
+    echo "Game code: current"
 fi
 
 # Parallel jobs: one per core, but no more than one per 2 GB of free memory (the biggest files need that).
@@ -322,23 +330,27 @@ JOBS=$(nproc); [ $((mem_gb / 2)) -lt "$JOBS" ] && JOBS=$((mem_gb / 2)); [ "$JOBS
 [ -n "${GT5_JOBS:-}" ] && JOBS="$GT5_JOBS"
 BUILD="$GT5/build-linux"
 NINJA=ninja; have ninja || NINJA=ninja-build
-[ "$CPU_LEVEL" = avx2 ] || echo "Building the game code for this CPU ($CPU_LEVEL: no AVX2, so the game runs more slowly)."
+[ "$CPU_LEVEL" = avx2 ] || echo "Building for this processor ($CPU_LEVEL, no AVX2: slower)"
 # A build folder made for another processor level is set up again (and its game code compiled once more).
 cached_cpu="$(sed -n 's/^GT5_CPU:STRING=//p' "$BUILD/CMakeCache.txt" 2> /dev/null)"
-# GT5_LINUX_FULL=1 bash setup.sh: also the Detail settings and the build-time hooks the Windows build has
-# (GT5_LINUX_DETAIL and GT5_PPU_NATIVE in GT5/linux/CMakeLists.txt; GT5_LINUX_FULL=0 takes them out again). Unset:
-# the build keeps what it had (off on a new one). Not yet tried in a race on Linux, so off unless asked.
+# The Detail settings and the build-time hooks the Windows build has (GT5_LINUX_DETAIL and GT5_PPU_NATIVE in
+# GT5/linux/CMakeLists.txt): built in since 21 Dec 2026. GT5_LINUX_FULL=0 bash setup.sh leaves them out, and that
+# choice is kept (.gt5/linux-full) until GT5_LINUX_FULL=1.
 cached_full="$(sed -n 's/^GT5_PPU_NATIVE:[A-Z]*=//p' "$BUILD/CMakeCache.txt" 2> /dev/null)"
-FULL="${cached_full:-OFF}"
-case "${GT5_LINUX_FULL:-}" in 1|on|ON|yes) FULL=ON ;; 0|off|OFF|no) FULL=OFF ;; esac
-[ "$FULL" = ON ] && echo "Building with the Detail settings and the build-time hooks (GT5_LINUX_FULL)."
+FULL=ON
+[ "$(cat "$STATE/linux-full" 2> /dev/null)" = off ] && FULL=OFF
+case "${GT5_LINUX_FULL:-}" in
+    1|on|ON|yes) FULL=ON; rm -f "$STATE/linux-full" ;;
+    0|off|OFF|no) FULL=OFF; mkdir -p "$STATE" && echo off > "$STATE/linux-full" ;;
+esac
+[ "$FULL" = OFF ] && echo "Building without the Detail settings (GT5_LINUX_FULL=0)"
 if [ ! -f "$BUILD/build.ninja" ] || [ "$cached_cpu" != "$CPU_LEVEL" ] || [ "${cached_full:-OFF}" != "$FULL" ]; then
     cmake -S "$GT5/linux" -B "$BUILD" -G Ninja -DCMAKE_MAKE_PROGRAM="$(command -v $NINJA)" \
           -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DGT5_CPU="$CPU_LEVEL" \
           -DGT5_LINUX_DETAIL="$FULL" -DGT5_PPU_NATIVE="$FULL" ||
         stop "configuring the build failed (see above)."
 fi
-echo "Building GT5/build-linux/gt5 with $JOBS parallel jobs (the first build takes 20 to 60 minutes)..."
+echo "Building with $JOBS jobs (first time: 20 to 60 minutes)..."
 built=1
 for try in 1 2 3 4; do
     if cmake --build "$BUILD" --target gt5 -j "$JOBS" 2>&1 | tee "$BUILD/last_build.log"; [ "${PIPESTATUS[0]}" -eq 0 ]; then
@@ -346,21 +358,21 @@ for try in 1 2 3 4; do
     fi
     # A crashed compile (heavy parallel builds now and then) is simply redone, with fewer jobs.
     JOBS=$(( JOBS / 2 )); [ "$JOBS" -lt 1 ] && JOBS=1
-    echo "${Y}The build stopped. Trying again with $JOBS parallel jobs; it carries on where it stopped...${N}"
+    echo "${Y}The build stopped. Trying again with $JOBS jobs...${N}"
 done
-[ "$built" = 0 ] || stop "the build failed (see above). Please report it with that output: https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml"
+[ "$built" = 0 ] || stop "the build failed. Report it with the output above: https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml"
 echo
-echo "${G}Done! Play with: bash GT5/play.sh${N}"
-echo "Settings (the Windows launcher's pages, in this terminal): bash GT5/play.sh settings"
+echo "${G}Done. Play: bash GT5/play.sh${N}"
+echo "Settings: bash GT5/play.sh settings"
 if [ -n "${CONTAINER_ID:-}" ]; then
     # In a distrobox (the Steam Deck route): how to start it from Steam, where the Deck's controls work.
-    echo "To play from Steam (Game Mode): Add a Non-Steam Game > /usr/bin/distrobox-enter, then set its"
-    echo "launch options to:  -n $CONTAINER_ID -- bash \"$GT5/play.sh\""
+    echo "Steam: Add a Non-Steam Game > /usr/bin/distrobox-enter, launch options:"
+    echo "  -n $CONTAINER_ID -- bash \"$GT5/play.sh\""
     # A Steam Deck (LCD "Jupiter", OLED "Galileo"): the preset with settings for its processor (play.sh deck).
     case "$(cat /sys/devices/virtual/dmi/id/product_name 2> /dev/null)" in
     Jupiter|Galileo)
-        echo "On this Steam Deck, the settings made for it:  -n $CONTAINER_ID -- bash \"$GT5/play.sh\" deck"
-        [ "$FULL" = ON ] || echo "(Its car, track and shadow settings need a build with them: GT5_LINUX_FULL=1 bash setup.sh)"
+        echo "With the Steam Deck settings:  -n $CONTAINER_ID -- bash \"$GT5/play.sh\" deck"
+        [ "$FULL" = ON ] || echo "(Detail settings need another build: bash setup.sh with GT5_LINUX_FULL=1)"
         ;;
     esac
     # The game asks the host to run its busiest threads at a raised priority, the way it does on Windows
@@ -371,6 +383,6 @@ if [ -n "${CONTAINER_ID:-}" ]; then
     # container after a build (the capability is lost when the file is replaced, so re-run it after an
     # update too), lets those calls succeed instead:
     if ! command -v getcap > /dev/null 2>&1 || [ -z "$(getcap "$BUILD/gt5" 2> /dev/null)" ]; then
-        echo "${Y}For full thread-priority scheduling in this container:${N}  sudo setcap cap_sys_nice+ep \"$BUILD/gt5\""
+        echo "${Y}For thread priorities in this container:${N}  sudo setcap cap_sys_nice+ep \"$BUILD/gt5\""
     fi
 fi

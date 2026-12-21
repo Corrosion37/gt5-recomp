@@ -361,9 +361,6 @@
        "value": "0"
       }
      ],
-     "help": {
-      "ui": "shaders_help"
-     },
      "key": "PS3RECOMP_VK_ASYNC_SHADERS",
      "kind": "list",
      "label": {
@@ -389,15 +386,15 @@
      "choices": [
       {
        "label": {
-        "ui": "off"
+        "ui": "on"
        },
        "value": ""
       },
       {
        "label": {
-        "ui": "on"
+        "ui": "off"
        },
-       "value": "1"
+       "value": "0"
       }
      ],
      "help": {
@@ -418,32 +415,6 @@
   {
    "id": "display",
    "items": [
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "DirectX 12",
-        "zh": "DirectX 12"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Vulkan (experimental)",
-        "zh": "Vulkan（实验性）"
-       },
-       "value": "vulkan"
-      }
-     ],
-     "key": "GT5_RENDERER",
-     "kind": "list",
-     "label": {
-      "en": "Renderer",
-      "zh": "渲染器"
-     },
-     "linux": "no",
-     "why": "vulkan"
-    },
     {
      "choices": [
       {
@@ -508,6 +479,459 @@
       "zh": "分辨率"
      },
      "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Standard",
+        "zh": "标准"
+       },
+       "value": "standard"
+      },
+      {
+       "label": {
+        "en": "High",
+        "zh": "高"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Ultra",
+        "zh": "极高"
+       },
+       "value": "ultra"
+      }
+     ],
+     "key": "LD_SHADOWS",
+     "kind": "list",
+     "label": {
+      "en": "Shadows",
+      "zh": "阴影"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "60 fps",
+        "zh": "60 fps"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "30 fps",
+        "zh": "30 fps"
+       },
+       "value": "30"
+      }
+     ],
+     "key": "GT5_SPEED",
+     "kind": "list",
+     "label": {
+      "en": "Frame rate",
+      "zh": "帧率"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "On",
+        "zh": "开"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Only in replays",
+        "zh": "仅回放"
+       },
+       "value": "replay"
+      }
+     ],
+     "key": "LD_FRAMEGEN",
+     "kind": "list",
+     "label": {
+      "en": "Frame generation",
+      "zh": "帧生成"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "On",
+        "zh": "开"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "LD_PRESENT_SYNC",
+     "kind": "list",
+     "label": {
+      "en": "V-sync",
+      "zh": "垂直同步"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Default",
+        "zh": "默认"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "1280 x 720"
+       },
+       "value": "1280x720"
+      },
+      {
+       "label": {
+        "en": "1280 x 800 (Steam Deck)"
+       },
+       "value": "1280x800"
+      },
+      {
+       "label": {
+        "en": "1600 x 900"
+       },
+       "value": "1600x900"
+      },
+      {
+       "label": {
+        "en": "1920 x 1080"
+       },
+       "value": "1920x1080"
+      },
+      {
+       "label": {
+        "en": "2560 x 1440"
+       },
+       "value": "2560x1440"
+      },
+      {
+       "label": {
+        "en": "2560 x 1080 (21:9)"
+       },
+       "value": "2560x1080"
+      },
+      {
+       "label": {
+        "en": "3440 x 1440 (21:9)"
+       },
+       "value": "3440x1440"
+      },
+      {
+       "label": {
+        "en": "3840 x 2160"
+       },
+       "value": "3840x2160"
+      }
+     ],
+     "key": "PS3_WINDOW_SIZE",
+     "kind": "list",
+     "label": {
+      "en": "Window size",
+      "zh": "窗口大小"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Auto",
+        "zh": "自动"
+       },
+       "value": "auto"
+      },
+      {
+       "label": {
+        "en": "16:9"
+       },
+       "value": "16:9"
+      },
+      {
+       "label": {
+        "en": "21:9"
+       },
+       "value": "21:9"
+      },
+      {
+       "label": {
+        "en": "32:9"
+       },
+       "value": "32:9"
+      }
+     ],
+     "key": "PS3_ASPECT",
+     "kind": "list",
+     "label": {
+      "en": "Screen shape",
+      "zh": "画面比例"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Short (sharper)",
+        "zh": "短（更清晰）"
+       },
+       "value": "sharp"
+      },
+      {
+       "label": {
+        "en": "Long",
+        "zh": "长"
+       },
+       "value": "long"
+      },
+      {
+       "label": {
+        "en": "Very long",
+        "zh": "很长"
+       },
+       "value": "longer2"
+      }
+     ],
+     "key": "PS3_SHADOW_REACH",
+     "kind": "list",
+     "label": {
+      "en": "Sun shadow range",
+      "zh": "阳光阴影范围"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "key": "PS3_TRACK_SHADOWS",
+     "kind": "tick",
+     "label": {
+      "en": "Scenery shadows on the track",
+      "zh": "场景阴影投到赛道"
+     },
+     "linux": "native",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Low",
+        "zh": "低"
+       },
+       "value": "75"
+      },
+      {
+       "label": {
+        "en": "Very low",
+        "zh": "很低"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "Faint",
+        "zh": "微弱"
+       },
+       "value": "25"
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "PS3_SUN_GLARE",
+     "kind": "list",
+     "label": {
+      "en": "Sun glare",
+      "zh": "阳光眩光"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Shrink",
+        "zh": "缩小"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Fade (DirectX 12)",
+        "zh": "淡出（DirectX 12）"
+       },
+       "value": "2"
+      }
+     ],
+     "help": {
+      "en": "Only with Car shadows or Car shadow distance set.",
+      "zh": "仅在设置了车辆阴影或其距离时有效。"
+     },
+     "key": "PS3_CAR_SHADOW_FADE",
+     "kind": "list",
+     "label": {
+      "en": "Car shadow fade",
+      "zh": "车辆阴影淡出"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "1080p",
+        "zh": "1080p"
+       },
+       "value": "1080"
+      },
+      {
+       "label": {
+        "en": "720p (for ultrawide screens)",
+        "zh": "720p（用于超宽屏）"
+       },
+       "value": "720"
+      }
+     ],
+     "key": "PS3_VIDEO_MODE",
+     "kind": "list",
+     "label": {
+      "en": "Game video mode",
+      "zh": "游戏视频模式"
+     },
+     "linux": "yes",
+     "more": true,
+     "start": "720"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "On",
+        "zh": "开"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "LD_FILL",
+     "kind": "list",
+     "label": {
+      "en": "Fill the screen",
+      "zh": "铺满画面"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "help": {
+      "en": "No effect with DLSS, FSR or SMAA.",
+      "zh": "使用 DLSS、FSR 或 SMAA 时无效。"
+     },
+     "key": "LD_CONV_FILTER",
+     "kind": "tick",
+     "label": {
+      "en": "Sharp final picture",
+      "zh": "最终画面锐利读取"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "point"
+    },
+    {
+     "heading": {
+      "ui": "not_linux"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "DirectX 12",
+        "zh": "DirectX 12"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Vulkan (experimental)",
+        "zh": "Vulkan（实验性）"
+       },
+       "value": "vulkan"
+      }
+     ],
+     "key": "GT5_RENDERER",
+     "kind": "list",
+     "label": {
+      "en": "Renderer",
+      "zh": "渲染器"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "vulkan"
     },
     {
      "choices": [
@@ -596,6 +1020,7 @@
       "zh": "抗锯齿"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
@@ -615,221 +1040,167 @@
       }
      ],
      "help": {
-      "en": "For AMD FSR under Anti-aliasing. FSR 4 looks better and costs more speed than FSR 3.1. It runs on a Radeon RX 6000, 7000 or 9000 with AMD's driver 26.10.1 or newer; any other card stays on FSR 3.1. From the next start. While you play, the F1 menu says under Anti-aliasing which version runs.",
-      "zh": "用于“抗锯齿”中的 AMD FSR。FSR 4 的画面优于 FSR 3.1，但更耗性能。需要 Radeon RX 6000、7000 或 9000 以及 AMD 驱动 26.10.1 或更新版本；其他显卡仍使用 FSR 3.1。下次启动生效。游戏中，F1 菜单的“抗锯齿”下方会显示正在运行的版本。"
+      "en": "FSR 4 needs AMD's driver 26.10.1 or newer.",
+      "zh": "FSR 4 需要 AMD 驱动 26.10.1 或更新版本。"
      },
      "key": "GT5_FSR_UP_VERSION",
      "kind": "list",
      "label": {
-      "en": "AMD FSR version",
-      "zh": "AMD FSR 版本"
+      "en": "FSR version",
+      "zh": "FSR 版本"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
      "choices": [
       {
        "label": {
-        "en": "Standard",
-        "zh": "标准"
-       },
-       "value": "standard"
-      },
-      {
-       "label": {
-        "en": "High",
-        "zh": "高"
+        "en": "Auto",
+        "zh": "自动"
        },
        "value": ""
       },
       {
        "label": {
-        "en": "Ultra",
-        "zh": "极高"
+        "en": "NVIDIA DLSS"
        },
-       "value": "ultra"
-      }
-     ],
-     "key": "LD_SHADOWS",
-     "kind": "list",
-     "label": {
-      "en": "Shadows",
-      "zh": "阴影"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
+       "value": "dlss"
       },
       {
        "label": {
-        "en": "Sharper close up",
-        "zh": "近处更清晰"
+        "en": "AMD FSR 3"
        },
-       "value": "sharp"
+       "value": "fsr"
       },
       {
        "label": {
-        "en": "Longer",
-        "zh": "更远"
-       },
-       "value": "long"
-      },
-      {
-       "label": {
-        "en": "Much longer",
-        "zh": "远得多"
-       },
-       "value": "longer2"
-      }
-     ],
-     "help": {
-      "en": "Longer: the sun's shadows reach further from the camera, the far ones softer. Sharper close up: the shadows near you finer, the far ones softer. Best with Shadows: Ultra. A shorter Shadow distance wins over Longer.",
-      "zh": "更远：阳光阴影延伸到离镜头更远的地方，远处的更柔和。近处更清晰：你附近的阴影更精细，远处的更柔和。配合“阴影：极高”效果最好。较短的“阴影距离”优先于“更远”。"
-     },
-     "key": "PS3_SHADOW_REACH",
-     "kind": "list",
-     "label": {
-      "en": "Sun shadow reach",
-      "zh": "阳光阴影范围"
-     },
-     "linux": "detail"
-    },
-    {
-     "help": {
-      "en": "Trees, fences and other scenery cast their sharp sun shadows on the track too, as they already do on the cars. The game leaves them off the track, which only has soft shadows of its own, so shaded places get darker. Always so while Sun shadows redrawn or Far shadows redrawn is not at every frame.",
-      "zh": "树木、围栏等景物的清晰阳光阴影也会投在赛道上，就像它们已经投在车上那样。游戏原本不把它们投在赛道上（赛道只有自己的柔和阴影），所以阴影处会更暗。当“太阳阴影重绘”或“远处阴影重绘”不是每帧时，始终如此。"
-     },
-     "key": "PS3_TRACK_SHADOWS",
-     "kind": "tick",
-     "label": {
-      "en": "Scenery shadows on the track",
-      "zh": "景物阴影投在赛道上"
-     },
-     "linux": "native",
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Softer",
-        "zh": "柔和"
-       },
-       "value": "75"
-      },
-      {
-       "label": {
-        "en": "Much softer",
-        "zh": "更柔和"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "Faint",
-        "zh": "微弱"
-       },
-       "value": "25"
-      },
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": "0"
-      }
-     ],
-     "help": {
-      "en": "How strongly the sun and other bright lights glow and flare over the picture. Softer if the sun washes out the scenery. The game's brightness is not changed.",
-      "zh": "阳光和其他强光在画面上的光晕和光斑强度。如果阳光让景物发白，可以调柔和些。游戏的亮度不变。"
-     },
-     "key": "PS3_SUN_GLARE",
-     "kind": "list",
-     "label": {
-      "en": "Sun glare",
-      "zh": "阳光眩光"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "At once",
-        "zh": "立即"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Shrink away",
-        "zh": "缩小消失"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Fade lighter (DirectX 12)",
-        "zh": "逐渐变淡（DirectX 12）"
+        "en": "Built-in",
+        "zh": "内置"
        },
        "value": "2"
       }
      ],
-     "help": {
-      "en": "With Car shadows or Car shadow distance set (Detail page): how a car's shadow goes when the car moves out of the list, and comes back. Over half a second instead of at once.",
-      "zh": "设置了“车辆阴影”或“车辆阴影距离”（细节页）时：车辆移出名单时阴影如何消失、回来时如何出现。在半秒内完成，而不是立即。"
-     },
-     "key": "PS3_CAR_SHADOW_FADE",
+     "key": "LD_FG_METHOD",
      "kind": "list",
      "label": {
-      "en": "Car shadows come and go",
-      "zh": "车辆阴影出现和消失"
+      "en": "Generator",
+      "zh": "生成器"
      },
-     "linux": "detail"
+     "linux": "no",
+     "more": true,
+     "why": "dx12"
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As the game draws them",
-        "zh": "按游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "2x sharper",
-        "zh": "清晰 2 倍"
+        "en": "2x"
        },
        "value": "2"
       },
       {
        "label": {
-        "en": "4x sharper",
-        "zh": "清晰 4 倍"
+        "en": "3x"
+       },
+       "value": "3"
+      },
+      {
+       "label": {
+        "en": "4x"
        },
        "value": "4"
       }
      ],
-     "help": {
-      "en": "The reflections in the cars' paint, drawn at 2 or 4 times the PS3's size each way, so they look less blocky on a big screen. A little more work for the graphics card.",
-      "zh": "车漆中的反射以 PS3 的 2 倍或 4 倍尺寸绘制，在大屏幕上不再显得粗糙。显卡的负担会稍微增加。"
+     "key": "LD_FRAMEGEN_MULT",
+     "kind": "list",
+     "label": {
+      "en": "Multiplier",
+      "zh": "倍数"
      },
+     "linux": "no",
+     "more": true,
+     "why": "dx12"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Window",
+        "zh": "窗口模式"
+       },
+       "value": "windowed"
+      },
+      {
+       "label": {
+        "en": "Maximized",
+        "zh": "最大化"
+       },
+       "value": "max"
+      },
+      {
+       "label": {
+        "en": "Borderless full screen",
+        "zh": "无边框全屏"
+       },
+       "value": "borderless"
+      }
+     ],
+     "key": "GT5_LAUNCH_WINDOW",
+     "kind": "list",
+     "label": {
+      "en": "Window",
+      "zh": "窗口"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Where the mouse is",
+        "zh": "鼠标所在的显示器"
+       },
+       "value": ""
+      }
+     ],
+     "key": "PS3_MONITOR",
+     "kind": "list",
+     "label": {
+      "en": "Monitor",
+      "zh": "显示器"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "2x",
+        "zh": "2x"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "4x",
+        "zh": "4x"
+       },
+       "value": "4"
+      }
+     ],
      "key": "LD_REFLECTIONS",
      "kind": "list",
      "label": {
@@ -837,6 +1208,7 @@
       "zh": "车身反射"
      },
      "linux": "no",
+     "more": true,
      "why": "dx12"
     },
     {
@@ -870,6 +1242,7 @@
       "zh": "异步着色器加载"
      },
      "linux": "no",
+     "more": true,
      "why": "dx12"
     },
     {
@@ -889,409 +1262,22 @@
        "value": "0"
       }
      ],
-     "help": {
-      "en": "After an update or a settings change, the shaders this PC has used are made before the game starts, so races stutter less. Off: the game makes them when it first needs them.",
-      "zh": "更新或更改设置后，会在游戏启动前准备好这台电脑用过的着色器，让比赛更少卡顿。关闭：游戏在第一次需要时才生成它们。"
-     },
      "key": "GT5_PREPARE_SHADERS",
      "kind": "list",
      "label": {
-      "en": "Prepare shaders before playing",
-      "zh": "游戏前预先准备着色器"
+      "en": "Prepare shaders",
+      "zh": "预先准备着色器"
      },
      "linux": "no",
+     "more": true,
      "why": "dx12"
     },
     {
      "choices": [
       {
        "label": {
-        "en": "60 fps",
-        "zh": "60 fps"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "30 fps",
-        "zh": "30 fps"
-       },
-       "value": "30"
-      }
-     ],
-     "help": {
-      "en": "For PCs that can't hold 60: the game draws 30 pictures a second and still runs at real speed, with less work for the processor.",
-      "zh": "适合无法保持 60 帧的电脑：游戏每秒绘制 30 幅画面，仍以真实速度运行，处理器负担更轻。"
-     },
-     "key": "GT5_SPEED",
-     "kind": "list",
-     "label": {
-      "en": "Frame rate",
-      "zh": "帧率"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "On",
-        "zh": "开"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Only in replays",
-        "zh": "仅在回放中"
-       },
-       "value": "replay"
-      }
-     ],
-     "key": "LD_FRAMEGEN",
-     "kind": "list",
-     "label": {
-      "en": "Frame generation",
-      "zh": "帧生成"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Auto (best available)",
-        "zh": "自动（最佳可用）"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "NVIDIA DLSS"
-       },
-       "value": "dlss"
-      },
-      {
-       "label": {
-        "en": "AMD FSR 3"
-       },
-       "value": "fsr"
-      },
-      {
-       "label": {
-        "en": "Built-in",
-        "zh": "内置"
-       },
-       "value": "2"
-      }
-     ],
-     "key": "LD_FG_METHOD",
-     "kind": "list",
-     "label": {
-      "en": "Generator",
-      "zh": "生成器"
-     },
-     "linux": "no",
-     "why": "dx12"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "2x"
-       },
-       "value": "2"
-      },
-      {
-       "label": {
-        "en": "3x"
-       },
-       "value": "3"
-      },
-      {
-       "label": {
-        "en": "4x"
-       },
-       "value": "4"
-      }
-     ],
-     "key": "LD_FRAMEGEN_MULT",
-     "kind": "list",
-     "label": {
-      "en": "Multiplier",
-      "zh": "倍数"
-     },
-     "linux": "no",
-     "why": "dx12"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "On",
-        "zh": "开"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": "0"
-      }
-     ],
-     "key": "LD_PRESENT_SYNC",
-     "kind": "list",
-     "label": {
-      "en": "Vertical sync",
-      "zh": "垂直同步"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Window",
-        "zh": "窗口模式"
-       },
-       "value": "windowed"
-      },
-      {
-       "label": {
-        "en": "Maximized window",
-        "zh": "最大化窗口"
-       },
-       "value": "max"
-      },
-      {
-       "label": {
-        "en": "Borderless full screen",
-        "zh": "无边框全屏"
-       },
-       "value": "borderless"
-      }
-     ],
-     "key": "GT5_LAUNCH_WINDOW",
-     "kind": "list",
-     "label": {
-      "en": "Window",
-      "zh": "窗口"
-     },
-     "linux": "no",
-     "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Where the mouse is",
-        "zh": "鼠标所在的显示器"
-       },
-       "value": ""
-      }
-     ],
-     "key": "PS3_MONITOR",
-     "kind": "list",
-     "label": {
-      "en": "Monitor",
-      "zh": "显示器"
-     },
-     "linux": "no",
-     "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Default",
-        "zh": "默认"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "1280 x 720"
-       },
-       "value": "1280x720"
-      },
-      {
-       "label": {
-        "en": "1280 x 800 (Steam Deck)"
-       },
-       "value": "1280x800"
-      },
-      {
-       "label": {
-        "en": "1600 x 900"
-       },
-       "value": "1600x900"
-      },
-      {
-       "label": {
-        "en": "1920 x 1080"
-       },
-       "value": "1920x1080"
-      },
-      {
-       "label": {
-        "en": "2560 x 1440"
-       },
-       "value": "2560x1440"
-      },
-      {
-       "label": {
-        "en": "2560 x 1080 (21:9)"
-       },
-       "value": "2560x1080"
-      },
-      {
-       "label": {
-        "en": "3440 x 1440 (21:9)"
-       },
-       "value": "3440x1440"
-      },
-      {
-       "label": {
-        "en": "3840 x 2160"
-       },
-       "value": "3840x2160"
-      }
-     ],
-     "key": "PS3_WINDOW_SIZE",
-     "kind": "list",
-     "label": {
-      "en": "Window size",
-      "zh": "窗口大小"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Auto (your monitor)",
-        "zh": "自动（跟随显示器）"
-       },
-       "value": "auto"
-      },
-      {
-       "label": {
-        "en": "16:9"
-       },
-       "value": "16:9"
-      },
-      {
-       "label": {
-        "en": "21:9"
-       },
-       "value": "21:9"
-      },
-      {
-       "label": {
-        "en": "32:9"
-       },
-       "value": "32:9"
-      }
-     ],
-     "key": "PS3_ASPECT",
-     "kind": "list",
-     "label": {
-      "en": "Screen shape",
-      "zh": "画面比例"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "1080p (default)",
-        "zh": "1080p（默认）"
-       },
-       "value": "1080"
-      },
-      {
-       "label": {
-        "en": "720p, drawn wide on wide screens",
-        "zh": "720p（宽屏时按全宽绘制）"
-       },
-       "value": "720"
-      }
-     ],
-     "help": {
-      "en": "On a screen wider than 16:9, the game's 720p mode draws races at the full width, so they are sharper across. Not every screen is drawn wide, and the screens before a race take more graphics card time. Resolution sets how sharp either mode is drawn.",
-      "zh": "在比 16:9 更宽的屏幕上，游戏的 720p 模式会按全宽绘制比赛画面，横向更清晰。并非每个画面都按宽屏绘制，赛前画面也更占显卡。两种模式的清晰度都由“分辨率”决定。"
-     },
-     "key": "PS3_VIDEO_MODE",
-     "kind": "list",
-     "label": {
-      "en": "Game's video mode",
-      "zh": "游戏视频模式"
-     },
-     "linux": "yes",
-     "start": "720"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "On (no black border)",
-        "zh": "开（无黑边）"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Off (sharper, black border)",
-        "zh": "关（更清晰，有黑边）"
-       },
-       "value": "0"
-      }
-     ],
-     "key": "LD_FILL",
-     "kind": "list",
-     "label": {
-      "en": "Fill the screen",
-      "zh": "铺满画面"
-     },
-     "linux": "yes"
-    },
-    {
-     "help": {
-      "en": "The game's last copy of the 3D picture to the screen is read sharp instead of smoothed. Small bright details, such as distant lamp posts or rain drops on the windscreen, can break into dots and squares. No difference with DLSS, FSR or SMAA. From the next start.",
-      "zh": "游戏把 3D 画面最后复制到屏幕时进行锐利读取，而不是平滑读取。远处的灯杆或挡风玻璃上的雨滴等细小明亮的细节可能变成点和方块。使用 DLSS、FSR 或 SMAA 时没有区别。下次启动生效。"
-     },
-     "key": "LD_CONV_FILTER",
-     "kind": "tick",
-     "label": {
-      "en": "Sharp final picture",
-      "zh": "最终画面锐利读取"
-     },
-     "linux": "yes",
-     "on": "point"
-    },
-    {
-     "heading": {
-      "en": "Colours",
-      "zh": "色彩"
-     },
-     "level": 1
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -1367,8 +1353,8 @@
       }
      ],
      "help": {
-      "en": "Changes the colours of the whole picture, the game's own menus included. The four numbers below work on top of it. DirectX 12 only, and not with frame generation. README: Colour look.",
-      "zh": "改变整个画面的色彩，包括游戏自带的菜单。下面四个数值在此基础上叠加。仅限 DirectX 12，开启帧生成时无效。README：Colour look。"
+      "en": "Not with frame generation.",
+      "zh": "不能与帧生成同用。"
      },
      "key": "GT5_LOOK",
      "kind": "list",
@@ -1377,6 +1363,7 @@
       "zh": "色彩风格"
      },
      "linux": "no",
+     "more": true,
      "why": "dx12"
     },
     {
@@ -1385,12 +1372,13 @@
      "key": "GT5_LOOK_COLOUR",
      "kind": "number",
      "label": {
-      "en": "Colour strength",
-      "zh": "色彩浓度"
+      "en": "Saturation",
+      "zh": "饱和度"
      },
      "linux": "no",
      "max": 200,
      "min": 0,
+     "more": true,
      "step": 5,
      "unit": "%",
      "why": "dx12"
@@ -1407,6 +1395,7 @@
      "linux": "no",
      "max": 150,
      "min": 50,
+     "more": true,
      "step": 2,
      "unit": "%",
      "why": "dx12"
@@ -1423,6 +1412,7 @@
      "linux": "no",
      "max": 20,
      "min": -20,
+     "more": true,
      "step": 1,
      "unit": "",
      "why": "dx12"
@@ -1430,10 +1420,6 @@
     {
      "decimals": 0,
      "default": 0,
-     "help": {
-      "en": "Colour strength and Contrast: 100 is the game's own. Brightness and Warmth: 0 is the game's own; a higher Warmth is more red, a lower one more blue.",
-      "zh": "色彩浓度和对比度：100 为游戏原样。亮度和色温：0 为游戏原样；色温越高越偏红，越低越偏蓝。"
-     },
      "key": "GT5_LOOK_WARM",
      "kind": "number",
      "label": {
@@ -1443,6 +1429,7 @@
      "linux": "no",
      "max": 20,
      "min": -20,
+     "more": true,
      "step": 1,
      "unit": "",
      "why": "dx12"
@@ -1472,8 +1459,8 @@
       },
       {
        "label": {
-        "en": "240 lines (1999)",
-        "zh": "240 行（1999）"
+        "en": "240 lines",
+        "zh": "240 线"
        },
        "value": "240"
       },
@@ -1486,16 +1473,17 @@
       }
      ],
      "help": {
-      "en": "Big square pixels and fewer colours, like a late-1990s console. Only a look: the game does not run faster with it. Not with frame generation.",
-      "zh": "大方块像素、较少颜色，像 1990 年代末的主机。仅是画面风格：游戏不会因此变快。开启帧生成时无效。"
+      "en": "Not with frame generation.",
+      "zh": "不能与帧生成同用。"
      },
      "key": "GT5_LOOK_PIXELS",
      "kind": "list",
      "label": {
-      "en": "Old-console picture",
-      "zh": "老主机画面"
+      "en": "Retro pixels",
+      "zh": "复古像素"
      },
      "linux": "no",
+     "more": true,
      "why": "dx12"
     },
     {
@@ -1515,10 +1503,6 @@
        "value": "30"
       }
      ],
-     "help": {
-      "en": "A fine noise over the picture, new each frame, as on film.",
-      "zh": "画面上覆盖一层细小的噪点，每帧都不同，如同胶片。"
-     },
      "key": "GT5_LOOK_GRAIN",
      "kind": "list",
      "label": {
@@ -1526,6 +1510,7 @@
       "zh": "胶片颗粒"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
@@ -1559,17 +1544,14 @@
        "value": "100"
       }
      ],
-     "help": {
-      "en": "The picture gets a little darker toward its corners (a vignette).",
-      "zh": "画面越靠近四角越暗（暗角效果）。"
-     },
      "key": "GT5_LOOK_VIGNETTE",
      "kind": "list",
      "label": {
-      "en": "Darker corners",
+      "en": "Vignette",
       "zh": "暗角"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
@@ -1589,10 +1571,6 @@
        "value": "30"
       }
      ],
-     "help": {
-      "en": "Edges and fine detail stand out more. It never goes past the colours around a pixel, so edges get no bright or dark rims.",
-      "zh": "边缘和细节更加清晰。不会超出像素周围的颜色，因此边缘不会出现亮边或暗边。"
-     },
      "key": "GT5_LOOK_SHARPEN",
      "kind": "list",
      "label": {
@@ -1600,6 +1578,7 @@
       "zh": "锐化"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
@@ -1612,8 +1591,8 @@
       }
      ],
      "help": {
-      "en": "A colour table as photo and video editors make them, from the looks folder (GT5\\looks). Put .cube files there and they show in this list.",
-      "zh": "照片和视频编辑软件制作的颜色表，来自 looks 文件夹（GT5\\looks）。把 .cube 文件放进去，它们就会出现在此列表中。"
+      "en": "From GT5\\looks.",
+      "zh": "来自 GT5\\looks。"
      },
      "key": "GT5_LOOK_LUT",
      "kind": "list",
@@ -1622,14 +1601,15 @@
       "zh": "颜色表（.cube）"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
      "choices": [
       {
        "label": {
-        "en": "All of it",
-        "zh": "全部"
+        "en": "100 %",
+        "zh": "100 %"
        },
        "value": ""
       },
@@ -1641,8 +1621,8 @@
       },
       {
        "label": {
-        "en": "Half",
-        "zh": "一半"
+        "en": "50 %",
+        "zh": "50 %"
        },
        "value": "50"
       },
@@ -1660,6 +1640,7 @@
       "zh": "颜色表强度"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
@@ -1672,8 +1653,8 @@
       }
      ],
      "help": {
-      "en": "A look saved in the launcher (Display, Colours, Save look) or one someone shared: a small file in GT5\\looks. While one is chosen it sets all the colour rows.",
-      "zh": "在启动器中保存的风格（画面 > 色彩 > 保存风格），或别人分享的风格：GT5\\looks 中的一个小文件。选中后，它决定所有色彩设置。"
+      "en": "Replaces the colour rows.",
+      "zh": "取代上面的颜色设置。"
      },
      "key": "GT5_LOOK_FILE",
      "kind": "list",
@@ -1682,6 +1663,7 @@
       "zh": "已保存的风格"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     }
    ],
@@ -1738,8 +1720,8 @@
       }
      ],
      "help": {
-      "en": "How much of the picture to give up for speed, in one step. Lighter: simpler cars sooner, plain shadows. Light: also a simpler track, shorter shadows, no cars in reflections, no spectators. Very light: also no car shadows, fewer shadow layers, no rain on the glass, reflections redrawn less often, 720p, half-size textures, the 30 fps game. 1999: the lowest of everything, no mirror, 240p, big pixels. Each step sets the other rows; change one of them and this says Custom.",
-      "zh": "一步决定为速度放弃多少画面。较轻：车辆更早简化，普通阴影。轻：赛道也简化，阴影更短，反射中不显示车辆，无观众。很轻：车辆不投射阴影，阴影层更少，车窗无雨滴，反射重绘更少，720p，贴图减半，30 帧模式。1999：一切最低，无后视镜，240p，大像素。每一档都会设置其他各项；改动其中任何一项后，这里显示“自定义”。"
+      "en": "Also sets the rows under More.",
+      "zh": "同时设置“更多”下的各项。"
      },
      "key": "GT5_DETAIL",
      "kind": "list",
@@ -1750,157 +1732,11 @@
      "linux": "yes"
     },
     {
-     "help": {
-      "en": "While you drive, the game lowers the least noticeable detail for a while when your PC can't keep up, and brings it back when it can. Your own settings stay as they are.",
-      "zh": "驾驶时，如果电脑跟不上，游戏会暂时降低最不显眼的细节，跟得上时再恢复。你自己的设置保持不变。"
-     },
-     "key": "GT5_AUTO_DETAIL",
-     "kind": "tick",
-     "label": {
-      "en": "Automatic detail",
-      "zh": "自动细节"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "windows"
-    },
-    {
-     "help": {
-      "en": "While a race nobody drives is on the screen (B-Spec, or the lap after your finish), the game runs at 30 fps with simpler cars, track and shadows, and lets other programs go first. Your own settings come back the moment you drive. Replays stay as they are.",
-      "zh": "当屏幕上是无人驾驶的比赛（B-Spec，或你冲线后的那一圈）时，游戏以 30 帧运行，车辆、赛道和阴影更简单，并让其他程序优先。你一开始驾驶，你自己的设置就立即恢复。回放保持原样。"
-     },
-     "key": "GT5_BSPEC_LIGHT",
-     "kind": "tick",
-     "label": {
-      "en": "Watching B-Spec",
-      "zh": "观看 B-Spec"
-     },
-     "linux": "yes",
-     "on": "1"
-    },
-    {
      "choices": [
       {
        "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "1: a little cooler",
-        "zh": "1：稍凉一些"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "2: cooler",
-        "zh": "2：更凉"
-       },
-       "value": "2"
-      },
-      {
-       "label": {
-        "en": "3: coolest (30 fps game)",
-        "zh": "3：最凉（30 帧游戏）"
-       },
-       "value": "3"
-      }
-     ],
-     "help": {
-      "en": "For a PC that runs hot or loud: while the game waits for something, the processor rests instead of spinning. 1: waiting threads nap, menus and the pause screen run at 30 fps, and the game gets lighter while its window is behind others; on big processors this cost about 1 % of the frame rate in a test, often nothing. 2: also the game's own short waits nap and frames are timed less tightly; not measured yet, it may cost a few frames a second and now and then a frame shown a little late. 3: also the whole game at 30 fps at real speed, as Frame rate 30, except in a LAN room or online party: the most saved; turn on Frame generation to see 60. Menu frame rate, Lighter in the background and Frame rate, when you set them yourself, win over this.",
-      "zh": "适合发热或噪音大的电脑：游戏等待时，处理器休息而不是空转。1：等待中的线程会小睡，菜单和暂停画面以 30 帧运行，窗口在其他窗口后面时游戏更轻；在强处理器上的一次测试中约损失 1% 帧率，往往没有影响。2：游戏自身的短暂等待也会小睡，帧的定时不那么紧；尚未测量，可能损失几帧，偶尔有一帧稍晚显示。3：整个游戏也以 30 帧、真实速度运行（同帧率 30），局域网房间或在线派对中除外：节省最多；打开帧生成可看到 60 帧。你自己设置的菜单帧率、后台减负和帧率优先于这里。"
-     },
-     "key": "GT5_COOL",
-     "kind": "list",
-     "label": {
-      "en": "Run cooler",
-      "zh": "降低发热"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "With Run cooler",
-        "zh": "随“降低发热”"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "30 fps",
-        "zh": "30 fps"
-       },
-       "value": "30"
-      },
-      {
-       "label": {
-        "en": "60 fps",
-        "zh": "60 fps"
-       },
-       "value": "60"
-      }
-     ],
-     "help": {
-      "en": "The game's menus and a race's pause screen at 30 frames a second, still at real speed, with a third less work for the processor. Back to your own frame rate the moment a race runs. Not while the game loads, plays a video or is in a LAN room or online party. With Run cooler: 30 from level 1.",
-      "zh": "游戏菜单和比赛暂停画面以每秒 30 帧运行，速度不变，处理器负担减少三分之一。比赛一开始就恢复你自己的帧率。加载、播放视频或在局域网房间、在线派对中时不生效。随“降低发热”：从 1 级起为 30。"
-     },
-     "key": "GT5_MENU_FPS",
-     "kind": "list",
-     "label": {
-      "en": "Menu frame rate",
-      "zh": "菜单帧率"
-     },
-     "linux": "no",
-     "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "With Run cooler",
-        "zh": "随“降低发热”"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "On",
-        "zh": "开"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": "0"
-      }
-     ],
-     "help": {
-      "en": "When the game's window is behind other windows or minimized and no pad or key has been used for 10 seconds, the game runs at 30 fps and lets other programs go first: in menus, the pause screen and replays, never while a race runs. Back to normal the moment its window is in front or you play. Not in a LAN room or online party. With Run cooler: on from level 1.",
-      "zh": "当游戏窗口在其他窗口后面或已最小化，并且 10 秒内没有使用手柄或按键时，游戏以 30 帧运行并让其他程序优先：仅限菜单、暂停画面和回放，比赛进行中从不生效。窗口回到前面或你开始游戏时立即恢复。在局域网房间或在线派对中不生效。随“降低发热”：从 1 级起开启。"
-     },
-     "key": "GT5_BACKGROUND",
-     "kind": "list",
-     "label": {
-      "en": "Lighter in the background",
-      "zh": "后台减负"
-     },
-     "linux": "no",
-     "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -1930,8 +1766,8 @@
       }
      ],
      "help": {
-      "en": "The most cars a race starts with: fewer cars is the biggest saving on a slow processor. From the next race. Licence tests, missions and other events that name their own cars keep them. Not in LAN play.",
-      "zh": "一场比赛起步时最多有多少辆车：车越少，对慢速处理器的帮助越大。从下一场比赛起生效。驾照考试、任务等自带车辆名单的赛事保持原样。局域网对战中无效。"
+      "en": "From the next race.",
+      "zh": "下一场比赛起生效。"
      },
      "key": "PS3_RACE_CARS",
      "kind": "list",
@@ -1945,15 +1781,64 @@
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Off",
+        "zh": "关"
        },
        "value": ""
       },
       {
        "label": {
-        "en": "200 % (more detail)",
-        "zh": "200 %（更多细节）"
+        "en": "Low",
+        "zh": "低"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Medium",
+        "zh": "中"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "High (30 fps)",
+        "zh": "高（30 fps）"
+       },
+       "value": "3"
+      }
+     ],
+     "key": "GT5_COOL",
+     "kind": "list",
+     "label": {
+      "en": "Power saving",
+      "zh": "省电"
+     },
+     "linux": "yes"
+    },
+    {
+     "key": "GT5_BSPEC_LIGHT",
+     "kind": "tick",
+     "label": {
+      "en": "30 fps while watching B-Spec",
+      "zh": "观看 B-Spec 时 30 fps"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "200 %"
        },
        "value": "200"
       },
@@ -1971,8 +1856,7 @@
       },
       {
        "label": {
-        "en": "50 % (faster)",
-        "zh": "50 %（更快）"
+        "en": "50 %"
        },
        "value": "50"
       },
@@ -1990,37 +1874,32 @@
       },
       {
        "label": {
-        "en": "10 % (simplest)",
-        "zh": "10 %（最简）"
+        "en": "10 %"
        },
        "value": "10"
       }
      ],
-     "help": {
-      "en": "How far away cars switch to simpler models. Lower: simpler cars sooner, less work for the processor.",
-      "zh": "车辆切换为简化模型的距离。越低：车辆越早简化，处理器负担越小。"
-     },
      "key": "PS3_CAR_DETAIL",
      "kind": "list",
      "label": {
       "en": "Car detail",
       "zh": "车辆细节"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
       {
        "label": {
-        "en": "200 % (more detail)",
-        "zh": "200 %（更多细节）"
+        "en": "200 %"
        },
        "value": "200"
       },
@@ -2038,8 +1917,7 @@
       },
       {
        "label": {
-        "en": "50 % (faster)",
-        "zh": "50 %（更快）"
+        "en": "50 %"
        },
        "value": "50"
       },
@@ -2057,30 +1935,26 @@
       },
       {
        "label": {
-        "en": "10 % (simplest)",
-        "zh": "10 %（最简）"
+        "en": "10 %"
        },
        "value": "10"
       }
      ],
-     "help": {
-      "en": "How far away the track's objects switch to simpler models. Lower: simpler scenery sooner, less work for the processor.",
-      "zh": "赛道物体切换为简化模型的距离。越低：景物越早简化，处理器负担越小。"
-     },
      "key": "PS3_WORLD_DETAIL",
      "kind": "list",
      "label": {
       "en": "Track detail",
       "zh": "赛道细节"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -2098,30 +1972,26 @@
       },
       {
        "label": {
-        "en": "300 % (fast PCs)",
-        "zh": "300 %（高性能电脑）"
+        "en": "300 %"
        },
        "value": "300"
       }
      ],
-     "help": {
-      "en": "For fast PCs: cars and the track keep their detailed models this much further away. Works on top of Car detail and Track detail.",
-      "zh": "适合高性能电脑：车辆和赛道在更远的距离仍保持精细模型。在“车辆细节”和“赛道细节”之上叠加生效。"
-     },
      "key": "PS3_DETAIL_DIST",
      "kind": "list",
      "label": {
       "en": "Detail distance",
       "zh": "细节距离"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -2150,24 +2020,21 @@
        "value": "10"
       }
      ],
-     "help": {
-      "en": "How far from the camera a track's sun shadows reach. Lower: fewer things in the shadow pass, less work for the processor.",
-      "zh": "赛道上太阳阴影离镜头多远为止。越低：阴影绘制的物体越少，处理器负担越小。"
-     },
      "key": "PS3_SHADOW_DIST",
      "kind": "list",
      "label": {
       "en": "Shadow distance",
       "zh": "阴影距离"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -2191,24 +2058,21 @@
        "value": "0"
       }
      ],
-     "help": {
-      "en": "A track's sun shadow is drawn in several layers, near to far. Fewer layers: less work, rougher shadows further away. Off: no sun shadows on the track, the least work.",
-      "zh": "赛道的太阳阴影由近到远分几层绘制。层数越少：负担越小，远处阴影越粗糙。关：赛道上没有太阳阴影，负担最小。"
-     },
      "key": "PS3_SHADOW_CASCADES",
      "kind": "list",
      "label": {
       "en": "Shadow layers",
       "zh": "阴影层数"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -2227,17 +2091,14 @@
        "value": "0"
       }
      ],
-     "help": {
-      "en": "How many of a track's own lamps cast shadows (night tracks). Fewer: less work for the processor.",
-      "zh": "赛道自身的灯有多少盏投射阴影（夜间赛道）。越少：处理器负担越小。"
-     },
      "key": "PS3_LIGHT_SHADOWS",
      "kind": "list",
      "label": {
-      "en": "Shadows from lamps",
+      "en": "Lamp shadows",
       "zh": "灯光阴影"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
      "choices": [
@@ -2250,37 +2111,38 @@
       },
       {
        "label": {
-        "en": "30 times a second",
+        "en": "30 per second",
         "zh": "每秒 30 次"
        },
        "value": "2"
       },
       {
        "label": {
-        "en": "15 times a second",
+        "en": "15 per second",
         "zh": "每秒 15 次"
        },
        "value": "4"
       },
       {
        "label": {
-        "en": "8 times a second",
+        "en": "8 per second",
         "zh": "每秒 8 次"
        },
        "value": "8"
       }
      ],
      "help": {
-      "en": "How often the sun's shadows are redrawn. Less often: less work for the processor, but in a race the shadows of moving cars jump at each redraw and can look like they flicker.",
-      "zh": "太阳阴影多久重绘一次。次数越少，处理器负担越小，但比赛中移动车辆的阴影会在每次重绘时跳动，看起来像闪烁。"
+      "en": "Lower can make shadows flicker.",
+      "zh": "较低时阴影可能闪烁。"
      },
      "key": "PS3_SHADOW_RATE",
      "kind": "list",
      "label": {
-      "en": "Sun shadows redrawn",
-      "zh": "太阳阴影重绘"
+      "en": "Shadow update rate",
+      "zh": "阴影更新频率"
      },
-     "linux": "native"
+     "linux": "native",
+     "more": true
     },
     {
      "choices": [
@@ -2313,17 +2175,14 @@
        "value": "4"
       }
      ],
-     "help": {
-      "en": "How often the sun's shadows further from the camera are redrawn. The shadows near the camera are still redrawn every frame. Less often: less work for the processor; far shadows lag a little behind moving cars.",
-      "zh": "离镜头较远的太阳阴影多久重绘一次。镜头附近的阴影仍然每帧重绘。次数越少，处理器负担越小；远处阴影会略微落后于移动的车辆。"
-     },
      "key": "PS3_SHADOW_FAR_RATE",
      "kind": "list",
      "label": {
-      "en": "Far shadows redrawn",
-      "zh": "远处阴影重绘"
+      "en": "Far shadow update rate",
+      "zh": "远处阴影更新频率"
      },
-     "linux": "native"
+     "linux": "native",
+     "more": true
     },
     {
      "choices": [
@@ -2336,43 +2195,36 @@
       },
       {
        "label": {
-        "en": "30 times a second",
+        "en": "30 per second",
         "zh": "每秒 30 次"
        },
        "value": "2"
       },
       {
        "label": {
-        "en": "15 times a second",
+        "en": "15 per second",
         "zh": "每秒 15 次"
        },
        "value": "4"
       },
       {
        "label": {
-        "en": "8 times a second",
+        "en": "8 per second",
         "zh": "每秒 8 次"
        },
        "value": "8"
       }
      ],
-     "help": {
-      "en": "How often the surroundings mirrored in the cars' paint are redrawn. Less often: less work for the processor; the reflections lag a little.",
-      "zh": "车漆上映出的周围环境多久重绘一次。次数越少，处理器负担越小；反射会略有滞后。"
-     },
      "key": "PS3_ENVMAP_RATE",
      "kind": "list",
      "label": {
-      "en": "Reflections redrawn",
-      "zh": "反射重绘"
+      "en": "Reflection update rate",
+      "zh": "反射更新频率"
      },
-     "linux": "native"
+     "linux": "native",
+     "more": true
     },
     {
-     "help": {
-      "en": "On a track everything, the cars too, is drawn as its simplest model at any distance. The plainest picture, the least work.",
-      "zh": "在赛道上，所有物体（包括车辆）在任何距离都用最简模型绘制。画面最朴素，负担最小。"
-     },
      "key": "PS3_WORLD_ROUGHEST",
      "kind": "tick",
      "label": {
@@ -2380,13 +2232,10 @@
       "zh": "最简模型"
      },
      "linux": "detail",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "The picture in the rear-view mirrors of the cockpit view and the bumper view is not drawn, so the game no longer draws the track a second time looking back. The mirror housings are part of the car and still show.",
-      "zh": "不绘制车内视角和保险杠视角后视镜中的画面，游戏不必再向后把赛道绘制一遍。后视镜外壳属于车身，仍会显示。"
-     },
      "key": "PS3_NO_MIRROR",
      "kind": "tick",
      "label": {
@@ -2394,13 +2243,10 @@
       "zh": "无后视镜"
      },
      "linux": "native",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "The crowd at the trackside is not drawn.",
-      "zh": "不绘制赛道边的观众。"
-     },
      "key": "PS3_NO_CROWD",
      "kind": "tick",
      "label": {
@@ -2408,26 +2254,24 @@
       "zh": "无观众"
      },
      "linux": "detail",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "The cockpit view's rain drops and dirt on the car windows are not run: less work for the processor in that view. The glass itself is still drawn, wet tracks included.",
-      "zh": "不运行座舱视角车窗上的雨滴和污渍效果：该视角下处理器负担更小。车窗玻璃本身照常绘制，湿滑赛道上也一样。"
-     },
      "key": "PS3_NO_WINDOW_FX",
      "kind": "tick",
      "label": {
-      "en": "No rain and dirt on the glass",
+      "en": "No rain or dirt on glass",
       "zh": "车窗无雨滴和污渍"
      },
      "linux": "detail",
+     "more": true,
      "on": "1"
     },
     {
      "help": {
-      "en": "The cars of a race are loaded without their cockpit interior, the game's own lighter setting. From the next race. Experimental: the cockpit view may look empty.",
-      "zh": "比赛中的车辆不加载座舱内饰，这是游戏自带的轻量设置。从下一场比赛起生效。实验性：座舱视角可能显得空荡。"
+      "en": "The cockpit view may be empty.",
+      "zh": "车内视角可能为空。"
      },
      "key": "PS3_NO_INTERIOR",
      "kind": "tick",
@@ -2436,78 +2280,73 @@
       "zh": "不加载车内饰"
      },
      "linux": "native",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "The cars are left out of the shadow pass: less work for the processor. The track's own shadows stay.",
-      "zh": "车辆不参与阴影绘制：减轻处理器负担。赛道自身的阴影保留。"
-     },
      "key": "PS3_CAR_NO_SHADOW",
      "kind": "tick",
      "label": {
-      "en": "Cars cast no shadows",
-      "zh": "车辆不投射阴影"
+      "en": "No car shadows",
+      "zh": "车辆无阴影"
      },
      "linux": "detail",
+     "more": true,
      "on": "1"
     },
     {
      "choices": [
       {
        "label": {
-        "en": "Every car",
+        "en": "All cars",
         "zh": "所有车辆"
        },
        "value": ""
       },
       {
        "label": {
-        "en": "Yours and the 5 nearest",
-        "zh": "你的车和最近的 5 辆"
+        "en": "You + 5 nearest",
+        "zh": "你和最近 5 辆"
        },
        "value": "5"
       },
       {
        "label": {
-        "en": "Yours and the 3 nearest",
-        "zh": "你的车和最近的 3 辆"
+        "en": "You + 3 nearest",
+        "zh": "你和最近 3 辆"
        },
        "value": "3"
       },
       {
        "label": {
-        "en": "Yours and the nearest",
-        "zh": "你的车和最近的 1 辆"
+        "en": "You + nearest",
+        "zh": "你和最近 1 辆"
        },
        "value": "1"
       },
       {
        "label": {
-        "en": "Only yours",
-        "zh": "只有你的车"
+        "en": "Only you",
+        "zh": "仅你的车"
        },
        "value": "0"
       }
      ],
-     "help": {
-      "en": "Which cars cast a shadow. Fewer: less work for the processor. Your car keeps its shadow; the cars furthest away lose theirs first.",
-      "zh": "哪些车辆投射阴影。越少：处理器负担越小。你的车始终保留阴影；离得最远的车最先失去阴影。"
-     },
      "key": "PS3_CAR_SHADOW_NEAR",
      "kind": "list",
      "label": {
       "en": "Car shadows",
       "zh": "车辆阴影"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "Any distance",
-        "zh": "任何距离"
+        "en": "Unlimited",
+        "zh": "不限"
        },
        "value": ""
       },
@@ -2536,37 +2375,27 @@
        "value": "15"
       }
      ],
-     "help": {
-      "en": "Cars further from the camera than this cast no shadow. Your car keeps its shadow.",
-      "zh": "比这更远的车辆不投射阴影。你的车始终保留阴影。"
-     },
      "key": "PS3_CAR_SHADOW_DIST",
      "kind": "list",
      "label": {
       "en": "Car shadow distance",
       "zh": "车辆阴影距离"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
-     "help": {
-      "en": "The cars' shadows are drawn from their simplest models: less work for the processor. The cars themselves look as before.",
-      "zh": "车辆的阴影用其最简模型绘制：减轻处理器负担。车辆本身的样子不变。"
-     },
      "key": "PS3_CAR_SHADOW_ROUGH",
      "kind": "tick",
      "label": {
-      "en": "Simplest cars in shadows",
-      "zh": "阴影中使用最简车辆模型"
+      "en": "Simple car shadows",
+      "zh": "简化车辆阴影"
      },
      "linux": "detail",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "Other cars don't show in a car's paint and glass: less work for the processor. The track still does.",
-      "zh": "车漆和玻璃的反射中不再出现其他车辆：减轻处理器负担。赛道仍会反射。"
-     },
      "key": "PS3_CAR_NO_REFLECT",
      "kind": "tick",
      "label": {
@@ -2574,6 +2403,7 @@
       "zh": "反射中不显示车辆"
      },
      "linux": "detail",
+     "more": true,
      "on": "1"
     },
     {
@@ -2607,17 +2437,14 @@
        "value": "eighth"
       }
      ],
-     "help": {
-      "en": "Smaller textures on cars and tracks: a little less work for a slow graphics chip, and the look of an older game.",
-      "zh": "车辆和赛道使用更小的贴图：略微减轻较慢显卡的负担，并带来老游戏的观感。"
-     },
      "key": "LD_TEX_DETAIL",
      "kind": "list",
      "label": {
       "en": "Texture detail",
       "zh": "贴图细节"
      },
-     "linux": "yes"
+     "linux": "yes",
+     "more": true
     },
     {
      "choices": [
@@ -2636,17 +2463,14 @@
        "value": "sharp"
       }
      ],
-     "help": {
-      "en": "Sharp pixels: the textures on cars and tracks are not smoothed, as on a 1990s console. Only a look.",
-      "zh": "锐利像素：车辆和赛道的贴图不做平滑处理，如同 1990 年代的主机。仅是画面风格。"
-     },
      "key": "LD_TEX_FILTER",
      "kind": "list",
      "label": {
       "en": "Texture filtering",
       "zh": "贴图过滤"
      },
-     "linux": "yes"
+     "linux": "yes",
+     "more": true
     },
     {
      "choices": [
@@ -2659,44 +2483,41 @@
       },
       {
        "label": {
-        "en": "A little lighter",
-        "zh": "稍微减轻"
+        "en": "A little",
+        "zh": "少量"
        },
        "value": "1"
       },
       {
        "label": {
-        "en": "Lighter",
-        "zh": "减轻"
+        "en": "Medium",
+        "zh": "中等"
        },
        "value": "2"
       },
       {
        "label": {
-        "en": "Much lighter",
-        "zh": "大幅减轻"
+        "en": "A lot",
+        "zh": "大量"
        },
        "value": "3"
       }
      ],
-     "help": {
-      "en": "On the city tracks (Rome, London, Madrid, Tokyo R246, Côte d'Azur, Special Stage Route 5) less is drawn while you drive there: simpler scenery and cars, shorter shadows, and with Much lighter no car shadows. On every other track, in replays and in the menus, your own detail.",
-      "zh": "在城市赛道（罗马、伦敦、马德里、东京 R246、蔚蓝海岸、特殊赛段 Route 5）上驾驶时少绘制一些：更简单的场景和车辆、更短的阴影，选“大幅减轻”时没有车辆阴影。在其他赛道、回放和菜单中，保持你自己的细节设置。"
-     },
      "key": "GT5_HEAVY_TRACKS",
      "kind": "list",
      "label": {
-      "en": "Lighter detail on heavy tracks",
-      "zh": "重负载赛道降低细节"
+      "en": "Less detail on city tracks",
+      "zh": "城市赛道减少细节"
      },
-     "linux": "yes"
+     "linux": "yes",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -2720,8 +2541,8 @@
       }
      ],
      "help": {
-      "en": "On a track that sets its own far distance, only this much of it is drawn: less work for the processor and the graphics card. What lies beyond is cut off, which can look harsh. Most tracks set none, and there it changes nothing.",
-      "zh": "在自带远景距离的赛道上，只绘制这一比例：减轻处理器和显卡负担。更远处会被直接截掉，可能显得突兀。大多数赛道没有自带远景距离，在那里不会有任何变化。"
+      "en": "No effect on most tracks.",
+      "zh": "对大多数赛道无效。"
      },
      "key": "PS3_DRAW_DIST",
      "kind": "list",
@@ -2729,7 +2550,8 @@
       "en": "Draw distance",
       "zh": "绘制距离"
      },
-     "linux": "detail"
+     "linux": "detail",
+     "more": true
     },
     {
      "choices": [
@@ -2765,17 +2587,105 @@
        "value": "1"
       }
      ],
-     "help": {
-      "en": "How sharp the road, kerbs and markings stay as they run away from you. Lower helps only a weak graphics chip (most cards don't notice it); the road gets softer in the distance.",
-      "zh": "路面、路肩和标线向远处延伸时保持多清晰。调低只对较弱的显卡有帮助（大多数显卡察觉不到差别）；远处路面会变得更模糊。"
-     },
      "key": "LD_ANISO",
      "kind": "list",
      "label": {
-      "en": "Texture sharpness at an angle",
-      "zh": "斜视角贴图清晰度"
+      "en": "Anisotropic filtering",
+      "zh": "各向异性过滤"
      },
-     "linux": "yes"
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "heading": {
+      "ui": "not_linux"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "help": {
+      "en": "Lowers detail while the PC can't keep up.",
+      "zh": "电脑跟不上时降低细节。"
+     },
+     "key": "GT5_AUTO_DETAIL",
+     "kind": "tick",
+     "label": {
+      "en": "Automatic detail",
+      "zh": "自动细节"
+     },
+     "linux": "no",
+     "more": true,
+     "on": "1",
+     "why": "windows"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Auto",
+        "zh": "自动"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "30 fps",
+        "zh": "30 fps"
+       },
+       "value": "30"
+      },
+      {
+       "label": {
+        "en": "60 fps",
+        "zh": "60 fps"
+       },
+       "value": "60"
+      }
+     ],
+     "key": "GT5_MENU_FPS",
+     "kind": "list",
+     "label": {
+      "en": "Menu frame rate",
+      "zh": "菜单帧率"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Auto",
+        "zh": "自动"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "On",
+        "zh": "开"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "GT5_BACKGROUND",
+     "kind": "list",
+     "label": {
+      "en": "Power saving in background",
+      "zh": "后台省电"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
     }
    ],
    "title": {
@@ -2790,8 +2700,8 @@
      "choices": [
       {
        "label": {
-        "en": "As on a PS3 pad",
-        "zh": "与 PS3 手柄相同"
+        "en": "PS3 layout",
+        "zh": "PS3 布局"
        },
        "value": ""
       },
@@ -2814,10 +2724,6 @@
     {
      "decimals": 0,
      "default": 100,
-     "help": {
-      "en": "How strongly the controller vibrates. 100 % is what the game asks for, 0 turns it off. A DualSense vibrates hard even when asked for little, so below 100 % it gets less than the number says: 50 % is a quarter.",
-      "zh": "手柄振动的强度。100 % 为游戏要求的强度，0 为关闭。DualSense 即使只要求一点也会振得很强，所以低于 100 % 时它得到的比数值更少：50 % 为四分之一。"
-     },
      "key": "PAD_RUMBLE_STRENGTH",
      "kind": "number",
      "label": {
@@ -2831,61 +2737,11 @@
      "unit": "%"
     },
     {
-     "help": {
-      "en": "GT5 only uses the left motor of a controller. With this on, the right one vibrates just as much.",
-      "zh": "GT5 只使用手柄左侧的马达。开启后，右侧也会同样振动。"
-     },
-     "key": "PAD_RUMBLE_BOTH",
-     "kind": "tick",
-     "label": {
-      "en": "Vibrate on both sides",
-      "zh": "两侧都振动"
-     },
-     "linux": "yes",
-     "on": "1"
-    },
-    {
      "choices": [
       {
        "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Light",
-        "zh": "轻"
-       },
-       "value": "light"
-      },
-      {
-       "label": {
-        "en": "Strong",
-        "zh": "强"
-       },
-       "value": "strong"
-      }
-     ],
-     "help": {
-      "en": "The brake gets harder as you press, and both pulse when the tyres slip. With throttle and brake on the triggers.",
-      "zh": "刹车越踩越硬，轮胎打滑时两个扳机会振动。需要用扳机控制油门和刹车。"
-     },
-     "key": "PAD_DS_TRIGGERS",
-     "kind": "list",
-     "label": {
-      "en": "DualSense trigger resistance",
-      "zh": "DualSense 扳机阻力"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "PlayStation",
+        "zh": "PlayStation"
        },
        "value": ""
       },
@@ -2905,7 +2761,7 @@
       },
       {
        "label": {
-        "en": "Automatic",
+        "en": "Auto",
         "zh": "自动"
        },
        "value": "auto"
@@ -2918,75 +2774,6 @@
       "zh": "按键图标"
      },
      "linux": "yes"
-    },
-    {
-     "key": "PAD_BACKGROUND",
-     "kind": "tick",
-     "label": {
-      "en": "Controller works when the game isn't in front",
-      "zh": "游戏不在前台时手柄仍可用"
-     },
-     "linux": "no",
-     "on": "1",
-     "start": "1",
-     "why": "windows"
-    },
-    {
-     "key": "PAD_CURSOR_CLIP",
-     "kind": "tick",
-     "label": {
-      "en": "Keep the mouse inside the window",
-      "zh": "鼠标限制在窗口内"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "windows"
-    },
-    {
-     "decimals": 0,
-     "default": 3,
-     "help": {
-      "en": "Over the game's picture, the mouse pointer goes away when it hasn't moved for this many seconds, and comes back when you move the mouse. 0 keeps it shown. The in-game menu always shows it.",
-      "zh": "在游戏画面上，鼠标指针在这么多秒未移动后隐藏，移动鼠标即重新出现。0 为一直显示。游戏内菜单始终显示指针。"
-     },
-     "key": "GT5_CURSOR_HIDE",
-     "kind": "number",
-     "label": {
-      "en": "Mouse pointer hides after",
-      "zh": "鼠标指针隐藏前等待"
-     },
-     "linux": "no",
-     "max": 60,
-     "min": 0,
-     "step": 1,
-     "unit": "s",
-     "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Use one if connected",
-        "zh": "已连接时使用"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Don't look for a wheel",
-        "zh": "不使用方向盘"
-       },
-       "value": "off"
-      }
-     ],
-     "key": "PS3_WHEEL",
-     "kind": "list",
-     "label": {
-      "en": "Steering wheel",
-      "zh": "方向盘"
-     },
-     "linux": "no",
-     "why": "windows"
     },
     {
      "choices": [
@@ -3035,6 +2822,141 @@
       "zh": "方向盘转角"
      },
      "linux": "yes"
+    },
+    {
+     "key": "PAD_RUMBLE_BOTH",
+     "kind": "tick",
+     "label": {
+      "en": "Vibrate both sides",
+      "zh": "两侧都振动"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Light",
+        "zh": "轻"
+       },
+       "value": "light"
+      },
+      {
+       "label": {
+        "en": "Strong",
+        "zh": "强"
+       },
+       "value": "strong"
+      }
+     ],
+     "key": "PAD_DS_TRIGGERS",
+     "kind": "list",
+     "label": {
+      "en": "DualSense trigger resistance",
+      "zh": "DualSense 扳机阻力"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Logitech G27 (clutch, H-shifter)",
+        "zh": "Logitech G27（离合、H 挡）"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Driving Force GT (+, -, dial)",
+        "zh": "Driving Force GT（+、-、旋钮）"
+       },
+       "value": "dfgt"
+      }
+     ],
+     "key": "PS3_WHEEL_MODEL",
+     "kind": "list",
+     "label": {
+      "en": "Wheel model",
+      "zh": "方向盘型号"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "help": {
+      "en": "DualSense and DualShock 4.",
+      "zh": "DualSense 和 DualShock 4。"
+     },
+     "key": "PS3_TILT_STEER",
+     "kind": "tick",
+     "label": {
+      "en": "Tilt steering",
+      "zh": "体感转向"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "decimals": 0,
+     "default": 40,
+     "key": "PS3_TILT_STEER_ANGLE",
+     "kind": "number",
+     "label": {
+      "en": "Tilt for full lock",
+      "zh": "满舵所需倾斜角度"
+     },
+     "linux": "yes",
+     "max": 120,
+     "min": 10,
+     "more": true,
+     "step": 5,
+     "unit": "°"
+    },
+    {
+     "heading": {
+      "ui": "not_linux"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Auto",
+        "zh": "自动"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "off"
+      }
+     ],
+     "key": "PS3_WHEEL",
+     "kind": "list",
+     "label": {
+      "en": "Steering wheel",
+      "zh": "方向盘"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
     },
     {
      "choices": [
@@ -3115,51 +3037,70 @@
      "key": "PS3_WHEEL_FFB",
      "kind": "list",
      "label": {
-      "en": "Force feedback strength",
-      "zh": "力反馈强度"
+      "en": "Force feedback",
+      "zh": "力反馈"
      },
      "linux": "no",
+     "more": true,
+     "why": "windows"
+    },
+    {
+     "key": "PAD_BACKGROUND",
+     "kind": "tick",
+     "label": {
+      "en": "Controller works in background",
+      "zh": "后台时手柄仍有效"
+     },
+     "linux": "no",
+     "more": true,
+     "on": "1",
+     "start": "1",
+     "why": "windows"
+    },
+    {
+     "key": "PAD_CURSOR_CLIP",
+     "kind": "tick",
+     "label": {
+      "en": "Keep mouse in window",
+      "zh": "鼠标限制在窗口内"
+     },
+     "linux": "no",
+     "more": true,
+     "on": "1",
+     "why": "windows"
+    },
+    {
+     "decimals": 0,
+     "default": 3,
+     "help": {
+      "en": "0: never.",
+      "zh": "0：从不。"
+     },
+     "key": "GT5_CURSOR_HIDE",
+     "kind": "number",
+     "label": {
+      "en": "Hide mouse pointer after",
+      "zh": "隐藏鼠标指针"
+     },
+     "linux": "no",
+     "max": 60,
+     "min": 0,
+     "more": true,
+     "step": 1,
+     "unit": "s",
      "why": "windows"
     },
     {
      "key": "PS3_WHEEL_FFB_INVERT",
      "kind": "tick",
      "label": {
-      "en": "Forces push the wrong way (invert)",
-      "zh": "力反馈方向相反（反转）"
+      "en": "Invert force feedback",
+      "zh": "反转力反馈"
      },
      "linux": "no",
+     "more": true,
      "on": "1",
      "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Logitech G27: clutch and H-shifter",
-        "zh": "罗技 G27：离合和 H 档"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Driving Force GT: +, -, dial, Enter and PS",
-        "zh": "Driving Force GT：+、-、旋钮、Enter 和 PS"
-       },
-       "value": "dfgt"
-      }
-     ],
-     "help": {
-      "en": "GT5 reads some parts of a wheel only from the model that has them. As a G27 it uses the clutch and the H-shifter; as a Driving Force GT it uses +, -, the red dial, Enter and the PS button instead.",
-      "zh": "GT5 只从具备这些部件的型号读取它们。识别为 G27 时可用离合和 H 档；识别为 Driving Force GT 时改为可用 +、-、红色旋钮、Enter 和 PS 键。"
-     },
-     "key": "PS3_WHEEL_MODEL",
-     "kind": "list",
-     "label": {
-      "en": "Wheel the game sees",
-      "zh": "游戏识别的方向盘"
-     },
-     "linux": "yes"
     },
     {
      "decimals": 0,
@@ -3173,6 +3114,7 @@
      "linux": "no",
      "max": 30,
      "min": 0,
+     "more": true,
      "step": 1,
      "unit": "%",
      "why": "windows"
@@ -3181,10 +3123,11 @@
      "key": "PS3_MOUSE_STEER",
      "kind": "tick",
      "label": {
-      "en": "Steer with the mouse",
-      "zh": "用鼠标转向"
+      "en": "Mouse steering",
+      "zh": "鼠标转向"
      },
      "linux": "no",
+     "more": true,
      "on": "1",
      "why": "windows"
     },
@@ -3194,12 +3137,13 @@
      "key": "PS3_MOUSE_STEER_SENS",
      "kind": "number",
      "label": {
-      "en": "Mouse steering speed",
-      "zh": "鼠标转向灵敏度"
+      "en": "Mouse sensitivity",
+      "zh": "鼠标灵敏度"
      },
      "linux": "no",
      "max": 1000,
      "min": 1,
+     "more": true,
      "step": 0.5,
      "unit": "%",
      "why": "windows"
@@ -3215,7 +3159,7 @@
       },
       {
        "label": {
-        "en": "Slowly",
+        "en": "Slow",
         "zh": "慢"
        },
        "value": "50"
@@ -3229,7 +3173,7 @@
       },
       {
        "label": {
-        "en": "Quickly",
+        "en": "Fast",
         "zh": "快"
        },
        "value": "200"
@@ -3238,20 +3182,22 @@
      "key": "PS3_MOUSE_STEER_CENTER",
      "kind": "list",
      "label": {
-      "en": "Wheel straightens by itself",
-      "zh": "方向盘自动回正"
+      "en": "Mouse auto-centre",
+      "zh": "鼠标自动回正"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
      "key": "PS3_PAD_STEER",
      "kind": "tick",
      "label": {
-      "en": "Steer with the stick, without delay",
-      "zh": "用摇杆转向，无延迟"
+      "en": "Direct stick steering",
+      "zh": "摇杆直接转向"
      },
      "linux": "no",
+     "more": true,
      "on": "1",
      "why": "windows"
     },
@@ -3267,38 +3213,10 @@
      "linux": "no",
      "max": 100,
      "min": 10,
+     "more": true,
      "step": 5,
      "unit": "%",
      "why": "windows"
-    },
-    {
-     "help": {
-      "en": "DualSense and DualShock 4: in races, turn the controller like a wheel. The left stick still works.",
-      "zh": "DualSense 和 DualShock 4：比赛中像方向盘一样转动手柄。左摇杆仍可使用。"
-     },
-     "key": "PS3_TILT_STEER",
-     "kind": "tick",
-     "label": {
-      "en": "Steer by tilting the controller",
-      "zh": "倾斜手柄转向"
-     },
-     "linux": "yes",
-     "on": "1"
-    },
-    {
-     "decimals": 0,
-     "default": 40,
-     "key": "PS3_TILT_STEER_ANGLE",
-     "kind": "number",
-     "label": {
-      "en": "Tilt for full lock",
-      "zh": "满舵所需倾斜角度"
-     },
-     "linux": "yes",
-     "max": 120,
-     "min": 10,
-     "step": 5,
-     "unit": "°"
     }
    ],
    "title": {
@@ -3309,673 +3227,6 @@
   {
    "id": "game",
    "items": [
-    {
-     "heading": {
-      "en": "Camera",
-      "zh": "视角"
-     },
-     "level": 2
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0}° narrower",
-        "zh": "缩小 {0}°"
-       },
-       "value": "-10"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0}° narrower",
-        "zh": "缩小 {0}°"
-       },
-       "value": "-5"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "5"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "10"
-      },
-      {
-       "arg": 15,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "15"
-      },
-      {
-       "arg": 20,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "20"
-      },
-      {
-       "arg": 25,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "25"
-      },
-      {
-       "arg": 30,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "30"
-      },
-      {
-       "arg": 40,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "40"
-      }
-     ],
-     "key": "PS3_COCKPIT_FOV",
-     "kind": "list",
-     "label": {
-      "en": "Cockpit field of view",
-      "zh": "车内视野"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0}° narrower",
-        "zh": "缩小 {0}°"
-       },
-       "value": "-10"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0}° narrower",
-        "zh": "缩小 {0}°"
-       },
-       "value": "-5"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "5"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "10"
-      },
-      {
-       "arg": 15,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "15"
-      },
-      {
-       "arg": 20,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "20"
-      },
-      {
-       "arg": 25,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "25"
-      },
-      {
-       "arg": 30,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "30"
-      },
-      {
-       "arg": 40,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "40"
-      }
-     ],
-     "help": {
-      "en": "Bumper, roof and chase views.",
-      "zh": "保险杠、车顶和追尾视角。"
-     },
-     "key": "PS3_OUTSIDE_FOV",
-     "kind": "list",
-     "label": {
-      "en": "Outside views' field of view",
-      "zh": "车外视野"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "60 %"
-       },
-       "value": "60"
-      },
-      {
-       "label": {
-        "en": "70 %"
-       },
-       "value": "70"
-      },
-      {
-       "label": {
-        "en": "80 %"
-       },
-       "value": "80"
-      },
-      {
-       "label": {
-        "en": "90 %"
-       },
-       "value": "90"
-      },
-      {
-       "label": {
-        "en": "110 %"
-       },
-       "value": "110"
-      },
-      {
-       "label": {
-        "en": "125 %"
-       },
-       "value": "125"
-      },
-      {
-       "label": {
-        "en": "150 %"
-       },
-       "value": "150"
-      },
-      {
-       "label": {
-        "en": "200 %"
-       },
-       "value": "200"
-      }
-     ],
-     "help": {
-      "en": "Against each car's own. Lower is closer.",
-      "zh": "以每辆车自己的距离为准。数值越低越近。"
-     },
-     "key": "PS3_CHASE_DIST",
-     "kind": "list",
-     "label": {
-      "en": "Chase view distance",
-      "zh": "追尾视角距离"
-     },
-     "linux": "native"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "60 %"
-       },
-       "value": "60"
-      },
-      {
-       "label": {
-        "en": "70 %"
-       },
-       "value": "70"
-      },
-      {
-       "label": {
-        "en": "80 %"
-       },
-       "value": "80"
-      },
-      {
-       "label": {
-        "en": "90 %"
-       },
-       "value": "90"
-      },
-      {
-       "label": {
-        "en": "110 %"
-       },
-       "value": "110"
-      },
-      {
-       "label": {
-        "en": "125 %"
-       },
-       "value": "125"
-      },
-      {
-       "label": {
-        "en": "150 %"
-       },
-       "value": "150"
-      },
-      {
-       "label": {
-        "en": "200 %"
-       },
-       "value": "200"
-      }
-     ],
-     "help": {
-      "en": "Against each car's own. Lower is nearer the road.",
-      "zh": "以每辆车自己的高度为准。数值越低越贴近路面。"
-     },
-     "key": "PS3_CHASE_HEIGHT",
-     "kind": "list",
-     "label": {
-      "en": "Chase view height",
-      "zh": "追尾视角高度"
-     },
-     "linux": "native"
-    },
-    {
-     "help": {
-      "en": "The controller's right stick swings the chase camera around your car and turns the bumper, cockpit and roof views to the side; let go and it swings back.",
-      "zh": "手柄右摇杆让追尾镜头绕车转动，并让保险杠、车内和车顶视角转向侧面，松开后回到原位。"
-     },
-     "key": "GT5_ORBIT_CAM",
-     "kind": "tick",
-     "label": {
-      "en": "Look around with the right stick",
-      "zh": "右摇杆环视"
-     },
-     "linux": "yes",
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "arg": 30,
-       "label": {
-        "en": "{0} cm back",
-        "zh": "向后 {0} 厘米"
-       },
-       "value": "-30"
-      },
-      {
-       "arg": 20,
-       "label": {
-        "en": "{0} cm back",
-        "zh": "向后 {0} 厘米"
-       },
-       "value": "-20"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0} cm back",
-        "zh": "向后 {0} 厘米"
-       },
-       "value": "-10"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0} cm back",
-        "zh": "向后 {0} 厘米"
-       },
-       "value": "-5"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0} cm forward",
-        "zh": "向前 {0} 厘米"
-       },
-       "value": "5"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0} cm forward",
-        "zh": "向前 {0} 厘米"
-       },
-       "value": "10"
-      },
-      {
-       "arg": 20,
-       "label": {
-        "en": "{0} cm forward",
-        "zh": "向前 {0} 厘米"
-       },
-       "value": "20"
-      },
-      {
-       "arg": 30,
-       "label": {
-        "en": "{0} cm forward",
-        "zh": "向前 {0} 厘米"
-       },
-       "value": "30"
-      }
-     ],
-     "key": "PS3_COCKPIT_SEAT",
-     "kind": "list",
-     "label": {
-      "en": "Seat forward / back",
-      "zh": "座椅前后"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0} cm lower",
-        "zh": "降低 {0} 厘米"
-       },
-       "value": "-10"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0} cm lower",
-        "zh": "降低 {0} 厘米"
-       },
-       "value": "-5"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0} cm higher",
-        "zh": "升高 {0} 厘米"
-       },
-       "value": "5"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0} cm higher",
-        "zh": "升高 {0} 厘米"
-       },
-       "value": "10"
-      }
-     ],
-     "key": "PS3_COCKPIT_HEIGHT",
-     "kind": "list",
-     "label": {
-      "en": "Seat height",
-      "zh": "座椅高度"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "75 %"
-       },
-       "value": "75"
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "25 %"
-       },
-       "value": "25"
-      },
-      {
-       "label": {
-        "en": "None",
-        "zh": "无"
-       },
-       "value": "0"
-      }
-     ],
-     "help": {
-      "en": "How much the driver's head moves with braking, corners and bumps.",
-      "zh": "刹车、过弯和颠簸时驾驶员头部的晃动幅度。"
-     },
-     "key": "PS3_COCKPIT_HEAD",
-     "kind": "list",
-     "label": {
-      "en": "Head movement",
-      "zh": "头部晃动"
-     },
-     "linux": "yes"
-    },
-    {
-     "help": {
-      "en": "The cockpit view turns with the car but never tilts sideways.",
-      "zh": "车内视角随车转动，但不会左右倾斜。"
-     },
-     "key": "PS3_COCKPIT_LEVEL",
-     "kind": "tick",
-     "label": {
-      "en": "Keep the horizon level",
-      "zh": "保持地平线水平"
-     },
-     "linux": "yes",
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "10°"
-       },
-       "value": "10"
-      },
-      {
-       "label": {
-        "en": "20°"
-       },
-       "value": "20"
-      },
-      {
-       "label": {
-        "en": "30°"
-       },
-       "value": "30"
-      },
-      {
-       "label": {
-        "en": "45°"
-       },
-       "value": "45"
-      },
-      {
-       "label": {
-        "en": "60°"
-       },
-       "value": "60"
-      }
-     ],
-     "help": {
-      "en": "The cockpit view turns toward the steering (wheel, mouse steering or stick), this far at full lock.",
-      "zh": "车内视角随转向（方向盘、鼠标转向或摇杆）转动，满舵时转到此角度。"
-     },
-     "key": "PS3_COCKPIT_LOOK",
-     "kind": "list",
-     "label": {
-      "en": "Look into turns",
-      "zh": "转弯时看向弯道"
-     },
-     "linux": "yes"
-    },
-    {
-     "help": {
-      "en": "Standard cars show a premium car's cockpit instead of the dark inside view: their own where the game has one, else the closest in size of the same maker's premium cars, else one common cockpit (the list: GT5\\mods\\std_cockpit.txt). From the next start. Not tried in a race yet: the cockpit may not show, and the seat, pillars and dials won't match the car's body. If the game misbehaves, turn it off. Windows; Europe 1.00 and 2.11, and the American 2.11.",
-      "zh": "标准车不再显示黑色的车内视角，而是使用高级车的驾驶舱：游戏自带的优先，否则用同一厂商尺寸最接近的高级车，再否则用一个通用驾驶舱（列表：GT5\\mods\\std_cockpit.txt）。下次启动起生效。尚未在比赛中试过：驾驶舱可能不显示，座椅、A柱和仪表也不会与车身吻合。如游戏出现异常，请关闭此项。Windows；欧版 1.00 和 2.11，以及美版 2.11。"
-     },
-     "key": "GT5_STD_COCKPIT",
-     "kind": "tick",
-     "label": {
-      "en": "Cockpit for standard cars (experimental)",
-      "zh": "标准车使用高级车驾驶舱（实验性）"
-     },
-     "linux": "yes",
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "On: a tracker on this PC",
-        "zh": "开：本机上的追踪软件"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "On: from the network too (phone app)",
-        "zh": "开：也接收网络（手机应用）"
-       },
-       "value": "2"
-      }
-     ],
-     "help": {
-      "en": "Your own head turns the driver's in the cockpit view. Needs OpenTrack on this PC (or a phone app) with its output set to \"UDP over network\", address 127.0.0.1 (a phone: this PC's address), and the port below. README: Head tracking.",
-      "zh": "在车内视角中，你的头部带动驾驶员的头部。需要本机上的 OpenTrack（或手机应用），输出设为“UDP over network”，地址 127.0.0.1（手机：本机地址），端口见下。详见 README：Head tracking。"
-     },
-     "key": "PS3_HEADTRACK",
-     "kind": "list",
-     "label": {
-      "en": "Head tracking",
-      "zh": "头部追踪"
-     },
-     "linux": "yes"
-    },
-    {
-     "decimals": 0,
-     "default": 4242,
-     "key": "PS3_HEADTRACK_PORT",
-     "kind": "number",
-     "label": {
-      "en": "Head tracking port",
-      "zh": "头部追踪端口"
-     },
-     "linux": "yes",
-     "max": 65535,
-     "min": 1024,
-     "step": 1,
-     "unit": ""
-    },
     {
      "choices": [
       {
@@ -4122,8 +3373,8 @@
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -4158,14 +3409,10 @@
        "value": "kw"
       }
      ],
-     "help": {
-      "en": "PS, CV and CH are one unit with three names. Not set, the game goes by its language: HP in American English. A page that is already open shows the change when you open it again.",
-      "zh": "PS、CV 和 CH 是同一单位的三种名称。未设置时由游戏语言决定：美式英语为 HP。已打开的页面重新打开后才会显示更改。"
-     },
      "key": "GT5_UNIT_POWER",
      "kind": "list",
      "label": {
-      "en": "Unit for power",
+      "en": "Power unit",
       "zh": "功率单位"
      },
      "linux": "yes"
@@ -4174,8 +3421,8 @@
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -4198,14 +3445,10 @@
        "value": "nm"
       }
      ],
-     "help": {
-      "en": "Also goes by the game's language when it is not set. Kilometres or miles: the game's own Options > Units.",
-      "zh": "未设置时同样由游戏语言决定。公里或英里：在游戏自带的“选项 > 单位”中选择。"
-     },
      "key": "GT5_UNIT_TORQUE",
      "kind": "list",
      "label": {
-      "en": "Unit for torque",
+      "en": "Torque unit",
       "zh": "扭矩单位"
      },
      "linux": "yes"
@@ -4214,18 +3457,14 @@
      "key": "PS3_SKIP_INTRO",
      "kind": "tick",
      "label": {
-      "en": "Skip the opening movie",
-      "zh": "跳过开场动画"
+      "en": "Skip opening movie",
+      "zh": "跳过开场影片"
      },
      "linux": "yes",
      "on": "1",
      "start": "1"
     },
     {
-     "help": {
-      "en": "The name the game shows on GT Life and beside the other drivers in a race, up to 16 characters. Empty: User. Used from the next start of the game.",
-      "zh": "游戏在 GT Life 和比赛中与其他车手并列显示的名字，最多 16 个字符。留空为 User。下次启动游戏时生效。"
-     },
      "key": "PS3_USER_NAME",
      "kind": "text",
      "label": {
@@ -4236,33 +3475,725 @@
      "max": 16
     },
     {
-     "help": {
-      "en": "Shows the game on your Discord profile while you play: the time played, and on track the lap and your position. Make an application at discord.com/developers/applications (its name is what Discord shows) and paste its Application ID here. Empty: off. Used from the next start of the game. README: Discord.",
-      "zh": "游玩时把游戏显示在你的 Discord 个人资料上：已玩时间，在赛道上还有圈数和名次。在 discord.com/developers/applications 创建一个应用（它的名称就是 Discord 显示的名称），然后把它的 Application ID 粘贴到这里。留空：关闭。下次启动游戏时生效。详见 README：Discord。"
-     },
-     "key": "GT5_DISCORD_APP",
-     "kind": "text",
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0}° narrower",
+        "zh": "缩小 {0}°"
+       },
+       "value": "-10"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0}° narrower",
+        "zh": "缩小 {0}°"
+       },
+       "value": "-5"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "5"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "10"
+      },
+      {
+       "arg": 15,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "15"
+      },
+      {
+       "arg": 20,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "20"
+      },
+      {
+       "arg": 25,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "25"
+      },
+      {
+       "arg": 30,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "30"
+      },
+      {
+       "arg": 40,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "40"
+      }
+     ],
+     "key": "PS3_COCKPIT_FOV",
+     "kind": "list",
      "label": {
-      "en": "Discord application ID",
-      "zh": "Discord 应用 ID"
+      "en": "Cockpit FOV",
+      "zh": "车内视野"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0}° narrower",
+        "zh": "缩小 {0}°"
+       },
+       "value": "-10"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0}° narrower",
+        "zh": "缩小 {0}°"
+       },
+       "value": "-5"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "5"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "10"
+      },
+      {
+       "arg": 15,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "15"
+      },
+      {
+       "arg": 20,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "20"
+      },
+      {
+       "arg": 25,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "25"
+      },
+      {
+       "arg": 30,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "30"
+      },
+      {
+       "arg": 40,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "40"
+      }
+     ],
+     "key": "PS3_OUTSIDE_FOV",
+     "kind": "list",
+     "label": {
+      "en": "Outside FOV",
+      "zh": "车外视野"
+     },
+     "linux": "yes"
+    },
+    {
+     "decimals": 0,
+     "default": 100,
+     "key": "GT5_VOLUME",
+     "kind": "number",
+     "label": {
+      "en": "Volume",
+      "zh": "音量"
      },
      "linux": "yes",
-     "max": 22,
-     "plain": true
+     "max": 100,
+     "min": 0,
+     "step": 5,
+     "unit": "%"
+    },
+    {
+     "key": "GT5_MUTE_BACKGROUND",
+     "kind": "tick",
+     "label": {
+      "en": "Mute in background",
+      "zh": "后台时静音"
+     },
+     "linux": "yes",
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Stereo",
+        "zh": "立体声"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "5.1"
+       },
+       "value": "6"
+      },
+      {
+       "label": {
+        "en": "7.1"
+       },
+       "value": "8"
+      }
+     ],
+     "key": "PS3_AUDIO_CHANNELS",
+     "kind": "list",
+     "label": {
+      "en": "Speakers",
+      "zh": "扬声器"
+     },
+     "linux": "yes"
+    },
+    {
+     "heading": {
+      "en": "Camera",
+      "zh": "视角"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "60 %"
+       },
+       "value": "60"
+      },
+      {
+       "label": {
+        "en": "70 %"
+       },
+       "value": "70"
+      },
+      {
+       "label": {
+        "en": "80 %"
+       },
+       "value": "80"
+      },
+      {
+       "label": {
+        "en": "90 %"
+       },
+       "value": "90"
+      },
+      {
+       "label": {
+        "en": "110 %"
+       },
+       "value": "110"
+      },
+      {
+       "label": {
+        "en": "125 %"
+       },
+       "value": "125"
+      },
+      {
+       "label": {
+        "en": "150 %"
+       },
+       "value": "150"
+      },
+      {
+       "label": {
+        "en": "200 %"
+       },
+       "value": "200"
+      }
+     ],
+     "key": "PS3_CHASE_DIST",
+     "kind": "list",
+     "label": {
+      "en": "Chase view distance",
+      "zh": "追尾视角距离"
+     },
+     "linux": "native",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "60 %"
+       },
+       "value": "60"
+      },
+      {
+       "label": {
+        "en": "70 %"
+       },
+       "value": "70"
+      },
+      {
+       "label": {
+        "en": "80 %"
+       },
+       "value": "80"
+      },
+      {
+       "label": {
+        "en": "90 %"
+       },
+       "value": "90"
+      },
+      {
+       "label": {
+        "en": "110 %"
+       },
+       "value": "110"
+      },
+      {
+       "label": {
+        "en": "125 %"
+       },
+       "value": "125"
+      },
+      {
+       "label": {
+        "en": "150 %"
+       },
+       "value": "150"
+      },
+      {
+       "label": {
+        "en": "200 %"
+       },
+       "value": "200"
+      }
+     ],
+     "key": "PS3_CHASE_HEIGHT",
+     "kind": "list",
+     "label": {
+      "en": "Chase view height",
+      "zh": "追尾视角高度"
+     },
+     "linux": "native",
+     "more": true
+    },
+    {
+     "key": "GT5_ORBIT_CAM",
+     "kind": "tick",
+     "label": {
+      "en": "Right stick looks around",
+      "zh": "右摇杆环顾"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "arg": 30,
+       "label": {
+        "en": "{0} cm back",
+        "zh": "向后 {0} 厘米"
+       },
+       "value": "-30"
+      },
+      {
+       "arg": 20,
+       "label": {
+        "en": "{0} cm back",
+        "zh": "向后 {0} 厘米"
+       },
+       "value": "-20"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0} cm back",
+        "zh": "向后 {0} 厘米"
+       },
+       "value": "-10"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0} cm back",
+        "zh": "向后 {0} 厘米"
+       },
+       "value": "-5"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0} cm forward",
+        "zh": "向前 {0} 厘米"
+       },
+       "value": "5"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0} cm forward",
+        "zh": "向前 {0} 厘米"
+       },
+       "value": "10"
+      },
+      {
+       "arg": 20,
+       "label": {
+        "en": "{0} cm forward",
+        "zh": "向前 {0} 厘米"
+       },
+       "value": "20"
+      },
+      {
+       "arg": 30,
+       "label": {
+        "en": "{0} cm forward",
+        "zh": "向前 {0} 厘米"
+       },
+       "value": "30"
+      }
+     ],
+     "key": "PS3_COCKPIT_SEAT",
+     "kind": "list",
+     "label": {
+      "en": "Seat position",
+      "zh": "座椅前后"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0} cm lower",
+        "zh": "降低 {0} 厘米"
+       },
+       "value": "-10"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0} cm lower",
+        "zh": "降低 {0} 厘米"
+       },
+       "value": "-5"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0} cm higher",
+        "zh": "升高 {0} 厘米"
+       },
+       "value": "5"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0} cm higher",
+        "zh": "升高 {0} 厘米"
+       },
+       "value": "10"
+      }
+     ],
+     "key": "PS3_COCKPIT_HEIGHT",
+     "kind": "list",
+     "label": {
+      "en": "Seat height",
+      "zh": "座椅高度"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "75 %"
+       },
+       "value": "75"
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "25 %"
+       },
+       "value": "25"
+      },
+      {
+       "label": {
+        "en": "None",
+        "zh": "无"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "PS3_COCKPIT_HEAD",
+     "kind": "list",
+     "label": {
+      "en": "Head movement",
+      "zh": "头部晃动"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "key": "PS3_COCKPIT_LEVEL",
+     "kind": "tick",
+     "label": {
+      "en": "Level horizon",
+      "zh": "保持地平线水平"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "10°"
+       },
+       "value": "10"
+      },
+      {
+       "label": {
+        "en": "20°"
+       },
+       "value": "20"
+      },
+      {
+       "label": {
+        "en": "30°"
+       },
+       "value": "30"
+      },
+      {
+       "label": {
+        "en": "45°"
+       },
+       "value": "45"
+      },
+      {
+       "label": {
+        "en": "60°"
+       },
+       "value": "60"
+      }
+     ],
+     "key": "PS3_COCKPIT_LOOK",
+     "kind": "list",
+     "label": {
+      "en": "Look into turns",
+      "zh": "转弯时看向弯道"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "help": {
+      "en": "Experimental. May not show, or not fit.",
+      "zh": "实验性。可能不显示或不合适。"
+     },
+     "key": "GT5_STD_COCKPIT",
+     "kind": "tick",
+     "label": {
+      "en": "Cockpit for standard cars",
+      "zh": "标准车的驾驶舱"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "From this PC",
+        "zh": "来自本机"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "From the network too",
+        "zh": "也来自网络"
+       },
+       "value": "2"
+      }
+     ],
+     "help": {
+      "en": "Needs OpenTrack, output \"UDP over network\".",
+      "zh": "需要 OpenTrack，输出为 “UDP over network”。"
+     },
+     "key": "PS3_HEADTRACK",
+     "kind": "list",
+     "label": {
+      "en": "Head tracking",
+      "zh": "头部追踪"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "decimals": 0,
+     "default": 4242,
+     "key": "PS3_HEADTRACK_PORT",
+     "kind": "number",
+     "label": {
+      "en": "Head tracking port",
+      "zh": "头部追踪端口"
+     },
+     "linux": "yes",
+     "max": 65535,
+     "min": 1024,
+     "more": true,
+     "step": 1,
+     "unit": ""
     },
     {
      "heading": {
       "en": "In a race",
       "zh": "比赛中"
      },
-     "level": 1
+     "level": 2,
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -4281,83 +4212,47 @@
        "value": "digital"
       }
      ],
-     "help": {
-      "en": "The game shows two round dials in the bumper view and a digital row in the others. This picks one of them for every view.",
-      "zh": "游戏在保险杠视角显示两个圆形仪表，在其他视角显示一排数字。此项为所有视角选定其中一种。"
-     },
      "key": "GT5_HUD_METER",
      "kind": "list",
      "label": {
-      "en": "Speedometer in a race",
-      "zh": "比赛中的车速表"
+      "en": "Speedometer",
+      "zh": "车速表"
      },
-     "linux": "yes"
+     "linux": "yes",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
       {
        "label": {
-        "en": "At the edges",
-        "zh": "在两侧边缘"
+        "en": "Screen edges",
+        "zh": "屏幕边缘"
        },
        "value": "1"
       },
       {
        "label": {
-        "en": "Halfway to the edges",
-        "zh": "在中间与边缘之间"
+        "en": "Halfway",
+        "zh": "一半"
        },
        "value": "half"
       }
      ],
-     "help": {
-      "en": "With a picture wider than 16:9, the lap, the map and the tyres move out to the left, the times and the rev counter to the right. The round dials and the messages stay in the middle.",
-      "zh": "画面宽于 16:9 时，圈数、地图和轮胎移到左侧，时间和转速表移到右侧。圆形仪表和提示信息留在中间。"
-     },
      "key": "GT5_HUD_WIDE",
      "kind": "list",
      "label": {
-      "en": "Race display on a wide screen",
-      "zh": "宽屏上的比赛显示"
+      "en": "HUD width",
+      "zh": "HUD 宽度"
      },
-     "linux": "yes"
-    },
-    {
-     "help": {
-      "en": "In a race, bottom right: the steering above, the brake to the left and the accelerator to the right.",
-      "zh": "比赛中显示在右下角：上方为转向，左侧为刹车，右侧为油门。"
-     },
-     "key": "GT5_HUD_INPUTS",
-     "kind": "tick",
-     "label": {
-      "en": "Show pedals and steering",
-      "zh": "显示踏板和转向"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "overlay"
-    },
-    {
-     "help": {
-      "en": "This lap against your best whole lap of this drive, at the same place on the track. It shows from the lap after your first whole lap.",
-      "zh": "当前圈与本次驾驶中最快完整圈在赛道同一位置的时间差。跑完第一个完整圈后的下一圈开始显示。"
-     },
-     "key": "GT5_HUD_DELTA",
-     "kind": "tick",
-     "label": {
-      "en": "Show lap time difference",
-      "zh": "显示圈速差"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "overlay"
+     "linux": "yes",
+     "more": true
     },
     {
      "choices": [
@@ -4388,47 +4283,14 @@
        "value": "id"
       }
      ],
-     "help": {
-      "en": "Where the race display's pieces are. Clean: fewer pieces. Corner meter: the round dials in the bottom right corner. Photo: nothing but the wrong-way sign. Wide centre: the pieces at the sides nearer the middle. Your own themes are text files in the hud folder. Single pieces are moved in the game: F1, Game page, Race display: your own places.",
-      "zh": "比赛显示各部件的位置。简洁：部件更少。仪表在角落：圆形仪表在右下角。拍照：只保留逆行提示。宽屏居中：两侧部件更靠近中间。你自己的主题是 hud 文件夹中的文本文件。单个部件在游戏中移动：F1，“游戏”页，“比赛显示：你自己的位置”。"
-     },
      "key": "GT5_HUD_THEME",
      "kind": "list",
      "label": {
-      "en": "Race display theme",
-      "zh": "比赛显示主题"
+      "en": "HUD theme",
+      "zh": "HUD 主题"
      },
-     "linux": "yes"
-    },
-    {
-     "help": {
-      "en": "In a race, top left: this lap cut in three by distance, green when it is your best of this drive. They start after one whole lap.",
-      "zh": "比赛中显示在左上角：按距离把本圈分成三段，是本次驾驶中最快时显示为绿色。跑完一整圈后开始显示。"
-     },
-     "key": "GT5_HUD_SECTORS",
-     "kind": "tick",
-     "label": {
-      "en": "Show sector times",
-      "zh": "显示分段时间"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "overlay"
-    },
-    {
-     "help": {
-      "en": "In a race where the car uses fuel, bottom left: what is left, what a lap takes and about how many laps that is (from the second whole lap).",
-      "zh": "在会消耗燃油的比赛中显示在左下角：剩余燃油、每圈消耗以及大约还能跑几圈（从第二个完整圈开始）。"
-     },
-     "key": "GT5_HUD_FUEL",
-     "kind": "tick",
-     "label": {
-      "en": "Show fuel per lap",
-      "zh": "显示每圈油耗"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "overlay"
+     "linux": "yes",
+     "more": true
     },
     {
      "choices": [
@@ -4441,245 +4303,7 @@
       },
       {
        "label": {
-        "en": "While driving",
-        "zh": "驾驶时"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Only with a car close by",
-        "zh": "仅在附近有车时"
-       },
-       "value": "near"
-      }
-     ],
-     "help": {
-      "en": "In a race, a small view from above: your car red in the middle, the cars around it blue (amber when beside you), rings at half the range and at the range.",
-      "zh": "比赛中显示一个小俯视图：你的车为红色位于中间，周围的车为蓝色（在你旁边时为琥珀色），圆环分别表示一半范围和完整范围。"
-     },
-     "key": "GT5_HUD_RADAR",
-     "kind": "list",
-     "label": {
-      "en": "Radar",
-      "zh": "雷达"
-     },
-     "linux": "no",
-     "why": "overlay"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Standard",
-        "zh": "标准"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Crosshair",
-        "zh": "十字线"
-       },
-       "value": "cross"
-      },
-      {
-       "label": {
-        "en": "Minimal",
-        "zh": "极简"
-       },
-       "value": "minimal"
-      }
-     ],
-     "help": {
-      "en": "Standard: rings, the other cars blue (amber beside you). Crosshair: lines through your car, faint rings, light grey cars, and an orange cone toward any car close beside, behind or ahead of you. Minimal: no background, only the cars and a red cone.",
-      "zh": "标准：带圆环，其他车为蓝色（在你旁边时为琥珀色）。十字线：穿过你的车的直线、淡淡的圆环、浅灰色的车，并有一个橙色扇形指向紧挨在你旁边、后方或前方的车。极简：没有背景，只有车和红色扇形。"
-     },
-     "key": "GT5_HUD_RADAR_STYLE",
-     "kind": "list",
-     "label": {
-      "en": "Radar style",
-      "zh": "雷达样式"
-     },
-     "linux": "no",
-     "why": "overlay"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "20 m"
-       },
-       "value": "20"
-      },
-      {
-       "label": {
-        "en": "30 m"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "50 m"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "80 m"
-       },
-       "value": "80"
-      }
-     ],
-     "help": {
-      "en": "How far the radar looks around your car. Cars farther away are left out.",
-      "zh": "雷达在你的车周围探测的距离。更远的车不显示。"
-     },
-     "key": "GT5_HUD_RADAR_RANGE",
-     "kind": "list",
-     "label": {
-      "en": "Radar range",
-      "zh": "雷达范围"
-     },
-     "linux": "no",
-     "why": "overlay"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Left",
-        "zh": "左侧"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Right",
-        "zh": "右侧"
-       },
-       "value": "right"
-      },
-      {
-       "label": {
-        "en": "Bottom middle",
-        "zh": "底部中间"
-       },
-       "value": "bottom"
-      },
-      {
-       "label": {
-        "en": "Top middle",
-        "zh": "顶部中间"
-       },
-       "value": "top"
-      },
-      {
-       "label": {
-        "en": "Own place",
-        "zh": "自定义位置"
-       },
-       "value": "custom"
-      }
-     ],
-     "help": {
-      "en": "Own place: the two rows below say where, in percent of the picture.",
-      "zh": "自定义位置：由下面两行设定位置，以画面的百分比表示。"
-     },
-     "key": "GT5_HUD_RADAR_POS",
-     "kind": "list",
-     "label": {
-      "en": "Radar position",
-      "zh": "雷达位置"
-     },
-     "linux": "no",
-     "why": "overlay"
-    },
-    {
-     "decimals": 0,
-     "default": 50,
-     "help": {
-      "en": "0 % is the left edge, 50 % the middle, 100 % the right edge. The whole radar stays on the picture.",
-      "zh": "0% 为左边缘，50% 为中间，100% 为右边缘。雷达始终完整显示在画面内。"
-     },
-     "key": "GT5_HUD_RADAR_X",
-     "kind": "number",
-     "label": {
-      "en": "Own place: left to right",
-      "zh": "自定义位置：左右"
-     },
-     "linux": "no",
-     "max": 100,
-     "min": 0,
-     "step": 1,
-     "unit": "%",
-     "why": "overlay"
-    },
-    {
-     "decimals": 0,
-     "default": 50,
-     "help": {
-      "en": "0 % is the top edge, 50 % the middle, 100 % the bottom edge. The whole radar stays on the picture.",
-      "zh": "0% 为上边缘，50% 为中间，100% 为下边缘。雷达始终完整显示在画面内。"
-     },
-     "key": "GT5_HUD_RADAR_Y",
-     "kind": "number",
-     "label": {
-      "en": "Own place: top to bottom",
-      "zh": "自定义位置：上下"
-     },
-     "linux": "no",
-     "max": 100,
-     "min": 0,
-     "step": 1,
-     "unit": "%",
-     "why": "overlay"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Small",
-        "zh": "小"
-       },
-       "value": "75"
-      },
-      {
-       "label": {
-        "en": "Normal",
-        "zh": "正常"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Large",
-        "zh": "大"
-       },
-       "value": "140"
-      }
-     ],
-     "key": "GT5_HUD_RADAR_SIZE",
-     "kind": "list",
-     "label": {
-      "en": "Radar size",
-      "zh": "雷达大小"
-     },
-     "linux": "no",
-     "why": "overlay"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Spoken",
+        "en": "Voice",
         "zh": "语音"
        },
        "value": "voice"
@@ -4692,17 +4316,14 @@
        "value": "beep"
       }
      ],
-     "help": {
-      "en": "In a race: \"car left\", \"car right\", \"three wide\" and \"clear\" when a car is beside you, from the radar's data. Spoken by Windows' own voice, or as beeps on the side the car is on.",
-      "zh": "比赛中有车在你旁边时提示“左侧有车”、“右侧有车”、“三车并排”和“安全”，数据来自雷达。由 Windows 自带的语音朗读，或在车所在一侧发出提示音。"
-     },
      "key": "GT5_SPOTTER",
      "kind": "list",
      "label": {
       "en": "Spotter",
       "zh": "语音提示"
      },
-     "linux": "yes"
+     "linux": "yes",
+     "more": true
     },
     {
      "decimals": 0,
@@ -4716,6 +4337,7 @@
      "linux": "yes",
      "max": 100,
      "min": 0,
+     "more": true,
      "step": 5,
      "unit": "%"
     },
@@ -4730,72 +4352,71 @@
       },
       {
        "label": {
-        "en": "DiRT Rally format (SimHub, port 20777)",
-        "zh": "DiRT Rally 格式（SimHub，端口 20777）"
+        "en": "DiRT Rally (port 20777)",
+        "zh": "DiRT Rally（端口 20777）"
        },
        "value": "dirt"
       },
       {
        "label": {
-        "en": "OutGauge format (rev lights, port 4444)",
-        "zh": "OutGauge 格式（转速灯，端口 4444）"
+        "en": "OutGauge (port 4444)",
+        "zh": "OutGauge（端口 4444）"
        },
        "value": "outgauge"
       },
       {
        "label": {
-        "en": "Gran Turismo 7 format (programs made for GT7)",
-        "zh": "Gran Turismo 7 格式（为 GT7 制作的程序）"
+        "en": "Gran Turismo 7",
+        "zh": "Gran Turismo 7"
        },
        "value": "gt7"
       }
      ],
-     "help": {
-      "en": "For dashboards, rev lights and bass shakers: revs, speed, gear, pedals and lap times go out over UDP while you drive. README: Car data for other programs.",
-      "zh": "用于仪表盘、转速灯和震动器：驾驶时通过 UDP 发送转速、速度、挡位、踏板和圈速。详见 README：Car data for other programs。"
-     },
      "key": "GT5_TELEMETRY",
      "kind": "list",
      "label": {
-      "en": "Send car data to other programs",
-      "zh": "向其他程序发送车辆数据"
+      "en": "Telemetry (UDP)",
+      "zh": "遥测（UDP）"
      },
-     "linux": "yes"
+     "linux": "yes",
+     "more": true
     },
     {
      "help": {
-      "en": "Empty: this PC. Another PC or a phone on your network: its address, such as 192.168.1.20. A port can follow: 192.168.1.20:20777.",
-      "zh": "留空：本机。网络中的另一台电脑或手机：填其地址，例如 192.168.1.20。可以加端口：192.168.1.20:20777。"
+      "en": "Empty: this PC.",
+      "zh": "留空：本机。"
      },
      "key": "GT5_TELEMETRY_ADDR",
      "kind": "text",
      "label": {
-      "en": "Send it to",
-      "zh": "发送到"
+      "en": "Telemetry address",
+      "zh": "遥测地址"
      },
      "linux": "yes",
-     "max": 40
+     "max": 40,
+     "more": true
     },
     {
      "help": {
-      "en": "The game writes each whole lap you drive to GT5\\laps\\laps.txt. Nothing is sent: the Laps to Discord window posts one to the Workshop Discord's time trial only when you press Post it.",
-      "zh": "游戏会把你跑完的每个完整圈写入 GT5\\laps\\laps.txt。不会发送任何内容：只有在“圈速发到 Discord”窗口中按下“发布”时，才会把一圈发到 Workshop Discord 的计时赛。"
+      "en": "Nothing is sent until you post a lap.",
+      "zh": "在你发布之前不会发送任何内容。"
      },
      "key": "GT5_LAP_POST",
      "kind": "tick",
      "label": {
-      "en": "Note my laps for Discord",
-      "zh": "为 Discord 记录我的圈速"
+      "en": "Record laps for Discord",
+      "zh": "为 Discord 记录圈速"
      },
      "linux": "yes",
+     "more": true,
      "on": "1"
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -4867,23 +4488,24 @@
       }
      ],
      "help": {
-      "en": "How much grip every car on those tyres has, AI cars too, in percent of the game's own, from the next start. Only in races on this PC: never in time or drift trials, LAN play, online parties or with ghost sharing on.",
-      "zh": "使用这类轮胎的每辆车（包括 AI 车）的抓地力，以游戏原有的百分比表示，下次启动时生效。仅用于本机上的比赛：计时赛、漂移赛、局域网游戏、在线组队或开启幽灵分享时都不生效。"
+      "en": "AI cars too. Not in trials or online.",
+      "zh": "对电脑车也有效。计时赛和在线时无效。"
      },
      "key": "GT5_GRIP_COMFORT",
      "kind": "list",
      "label": {
-      "en": "Tyre grip: Comfort tyres",
-      "zh": "轮胎抓地力：舒适胎"
+      "en": "Comfort tyre grip",
+      "zh": "舒适胎抓地力"
      },
-     "linux": "native"
+     "linux": "native",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -4957,17 +4579,18 @@
      "key": "GT5_GRIP_SPORTS",
      "kind": "list",
      "label": {
-      "en": "Tyre grip: Sports tyres",
-      "zh": "轮胎抓地力：运动胎"
+      "en": "Sports tyre grip",
+      "zh": "运动胎抓地力"
      },
-     "linux": "native"
+     "linux": "native",
+     "more": true
     },
     {
      "choices": [
       {
        "label": {
-        "en": "As in the game",
-        "zh": "游戏原样"
+        "en": "Original",
+        "zh": "原版"
        },
        "value": ""
       },
@@ -5041,95 +4664,55 @@
      "key": "GT5_GRIP_RACING",
      "kind": "list",
      "label": {
-      "en": "Tyre grip: Racing tyres",
-      "zh": "轮胎抓地力：赛车胎"
+      "en": "Racing tyre grip",
+      "zh": "竞速胎抓地力"
      },
-     "linux": "native"
+     "linux": "native",
+     "more": true
+    },
+    {
+     "help": {
+      "en": "From discord.com/developers. Empty: off.",
+      "zh": "来自 discord.com/developers。留空：关闭。"
+     },
+     "key": "GT5_DISCORD_APP",
+     "kind": "text",
+     "label": {
+      "en": "Discord application ID",
+      "zh": "Discord 应用 ID"
+     },
+     "linux": "yes",
+     "max": 22,
+     "more": true,
+     "plain": true
     },
     {
      "heading": {
       "en": "Sound",
       "zh": "声音"
      },
-     "level": 1
-    },
-    {
-     "decimals": 0,
-     "default": 100,
-     "key": "GT5_VOLUME",
-     "kind": "number",
-     "label": {
-      "en": "Volume",
-      "zh": "音量"
-     },
-     "linux": "yes",
-     "max": 100,
-     "min": 0,
-     "step": 5,
-     "unit": "%"
-    },
-    {
-     "key": "GT5_MUTE_BACKGROUND",
-     "kind": "tick",
-     "label": {
-      "en": "Mute when in the background",
-      "zh": "在后台时静音"
-     },
-     "linux": "yes",
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Stereo",
-        "zh": "立体声"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "5.1"
-       },
-       "value": "6"
-      },
-      {
-       "label": {
-        "en": "7.1"
-       },
-       "value": "8"
-      }
-     ],
-     "help": {
-      "en": "Stereo suits headphones and two speakers. 5.1 and 7.1 give the game's surround sound to a surround system set up in Windows; with fewer speakers it is mixed down.",
-      "zh": "立体声适合耳机和两个扬声器。5.1 和 7.1 会把游戏的环绕声送到在 Windows 中设置好的环绕声系统；扬声器较少时会自动缩混。"
-     },
-     "key": "PS3_AUDIO_CHANNELS",
-     "kind": "list",
-     "label": {
-      "en": "Speakers",
-      "zh": "扬声器"
-     },
-     "linux": "yes"
+     "level": 2,
+     "more": true
     },
     {
      "help": {
-      "en": "Where the game offers music from the PS3's music library (its options call it your own or personal music), it gets the files in the music folder, in name order: MP3, M4A, FLAC, OGG, Opus, WAV, WMA and others. README: Your own music.",
-      "zh": "游戏中提供 PS3 音乐库音乐的地方（游戏选项里称为自选或个人音乐）将播放音乐文件夹中的文件，按名称排序：MP3、M4A、FLAC、OGG、Opus、WAV、WMA 等。README：Your own music。"
+      "en": "Also pick it in the game: Options > Sound.",
+      "zh": "也需在游戏内选择：Options > Sound。"
      },
      "key": "GT5_MUSIC",
      "kind": "tick",
      "label": {
-      "en": "Play my own music in the game",
-      "zh": "在游戏中播放我自己的音乐"
+      "en": "My own music",
+      "zh": "我自己的音乐"
      },
      "linux": "yes",
+     "more": true,
      "on": "1"
     },
     {
      "help": {
-      "en": "Empty: the folder named music beside the game. Folders inside it are played too.",
-      "zh": "留空：游戏旁名为 music 的文件夹。其中的子文件夹也会播放。"
+      "en": "Empty: GT5\\music.",
+      "zh": "留空：GT5\\music。"
      },
      "key": "GT5_MUSIC_DIR",
      "kind": "text",
@@ -5138,280 +4721,520 @@
       "zh": "音乐文件夹"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "In the game, F5 skips to the next song of your own music and Shift+F5 goes back to the previous one.",
-      "zh": "在游戏中，F5 跳到自己音乐的下一首，Shift+F5 返回上一首。"
-     },
      "key": "GT5_MUSIC_SHUFFLE",
      "kind": "tick",
      "label": {
-      "en": "Shuffle the music",
-      "zh": "随机播放音乐"
+      "en": "Shuffle",
+      "zh": "随机播放"
      },
      "linux": "yes",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "Empty: the music folder above. Plays where the game's own options use your own music for this. Europe 1.00 and 2.11.",
-      "zh": "留空：上面的音乐文件夹。仅在游戏自身选项中此项使用你自己的音乐时播放。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_MENU_DIR",
      "kind": "text",
      "label": {
-      "en": "Menu music folder",
-      "zh": "菜单音乐文件夹"
+      "en": "Menu folder",
+      "zh": "菜单文件夹"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "Empty: the music folder above. Plays where the game's own options use your own music for this. Europe 1.00 and 2.11.",
-      "zh": "留空：上面的音乐文件夹。仅在游戏自身选项中此项使用你自己的音乐时播放。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_RACE_DIR",
      "kind": "text",
      "label": {
-      "en": "Race music folder",
-      "zh": "比赛音乐文件夹"
+      "en": "Race folder",
+      "zh": "比赛文件夹"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "Empty: the music folder above. Plays where the game's own options use your own music for this. Europe 1.00 and 2.11.",
-      "zh": "留空：上面的音乐文件夹。仅在游戏自身选项中此项使用你自己的音乐时播放。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_SLIDESHOW_DIR",
      "kind": "text",
      "label": {
-      "en": "Slideshow music folder",
-      "zh": "幻灯片音乐文件夹"
+      "en": "Slideshow folder",
+      "zh": "幻灯片文件夹"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "The screens just before or after a race, where the game plays its menu music. Empty: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "比赛前后的画面，游戏在此播放菜单音乐。留空：菜单音乐文件夹。需要在游戏选项中将菜单音乐设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_PRERACE_DIR",
      "kind": "text",
      "label": {
-      "en": "Music before a race",
-      "zh": "赛前音乐"
+      "en": "Before a race",
+      "zh": "比赛前"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "The screens just before or after a race, where the game plays its menu music. Empty: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "比赛前后的画面，游戏在此播放菜单音乐。留空：菜单音乐文件夹。需要在游戏选项中将菜单音乐设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_POSTRACE_DIR",
      "kind": "text",
      "label": {
-      "en": "Music after a race",
-      "zh": "赛后音乐"
+      "en": "After a race",
+      "zh": "比赛后"
      },
      "linux": "native",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "Once your car has crossed the finish line the race music fades out and this folder plays. Empty: the race music plays on. Needs your own music for races in the game's options. Europe 1.00 and 2.11.",
-      "zh": "你的车冲过终点线后，比赛音乐淡出并播放此文件夹。留空：比赛音乐继续播放。需要在游戏选项中将比赛音乐设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_FINISH_DIR",
      "kind": "text",
      "label": {
-      "en": "Music when a race is finished",
-      "zh": "比赛结束时的音乐"
+      "en": "Race finished",
+      "zh": "完赛"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "Starts your finish music as your car crosses the finish line, instead of at the results screen. Off (default): it starts at the results screen.",
-      "zh": "你的车越过终点线时就开始播放终点音乐，而不是等到结果画面。关闭（默认）：在结果画面开始。"
-     },
      "key": "GT5_MUSIC_FINISH_AT",
      "kind": "tick",
      "label": {
       "en": "Finish music at the line",
-      "zh": "终点线播放终点音乐"
+      "zh": "冲线时播放完赛音乐"
      },
      "linux": "yes",
+     "more": true,
      "on": "line"
     },
     {
-     "help": {
-      "en": "Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "在这个 GT 模式画面播放你自己的音乐，代替游戏的音乐。获得车辆画面出现在买车或打开车辆兑换券之后。留空：和以前一样播放游戏自己的音乐。文件夹里没有音乐：使用菜单音乐文件夹。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_DEALER_DIR",
      "kind": "text",
      "label": {
-      "en": "New car dealership music",
-      "zh": "新车经销商音乐"
+      "en": "New car dealership",
+      "zh": "新车经销商"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "正在播放的菜单音乐在这里继续播放，代替这个画面自己的音乐，离开后也继续。优先于上面的文件夹。在 GT Auto，以及从 GT 模式菜单进入获得车辆画面时，游戏加载该画面期间音乐继续播放；如果加载比平时久，音乐仍可能淡出后再恢复。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_DEALER_KEEP",
      "kind": "tick",
      "label": {
-      "en": "Keep the music playing at the new car dealerships",
-      "zh": "在新车经销商处继续播放当前音乐"
+      "en": "Keep menu music: new cars",
+      "zh": "保持菜单音乐：新车"
      },
      "linux": "native",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "在这个 GT 模式画面播放你自己的音乐，代替游戏的音乐。获得车辆画面出现在买车或打开车辆兑换券之后。留空：和以前一样播放游戏自己的音乐。文件夹里没有音乐：使用菜单音乐文件夹。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_USEDCAR_DIR",
      "kind": "text",
      "label": {
-      "en": "Used car dealership music",
-      "zh": "二手车经销商音乐"
+      "en": "Used car dealership",
+      "zh": "二手车经销商"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "正在播放的菜单音乐在这里继续播放，代替这个画面自己的音乐，离开后也继续。优先于上面的文件夹。在 GT Auto，以及从 GT 模式菜单进入获得车辆画面时，游戏加载该画面期间音乐继续播放；如果加载比平时久，音乐仍可能淡出后再恢复。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_USEDCAR_KEEP",
      "kind": "tick",
      "label": {
-      "en": "Keep the music playing at the used car dealership",
-      "zh": "在二手车经销商处继续播放当前音乐"
+      "en": "Keep menu music: used cars",
+      "zh": "保持菜单音乐：二手车"
      },
      "linux": "native",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "在这个 GT 模式画面播放你自己的音乐，代替游戏的音乐。获得车辆画面出现在买车或打开车辆兑换券之后。留空：和以前一样播放游戏自己的音乐。文件夹里没有音乐：使用菜单音乐文件夹。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_GTAUTO_DIR",
      "kind": "text",
      "label": {
-      "en": "GT Auto music",
-      "zh": "GT Auto 音乐"
+      "en": "GT Auto",
+      "zh": "GT Auto"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "正在播放的菜单音乐在这里继续播放，代替这个画面自己的音乐，离开后也继续。优先于上面的文件夹。在 GT Auto，以及从 GT 模式菜单进入获得车辆画面时，游戏加载该画面期间音乐继续播放；如果加载比平时久，音乐仍可能淡出后再恢复。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_GTAUTO_KEEP",
      "kind": "tick",
      "label": {
-      "en": "Keep the music playing at GT Auto",
-      "zh": "在 GT Auto 继续播放当前音乐"
+      "en": "Keep menu music: GT Auto",
+      "zh": "保持菜单音乐：GT Auto"
      },
      "linux": "native",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "在这个 GT 模式画面播放你自己的音乐，代替游戏的音乐。获得车辆画面出现在买车或打开车辆兑换券之后。留空：和以前一样播放游戏自己的音乐。文件夹里没有音乐：使用菜单音乐文件夹。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_TUNING_DIR",
      "kind": "text",
      "label": {
-      "en": "Tuning shop music",
-      "zh": "改装店音乐"
+      "en": "Tuning shop",
+      "zh": "改装店"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "正在播放的菜单音乐在这里继续播放，代替这个画面自己的音乐，离开后也继续。优先于上面的文件夹。在 GT Auto，以及从 GT 模式菜单进入获得车辆画面时，游戏加载该画面期间音乐继续播放；如果加载比平时久，音乐仍可能淡出后再恢复。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_TUNING_KEEP",
      "kind": "tick",
      "label": {
-      "en": "Keep the music playing at the tuning shop",
-      "zh": "在改装店继续播放当前音乐"
+      "en": "Keep menu music: tuning shop",
+      "zh": "保持菜单音乐：改装店"
      },
      "linux": "native",
+     "more": true,
      "on": "1"
     },
     {
-     "help": {
-      "en": "Your own music for this GT Mode screen instead of the game's. The car reward screen comes after buying a car or opening a car ticket. Empty: the game's own music there, as before. A folder with no music in it: the menu music folder. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "在这个 GT 模式画面播放你自己的音乐，代替游戏的音乐。获得车辆画面出现在买车或打开车辆兑换券之后。留空：和以前一样播放游戏自己的音乐。文件夹里没有音乐：使用菜单音乐文件夹。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_REWARD_DIR",
      "kind": "text",
      "label": {
-      "en": "Car reward screen music",
-      "zh": "获得车辆画面的音乐"
+      "en": "Car reward screen",
+      "zh": "奖励车画面"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
     },
     {
-     "help": {
-      "en": "The menu music that is playing goes on here instead of this screen's own music, and goes on after it. Wins over the folder above. At GT Auto, and on the car reward screen when you come from the GT Mode menu, it plays on while the game loads that screen; if the load takes longer than usual it can still fade out and come back. Needs your own music for menus in the game's options. Europe 1.00 and 2.11.",
-      "zh": "正在播放的菜单音乐在这里继续播放，代替这个画面自己的音乐，离开后也继续。优先于上面的文件夹。在 GT Auto，以及从 GT 模式菜单进入获得车辆画面时，游戏加载该画面期间音乐继续播放；如果加载比平时久，音乐仍可能淡出后再恢复。需要在游戏选项中把菜单设为你自己的音乐。欧版 1.00 和 2.11。"
-     },
      "key": "GT5_MUSIC_REWARD_KEEP",
      "kind": "tick",
      "label": {
-      "en": "Keep the music playing on the car reward screen",
-      "zh": "在获得车辆画面继续播放当前音乐"
+      "en": "Keep menu music: car reward",
+      "zh": "保持菜单音乐：奖励车"
      },
      "linux": "native",
+     "more": true,
      "on": "1"
     },
     {
+     "heading": {
+      "en": "Photos",
+      "zh": "照片"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
      "help": {
-      "en": "Photo Mode's export saves a file here. Empty: the folder named photos beside the game.",
-      "zh": "照片模式的导出会在此保存文件。留空：游戏旁名为 photos 的文件夹。"
+      "en": "Empty: GT5\\photos.",
+      "zh": "留空：GT5\\photos。"
      },
      "key": "GT5_PHOTO_DIR",
      "kind": "text",
      "label": {
-      "en": "Photos folder",
+      "en": "Photo folder",
       "zh": "照片文件夹"
      },
      "linux": "yes",
-     "max": 240
+     "max": 240,
+     "more": true
+    },
+    {
+     "heading": {
+      "ui": "not_linux"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "key": "GT5_HUD_INPUTS",
+     "kind": "tick",
+     "label": {
+      "en": "Pedals and steering",
+      "zh": "踏板和转向"
+     },
+     "linux": "no",
+     "more": true,
+     "on": "1",
+     "why": "overlay"
+    },
+    {
+     "key": "GT5_HUD_DELTA",
+     "kind": "tick",
+     "label": {
+      "en": "Lap time difference",
+      "zh": "单圈时间差"
+     },
+     "linux": "no",
+     "more": true,
+     "on": "1",
+     "why": "overlay"
+    },
+    {
+     "key": "GT5_HUD_SECTORS",
+     "kind": "tick",
+     "label": {
+      "en": "Sector times",
+      "zh": "分段时间"
+     },
+     "linux": "no",
+     "more": true,
+     "on": "1",
+     "why": "overlay"
+    },
+    {
+     "key": "GT5_HUD_FUEL",
+     "kind": "tick",
+     "label": {
+      "en": "Fuel per lap",
+      "zh": "每圈油耗"
+     },
+     "linux": "no",
+     "more": true,
+     "on": "1",
+     "why": "overlay"
     },
     {
      "choices": [
       {
        "label": {
-        "en": "Whole picture",
-        "zh": "整张画面"
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "On",
+        "zh": "开"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Only near other cars",
+        "zh": "仅在有车靠近时"
+       },
+       "value": "near"
+      }
+     ],
+     "key": "GT5_HUD_RADAR",
+     "kind": "list",
+     "label": {
+      "en": "Radar",
+      "zh": "雷达"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "overlay"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Standard",
+        "zh": "标准"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Crosshair",
+        "zh": "十字线"
+       },
+       "value": "cross"
+      },
+      {
+       "label": {
+        "en": "Minimal",
+        "zh": "极简"
+       },
+       "value": "minimal"
+      }
+     ],
+     "key": "GT5_HUD_RADAR_STYLE",
+     "kind": "list",
+     "label": {
+      "en": "Radar style",
+      "zh": "雷达样式"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "overlay"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "20 m"
+       },
+       "value": "20"
+      },
+      {
+       "label": {
+        "en": "30 m"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "50 m"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "80 m"
+       },
+       "value": "80"
+      }
+     ],
+     "key": "GT5_HUD_RADAR_RANGE",
+     "kind": "list",
+     "label": {
+      "en": "Radar range",
+      "zh": "雷达范围"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "overlay"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Left",
+        "zh": "左侧"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Right",
+        "zh": "右侧"
+       },
+       "value": "right"
+      },
+      {
+       "label": {
+        "en": "Bottom",
+        "zh": "下方"
+       },
+       "value": "bottom"
+      },
+      {
+       "label": {
+        "en": "Top",
+        "zh": "上方"
+       },
+       "value": "top"
+      },
+      {
+       "label": {
+        "en": "Custom",
+        "zh": "自定义"
+       },
+       "value": "custom"
+      }
+     ],
+     "key": "GT5_HUD_RADAR_POS",
+     "kind": "list",
+     "label": {
+      "en": "Radar position",
+      "zh": "雷达位置"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "overlay"
+    },
+    {
+     "decimals": 0,
+     "default": 50,
+     "help": {
+      "en": "0: left edge. 100: right edge.",
+      "zh": "0：左边缘。100：右边缘。"
+     },
+     "key": "GT5_HUD_RADAR_X",
+     "kind": "number",
+     "label": {
+      "en": "Radar X",
+      "zh": "雷达 X"
+     },
+     "linux": "no",
+     "max": 100,
+     "min": 0,
+     "more": true,
+     "step": 1,
+     "unit": "%",
+     "why": "overlay"
+    },
+    {
+     "decimals": 0,
+     "default": 50,
+     "help": {
+      "en": "0: top edge. 100: bottom edge.",
+      "zh": "0：上边缘。100：下边缘。"
+     },
+     "key": "GT5_HUD_RADAR_Y",
+     "kind": "number",
+     "label": {
+      "en": "Radar Y",
+      "zh": "雷达 Y"
+     },
+     "linux": "no",
+     "max": 100,
+     "min": 0,
+     "more": true,
+     "step": 1,
+     "unit": "%",
+     "why": "overlay"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Small",
+        "zh": "小"
+       },
+       "value": "75"
+      },
+      {
+       "label": {
+        "en": "Normal",
+        "zh": "正常"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Large",
+        "zh": "大"
+       },
+       "value": "140"
+      }
+     ],
+     "key": "GT5_HUD_RADAR_SIZE",
+     "kind": "list",
+     "label": {
+      "en": "Radar size",
+      "zh": "雷达大小"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "overlay"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "None",
+        "zh": "无"
        },
        "value": ""
       },
@@ -5453,16 +5276,17 @@
       }
      ],
      "help": {
-      "en": "Photos from Photo Mode in the free camera (P) and F8 screenshots also get a framed copy beside them, with this crop, the border and the caption. The original file stays as it is.",
-      "zh": "自由镜头照片模式（P）拍的照片和 F8 截图会在旁边另存一份带框的副本，使用这里的裁切、边框和说明文字。原文件保持不变。"
+      "en": "Saved as a second file.",
+      "zh": "另存为第二个文件。"
      },
      "key": "GT5_PHOTO_CROP",
      "kind": "list",
      "label": {
-      "en": "Photos: crop",
-      "zh": "照片：裁切"
+      "en": "Photo crop",
+      "zh": "照片裁剪"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
@@ -5490,7 +5314,7 @@
       },
       {
        "label": {
-        "en": "Wide white margin",
+        "en": "Wide white",
         "zh": "宽白边"
        },
        "value": "gallery"
@@ -5499,31 +5323,33 @@
      "key": "GT5_PHOTO_BORDER",
      "kind": "list",
      "label": {
-      "en": "Photos: border",
-      "zh": "照片：边框"
+      "en": "Photo border",
+      "zh": "照片边框"
      },
      "linux": "no",
+     "more": true,
      "why": "windows"
     },
     {
      "help": {
-      "en": "Written under the picture on the framed copy. date = the date and time; or your own words, with {date} where the date goes. Empty: none.",
-      "zh": "写在带框副本的画面下方。date = 日期和时间；也可以写自己的文字，{date} 处会换成日期。留空：不写。"
+      "en": "Your text; {date} adds the date.",
+      "zh": "你的文字；{date} 加入日期。"
      },
      "key": "GT5_PHOTO_CAPTION",
      "kind": "text",
      "label": {
-      "en": "Photos: caption",
-      "zh": "照片：说明文字"
+      "en": "Photo caption",
+      "zh": "照片文字"
      },
      "linux": "no",
      "max": 120,
+     "more": true,
      "why": "windows"
     },
     {
      "help": {
-      "en": "The free camera's camera path: K adds a point, L plays it (see the FAQ). Empty: camera\\path.txt beside the game. A name alone is looked for in that camera folder, so a path someone shared can be put there and named here.",
-      "zh": "自由镜头的镜头路径：K 添加一个点，L 播放（见 FAQ）。留空：游戏旁的 camera\\path.txt。只写文件名时会在该 camera 文件夹中查找，所以别人分享的路径文件可以放在那里并在此填写其名称。"
+      "en": "Empty: camera\\path.txt.",
+      "zh": "留空：camera\\path.txt。"
      },
      "key": "GT5_CAMERA_PATH",
      "kind": "text",
@@ -5533,36 +5359,8 @@
      },
      "linux": "no",
      "max": 240,
+     "more": true,
      "why": "windows"
-    },
-    {
-     "heading": {
-      "en": "Launcher",
-      "zh": "启动器"
-     },
-     "level": 1
-    },
-    {
-     "key": "GT5_LAUNCHER_HIDE",
-     "kind": "tick",
-     "label": {
-      "en": "Minimize the launcher while playing",
-      "zh": "游戏时最小化启动器"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "launcher"
-    },
-    {
-     "key": "GT5_LAUNCHER_AUTOCHECK",
-     "kind": "tick",
-     "label": {
-      "en": "Check for updates when the launcher opens",
-      "zh": "打开启动器时检查更新"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "launcher"
     }
    ],
    "title": {
@@ -5571,46 +5369,26 @@
    }
   },
   {
-   "id": "mods",
-   "items": [
-    {
-     "key": "PS3_TEX_DUMP",
-     "kind": "tick",
-     "label": {
-      "en": "Save the game's textures",
-      "zh": "保存游戏的纹理"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "windows"
-    }
-   ],
-   "title": {
-    "en": "Mods",
-    "zh": "模组"
-   }
-  },
-  {
    "id": "lan",
    "items": [
     {
      "help": {
-      "en": "Race other PCs on the same network: in the game, Online Race > LAN Battle.",
-      "zh": "与同一网络中的其他电脑比赛：在游戏中选择 Online Race > LAN Battle。"
+      "en": "In the game: Online Race > LAN Battle.",
+      "zh": "游戏内：Online Race > LAN Battle。"
      },
      "key": "GT5_LAN",
      "kind": "tick",
      "label": {
-      "en": "Play on a local network",
-      "zh": "在局域网中对战"
+      "en": "LAN play",
+      "zh": "局域网对战"
      },
      "linux": "yes",
      "on": "1"
     },
     {
      "help": {
-      "en": "The others see it in the room with the last number of this PC's address, like Jess-23. Letters A-Z, digits, - and _ only.",
-      "zh": "其他人在房间里会看到这个名字，后面加上这台电脑地址的最后一个数字，例如 Jess-23。只能使用英文字母、数字、- 和 _。"
+      "en": "Letters A-Z, digits, - and _ only.",
+      "zh": "仅限字母 A-Z、数字、- 和 _。"
      },
      "key": "PS3_USER_NAME",
      "kind": "text",
@@ -5625,8 +5403,8 @@
      "choices": [],
      "choices_from": "lan_addresses",
      "help": {
-      "en": "The network the other PCs are on. Give them this address.",
-      "zh": "其他电脑所在的网络。把这个地址告诉他们。"
+      "en": "Give the other PCs this address.",
+      "zh": "把此地址告诉其他电脑。"
      },
      "key": "GT5_LAN_IP",
      "kind": "list",
@@ -5638,8 +5416,8 @@
     },
     {
      "help": {
-      "en": "Their addresses, when their rooms don't show up. Separate them with commas.",
-      "zh": "如果看不到他们的房间，在这里填写他们的地址，用逗号分隔。"
+      "en": "Only if their rooms don't show. Separate with commas.",
+      "zh": "仅在看不到对方房间时填写。用逗号分隔。"
      },
      "key": "GT5_LAN_PEERS",
      "kind": "text",
@@ -5652,8 +5430,8 @@
     },
     {
      "help": {
-      "en": "Optional. With one, what the game sends on the network is encrypted, and only PCs with the same password see each other's rooms. Every PC needs the same one. Letters, digits, spaces, - and _.",
-      "zh": "可选。设置后，游戏在网络上发送的数据会被加密，只有密码相同的电脑才能看到彼此的房间。每台电脑都要填写相同的密码。只能使用英文字母、数字、空格、- 和 _。"
+      "en": "Optional. The same one on every PC.",
+      "zh": "可选。每台电脑须相同。"
      },
      "key": "GT5_LAN_PASSWORD",
      "kind": "text",
@@ -5664,50 +5442,11 @@
      "linux": "yes",
      "max": 32,
      "plain": true
-    },
-    {
-     "help": {
-      "en": "Adds the Online parties page: LAN play over the internet, with a party list to find each other. New, and not yet tried between two real PCs.",
-      "zh": "添加“在线联机”页面：通过互联网进行局域网对战，并用派对列表找到彼此。这是新功能，还没有在两台真实电脑之间试过。"
-     },
-     "key": "GT5_PARTIES",
-     "kind": "tick",
-     "label": {
-      "en": "Online parties (test version)",
-      "zh": "在线联机（测试版）"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "launcher"
     }
    ],
    "title": {
     "en": "LAN play",
     "zh": "局域网对战"
-   }
-  },
-  {
-   "id": "updates",
-   "items": [
-    {
-     "help": {
-      "en": "A small card in the update window goes through the new version's changes, one at a time. A click on it hides it.",
-      "zh": "更新窗口中的小卡片会逐条显示新版本的更改。点击即可隐藏。"
-     },
-     "key": "GT5_UPDATE_NEWS",
-     "kind": "tick",
-     "label": {
-      "en": "Show what's new while updating",
-      "zh": "更新时显示新内容"
-     },
-     "linux": "no",
-     "on": "1",
-     "why": "windows"
-    }
-   ],
-   "title": {
-    "en": "Updates",
-    "zh": "更新"
    }
   }
  ],
@@ -5727,23 +5466,14 @@
   "VK_DRAW_BATCH": "1"
  },
  "ui": {
-  "build_full": {
-   "de": "Dieser Build hat die Detail-Einstellungen (GT5_LINUX_FULL).",
-   "en": "This build has the Detail settings (GT5_LINUX_FULL).",
-   "es": "Esta compilación tiene los ajustes de Detalle (GT5_LINUX_FULL).",
-   "fr": "Cette version a les réglages de Détail (GT5_LINUX_FULL).",
-   "it": "Questa build ha le impostazioni di Dettaglio (GT5_LINUX_FULL).",
-   "pt-br": "Esta compilação tem as configurações de Detalhe (GT5_LINUX_FULL).",
-   "zh": "此版本包含细节设置（GT5_LINUX_FULL）。"
-  },
   "build_std": {
-   "de": "Mit * markierte Zeilen brauchen den vollen Build: GT5_LINUX_FULL=1 bash setup.sh",
-   "en": "Rows marked * need the full Linux build: GT5_LINUX_FULL=1 bash setup.sh",
-   "es": "Las filas con * necesitan la compilación completa: GT5_LINUX_FULL=1 bash setup.sh",
-   "fr": "Les lignes marquées * demandent la version complète : GT5_LINUX_FULL=1 bash setup.sh",
-   "it": "Le righe con * richiedono la build completa: GT5_LINUX_FULL=1 bash setup.sh",
-   "pt-br": "As linhas com * precisam da compilação completa: GT5_LINUX_FULL=1 bash setup.sh",
-   "zh": "标有 * 的项需要完整的 Linux 版本：GT5_LINUX_FULL=1 bash setup.sh"
+   "de": "* braucht einen neuen Build: bash setup.sh",
+   "en": "* needs a new build: bash setup.sh",
+   "es": "* necesita compilar de nuevo: bash setup.sh",
+   "fr": "* demande une nouvelle compilation : bash setup.sh",
+   "it": "* serve una nuova build: bash setup.sh",
+   "pt-br": "* precisa compilar de novo: bash setup.sh",
+   "zh": "* 需要重新编译：bash setup.sh"
   },
   "custom": {
    "de": "Eigene",
@@ -5755,13 +5485,13 @@
    "zh": "自定义"
   },
   "deck_arg": {
-   "de": "Die Steam-Deck-Einstellungen waren beim letzten Start an, der mit bash GT5/play.sh deck war: so sind sie an, egal was die Zeile Steam-Deck-Einstellungen sagt, und Zeilen, die du nicht gesetzt hast, zeigen die Werte des Decks. Ein Start mit bash GT5/play.sh folgt der Zeile.",
-   "en": "The Steam Deck settings were on at the last start, which was bash GT5/play.sh deck: that turns them on whatever the Steam Deck settings row says, and rows you set nothing for show the Deck's values. A start with bash GT5/play.sh follows the row.",
-   "es": "Los Ajustes de Steam Deck estaban activos en el último inicio, que fue con bash GT5/play.sh deck: así se activan diga lo que diga la fila Ajustes de Steam Deck, y las filas que no has fijado muestran los valores de la Deck. Un inicio con bash GT5/play.sh sigue la fila.",
-   "fr": "Les Réglages Steam Deck étaient actifs au dernier lancement, fait avec bash GT5/play.sh deck : ainsi ils s'activent quoi que dise la ligne Réglages Steam Deck, et les lignes que vous n'avez pas réglées montrent les valeurs du Deck. Un lancement avec bash GT5/play.sh suit la ligne.",
-   "it": "Le Impostazioni Steam Deck erano attive all'ultimo avvio, fatto con bash GT5/play.sh deck: così si attivano qualunque cosa dica la riga Impostazioni Steam Deck, e le righe che non hai impostato mostrano i valori del Deck. Un avvio con bash GT5/play.sh segue la riga.",
-   "pt-br": "As Configurações do Steam Deck estavam ligadas no último início, que foi com bash GT5/play.sh deck: assim elas ligam não importa o que diga a linha Configurações do Steam Deck, e as linhas que você não definiu mostram os valores do Deck. Um início com bash GT5/play.sh segue a linha.",
-   "zh": "上次启动时 Steam Deck 设置是开启的，因为用的是 bash GT5/play.sh deck：无论“Steam Deck 设置”一项如何设置，它都会开启这些设置；你没有设置的项显示 Deck 的值。用 bash GT5/play.sh 启动时以该项为准。"
+   "de": "Letzter Start: „play.sh deck“. Er schaltet die Steam-Deck-Einstellungen ein.",
+   "en": "Last start: “play.sh deck”. It turns the Steam Deck settings on.",
+   "es": "Último inicio: «play.sh deck». Activa los Ajustes de Steam Deck.",
+   "fr": "Dernier lancement : « play.sh deck ». Il active les Réglages Steam Deck.",
+   "it": "Ultimo avvio: “play.sh deck”. Attiva le Impostazioni Steam Deck.",
+   "pt-br": "Último início: “play.sh deck”. Ele liga as Configurações do Steam Deck.",
+   "zh": "上次启动：“play.sh deck”，会打开 Steam Deck 设置。"
   },
   "deck_by_arg": {
    "de": "An (play.sh deck)",
@@ -5773,13 +5503,13 @@
    "zh": "开（play.sh deck）"
   },
   "deck_help": {
-   "de": "Einstellungen für den Prozessor des Decks, nach dem, was Deck-Spieler gemessen haben (Rennen mit 15-20 Bildern pro Sekunde, der Prozessor ist die Grenze): ein 1280x800-Fenster, das Spiel mit 30 Bildern pro Sekunde in echter Geschwindigkeit (ein Drittel weniger Arbeit) und die Detailstufe Sehr leicht. Was du selbst einstellst, gilt weiter. Im Leistungsmenü des Decks die Bildwiederholrate auf 60 Hz lassen. Probiere auch Schnellzugriff > Leistung > Manueller GPU-Takt auf 1100 MHz: im Rennen ist der Prozessor die Grenze, und ein niedrigerer Grafiktakt lässt ihm mehr von der Energie des Decks (gemessen von AlexWooz).",
-   "en": "Settings for the Deck's processor, from what Deck players measured (races at 15-20 frames a second, the processor being the limit): a 1280x800 window, the game at 30 frames a second at its real speed (a third less work), and the Detail step Very light. A setting you set yourself still wins. In the Deck's Performance menu leave the refresh rate at 60 Hz. Also try Quick Access > Performance > Manual GPU Clock at 1100 MHz: in a race the processor is the limit, and a lower graphics clock leaves it more of the Deck's power (measured by AlexWooz).",
-   "es": "Ajustes para el procesador de la Deck, según lo que midieron sus jugadores (carreras a 15-20 imágenes por segundo, limitadas por el procesador): ventana de 1280x800, el juego a 30 imágenes por segundo a su velocidad real (un tercio menos de trabajo) y el paso de Detalle Muy ligero. Un ajuste que pongas tú sigue mandando. En el menú Rendimiento de la Deck deja la frecuencia en 60 Hz. Prueba también Acceso rápido > Rendimiento > Reloj de GPU manual a 1100 MHz: en carrera el límite es el procesador, y un reloj gráfico más bajo le deja más energía de la Deck (lo midió AlexWooz).",
-   "fr": "Réglages pour le processeur du Deck, d'après les mesures des joueurs (courses à 15-20 images par seconde, limitées par le processeur) : fenêtre 1280x800, le jeu à 30 images par seconde à sa vraie vitesse (un tiers de travail en moins) et le palier de Détail Très léger. Un réglage que vous fixez vous-même reste prioritaire. Dans le menu Performances du Deck, laissez la fréquence à 60 Hz. Essayez aussi Accès rapide > Performances > Fréquence GPU manuelle à 1100 MHz : en course, le processeur est la limite, et une fréquence graphique plus basse lui laisse plus de l'énergie du Deck (mesuré par AlexWooz).",
-   "it": "Impostazioni per il processore del Deck, da quanto misurato dai giocatori (gare a 15-20 fotogrammi al secondo, limitate dal processore): finestra 1280x800, il gioco a 30 fotogrammi al secondo alla sua velocità reale (un terzo di lavoro in meno) e il livello di Dettaglio Molto leggero. Un'impostazione messa da te vale comunque. Nel menu Prestazioni del Deck lascia la frequenza a 60 Hz. Prova anche Accesso rapido > Prestazioni > Clock GPU manuale a 1100 MHz: in gara il limite è il processore, e un clock grafico più basso gli lascia più energia del Deck (misurato da AlexWooz).",
-   "pt-br": "Configurações para o processador do Deck, a partir do que os jogadores mediram (corridas a 15-20 quadros por segundo, limitadas pelo processador): janela de 1280x800, o jogo a 30 quadros por segundo na velocidade real (um terço menos de trabalho) e o passo de Detalhe Muito leve. Uma configuração sua continua valendo. No menu Desempenho do Deck deixe a taxa de atualização em 60 Hz. Experimente também Acesso rápido > Desempenho > Clock manual da GPU em 1100 MHz: na corrida o limite é o processador, e um clock gráfico menor deixa mais energia do Deck para ele (medido por AlexWooz).",
-   "zh": "适合 Deck 处理器的设置，依据 Deck 玩家的实测（比赛约 15-20 帧，瓶颈在处理器）：1280x800 窗口，游戏以真实速度每秒 30 帧（工作量少三分之一），细节档位“非常轻”。你自己设置的项仍然优先。在 Deck 的性能菜单中，刷新率保持 60 Hz。也可以试试 快速访问 > 性能 > 手动 GPU 时钟 设为 1100 MHz：比赛中瓶颈在处理器，较低的显卡频率能把 Deck 更多的电量留给处理器（AlexWooz 实测）。"
+   "de": "Eigene Änderungen bleiben.",
+   "en": "Settings you change yourself stay.",
+   "es": "Lo que cambies tú se mantiene.",
+   "fr": "Vos propres réglages restent.",
+   "it": "Le tue modifiche restano.",
+   "pt-br": "O que você mudar continua valendo.",
+   "zh": "你自己更改的设置保持不变。"
   },
   "deck_label": {
    "de": "Steam-Deck-Einstellungen",
@@ -5791,22 +5521,22 @@
    "zh": "Steam Deck 设置"
   },
   "deck_sets": {
-   "de": "Was sie setzen:",
-   "en": "What they set:",
-   "es": "Qué ajustan:",
-   "fr": "Ce qu'ils règlent :",
-   "it": "Cosa impostano:",
-   "pt-br": "O que definem:",
+   "de": "Setzt:",
+   "en": "Sets:",
+   "es": "Fija:",
+   "fr": "Règle :",
+   "it": "Imposta:",
+   "pt-br": "Define:",
    "zh": "包含："
   },
   "deck_suggest": {
-   "de": "Das ist ein Steam Deck: die Steam-Deck-Einstellungen (Seite Linux und Steam Deck) sind dafür gemacht.",
-   "en": "This is a Steam Deck: the Steam Deck settings (Linux and Steam Deck page) are made for it.",
-   "es": "Esto es una Steam Deck: los Ajustes de Steam Deck (página Linux y Steam Deck) están hechos para ella.",
-   "fr": "Ceci est un Steam Deck : les Réglages Steam Deck (page Linux et Steam Deck) sont faits pour lui.",
-   "it": "Questo è uno Steam Deck: le Impostazioni Steam Deck (pagina Linux e Steam Deck) sono fatte per lui.",
-   "pt-br": "Este é um Steam Deck: as Configurações do Steam Deck (página Linux e Steam Deck) foram feitas para ele.",
-   "zh": "这是一台 Steam Deck：“Linux 与 Steam Deck”页面中的 Steam Deck 设置就是为它准备的。"
+   "de": "Steam Deck: Steam-Deck-Einstellungen einschalten.",
+   "en": "Steam Deck: turn on the Steam Deck settings.",
+   "es": "Steam Deck: activa los Ajustes de Steam Deck.",
+   "fr": "Steam Deck : activez les Réglages Steam Deck.",
+   "it": "Steam Deck: attiva le Impostazioni Steam Deck.",
+   "pt-br": "Steam Deck: ligue as Configurações do Steam Deck.",
+   "zh": "Steam Deck：请打开 Steam Deck 设置。"
   },
   "deck_value": {
    "de": "Steam-Deck-Einstellungen: {0}",
@@ -5827,13 +5557,13 @@
    "zh": "全屏"
   },
   "fullscreen_help": {
-   "de": "Randloses Vollbild. Auf einem Steam Deck im Spielmodus aus lassen: Steam zeigt das Fenster schon als Vollbild.",
-   "en": "Borderless full screen. On a Steam Deck in Game Mode leave it off: Steam already shows the window full screen.",
-   "es": "Pantalla completa sin bordes. En una Steam Deck en Modo Juego déjalo desactivado: Steam ya muestra la ventana a pantalla completa.",
-   "fr": "Plein écran sans bordure. Sur un Steam Deck en mode Jeu, laissez-le désactivé : Steam affiche déjà la fenêtre en plein écran.",
-   "it": "Schermo intero senza bordi. Su uno Steam Deck in Modalità Gioco lascialo spento: Steam mostra già la finestra a schermo intero.",
-   "pt-br": "Tela cheia sem bordas. Num Steam Deck no Modo Jogo deixe desligado: o Steam já mostra a janela em tela cheia.",
-   "zh": "无边框全屏。在 Steam Deck 的游戏模式下请保持关闭：Steam 已经全屏显示窗口。"
+   "de": "Im Spielmodus des Decks aus lassen.",
+   "en": "Leave off in the Deck's Game Mode.",
+   "es": "En el Modo Juego de la Deck, dejar en No.",
+   "fr": "En mode Jeu du Deck, laissez sur Non.",
+   "it": "In Modalità Gioco del Deck, lascia No.",
+   "pt-br": "No Modo Jogo do Deck, deixe desligado.",
+   "zh": "在 Deck 的游戏模式下保持关闭。"
   },
   "keys": {
    "de": "Pfeile: bewegen   Enter: ändern   Esc: zurück   Q: beenden",
@@ -5845,13 +5575,13 @@
    "zh": "方向键：移动   Enter：更改   Esc：返回   Q：退出"
   },
   "lang_system": {
-   "de": "Wie das System",
-   "en": "As the system",
-   "es": "Como el sistema",
-   "fr": "Comme le système",
-   "it": "Come il sistema",
-   "pt-br": "Como o sistema",
-   "zh": "跟随系统"
+   "de": "System",
+   "en": "System",
+   "es": "Sistema",
+   "fr": "Système",
+   "it": "Sistema",
+   "pt-br": "Sistema",
+   "zh": "系统"
   },
   "language": {
    "de": "Sprache",
@@ -5871,23 +5601,32 @@
    "pt-br": "Linux e Steam Deck",
    "zh": "Linux 与 Steam Deck"
   },
+  "more": {
+   "de": "Mehr",
+   "en": "More",
+   "es": "Más",
+   "fr": "Plus",
+   "it": "Altro",
+   "pt-br": "Mais",
+   "zh": "更多"
+  },
   "needs_full": {
-   "de": "Braucht den vollen Linux-Build: GT5_LINUX_FULL=1 bash setup.sh",
-   "en": "Needs the full Linux build: GT5_LINUX_FULL=1 bash setup.sh",
-   "es": "Necesita la compilación completa de Linux: GT5_LINUX_FULL=1 bash setup.sh",
-   "fr": "Demande la version Linux complète : GT5_LINUX_FULL=1 bash setup.sh",
-   "it": "Serve la build Linux completa: GT5_LINUX_FULL=1 bash setup.sh",
-   "pt-br": "Precisa da compilação completa do Linux: GT5_LINUX_FULL=1 bash setup.sh",
-   "zh": "需要完整的 Linux 版本：GT5_LINUX_FULL=1 bash setup.sh"
+   "de": "Braucht einen neuen Build: bash setup.sh",
+   "en": "Needs a new build: bash setup.sh",
+   "es": "Necesita compilar de nuevo: bash setup.sh",
+   "fr": "Demande une nouvelle compilation : bash setup.sh",
+   "it": "Serve una nuova build: bash setup.sh",
+   "pt-br": "Precisa compilar de novo: bash setup.sh",
+   "zh": "需要重新编译：bash setup.sh"
   },
   "no_address": {
-   "de": "Keine Netzwerkadresse gefunden",
-   "en": "No network address found",
-   "es": "No se encontró ninguna dirección de red",
-   "fr": "Aucune adresse réseau trouvée",
-   "it": "Nessun indirizzo di rete trovato",
-   "pt-br": "Nenhum endereço de rede encontrado",
-   "zh": "未找到网络地址"
+   "de": "Kein Netzwerk",
+   "en": "No network",
+   "es": "Sin red",
+   "fr": "Aucun réseau",
+   "it": "Nessuna rete",
+   "pt-br": "Sem rede",
+   "zh": "无网络"
   },
   "not_linux": {
    "de": "Nicht unter Linux",
@@ -5899,12 +5638,12 @@
    "zh": "Linux 上没有"
   },
   "not_set": {
-   "de": "nicht gesetzt",
-   "en": "not set",
-   "es": "sin fijar",
-   "fr": "non défini",
-   "it": "non impostato",
-   "pt-br": "não definido",
+   "de": "Nicht gesetzt",
+   "en": "Not set",
+   "es": "Sin fijar",
+   "fr": "Non défini",
+   "it": "Non impostato",
+   "pt-br": "Não definido",
    "zh": "未设置"
   },
   "off": {
@@ -5926,85 +5665,76 @@
    "zh": "开"
   },
   "other": {
-   "de": "Anderer Wert…",
-   "en": "Other value…",
-   "es": "Otro valor…",
-   "fr": "Autre valeur…",
-   "it": "Altro valore…",
-   "pt-br": "Outro valor…",
-   "zh": "其他值…"
+   "de": "Anderer…",
+   "en": "Other…",
+   "es": "Otro…",
+   "fr": "Autre…",
+   "it": "Altro…",
+   "pt-br": "Outro…",
+   "zh": "其他…"
   },
   "pad_keys": {
-   "de": "Controller: Steuerkreuz zum Bewegen, A zum Ändern, B zurück, Start zum Beenden",
-   "en": "Controller: D-pad to move, A to change, B to go back, Start to quit",
-   "es": "Mando: cruceta para mover, A para cambiar, B para volver, Start para salir",
-   "fr": "Manette : croix pour se déplacer, A pour changer, B pour revenir, Start pour quitter",
-   "it": "Controller: croce per muoverti, A per cambiare, B per tornare, Start per uscire",
-   "pt-br": "Controle: direcional para mover, A para mudar, B para voltar, Start para sair",
-   "zh": "手柄：十字键移动，A 更改，B 返回，Start 退出"
+   "de": "Steuerkreuz: bewegen   A: ändern   B: zurück   Start: beenden",
+   "en": "D-pad: move   A: change   B: back   Start: quit",
+   "es": "Cruceta: mover   A: cambiar   B: volver   Start: salir",
+   "fr": "Croix : déplacer   A : changer   B : retour   Start : quitter",
+   "it": "Croce: muovi   A: cambia   B: indietro   Start: esci",
+   "pt-br": "Direcional: mover   A: mudar   B: voltar   Start: sair",
+   "zh": "十字键：移动   A：更改   B：返回   Start：退出"
   },
   "playsh_value": {
-   "de": "play.sh startet mit: {0}",
-   "en": "play.sh starts with: {0}",
-   "es": "play.sh empieza con: {0}",
-   "fr": "play.sh démarre avec : {0}",
-   "it": "play.sh parte con: {0}",
-   "pt-br": "play.sh começa com: {0}",
-   "zh": "play.sh 的初始值：{0}"
+   "de": "Standard: {0}",
+   "en": "Default: {0}",
+   "es": "Predeterminado: {0}",
+   "fr": "Par défaut : {0}",
+   "it": "Predefinito: {0}",
+   "pt-br": "Padrão: {0}",
+   "zh": "默认：{0}"
   },
   "pool": {
-   "de": "Grafikspeicher wiederverwenden (Bild-Pool)",
-   "en": "Reuse graphics memory (image pool)",
-   "es": "Reutilizar memoria gráfica (reserva de imágenes)",
-   "fr": "Réutiliser la mémoire graphique (réserve d'images)",
-   "it": "Riusa la memoria grafica (pool di immagini)",
-   "pt-br": "Reutilizar memória gráfica (pool de imagens)",
-   "zh": "重复使用显存（图像池）"
+   "de": "Grafikspeicher wiederverwenden",
+   "en": "Reuse graphics memory",
+   "es": "Reutilizar memoria gráfica",
+   "fr": "Réutiliser la mémoire graphique",
+   "it": "Riusa la memoria grafica",
+   "pt-br": "Reutilizar memória gráfica",
+   "zh": "重复使用显存"
   },
   "pool_help": {
-   "de": "Unter Windows standardmäßig an. Unter Linux hat ein Spieler damit etwa ein Viertel mehr Bilder pro Sekunde gemessen (AMD-Karte, RADV-Treiber) und auch kurzes Flackern gesehen, das noch nicht erklärt ist; darum bleibt es aus, bis du es einschaltest. Wenn du es probierst, hilft ein Hinweis auf GitHub #99.",
-   "en": "On by default on Windows. On Linux one player measured about a quarter more frames a second with it (AMD card, RADV driver), and also saw short flickers that are not explained yet, so it stays off unless you turn it on. If you try it, a note on GitHub #99 helps.",
-   "es": "Activado por defecto en Windows. En Linux un jugador midió alrededor de un cuarto más de imágenes por segundo (tarjeta AMD, controlador RADV) y también vio parpadeos breves aún sin explicar, así que sigue desactivado salvo que lo actives. Si lo pruebas, una nota en GitHub #99 ayuda.",
-   "fr": "Activé par défaut sous Windows. Sous Linux, un joueur a mesuré environ un quart d'images par seconde en plus (carte AMD, pilote RADV) et a aussi vu de brefs scintillements pas encore expliqués : il reste désactivé sauf si vous l'activez. Si vous l'essayez, un mot sur GitHub #99 aide.",
-   "it": "Attivo di serie su Windows. Su Linux un giocatore ha misurato circa un quarto di fotogrammi al secondo in più (scheda AMD, driver RADV) e ha visto anche brevi sfarfallii non ancora spiegati, quindi resta spento a meno che tu non lo accenda. Se lo provi, una nota su GitHub #99 aiuta.",
-   "pt-br": "Ligado por padrão no Windows. No Linux um jogador mediu cerca de um quarto a mais de quadros por segundo (placa AMD, driver RADV) e também viu piscadas curtas ainda sem explicação, então fica desligado a menos que você ligue. Se testar, um comentário no GitHub #99 ajuda.",
-   "zh": "在 Windows 上默认开启。在 Linux 上，一位玩家测得帧率提高约四分之一（AMD 显卡，RADV 驱动），但也看到了尚未查明原因的短暂闪烁，因此默认关闭，需要你自己打开。如果你试用了，请在 GitHub #99 留言。"
+   "de": "Bei Flackern ausschalten.",
+   "en": "Off if you see flicker.",
+   "es": "Desactívalo si parpadea.",
+   "fr": "À désactiver en cas de scintillement.",
+   "it": "Disattivala se sfarfalla.",
+   "pt-br": "Desligue se piscar.",
+   "zh": "如有闪烁请关闭。"
   },
   "rb": {
-   "de": "Helligkeitsmessung ohne Warten",
-   "en": "Brightness readings without waiting",
-   "es": "Lecturas de brillo sin esperar",
-   "fr": "Mesures de luminosité sans attente",
-   "it": "Letture della luminosità senza attesa",
-   "pt-br": "Leituras de brilho sem esperar",
-   "zh": "亮度读取不等待"
+   "de": "Schnelle Helligkeitsmessung",
+   "en": "Fast brightness readings",
+   "es": "Lecturas rápidas de brillo",
+   "fr": "Mesure rapide de la luminosité",
+   "it": "Lettura rapida della luminosità",
+   "pt-br": "Leitura rápida de brilho",
+   "zh": "快速亮度读取"
   },
   "rb_help": {
-   "de": "Jedes Bild liest das Spiel eine kleine Probe des Bildes, um die Belichtung einzustellen. Ohne Warten kommt die Probe ein, zwei Bilder später an, statt dass das Spiel jedes Mal auf die Grafikkarte wartet, wie unter Windows, wo es standardmäßig an ist. Auf einem Steam Deck gab es in der Startaufstellung etwa 14 % mehr Bilder pro Sekunde, und die Helligkeit sah gleich aus (AlexWooz, GitHub #44). Die Steam-Deck-Einstellungen schalten es ein.",
-   "en": "Each frame the game reads a small sample of the picture to set its exposure. Without waiting, the sample arrives a frame or two later instead of the game waiting for the graphics card each time, as on Windows, where it is on by default. On a Steam Deck it gave about 14 % more frames a second on the starting grid, and the brightness looked the same (AlexWooz, GitHub #44). The Steam Deck settings turn it on.",
-   "es": "En cada imagen el juego lee una pequeña muestra de la imagen para ajustar la exposición. Sin esperar, la muestra llega una o dos imágenes más tarde en lugar de que el juego espere cada vez a la tarjeta gráfica, como en Windows, donde está activado por defecto. En una Steam Deck dio un 14 % más de imágenes por segundo en la parrilla de salida, y el brillo se veía igual (AlexWooz, GitHub #44). Los Ajustes de Steam Deck lo activan.",
-   "fr": "À chaque image, le jeu lit un petit échantillon de l'image pour régler l'exposition. Sans attente, l'échantillon arrive une ou deux images plus tard au lieu que le jeu attende la carte graphique à chaque fois, comme sous Windows, où c'est activé par défaut. Sur un Steam Deck, cela a donné environ 14 % d'images par seconde en plus sur la grille de départ, et la luminosité semblait la même (AlexWooz, GitHub #44). Les Réglages Steam Deck l'activent.",
-   "it": "A ogni fotogramma il gioco legge un piccolo campione dell'immagine per regolare l'esposizione. Senza attesa, il campione arriva uno o due fotogrammi dopo invece di far aspettare ogni volta la scheda grafica, come su Windows, dove è attivo di serie. Su uno Steam Deck ha dato circa il 14 % di fotogrammi al secondo in più sulla griglia di partenza, e la luminosità sembrava la stessa (AlexWooz, GitHub #44). Le Impostazioni Steam Deck lo attivano.",
-   "pt-br": "A cada quadro o jogo lê uma pequena amostra da imagem para ajustar a exposição. Sem esperar, a amostra chega um ou dois quadros depois, em vez de o jogo esperar a placa de vídeo toda vez, como no Windows, onde vem ligado por padrão. Num Steam Deck deu cerca de 14 % mais quadros por segundo no grid de largada, e o brilho parecia o mesmo (AlexWooz, GitHub #44). As Configurações do Steam Deck ligam isso.",
-   "zh": "游戏每帧读取画面的一小块样本来调整曝光。不等待时，样本晚一两帧到达，游戏不必每次都等显卡，与 Windows 相同（Windows 上默认开启）。在 Steam Deck 上，起跑线上的帧率提高约 14%，亮度看起来一样（AlexWooz，GitHub #44）。Steam Deck 设置会打开它。"
+   "de": "Mehr fps. Die Helligkeit folgt ein Bild später.",
+   "en": "Higher frame rate. Brightness follows a frame later.",
+   "es": "Más fps. El brillo llega un fotograma después.",
+   "fr": "Plus d'images/s. La luminosité suit une image après.",
+   "it": "Più fps. La luminosità arriva un fotogramma dopo.",
+   "pt-br": "Mais fps. O brilho chega um quadro depois.",
+   "zh": "帧率更高。亮度晚一帧跟上。"
   },
   "saved_note": {
-   "de": "Jede Änderung wird sofort in GT5/settings.sh gespeichert und gilt ab dem nächsten Spielstart.",
-   "en": "Each change is saved at once in GT5/settings.sh and counts from the next start of the game.",
-   "es": "Cada cambio se guarda al momento en GT5/settings.sh y cuenta desde el próximo inicio del juego.",
-   "fr": "Chaque changement est enregistré tout de suite dans GT5/settings.sh et compte au prochain lancement du jeu.",
-   "it": "Ogni modifica viene salvata subito in GT5/settings.sh e vale dal prossimo avvio del gioco.",
-   "pt-br": "Cada mudança é salva na hora em GT5/settings.sh e vale a partir do próximo início do jogo.",
-   "zh": "每次更改都会立即保存到 GT5/settings.sh，下次启动游戏时生效。"
-  },
-  "shaders_help": {
-   "de": "Im Hintergrund (die Wahl von play.sh): ein neues Auto oder eine neue Strecke hält das Spiel nicht an, während ihre Shader entstehen, aber ein Objekt kann die ersten Bilder fehlen.",
-   "en": "In the background (play.sh's choice): a new car or track doesn't stop the game while its shaders are built, but an object can be missing for its first few frames.",
-   "es": "En segundo plano (lo que elige play.sh): un coche o circuito nuevo no detiene el juego mientras se crean sus sombreadores, pero un objeto puede faltar en sus primeros fotogramas.",
-   "fr": "En arrière-plan (le choix de play.sh) : une nouvelle voiture ou piste n'arrête pas le jeu pendant la création de ses shaders, mais un objet peut manquer quelques images.",
-   "it": "In background (la scelta di play.sh): un'auto o un tracciato nuovo non ferma il gioco mentre si creano gli shader, ma un oggetto può mancare per i primi fotogrammi.",
-   "pt-br": "Em segundo plano (a escolha do play.sh): um carro ou pista novo não para o jogo enquanto os shaders são criados, mas um objeto pode faltar nos primeiros quadros.",
-   "zh": "后台（play.sh 的选择）：新车或新赛道的着色器生成时游戏不会停顿，但物体在最初几帧可能缺失。"
+   "de": "Änderungen gelten ab dem nächsten Start.",
+   "en": "Changes apply at the next start.",
+   "es": "Los cambios valen desde el próximo inicio.",
+   "fr": "Les changements comptent au prochain lancement.",
+   "it": "Le modifiche valgono dal prossimo avvio.",
+   "pt-br": "As mudanças valem no próximo início.",
+   "zh": "更改在下次启动时生效。"
   },
   "title": {
    "de": "GT5 Recomp – Einstellungen",
@@ -6016,58 +5746,49 @@
    "zh": "GT5 Recomp 设置"
   },
   "type_value": {
-   "de": "Wert eingeben, dann Enter (leer: nicht gesetzt). Esc: so lassen.",
-   "en": "Type the value, then Enter (empty: not set). Esc: keep it as it is.",
-   "es": "Escribe el valor y pulsa Enter (vacío: sin fijar). Esc: dejarlo como está.",
-   "fr": "Tapez la valeur puis Entrée (vide : non défini). Échap : laisser tel quel.",
-   "it": "Scrivi il valore e premi Invio (vuoto: non impostato). Esc: lascia com'è.",
-   "pt-br": "Digite o valor e Enter (vazio: não definido). Esc: deixar como está.",
-   "zh": "输入值后按 Enter（留空：不设置）。Esc：保持不变。"
+   "de": "Wert eingeben. Leer: nicht gesetzt. Esc: abbrechen.",
+   "en": "Type a value. Empty: not set. Esc: cancel.",
+   "es": "Escribe un valor. Vacío: sin fijar. Esc: cancelar.",
+   "fr": "Tapez une valeur. Vide : non défini. Échap : annuler.",
+   "it": "Scrivi un valore. Vuoto: non impostato. Esc: annulla.",
+   "pt-br": "Digite um valor. Vazio: não definido. Esc: cancelar.",
+   "zh": "输入值。留空：不设置。Esc：取消。"
   },
   "why_dx12": {
-   "de": "Nur DirectX 12 (Windows).",
-   "en": "DirectX 12 only (Windows).",
-   "es": "Solo DirectX 12 (Windows).",
-   "fr": "DirectX 12 seulement (Windows).",
-   "it": "Solo DirectX 12 (Windows).",
-   "pt-br": "Só DirectX 12 (Windows).",
-   "zh": "仅限 DirectX 12（Windows）。"
-  },
-  "why_launcher": {
-   "de": "Teil des Windows-Launchers.",
-   "en": "Part of the Windows launcher.",
-   "es": "Parte del lanzador de Windows.",
-   "fr": "Fait partie du lanceur Windows.",
-   "it": "Parte del launcher di Windows.",
-   "pt-br": "Parte do inicializador do Windows.",
-   "zh": "属于 Windows 启动器。"
+   "de": "Nur DirectX 12",
+   "en": "DirectX 12 only",
+   "es": "Solo DirectX 12",
+   "fr": "DirectX 12 seulement",
+   "it": "Solo DirectX 12",
+   "pt-br": "Só DirectX 12",
+   "zh": "仅限 DirectX 12"
   },
   "why_overlay": {
-   "de": "Vom F1-Overlay im Spiel gezeichnet, das Linux noch nicht hat.",
-   "en": "Drawn by the in-game F1 overlay, which Linux doesn't have yet.",
-   "es": "Lo dibuja la capa F1 del juego, que Linux aún no tiene.",
-   "fr": "Dessiné par la surcouche F1 du jeu, que Linux n'a pas encore.",
-   "it": "Disegnato dall'overlay F1 del gioco, che Linux non ha ancora.",
-   "pt-br": "Desenhado pela sobreposição F1 do jogo, que o Linux ainda não tem.",
-   "zh": "由游戏内 F1 叠加层绘制，Linux 目前还没有。"
+   "de": "Braucht das F1-Menü (Windows)",
+   "en": "Needs the F1 menu (Windows)",
+   "es": "Necesita el menú F1 (Windows)",
+   "fr": "Demande le menu F1 (Windows)",
+   "it": "Serve il menu F1 (Windows)",
+   "pt-br": "Precisa do menu F1 (Windows)",
+   "zh": "需要 F1 菜单（Windows）"
   },
   "why_vulkan": {
-   "de": "Linux nutzt immer Vulkan.",
-   "en": "Linux always uses Vulkan.",
-   "es": "Linux usa siempre Vulkan.",
-   "fr": "Linux utilise toujours Vulkan.",
-   "it": "Linux usa sempre Vulkan.",
-   "pt-br": "O Linux sempre usa Vulkan.",
-   "zh": "Linux 始终使用 Vulkan。"
+   "de": "Linux nutzt immer Vulkan",
+   "en": "Linux always uses Vulkan",
+   "es": "Linux usa siempre Vulkan",
+   "fr": "Linux utilise toujours Vulkan",
+   "it": "Linux usa sempre Vulkan",
+   "pt-br": "O Linux sempre usa Vulkan",
+   "zh": "Linux 始终使用 Vulkan"
   },
   "why_windows": {
-   "de": "Bisher nur unter Windows.",
-   "en": "Windows only, so far.",
-   "es": "Por ahora solo en Windows.",
-   "fr": "Pour l'instant sous Windows seulement.",
-   "it": "Per ora solo su Windows.",
-   "pt-br": "Por enquanto só no Windows.",
-   "zh": "目前仅限 Windows。"
+   "de": "Nur Windows",
+   "en": "Windows only",
+   "es": "Solo Windows",
+   "fr": "Windows seulement",
+   "it": "Solo Windows",
+   "pt-br": "Só Windows",
+   "zh": "仅限 Windows"
   }
  }
 }

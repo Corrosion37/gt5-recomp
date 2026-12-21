@@ -54,7 +54,7 @@ if ($Remove) {
     Send-Add 'remove' 50 'Removing'
     Remove-Item -Force $plug, $ngx, $ngxg, (Join-Path $build 'gt5_upscale_dlss.lib') -ErrorAction SilentlyContinue
     Remove-Tree $deps
-    Stop-AddOn 0 'DLSS is taken out: the game is as it was before it.' 'Removed'
+    Stop-AddOn 0 'DLSS removed.' 'Removed'
 }
 if (-not (Test-Path (Join-Path $build 'gt5.exe'))) {
     Stop-AddOn 1 "There's no game build in $build yet. Run setup first (setup.bat in the install folder)." 'No game build'
@@ -65,7 +65,7 @@ if (-not (Test-Path $src)) { Stop-AddOn 1 "This version of the game has no DLSS 
 $iface = Join-Path (Split-Path $gt5 -Parent) 'ps3recomp\libs\video'
 if (-not (Test-Path (Join-Path $iface 'gt5_upscale.h'))) { Stop-AddOn 1 "This version of the game has no upscaler interface ($iface\gt5_upscale.h): update first." 'Update first' }
 if (-not (Test-RtxCard)) {
-    Stop-AddOn 2 'No NVIDIA RTX graphics card was found in this PC. DLSS only runs on NVIDIA RTX cards; for other cards pick FSR in the game''s menu.' 'No NVIDIA RTX card'
+    Stop-AddOn 2 'No NVIDIA RTX card in this PC.' 'No NVIDIA RTX card'
 }
 if (-not $Accept -and $NoPause) {
     Stop-AddOn 2 'NVIDIA''s licence wasn''t accepted here (-Accept), so DLSS wasn''t added. Nothing was changed.' 'Licence not accepted'
@@ -161,4 +161,4 @@ try {
     Copy-Item -Force (Join-Path $tmp 'gt5_upscale_dlss.dll') $plug -ErrorAction Stop
 } catch { Stop-AddOn 1 "Copying the files next to the game failed: $($_.Exception.Message)" 'Copy failed' }
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
-Stop-AddOn 0 'DLSS is in. In the game press F1: Display > Anti-aliasing and upscaling now offers DLAA and DLSS, and "Frame generation: how" offers NVIDIA DLSS Frame Generation on a card that can run it.' 'NVIDIA DLSS ready'
+Stop-AddOn 0 'DLSS added.' 'NVIDIA DLSS ready'

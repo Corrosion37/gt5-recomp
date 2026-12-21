@@ -219,9 +219,8 @@ if(GT5_MOD_SOURCES AND NOT GT5_CHECK_ONLY)
     endif()
 endif()
 
-# Two parts the Windows build has always had, here only when asked (off: the Linux build as it was). setup.sh turns
-# both on with GT5_LINUX_FULL=1 (and keeps the choice for later builds). Compile-checked only when written (overhaul
-# job linux, 10 Dec 2026): not yet run in a race on Linux.
+# Two parts the Windows build has always had. setup.sh turns both on (since 21 Dec 2026; GT5_LINUX_FULL=0 leaves them
+# out). Off here by default, for a build by hand.
 # GT5_LINUX_DETAIL: the Detail settings of GT5/settings.sh (PS3_CAR_DETAIL, PS3_WORLD_DETAIL, PS3_CAR_NO_SHADOW,
 #   PS3_CAR_NO_REFLECT, PS3_SHADOW_DIST / CASCADES / RATE, PS3_LIGHT_SHADOWS, PS3_NO_CROWD, PS3_NO_WINDOW_FX ...):
 #   src/gt5_carlod.cpp (with gt5_shadowreach.cpp), gt5_carshadow.cpp and gt5_envshadow.cpp. With their settings unset
@@ -395,6 +394,15 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
         if(_kind STREQUAL "lift-sha1")
             set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_in}")
             file(SHA1 "${_in}" _sha)
+            if(NOT _sha STREQUAL _val)
+                # The pins are of the file as Windows writes it (CR LF line ends); Python writes LF here. The same text
+                # with Windows' line ends decides: without this none of the pinned images was ever native on Linux (#80).
+                file(READ "${_in}" _txt)
+                string(REPLACE "\r\n" "\n" _txt "${_txt}")
+                string(REPLACE "\n" "\r\n" _txt "${_txt}")
+                string(SHA1 _sha "${_txt}")
+                unset(_txt)
+            endif()
             if(NOT _sha STREQUAL _val AND NOT _img IN_LIST _nat_skip)
                 list(APPEND _nat_skip ${_img})
                 message(STATUS "Native SPU:      ${_img} stays lifted (its lifted code is not the one the native functions were written for)")

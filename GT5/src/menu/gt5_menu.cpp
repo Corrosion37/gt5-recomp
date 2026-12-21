@@ -536,19 +536,19 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
 // looks a notice's first line up among them.
 [[maybe_unused]] const char* const kRuntimeNotices[][2] = {
     { "Trophy earned", "获得奖杯" },
-    { "HUD hidden: its key brings it back", "已隐藏 HUD：再按一次该键即可恢复" },
-    { "HUD hidden: the menu's Game page brings it back", "已隐藏 HUD：可在菜单的“游戏”页恢复" },
-    { "Autopilot on: its key gives you the car back", "自动驾驶已开启：再按一次该键即可收回控制" },
-    { "Autopilot on: the menu's Game page gives you the car back", "自动驾驶已开启：可在菜单的“游戏”页收回控制" },
+    { "HUD hidden. Same key shows it.", "HUD 已隐藏。同一键恢复。" },
+    { "HUD hidden. Menu, Game: show it.", "HUD 已隐藏。在菜单“游戏”页恢复。" },
+    { "Autopilot on. Same key ends it.", "自动驾驶已开启。同一键关闭。" },
+    { "Autopilot on. Menu, Game: end it.", "自动驾驶已开启。在菜单“游戏”页关闭。" },
     { "Screenshot saved", "截图已保存" },
-    { "Screenshot not saved: its folder can't be written", "截图未保存：无法写入文件夹" },
-    { "No screenshot: only with DirectX 12 and frame generation off", "无法截图：仅支持 DirectX 12，且需关闭帧生成" },
-    { "Recording video: press the key again to stop", "录像中：再按一次该键即可停止" },
-    { "Recording video", "录像中" },
-    { "Recording stopped: encode_replays.ps1 in the scripts folder makes the video", "录像已停止：用 scripts 文件夹中的 encode_replays.ps1 生成视频" },
-    { "Recording stopped: video saved", "录像已停止：视频已保存" },
-    { "Recording not started: its folder can't be written", "录像未开始：无法写入文件夹" },
-    { "No video: only with DirectX 12 and frame generation off", "无法录像：仅支持 DirectX 12，且需关闭帧生成" },
+    { "Screenshot failed: can't write to its folder", "截图失败：无法写入文件夹" },
+    { "Screenshots need DirectX 12, no frame generation", "截图需要 DirectX 12，且关闭帧生成" },
+    { "Recording. Same key stops.", "录像中。同一键停止。" },
+    { "Recording", "录像中" },
+    { "Recorded. scripts\\encode_replays.ps1 makes the video.", "已录制。用 scripts\\encode_replays.ps1 生成视频。" },
+    { "Video saved", "视频已保存" },
+    { "Recording failed: can't write to its folder", "录像失败：无法写入文件夹" },
+    { "Video needs DirectX 12, no frame generation", "录像需要 DirectX 12，且关闭帧生成" },
     { "Wheel not found", "未找到方向盘" },
     { "Wheel not responding", "方向盘无响应" },
     { "Turn the wheel a little", "请稍微转动方向盘" },
@@ -673,11 +673,11 @@ void hud_switch(bool hidden)
     if (hidden) {
         char en[128], zh[128];
         if (s.hud_key[0]) {
-            snprintf(en, sizeof en, "HUD hidden: its key brings it back\n%s", s.hud_key);
-            snprintf(zh, sizeof zh, "已隐藏 HUD：再按一次该键即可恢复\n%s", s.hud_key);
+            snprintf(en, sizeof en, "HUD hidden. Same key shows it.\n%s", s.hud_key);
+            snprintf(zh, sizeof zh, "HUD 已隐藏。同一键恢复。\n%s", s.hud_key);
         } else {
-            snprintf(en, sizeof en, "HUD hidden: the menu's Game page brings it back");
-            snprintf(zh, sizeof zh, "已隐藏 HUD：可在菜单的“游戏”页恢复");
+            snprintf(en, sizeof en, "HUD hidden. Menu, Game: show it.");
+            snprintf(zh, sizeof zh, "HUD 已隐藏。在菜单“游戏”页恢复。");
         }
         gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 3000);
     } else {
@@ -695,10 +695,10 @@ void ap_switch(bool on)
         gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot: not in LAN play", "自动驾驶：局域网联机时不可用", 4000);
     } else if (r > 0) {
         char en[128], zh[128];
-        snprintf(en, sizeof en, s.ap_key[0] ? "Autopilot on: its key gives you the car back\n%s"
-                                            : "Autopilot on: the menu's Game page gives you the car back", s.ap_key);
-        snprintf(zh, sizeof zh, s.ap_key[0] ? "自动驾驶已开启：再按一次该键即可收回控制\n%s"
-                                            : "自动驾驶已开启：可在菜单的“游戏”页收回控制", s.ap_key);
+        snprintf(en, sizeof en, s.ap_key[0] ? "Autopilot on. Same key ends it.\n%s"
+                                            : "Autopilot on. Menu, Game: end it.", s.ap_key);
+        snprintf(zh, sizeof zh, s.ap_key[0] ? "自动驾驶已开启。同一键关闭。\n%s"
+                                            : "自动驾驶已开启。在菜单“游戏”页关闭。", s.ap_key);
         gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 5000);
     } else {
         gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot off: you drive", "自动驾驶已关闭：由你驾驶", 3000);
@@ -715,8 +715,8 @@ void fc_frame()
         // It went off by itself: no race view to fly in (asked for at a menu), or the race ended.
         gt5_menu_notice(kNoticeFreecam, nullptr, nullptr, 0);
         if (s.fc_shown == 1)
-            gt5_menu_notice(kNoticeFreecam, "Free camera: in a race or a replay",
-                            "自由视角：仅限比赛或回放", 4000);
+            gt5_menu_notice(kNoticeFreecam, "Free camera: only in races and replays",
+                            "自由视角：仅限比赛和回放", 4000);
         s.fc_shown = 0;
         s.fc_keys = 0;
         gt5_freecam_keys(0);
@@ -1313,7 +1313,7 @@ void core_shot_done(const char* name)   // any thread
         snprintf(zh, sizeof zh, "截图已保存\n%.150s", name);
         gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 3000);
     } else {
-        gt5_menu_notice(GT5_NOTICE_HUD, "Screenshot not saved: its folder can't be written", "截图未保存：无法写入文件夹", 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Screenshot failed: can't write to its folder", "截图失败：无法写入文件夹", 4000);
     }
 }
 
@@ -1363,9 +1363,9 @@ void core_rec_started(const wchar_t* folder, unsigned fps, bool video)
     // Fixed words, so the other languages find them in kRuntimeNotices (a notice's first line is looked up);
     // the key's name and the picture count are in the log line above and the stop line below.
     if (s.rec_key[0])
-        gt5_menu_notice(GT5_NOTICE_HUD, "Recording video: press the key again to stop", "录像中：再按一次该键即可停止", 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Recording. Same key stops.", "录像中。同一键停止。", 4000);
     else
-        gt5_menu_notice(GT5_NOTICE_HUD, "Recording video", "录像中", 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Recording", "录像中", 4000);
 }
 void core_rec_stopped(const wchar_t* folder, unsigned frames, unsigned dropped, unsigned failed, double seconds,
                       bool video)
@@ -1379,15 +1379,15 @@ void core_rec_stopped(const wchar_t* folder, unsigned frames, unsigned dropped, 
     fprintf(stderr, "[rec] recording stopped%s: %s - %u pictures in %.1f s so far (%u repeats, %u not written)\n",
             by_limit ? " by the time limit" : "", f, frames, seconds, dropped, failed);
     if (video)
-        gt5_menu_notice(GT5_NOTICE_HUD, "Recording stopped: video saved", "录像已停止：视频已保存", 6000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Video saved", "视频已保存", 6000);
     else
-        gt5_menu_notice(GT5_NOTICE_HUD, "Recording stopped: encode_replays.ps1 in the scripts folder makes the video",
-                        "录像已停止：用 scripts 文件夹中的 encode_replays.ps1 生成视频", 6000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Recorded. scripts\\encode_replays.ps1 makes the video.",
+                        "已录制。用 scripts\\encode_replays.ps1 生成视频。", 6000);
 }
 void core_rec_failed_folder()
 {
     fprintf(stderr, "[rec] the recording could not start: its folder can't be made\n");
-    gt5_menu_notice(GT5_NOTICE_HUD, "Recording not started: its folder can't be written", "录像未开始：无法写入文件夹", 4000);
+    gt5_menu_notice(GT5_NOTICE_HUD, "Recording failed: can't write to its folder", "录像失败：无法写入文件夹", 4000);
 }
 
 bool core_build_frame()
@@ -1406,8 +1406,8 @@ bool core_build_frame()
     }
     if (s.shot_want && s.last_frame_tick - s.shot_tick > 1500) {
         InterlockedExchange(&s.shot_want, 0);
-        gt5_menu_notice(GT5_NOTICE_HUD, "No screenshot: only with DirectX 12 and frame generation off",
-                        "无法截图：仅支持 DirectX 12，且需关闭帧生成", 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Screenshots need DirectX 12, no frame generation",
+                        "截图需要 DirectX 12，且关闭帧生成", 4000);
         fprintf(stderr, "[shot] no screenshot: this renderer takes none (Vulkan, or frame generation)\n");
     }
     // [rec] A switch no renderer took: this one has no recorder (Vulkan, or frame generation's presenter,
@@ -1415,8 +1415,8 @@ bool core_build_frame()
     // GT5_REC_MAX_MIN stops by itself (its next picture takes the stop up).
     if (s.rec_want && !s.rec_on && s.last_frame_tick - s.rec_tick > 1500) {
         InterlockedExchange(&s.rec_want, 0);
-        gt5_menu_notice(GT5_NOTICE_HUD, "No video: only with DirectX 12 and frame generation off",
-                        "无法录像：仅支持 DirectX 12，且需关闭帧生成", 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Video needs DirectX 12, no frame generation",
+                        "录像需要 DirectX 12，且关闭帧生成", 4000);
         fprintf(stderr, "[rec] no video: this renderer takes none (Vulkan, or frame generation)\n");
     }
     if (s.rec_on && s.rec_max_min > 0 && s.rec_start_tick &&

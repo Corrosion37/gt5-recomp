@@ -96,4 +96,22 @@ if bad:
     sys.exit(1)
 PYEOF
 [ $? -eq 0 ] || fail "undefined names in the link (listed above)"
-echo "check_build: OK (GT5's hand-written code and the runtime compile and link for Linux)"
+
+# ---- 5. what only a Linux system can answer: the runtime's own tests of its Linux parts -------------------------------
+T="$OUT/tests"; mkdir -p "$T"
+unit() {   # unit <name> <flags and sources...>: built and run, two minutes at most
+    local name="$1"; shift
+    ( cd "$RC" && "$CC" -O2 -w -D_GNU_SOURCE "$@" -o "$T/$name" -lpthread -ldl -lm ) >> "$LOG" 2>&1 ||
+        fail "test $name doesn't compile (see $LOG)"
+    timeout 120 "$T/$name" > "$T/$name.txt" 2>&1
+    local rc=$?
+    tail -n 2 "$T/$name.txt" | sed "s/^/  $name: /"
+    [ $rc -eq 0 ] || { tail -n 30 "$T/$name.txt"; fail "test $name (exit $rc)"; }
+}
+if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
+    unit win32_compat -std=gnu17 -I runtime/platform runtime/platform/tests/test_win32_compat.c runtime/platform/win32_compat.c
+    unit write_watch -I libs/video libs/video/tests/test_rsx_write_watch.c
+    unit vk_suballoc -I libs/video libs/video/tests/test_vk_suballoc.c
+    unit vp_const_rows -I include -I libs/video libs/video/tests/test_vp_const_rows.c libs/video/rsx_vp_decompiler.c
+fi
+echo "check_build: OK (GT5's hand-written code and the runtime compile, link and pass their tests on Linux)"

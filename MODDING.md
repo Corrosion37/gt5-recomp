@@ -224,7 +224,7 @@ A game-code mod changes instructions in the game's own code. It lives in a folde
   environment variable `GT5_MOD_<NAME>` (`set "GT5_MOD_UNLOCK_FPS=1"` in `play.bat`), or by
   `"default"` when that isn't set. `logs\play.err` lists each mod as on or off.
 - After adding or changing a mod, run `scripts\relift.ps1` and `scripts\build.cmd gt5` again (the
-  launcher's Mods page does both with **Build the game again**, which runs `update.ps1 -Mods`).
+  launcher's Mods page does both with **Rebuild game...**, which runs `update.ps1 -Mods`).
 
 **Data.** A mod can also change data the game loads with its code (a constant, a table, a piece of
 text). Those writes go in a `"data"` list, per release like `"patches"`, as hex bytes (here RPCS3's
@@ -254,7 +254,7 @@ second at real speed (it steps its simulation twice a frame), for about half the
 
 **Sharing a mod.** A mod travels as a zip: its `mod.json`, at the top or in one folder, with text files
 (`.txt`, `.md`) and a `preview.png` or `preview.jpg` beside it if you like. On the launcher's Mods page,
-**Share...** beside a mod makes that zip and **Install a mod (.zip)...** takes one in; by hand it is
+**Share...** beside a mod makes that zip and **Add mod (.zip)...** takes one in; by hand it is
 `scripts\mod_tool.py export <name> <out.zip>` and `scripts\mod_tool.py install <mod.zip>`.
 
 - `"name"` is lowercase letters, digits and dashes (48 at most) and is the folder the mod lands in. Four
@@ -292,7 +292,7 @@ clock's speed with about 40% less CPU, and 60 frames on screen with frame genera
 menu (F1) keeps `GT5_MOD_...` lines and your own lines when it saves `settings.bat`.
 
 **RPCS3 patches.** RPCS3's game patches can become mods: on the launcher's Mods page, **Add patches
-from RPCS3** > **Get RPCS3's GT5 patches** downloads RPCS3's patch list from rpcs3.net (the same list
+from RPCS3** > **Get list** downloads RPCS3's patch list from rpcs3.net (the same list
 RPCS3's patch manager uses; nothing is downloaded until you press it) into `downloads\rpcs3\patch.yml`, shows
 the patches written for exactly your copy (release and update), greys the ones that can't work here
 with the reason, and adds the ones you tick, with their settings. By hand, with any `patch.yml`:
@@ -463,7 +463,7 @@ GT5\mods\my-cars\files\specdb\GT5_JP3009\GENERIC_CAR.dbt
   game reads its own (the log says so). The same goes for the few files the game reads with a key.
   When two mods bring the same file, the one higher on the Mods page wins (**Order and overlaps** below).
 - A file you wrote yourself is yours to share: zip the mod's folder and have people unpack it into
-  `GT5\mods` (**Open the mods folder**). The launcher's **Share...** and **Install a mod (.zip)...** leave a
+  `GT5\mods` (**Open mods folder**). The launcher's **Share...** and **Add mod (.zip)...** leave a
   `files` folder out. A changed copy of a game file still holds the game's data: share your changes (a
   script, or a list others apply to their own dump), not the file.
 - In LAN play and online parties, a player with such a mod on has `-mod` at the end of their name.
@@ -530,7 +530,7 @@ other, `GT5\mods\event-changes\mod.json`, and you can write the same part by han
 - The game's files don't change and nothing is built: the numbers change as the game loads an event, from
   the next start, and with the mod off every event is as it always was. `set "GT5_EVENTS_LOG=1"` writes a
   line to `logs\play.err` for each event file changed (`[events] aspec_race/r101: 48 number(s) changed`).
-- Such a mod is only its `mod.json`, so **Share...** and **Install a mod (.zip)...** carry it whole.
+- Such a mod is only its `mod.json`, so **Share...** and **Add mod (.zip)...** carry it whole.
 - Leave alone what you don't know: the number of cars (`entry_num`, `racers_max`, `entry_max`) has to fit
   the track's grid, and the regulation numbers decide which cars may enter.
 - Europe 1.00 and 2.11, as for **Files**. Checked here: the real code on its own against all 220 event
@@ -610,9 +610,9 @@ under each mod ("This mod and X both change car values; X wins.").
 
 **The shared list (Find mods).** The launcher's **Find mods...** shows `mods-index.json` from the published
 repository: the mods players have shared, with who made each, what it changes, its size and which game
-versions it is for. Nothing is downloaded until the player presses **Get the list** (that file) or
+versions it is for. Nothing is downloaded until the player presses **Get list** (that file) or
 **Install** (that one mod's zip, from its `zip` address, https only). The launcher checks the zip's size and
-SHA-256 against the entry before it installs it the way **Install a mod (.zip)...** does, and `mod_tool.py`
+SHA-256 against the entry before it installs it the way **Add mod (.zip)...** does, and `mod_tool.py`
 checks the SHA-256 once more. A mod of the list that is here shows *Installed*. When the list has another copy
 of it (another SHA-256 than the zip it came from, or, for a mod that came another way, another version) it
 shows *Update*, and **Update** puts the list's copy in its place, with the same checks; its tick and its place

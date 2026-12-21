@@ -11,7 +11,8 @@
 What it writes: GT5/settings.sh, the file play.sh reads after its own lines ("export NAME=value", one a line). Each
 change is written at once, as the launcher does; lines of your own in that file stay where they are. The pages, rows,
 choices and texts come from settings_pages.json beside this file, which linux_settings_gen.py makes from the Windows
-launcher's own pages; rows the Linux build doesn't use are shown greyed with the reason, not hidden.
+launcher's own pages. As there, a page shows what most people change; the rest is under its More (which pages have it
+open is remembered: GT5_LAUNCHER_MORE). Rows the Linux build doesn't use are last there, greyed with the reason.
 
 Keys: arrows, Enter, Esc (or Backspace), Q. A controller works too where Linux lets this program read it
 (/dev/input/js*): D-pad or left stick, A, B, Start. Needs only Python 3 (curses for the full-screen menu; without it,
@@ -345,6 +346,25 @@ class Model:
             return (b, src) if src == "deck" else ("", "file")
         return self.base(key)
 
+    # which pages have their More open: their names with commas, as the launcher keeps it
+    def more_open(self, page):
+        return page["id"] in self.file.get("GT5_LAUNCHER_MORE")[1].split(",")
+
+    def more_turn(self, page):
+        self.file.reload()
+        ids = [x for x in self.file.get("GT5_LAUNCHER_MORE")[1].split(",") if x]
+        ids = [x for x in ids if x != page["id"]] if page["id"] in ids else ids + [page["id"]]
+        self.file.put("GT5_LAUNCHER_MORE", "export GT5_LAUNCHER_MORE=" + ",".join(ids) if ids else None)
+        self.file.save()
+
+    def page_items(self, page):
+        """The page's lines now: the main rows, then {"turn": True} (More), then the rest when it is open."""
+        main = [it for it in page["items"] if not it.get("more")]
+        rest = [it for it in page["items"] if it.get("more")]
+        if not rest:
+            return main
+        return main + [{"turn": True}] + (rest if self.more_open(page) else [])
+
     def usable(self, item):
         lin = item.get("linux", "yes")
         return lin == "yes" or (lin in ("detail", "native") and self.options.get(lin))
@@ -450,9 +470,12 @@ class Model:
         if kind == "tick":
             return texts.u("on") if v == item.get("on", "1") else texts.u("off")
         if kind == "list":
-            for cv, lab in self.choices(item, texts):
+            ch = self.choices(item, texts)
+            for cv, lab in ch:
                 if cv == v:
                     return lab
+            if v == "" and ch and not item.get("choices_from"):      # not set, and no choice for that: the first one
+                return ch[0][1]
             if self.ladder and item["key"] == self.ladder["key"] and v == "custom":
                 return texts.u("custom")
             return v if v else texts.u("not_set")
@@ -468,7 +491,7 @@ class Model:
         out = []
         lin = item.get("linux", "yes")
         if lin == "no":
-            out.append(texts.u("not_linux") + ". " + texts.u("why_" + (item.get("why") or "windows")))
+            out.append(texts.u("why_" + (item.get("why") or "windows")))
         elif lin in ("detail", "native") and not self.options.get(lin):
             out.append(texts.u("needs_full"))
         if item.get("deck") and self.deck_by_arg_only():
@@ -618,18 +641,22 @@ def wrap(s, w):
 
 
 class Rows:
-    """One page as lines: headings and settings, which can be selected."""
+    """One page as lines: headings, settings and the More switch; the last two can be selected."""
 
     def __init__(self, model, texts, page):
         self.model, self.texts, self.page = model, texts, page
-        self.items = page["items"]
-        self.sel = next((i for i, it in enumerate(self.items) if "key" in it), 0)
+        self.items = model.page_items(page)
+        self.sel = next((i for i, it in enumerate(self.items) if "heading" not in it), 0)
+
+    def turn(self):
+        self.model.more_turn(self.page)
+        self.items = self.model.page_items(self.page)
 
     def move(self, d):
         i = self.sel
         while 0 <= i + d < len(self.items):
             i += d
-            if "key" in self.items[i]:
+            if "heading" not in self.items[i]:
                 self.sel = i
                 return
 
@@ -737,6 +764,9 @@ class CursesMenu:
                         rows.move(1)
                 elif a == "back":
                     rows = None
+                elif it is not None and "turn" in it:
+                    if a == "enter" or a in ("left", "right") and (a == "right") != self.m.more_open(rows.page):
+                        rows.turn()
                 elif it is not None and "key" in it:
                     if a in ("left", "right"):
                         if not step_choice(self.m, self.t, it, -1 if a == "left" else 1):
@@ -844,6 +874,9 @@ class CursesMenu:
                 self.put(scr, top + i, 0, self.t.t(row["heading"]), self.c.A_BOLD | self.c.A_UNDERLINE)
                 continue
             attr = self.c.A_REVERSE if idx == rows.sel else 0
+            if "turn" in row:
+                self.put(scr, top + i, 0, ("- " if self.m.more_open(rows.page) else "+ ") + self.t.u("more"), attr)
+                continue
             if not self.m.usable(row):
                 attr |= self.c.A_DIM
             self.put(scr, top + i, 0, self.row_text(row, lw, w), attr)
@@ -990,11 +1023,14 @@ class PlainMenu:
             self.out("")
             self.out("== " + self.t.t(page["title"]))
             num = []
-            for it in page["items"]:
+            for it in self.m.page_items(page):
                 if "heading" in it:
                     self.out("     -- " + self.t.t(it["heading"]))
                     continue
                 num.append(it)
+                if "turn" in it:
+                    self.out("%3d  %s %s" % (len(num), "-" if self.m.more_open(page) else "+", self.t.u("more")))
+                    continue
                 val = self.t.u("not_linux") if it.get("linux") == "no" else self.m.shown(it, self.t)
                 star = "*" if it.get("linux") in ("detail", "native") and not self.m.options.get(it["linux"]) else " "
                 self.out("%3d%s %s: %s" % (len(num), star, self.t.t(it["label"]), val))
@@ -1004,7 +1040,10 @@ class PlainMenu:
             if a == "":
                 return None
             if a.isdigit() and 1 <= int(a) <= len(num):
-                self.change(num[int(a) - 1])
+                if "turn" in num[int(a) - 1]:
+                    self.m.more_turn(page)
+                else:
+                    self.change(num[int(a) - 1])
 
     def change(self, it):
         for line in self.m.note(it, self.t):

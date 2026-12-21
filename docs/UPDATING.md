@@ -10,7 +10,7 @@ Releases are numbered (v0.1.0, v0.1.1, ...) and listed on the
 
 - **Launcher:** the **Updates** page shows a new version when there is one. **Update now** installs it and
   opens the launcher again. If it stops, the reason is in `GT5\logs\update.log`.
-  **Show what's new while updating** on the same page (off unless ticked) has the update window show a small
+  **Show changes while updating** on the same page (off unless ticked) has the update window show a small
   card that goes through the new version's changes, one at a time; a click on it hides it.
 - **Or** double-click `Update.bat`, or run in the install folder:
 
@@ -39,6 +39,15 @@ newest release of your [update channel](#update-channels).
 No `update.ps1` in your folder (set up before v0.1.0)? Run `git pull` first (if it complains about local
 changes, `git stash`, `git pull`, `git stash pop`). A ZIP download can't update: clone the repository as in
 [Setup](SETUP.md#setup) and move `GT5\input`, `GT5\vfs`, `GT5\gamedata` and `GT5\hdd0` over from the old copy.
+
+<a id="big-updates"></a>
+
+## Big updates
+
+Most updates build only what changed. Now and then one changes the part that turns your PS3 game into a PC
+game; your PC then converts and builds the whole game again, which takes as long as the first install. The
+launcher says so before it starts, with the time it takes on this PC, and asks: **Update now** or **Later**.
+`update.ps1` and `setup.sh` print the same lines. Saves and settings stay.
 
 <a id="update-channels"></a>
 
@@ -75,7 +84,7 @@ go further back, use `update.ps1 -Version`.
 Changes that are still being tried go into a numbered **test build** first. Releases and **Update now**
 never install one; you only get it if you ask.
 
-- **Try it:** launcher > **Updates** > **Try test build N** (greyed when there is none), or
+- **Try:** launcher > **Updates** > **Try test build N** (greyed when there is none), or
   `update.ps1 -Test`.
 - **Go back:** **Back to the release** on the same page, or a plain `update.ps1`. Saves and settings stay.
 - **Notes:** the **Test build N** tab on the Updates page, the pre-release on the

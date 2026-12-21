@@ -4,6 +4,10 @@ long it did take, so the next estimate is this PC's own.
     python update_estimate.py estimate --relift 0|1 [--from REV] [--to REV] [--full 1] [--cores N] [--threads N] [--jobs N]
         (--full 1: setup.ps1's first build, everything) prints "GT5_ESTIMATE <total> <relift> <build> <finish>" (seconds) and a plain line for the log:
         "This update: about N minutes on this PC (...)". Nothing else; never fails the update (exit 0).
+    python update_estimate.py big --from REV --to REV [--tags v0.1.272,v0.1.280] [--always 1]
+        prints "GT5_BIG <minutes>" when going from one version to the other converts and builds the whole game
+        again: one of the tags (channels.json "big") lies between them, or what the code is translated with
+        changed. Nothing for any other update. --always 1: the minutes without looking at versions
     python update_estimate.py record <stage> <seconds>              relift, finish or shaders: this PC's time
     python update_estimate.py record-build <build dir> <seconds>
         the build's wall time, right after it; the compile time of each step comes from .ninja_log (the steps
@@ -273,7 +277,8 @@ def pc_facts():
     return cores, threads, jobs
 
 
-def estimate(args):
+def figure(args):
+    """(seconds in all, translating, building, finishing and shaders, the words for how, for what)."""
     global REPO
     REPO = args.get("repo") or REPO
     st = load()
@@ -315,12 +320,62 @@ def estimate(args):
     sh = median(st, "shaders")
     if sh is None or full:
         sh = 0.0 if full else REF_SHADERS     # a first install has no shaders to prepare yet
-    total = rl + build + fin + sh
-    print(f"GT5_ESTIMATE {int(total)} {int(rl)} {int(build)} {int(fin + sh)}")
+    return rl + build + fin + sh, rl, build, fin + sh, own, what
+
+
+def estimate(args):
+    total, rl, build, rest, own, what = figure(args)
+    full = args.get("full") == "1"
+    print(f"GT5_ESTIMATE {int(total)} {int(rl)} {int(build)} {int(rest)}")
     mins = max(1, int(round(total / 60.0)))
     how = "from this PC's earlier builds" if own else "a first guess from this PC's processor"
     print(f"This {'install' if full else 'update'}: about {mins} minute{'s' if mins != 1 else ''} on this PC "
           f"({', '.join(what)}; {how})")
+    return 0
+
+
+def has(rev, tag):
+    """True when the version `tag` is in `rev`'s history (None: no such tag here)."""
+    try:
+        r = subprocess.run(["git", "-C", REPO, "merge-base", "--is-ancestor", tag + "^{commit}", rev],
+                           capture_output=True, timeout=60)
+        return True if r.returncode == 0 else False if r.returncode == 1 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def translates(a, b):
+    """True when what the game's code is translated with differs between two versions (lift_stamp.py's list: the
+    lift scripts, and ps3recomp's tools as the patch and its base commit make them)."""
+    try:
+        sys.path.insert(0, HERE)
+        import lift_stamp
+        scripts = lift_stamp.SCRIPTS
+    except ImportError:
+        scripts = ["relift.ps1"]
+    changed = git_changed(a, b)
+    if changed is None:
+        return False
+    if any(c == "GT5/scripts/" + s for c in changed for s in scripts) or "GT5/patches/ps3recomp-base.txt" in changed:
+        return True
+    if "GT5/patches/ps3recomp.patch" not in changed:
+        return False
+    old = patch_files(git_show(a, "GT5/patches/ps3recomp.patch"))
+    new = patch_files(git_show(b, "GT5/patches/ps3recomp.patch"))
+    return any(re.fullmatch(r"tools/[^/]+\.py", f) and old.get(f) != new.get(f) for f in set(old) | set(new))
+
+
+def big(args):
+    global REPO
+    REPO = args.get("repo") or REPO
+    a, b = args.get("from", ""), args.get("to", "")
+    if args.get("always") != "1":
+        tags = [t for t in args.get("tags", "").split(",") if t.strip()]
+        if not (a and b) or not (any(None not in (has(a, t), has(b, t)) and has(a, t) != has(b, t) for t in tags)
+                                 or translates(a, b)):
+            return 0
+    args.update(relift="1", full="1")
+    print(f"GT5_BIG {max(1, int(round(figure(args)[0] / 60.0)))}")
     return 0
 
 
@@ -394,7 +449,7 @@ def main():
             return record(a[1], a[2])
         if a and a[0] == "record-build" and len(a) >= 3:
             return record_build(a[1], a[2])
-        if a and a[0] == "estimate":
+        if a and a[0] in ("estimate", "big"):
             args, i = {}, 1
             while i < len(a):
                 if a[i].startswith("--") and i + 1 < len(a):
@@ -402,7 +457,7 @@ def main():
                     i += 2
                 else:
                     i += 1
-            return estimate(args)
+            return estimate(args) if a[0] == "estimate" else big(args)
     except Exception as e:                    # an estimate never stops an update
         print(f"update_estimate: {e}")
         return 0

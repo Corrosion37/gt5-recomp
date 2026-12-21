@@ -108,7 +108,7 @@ Not pinned by a checksum, because they change by design:
 - **The game itself** is told it has no internet connection, as a PS3 without one, so it takes its offline path and
   doesn't look for Sony's or Polyphony's servers (they are shut down anyway). LAN play and online parties talk only
   to the PCs in your race.
-- **Log reports**: launcher > Help > **Save logs for a report** makes a `.zip` on your desktop. Your Windows user
+- **Log reports**: launcher > Help > **Save report** makes a `.zip` on your desktop. Your Windows user
   name, PC name and folders are taken out of it first. It is never sent by itself: you choose where to post it.
 
 <a id="antivirus"></a>

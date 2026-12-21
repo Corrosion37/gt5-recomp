@@ -63,13 +63,10 @@ UI = {
     "title": {"en": "GT5 Recomp settings", "zh": "GT5 Recomp 设置", "es": "Ajustes de GT5 Recomp",
               "pt-br": "Configurações do GT5 Recomp", "fr": "Réglages de GT5 Recomp", "it": "Impostazioni di GT5 Recomp",
               "de": "GT5 Recomp – Einstellungen"},
-    "saved_note": {"en": "Each change is saved at once in GT5/settings.sh and counts from the next start of the game.",
-                   "zh": "每次更改都会立即保存到 GT5/settings.sh，下次启动游戏时生效。",
-                   "es": "Cada cambio se guarda al momento en GT5/settings.sh y cuenta desde el próximo inicio del juego.",
-                   "pt-br": "Cada mudança é salva na hora em GT5/settings.sh e vale a partir do próximo início do jogo.",
-                   "fr": "Chaque changement est enregistré tout de suite dans GT5/settings.sh et compte au prochain lancement du jeu.",
-                   "it": "Ogni modifica viene salvata subito in GT5/settings.sh e vale dal prossimo avvio del gioco.",
-                   "de": "Jede Änderung wird sofort in GT5/settings.sh gespeichert und gilt ab dem nächsten Spielstart."},
+    "saved_note": {"en": "Changes apply at the next start.", "zh": "更改在下次启动时生效。",
+                   "es": "Los cambios valen desde el próximo inicio.", "pt-br": "As mudanças valem no próximo início.",
+                   "fr": "Les changements comptent au prochain lancement.", "it": "Le modifiche valgono dal prossimo avvio.",
+                   "de": "Änderungen gelten ab dem nächsten Start."},
     "keys": {"en": "Arrows: move   Enter: change   Esc: back   Q: quit",
              "zh": "方向键：移动   Enter：更改   Esc：返回   Q：退出",
              "es": "Flechas: mover   Enter: cambiar   Esc: volver   Q: salir",
@@ -77,73 +74,53 @@ UI = {
              "fr": "Flèches : déplacer   Entrée : changer   Échap : retour   Q : quitter",
              "it": "Frecce: muovi   Invio: cambia   Esc: indietro   Q: esci",
              "de": "Pfeile: bewegen   Enter: ändern   Esc: zurück   Q: beenden"},
-    "pad_keys": {"en": "Controller: D-pad to move, A to change, B to go back, Start to quit",
-                 "zh": "手柄：十字键移动，A 更改，B 返回，Start 退出",
-                 "es": "Mando: cruceta para mover, A para cambiar, B para volver, Start para salir",
-                 "pt-br": "Controle: direcional para mover, A para mudar, B para voltar, Start para sair",
-                 "fr": "Manette : croix pour se déplacer, A pour changer, B pour revenir, Start pour quitter",
-                 "it": "Controller: croce per muoverti, A per cambiare, B per tornare, Start per uscire",
-                 "de": "Controller: Steuerkreuz zum Bewegen, A zum Ändern, B zurück, Start zum Beenden"},
+    "pad_keys": {"en": "D-pad: move   A: change   B: back   Start: quit", "zh": "十字键：移动   A：更改   B：返回   Start：退出",
+                 "es": "Cruceta: mover   A: cambiar   B: volver   Start: salir",
+                 "pt-br": "Direcional: mover   A: mudar   B: voltar   Start: sair",
+                 "fr": "Croix : déplacer   A : changer   B : retour   Start : quitter",
+                 "it": "Croce: muovi   A: cambia   B: indietro   Start: esci",
+                 "de": "Steuerkreuz: bewegen   A: ändern   B: zurück   Start: beenden"},
+    "more": {"en": "More", "zh": "更多", "es": "Más", "pt-br": "Mais", "fr": "Plus", "it": "Altro", "de": "Mehr"},
     "not_linux": {"en": "Not on Linux", "zh": "Linux 上没有", "es": "No en Linux", "pt-br": "Não no Linux",
                   "fr": "Pas sous Linux", "it": "Non su Linux", "de": "Nicht unter Linux"},
-    "why_windows": {"en": "Windows only, so far.", "zh": "目前仅限 Windows。", "es": "Por ahora solo en Windows.",
-                    "pt-br": "Por enquanto só no Windows.", "fr": "Pour l'instant sous Windows seulement.",
-                    "it": "Per ora solo su Windows.", "de": "Bisher nur unter Windows."},
-    "why_dx12": {"en": "DirectX 12 only (Windows).", "zh": "仅限 DirectX 12（Windows）。", "es": "Solo DirectX 12 (Windows).",
-                 "pt-br": "Só DirectX 12 (Windows).", "fr": "DirectX 12 seulement (Windows).",
-                 "it": "Solo DirectX 12 (Windows).", "de": "Nur DirectX 12 (Windows)."},
-    "why_launcher": {"en": "Part of the Windows launcher.", "zh": "属于 Windows 启动器。",
-                     "es": "Parte del lanzador de Windows.", "pt-br": "Parte do inicializador do Windows.",
-                     "fr": "Fait partie du lanceur Windows.", "it": "Parte del launcher di Windows.",
-                     "de": "Teil des Windows-Launchers."},
-    "why_overlay": {"en": "Drawn by the in-game F1 overlay, which Linux doesn't have yet.",
-                    "zh": "由游戏内 F1 叠加层绘制，Linux 目前还没有。",
-                    "es": "Lo dibuja la capa F1 del juego, que Linux aún no tiene.",
-                    "pt-br": "Desenhado pela sobreposição F1 do jogo, que o Linux ainda não tem.",
-                    "fr": "Dessiné par la surcouche F1 du jeu, que Linux n'a pas encore.",
-                    "it": "Disegnato dall'overlay F1 del gioco, che Linux non ha ancora.",
-                    "de": "Vom F1-Overlay im Spiel gezeichnet, das Linux noch nicht hat."},
-    "why_vulkan": {"en": "Linux always uses Vulkan.", "zh": "Linux 始终使用 Vulkan。", "es": "Linux usa siempre Vulkan.",
-                   "pt-br": "O Linux sempre usa Vulkan.", "fr": "Linux utilise toujours Vulkan.",
-                   "it": "Linux usa sempre Vulkan.", "de": "Linux nutzt immer Vulkan."},
-    "needs_full": {"en": "Needs the full Linux build: GT5_LINUX_FULL=1 bash setup.sh",
-                   "zh": "需要完整的 Linux 版本：GT5_LINUX_FULL=1 bash setup.sh",
-                   "es": "Necesita la compilación completa de Linux: GT5_LINUX_FULL=1 bash setup.sh",
-                   "pt-br": "Precisa da compilação completa do Linux: GT5_LINUX_FULL=1 bash setup.sh",
-                   "fr": "Demande la version Linux complète : GT5_LINUX_FULL=1 bash setup.sh",
-                   "it": "Serve la build Linux completa: GT5_LINUX_FULL=1 bash setup.sh",
-                   "de": "Braucht den vollen Linux-Build: GT5_LINUX_FULL=1 bash setup.sh"},
-    "build_full": {"en": "This build has the Detail settings (GT5_LINUX_FULL).",
-                   "zh": "此版本包含细节设置（GT5_LINUX_FULL）。",
-                   "es": "Esta compilación tiene los ajustes de Detalle (GT5_LINUX_FULL).",
-                   "pt-br": "Esta compilação tem as configurações de Detalhe (GT5_LINUX_FULL).",
-                   "fr": "Cette version a les réglages de Détail (GT5_LINUX_FULL).",
-                   "it": "Questa build ha le impostazioni di Dettaglio (GT5_LINUX_FULL).",
-                   "de": "Dieser Build hat die Detail-Einstellungen (GT5_LINUX_FULL)."},
-    "build_std": {"en": "Rows marked * need the full Linux build: GT5_LINUX_FULL=1 bash setup.sh",
-                  "zh": "标有 * 的项需要完整的 Linux 版本：GT5_LINUX_FULL=1 bash setup.sh",
-                  "es": "Las filas con * necesitan la compilación completa: GT5_LINUX_FULL=1 bash setup.sh",
-                  "pt-br": "As linhas com * precisam da compilação completa: GT5_LINUX_FULL=1 bash setup.sh",
-                  "fr": "Les lignes marquées * demandent la version complète : GT5_LINUX_FULL=1 bash setup.sh",
-                  "it": "Le righe con * richiedono la build completa: GT5_LINUX_FULL=1 bash setup.sh",
-                  "de": "Mit * markierte Zeilen brauchen den vollen Build: GT5_LINUX_FULL=1 bash setup.sh"},
-    "playsh_value": {"en": "play.sh starts with: {0}", "zh": "play.sh 的初始值：{0}", "es": "play.sh empieza con: {0}",
-                     "pt-br": "play.sh começa com: {0}", "fr": "play.sh démarre avec : {0}",
-                     "it": "play.sh parte con: {0}", "de": "play.sh startet mit: {0}"},
+    "why_windows": {"en": "Windows only", "zh": "仅限 Windows", "es": "Solo Windows", "pt-br": "Só Windows",
+                    "fr": "Windows seulement", "it": "Solo Windows", "de": "Nur Windows"},
+    "why_dx12": {"en": "DirectX 12 only", "zh": "仅限 DirectX 12", "es": "Solo DirectX 12", "pt-br": "Só DirectX 12",
+                 "fr": "DirectX 12 seulement", "it": "Solo DirectX 12", "de": "Nur DirectX 12"},
+    "why_overlay": {"en": "Needs the F1 menu (Windows)", "zh": "需要 F1 菜单（Windows）", "es": "Necesita el menú F1 (Windows)",
+                    "pt-br": "Precisa do menu F1 (Windows)", "fr": "Demande le menu F1 (Windows)",
+                    "it": "Serve il menu F1 (Windows)", "de": "Braucht das F1-Menü (Windows)"},
+    "why_vulkan": {"en": "Linux always uses Vulkan", "zh": "Linux 始终使用 Vulkan", "es": "Linux usa siempre Vulkan",
+                   "pt-br": "O Linux sempre usa Vulkan", "fr": "Linux utilise toujours Vulkan",
+                   "it": "Linux usa sempre Vulkan", "de": "Linux nutzt immer Vulkan"},
+    "needs_full": {"en": "Needs a new build: bash setup.sh",
+                   "zh": "需要重新编译：bash setup.sh",
+                   "es": "Necesita compilar de nuevo: bash setup.sh",
+                   "pt-br": "Precisa compilar de novo: bash setup.sh",
+                   "fr": "Demande une nouvelle compilation : bash setup.sh",
+                   "it": "Serve una nuova build: bash setup.sh",
+                   "de": "Braucht einen neuen Build: bash setup.sh"},
+    "build_std": {"en": "* needs a new build: bash setup.sh",
+                  "zh": "* 需要重新编译：bash setup.sh",
+                  "es": "* necesita compilar de nuevo: bash setup.sh",
+                  "pt-br": "* precisa compilar de novo: bash setup.sh",
+                  "fr": "* demande une nouvelle compilation : bash setup.sh",
+                  "it": "* serve una nuova build: bash setup.sh",
+                  "de": "* braucht einen neuen Build: bash setup.sh"},
+    "playsh_value": {"en": "Default: {0}", "zh": "默认：{0}", "es": "Predeterminado: {0}", "pt-br": "Padrão: {0}",
+                     "fr": "Par défaut : {0}", "it": "Predefinito: {0}", "de": "Standard: {0}"},
     "deck_value": {"en": "Steam Deck settings: {0}", "zh": "Steam Deck 设置：{0}", "es": "Ajustes de Steam Deck: {0}",
                    "pt-br": "Configurações do Steam Deck: {0}", "fr": "Réglages Steam Deck : {0}",
                    "it": "Impostazioni Steam Deck: {0}", "de": "Steam-Deck-Einstellungen: {0}"},
-    "not_set": {"en": "not set", "zh": "未设置", "es": "sin fijar", "pt-br": "não definido", "fr": "non défini",
-                "it": "non impostato", "de": "nicht gesetzt"},
-    "other": {"en": "Other value…", "zh": "其他值…", "es": "Otro valor…", "pt-br": "Outro valor…",
-              "fr": "Autre valeur…", "it": "Altro valore…", "de": "Anderer Wert…"},
-    "type_value": {"en": "Type the value, then Enter (empty: not set). Esc: keep it as it is.",
-                   "zh": "输入值后按 Enter（留空：不设置）。Esc：保持不变。",
-                   "es": "Escribe el valor y pulsa Enter (vacío: sin fijar). Esc: dejarlo como está.",
-                   "pt-br": "Digite o valor e Enter (vazio: não definido). Esc: deixar como está.",
-                   "fr": "Tapez la valeur puis Entrée (vide : non défini). Échap : laisser tel quel.",
-                   "it": "Scrivi il valore e premi Invio (vuoto: non impostato). Esc: lascia com'è.",
-                   "de": "Wert eingeben, dann Enter (leer: nicht gesetzt). Esc: so lassen."},
+    "not_set": {"en": "Not set", "zh": "未设置", "es": "Sin fijar", "pt-br": "Não definido", "fr": "Non défini",
+                "it": "Non impostato", "de": "Nicht gesetzt"},
+    "other": {"en": "Other…", "zh": "其他…", "es": "Otro…", "pt-br": "Outro…", "fr": "Autre…", "it": "Altro…", "de": "Anderer…"},
+    "type_value": {"en": "Type a value. Empty: not set. Esc: cancel.", "zh": "输入值。留空：不设置。Esc：取消。",
+                   "es": "Escribe un valor. Vacío: sin fijar. Esc: cancelar.",
+                   "pt-br": "Digite um valor. Vazio: não definido. Esc: cancelar.",
+                   "fr": "Tapez une valeur. Vide : non défini. Échap : annuler.",
+                   "it": "Scrivi un valore. Vuoto: non impostato. Esc: annulla.",
+                   "de": "Wert eingeben. Leer: nicht gesetzt. Esc: abbrechen."},
     "custom": {"en": "Custom", "zh": "自定义", "es": "Personalizado", "pt-br": "Personalizado", "fr": "Personnalisé",
                "it": "Personalizzato", "de": "Eigene"},
     "on": {"en": "On", "zh": "开", "es": "Sí", "pt-br": "Ligado", "fr": "Oui", "it": "Sì", "de": "An"},
@@ -153,189 +130,56 @@ UI = {
                    "de": "Linux und Steam Deck"},
     "language": {"en": "Language", "zh": "语言", "es": "Idioma", "pt-br": "Idioma", "fr": "Langue", "it": "Lingua",
                  "de": "Sprache"},
-    "lang_system": {"en": "As the system", "zh": "跟随系统", "es": "Como el sistema", "pt-br": "Como o sistema",
-                    "fr": "Comme le système", "it": "Come il sistema", "de": "Wie das System"},
-    "no_address": {"en": "No network address found", "zh": "未找到网络地址", "es": "No se encontró ninguna dirección de red",
-                   "pt-br": "Nenhum endereço de rede encontrado", "fr": "Aucune adresse réseau trouvée",
-                   "it": "Nessun indirizzo di rete trovato", "de": "Keine Netzwerkadresse gefunden"},
+    "lang_system": {"en": "System", "zh": "系统", "es": "Sistema", "pt-br": "Sistema", "fr": "Système", "it": "Sistema",
+                    "de": "System"},
+    "no_address": {"en": "No network", "zh": "无网络", "es": "Sin red", "pt-br": "Sem rede", "fr": "Aucun réseau",
+                   "it": "Nessuna rete", "de": "Kein Netzwerk"},
     "deck_label": {"en": "Steam Deck settings", "zh": "Steam Deck 设置", "es": "Ajustes de Steam Deck",
                    "pt-br": "Configurações do Steam Deck", "fr": "Réglages Steam Deck",
                    "it": "Impostazioni Steam Deck", "de": "Steam-Deck-Einstellungen"},
-    "deck_help": {"en": "Settings for the Deck's processor, from what Deck players measured (races at 15-20 frames a "
-                        "second, the processor being the limit): a 1280x800 window, the game at 30 frames a second at "
-                        "its real speed (a third less work), and the Detail step Very light. A setting you set yourself "
-                        "still wins. In the Deck's Performance menu leave the refresh rate at 60 Hz.",
-                  "zh": "适合 Deck 处理器的设置，依据 Deck 玩家的实测（比赛约 15-20 帧，瓶颈在处理器）：1280x800 窗口，"
-                        "游戏以真实速度每秒 30 帧（工作量少三分之一），细节档位“非常轻”。你自己设置的项仍然优先。"
-                        "在 Deck 的性能菜单中，刷新率保持 60 Hz。",
-                  "es": "Ajustes para el procesador de la Deck, según lo que midieron sus jugadores (carreras a 15-20 "
-                        "imágenes por segundo, limitadas por el procesador): ventana de 1280x800, el juego a 30 imágenes "
-                        "por segundo a su velocidad real (un tercio menos de trabajo) y el paso de Detalle Muy ligero. "
-                        "Un ajuste que pongas tú sigue mandando. En el menú Rendimiento de la Deck deja la frecuencia "
-                        "en 60 Hz.",
-                  "pt-br": "Configurações para o processador do Deck, a partir do que os jogadores mediram (corridas a "
-                           "15-20 quadros por segundo, limitadas pelo processador): janela de 1280x800, o jogo a 30 "
-                           "quadros por segundo na velocidade real (um terço menos de trabalho) e o passo de Detalhe "
-                           "Muito leve. Uma configuração sua continua valendo. No menu Desempenho do Deck deixe a taxa "
-                           "de atualização em 60 Hz.",
-                  "fr": "Réglages pour le processeur du Deck, d'après les mesures des joueurs (courses à 15-20 images "
-                        "par seconde, limitées par le processeur) : fenêtre 1280x800, le jeu à 30 images par seconde à "
-                        "sa vraie vitesse (un tiers de travail en moins) et le palier de Détail Très léger. Un réglage "
-                        "que vous fixez vous-même reste prioritaire. Dans le menu Performances du Deck, laissez la "
-                        "fréquence à 60 Hz.",
-                  "it": "Impostazioni per il processore del Deck, da quanto misurato dai giocatori (gare a 15-20 "
-                        "fotogrammi al secondo, limitate dal processore): finestra 1280x800, il gioco a 30 fotogrammi al "
-                        "secondo alla sua velocità reale (un terzo di lavoro in meno) e il livello di Dettaglio Molto "
-                        "leggero. Un'impostazione messa da te vale comunque. Nel menu Prestazioni del Deck lascia la "
-                        "frequenza a 60 Hz.",
-                  "de": "Einstellungen für den Prozessor des Decks, nach dem, was Deck-Spieler gemessen haben (Rennen "
-                        "mit 15-20 Bildern pro Sekunde, der Prozessor ist die Grenze): ein 1280x800-Fenster, das Spiel "
-                        "mit 30 Bildern pro Sekunde in echter Geschwindigkeit (ein Drittel weniger Arbeit) und die "
-                        "Detailstufe Sehr leicht. Was du selbst einstellst, gilt weiter. Im Leistungsmenü des Decks die "
-                        "Bildwiederholrate auf 60 Hz lassen."},
-    "deck_suggest": {"en": "This is a Steam Deck: the Steam Deck settings (Linux and Steam Deck page) are made for it.",
-                     "zh": "这是一台 Steam Deck：“Linux 与 Steam Deck”页面中的 Steam Deck 设置就是为它准备的。",
-                     "es": "Esto es una Steam Deck: los Ajustes de Steam Deck (página Linux y Steam Deck) están hechos para ella.",
-                     "pt-br": "Este é um Steam Deck: as Configurações do Steam Deck (página Linux e Steam Deck) foram feitas para ele.",
-                     "fr": "Ceci est un Steam Deck : les Réglages Steam Deck (page Linux et Steam Deck) sont faits pour lui.",
-                     "it": "Questo è uno Steam Deck: le Impostazioni Steam Deck (pagina Linux e Steam Deck) sono fatte per lui.",
-                     "de": "Das ist ein Steam Deck: die Steam-Deck-Einstellungen (Seite Linux und Steam Deck) sind dafür gemacht."},
+    "deck_help": {"en": "Settings you change yourself stay.", "zh": "你自己更改的设置保持不变。",
+                  "es": "Lo que cambies tú se mantiene.", "pt-br": "O que você mudar continua valendo.",
+                  "fr": "Vos propres réglages restent.", "it": "Le tue modifiche restano.",
+                  "de": "Eigene Änderungen bleiben."},
+    "deck_suggest": {"en": "Steam Deck: turn on the Steam Deck settings.", "zh": "Steam Deck：请打开 Steam Deck 设置。",
+                     "es": "Steam Deck: activa los Ajustes de Steam Deck.",
+                     "pt-br": "Steam Deck: ligue as Configurações do Steam Deck.",
+                     "fr": "Steam Deck : activez les Réglages Steam Deck.",
+                     "it": "Steam Deck: attiva le Impostazioni Steam Deck.",
+                     "de": "Steam Deck: Steam-Deck-Einstellungen einschalten."},
     "fullscreen": {"en": "Full screen", "zh": "全屏", "es": "Pantalla completa", "pt-br": "Tela cheia",
                    "fr": "Plein écran", "it": "Schermo intero", "de": "Vollbild"},
-    "fullscreen_help": {"en": "Borderless full screen. On a Steam Deck in Game Mode leave it off: Steam already shows "
-                              "the window full screen.",
-                        "zh": "无边框全屏。在 Steam Deck 的游戏模式下请保持关闭：Steam 已经全屏显示窗口。",
-                        "es": "Pantalla completa sin bordes. En una Steam Deck en Modo Juego déjalo desactivado: Steam ya "
-                              "muestra la ventana a pantalla completa.",
-                        "pt-br": "Tela cheia sem bordas. Num Steam Deck no Modo Jogo deixe desligado: o Steam já mostra "
-                                 "a janela em tela cheia.",
-                        "fr": "Plein écran sans bordure. Sur un Steam Deck en mode Jeu, laissez-le désactivé : Steam "
-                              "affiche déjà la fenêtre en plein écran.",
-                        "it": "Schermo intero senza bordi. Su uno Steam Deck in Modalità Gioco lascialo spento: Steam "
-                              "mostra già la finestra a schermo intero.",
-                        "de": "Randloses Vollbild. Auf einem Steam Deck im Spielmodus aus lassen: Steam zeigt das "
-                              "Fenster schon als Vollbild."},
-    "deck_sets": {"en": "What they set:", "zh": "包含：", "es": "Qué ajustan:", "pt-br": "O que definem:",
-                  "fr": "Ce qu'ils règlent :", "it": "Cosa impostano:", "de": "Was sie setzen:"},
+    "fullscreen_help": {"en": "Leave off in the Deck's Game Mode.", "zh": "在 Deck 的游戏模式下保持关闭。",
+                        "es": "En el Modo Juego de la Deck, dejar en No.", "pt-br": "No Modo Jogo do Deck, deixe desligado.",
+                        "fr": "En mode Jeu du Deck, laissez sur Non.", "it": "In Modalità Gioco del Deck, lascia No.",
+                        "de": "Im Spielmodus des Decks aus lassen."},
+    "deck_sets": {"en": "Sets:", "zh": "包含：", "es": "Fija:", "pt-br": "Define:", "fr": "Règle :", "it": "Imposta:",
+                  "de": "Setzt:"},
     # [deckarg] the last start was "bash GT5/play.sh deck" (settings_menu.started_with_deck reads play.sh's note)
     "deck_by_arg": {"en": "On (play.sh deck)", "zh": "开（play.sh deck）", "es": "Sí (play.sh deck)",
                     "pt-br": "Ligado (play.sh deck)", "fr": "Oui (play.sh deck)", "it": "Sì (play.sh deck)",
                     "de": "An (play.sh deck)"},
-    "deck_arg": {"en": "The Steam Deck settings were on at the last start, which was bash GT5/play.sh deck: that turns "
-                       "them on whatever the Steam Deck settings row says, and rows you set nothing for show the Deck's "
-                       "values. A start with bash GT5/play.sh follows the row.",
-                 "zh": "上次启动时 Steam Deck 设置是开启的，因为用的是 bash GT5/play.sh deck：无论“Steam Deck 设置”一项"
-                       "如何设置，它都会开启这些设置；你没有设置的项显示 Deck 的值。用 bash GT5/play.sh 启动时以该项为准。",
-                 "es": "Los Ajustes de Steam Deck estaban activos en el último inicio, que fue con bash GT5/play.sh deck: "
-                       "así se activan diga lo que diga la fila Ajustes de Steam Deck, y las filas que no has fijado "
-                       "muestran los valores de la Deck. Un inicio con bash GT5/play.sh sigue la fila.",
-                 "pt-br": "As Configurações do Steam Deck estavam ligadas no último início, que foi com bash GT5/play.sh "
-                          "deck: assim elas ligam não importa o que diga a linha Configurações do Steam Deck, e as linhas "
-                          "que você não definiu mostram os valores do Deck. Um início com bash GT5/play.sh segue a linha.",
-                 "fr": "Les Réglages Steam Deck étaient actifs au dernier lancement, fait avec bash GT5/play.sh deck : "
-                       "ainsi ils s'activent quoi que dise la ligne Réglages Steam Deck, et les lignes que vous n'avez pas "
-                       "réglées montrent les valeurs du Deck. Un lancement avec bash GT5/play.sh suit la ligne.",
-                 "it": "Le Impostazioni Steam Deck erano attive all'ultimo avvio, fatto con bash GT5/play.sh deck: così si "
-                       "attivano qualunque cosa dica la riga Impostazioni Steam Deck, e le righe che non hai impostato "
-                       "mostrano i valori del Deck. Un avvio con bash GT5/play.sh segue la riga.",
-                 "de": "Die Steam-Deck-Einstellungen waren beim letzten Start an, der mit bash GT5/play.sh deck war: so "
-                       "sind sie an, egal was die Zeile Steam-Deck-Einstellungen sagt, und Zeilen, die du nicht gesetzt "
-                       "hast, zeigen die Werte des Decks. Ein Start mit bash GT5/play.sh folgt der Zeile."},
-    "rb": {"en": "Brightness readings without waiting", "zh": "亮度读取不等待", "es": "Lecturas de brillo sin esperar",
-           "pt-br": "Leituras de brilho sem esperar", "fr": "Mesures de luminosité sans attente",
-           "it": "Letture della luminosità senza attesa", "de": "Helligkeitsmessung ohne Warten"},
-    "rb_help": {"en": "Each frame the game reads a small sample of the picture to set its exposure. Without waiting, "
-                      "the sample arrives a frame or two later instead of the game waiting for the graphics card each "
-                      "time, as on Windows, where it is on by default. On a Steam Deck it gave about 14 % more frames a "
-                      "second on the starting grid, and the brightness looked the same (AlexWooz, GitHub #44). The "
-                      "Steam Deck settings turn it on.",
-                "zh": "游戏每帧读取画面的一小块样本来调整曝光。不等待时，样本晚一两帧到达，游戏不必每次都等显卡，"
-                      "与 Windows 相同（Windows 上默认开启）。在 Steam Deck 上，起跑线上的帧率提高约 14%，亮度看起来一样"
-                      "（AlexWooz，GitHub #44）。Steam Deck 设置会打开它。",
-                "es": "En cada imagen el juego lee una pequeña muestra de la imagen para ajustar la exposición. Sin "
-                      "esperar, la muestra llega una o dos imágenes más tarde en lugar de que el juego espere cada vez a "
-                      "la tarjeta gráfica, como en Windows, donde está activado por defecto. En una Steam Deck dio un 14 % "
-                      "más de imágenes por segundo en la parrilla de salida, y el brillo se veía igual (AlexWooz, GitHub "
-                      "#44). Los Ajustes de Steam Deck lo activan.",
-                "pt-br": "A cada quadro o jogo lê uma pequena amostra da imagem para ajustar a exposição. Sem esperar, "
-                         "a amostra chega um ou dois quadros depois, em vez de o jogo esperar a placa de vídeo toda vez, "
-                         "como no Windows, onde vem ligado por padrão. Num Steam Deck deu cerca de 14 % mais quadros por "
-                         "segundo no grid de largada, e o brilho parecia o mesmo (AlexWooz, GitHub #44). As "
-                         "Configurações do Steam Deck ligam isso.",
-                "fr": "À chaque image, le jeu lit un petit échantillon de l'image pour régler l'exposition. Sans "
-                      "attente, l'échantillon arrive une ou deux images plus tard au lieu que le jeu attende la carte "
-                      "graphique à chaque fois, comme sous Windows, où c'est activé par défaut. Sur un Steam Deck, cela "
-                      "a donné environ 14 % d'images par seconde en plus sur la grille de départ, et la luminosité "
-                      "semblait la même (AlexWooz, GitHub #44). Les Réglages Steam Deck l'activent.",
-                "it": "A ogni fotogramma il gioco legge un piccolo campione dell'immagine per regolare l'esposizione. "
-                      "Senza attesa, il campione arriva uno o due fotogrammi dopo invece di far aspettare ogni volta la "
-                      "scheda grafica, come su Windows, dove è attivo di serie. Su uno Steam Deck ha dato circa il 14 % "
-                      "di fotogrammi al secondo in più sulla griglia di partenza, e la luminosità sembrava la stessa "
-                      "(AlexWooz, GitHub #44). Le Impostazioni Steam Deck lo attivano.",
-                "de": "Jedes Bild liest das Spiel eine kleine Probe des Bildes, um die Belichtung einzustellen. Ohne "
-                      "Warten kommt die Probe ein, zwei Bilder später an, statt dass das Spiel jedes Mal auf die "
-                      "Grafikkarte wartet, wie unter Windows, wo es standardmäßig an ist. Auf einem Steam Deck gab es "
-                      "in der Startaufstellung etwa 14 % mehr Bilder pro Sekunde, und die Helligkeit sah gleich aus "
-                      "(AlexWooz, GitHub #44). Die Steam-Deck-Einstellungen schalten es ein."},
-    "pool": {"en": "Reuse graphics memory (image pool)", "zh": "重复使用显存（图像池）",
-             "es": "Reutilizar memoria gráfica (reserva de imágenes)", "pt-br": "Reutilizar memória gráfica (pool de imagens)",
-             "fr": "Réutiliser la mémoire graphique (réserve d'images)", "it": "Riusa la memoria grafica (pool di immagini)",
-             "de": "Grafikspeicher wiederverwenden (Bild-Pool)"},
-    "pool_help": {"en": "On by default on Windows. On Linux one player measured about a quarter more frames a second "
-                        "with it (AMD card, RADV driver), and also saw short flickers that are not explained yet, so "
-                        "it stays off unless you turn it on. If you try it, a note on GitHub #99 helps.",
-                  "zh": "在 Windows 上默认开启。在 Linux 上，一位玩家测得帧率提高约四分之一（AMD 显卡，RADV 驱动），"
-                        "但也看到了尚未查明原因的短暂闪烁，因此默认关闭，需要你自己打开。如果你试用了，请在 GitHub #99 留言。",
-                  "es": "Activado por defecto en Windows. En Linux un jugador midió alrededor de un cuarto más de imágenes "
-                        "por segundo (tarjeta AMD, controlador RADV) y también vio parpadeos breves aún sin explicar, así "
-                        "que sigue desactivado salvo que lo actives. Si lo pruebas, una nota en GitHub #99 ayuda.",
-                  "pt-br": "Ligado por padrão no Windows. No Linux um jogador mediu cerca de um quarto a mais de quadros "
-                           "por segundo (placa AMD, driver RADV) e também viu piscadas curtas ainda sem explicação, então "
-                           "fica desligado a menos que você ligue. Se testar, um comentário no GitHub #99 ajuda.",
-                  "fr": "Activé par défaut sous Windows. Sous Linux, un joueur a mesuré environ un quart d'images par "
-                        "seconde en plus (carte AMD, pilote RADV) et a aussi vu de brefs scintillements pas encore "
-                        "expliqués : il reste désactivé sauf si vous l'activez. Si vous l'essayez, un mot sur GitHub #99 aide.",
-                  "it": "Attivo di serie su Windows. Su Linux un giocatore ha misurato circa un quarto di fotogrammi al "
-                        "secondo in più (scheda AMD, driver RADV) e ha visto anche brevi sfarfallii non ancora spiegati, "
-                        "quindi resta spento a meno che tu non lo accenda. Se lo provi, una nota su GitHub #99 aiuta.",
-                  "de": "Unter Windows standardmäßig an. Unter Linux hat ein Spieler damit etwa ein Viertel mehr Bilder "
-                        "pro Sekunde gemessen (AMD-Karte, RADV-Treiber) und auch kurzes Flackern gesehen, das noch nicht "
-                        "erklärt ist; darum bleibt es aus, bis du es einschaltest. Wenn du es probierst, hilft ein "
-                        "Hinweis auf GitHub #99."},
-    "shaders_help": {"en": "In the background (play.sh's choice): a new car or track doesn't stop the game while its "
-                           "shaders are built, but an object can be missing for its first few frames.",
-                     "zh": "后台（play.sh 的选择）：新车或新赛道的着色器生成时游戏不会停顿，但物体在最初几帧可能缺失。",
-                     "es": "En segundo plano (lo que elige play.sh): un coche o circuito nuevo no detiene el juego "
-                           "mientras se crean sus sombreadores, pero un objeto puede faltar en sus primeros fotogramas.",
-                     "pt-br": "Em segundo plano (a escolha do play.sh): um carro ou pista novo não para o jogo enquanto "
-                              "os shaders são criados, mas um objeto pode faltar nos primeiros quadros.",
-                     "fr": "En arrière-plan (le choix de play.sh) : une nouvelle voiture ou piste n'arrête pas le jeu "
-                           "pendant la création de ses shaders, mais un objet peut manquer quelques images.",
-                     "it": "In background (la scelta di play.sh): un'auto o un tracciato nuovo non ferma il gioco mentre "
-                           "si creano gli shader, ma un oggetto può mancare per i primi fotogrammi.",
-                     "de": "Im Hintergrund (die Wahl von play.sh): ein neues Auto oder eine neue Strecke hält das Spiel "
-                           "nicht an, während ihre Shader entstehen, aber ein Objekt kann die ersten Bilder fehlen."},
+    "deck_arg": {"en": "Last start: “play.sh deck”. It turns the Steam Deck settings on.",
+                 "zh": "上次启动：“play.sh deck”，会打开 Steam Deck 设置。",
+                 "es": "Último inicio: «play.sh deck». Activa los Ajustes de Steam Deck.",
+                 "pt-br": "Último início: “play.sh deck”. Ele liga as Configurações do Steam Deck.",
+                 "fr": "Dernier lancement : « play.sh deck ». Il active les Réglages Steam Deck.",
+                 "it": "Ultimo avvio: “play.sh deck”. Attiva le Impostazioni Steam Deck.",
+                 "de": "Letzter Start: „play.sh deck“. Er schaltet die Steam-Deck-Einstellungen ein."},
+    "rb": {"en": "Fast brightness readings", "zh": "快速亮度读取", "es": "Lecturas rápidas de brillo",
+           "pt-br": "Leitura rápida de brilho", "fr": "Mesure rapide de la luminosité",
+           "it": "Lettura rapida della luminosità", "de": "Schnelle Helligkeitsmessung"},
+    "rb_help": {"en": "Higher frame rate. Brightness follows a frame later.", "zh": "帧率更高。亮度晚一帧跟上。",
+                "es": "Más fps. El brillo llega un fotograma después.", "pt-br": "Mais fps. O brilho chega um quadro depois.",
+                "fr": "Plus d'images/s. La luminosité suit une image après.", "it": "Più fps. La luminosità arriva un fotogramma dopo.",
+                "de": "Mehr fps. Die Helligkeit folgt ein Bild später."},
+    "pool": {"en": "Reuse graphics memory", "zh": "重复使用显存", "es": "Reutilizar memoria gráfica",
+             "pt-br": "Reutilizar memória gráfica", "fr": "Réutiliser la mémoire graphique",
+             "it": "Riusa la memoria grafica", "de": "Grafikspeicher wiederverwenden"},
+    "pool_help": {"en": "Off if you see flicker.", "zh": "如有闪烁请关闭。", "es": "Desactívalo si parpadea.",
+                  "pt-br": "Desligue se piscar.", "fr": "À désactiver en cas de scintillement.",
+                  "it": "Disattivala se sfarfalla.", "de": "Bei Flackern ausschalten."},
 }
-# The Deck's graphics clock, a Steam setting (AlexWooz, GitHub #44: a race is limited by the processor, and on the
-# 15 W chip a lower graphics clock leaves the processor more of it; 1100 MHz ran as fast as 1600 or a little faster).
-DECK_GPU = {
-    "en": " Also try Quick Access > Performance > Manual GPU Clock at 1100 MHz: in a race the processor is the limit, "
-          "and a lower graphics clock leaves it more of the Deck's power (measured by AlexWooz).",
-    "zh": "也可以试试 快速访问 > 性能 > 手动 GPU 时钟 设为 1100 MHz：比赛中瓶颈在处理器，较低的显卡频率能把 Deck "
-          "更多的电量留给处理器（AlexWooz 实测）。",
-    "es": " Prueba también Acceso rápido > Rendimiento > Reloj de GPU manual a 1100 MHz: en carrera el límite es el "
-          "procesador, y un reloj gráfico más bajo le deja más energía de la Deck (lo midió AlexWooz).",
-    "pt-br": " Experimente também Acesso rápido > Desempenho > Clock manual da GPU em 1100 MHz: na corrida o limite é o "
-             "processador, e um clock gráfico menor deixa mais energia do Deck para ele (medido por AlexWooz).",
-    "fr": " Essayez aussi Accès rapide > Performances > Fréquence GPU manuelle à 1100 MHz : en course, le processeur est "
-          "la limite, et une fréquence graphique plus basse lui laisse plus de l'énergie du Deck (mesuré par AlexWooz).",
-    "it": " Prova anche Accesso rapido > Prestazioni > Clock GPU manuale a 1100 MHz: in gara il limite è il processore, "
-          "e un clock grafico più basso gli lascia più energia del Deck (misurato da AlexWooz).",
-    "de": " Probiere auch Schnellzugriff > Leistung > Manueller GPU-Takt auf 1100 MHz: im Rennen ist der Prozessor die "
-          "Grenze, und ein niedrigerer Grafiktakt lässt ihm mehr von der Energie des Decks (gemessen von AlexWooz).",
-}
-for _code, _text in DECK_GPU.items():
-    UI["deck_help"][_code] += _text
 
 
 def T(texts, key):
@@ -383,18 +227,30 @@ def page_positions(src, methods):
 
 
 def headings(src, texts, pos):
-    """[(page, sort key, level, text)] of AddHeading(p, T.Get("k")) and the bold sub-headings (a Label in bold)."""
+    """[(page, sort key, level, text)] of AddPageHead(p, "k", ...) and AddSubHeading(p, T.Get("k"), ...)."""
     out = []
     for n, line in enumerate(src.split("\n"), 1):
-        m = re.search(r'AddHeading\(p, T\.Get\("([^"]+)"\)', line)
+        m = re.search(r'\bAddPageHead\(p, "([^"]+)"', line)
         lvl = 1
         if not m:
-            m = re.search(r'new Label \{ Text = T\.Get\("([^"]+)"\), Font = Look\.F\([\d.]+f, FontStyle\.Bold\)', line)
+            m = re.search(r'\bAddSubHeading\(p, T\.Get\("([^"]+)"\)', line)
             lvl = 2
         if m and m.group(1) in texts:
             page, key = pos(n)
             if page:
                 out.append((page, key, lvl, T(texts, m.group(1))))
+    return out
+
+
+def more_ranges(src):
+    """[(first line, last line)] of each page's More (BeginMore(p, ...) to EndMore(p, ...))."""
+    out, first = [], None
+    for n, line in enumerate(src.split("\n"), 1):
+        if re.search(r"= BeginMore\(p,", line):
+            first = n
+        elif re.search(r"= EndMore\(p,", line) and first is not None:
+            out.append((first, n))
+            first = None
     return out
 
 
@@ -519,10 +375,17 @@ def build(rt=None):
     methods = inv.launcher_methods(src)
     pos = page_positions(src, methods)
     starts, deck = play_sh()
+    mores = more_ranges(src)
+
+    def under_more(key_t):
+        return any(a < key_t[0] < b for a, b in mores)
 
     entries = {}      # page -> [(sort key, item)]
     for page, key_t, lvl, text in headings(src, texts, pos):
-        entries.setdefault(page, []).append((key_t, {"heading": text, "level": lvl}))
+        it = {"heading": text, "level": lvl}
+        if under_more(key_t):
+            it["more"] = True
+        entries.setdefault(page, []).append((key_t, it))
     for key, row in inv.launcher_rows(src, toks, texts):
         page, key_t = pos(row["line"])
         if page is None:
@@ -531,6 +394,8 @@ def build(rt=None):
         if k is None:
             continue
         lin, why = verdict(key, rp.verdicts(key, k, lists, rt, wraps))
+        if why == "launcher":          # about the launcher's own window or updates: nothing here to change
+            continue
         item = {"key": key, "kind": {"list": "list", "tick box": "tick", "number": "number", "text": "text"}[row["kind"]],
                 "label": {"en": row.get("label") or key}, "linux": lin}
         if row.get("label_zh"):
@@ -541,6 +406,8 @@ def build(rt=None):
                 item["help"]["zh"] = row["help_zh"]
         if why:
             item["why"] = why
+        if under_more(key_t):
+            item["more"] = True
         if key in starts:
             item["start"] = starts[key]
         if item["kind"] == "list":
@@ -584,6 +451,14 @@ def build(rt=None):
                 if nxt is None or "key" not in nxt:
                     continue
             kept.append(it)
+        # what does nothing on Linux: greyed, with the reason, last under the page's More
+        off = [dict(it, more=True) for it in kept if it.get("linux") == "no"]
+        if off and any("key" in it and it["linux"] != "no" for it in kept):
+            kept = [it for it in kept if it.get("linux") != "no"]
+            kept = [it for i, it in enumerate(kept) if "key" in it or (i + 1 < len(kept) and "key" in kept[i + 1])]
+            kept += [{"heading": {"ui": "not_linux"}, "level": 2, "more": True}] + off
+        elif off:                      # nothing on that page does anything here
+            kept = []
         if any("key" in it for it in kept):
             pages.append({"id": page.lower(), "title": T(texts, nav), "items": kept})
 
@@ -594,12 +469,12 @@ def build(rt=None):
          "choices": [{"value": "", "label": {"ui": "off"}}, {"value": "deck", "label": {"ui": "on"}}], "deck": True},
         {"key": "PS3RECOMP_VK_FULLSCREEN", "kind": "tick", "on": "1", "label": {"ui": "fullscreen"},
          "help": {"ui": "fullscreen_help"}, "linux": "yes"},
-        {"key": "PS3RECOMP_VK_ASYNC_SHADERS", "kind": "list", "label": T(texts, "shaders"), "help": {"ui": "shaders_help"},
+        {"key": "PS3RECOMP_VK_ASYNC_SHADERS", "kind": "list", "label": T(texts, "shaders"),
          "linux": "yes", "choices": shaders_choices, "start": starts.get("PS3RECOMP_VK_ASYNC_SHADERS", "1")},
         {"key": "VK_RB_ASYNC", "kind": "tick", "on": "1", "label": {"ui": "rb"}, "help": {"ui": "rb_help"},
          "linux": "yes"},
         {"key": "VK_IMAGE_POOL", "kind": "list", "label": {"ui": "pool"}, "help": {"ui": "pool_help"}, "linux": "yes",
-         "choices": [{"value": "", "label": {"ui": "off"}}, {"value": "1", "label": {"ui": "on"}}]},
+         "choices": [{"value": "", "label": {"ui": "on"}}, {"value": "0", "label": {"ui": "off"}}]},
     ]
     pages.insert(0, {"id": "linux", "title": {"ui": "linux_page"}, "items": linux_items})
 

@@ -180,7 +180,7 @@ class DeckTest(Scratch):
         self.assertEqual(deck.get("PS3_WINDOW_SIZE"), "1280x800")
         self.assertEqual(starts.get("PS3_VIDEO_MODE"), "720")
         self.assertEqual(deck.get("VK_RB_ASYNC"), "1")      # AlexWooz's +14 % on a Deck (#44)
-        self.assertNotIn("VK_IMAGE_POOL", deck)              # #99's flickers are not explained yet
+        self.assertNotIn("VK_IMAGE_POOL", deck)              # on for every Linux player by default
 
     def test_deck_row_says_what_it_sets(self):
         t = self.t
@@ -374,14 +374,30 @@ class PlainMenuTest(Scratch):
         out = []
         sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=out.append).run()
         self.assertIn("export GT5_SPEED=30", self.file())
+        self.assertFalse(any("Not on Linux" in line for line in out))      # only under More
+
+    def test_more_opens_and_is_remembered(self):
+        pages = [p["id"] for p in TABLE["pages"]]
+        page = TABLE["pages"][pages.index("display")]
+        main = [it for it in page["items"] if not it.get("more")]
+        answers = iter([str(pages.index("display") + 1), str(len(main) + 1), "", "q"])
+        out = []
+        sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=out.append).run()
+        self.assertIn("export GT5_LAUNCHER_MORE=display", self.file())
         self.assertTrue(any("Not on Linux" in line for line in out))
+        self.assertEqual(len(self.m.page_items(page)), len(page["items"]) + 1)
+        self.m.more_turn(page)
+        self.assertEqual(len(self.m.page_items(page)), len(main) + 1)
+        self.assertNotIn("GT5_LAUNCHER_MORE", self.file())
 
     def test_greyed_row_is_not_changed(self):
         pages = [p["id"] for p in TABLE["pages"]]
-        rows = [it["key"] for it in TABLE["pages"][pages.index("display")]["items"] if "key" in it]
+        page = TABLE["pages"][pages.index("display")]
+        self.m.more_turn(page)
+        rows = [it.get("key") for it in self.m.page_items(page) if "heading" not in it]
         answers = iter([str(pages.index("display") + 1), str(rows.index("LD_AA") + 1), "2", "", "q"])
         sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=lambda s: None).run()
-        self.assertFalse(os.path.exists(os.path.join(self.dir, "settings.sh")))
+        self.assertNotIn("LD_AA", self.file())
 
     def name_prompt(self, last):
         """The Game page's Player name row, then `last` at its value prompt (a text, or an exception to raise)."""
@@ -490,10 +506,15 @@ class CursesMenuTest(Scratch):
     def test_greyed_row_beeps_and_stays(self):
         c = FakeCurses()
         pages = [p["id"] for p in TABLE["pages"]]
-        disp = [it for it in TABLE["pages"][pages.index("display")]["items"] if "key" in it]
-        n = [it["key"] for it in disp].index("LD_AA")
-        scr = self.run_keys([c.KEY_DOWN, 10] + [c.KEY_DOWN] * n + [c.KEY_RIGHT, 10, 27, ord("q")])
-        self.assertFalse(os.path.exists(os.path.join(self.dir, "settings.sh")))
+        page = TABLE["pages"][pages.index("display")]
+        main = len([it for it in page["items"] if not it.get("more")])
+        self.m.more_turn(page)
+        n = [it.get("key") for it in self.m.page_items(page) if "heading" not in it].index("LD_AA")
+        self.m.more_turn(page)
+        # down to More, right opens it, on to the row
+        scr = self.run_keys([c.KEY_DOWN, 10] + [c.KEY_DOWN] * main + [c.KEY_RIGHT] + [c.KEY_DOWN] * (n - main) + [c.KEY_RIGHT, 10, 27, ord("q")])
+        self.assertNotIn("LD_AA", self.file())
+        self.assertIn("export GT5_LAUNCHER_MORE=display", self.file())
         self.assertTrue(any("Not on Linux" in line for f in scr.frames for line in f))
 
     def test_every_page_draws_in_every_language_small_screen(self):
@@ -501,7 +522,7 @@ class CursesMenuTest(Scratch):
         for code, _ in TABLE["langs"]:
             keys = []
             for i in range(len(TABLE["pages"])):
-                keys += [10] + [c.KEY_DOWN] * 80 + [27, c.KEY_DOWN]
+                keys += [10] + ([c.KEY_DOWN] * 80 + [c.KEY_RIGHT]) * 2 + [27, c.KEY_DOWN]
             self.run_keys(keys + [ord("q")], lang=code, h=14, w=50)
 
     def test_typing_with_a_controller_connected(self):
@@ -545,7 +566,7 @@ class CursesMenuTest(Scratch):
         for code in ("zh", "fr"):
             keys = []
             for i in range(len(TABLE["pages"])):
-                keys += [10] + [c.KEY_DOWN] * 80 + [27, c.KEY_DOWN]
+                keys += [10] + ([c.KEY_DOWN] * 80 + [c.KEY_RIGHT]) * 2 + [27, c.KEY_DOWN]
             scr = AsciiScreen(keys + [ord("q")])
             sm.CursesMenu(self.m, sm.Texts(TABLE, code, os.path.join(GT5, "lang")), c).run(scr)
             self.assertTrue(any("?" in line for f in scr.frames for line in f))

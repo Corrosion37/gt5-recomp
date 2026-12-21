@@ -54,7 +54,7 @@ If Steam Input or DS4Windows also shows your PlayStation controller as an Xbox p
 ## Your own keys
 
 Launcher > **Controls** > **Keyboard keys**: click a row and press a key (Esc cancels), right-click to add
-a second key, **×** to clear, **Reset to defaults** to start over. Or in `GT5\settings.bat`:
+a second key, **×** to clear, **Reset** to start over. Or in `GT5\settings.bat`:
 
 ```bat
 set "PS3_KEYS=cross:W,square:Space,l2:Q,r2:E,circle:LAlt"
@@ -73,7 +73,7 @@ key unless you choose one).
 - **A wheel's buttons:** `wheel_plus` `wheel_minus` `wheel_dial_right` `wheel_dial_left` `wheel_enter`, the
   +, -, dial and Enter of a Driving Force GT. In a race GT5 uses them for the car's settings (traction control,
   ABS, stability management, brake balance and the like). They reach the game only while it sees a Driving
-  Force GT: launcher > **Controls** > **Wheel the game sees** > **Driving Force GT** (`PS3_WHEEL_MODEL=dfgt`),
+  Force GT: launcher > **Controls** > **Wheel model** > **Driving Force GT** (`PS3_WHEEL_MODEL=dfgt`),
   with a wheel, or with [stick](#stick-steering), [tilt](#tilt-steering) or [mouse steering](#mouse-steering)
   on. No key by default; Windows only.
 - **Keys:** `A`-`Z`, `0`-`9`, `F1`-`F24`, `Num0`-`Num9`, `Space` `Enter` `Tab` `Backspace` `CapsLock`
@@ -87,7 +87,7 @@ key unless you choose one).
 
 ## Mouse steering
 
-Off by default. Turn on *Steer with the mouse* on the launcher's Controls page (or `PS3_MOUSE_STEER=1`).
+Off by default. Turn on *Mouse steering* on the launcher's Controls page (or `PS3_MOUSE_STEER=1`).
 In races, move the mouse to steer: **left button throttle, right button brake, middle button straightens
 the wheel**. The cursor is hidden and kept in the window while you steer; Alt+Tab frees it. At the menus
 the mouse clicks OK (left) and Back (right) and the wheel scrolls (`PS3_MOUSE_MENU=0` turns that off). The
@@ -96,15 +96,15 @@ the same time.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Mouse steering speed, `PS3_MOUSE_STEER_SENS` | 100 | Percent (1-1000). At 100, about a 1080p screen's width of movement goes from straight to full lock. Windows' pointer speed doesn't affect it. |
-| Wheel straightens by itself, `PS3_MOUSE_STEER_CENTER` | off | When the mouse stops, the wheel returns to centre at this percent of full lock per second (the launcher's Slowly / Medium / Quickly = 50 / 100 / 200). |
+| Mouse sensitivity, `PS3_MOUSE_STEER_SENS` | 100 | Percent (1-1000). At 100, about a 1080p screen's width of movement goes from straight to full lock. Windows' pointer speed doesn't affect it. |
+| Mouse auto-centre, `PS3_MOUSE_STEER_CENTER` | off | When the mouse stops, the wheel returns to centre at this percent of full lock per second (the launcher's Slow / Medium / Fast = 50 / 100 / 200). |
 
 <a id="stick-steering"></a>
 
 ## Stick steering without delay
 
 GT5 eases a controller's steering in: from straight to full lock takes it a second or more, however fast
-the stick moves. A steering wheel it follows at once. Turn on *Steer with the stick, without delay* on the
+the stick moves. A steering wheel it follows at once. Turn on *Direct stick steering* on the
 launcher's Controls page (or `PS3_PAD_STEER=1`) and in races the first controller's left stick turns an
 emulated wheel instead, so the car steers as fast as the stick moves. The stick's dead zone and range
 (`PAD_STICK_DEADZONE`, `PAD_STICK_RANGE`) still apply, and throttle, brake and the buttons work as before
@@ -125,7 +125,7 @@ settings too. A player's settings for that wheel, for karts, road cars and race 
 
 ## Steering by tilting a DualSense or DualShock 4
 
-Off by default, Windows only. Turn on *Steer by tilting the controller* on the launcher's Controls page (or
+Off by default, Windows only. Turn on *Tilt steering* on the launcher's Controls page (or
 `PS3_TILT_STEER=1`) and in races the first controller steers like a wheel: turn it to the right, and the car
 goes right. It turns the same emulated wheel as [stick steering](#stick-steering), so the car follows at once
 and *Stick steering lock* applies too. The left stick still steers, added to the tilt. USB and Bluetooth both
@@ -172,8 +172,8 @@ race is paused and in replays.
 
 A profile changes one device: which of its buttons gives each PS3 button, which axis steers and which is
 each pedal, and how its sticks, pedals or rim respond. Make one on the launcher's Controls page under
-**Profiles for a wheel or controller**: pick the device, click a row and press the button, tick a row under
-*Response* to give it a curve of its own, then **Save profile**. Nothing changes until you save. The game
+**Device profiles**: pick the device, click a row and press the button, tick a row under
+*Response* to give it a curve of its own (*Least* and *Most* are `start` and `max` below), then **Save profile**. Nothing changes until you save. The game
 reads profiles when it starts; the F1 menu's wheel page shows the one in use. Without a profile everything
 works as before.
 
@@ -210,7 +210,7 @@ watch = reopen
 **Sharing a profile:** **Export...** on the profile page saves the profile and copies it to a file of your
 choice; **Import...** takes such a file in for the device it names (`device = wheel 046d:c24f`: the model,
 never a serial number) and keeps the one you had as a `.bak` file. A wheel's page also has rows for a Driving
-Force GT's +, -, dial, Enter and PS buttons; they reach the game only with **Wheel the game sees** set to
+Force GT's +, -, dial, Enter and PS buttons; they reach the game only with **Wheel model** set to
 **Driving Force GT**.
 
 **A wheel the game doesn't know:** add `set "PS3_INPUT_LEARN=1"` to `GT5\settings.bat`, start the game and
@@ -231,9 +231,9 @@ the rim (left / right) and pedals (down / up).
 <a id="wheel-window"></a>**Wheel and pedals** (the launcher's Controls page, with the game closed) sets up a
 wheel in one place. It lists every game controller Windows sees, with each axis and button moving live.
 Press **Set** on a row (steering, throttle, brake, clutch, shifter, handbrake button) and move that part: the
-wheel, pedals and shifter may each be on their own USB. **What the game will read** shows each part as the
+wheel, pedals and shifter may each be on their own USB. **What the game reads** shows each part as the
 game will get it, **Test force feedback** gives the wheel a gentle push each way, **Save as profile** keeps
-it all in `GT5\controls` to share, and **Back to how it was** undoes everything done since the window
+it all in `GT5\controls` to share, and **Undo all** undoes everything done since the window
 opened. A profile's rotation or force feedback line counts over the Controls page's rows for that wheel, so
 **Save as profile** writes those two only when you picked them in the window (or the profile had them); the
 line it shows after saving says what the profile holds. It writes the same settings as the table further down. The first time a wheel is connected and
@@ -244,11 +244,11 @@ players reported.
 
 | Wheel | What players reported | Settings that helped |
 |---|---|---|
-| Logitech G29, G923, G920 | Works | For +, -, the red dial and Enter: **Wheel the game sees** = **Driving Force GT** |
+| Logitech G29, G923, G920 | Works | For +, -, the red dial and Enter: **Wheel model** = **Driving Force GT** |
 | Logitech G923 (PlayStation, G HUB) | Works; the clutch is found on a slider | None |
-| Logitech G27 | Works; a brake stopped working because of a `PS3_WHEEL_PEDALS` line typed by hand | Remove the line (or **Start over** in Wheel and pedals) |
+| Logitech G27 | Works; a brake stopped working because of a `PS3_WHEEL_PEDALS` line typed by hand | Remove the line (or **Reset** in Wheel and pedals) |
 | Logitech Driving Force Pro | Works; hard braking used to drop into neutral | None (no clutch pedal is read on it) |
-| Thrustmaster T-GT | Works; force feedback once felt too heavy, and pedals read a little pressed at rest | **Pedal dead zone** 5-10; **Force feedback strength** |
+| Thrustmaster T-GT | Works; force feedback once felt too heavy, and pedals read a little pressed at rest | **Pedal dead zone** 5-10; **Force feedback** |
 | Thrustmaster T300 with a TH8A shifter | The shifter didn't work; no report back | The shifter on its own USB: **Shifter** in Wheel and pedals |
 | MOZA R5, R16 | Works, with force feedback | None |
 | Simagic base with Simagic pedals and shifter | Full throttle dropped to neutral when the clutch wasn't set (the clutch read the throttle's axis) | Each pedal and the shifter set in Wheel and pedals |
@@ -261,7 +261,7 @@ players reported.
 GT5 reads the +, - and Enter buttons, the red dial and the PS button only from a Logitech Driving Force
 GT, and the clutch and H-shifter only from a G27. With the wheel shown as a G27 (the default), the + / -
 buttons and the dial of a G29 or G923 reach the game only as four extra G27 buttons, not as + / - and a
-dial, and Enter and PS not at all. To use them, set **F1** > **Controls** > **Wheel the game sees** (also on
+dial, and Enter and PS not at all. To use them, set **F1** > **Controls** > **Wheel model** (also on
 the launcher's Controls page) to **Driving Force GT** (or `set "PS3_WHEEL_MODEL=dfgt"`) and restart the game; the clutch and the H-shifter
 then do nothing, as on a real Driving Force GT. Each click of the dial is one step.
 
@@ -283,7 +283,7 @@ row and put the shifter in that gear. Otherwise add a line to `GT5\settings.bat`
 | No clutch pedal | `set "PS3_WHEEL_PEDALS=throttle=Y,brake=RZ,clutch=none"` (usually detected automatically) |
 | Throttle and brake on one axis, swapped | `set "PS3_WHEEL_PEDALS=throttle=Yinv"` |
 | Buttons wrong or missing | `set "PS3_WHEEL_BUTTONS=cross=1,circle=3,start=10"` with the numbers Windows' `joy.cpl` shows. Names: cross square circle triangle r1 l1 r2 l2 select start r3 l3 gear1..gear6 gearr plus minus dialcw dialccw enter ps up down left right, throttle / brake / clutch to use a button as a pedal, and songnext / songprev for the next and previous song of your own music (enter, ps, and plus, minus and the dial as such, only with `PS3_WHEEL_MODEL=dfgt`) |
-| +, -, the red dial or Enter do nothing | `set "PS3_WHEEL_MODEL=dfgt"` (F1 > Controls > Wheel the game sees): the game is shown a Driving Force GT, which has them (no clutch or H-shifter then) |
+| +, -, the red dial or Enter do nothing | `set "PS3_WHEEL_MODEL=dfgt"` (F1 > Controls > Wheel model): the game is shown a Driving Force GT, which has them (no clutch or H-shifter then) |
 | No H-shifter, need reverse | `set "PS3_WHEEL_BUTTONS=gearr=6"` (manual gearbox: hold it with a little throttle) |
 | Don't use the wheel | `set "PS3_WHEEL=off"` |
 

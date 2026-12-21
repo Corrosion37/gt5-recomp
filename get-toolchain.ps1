@@ -56,16 +56,15 @@ function Get-SizeMB([string]$p) {
 }
 
 if (-not (Test-Path (Join-Path $base "GT5\scripts\build.cmd"))) {
-    Stop-Here "run this from the gt5-recomp folder (the one with setup.ps1, README.md and the GT5 folder)."
+    Stop-Here "run this in the gt5-recomp folder."
 }
-Write-Host "== Compiler tools for GT5 Recomp without Visual Studio"
+Write-Host "== Build tools without Visual Studio"
 Write-Host ""
-Write-Host "It puts these in one folder (about 1.5 GB once done, nothing anywhere else):"
+Write-Host "Downloads (1.5 GB when done, 3 GB while it works):"
 Write-Host "  LLVM 19.1.5 (clang-cl, lld-link)      806 MB download   from github.com/llvm/llvm-project"
 Write-Host "  CMake 3.31.6 and Ninja 1.12.1          45 MB download   from their GitHub releases"
 Write-Host "  Microsoft's C/C++ libraries (MSVC     650 MB download   from Microsoft, by mmozeiko's portable-msvc.py"
 Write-Host "  14.44) and Windows SDK 10.0.26100                       (a GitHub gist), after you accept the licence"
-Write-Host "It needs about 3 GB free while it works; each download is deleted once it's unpacked."
 Write-Host ""
 
 # ---- The folder ---------------------------------------------------------------------------------------------
@@ -73,7 +72,7 @@ $default = Join-Path (Split-Path $base -Parent) "toolchain"
 if (-not $Path) {
     $free = [math]::Floor((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($default))).AvailableFreeSpace / 1GB)
     Write-Host "Suggested folder: $default ($free GB free on that drive)"
-    $a = Read-Host "Press Enter to use it, or type another folder (on another drive, for example)"
+    $a = Read-Host "Press Enter to use it, or type another folder"
     $Path = if ("$a".Trim()) { "$a".Trim().Trim('"') } else { $default }
 }
 $Path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
@@ -84,7 +83,7 @@ $dl = Join-Path $Path "downloads"
 $free = [math]::Round((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Path))).AvailableFreeSpace / 1GB, 1)
 Write-Host "Folder: $Path ($free GB free)"
 if (-not (Test-Path (Join-Path $Path "gt5-toolchain.txt")) -and $free -lt 3) {
-    Stop-Here "that drive has $free GB free and this needs about 3 GB while it works. Free some space, or run it again and choose a folder on another drive."
+    Stop-Here "$free GB free, 3 GB needed. Free some space or choose another drive."
 }
 
 # ---- Python (runs portable-msvc.py and unpacks LLVM): setup.ps1's venv, else the port's own Python
@@ -127,16 +126,16 @@ if (-not $msvcDone) {
     Write-Host "    $licence" -ForegroundColor Cyan
     Write-Host ""
     if ($AcceptLicence) {
-        Write-Host "You accepted it in the installer window (GT5-Installer.bat)."
+        Write-Host "Accepted in the installer window."
         $a = "yes"
     } else {
-        Write-Host "Please open that link and read it. Only you can accept it; this script never does it for you."
-        $a = Read-Host "Type yes to accept Microsoft's licence and go on (anything else stops here)"
+        Write-Host "Open the link and read it."
+        $a = Read-Host "Type yes to accept it"
     }
     if ("$a".Trim() -ne "yes") {
         Write-Host ""
-        Write-Host "Stopped; nothing was downloaded. Without Microsoft's libraries the game can't be built here." -ForegroundColor Yellow
-        Write-Host "The other way is Visual Studio (README.md, Requirements)." -ForegroundColor Yellow
+        Write-Host "Stopped. Nothing was downloaded." -ForegroundColor Yellow
+        Write-Host "Or install Visual Studio (README.md, Requirements)." -ForegroundColor Yellow
         exit 1
     }
 }
@@ -296,5 +295,5 @@ foreach ($d in "llvm", "cmake", "ninja", "msvc") {
 }
 Write-Host ("  total  {0,6} MB in {1}" -f $total, $Path)
 Write-Host ""
-Write-Host "Done. Run setup.ps1 again (or GT5\scripts\build.cmd): it builds with these tools when there's no Visual Studio." -ForegroundColor Green
-Write-Host "To remove them later, delete $Path." -ForegroundColor Green
+Write-Host "Done. Run setup.ps1 again." -ForegroundColor Green
+Write-Host "To remove: delete $Path" -ForegroundColor Green

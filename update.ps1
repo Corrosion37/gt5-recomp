@@ -102,10 +102,10 @@ function Repair-MovedVenv {
     $own = Join-Path $base "tools\python"
     $otherCopy = ($vh -match '\\tools\\python$') -and -not ($vh -ieq $own)
     if (-not $vh -or ((Test-Path -LiteralPath (Join-Path $vh "python.exe")) -and -not $otherCopy)) { return }
-    Write-Host "This folder was moved or copied: making its Python environment again here..."
+    Write-Host "Folder moved: setting up Python again..."
     Remove-Item -LiteralPath (Join-Path $base "venv") -Recurse -Force -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath (Join-Path $own "python.exe")) { & (Join-Path $own "python.exe") -m venv (Join-Path $base "venv") }
-    if (-not (Test-Path -LiteralPath $py)) { Warn "The Python environment couldn't be made again here: run setup.bat in this folder." }
+    if (-not (Test-Path -LiteralPath $py)) { Warn "Python couldn't be set up again. Run setup.bat in this folder." }
 }
 Repair-MovedVenv
 function Describe {
@@ -315,10 +315,10 @@ function Save-KeptBuild {
         $old.exe = Get-ExeStamp $prevExe; $old.how = "kept"; $old.made = Get-Date -Format "yyyy-MM-dd HH:mm"
         Write-Info $keptInfo $old
         $script:keptNow = $old.version
-        Write-Host "Kept the build of $($old.version) for going back."
+        Write-Host "Kept $($old.version) for going back."
     } catch {
         Remove-Item -LiteralPath $keptInfo -Force -ErrorAction SilentlyContinue
-        Write-Host "  The build of $from couldn't be kept for going back ($($_.Exception.Message)); going back to it builds it again."
+        Write-Host "  $from couldn't be kept ($($_.Exception.Message)). Going back builds it again."
     }
 }
 # After a successful build: what the build in place is.
@@ -340,8 +340,8 @@ function Restore-KeptBuild([string]$toCommit) {
     elseif ($k.elf -ne (Get-ElfHash)) { $why = "the game's executable has changed since (a game update)" }
     elseif ($k.mods -ne (Get-ModsHash)) { $why = "the game-code mods have changed since" }
     elseif (Test-OtherCpuBuild) { $why = "the game was built on a PC with another processor" }
-    if ($why) { Write-Host "The build of $($k.version) kept on this PC doesn't fit any more ($why): building it instead."; return $false }
-    Write-Host "Putting back the build of $($k.version) kept on this PC (nothing to build)..."
+    if ($why) { Write-Host "The kept $($k.version) doesn't fit ($why). Building it."; return $false }
+    Write-Host "Putting back the build of $($k.version)..."
     $out = Get-LiveBuild $fromCommit   # the build being left, when built.txt vouches for it
     $swap = Join-Path $gt5 "build\gt5.swap.exe"
     try {
@@ -351,7 +351,7 @@ function Restore-KeptBuild([string]$toCommit) {
         catch { if (Test-Path -LiteralPath $swap) { Move-Item -LiteralPath $swap -Destination $exe -ErrorAction SilentlyContinue }; throw }
         if (Test-Path -LiteralPath $swap) { Move-Item -LiteralPath $swap -Destination $prevExe -ErrorAction Stop }
     } catch {
-        Warn "The kept build couldn't be put in place ($($_.Exception.Message)): building $($k.version) instead."
+        Warn "The kept build couldn't be used ($($_.Exception.Message)). Building $($k.version)."
         return $false
     }
     New-Item -ItemType Directory -Force $keptDir | Out-Null
@@ -365,7 +365,7 @@ function Restore-KeptBuild([string]$toCommit) {
             if ($hasLive) { Move-Item -LiteralPath $tmp -Destination $kf -ErrorAction Stop }
         } catch {
             if ((Test-Path -LiteralPath $tmp) -and -not (Test-Path -LiteralPath $live)) { Move-Item -LiteralPath $tmp -Destination $live -ErrorAction SilentlyContinue }
-            Warn "  $(Split-Path $rel -Leaf): left as it was ($($_.Exception.Message))."
+            Warn "  $(Split-Path $rel -Leaf): unchanged ($($_.Exception.Message))"
         }
     }
     if ($out) {
@@ -378,9 +378,31 @@ function Restore-KeptBuild([string]$toCommit) {
     Write-Info $builtInfo $k
     Set-Content -Path (Join-Path $state "version.txt") -Value (Describe) -Encoding ascii
     Write-Host ""
-    Write-Host "Done: $from -> $($k.version). The build kept on this PC is back in place; saves, game files, settings and the shader cache were kept." -ForegroundColor Green
-    if ($out) { Write-Host "The build of $from is kept in its place, so going to it again is as quick." }
+    Write-Host "Done: $from -> $($k.version). Saves and settings kept." -ForegroundColor Green
+    if ($out) { Write-Host "$from is kept for going back." }
     return $true
+}
+# Some updates convert and build the whole game again (channels.json "big", or what the code is converted with
+# changed: GT5\scripts\update_estimate.py big). The minutes such an update takes on this PC, 0 for any other one.
+function Get-BigMinutes([string]$fromRev, [string]$toRev) {
+    $s = Join-Path $gt5 "scripts\update_estimate.py"
+    if ($env:GT5_BIG -eq "ok" -or $NoBuild -or -not $fromRev -or $fromRev -eq $toRev) { return 0 }
+    if (-not (Test-Path -LiteralPath $s) -or -not (Test-Path -LiteralPath $py)) { return 0 }
+    if (-not $Force -and (Read-Info $keptInfo).commit -eq $toRev) { return 0 }   # put back, not built
+    $bigTags = @((Read-Channels).big | Where-Object { $_ }) -join ","
+    foreach ($l in @(& $py $s big --from $fromRev --to $toRev --tags $bigTags 2>$null)) {
+        if ("$l" -match '^GT5_BIG (\d+)') { return [int]$Matches[1] }
+    }
+    return 0
+}
+function Show-BigNotice([int]$mins) {
+    Write-Host ""
+    Write-Host "This is a big update"
+    Write-Host "The part that turns your PS3 game into a PC game has changed. Your PC converts and builds the whole game again, like the first install."
+    Write-Host "Time: about $mins minutes on this PC"
+    Write-Host "Saves and settings stay. Updates after this one are short again."
+    Write-Host ""
+    $env:GT5_BIG = "ok"   # said once: not again by the new version's update.ps1
 }
 # The commit of the version this update started from, handed over by update.ps1 itself (-PrevCommit), or found from its name.
 function Resolve-PrevCommit {
@@ -395,7 +417,7 @@ function Resolve-PrevCommit {
 
 # -Here (setup.ps1's step) also works in a ZIP download; switching versions needs a git clone.
 if (-not $Here -and -not (Test-Path (Join-Path $base ".git"))) {
-    Fail "this folder isn't a git clone. Install with: git clone https://github.com/MormonFTP-hub/gt5-recomp (see README.md)"
+    Fail "this folder isn't an install (no .git). See README.md."
 }
 if (Test-Path (Join-Path $base ".git\gt5-publish-repo")) { Fail "this is the publishing copy of the repository, not an install" }
 if (-not (Test-Path (Join-Path $gt5 "scripts\relift.ps1"))) { Fail "GT5\scripts is missing: this isn't a full checkout" }
@@ -429,7 +451,7 @@ if (Test-Path -LiteralPath $pcCheck) {
 # processor check runs again at once, the processors that fail are left out, and the step is tried once more.
 # Returns git's exit code; $fetchDamaged says whether its failure looked like that.
 $fetchDamaged = $false
-$damagedText = "the download came out damaged twice on this PC (git checks what arrives), also with the processors that failed its check left out. That is this PC calculating wrongly, not GitHub or the internet: README.md, 'A processor that calculates wrongly', says what helps."
+$damagedText = "the download came out damaged twice on this PC. See README.md: A processor that calculates wrongly."
 function Invoke-Fetch([string[]]$GitArgs) {
     $script:fetchDamaged = $false
     $out = @(git @GitArgs 2>&1 | ForEach-Object { "$_" })
@@ -437,12 +459,12 @@ function Invoke-Fetch([string[]]$GitArgs) {
     if ($code -eq 0) { return 0 }
     $out | ForEach-Object { Write-Host $_ }
     if (-not (Get-Command Test-WrongCalculation -ErrorAction SilentlyContinue) -or -not (Test-WrongCalculation -Lines $out)) { return $code }
-    Warn "The download came out damaged on this PC (git checks what arrives). That points at a processor calculating wrongly, not at the internet: checking the processors (under a minute), then trying once more."
+    Warn "Download damaged. Checking the processors, then trying again (1 minute)."
     $n = Use-GoodProcessors -Base $base -Py $pcPy -Again
     if ($n) { Write-Host $n -ForegroundColor Yellow }
     $out = @(git @GitArgs 2>&1 | ForEach-Object { "$_" })
     $code = $LASTEXITCODE
-    if ($code -eq 0) { Write-Host "The download worked this time."; return 0 }
+    if ($code -eq 0) { Write-Host "Downloaded."; return 0 }
     $out | ForEach-Object { Write-Host $_ }
     $script:fetchDamaged = Test-WrongCalculation -Lines $out
     return $code
@@ -457,10 +479,10 @@ if ($List) {
     $keptNow = Get-KeptBuild
     Write-Host "Installed: $cur"
     Write-Host "Update channel: $(Get-MyChannel) (-Channel stable, weekly or test)"
-    if ($keptNow) { Write-Host "Kept on this PC for going back: $($keptNow.version) (-Back)" }
+    if ($keptNow) { Write-Host "Kept for going back: $($keptNow.version) (-Back)" }
     Write-Host ""
     $rows = git -C $base for-each-ref "refs/tags/v*" --sort=-version:refname --format="%(refname:short)|%(creatordate:short)|%(subject)"
-    if (-not $rows) { Write-Host "No releases yet: -Dev gets the newest changes." }
+    if (-not $rows) { Write-Host "No releases yet." }
     foreach ($r in $rows) {
         $p = $r -split '\|', 3
         $mark = ""
@@ -566,7 +588,7 @@ if (-not $Here -and -not $AfterSwitch) {
             }
             if (-not $target) { Fail "there's no earlier version to go back to (see -List)" }
             $label = $target
-            Write-Host "No build of the earlier version is kept on this PC: $target is built as any update builds it."
+            Write-Host "$target isn't kept on this PC. Building it."
         }
     } else {
         # The release of this install's update channel. A release install never goes to an older one by itself: a
@@ -580,13 +602,13 @@ if (-not $Here -and -not $AfterSwitch) {
         if (-not $target) { $target = $newest }
         elseif (-not (Test-TagHere $target)) {
             if ($myChannel -eq "test" -or -not $installed) { $target = $newest }
-            else { Write-Host "The $myChannel channel's version $target isn't out yet."; $target = $installed }
+            else { Write-Host "$target ($myChannel) isn't out yet."; $target = $installed }
         }
         if ($target -and $installed -and $target -ne $installed) {
             $tv = ConvertTo-Ver $target; $iv = ConvertTo-Ver $installed
             if ($tv -and $iv -and $tv -lt $iv) {
-                if (Test-Pulled $chans $installed) { Write-Host "$installed was taken back: going to the $myChannel channel's $target." }
-                else { Write-Host "The $myChannel channel is on ${target}; $installed stays until the channel moves past it."; $target = $installed }
+                if (Test-Pulled $chans $installed) { Write-Host "$installed was withdrawn. Going to $target ($myChannel)." }
+                else { Write-Host "$installed is newer than $myChannel ($target). Nothing to do."; $target = $installed }
             }
         }
         if ($target) { $label = $target } else { $target = "origin/main"; $label = "the newest development build" }
@@ -628,23 +650,29 @@ if (-not $Here -and -not $AfterSwitch) {
             . $addCommonNow
             $logsNow = Join-Path $gt5 "logs"
             if (-not (Test-Path -LiteralPath (Join-Path $gt5 "build\gt5_upscale_fsr.dll"))) {
-                Write-Host "Finishing up..."
+                Write-Host "Finishing..."
                 $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_fsr.ps1") @() "add_fsr" $logsNow
-                if ($r -eq 1) { Write-Host "  AMD FSR 3: not built this time (GT5\logs\add_fsr.log says why). The next update tries again." }
+                if ($r -eq 1) { Write-Host "  AMD FSR 3: not added (GT5\logs\add_fsr.log). The next update tries again." }
             }
             $licNow = Join-Path $state "installer-licences.txt"
             $dlssShownNow = (Test-Path -LiteralPath $licNow) -and [bool](Select-String -LiteralPath $licNow -Pattern '^dlss\b' -Quiet)
             if ($dlssShownNow -and -not (Test-Path -LiteralPath (Join-Path $gt5 "build\gt5_upscale_dlss.dll")) -and (Test-RtxCard)) {
                 $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_dlss.ps1") @("-Accept") "add_dlss" $logsNow
-                if ($r -eq 1) { Write-Host "  NVIDIA DLSS: not built this time (GT5\logs\add_dlss.log says why). The next update tries again." }
+                if ($r -eq 1) { Write-Host "  NVIDIA DLSS: not added (GT5\logs\add_dlss.log). The next update tries again." }
             }
         }
         Write-Host "Already on $label."
         Finish 0
     }
-    if ($unfinished) { Write-Host "The last update stopped before the game was built: finishing it now." }
-    if ($otherCpu) { Write-Host "The game was built on a PC with another processor: building it for this one." }
-    if ($staleLift) { Write-Host "The game's executable changed (a game update was installed): converting and building the game for it." }
+    # Before anything changes. The update window (GT5_BIG=ask) stops here, asks, and starts this again with GT5_BIG=ok.
+    $bigMins = Get-BigMinutes $fromCommit ("$targetCommit".Trim())
+    if ($bigMins -gt 0) {
+        if ($env:GT5_BIG -eq "ask") { Write-Host "GT5_BIG $bigMins"; exit 12 }
+        Show-BigNotice $bigMins
+    }
+    if ($unfinished) { Write-Host "Finishing the last update." }
+    if ($otherCpu) { Write-Host "New processor: building the game again." }
+    if ($staleLift) { Write-Host "Game version changed: converting and building the game again." }
     elseif ($targetCommit -eq (git -C $base rev-parse HEAD)) { Write-Host "Reinstalling $label" }
     else { Write-Host "Switching from $from to $label" }
 
@@ -673,7 +701,7 @@ if (-not $Here -and -not $AfterSwitch) {
         $files = ($dirty | ForEach-Object { $_.Substring(3) }) -join ", "
         $null = git -C $base stash pop --quiet 2>&1
         if ($LASTEXITCODE -eq 0) {
-            Write-Host "Your edits to $files are back in place."
+            Write-Host "Your edits to $files are kept."
         } else {
             # The edits clash with this version's changes to the same lines: this version's files win,
             # and the edits are saved so nothing is lost.
@@ -682,7 +710,7 @@ if (-not $Here -and -not $AfterSwitch) {
             git -C $base reset --quiet --hard HEAD
             cmd /c "git -C `"$base`" stash show -p stash@{0} > `"$mine`""
             git -C $base stash drop --quiet
-            Warn "Your edits to $files clash with this version's own changes there. This version's files are in place; your edits are saved in backups\$(Split-Path $mine -Leaf) to copy back by hand."
+            Warn "Your edits to $files don't fit this version. Saved in backups\$(Split-Path $mine -Leaf)."
         }
     }
     $switched = $fromCommit -and ($targetCommit -ne $fromCommit)
@@ -709,6 +737,11 @@ if (-not $Here -and -not $AfterSwitch) {
 }
 # Handed over by an update.ps1 that knew nothing of kept builds (it names no -PrevCommit): the same as above, here.
 if ($AfterSwitch -and $switched -and -not $PrevCommit -and (Restore-KeptBuild ("$(git -C $base rev-parse HEAD)".Trim()))) { Remove-Item -LiteralPath $switchFile -Force -ErrorAction SilentlyContinue; Finish 0 }
+# Handed over by an update.ps1 that didn't say it.
+if ($AfterSwitch -and $switched) {
+    $bigMins = Get-BigMinutes $fromCommit ("$(git -C $base rev-parse HEAD)".Trim())
+    if ($bigMins -gt 0) { Show-BigNotice $bigMins }
+}
 
 # ---- ps3recomp: this version's base commit plus this version's patch -----------------------------------
 $newBase = Read-Base $baseFile
@@ -723,7 +756,7 @@ if (-not (Test-Path (Join-Path $rc ".git"))) {
     if ($ssl) { $cfg += @("--config", "http.sslBackend=$ssl") }
     $cc = Invoke-Fetch (@("clone", "--quiet") + $cfg + @("https://github.com/sp00nznet/ps3recomp.git", $rc))
     if ($cc -ne 0 -and -not $fetchDamaged -and $ssl -ne "schannel" -and -not (Test-Path (Join-Path $rc ".git"))) {
-        Write-Host "ps3recomp: trying again with Windows' certificate store (http.sslBackend=schannel)"
+        Write-Host "ps3recomp: trying again with Windows' certificates"
         $cc = Invoke-Fetch @("clone", "--quiet", "--config", "core.autocrlf=false", "--config", "http.sslBackend=schannel", "https://github.com/sp00nznet/ps3recomp.git", $rc)
     }
     if ($cc -ne 0) { if ($fetchDamaged) { Fail "ps3recomp: $damagedText" } else { Fail "couldn't clone ps3recomp" } }
@@ -773,7 +806,7 @@ if ($same) {
         git -C $rc add -A
         cmd /c "git -C `"$rc`" diff --cached --binary > `"$own`""
         git -C $rc reset --quiet
-        Warn "ps3recomp had changes besides the old patch (your own edits?). They're saved in backups\$(Split-Path $own -Leaf)."
+        Warn "Your edits to ps3recomp are saved in backups\$(Split-Path $own -Leaf)."
     }
     # 2. The ps3recomp commit this version's patch was made against.
     git -C $rc cat-file -e "$newBase^{commit}" 2>$null
@@ -809,15 +842,15 @@ if (Test-Path $py) {
     # The versions the tools are tested with, as setup.ps1 pins them (nothing is fetched when they are in place).
     $pins = @("capstone==5.0.9", "construct==2.10.70", "pycryptodome==4.2.0", "tabulate==0.10.0", "tqdm==4.70.1")
     & $py -m pip install --quiet --disable-pip-version-check -r (Join-Path $rc "requirements.txt") @pins
-    if ($LASTEXITCODE -ne 0) { Warn "The Python packages couldn't be brought to this version's (see above): the tools run with the ones in place." }
+    if ($LASTEXITCODE -ne 0) { Warn "The Python packages weren't updated. Using the ones here." }
 }
 
 if (($Here -and -not $Mods) -or $NoBuild) {
-    if (-not $Here) { Write-Host "Switched to $label. Build with GT5\scripts\build.cmd gt5 (or run update.ps1 -Force) when you're ready." }
+    if (-not $Here) { Write-Host "Switched to $label, not built. To build: update.ps1 -Force" }
     exit 0
 }
 if (-not (Test-Path (Join-Path $gt5 "input\EBOOT.elf")) -or -not (Test-Path $py)) {
-    Write-Host "Switched to $label. Setup isn't finished (no GT5\input\EBOOT.elf or no venv), so nothing was built: see Setup in README.md."
+    Write-Host "Switched to $label, not built. Run setup.bat first."
     Remove-Item -LiteralPath $switchFile -Force -ErrorAction SilentlyContinue
     exit 0
 }
@@ -827,7 +860,7 @@ if (-not (Test-Path (Join-Path $gt5 "input\EBOOT.elf")) -or -not (Test-Path $py)
 if ((Invoke-VersionChange "Settle") -eq 4) { Fail "the game's version is being changed in another window" }
 if (Test-Path (Join-Path $gt5 "scripts\update_exe.ps1")) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $gt5 "scripts\update_exe.ps1") -Gt5 $gt5
-    if ($LASTEXITCODE -eq 2) { Warn "The game update in GT5\hdd0 still needs its executable (see above): until then the game stops before the main menu." }
+    if ($LASTEXITCODE -eq 2) { Warn "The game update in GT5\hdd0 isn't complete (see above). The game won't start until it is." }
 }
 
 # ---- Re-lift only when this version changes what the generated code is made from, then build --------------
@@ -867,7 +900,7 @@ if (Test-Path -LiteralPath $estScript) {
 $sw = [Diagnostics.Stopwatch]::StartNew()
 if ($relift) {
     $about = if ($estRelift -ge 60) { "about $([int][math]::Round($estRelift / 60)) minutes on this PC" } else { "about 10 minutes" }
-    Write-Host "Re-lifting ($about): this version changes the lift tools, mods or your EBOOT."
+    Write-Host "Re-lifting ($about)..."
     # What the re-lift writes again with the same text keeps its old time (scripts\keep_times.py), so the build
     # compiles only what really changed.
     $keepTimes = Test-Path -LiteralPath "scripts\keep_times.py"
@@ -881,10 +914,10 @@ if ($relift) {
             $pcNote = Use-GoodProcessors -Base $base -Py $py -Again
             if ($pcNote) { Write-Host $pcNote -ForegroundColor Yellow }
         }
-        Write-Host "The re-lift stopped (see above). Trying once more from the start..." -ForegroundColor Yellow
+        Write-Host "The re-lift stopped. Trying once more..." -ForegroundColor Yellow
         & powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\relift.ps1"
     }
-    if ($LASTEXITCODE -ne 0) { Pop-Location; $null = Invoke-VersionChange "Back"; Fail "the re-lift failed twice (see the messages above)" }
+    if ($LASTEXITCODE -ne 0) { Pop-Location; $null = Invoke-VersionChange "Back"; Fail "the re-lift failed twice (see above)" }
     if ($keepTimes) { & $py "scripts\keep_times.py" restore }
     if (Test-Path -LiteralPath $estScript) { & $py $estScript record relift ([int]$sw.Elapsed.TotalSeconds) }
 } else {
@@ -913,13 +946,13 @@ function Test-VulkanInBuild { return (Test-Path -LiteralPath $cacheFile) -and [b
 $getFf = Join-Path $base "get-ffmpeg.ps1"
 if ((Test-Path -LiteralPath $getFf) -and -not (Test-Path -LiteralPath (Join-Path $base "ffmpeg\ffmpeg-n9.0-latest-win64-lgpl-shared-9.0\bin\avcodec-63.dll"))) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File $getFf
-    if ($LASTEXITCODE -ne 0) { Write-Host "  FFmpeg: not added this time, so the game's movies won't play. The next update tries again." }
+    if ($LASTEXITCODE -ne 0) { Write-Host "  FFmpeg: not added, no movies. The next update tries again." }
 }
 # Vulkan, the second renderer, in this build: an install made before it was built in gets its two libraries
 # now (once, a few minutes), and this build adds it to the runtime.
 if ($addOns) {
     $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_vulkan.ps1") @("-Prepare") "add_vulkan" $logs
-    if ($r -eq 1) { Write-Host "  Vulkan: left out this time (DirectX 12 only; GT5\logs\add_vulkan.log says why). The next update tries again." }
+    if ($r -eq 1) { Write-Host "  Vulkan: not added (GT5\logs\add_vulkan.log). The next update tries again." }
 }
 Write-Host "Building (only what changed)..."
 $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -933,10 +966,10 @@ if ($built -ne 0 -and $addOns -and (Test-VulkanInBuild)) {
     $null = Invoke-AddOn (Join-Path $gt5 "scripts\add_vulkan.ps1") @("-Remove", "-Prepare") "add_vulkan-off" $logs
     cmd /c "scripts\build.cmd gt5"
     $built = $LASTEXITCODE
-    if ($built -eq 0) { Write-Host "  Vulkan: left out this time (the build with it stopped; GT5\logs says why). The next update tries again." }
+    if ($built -eq 0) { Write-Host "  Vulkan: not added (build stopped, see GT5\logs). The next update tries again." }
 }
 Pop-Location
-if ($built -ne 0) { $null = Invoke-VersionChange "Back"; Fail "the build failed (see the messages above). The previous game is in GT5\build\gt5.previous.exe." }
+if ($built -ne 0) { $null = Invoke-VersionChange "Back"; Fail "the build failed (see above). The previous game: GT5\build\gt5.previous.exe" }
 $null = Invoke-VersionChange "Commit"
 Remove-Item -LiteralPath $pendingFile, $switchFile -Force -ErrorAction SilentlyContinue
 Save-BuiltInfo
@@ -945,15 +978,15 @@ Save-BuiltInfo
 # when it is there or the installer showed its licence by the Install button (.gt5\installer-licences.txt).
 $sw = [Diagnostics.Stopwatch]::StartNew()
 if ($addOns -and -not $Mods) {
-    Write-Host "Finishing up..."
+    Write-Host "Finishing..."
     $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_fsr.ps1") @() "add_fsr" $logs
-    if ($r -eq 1) { Write-Host "  AMD FSR 3: not built this time (GT5\logs\add_fsr.log says why). The next update tries again." }
+    if ($r -eq 1) { Write-Host "  AMD FSR 3: not added (GT5\logs\add_fsr.log). The next update tries again." }
     $licFile = Join-Path $state "installer-licences.txt"
     $dlssShown = (Test-Path -LiteralPath $licFile) -and [bool](Select-String -LiteralPath $licFile -Pattern '^dlss\b' -Quiet)
     $dlssThere = Test-Path -LiteralPath (Join-Path $gt5 "build\gt5_upscale_dlss.dll")
     if (($dlssShown -or $dlssThere) -and (Test-RtxCard)) {
         $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_dlss.ps1") @("-Accept") "add_dlss" $logs
-        if ($r -eq 1) { Write-Host "  NVIDIA DLSS: not built this time (GT5\logs\add_dlss.log says why). The next update tries again." }
+        if ($r -eq 1) { Write-Host "  NVIDIA DLSS: not added (GT5\logs\add_dlss.log). The next update tries again." }
     }
     if (Test-Path -LiteralPath $estScript) { & $py $estScript record finish ([int]$sw.Elapsed.TotalSeconds) }
 }
@@ -965,19 +998,19 @@ if ((Test-Path -LiteralPath $gt5exe) -and -not $Mods) {
     Write-Host "Preparing shaders..."
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $p = Start-Process -FilePath $gt5exe -ArgumentList "--prepare-shaders" -WorkingDirectory $gt5 -NoNewWindow -Wait -PassThru -RedirectStandardError (Join-Path $logs "prepare.log")
-    if ($p.ExitCode -ne 0) { Write-Host "  Shaders: not all made this time (GT5\logs\prepare.log says why). The game makes the rest as it needs them." }
+    if ($p.ExitCode -ne 0) { Write-Host "  Shaders: not all prepared (GT5\logs\prepare.log)." }
     if (Test-Path -LiteralPath $estScript) { & $py $estScript record shaders ([int]$sw.Elapsed.TotalSeconds) }
 }
 Write-Host ""
 if ($Mods) {
-    Write-Host "Done: the game was built again with your mods." -ForegroundColor Green
-    if ($script:keptNow) { Write-Host "The build of $($script:keptNow) kept for going back is still GT5\build\gt5.previous.exe." }
-    else { Write-Host "The previous build is GT5\build\gt5.previous.exe." }
-    if ($Relaunch) { Write-Host "Opening the launcher again..."; Start-Sleep -Seconds 2 }
+    Write-Host "Done: built with your mods." -ForegroundColor Green
+    if ($script:keptNow) { Write-Host "$($script:keptNow) is kept for going back." }
+    else { Write-Host "Previous build: GT5\build\gt5.previous.exe" }
+    if ($Relaunch) { Write-Host "Opening the launcher..."; Start-Sleep -Seconds 2 }
     Finish 0
 }
-Write-Host "Done: $from -> $label. Saves, game files, settings and the shader cache were kept." -ForegroundColor Green
-if ($switched -and $script:keptNow) { Write-Host "The build of $($script:keptNow) is kept: update.ps1 -Back (or the launcher's Back to button) puts it back in seconds." }
-else { Write-Host "The previous build is GT5\build\gt5.previous.exe; to go back, run update.ps1 -Version <version> (see -List)." }
-if ($Relaunch) { Write-Host "Opening the launcher again..."; Start-Sleep -Seconds 2 }
+Write-Host "Done: $from -> $label. Saves and settings kept." -ForegroundColor Green
+if ($switched -and $script:keptNow) { Write-Host "$($script:keptNow) is kept. To go back: update.ps1 -Back" }
+else { Write-Host "To go back: update.ps1 -Version <version> (-List shows them)" }
+if ($Relaunch) { Write-Host "Opening the launcher..."; Start-Sleep -Seconds 2 }
 Finish 0

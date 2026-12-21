@@ -10,9 +10,9 @@ Two or more PCs on the same network race each other in the game's **LAN Battle**
 at update 2.11 with the [Master Mod](GAME-VERSIONS.md#game-mods) (the same Master Mod version on each) and a car in the
 garage: without one the game closes when you create a room.
 
-1. Launcher > **LAN play**: tick **Play on a local network**, type your name, and pick **This PC**: the
+1. Launcher > **LAN play**: tick **LAN play**, type your name, and pick **This PC**: the
    network the other PCs are on. The page is greyed until the game is at 2.11 with the Master Mod. A Master Mod
-   you copied in by hand isn't recognised: install it once with **Mods** > **GT5 Master Mod** > **Install it**. That
+   you copied in by hand isn't recognised: install it once with **Mods** > **GT5 Master Mod** > **Install**. That
    replaces your copy; your save is backed up first and stays.
 2. **Play**. Windows may ask once whether the game may use the network: allow it.
 3. **To host:** **Online Race** > **LAN Battle** > **Create New**, set up the race, **OK**. When everyone is
@@ -39,7 +39,7 @@ the US: join the same ZeroTier network, then pick its address under **This PC**)
 the internet during LAN play.
 
 **Online parties (test version, off unless you turn it on):** LAN play over the internet without a VPN. Tick
-**Online parties (test version)** at the bottom of the **LAN play** page, then open the **Online parties**
+**Online parties (test)** at the bottom of the **LAN play** page, then open the **Online parties**
 page: join a party from the list or with its code, or open one and share its code (**Copy invite**). In a
 party, **Play** starts the game in it; then **Online Race** > **LAN Battle** as above, with the party's host
 making the room. The page shows each player's ping and which player would make the best host. The party list
@@ -48,21 +48,21 @@ encrypted. Players have joined each other's parties from different networks; it 
 
 The list of open parties updates by itself every 5 seconds while the page is open: name, host, the drivers in
 it, players, game version (other versions greyed), region, note, a lock for a password, and **Join**. When you
-open a party, pick **Public (listed)** or **Private (code only)** (a private party is in no list; others join
-with its code). **Show my name in public lists** (for joining too) can be unticked: you then show as "Hidden
+open a party, pick **Public** or **Code only** (a private party is in no list; others join
+with its code). **Show my name in the list** (for joining too) can be unticked: you then show as "Hidden
 driver" in public lists, while the party's own members still see your name. In a party, each player shows how
 it is reached: direct, through another member, or through the lobby relay when there is no direct way (the
 relay only passes the encrypted traffic on), or a plain sentence when it can't be reached yet.
 
 <a id="cruise-parties"></a>
 
-**Cruise parties:** tick **Cruise: drive together, no race** when you open a party. The list shows it as a
+**Cruise parties:** tick **Cruise (no race)** when you open a party. The list shows it as a
 cruise, so players know nobody will race. In the game, when you make the room, pick **Free Run** in its settings
 (2.11's own room setting): everyone drives the track together, with no laps counted and no race started.
 
 <a id="host-check"></a>
 
-**Who should host?** In a party, this button checks everyone's upload. Each PC in turn sends a short burst
+**Check host** In a party, this button checks everyone's upload. Each PC in turn sends a short burst
 (about 3 seconds, like a host sending the race to everyone at once) straight to the others, who measure how
 unevenly it arrived and how much was lost. It takes about 4 seconds per player; do it before the room is
 opened. The host advice then counts a shaky upload next to the ping, so a player whose line is fine for joining
@@ -98,10 +98,10 @@ Share a Time Trial ghost lap with a short code, and race other players' ghosts. 
 
 1. In the game, save a ghost: drive a lap in **Arcade** > **Time Trial**, then **Start** > **Exit** opens the
    Time Trial menu, where the ghost of your best lap can be saved.
-2. Launcher > **Mods** > **Ghost laps**: tick **Ghost sharing**, then **Ghosts...**. The window lists the
+2. Launcher > **Mods** > **More** > **Sharing**: tick **Share ghost laps**, then **Ghosts...**. The window lists the
    ghosts in your save (track, car, lap time).
-3. **Share this ghost** gives a 6-letter code; **Copy for Discord** copies a ready line to paste.
-4. To add someone's ghost, type or paste their code and press **Add the ghost**. In the game, **Time Trial** on
+3. **Get code** gives a 6-letter code; **Copy for Discord** copies a ready line to paste.
+4. To add someone's ghost, type or paste their code and press **Add ghost**. In the game, **Time Trial** on
    that track, **Start** > **Exit**, then **Load Ghost Replay**.
 
 Things to know:
@@ -113,7 +113,7 @@ Things to know:
 - What a code sends: the lap (the game's replay file) with the track, car and time, the driver name
   shown in the game, when the lap was saved, and the game's title ID and version. Codes work for 90 days
   after the last share. Nothing else about you is kept.
-- **Save as a file...** and **Add from a file...** do the same with a `.gt5ghost` file, no code needed.
+- **Save file...** and **Open file...** do the same with a `.gt5ghost` file, no code needed.
 - **Remove...** takes the picked ghost out of the game, for example one you added (close the game first).
   Its lap is kept as `replay\replay<number>.dat.removed`.
 
@@ -127,10 +127,10 @@ On Linux, `../venv/bin/python scripts/ghosts.py list` and the same commands afte
 
 Send a car from your garage to a friend, with a short code or a small file. Off unless you turn it on.
 
-1. Launcher > **Mods** > **Cars for friends**: tick **Car sharing**, then **Cars...**. The window lists the cars
+1. Launcher > **Mods** > **More** > **Sharing**: tick **Share cars with friends**, then **Cars...**. The window lists the cars
    in your garage.
-2. Pick a car and press **Get a code**; **Copy for Discord** copies a ready line to paste. Your friend types the
-   code under **A friend's code** and presses **Get the car**: the car arrives in their garage with its colour,
+2. Pick a car and press **Get code**; **Copy for Discord** copies a ready line to paste. Your friend types the
+   code under **A friend's code** and presses **Get car**: the car arrives in their garage with its colour,
    parts, settings and mileage.
 3. Tick **Give it away** first to give the car instead of sharing it: it then leaves your garage as soon as the
    code (or the file) is made, and the code works once. Unticked, you both have the car.
@@ -141,7 +141,7 @@ Things to know:
   alike). The game keeps cars differently in 1.00 and 2.xx, so a car from the other one is refused with a
   sentence. A car from a DLC pack your friend doesn't have has not been tried.
 - Close the game first: it keeps the save in memory and would write over the change. Every change backs the
-  whole save up first (**Mods** > **Save backups** > **Restore a backup...** puts it back).
+  whole save up first (**Game** > **More** > **Save tools** > **Restore backup...** puts it back).
 - A given car is kept as a file in `GT5\cars\given`, so it is never lost if your friend doesn't take it: **Add
   from a file...** puts it back. The car you drive, the car you lend to friends online and your last car can't
   be given (pick another one in the game first).
@@ -150,7 +150,7 @@ Things to know:
 - What a code sends: the car as your garage keeps it (its model, colour, parts, settings, mileage, PP, and
   the names the game shows for it) and the game version. Nothing about you. A shared car's code works for
   90 days after the last share, a given car's for 7 days or until it arrives.
-- **Save as a file...** and **Add from a file...** do the same with a `.gt5car` file, no internet needed.
+- **Save file...** and **Open file...** do the same with a `.gt5car` file, no internet needed.
 - The game draws the car's pictures in the garage itself the first time it shows it.
 
 Without the launcher, from the `GT5` folder: `..\venv\Scripts\python.exe scripts\car_share.py list`, then
@@ -164,11 +164,11 @@ Without the launcher, from the `GT5` folder: `..\venv\Scripts\python.exe scripts
 Race a friend in an online party for each other's car. It needs [Cars for friends](#cars-for-friends) ticked
 and both players in the same [online party](#lan-play).
 
-1. In the party, **Pink slips...**. Pick who to race and one of your cars, then **Offer a pink slip race**.
+1. In the party, **Pink slips...**. Pick who to race and one of your cars, then **Offer race**.
 2. Your friend opens **Pink slips...** too and puts up one of their cars. Both click **Agree**.
 3. Race in the game. Afterwards both click who won (**I won** or **<name> won**).
-4. When both said the same, the one who lost clicks **Give my car**: the save is backed up, the car leaves that
-   garage and a copy of it is kept in `GT5\cars\given`. The winner then clicks **Take the car**, and it arrives
+4. When both said the same, the one who lost clicks **Give car**: the save is backed up, the car leaves that
+   garage and a copy of it is kept in `GT5\cars\given`. The winner then clicks **Take car**, and it arrives
    in their garage.
 
 Things to know:

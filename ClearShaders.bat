@@ -9,7 +9,7 @@ set "G=%~dp0GT5"
 if not exist "%G%\play.bat" set "G=%~dp0."
 tasklist /FI "IMAGENAME eq gt5.exe" 2>nul | find /I "gt5.exe" >nul
 if not errorlevel 1 (
-    echo The game is running: close it first, then run this again.
+    echo The game is running. Close it, then run this again.
     echo.
     pause
     exit /b 1
@@ -19,13 +19,13 @@ for /d %%D in ("%G%\scratch\rsx_shader_cache_v*" "%G%\shadercach?") do (
     set "FOUND=1"
     for /f %%N in ('dir /a-d /s /b "%%~D" 2^>nul ^| find /c /v ""') do echo Deleting %%N files in %%~D
     rd /s /q "%%~D"
-    if exist "%%~D" echo Some files in %%~D could not be deleted: close the game and try again.
+    if exist "%%~D" echo Some files in %%~D could not be deleted. Close the game and try again.
 )
 if not defined FOUND (
     echo The shader cache is already empty.
 ) else (
     echo.
-    echo Done. The game compiles its shaders again as you play.
+    echo Done.
 )
 echo.
 pause

@@ -47,11 +47,20 @@ Windows.
 **Settings:** `bash GT5/play.sh settings` shows the Windows launcher's setting pages in the terminal (Display,
 Detail, Controls, Game, LAN play, and a Linux and Steam Deck page with full screen and the Steam Deck settings).
 Move with the arrow keys, change with Enter or left/right, go back with Esc; a controller works too where Linux lets
-the program read it. Each change is saved at once in `GT5/settings.sh` and counts from the next start. Settings the
-Linux build doesn't use are greyed with the reason instead of hidden, and those that need the full build (below) are
-marked `*`. It needs only Python 3; `--plain` gives numbered menus, and `--set NAME=value`, `--get NAME`, `--list` and
+the program read it. Each change is saved at once in `GT5/settings.sh` and counts from the next start. A page shows
+the main settings; the rest is under its More. Settings the Linux build doesn't use are last there, greyed with the
+reason, and those that need the full build (below) are marked `*`. It needs only Python 3; `--plain` gives numbered menus, and `--set NAME=value`, `--get NAME`, `--list` and
 `--deck on`/`off` work without a menu. You can still edit `GT5/settings.sh` by hand (`export NAME=value` lines, they
 survive updates): the program keeps your own lines. New on 17 Dec and not yet tried on a Linux PC or a Deck.
+
+On its Linux and Steam Deck page:
+
+- **Asynchronous shader loading** (`PS3RECOMP_VK_ASYNC_SHADERS`, on): a new car or track doesn't stop the game while
+  its shaders are made, but an object can be missing for its first few frames.
+- **Fast brightness readings** (`VK_RB_ASYNC=1`, off): the game sets its exposure from a small sample of the picture.
+  With this on it doesn't wait for the graphics card each time; the sample arrives a frame or two later.
+- **Reuse graphics memory** (`VK_IMAGE_POOL=1`, off): one player measured about a quarter more frames a second (AMD
+  card, RADV driver) and also saw short flickers. A note on GitHub #99 helps if you try it.
 
 **Update:** `git pull`, then `bash setup.sh`.
 
@@ -75,11 +84,10 @@ lap delta), screenshots and recording, steering wheels, monitor choice, ultrawid
 keyboard are untried. Please report picture bugs with a screenshot. `play.sh` names any setting in
 `settings.sh` that the Linux build doesn't use, at the start and at the top of `GT5/logs/play.err`.
 
-**Detail settings and mods (optional):** `GT5_LINUX_FULL=1 bash setup.sh` also builds the Detail settings
-(`PS3_CAR_DETAIL`, `PS3_WORLD_DETAIL`, shadows, crowd) and the parts that hook into the game code (mirrors,
-reflections, chase camera, mods that replace game files), as on Windows. Car-stats mods stay Windows-only.
-Not yet tried in a race on Linux; without it the build is as before. `GT5_LINUX_FULL=0 bash setup.sh` takes
-them out again.
+**Detail settings and mods:** every build has the Detail settings (`PS3_CAR_DETAIL`, `PS3_WORLD_DETAIL`,
+shadows, crowd) and the parts that hook into the game code (mirrors, reflections, chase camera, mods that
+replace game files), as on Windows. Car-stats mods stay Windows-only. Not yet tried in a race on Linux:
+`GT5_LINUX_FULL=0 bash setup.sh` builds without them, and `GT5_LINUX_FULL=1` puts them back.
 
 <a id="steam-deck"></a>
 
@@ -101,7 +109,7 @@ internal drive; the first build takes one to two hours.
 
 To play from Game Mode: Steam > *Add a Non-Steam Game* > `/usr/bin/distrobox-enter`, with launch options
 `-n gt5 -- bash /home/deck/gt5-recomp/GT5/play.sh` (setup prints the exact line). Leave full screen off.
-Expect about 25-30 fps in menus and 8-10 in races: the Deck's CPU is the limit. Watch mode
+Players measured 15 to 20 fps in races before v0.1.272; the Deck's CPU is the limit. Watch mode
 (`export LD_WATCH=1`) suits B-Spec races and replays.
 
 **Steam Deck settings (optional):** the settings program (`bash GT5/play.sh settings`, Linux and Steam Deck page)
@@ -110,8 +118,7 @@ turns them on and off and says so on a Deck, or inside the box `bash setup.sh --
 add the word `deck` at the end of the launch options (`... GT5/play.sh deck`; after such a start the settings
 program shows the Deck's values and its Steam Deck row reads "On (play.sh deck)"). The window opens at the
 Deck's 1280x800, the game runs at 30 frames a second at its normal speed (as Frame rate 30 on Windows), and
-the Detail settings are those of the Windows launcher's "Very light" step. Their car, track and shadow parts
-need the build from `GT5_LINUX_FULL=1 bash setup.sh`. The picture's brightness sample is read without waiting for
+the Detail settings are those of the Windows launcher's "Very light" step. The picture's brightness sample is read without waiting for
 the graphics chip, as the Windows build does by default (`VK_RB_ASYNC=1`): AlexWooz measured about 14 % more frames a
 second with it on a Deck's starting grid (GitHub #44). Anything else in `GT5/settings.sh` still wins. The settings
 together are untried on a Deck so far.

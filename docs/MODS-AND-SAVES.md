@@ -8,26 +8,26 @@ Part of the [GT5 Recomp README](../README.md#contents).
 A mod for `GT5\mods` (a game-code, data, car-stats or events mod; [MODDING.md](../MODDING.md#3-game-code-mods-gt5mods)
 says how to make one) travels as a zip with its `mod.json` in it.
 
-- **Install a mod (.zip)...** on the **Mods** page checks the zip against your copy of the game and puts the
+- **Add mod (.zip)...** on the **Mods** page checks the zip against your copy of the game and puts the
   mod in `GT5\mods`. Only the `mod.json`, text files and a preview picture are taken out of a zip; anything
   else in it is left out, and nothing is ever run. A mod with a mistake that would stop the game being built
   is refused with the reason.
 - **Share...** beside a mod saves it as a zip for someone else to install. The mod the **Car stats** window
   writes gets the zip's name as its own. RPCS3 patches aren't shared this way: anyone can add the same patch.
 - A mod with a `files` folder (its own copies of files of the game) is not carried in a zip: its folder
-  is copied into `GT5\mods` by hand (**Open the mods folder**).
+  is copied into `GT5\mods` by hand (**Open mods folder**).
 - Under a mod's name the page says when it **can't work as it is**: made for another version of the game,
-  or not built into the game yet (press **Build the game again**).
+  or not built into the game yet (press **Rebuild game...**).
 - **The order.** When two mods that are on change the same thing (the same car value, event value, file or
   piece of the game's data), the one higher on the page wins, and the page says so under both of them
   ("This mod and X both change car values; X wins."). The ▲ and ▼ beside a mod move it; the order is kept in
   `GT5\mods\order.txt` (one folder a line, top first) and is used the next time you start the game. For the
   game's code the name first in the alphabet wins instead, whatever the order.
 - **Find mods...** shows the list of mods other players have shared ([`mods-index.json`](../mods-index.json)
-  in this repository). Nothing is downloaded until you press a button: **Get the list** downloads that list
+  in this repository). Nothing is downloaded until you press a button: **Get list** downloads that list
   from GitHub, and **Install** on a mod downloads that one mod's zip from the address the window shows
   (https only), checks that it is exactly the file the list names (its size and SHA-256), keeps it in
-  `downloads\mods`, and installs it as **Install a mod (.zip)...** does. A mod of the list that is here
+  `downloads\mods`, and installs it as **Add mod (.zip)...** does. A mod of the list that is here
   shows *Installed*, or *Update* when the list has another copy of it: **Update** puts that one in its
   place, with the same checks, and **Remove** takes it out. To have your mod in the list, open a pull request
   ([MODDING.md, Getting your mod into the list](../MODDING.md#get-listed)) or post it in the Workshop Discord's
@@ -65,9 +65,9 @@ thousand. The game holds 20,000,000 credits at most, so the McLaren F1 is set to
 <a id="save-backups"></a>
 ## Save backups
 
-Launcher > **Mods** > **Save backups** > **Back up the save now** writes your whole save (progress, garage,
+Launcher > **Game** > **Back up save** writes your whole save (progress, garage,
 replays, ghosts and Course Maker tracks) as one zip in `GT5\save_backups`. It can be done while the game
-runs. **Restore a backup...** puts one back, with the game closed: the save as it is at that moment is
+runs. **Restore backup...** puts one back, with the game closed: the save as it is at that moment is
 backed up first, so a restore can be undone. A backup is also made by itself before a mod for the game's
 files (the Master Mod) is installed or removed; the newest 10 of those are kept, and the ones you make
 yourself are never deleted. Updating the port doesn't touch the folder. Without the launcher:
@@ -76,23 +76,23 @@ yourself are never deleted. Updating the port doesn't touch the folder. Without 
 <a id="save-profiles"></a>
 ## Save profiles
 
-Launcher > **Mods** > **Save backups** > **Save profiles...** keeps several saves side by side, for example
+Launcher > **Game** > **Save profiles...** keeps several saves side by side, for example
 "Main" to play with and "Testing" for a save you try cheats or mods in. One profile is in the game at a time.
 
-To play from the beginning, press **Start a new game...** on the launcher's **Game** page: it makes an empty profile
-and switches to it in one step. Your save isn't deleted: it stays in its own profile, and **Switch to this one**
+To play from the beginning, press **New game...** on the launcher's **Game** page: it makes an empty profile
+and switches to it in one step. Your save isn't deleted: it stays in its own profile, and **Switch**
 brings it back.
 
-- **Copy of the one in the game** makes a new profile that starts as a copy of your save now.
-  **New empty profile** makes one with no save: switch to it and the game starts a new save, as on a first start
+- **Copy current** makes a new profile that starts as a copy of your save now.
+  **New empty** makes one with no save: switch to it and the game starts a new save, as on a first start
   (the game's installed data stays; only the save is new).
-- **Switch to this one** puts the profile you picked into the game and keeps the other one aside in
+- **Switch** puts the profile you picked into the game and keeps the other one aside in
   `GT5\save_profiles`. A switch only renames folders on the same drive, so nothing is copied and nothing can be
   half written. It writes down what it is going to do first; if the PC crashes or loses power half-way, the
   launcher finishes the switch the next time it starts, or before the game starts. Something found in the way
   then (a new save the game made meanwhile) is never overwritten: it is kept in `GT5\save_profiles\kept-<date>`.
 - **Rename** gives the picked profile the name in the box. **Delete...** first writes the profile's save to a
-  backup in `GT5\save_backups` (so **Restore a backup...** can bring it back), then removes it. The profile in
+  backup in `GT5\save_backups` (so **Restore backup...** can bring it back), then removes it. The profile in
   the game can't be deleted: switch to another one first.
 - The game must be closed for any change. With two or more profiles, the **Play** page says which one is in the
   game.
@@ -106,10 +106,10 @@ the game starts.
 <a id="save-edit"></a>
 ## Credits and levels
 
-Launcher > **Mods** > **Save backups** > **Credits and levels...** shows the credits and the A-Spec and
+Launcher > **Game** > **More** > **Save tools** > **Credits and levels...** shows the credits and the A-Spec and
 B-Spec levels in your save and lets you change them, with the game closed: credits up to 20,000,000 (the
 most the game lets you hold), levels from 0 to 40. The whole save is backed up first and the window names
-the zip, so **Restore a backup...** undoes it. With a higher level in the save, the game tells you level by
+the zip, so **Restore backup...** undoes it. With a higher level in the save, the game tells you level by
 level what it opens the next time you go into GT Mode, with its own messages. A level also gets the
 experience points it needs, because the game works the level out from the points after every race. Licence results are in [Licences](#licence-edit), cars and paint in
 [Garage and gifts](#garage-edit); event results can't be changed yet.
@@ -125,11 +125,11 @@ put the backup back and please report it.
 <a id="licence-edit"></a>
 ## Licences
 
-Launcher > **Mods** > **Save backups** > **Licences...** shows the medal you have in each of the 60 licence
+Launcher > **Game** > **More** > **Save tools** > **Licences...** shows the medal you have in each of the 60 licence
 tests (B, A, IC, IB, IA and S, ten each) and lets you change them, with the game closed. Click a test to go
 from not done to bronze, silver and gold, or use the list at the end of a row for all ten tests of that
 licence; **All licences** sets every test. Nothing is written until you press **Save**, and the whole save is
-backed up first, so **Restore a backup...** undoes it.
+backed up first, so **Restore backup...** undoes it.
 
 A licence is complete when all ten of its tests have a medal. The game does the rest itself the next time you
 go into GT Mode: it gives the prize cars you have not had yet (one for all bronze, one for all silver or
@@ -148,9 +148,9 @@ game does something odd after a change, put the backup back and please report it
 <a id="driver-names"></a>
 ## B-Spec drivers
 
-Launcher > **Mods** > **Save backups** > **B-Spec drivers...** shows the names of the B-Spec drivers in your
+Launcher > **Game** > **More** > **Save tools** > **B-Spec drivers...** shows the names of the B-Spec drivers in your
 team and lets you change them, with the game closed: up to 24 letters each. The whole save is backed up first,
-so **Restore a backup...** undoes it. A driver has to be in your team already: take one on in GT Mode's B-Spec
+so **Restore backup...** undoes it. A driver has to be in your team already: take one on in GT Mode's B-Spec
 first.
 
 Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_edit.py drivers`, and
@@ -159,19 +159,19 @@ Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_edit.py drivers`
 <a id="garage-edit"></a>
 ## Garage and gifts
 
-Launcher > **Mods** > **Save backups** > **Garage and gifts...** shows the cars in your garage and the
+Launcher > **Game** > **More** > **Save tools** > **Garage and gifts...** shows the cars in your garage and the
 gifts waiting in GT Mode, with the game closed:
 
 - **Add a car:** find it in the list of the game's cars (by its label, such as `beat_f_92`), pick how many,
-  and **Add as a gift**. It arrives in GT Mode > **Gifts** as a Special Car Coupon, the way the game gives
+  and **Add as gift**. It arrives in GT Mode > **Gifts** as a Special Car Coupon, the way the game gives
   its own prize cars: open it there and the game puts the car in your garage, in a colour of its choosing.
-- **Remove from the garage** takes a car out. Not the car you drive, a car lent online, or the last one.
+- **Remove from garage** takes a car out. Not the car you drive, a car lent online, or the last one.
 - **One more** beside a paint item in Gifts gives you another of it (a paint item is used up when you paint
   a car with it, unless [Career](#career) keeps them).
 - **Remove from Gifts** takes car coupons and paint items out, one or many: **Select all** (or Ctrl+A) takes the
   whole list, Ctrl+click adds or leaves out one, and Shift+click takes everything between two.
 
-The whole save is backed up first, every time, and the window names the zip, so **Restore a backup...**
+The whole save is backed up first, every time, and the window names the zip, so **Restore backup...**
 undoes any change. Without the launcher: `save_edit.py garage`, `cars`, `add-car --label <label>`,
 `remove-car --id <n>`, `add-paint --gift <n>` and `remove-gift --id <n>` (several: `--ids 3,7-900`).
 
@@ -197,27 +197,27 @@ yet: a car in the game after its colour was changed, 2.xx saves, the game writin
 <a id="career"></a>
 ## Career
 
-Launcher > **Mods** > **Save backups** > **Career...** works on the career in your save, with the game closed.
-A change backs the whole save up first, every time, and the window names the zip, so **Restore a backup...**
+Launcher > **Game** > **More** > **Save tools** > **Career...** works on the career in your save, with the game closed.
+A change backs the whole save up first, every time, and the window names the zip, so **Restore backup...**
 undoes it.
 
 - **Used car lot:** the 30 cars GT Mode's used car lot has today and on the next days (**Days**), with their
   kilometres and price, and the ones you bought already. **Look for** takes words of a car's name, with
   commas between (`skyline, nsx`): then only the days with such a car are listed, so you know when to go.
-  **Move on one day...** moves the game's day on by one, as a race does: 6 of the 30 cars leave and 6 new
+  **Next day...** moves the game's day on by one, as a race does: 6 of the 30 cars leave and 6 new
   ones come; nothing else in the save changes. The lot is worked out the way the game draws it (its scripts and its
   random numbers; the port's network address is part of it, so a player name or LAN play changes the lot).
   Checked against a 1.00 save (the car it bought, its kilometres, the cars marked new). On 2.xx it is worked
   out from the code only and has not been checked against a 2.xx save that has seen the lot yet; the window
   says so. Without the launcher: `career_tool.py used-cars --days 30 --look-for skyline`,
   `career_tool.py next-day`.
-- **Paint items are not used up:** a paint item stays in **Gifts** after you paint a car with it, so one of a
+- **Unlimited paint items:** a paint item stays in **Gifts** after you paint a car with it, so one of a
   colour is enough. The rule is kept in the save itself (an SQLite trigger in the save's database), so it goes
   with the save and works on every version of the game; untick it and paint items are used up again. While it
   is on, throwing a paint item away in the game does nothing either: take it out in
   [Garage and gifts](#garage-edit). Without the launcher: `save_edit.py keep-paint --on` (or `--off`; without
   either it says which it is).
-- **Horn No.** and **Put in Gifts:** one of the game's own horns (1 to 278, the numbers its horn prizes have)
+- **Horn (1-278)** and **Add to Gifts:** one of the game's own horns (1 to 278, the numbers its horn prizes have)
   as a horn item in **Gifts**. In GT Mode, with the car you want it on as your car, pick it in Gifts: the game
   plays the horn first, then fits it, as with a horn you won (a car the game gives no horn can't take one).
   So each car can have any of the game's horns. **Garage and gifts** lists a horn item as another gift and
@@ -228,12 +228,12 @@ undoes it.
   and the licences stay, unless **Licences too** (the licence tests back to not done, their prizes to be won
   again) or **Levels back to 0** (A-Spec and B-Spec level and experience). Without the launcher:
   `career_tool.py new-game-plus [--licences] [--levels] [--credits N]`. The backup made first is kept until you
-  delete it in **Save backups** (not one of the ten automatic ones, which later changes push out).
-- **Shuffled career:** the A-Spec and B-Spec events change places, among places with the same number of races
+  delete it in **Save tools** (not one of the ten automatic ones, which later changes push out).
+- **Shuffle career:** the A-Spec and B-Spec events change places, among places with the same number of races
   and a required level close by (the same band of five levels). Every event keeps its own rules and is there
   once, so the career can still be finished; the same **Number** gives the same career. **Make the shuffled
   career** saves it as the mod `shuffled-career` (from the next start of the game; the **Mods** page turns it
-  off). Results stay with the places, so it suits a new career best (**New Game+**, or a new save). **Shuffle the prize cars too** also
+  off). Results stay with the places, so it suits a new career best (**New Game+**, or a new save). **Prize cars too** also
   mixes the prize cars still to be won among the A-Spec and B-Spec events, in the save (backed up first, and that
   backup is kept until you delete it). Turning the shuffle off doesn't move the prize cars back: restoring that
   backup does.
@@ -250,7 +250,7 @@ shuffled career.
 <a id="car-collection"></a>
 ## Car collection
 
-Launcher > **Mods** > **Save backups** > **Car collection...** lists every car of the game against the cars in
+Launcher > **Game** > **More** > **Save tools** > **Car collection...** lists every car of the game against the cars in
 your garage, and where to get each one. It only reads the save, so the game may be running.
 
 - At the top: the cars in your garage (the count the 1,000-car trophy goes by: two of the same car count
@@ -258,7 +258,7 @@ your garage, and where to get each one. It only reads the save, so the game may 
 - **Find** takes words of a car's name, maker or short name. The lists beside it narrow it down: cars you
   have or don't have, a maker or a country (each with how many you have of how many), premium or standard, and
   the way to get it.
-- **Where to get it**, and all of it in the box under the list when you click a car: the new car dealer and
+- **Source**, and all of it in the box under the list when you click a car: the new car dealer and
   the level it needs; the used car lot and the first of the next 30 days the car is there, with its
   kilometres and price (worked out as [Career](#career)'s used car lot is); prizes, with which A-Spec or B-Spec
   event, level, licence or special event gives it and whether you had that prize; the game's lists of random
@@ -286,11 +286,11 @@ Checked here on copies of a 1.00 and a 2.11 save, with a made-up car list. Not t
 <a id="progress"></a>
 ## Progress and trophies
 
-Launcher > **Mods** > **Save backups** > **Progress and trophies...** shows what your save says about your
+Launcher > **Game** > **More** > **Save tools** > **Progress and trophies...** shows what your save says about your
 progress. It only reads the save, so the game may be running.
 
 - Your A-Spec and B-Spec levels, wins, races finished and credits.
-- **Medals and places**: for each licence and each special event, how many tests or races have gold, silver,
+- **Medals**: for each licence and each special event, how many tests or races have gold, silver,
   bronze or nothing yet; for each A-Spec and B-Spec series, how many races you won, finished 2nd, 3rd or
   further back, or haven't done.
 - **Trophies**: each trophy of the game (its name and text from the game's own trophy file), whether you have
@@ -314,30 +314,30 @@ game.
 
 The game makes profile pictures only from its own driver shots, but any picture can take one's place (a way
 Keroppi found). In the game, **GT Mode** > **Basic Information** > **Take Profile Picture**, and pick any of
-the nine. Then launcher > **Mods** > **Save backups** > **Profile pictures...** lists your profile pictures:
-choose one, **Use a picture of mine...**, and pick a picture file. Its middle square is scaled to the game's
+the nine. Then launcher > **Game** > **More** > **Save tools** > **Profile pictures...** lists your profile pictures:
+choose one, **Use my picture...**, and pick a picture file. Its middle square is scaled to the game's
 size and saved over the game's two files (`photoNNNN.jpg` and the thumbnail `photoNNNN_t.jpg` in
 `GT5\hdd0\game\<game ID>\USRDIR\photo`). Leave GT Mode and go back in to see it. The game's files are kept in
-`GT5\photo-backup`, and **Put the game's back** puts them back. The game can stay open while you do this.
+`GT5\photo-backup`, and **Restore original** puts them back. The game can stay open while you do this.
 
 <a id="rpcs3-patches"></a>
 ## RPCS3 patches
 
-Launcher > **Mods** > **Add patches from RPCS3...** > **Get RPCS3's GT5 patches**. Only then does it
+Launcher > **Mods** > **More** > **RPCS3 patches...** > **Get list**. Only then does it
 download the patch list RPCS3 itself uses (from rpcs3.net, the address RPCS3's own patch manager asks),
 and it shows the patches made for your exact copy of the game (release and update). The ones that can work in this port can be ticked; the rest are greyed with the reason (a
 patch that adds code of its own can't be brought over to code that was converted ahead of time). Tick the
 ones you want, pick their settings (Aspect Ratio's screen shape, for one) and press **Apply**.
 
 A patch that changes data takes effect the next time you start the game. One that changes the game's
-code is built into it: the launcher offers **Build the game again** (about 10 minutes). The patches are
+code is built into it: the launcher offers **Rebuild game...** (about 10 minutes). The patches are
 their authors' work, named with each; they stay on your PC. [MODDING.md](../MODDING.md#3-game-code-mods-gt5mods)
 has the details.
 
 <a id="course-maker-tracks"></a>
 ## Course Maker tracks
 
-Launcher > **Mods** > **Tracks...** lists the tracks you made in the game's Course Maker
+Launcher > **Mods** > **More** > **Tracks...** lists the tracks you made in the game's Course Maker
 (`GT5\hdd0\game\<title ID>\USRDIR\course`), with their pictures, length, corners and whether the game's own
 track list has them. **Export...** saves one as a `.zip` to share. **Import (test)...** adds a track from such
 a `.zip` as your next free track and puts it in the game's track list (`db\system.db`; a copy of it is kept
@@ -354,13 +354,13 @@ are made.
 <a id="own-races"></a>
 ## Your own races
 
-Launcher > **Mods** > **Race maker...** makes a race of your own: the track (from your game's own track list),
+Launcher > **Mods** > **More** > **Race maker...** makes a race of your own: the track (from your game's own track list),
 reverse, laps, the weather and time of day where the track has them, a grid or rolling start, the prize money,
 the cars you race against (typed, or **Pick by power** from the cars' figures) and how many, where you start,
 and the rules for your car (most power, most PP, softest tyres, drive). Up to six races make one event.
 
 The game can't take new events yet, so your race takes the place of one A-Spec event you choose
-(**Takes the place of** lists the events with the same number of races). **Put it in the game** saves it as a mod,
+(**Replaces** lists the events with the same number of races). **Add to game** saves it as a mod,
 `GT5\mods\race-<name>`: from the next start the game loads your races instead of that event's. In the menus the
 event keeps its old name and picture, its results stay with it, and any prize car the game gives for it is still
 given. Untick the mod on the **Mods** page and the game's own event is back.
@@ -368,8 +368,8 @@ given. Untick the mod on the **Mods** page and the game's own event is back.
 With the GT5 Master Mod, **Add to My Game** puts each race in the Master Mod's **My Game** list as a new event
 instead (`USRDIR\mygame\NNN.xml`), and takes no career event's place.
 
-**Copy race code** puts the race on the clipboard as a code that starts with `GT5R-` (a few hundred letters) to
-paste to a friend; **Open a race code** opens one. **Save as a file...** and **Open a file...** do the same with a
+**Copy code** puts the race on the clipboard as a code that starts with `GT5R-` (a few hundred letters) to
+paste to a friend; **Paste code** opens one. **Save file...** and **Open file...** do the same with a
 `.gt5race` file. Without the launcher: `race_maker.py tracks`, `places`, `check my.gt5race`, `install my.gt5race
 --place 106`, `mygame my.gt5race`, `code my.gt5race`, `open GT5R-...`, `list`, `remove <name>`
 (`GT5\scripts\race_maker.py`; its first lines say more).
@@ -390,16 +390,16 @@ Gran Turismo 5's Seasonal Events were online-only and ended when its servers clo
 of races with the rules for your car, prize money and, for some, a prize car. One pack is this week's (marked
 with *, the same week on every PC, a new one each Monday), and you can play any of them whenever you like.
 
-- **Put it in the game** puts the pack's races in place of A-Spec events of your level that aren't championships
+- **Add to game** puts the pack's races in place of A-Spec events of your level that aren't championships
   (as the Race maker does, one mod per event), or with the GT5 Master Mod as new **My Game** events.
-  **Take it out** brings the game's own events back.
+  **Remove** brings the game's own events back.
 - Your results stay on this PC (`.gt5\seasonal\results.json` in the install folder): a race counts as won when
   the save says you won the event it took the place of. If you had already won that event before, mark it with
   **Won / not won**. Your best lap on each race's track since you put the pack in is shown when **Note my laps
   for Discord** is ticked on the **Game** page (the game then writes `GT5\laps\laps.txt`). **Laps to Discord...**
   opens that window, which posts a lap to the Workshop Discord's weekly time trial when the lap is on that week's
   track and car; there is no separate Seasonal Events board.
-- Win every race of a pack and **Get the prize car** gives its prize car once, as a Special Car Coupon in GT
+- Win every race of a pack and **Get prize car** gives its prize car once, as a Special Car Coupon in GT
   Mode's **Gifts** (the save is backed up first, as in [Garage and gifts](#garage-edit)).
 - The first six packs are written from public lists of the original events' rules and prize money; the sources are
   in each pack's file, with a `choice:` line naming what the port had to choose itself (the opponents, for one).

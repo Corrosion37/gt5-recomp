@@ -97,7 +97,7 @@ if ($Remove) {
     Write-Host '== Building gt5.exe without Vulkan'
     $rc = Invoke-Counted { cmd /c "`"$PSScriptRoot\build.cmd`" gt5" } 'game' 5 99 'Building the game'
     if ($rc) { Stop-AddOn 1 'Building gt5.exe failed (see above).' 'Build failed' }
-    Stop-AddOn 0 'gt5.exe is built without Vulkan again (DirectX 12 only). GT5\deps\vulkan can be deleted.' 'Vulkan removed'
+    Stop-AddOn 0 'Vulkan removed. GT5\deps\vulkan can be deleted.' 'Vulkan removed'
 }
 if ($Prepare -and (Test-Path -LiteralPath $offMark)) {
     Set-CacheVulkan $false
@@ -250,4 +250,4 @@ foreach ($p in @(@{ Dll = 'gt5_upscale_dlss.dll'; Script = 'add_dlss.ps1'; Args 
     $r = Invoke-PlugInAgain $p.Script $p.Args $p.Log
     if ($r -eq 1) { Write-Host "   $($p.Name): not built again this time (GT5\logs\$($p.Log).log says why); it works with Direct3D 12 as before." }
 }
-Stop-AddOn 0 'Vulkan is in. Pick Display > Renderer: Vulkan in the launcher (or set "GT5_RENDERER=vulkan" in settings.bat).' 'Vulkan ready'
+Stop-AddOn 0 'Vulkan added.' 'Vulkan ready'
