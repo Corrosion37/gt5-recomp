@@ -80,9 +80,13 @@ can warn about a script that downloads and compiles, and about a `gt5.exe` no ot
 <a id="120-fps"></a>
 **Q: Can I get 120 frames a second?**
 
-On the screen, yes: frame generation (Display > **Frame generation**) makes a picture between each two, so a PC
-that runs the game at 60 shows 120 on a 120 Hz screen. The game itself runs at 60 as on the PS3: its clock counts
-frames, so a game running faster would race faster than real time.
+Yes, in two ways, both on the Display page:
+
+- **Frame rate** 120, 144, 165, 240, **Match the screen** or **No limit**: the game draws more pictures itself in races
+  and replays, with cars, wheels and cameras in between the race's 60 steps a second. The race runs at its normal
+  speed. Menus stay at 60. It takes a PC that does much more than 60; it is new and not on by default.
+- **Frame generation** makes a picture between each two, so a PC that runs the game at 60 shows 120 on a 120 Hz
+  screen. It costs less. While it is on, the game itself stays at 60.
 
 <a id="get-the-game"></a>
 **Q: Where do I get the game?**
@@ -705,6 +709,8 @@ the list also goes down to 540p, 480p, 360p and 240p: the picture is drawn that 
 The reflections in the cars' paint are drawn at the PS3's size whatever the resolution, so on a 4K screen
 they can look blocky. Performance > **More** > **Reflection quality** draws them at 2x or 4x that size (DirectX 12;
 `LD_REFLECTIONS`). It costs a little graphics card time and memory; the default is the game's size.
+**Automatic** there and in **Shadow quality** picks the size while a track loads, from how busy the graphics card
+was in the last races.
 
 <a id="vulkan"></a>
 **Q: Vulkan instead of DirectX 12?**

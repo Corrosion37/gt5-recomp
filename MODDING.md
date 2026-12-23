@@ -280,8 +280,8 @@ race clock; with the port's own limit lifted as a test, still 60.0; with the ver
 second the game fell to 8-18 frames a second and never reached the race. So the mod is kept as a
 harmless example, off by default (its own description in the launcher's mod list still promises more;
 that text changes with the next version that re-lifts, since a changed `mod.json` means a re-lift). For
-more frames on a fast screen use the launcher's **Frame rate multiplier** (frame generation), which
-leaves the game at 60. RPCS3's own *Unlock FPS* patch (Europe and North America 2.11 and 2.17) does one
+more frames on a fast screen use the launcher's **Frame rate** (above 60 in races and replays) or its
+**Frame rate multiplier** (frame generation), which leaves the game at 60. RPCS3's own *Unlock FPS* patch (Europe and North America 2.11 and 2.17) does one
 useful thing here: the screens where GT5 halves its own rate, B-Spec races and the menus before and after a
 race, run at 60 instead of 30 (a race you drive stays at 60). With it on, the lists in a LAN room (the cars
 to pick, the room's messages) stop scrolling (Europe 2.11, December 2026; they scroll with it off), so take

@@ -9,6 +9,86 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 23 Dec 2026
 
+🏷️ Released as **v1.0.2**
+
+🏁 **The screen before a race no longer falls back to 30 fps** (every version of the game)
+- The race itself also asks for 30 fps in every picture before the start and in some other scenes at the track, from another place than the one test build 62 took care of. A PC fast enough for 60 therefore still waited there for every second refresh of the screen: in a log of JohnnyGusta's the first 5 to 6 seconds after every restart ran at 30. The number is now put back to 60 there as well, before the game reads it.
+- Checked on five versions of the game's program without running it. `GT5_GAME_30FPS=1` keeps the game's own 30.
+
+🌳 **Jerks of 30 to 50 ms on tracks with many trees** (Windows and Linux, most of all with 6 to 12 processor threads; versions 2.01, 2.11 and 2.17; 1.00 does not do this)
+- One of the game's jobs prepares the trees of a picture and reads the same number from main memory again for every tree. After 256 times the port took that for idle waiting and made the job pause at every further tree. If the processor was busy at that moment, a job of half a millisecond took tens of milliseconds, and the picture waited for it.
+- Now it runs through. In a test program with the game's own job (376 trees, 6 processor threads, 16 other busy threads) 132 of 400 runs took longer than a whole picture before, the longest 181 ms. Now none does, the longest 3.5 ms. What the job makes is the same.
+- Not seen in the game yet. `SPU_DMA_REPEAT_LIMIT=256`: as before.
+- The log's `[hitch]` lines now also say what the game's jobs were doing while the picture waited, and which one it waited for. Stretches where the game itself runs at 30 fps no longer count as slow pictures there.
+
+🏁 **The screen before a race runs at 60 fps** (every version of the game)
+- v1.0.1 took away the game's own 30 fps on many screens, but this one stayed at 30: the game asks for 30 again in every picture there, and the port only looked once per screen refresh, mostly too late. Now the number is changed the moment the game sets it (seen by moonphase, and in JohnnyGusta's logs).
+- Checked on five versions of the game's program without running it. `GT5_GAME_30FPS=1` keeps the game's own 30.
+
+📦 **A test build's download installs the test build**
+- `GT5-Installer.bat` from GitHub's "Source code (zip)" of a test build installed the release instead (reported by TacticalTurtleneck). Now it installs the newest test build, or the release when that is newer.
+
+⚙️ **Two of the game's jobs take less time** (every version of the game)
+- The job that prepares the list of cars and objects for the next picture copied its lists by way of 16-byte blocks and looked for an interrupt after every few steps. Now it copies the numbers directly and looks once a pass: 5 % less time.
+- The job that tidies up memory in every picture sent about a thousand numbers to main memory one at a time and divided bit by bit. Both are now done in one go: 31 % less time.
+- Measured on recorded jobs of version 1.00, with the same results on all recordings and on several thousand altered ones. The other versions get the same change; the time is not measured there. Not measured in a race yet.
+
+🚦 **Shorter jerks when a race appears** (every version of the game)
+- **Shaders of your last session** (Windows, DirectX 12): the port makes the parts of a scene it has met before while the game starts. Those of the last session were often left out, so the same race built them again while you drove. In half of the players' logs 265 to 2,238 of up to 4,096 were missing. Now they are made at the start too. `LD_PSO_AHEAD_LATE=0`: as before.
+- **The first picture of a new scene** (DirectX 12 and Vulkan): for each of its 200 to 500 shader combinations the port wrote out the whole shader text, only to find that it had it already. It now looks that up, and writes one that is really new faster. In a DirectX 12 test program without the game, the first picture of a scene with 300 of them takes 28 ms instead of 44. Some are still written and compared; if one differs, the lookup stops for that session and the log says so. `LD_KNOWN_TEXTS=0` (DirectX 12) and `PS3RECOMP_VK_KNOWN=0` (Vulkan): as before.
+- **Track and car textures** (DirectX 12): checking their smaller sizes takes less than half the time.
+- The first race on a new PC, or after an update that changes shaders, still has to build them. Not seen in the game yet. The log now says what new shader combinations cost (`[stutter]` lines, on Vulkan `new pipelines in`).
+
+🧊 **Two problems from a player's logs** (thanks, JohnnyGusta)
+- **Freeze after a few minutes** (`FIFO resync (unmapped-JUMP)` in the log): the drawing thread waits at a word in the list of drawing commands until one of the game's jobs has written what comes behind it. A PS3 writes both at once. Here the thread could see the word change a few nanoseconds before the commands behind it, read old ones and lose the rest of the picture, and the game waited for that for good. The word is now written last. In a test with the real code the old way read old commands about 500 times in 200,000, the new way never. If the drawing thread still meets a word that makes no sense, it looks again before it gives up on the list.
+- **8 to 25 fps while most of the processor is idle** (Windows; seen in replays and in the first half minute of a race): to save power, Windows ran the whole game on two or four processors and let the others sleep. When that happens, the game now moves its busiest job threads to idle processors after two seconds, which wakes them: for 30 seconds, then for 5 minutes, the third time until you close the game. The log says so (`[parked]`). Off: `GT5_UNPARK=0`.
+- Both are tested without the game; players' logs have to confirm them.
+
+🌲 **Trees farther away in the mirrors, shadow and reflection size on Automatic** (every version of the game)
+- The game draws trees up to 1,000 m away in front of you, but only 100 m in the mirrors and 250 m in a road that reflects its surroundings. While your PC shows every frame and has time to spare, the mirrors now go to 200, 300 and 400 m and the road to 375, 500 and 625 m. Tracks that leave trees out of the mirrors keep them out. `PS3_MIRROR_TREES=100` is the game's own distance. Not seen on a track yet, so a picture of a mirror with trees in it helps.
+- Shadow quality and Car reflections have a new choice, **Automatic**: the size is picked while a track loads, from how much time your graphics card had left in the races before, and never changes in a race. On Vulkan only for the shadows.
+- With a frame rate above 60, extra detail (distance, trees, smoke) now only comes when all of the chosen rate is reached. Before, 60 counted as enough, so it could cost you frames.
+
+🖥️ **Frame rate above 60** (Windows, Linux and Android, every version of the game; off unless you choose it)
+- Display > **Frame rate** also has 120, 144, 165 and 240 fps, **Match the screen** and **No limit**. Races and replays are then drawn more often: cars, wheels and cameras are drawn in between the race's 60 steps a second. These are pictures the game draws itself, not frame generation.
+- The race runs as before at every rate: speed, controls, sound, replays and ghosts.
+- Menus, showrooms, films, pit work and slow motion stay at 60. With frame generation on, everything does. With V-sync on, a 60 Hz screen stays at 60.
+- Every picture more costs processor and graphics time: a PC that just holds 60 gains nothing.
+- The reflections in the cars' paint are redrawn on every second picture then (every third at 240), so they cost no more than at 60. `GT5_HIGH_REFLECT=1` redraws them every time.
+- Tested without the game only, so not on by default. Tell us what you see, with the log.
+
+⚡ **Single slow pictures in races** (Windows, most of all with 6 or 8 processor threads)
+- When a list of the game's work could go on and no worker was looking at it, it was found 34 to 50 ms late. Now it takes about 2 ms (test program, 6 of 7 workers busy). The race pictures that took 50 ms longer on a processor with 6 threads were something else (the trees, above). `SPURS_OPEN_LOOK=0`: as before.
+- Not seen in the game yet. The log now says what the slowest pictures waited for (`[hitch]` lines), so please send it if a race still jerks. `PS3_SLOW_FRAMES=0`: no such lines.
+
+🏁 **Races: the work the next picture waits for goes first** (Windows and Linux, 6 processor threads or more)
+- While one picture is drawn, the game prepares the next. It gives the list of cars and objects for that the lowest priority of all, because on the PS3 one of its five processors was always free for it. Here that list waited behind the car parts of the current picture, 4 to 15 ms in players' recordings. Two or three workers now take it first.
+- Worked out with a model built from those recordings: 3 to 6 % less time per picture. Not measured in a race yet. `GT5_MODEL_FIRST=0` is the game's own order.
+- The biggest of the jobs in that list wrote its fill words one at a time, reading the whole block back for each. Now all at once: 4.5 % less time for the job, the same results on 24 recorded jobs and 1,177 altered ones.
+- The log has a `[race-clock]` line after the first minute of racing: whether the race ran at real speed.
+
+🎯 **The controller is read later, so the car answers sooner** (every version of the game)
+- GT5 reads the controller and the wheel at a fixed time, about 4.7 ms before the race uses it. That was for the PS3. Now they are read as late as your PC manages without missing the moment, about 1.5 ms before on a PC that keeps time well (worked out on simulated PCs, not measured in a game).
+- `GT5_PAD_LATE=0` brings the game's own time back. The log says `[pad-time]` how old the input was.
+
+💨 **Smoke, dust and distant cars get more detail while your PC has time to spare**
+- GT5 draws more than a little smoke in a small picture and stretches it. That gives blocky edges around a car in front of it (TacticalTurtleneck, [#199](https://github.com/MormonFTP-hub/gt5-recomp/issues/199)). In races and replays it is now drawn at full resolution, up to ten times as much of it.
+- Cars and scenery keep their detailed models up to twice as far away.
+- Both only while every frame is shown and the graphics card and processor have room, smoke with a busier card than the distance. When frames are lost, both go back at once. Performance > **Detail distance**: Automatic (new), Original, 150, 200, 300 %. `GT5_SMOKE_FULL=0` keeps the game's smoke.
+- Not seen in a running game yet. The log's `[extra-detail]` lines say when it changed and why.
+
+⏳ **Shorter waits: start, race loading, page changes** (Windows and Linux, every version of the game)
+- Loading a race: the game takes one small loading step per picture and looks only ten times a second whether the next part may begin, so a fast PC waited as long as a slow one. While the loading screen is up these steps now come four times as often. Races themselves run at the same speed as before. LAN rooms and online parties load at the game's own pace. `GT5_FAST_LOAD=0` brings the old pace back everywhere.
+- Start: the logos fade out as soon as the game has read its files, instead of running on for about 8 seconds. `GT5_LOGOS=1` shows all of them.
+- Menus: the fade between two pages takes half the time, and the next page loads faster while the screen is empty. `GT5_PAGE_SPEED=1` is the game's own fade.
+- The log has one `[load]` line per race load (how long each part took, how much was read), one for the start and one per page change.
+- Checked in five versions of the game's program without running it, so the new loading times are not measured yet; the `[load]` lines in your log will tell. Tell us if a race starts oddly after loading or a page looks wrong.
+
+🎞️ **DLSS and FSR frame generation: even in races too** (Windows, DirectX 12)
+- v1.0.0 kept the graphics card free when a picture was due. In races that cost about two frames a second, so the rule switched itself off again and again, and the pictures came unevenly (dwhittz: 20 to 99 % of them within 1 ms).
+- Making the extra picture takes DLSS about 5 ms on an RTX 4060. It now goes to the card right after a finished picture, on its own queue, and the game no longer waits for it. On a simulated card, races went from 66 to 93 % within 1 ms and kept their 60 frames.
+- Not tried on a real card yet. `LD_FG_EVEN=3` is the old way.
+
 🏷️ Released as **v1.0.1**
 
 🎮 **Menus and the screen before a race run at 60 fps** (Windows, Linux and Android, every version of the game)

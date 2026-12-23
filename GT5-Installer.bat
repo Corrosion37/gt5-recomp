@@ -1071,6 +1071,22 @@ function Test-DamagedDownload([string[]]$lines) {
     if ($t -match '(?i)inflate: data stream error|inflate returned|invalid distance too far back|incorrect data check|incorrect header check|pack has bad object|is corrupt|hash mismatch|delta replay|serious inflate inconsistency|unknown object type') { return $true }
     return ($t -match '(?i)index-pack failed|invalid index-pack output' -and $t -notmatch '(?i)early EOF|unexpected disconnect|Could not resolve host|Failed to connect|timed out|Connection (was )?(reset|refused)|SSL|schannel|RPC failed|remote end hung up|unable to access|HTTP [45][0-9][0-9]')
 }
+# Started from a test build's download (GitHub's "Source code (zip)" of it unpacks to gt5-recomp-test-build-<N>): the
+# player wants that, not the release this installs otherwise. The newest test build then, as update.ps1 -Test gives it.
+$script:FromTest = "$env:GT5_INSTALLER" -match '[\\/][^\\/]*test-build-\d+[^\\/]*[\\/]'
+# A new install's folder goes to the test build, when there is one made from the newest release; else it stays as it is.
+function Use-TestBuild([string]$base) {
+    $git = $script:GitExe
+    $n = "$(& $git -C $base tag --points-at refs/remotes/origin/test --list 'test-build-*' 2>$null | Select-Object -First 1)".Trim()
+    $new = "$(& $git -C $base tag --list 'v*' --sort=-v:refname 2>$null | Select-Object -First 1)".Trim()
+    if (-not $n -or -not $new) { return }
+    if ((Invoke-Tool $git @("-C", $base, "merge-base", "--is-ancestor", "$new^{commit}", "refs/remotes/origin/test") -Quiet) -ne 0) {
+        Say "  No test build is newer than $new, so this is the release."; return
+    }
+    if ((Invoke-Tool $git @("-C", $base, "checkout", "--quiet", "-f", "--detach", "refs/tags/$n") -Quiet) -eq 0) {
+        Say "  $($n -replace '^test-build-', 'Test build '), as this download is a test build's. Updates > Update now goes to the release."
+    }
+}
 # A new install: the code from GitHub into the folder. Not "git clone", which wants an empty folder: the
 # folder can already hold tools\git (the Git this uses) or a download a stop cut short, and these steps
 # carry on from either.
@@ -1111,6 +1127,7 @@ function Get-Code([string]$base) {
     [void](Invoke-Tool $git @("-C", $base, "remote", "set-head", "origin", "main") -Quiet)
     if ($code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $base "setup.ps1"))) { Stop-Install "the download couldn't be unpacked. See Details." }
     Use-UpdateChannel $base
+    if ($script:FromTest) { Use-TestBuild $base }
 }
 # The update channel of a new install: channels.json in the code just fetched names the release each channel gives
 # and, as "fresh", the one a new install follows (GitHub's Latest release is that one too). The folder goes to that
@@ -1320,7 +1337,7 @@ function Invoke-Install {
             Set-Now "Checking for a newer version"; Set-Pct -1
             Remove-GitLocks $base 10
             $up = @{ Fail = ""; Label = "" }
-            $code = Invoke-Ps (Join-Path $base "update.ps1") @("-NoBuild") -Dir $base -OnLine {
+            $onLine = {
                 param($l)
                 if ($l -match '^update: (.*)$') { $up.Fail = $Matches[1] }
                 elseif ($l -match '^Switching from .+ to (.+)$|^Reinstalling (.+)$|^Already on (.+?)\.?$') {
@@ -1330,6 +1347,12 @@ function Invoke-Install {
                 elseif ($l -match '^ps3recomp:') { Set-Now "Updating" }
                 $false
             }
+            $code = 1
+            if ($script:FromTest) {
+                $code = Invoke-Ps (Join-Path $base "update.ps1") @("-NoBuild", "-Test") -Dir $base -OnLine $onLine
+                if ($code -ne 0 -and $up.Fail -match '^there is no test build') { Say "  $($up.Fail)"; $up.Fail = "" } else { $script:TestDone = $true }
+            }
+            if (-not $script:TestDone) { $code = Invoke-Ps (Join-Path $base "update.ps1") @("-NoBuild") -Dir $base -OnLine $onLine }
             if ($code -ne 0) {
                 if ($up.Fail -match 'close the game') { Stop-Install "The game is running. Close it, then press Try again." }
                 # Only a newer version that couldn't be fetched lets the install carry on with the one already here: an

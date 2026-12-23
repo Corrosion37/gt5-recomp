@@ -735,9 +735,9 @@ void say_waits(const Waits& a, double s)
     auto r = [&](int i) { return (double)(b.run[i] - a.run[i]) / s; };
     auto n = [&](int i) { return (double)(b.at[i] - a.at[i]) / s; };
     fprintf(stderr, "[busy] spu jobs, a second: %.0f runs (%.0f unasked), workers asleep %.0f times and woken %.0f, scheduler passes %.0f (direct %.0f); polls %.0f"
-                    " (yields %.0f, naps %.0f, sleeps %.0f); a taken line lock: yields %.0f, sleeps %.0f; empty channel %.0f\n",
+                    " (yields %.0f, naps %.0f, sleeps %.0f), loops let through %.0f; a taken line lock: yields %.0f, sleeps %.0f; empty channel %.0f\n",
             r(0), r(5), r(1), r(2), r(3) + r(4), r(4), n(SPU_WAITS_POLLS), n(SPU_WAITS_POLL_YIELD), n(SPU_WAITS_POLL_NAP), n(SPU_WAITS_POLL_SLEEP),
-            n(SPU_WAITS_LOCK_YIELD), n(SPU_WAITS_LOCK_SLEEP), n(SPU_WAITS_CHANNEL));
+            n(SPU_WAITS_LOOPS) > n(SPU_WAITS_POLLS) ? n(SPU_WAITS_LOOPS) - n(SPU_WAITS_POLLS) : 0.0, n(SPU_WAITS_LOCK_YIELD), n(SPU_WAITS_LOCK_SLEEP), n(SPU_WAITS_CHANNEL));
 }
 
 // what: the start of the line; one thread, or several of a kind looked at in turn. game: its frames are the game's own.

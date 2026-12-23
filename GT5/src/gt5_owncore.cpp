@@ -17,6 +17,7 @@
 // Starts on with six or more fast cores with two logical processors each, off with four or five, not at all with fewer.
 // GT5_OWN_CORE=1: always on. GT5_OWN_CORE=0: never. It needs the [threads] line (PS3_THREAD_STATS).
 #include "gt5_owncore.h"
+#include "gt5_squeeze.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -238,7 +239,14 @@ void name_cpus(uint64_t mask, char* s, size_t size)
         if (mask >> i & 1) len += snprintf(s + len, size - len, "%s%d", len ? " and " : "", i);
 }
 
+uint64_t s_away;   // the drawing thread's processors while it has them to itself
+uint64_t s_chosen; // the same, also in the periods without
+
 }  // namespace
+
+uint64_t gt5_owncore_away(void) { return s_away; }
+uint64_t gt5_owncore_chosen(void) { return s_chosen; }
+int gt5_owncore_cpus(gt5_owncore_cpu* out, uint64_t* mask) { *mask = allowed(); return *mask ? read_cpus(out, *mask) : 0; }
 
 void gt5_owncore_period(const gt5_owncore_thread* t, int n, double walker_used, double seconds)
 {
@@ -261,6 +269,7 @@ void gt5_owncore_period(const gt5_owncore_thread* t, int n, double walker_used, 
             mode = 0;
             return;
         }
+        s_chosen = core;
         const bool on = mode == 1 || fast >= 6;
         char who[64];
         name_cpus(core, who, sizeof who);
@@ -276,7 +285,11 @@ void gt5_owncore_period(const gt5_owncore_thread* t, int n, double walker_used, 
         const uint32_t flips = cellGcm_flip_present_count();
         const double fps = (double)(flips - last_flips) / seconds;
         last_flips = flips;
-        if (mode == -1 && !m.done) {
+        static bool held;                                       // [parked] would be measured instead
+        const bool hold = gt5_squeeze_active(), change = hold != held;
+        held = hold;
+        if (change && mode == -1 && !m.done) { m.on = m.preset; m.second = 0; }   // that pair doesn't count
+        if (mode == -1 && !m.done && !hold && !change) {
             const int before = m.pairs;
             gt5_owncore_step(&m, fps, walker_used);
             if (m.done || (m.pairs != before && m.pairs % 6 == 0)) {
@@ -285,14 +298,17 @@ void gt5_owncore_period(const gt5_owncore_thread* t, int n, double walker_used, 
                 fprintf(stderr, "[own-core] %d pairs of %.0f s below 57 fps: %.1f fps with it, %.1f without, %+.1f %% (+-%.1f)%s\n",
                         m.pairs, seconds, m.fps[1] / m.pairs, m.fps[0] / m.pairs, mean * 100.0, error * 100.0,
                         !m.done ? "" : m.on ? ": it stays on" : ": it stays off");
+                if (m.done && !m.on) s_chosen = 0;
             }
         }
     }
+    if (mode == -1 && !m.done && !m.preset && !m.on) s_chosen = 0; else if (m.on) s_chosen = core;
     if (!m.on && !applied) return;
     applied = m.on;
+    s_away = m.on ? core : 0;
     for (int i = 0; i < n; i++) {
         if (t[i].tid == g_gcm_drain_tid) place(t[i].tid, m.on ? core : all, all);
-        else if (stays_off(t[i].kind)) place(t[i].tid, m.on ? all & ~core : all, all);
+        else if (stays_off(t[i].kind) && !gt5_squeeze_holds(t[i].tid)) place(t[i].tid, m.on ? all & ~core : all, all);
     }
 }
 #else

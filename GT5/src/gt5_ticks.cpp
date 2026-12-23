@@ -80,9 +80,14 @@ extern "C" unsigned cellGcm_refresh_us(void);   // 16683 unless PS3_REFRESH_HZ (
 extern "C" int ps3_ab_on(const char* what);      // PS3_AB_PERIOD / PS3_AB_WHAT (sys_ppu_thread.c): -1 = not listed
 extern "C" void gt5_telemetry_org_seen(uint32_t self);   // gt5_telemetry.cpp: the race data's Organizer [radar-org]
 extern "C" void gt5_governor_pass(double now_us, double beat_us, int held);   // gt5_governor.cpp: automatic detail [gov]
+extern "C" void gt5_loadwait_pass(int held);          // gt5_loadwait.cpp: beats come faster while a load waits [fastload]
+extern "C" int cellGcm_fast_beat_on(void);            // cellGcmSys.c
 // [freeze] runtime boot_main.cpp (freeze_report.inc): a counter the freeze watch reads as "the game moved on"
 extern "C" void ps3_freeze_progress(const char* name, const volatile unsigned* counter);
 static volatile unsigned s_fz_passes;
+extern "C" void gt5_highfps_step_begin(uint32_t org);   // gt5_highfps.cpp: around the hand-over of a state [highfps]
+extern "C" void gt5_highfps_step_end(uint32_t org);
+extern "C" long long gt5_race_view_age_ms(void);        // gt5_freecam.cpp: since a race view was drawn, -1 = never
 extern "C" void gt5_rig_loaded(void);    // gt5_rigstate.cpp: the test rig's state feed (GT5_RIG=1) [rig]
 extern "C" void gt5_rig_pass(int held);  // gt5_rigstate.cpp: one vblank pass of the Organizer [rig]
 
@@ -387,6 +392,30 @@ void tick_seg_note(double t0, double t1, unsigned ticks, unsigned long long cthr
     s_seg_cyc_wall += cwall;
 }
 
+// [race-clock] The race's speed against real time, a minute of racing at a time: said for the first one, then only when it is
+// slow (eight lines at most). A race that falls behind runs in slow motion, whatever the frame rate is.
+void race_clock(double t0, double t1, unsigned ticks, double beat)
+{
+    static double last, span, busy;
+    static unsigned n, said;
+    const long long age = gt5_race_view_age_ms();
+    const double step = t0 - last;
+    last = t0;
+    if (said >= 8 || age < 0 || age > 250 || step <= 0.0 || step > 250000.0) return;   // no race on the screen, or a stop
+    span += step;
+    busy += t1 - t0;
+    n += ticks;
+    if (span < 60e6) return;
+    const double clock = n * beat / span;
+    if (!said || clock < 0.985) {
+        said++;
+        fprintf(stderr, "[race-clock] a minute of racing at %.3fx of real time (its thread busy %.0f%%, priority level %d)\n",
+                clock, 100.0 * busy / span, s_prio_level);
+    }
+    span = busy = 0.0;
+    n = 0;
+}
+
 void org_update(ppu_context* ctx)
 {
     const uint32_t self = (uint32_t)ctx->gpr[3];
@@ -430,7 +459,9 @@ void org_update(ppu_context* ctx)
             // One more vblank's worth for the Organizer, in the order the vblank thread does it:
             // the step (func_008BBD6C broadcast, slot 0x3C) then the per-vblank entry (func_008BBE20, slot 0x0C,
             // which calls slots 0x48, 0x44 and the update 0x28).
+            gt5_highfps_step_begin(self);   // [highfps] this pass hands a state over too
             call_guest(ctx, s_step, s_step_toc, self, dt);
+            gt5_highfps_step_end(self);
             call_guest(ctx, s_vblank, s_vbl_toc, self, dt);
         }
         t_inside = 0;
@@ -438,8 +469,12 @@ void org_update(ppu_context* ctx)
     const double t1 = now_us();
     if (cyc) cyc_now(&c1, &w1);
     if (s_prio == 3) tick_auto(t0, t1, beat);
-    if (s_gov.load(std::memory_order_relaxed)) gt5_governor_pass(t1, beat, held ? 1 : 0);   // [gov] off: this one load
+    gt5_loadwait_pass(held ? 1 : 0);
+    if (s_gov.load(std::memory_order_relaxed) && !cellGcm_fast_beat_on())
+        gt5_governor_pass(t1, beat, held ? 1 : 0);   // [gov] off: this one load; not measured while a load runs fast
     if (s_rig.load(std::memory_order_relaxed)) gt5_rig_pass(held ? 1 : 0);                  // [rig] off: this one load
+
+    if (!held && !cellGcm_fast_beat_on()) race_clock(t0, t1, 1u + (unsigned)extra, beat);
 
     // Log.
     s_passes++;

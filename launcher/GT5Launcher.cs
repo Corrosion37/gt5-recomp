@@ -423,6 +423,8 @@ namespace Gt5Launcher
             { "grp.scenery", new[] { "Scenery", "场景" } },
             { "worlddetail", new[] { "Track detail", "赛道细节" } },
             { "detaildist", new[] { "Detail distance", "细节距离" } },
+            { "detaildist.help", new[] { "Automatic goes farther while the PC has room.", "电脑有余力时，自动会更远。" } },
+            { "detaildist.auto", new[] { "Automatic", "自动" } },
             { "drawdist", new[] { "Draw distance", "绘制距离" } },
             { "drawdist.help", new[] { "No effect on most tracks.", "对大多数赛道无效。" } },
             { "roughest", new[] { "Simplest models", "最简模型" } },
@@ -564,6 +566,7 @@ namespace Gt5Launcher
             { "size", new[] { "Window size", "窗口大小" } },
             { "size.default", new[] { "Default", "默认" } },
             { "speed", new[] { "Frame rate", "帧率" } },
+            { "speed.help", new[] { "Above 60: races and replays, not with frame generation.", "高于 60：仅用于比赛和回放，不能与帧生成同时使用。" } },
             { "intro", new[] { "Skip opening movie", "跳过开场影片" } },
             // LAN play (BuildLanPage): two or more PCs on one network race each other (the Master Mod's LAN Battle).
             { "nav.lan", new[] { "LAN play", "局域网对战" } },
@@ -737,6 +740,8 @@ namespace Gt5Launcher
             { "tune.tip.gpu", new[] { "The game ran on {0}. Windows Settings > Display > Graphics can give gt5.exe the faster card.", "游戏在 {0} 上运行。可在 Windows 设置 > 显示 > 图形中让 gt5.exe 使用更快的显卡。" } },
             { "speed.full", new[] { "60 fps", "60 fps" } },
             { "speed.30", new[] { "30 fps", "30 fps" } },
+            { "speed.screen", new[] { "Match the screen", "与屏幕一致" } },
+            { "speed.max", new[] { "No limit", "不限" } },
             { "speed.mod", new[] { "Unlocked (mod)", "不限（模组）" } },
             { "framegen", new[] { "Frame generation", "帧生成" } },
             { "fgmult", new[] { "Multiplier", "倍数" } },
@@ -11972,10 +11977,11 @@ namespace Gt5Launcher
                 S.V.Remove("GT5_MOD_HALF_RATE");
                 changed = true;
             }
-            // Frame rate is 60 ("") or 30. A test build's other values: "30fg" is 30, "60" and "auto" are 60.
+            // Frame rate is 60 (""), 30 or more than 60. Other values: "30fg" is 30, "60" and "auto" are 60, 0 is the screen's.
             string sp = S.Get("GT5_SPEED").Trim().ToLowerInvariant();
             if (sp == "30fg") { S.Set("GT5_SPEED", "30"); changed = true; }
             else if (sp == "60" || sp == "auto") { S.Set("GT5_SPEED", ""); changed = true; }
+            else if (sp == "0") { S.Set("GT5_SPEED", "display"); changed = true; }
             // Speed lines an older launcher left after the keys (its 30 fps): saved again without them.
             if (S.HasSpeedLines) changed = true;
             if (changed) SaveQuiet();
@@ -12207,6 +12213,15 @@ namespace Gt5Launcher
             halfRateKnown = true; halfRateAt = now;
             return halfRateBuilt = HalfRateBuiltNow();
         }
+        // Frame rate's list. 30 is the half-rate mod's switch: not offered without it (the game's menu greys it then).
+        Choice[] SpeedChoices()
+        {
+            var c = new List<Choice> { new Choice("", T.Get("speed.full")) };
+            if (HalfRateBuilt()) c.Add(new Choice("30", T.Get("speed.30")));
+            c.AddRange(new[] { new Choice("120", "120 fps"), new Choice("144", "144 fps"), new Choice("165", "165 fps"), new Choice("240", "240 fps"),
+                               new Choice("display", T.Get("speed.screen")), new Choice("max", T.Get("speed.max")) });
+            return c.ToArray();
+        }
         bool HalfRateBuiltNow()
         {
             if (!File.Exists(Path.Combine(P.Mods, "half-rate", "mod.json"))) return false;
@@ -12240,8 +12255,6 @@ namespace Gt5Launcher
                 case "GT5_SPOTTER_VOLUME": return !IsOn(S.Get("GT5_SPOTTER"));
                 case "GT5_TELEMETRY_ADDR": return !IsOn(S.Get("GT5_TELEMETRY"));
                 case "PS3_HEADTRACK_PORT": return !IsOn(S.Get("PS3_HEADTRACK"));
-                // 30 is the half-rate mod's switch: no row without it (as the game's menu leaves it out then).
-                case "GT5_SPEED": return !HalfRateBuilt();
                 case "LD_FG_METHOD": return !FgOn();
                 case "GT5_FSR_UP_VERSION": return !S.Get("LD_AA").StartsWith("fsr", StringComparison.OrdinalIgnoreCase);
                 case "LD_FRAMEGEN_MULT": return !FgOn() || FgOneFrame();
@@ -12786,8 +12799,9 @@ namespace Gt5Launcher
                 new Choice("720", "720p"), new Choice("", "1080p"), new Choice("1440", "1440p"), new Choice("2160", "4K"), new Choice("2880", "5K") }, y);
             // Frame rate: 30 fps is the game's own 30 frames a second, at real speed (its half rate: the game's menu,
             // Display page; libs\video\rsx_frame_rate.c). Frame generation fills it back up to 60 on both renderers
-            // (LD_FRAMEGEN_FILL).
-            y = AddCombo(p, "speed", null, "GT5_SPEED", new[] { new Choice("", T.Get("speed.full")), new Choice("30", T.Get("speed.30")) }, y);
+            // (LD_FRAMEGEN_FILL). Above 60 the game draws a race more often than it works it out, with everything in between
+            // (GT5\src\gt5_highfps.cpp).
+            y = AddCombo(p, "speed", "speed.help", "GT5_SPEED", SpeedChoices(), y);
             // Vertical sync, as the game's menu has it (LD_PRESENT_SYNC: on unless 0). Off lets a G-Sync / FreeSync
             // screen follow uneven frames (it tears on a fixed-refresh one).
             y = AddCombo(p, "vsync", null, "LD_PRESENT_SYNC", new[] { new Choice("", T.Get("vsync.on")), new Choice("0", T.Get("vsync.off")) }, y);
@@ -12884,7 +12898,7 @@ namespace Gt5Launcher
             new[] { "LD_REFLECTIONS",       "^", "",         "",         "",         "" },
             new[] { "PS3_CAR_NO_REFLECT",   "",  "",         "1",        "1",        "1" },
             new[] { "PS3_CAR_NO_SHADOW",    "",  "",         "",         "1",        "1" },
-            new[] { "GT5_SPEED",            "",  "",         "",         "30",       "30" },
+            new[] { "GT5_SPEED",            "^", "^",        "^",        "30",       "30" },
             new[] { "LD_RES_TARGET",        "^", "^",        "^",        "720",      "240" },
             new[] { "LD_TEX_DETAIL",        "",  "",         "",         "half",     "quarter" },
             new[] { "LD_TEX_FILTER",        "^", "^",        "^",        "^",        "sharp" },
@@ -12964,7 +12978,7 @@ namespace Gt5Launcher
             DetailHook();
             y = AddCheck(p, "autodetail", "autodetail.help", "GT5_AUTO_DETAIL", "1", y + 2);
             y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")),
-                new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);
+                new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")), new Choice("auto", T.Get("detaildist.auto")) }, y);
             y = AddCombo(p, "racecars", "racecars.help", "PS3_RACE_CARS", new[] { new Choice("", T.Get("cockpit.game")), new Choice("12", "12"),
                 new Choice("8", "8"), new Choice("6", "6"), new Choice("4", "4") }, y);
             y = AddCombo(p, "cool", null, "GT5_COOL", new[] { new Choice("", T.Get("off")), new Choice("1", T.Get("cool.1")),
@@ -12994,7 +13008,7 @@ namespace Gt5Launcher
             y = AddCheck(p, "carnoshadow", null, "PS3_CAR_NO_SHADOW", "1", y);
             y = AddSubHeading(p, T.Get("grp.refl"), y + 8);
             y = AddCombo(p, "refl", null, "LD_REFLECTIONS", new[] { new Choice("", T.Get("cockpit.game")), new Choice("2", T.Get("refl.2")),
-                new Choice("4", T.Get("refl.4")) }, y);
+                new Choice("4", T.Get("refl.4")), new Choice("auto", T.Get("detaildist.auto")) }, y);
             y = AddCombo(p, "envrate", null, "PS3_ENVMAP_RATE", new[] { new Choice("", T.Get("redraw.every")), new Choice("2", T.Get("redraw.30")),
                 new Choice("4", T.Get("redraw.15")), new Choice("8", T.Get("redraw.8")) }, y);
             y = AddCheck(p, "carnoreflect", null, "PS3_CAR_NO_REFLECT", "1", y);
@@ -13009,8 +13023,8 @@ namespace Gt5Launcher
             y = AddCombo(p, "worlddetail", null, "PS3_WORLD_DETAIL", new[] { new Choice("", T.Get("cockpit.game")), new Choice("200", "200 %"),
                 new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", "50 %"), new Choice("35", "35 %"), new Choice("20", "20 %"),
                 new Choice("10", "10 %") }, y);
-            y = AddCombo(p, "detaildist", null, "PS3_DETAIL_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("150", "150 %"),
-                new Choice("200", "200 %"), new Choice("300", "300 %") }, y);
+            y = AddCombo(p, "detaildist", "detaildist.help", "PS3_DETAIL_DIST", new[] { new Choice("", T.Get("detaildist.auto")),
+                new Choice("100", T.Get("cockpit.game")), new Choice("150", "150 %"), new Choice("200", "200 %"), new Choice("300", "300 %") }, y);
             y = AddCombo(p, "drawdist", "drawdist.help", "PS3_DRAW_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
                 new Choice("50", "50 %"), new Choice("25", "25 %") }, y);
             y = AddCheck(p, "roughest", null, "PS3_WORLD_ROUGHEST", "1", y);
@@ -19268,7 +19282,9 @@ namespace Gt5Launcher
                 // A strong card drawing above the screen's size on purpose keeps that.
                 if (now > want && gt >= 3 && step == 0) want = now;
                 Put(a, "LD_RES_TARGET", LinesValue(want), "tune.why.res");
-                Put(a, "GT5_SPEED", "", "tune.why.speed60");
+                // A frame rate above 60 the player chose stays, unless detail has to go down first.
+                string sp = Cur(cur, "GT5_SPEED");
+                if (step > 0 || sp == "" || sp == "30") Put(a, "GT5_SPEED", "", "tune.why.speed60");
             }
             // Anti-aliasing: DirectX 12's (the Vulkan renderer's is left as it is).
             if (!pc.Vulkan)
@@ -19854,7 +19870,9 @@ namespace Gt5Launcher
                          : v == "vlight" ? T.Get("detail.vlight") : v == "1999" ? "1999" : T.Get("detail.custom");
                 case "GT5_AUTO_DETAIL": return T.Get(v == "1" ? "fg.on" : "fg.off");
                 case "LD_RES_TARGET": return v == "" ? "1080p" : v == "2160" ? "4K" : v == "2880" ? "5K" : v + "p";
-                case "GT5_SPEED": return T.Get(v == "30" ? "speed.30" : "speed.full");
+                case "GT5_SPEED":
+                    return v == "" ? T.Get("speed.full") : v == "30" ? T.Get("speed.30") : v == "display" ? T.Get("speed.screen")
+                         : v == "max" ? T.Get("speed.max") : v + " fps";
                 case "LD_FRAMEGEN": return T.Get(v == "" ? "fg.off" : v == "replay" ? "fg.replay" : "fg.on");
                 case "LD_AA":
                     switch (v)

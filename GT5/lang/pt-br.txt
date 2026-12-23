@@ -73,6 +73,8 @@ No rain or dirt on glass	Sem chuva nem sujeira no vidro
 Scenery	Cenário
 Track detail	Detalhe da pista
 Detail distance	Distância de detalhe
+Automatic	Automático
+Automatic goes farther while the PC has room.	Automático vai mais longe quando o PC tem folga.
 Draw distance	Distância de desenho
 No effect on most tracks.	Sem efeito na maioria das pistas.
 Simplest models	Modelos mais simples
@@ -353,6 +355,9 @@ Still too slow: a lower resolution (Display page).	Ainda lento: uma resolução 
 The game ran on {0}. Windows Settings > Display > Graphics can give gt5.exe the faster card.	O jogo rodou em {0}. Configurações do Windows > Tela > Elementos gráficos pode dar a placa mais rápida ao gt5.exe.
 60 fps	60 fps
 30 fps	30 fps
+Match the screen	Igual à tela
+No limit	Sem limite
+Above 60: races and replays, not with frame generation.	Acima de 60: corridas e replays, não com a geração de quadros.
 Frame generation	Geração de quadros
 Multiplier	Multiplicador
 Only in replays	Só nos replays

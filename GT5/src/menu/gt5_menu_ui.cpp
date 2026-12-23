@@ -481,7 +481,7 @@ const struct { const char* key; const char* v[kDetailSteps]; } k_detail_keys[] =
     { "LD_REFLECTIONS",       { "^", "",         "",         "",         "" } },
     { "PS3_CAR_NO_REFLECT",   { "",  "",         "1",        "1",        "1" } },
     { "PS3_CAR_NO_SHADOW",    { "",  "",         "",         "1",        "1" } },
-    { "GT5_SPEED",            { "",  "",         "",         "30",       "30" } },
+    { "GT5_SPEED",            { "^", "^",        "^",        "30",       "30" } },
     { "LD_RES_TARGET",        { "^", "^",        "^",        "720",      "240" } },
     { "LD_TEX_DETAIL",        { "",  "",         "",         "half",     "quarter" } },
     { "LD_TEX_FILTER",        { "^", "^",        "^",        "^",        "sharp" } },
@@ -585,10 +585,11 @@ const gt5_setting_def k_world_detail_row = {
     NULL,
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_world_detail, (int)(sizeof k_ch_world_detail / sizeof k_ch_world_detail[0]) };
 
-// [dist] Detail distance: Car detail and Track detail times this, for fast PCs (PS3_DETAIL_DIST,
-// gt5_carlod.cpp, at once). Shown when the executable has the cars' level-of-detail numbers.
+// [dist] Detail distance: Car detail and Track detail times this (PS3_DETAIL_DIST, gt5_carlod.cpp, at once);
+// Automatic: gt5_extradetail.cpp raises it while the PC has time to spare. Shown when the executable has the cars' level-of-detail numbers.
 const gt5_choice k_ch_detail_dist[] = {
-    { "",    "Original", "原版", 0 },
+    { "",    "Automatic", "自动", 0 },
+    { "100", "Original", "原版", 0 },
     { "150", "150 %", NULL, 0 },
     { "200", "200 %", NULL, 0 },
     { "300", "300 %", NULL, 0 },
@@ -596,8 +597,8 @@ const gt5_choice k_ch_detail_dist[] = {
 const gt5_setting_def k_detail_dist_row = {
     "PS3_DETAIL_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Detail distance", "细节距离",
-    NULL,
-    NULL,
+    "Automatic goes farther while the PC has room.",
+    "电脑有余力时，自动会更远。",
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_detail_dist, (int)(sizeof k_ch_detail_dist / sizeof k_ch_detail_dist[0]) };
 
 // [world] The track's shadows and the simplest-models switch (PS3_SHADOW_DIST,

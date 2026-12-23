@@ -46,7 +46,7 @@ Master Mod are added from the launcher.
 | [GT5 Sound mod](https://www.gtplanet.net/forum/downloads/gran-turismo-5-sound-mod.7146/) (Lunard) | Yes, on Master Mod 2.0.1 | Confirmed by players (v0.1.235), with your own music in the shops (v0.1.239). One Sound mod version fits one Master Mod version ([how](GAME-VERSIONS.md#sound-mod)). |
 | RPCS3's community patches | Turned into mods on the Mods page | Each patch is matched to your game's code by its hash; only the ones that fit are offered ([RPCS3 patches](MODS-AND-SAVES.md#rpcs3-patches)). Not every patch has been tried. |
 | `half-rate` (comes with the port) | Yes | Used by **Frame rate: 30 fps**. |
-| `unlock-fps` (comes with the port) | Experimental, off | Europe 1.00 only. The game's clock counts frames, so races run faster than real time above 60. Turn it off if the LAN room list doesn't scroll. |
+| `unlock-fps` (comes with the port) | Experimental, off | Europe 1.00 only. For more than 60 in races use Display > **Frame rate** instead: with this mod some menus can run too fast. Turn it off if the LAN room list doesn't scroll. |
 | `real-prices` (comes with the port, v0.1.248) | Not tried in a game | Real-world car prices ([more](MODS-AND-SAVES.md#real-prices)). |
 | Car stats mods, event changes, mod zips | The port's own mod format | Europe 1.00 and 2.11 mostly ([STATUS.md](../STATUS.md#releases)); how to make one: [MODDING.md](../MODDING.md). |
 | Course Maker tracks | Yes | Your own tracks, shared as zips or with GT5 Course Maker ([more](MODS-AND-SAVES.md#course-maker-tracks)). |

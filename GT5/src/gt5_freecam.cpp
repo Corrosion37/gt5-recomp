@@ -56,6 +56,10 @@ extern "C" unsigned char* vm_base;
 extern "C" void ps3_on_loaded(void (*fn)(void));
 extern "C" void ppu_register_function(uint64_t addr, void (*fn)(ppu_context*));
 extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
+extern "C" void gt5_highfps_camera(uint32_t status);   // gt5_highfps.cpp: this camera is about to be blended [highfps]
+extern "C" unsigned gt5_highfps_serial(void);          // ... the picture's number while more than 60 a second are drawn, else 0
+extern "C" long long gt5_race_view_age_ms(void);
+extern "C" long long (*g_rsx_race_view_age)(void);      // libs/video/rsx_slow_frame.c [hitch]
 extern "C" int cellPad_race_pause_state(void);   // cellPad.c: 1 paused, 0 running, -1 not known (the probe's lines)
 
 // The lifted function table (generated/ppu_recomp_table.cpp): guest address -> lifted function.
@@ -253,6 +257,7 @@ double s_px, s_py, s_pz;                // position, world metres
 double s_yaw, s_pitch, s_roll;          // radians
 double s_fov = 60.0, s_fov0 = 60.0;     // degrees, top to bottom; the game's when it started
 double s_last_step = -1.0;
+unsigned s_step_pic, s_lens_pic;       // [highfps] the picture of the last step and lens point, 0 = up to 60 a second
 // Input, from the menu's window code and its controller feed (any thread).
 std::atomic<unsigned> s_keys{0};
 std::atomic<int> s_mouse_dx{0}, s_mouse_dy{0}, s_wheel{0};
@@ -377,8 +382,10 @@ double trigger(int v)   // 0..255 -> 0..1 past a small dead zone (a resting trig
 // for the rest of the frame (under the lock).
 void lens_take(double now)
 {
-    if (s_lens_t >= 0.0 && now - s_lens_t < kStepS && now >= s_lens_t) return;
+    const unsigned pic = gt5_highfps_serial();
+    if (s_lens_t >= 0.0 && now >= s_lens_t && (pic ? pic == s_lens_pic : now - s_lens_t < kStepS)) return;
     s_lens_t = now;
+    s_lens_pic = pic;
     s_lens = s_lens_want;
 }
 
@@ -390,6 +397,7 @@ void step(double now)
 {
     double dt = s_last_step < 0.0 ? 0.0 : now - s_last_step;
     s_last_step = now;
+    s_step_pic = gt5_highfps_serial();
     if (dt < 0.0) dt = 0.0;
     if (dt > 0.1) dt = 0.1;                                  // a hitch doesn't throw the camera across the track
     const double was[7] = {s_px, s_py, s_pz, s_yaw, s_pitch, s_roll, s_fov};
@@ -553,6 +561,7 @@ void wrapper(ppu_context* ctx)
     const bool by_value = SLOT == PROJ || SLOT == VIEW;
     const uint32_t self = (uint32_t)(by_value ? ctx->gpr[4] : ctx->gpr[3]);
     const uint32_t out = (uint32_t)(by_value ? ctx->gpr[3] : ctx->gpr[5]);
+    if (guest_ok(self + 4, 4)) gt5_highfps_camera(rd32(self + 4));   // [highfps] a cut of the camera isn't blended
     s_fn[SLOT](ctx);
     while (g_trampoline_fn) {
         void (*tf)(void*) = g_trampoline_fn;
@@ -615,7 +624,9 @@ void wrapper(ppu_context* ctx)
     if (view) {
         // The scene asks for the view many times a frame (each pass, the culling): one step a frame, so all
         // of a frame's passes see the same camera.
-        if (s_last_step < 0.0 || now - s_last_step >= kStepS) step(now);
+        // [highfps] More than 60 pictures a second: they have numbers, and are closer together than kStepS.
+        const unsigned pic = gt5_highfps_serial();
+        if (s_last_step < 0.0 || (pic ? pic != s_step_pic : now - s_last_step >= kStepS)) step(now);
         view_from_pose(mat);
     } else {
         memcpy(mat, a->proj, sizeof mat);
@@ -674,6 +685,7 @@ void freecam_loaded()
     e = getenv("PAD_RACE_VIEW");
     s_race_view_hook = !(e && e[0] == '0');
     if (s_probe || s_race_view_hook) wrap();
+    g_rsx_race_view_age = gt5_race_view_age_ms; // [hitch] which slow pictures were a race's
     fprintf(stderr, "[freecam] free camera ready (race camera 0x%08X: view 0x%08X, projection 0x%08X)%s\n", vt,
             s_code[VIEW], s_code[PROJ], s_probe ? "; probe on" : "");
 }

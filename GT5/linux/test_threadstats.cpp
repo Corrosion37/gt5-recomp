@@ -22,6 +22,8 @@ void gt5_owncore_period(const gt5_owncore_thread* t, int n, double, double s)
     for (int i = 0; i < n; i++) spu |= !strcmp(t[i].kind, "spu jobs"), ppu |= !strcmp(t[i].kind, "ppu other");
     s_listed |= spu && ppu && s > 0.5;
 }
+void gt5_squeeze_threads(const gt5_owncore_thread*, int) {}
+void gt5_squeeze_second(void) {}
 static bool s_noted;   // the busy thread is handed on with its kind, the sleeping one isn't (the lines have a test of their own: test_busy.cpp)
 void gt5_busy_period(const gt5_busy_thread* t, int n, double, unsigned long, double)
 {

@@ -147,9 +147,9 @@
    ],
    [
     "GT5_SPEED",
-    "",
-    "",
-    "",
+    "^",
+    "^",
+    "^",
     "30",
     "30"
    ],
@@ -510,8 +510,50 @@
         "zh": "30 fps"
        },
        "value": "30"
+      },
+      {
+       "label": {
+        "en": "120 fps"
+       },
+       "value": "120"
+      },
+      {
+       "label": {
+        "en": "144 fps"
+       },
+       "value": "144"
+      },
+      {
+       "label": {
+        "en": "165 fps"
+       },
+       "value": "165"
+      },
+      {
+       "label": {
+        "en": "240 fps"
+       },
+       "value": "240"
+      },
+      {
+       "label": {
+        "en": "Match the screen",
+        "zh": "与屏幕一致"
+       },
+       "value": "display"
+      },
+      {
+       "label": {
+        "en": "No limit",
+        "zh": "不限"
+       },
+       "value": "max"
       }
      ],
+     "help": {
+      "en": "Above 60: races and replays, not with frame generation.",
+      "zh": "高于 60：仅用于比赛和回放，不能与帧生成同时使用。"
+     },
      "key": "GT5_SPEED",
      "kind": "list",
      "label": {
@@ -1233,6 +1275,13 @@
         "zh": "极高"
        },
        "value": "ultra"
+      },
+      {
+       "label": {
+        "en": "Automatic",
+        "zh": "自动"
+       },
+       "value": "auto"
       }
      ],
      "key": "LD_SHADOWS",
@@ -1983,10 +2032,17 @@
      "choices": [
       {
        "label": {
+        "en": "Automatic",
+        "zh": "自动"
+       },
+       "value": ""
+      },
+      {
+       "label": {
         "en": "Original",
         "zh": "原版"
        },
-       "value": ""
+       "value": "100"
       },
       {
        "label": {
@@ -2007,6 +2063,10 @@
        "value": "300"
       }
      ],
+     "help": {
+      "en": "Automatic goes farther while the PC has room.",
+      "zh": "电脑有余力时，自动会更远。"
+     },
      "key": "PS3_DETAIL_DIST",
      "kind": "list",
      "label": {
@@ -2164,6 +2224,13 @@
         "zh": "4x"
        },
        "value": "4"
+      },
+      {
+       "label": {
+        "en": "Automatic",
+        "zh": "自动"
+       },
+       "value": "auto"
       }
      ],
      "key": "LD_REFLECTIONS",

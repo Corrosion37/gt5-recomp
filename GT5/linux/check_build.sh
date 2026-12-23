@@ -101,7 +101,7 @@ SPU_TESTS="test_spu_direct test_spu_drain_launch test_spu_float_rz_mode test_spu
            test_spu_decrementer test_spu_machine_status test_spu_interpreter_handoff test_spu_interpreter_interrupt_branches
            test_spu_event_ack_sn test_spu_event_atomic test_spu_event_producers test_spu_irqwait_diag test_spu_raw_start
            test_spu_raw_runcntl_stop test_spu_workload_masked test_spu_dma_repeat test_spu_context_registries
-           test_spurs_task_signal test_spurs_request"
+           test_spurs_task_signal test_spurs_request test_spurs_first test_put_engine"
 BADT=""
 # ---- 5. what only a Linux system can answer: the runtime's own tests of its Linux parts -------------------------------
 T="$OUT/tests"; mkdir -p "$T"
@@ -242,7 +242,12 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
     # The log's [threads] line: which kind of thread used how much of the processor
     unit threadstats -std=c++20 -I include "$GT5/linux/test_threadstats.cpp" "$GT5/src/gt5_threadstats.cpp" -lstdc++
     # The drawing thread's own core: which core, and the on/off comparison
-    unit owncore -std=c++20 "$GT5/linux/test_owncore.cpp" "$GT5/src/gt5_owncore.cpp" -lstdc++ -lm
+    unit owncore -std=c++20 "$GT5/linux/test_owncore.cpp" "$GT5/src/gt5_owncore.cpp" "$GT5/src/gt5_squeeze.cpp" -lstdc++ -lm
+    # A job fills the command line the drawing thread waits in: whoever sees the word sees the commands behind it
+    unit put_order -I runtime/spu tests/test_put_order.c
+    unit text_fmt -I libs/video libs/video/tests/test_text_fmt.c
+    # Windows running the whole game on two processors: when that is so, and where the job threads go then
+    unit squeeze -std=c++20 "$GT5/linux/test_squeeze.cpp" "$GT5/src/gt5_squeeze.cpp" -lstdc++ -lm
     # The log's [busy] lines: what a game thread at its limit was doing
     unit busy -std=c++20 -I include -I runtime/ppu -I runtime/syscalls -I runtime/spu "$GT5/linux/test_busy.cpp" "$GT5/src/gt5_busy.cpp" "$GT5/src/gt5_names.cpp" "$GT5/src/gt5_timeline.cpp" -lstdc++
     # The log's [tl] lines: a few frames step by step, with the marks the runtime sets around each SPU job

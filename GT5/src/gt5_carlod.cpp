@@ -17,7 +17,8 @@
 // PS3_DETAIL_DIST     [dist] (overhaul job `picture`) percent of the game's switching distance for cars and track
 //                     alike, on top of the two above, for strong PCs: 150 / 200 / 300 = detailed models out to that
 //                     much further. Accepted 100..400; car and track percentages are multiplied by it and the result
-//                     kept to 10..400 (the range the two have always had). Unset or 100: the two as they are.
+//                     kept to 10..400 (the range the two have always had). 100: the two as they are. Unset: the same,
+//                     but gt5_extradetail.cpp may raise the distance while the PC has time to spare ([extra] below).
 // PS3_WORLD_ROUGHEST=1  every model at its roughest level (the track's own forceRoughestLOD switch). The flag is
 //                     one for the whole picture, so the cars are roughest too. For the weakest machines.
 // PS3_SHADOW_DIST     percent of the sun shadow's far distance (shadowMap / OnBoard / Interior .far), 10..100.
@@ -96,6 +97,12 @@
 // the cars in the shadow pass, the sun shadow distance and layers down through caps set here (gt5_carlod_gov_caps):
 // each render call draws the lower detail of the player's setting and the cap. Until it has been on, the render calls
 // pay one load for it (s_gov_on).
+//
+// [extra] gt5_extradetail.cpp raises the cars' and the track's distance while the PC has time to spare
+// (gt5_carlod_extra), on top of the game's own numbers and only where nothing holds them down: the cars' calls of the
+// view and the mirror and the track's `lod` block. The reflection pass (`lodEnv`, 128 pixels a side) and the shadow pass
+// keep the game's detail. Which of the two blocks a call of the push used: K * T is the block's `base`, and lodEnv's is
+// written a 1024th larger around the call, which changes nothing anyone could see.
 #include <atomic>
 #include <mutex>
 #include <math.h>
@@ -385,6 +392,7 @@ std::atomic<bool> s_gov_no_car_shadow{false};   // the cars left out of the shad
 std::atomic<bool> s_gov_near{false};         // the shadow call asks gt5_carshadow.cpp (its count: gt5_carshadow_gov_near)
 std::atomic<bool> s_gov_rough{false};        // [rough] the cars' roughest models in the shadow pass
 std::atomic<float> s_gov_world{0.0f};        // [heavy] the track's own detail factor (as PS3_WORLD_DETAIL / 100)
+std::atomic<float> s_extra{1.0f};             // [extra] 1 = the game's distance, up to 2
 std::atomic<unsigned> s_gov_draws{0};        // car render calls, normal and with wheels, outermost: the governor's load
 // [bspec-light] "Watching B-Spec"'s caps (gt5_bspeclight.cpp, GT5_BSPEC_LIGHT: while a race nobody drives is on the
 // screen), apart from automatic detail's so neither one undoes the other: the lowest of the player's, the governor's
@@ -504,6 +512,7 @@ void car_render(int i, ppu_context* ctx)
     // return), so not running it is all there is to do.
     if (s_skip[i]) return;
     float m = s_mult;                          // the menu can change it on another thread
+    const float own = m;
     bool gov_near = false;
     if (s_gov_on.load(std::memory_order_relaxed)) {   // [gov] automatic detail's caps: the lower detail of the two
         if (i == 2) {
@@ -520,6 +529,7 @@ void car_render(int i, ppu_context* ctx)
         const float l = s_lt_car.load(std::memory_order_relaxed);
         if (l > 0.0f && l < m) m = l;
     }
+    if (i <= 1 && m == own) m *= s_extra.load(std::memory_order_relaxed);   // [extra] not in shadows and reflections
     // [near] This car left out of this shadow layer: gt5_carshadow.cpp ranks the cars by their distance to the
     // camera once a frame, so every layer of a frame gets the same answer. Same early return as PS3_CAR_NO_SHADOW.
     const bool near_ask = i == 2 && (s_near_on || gov_near);
@@ -647,6 +657,12 @@ void world_probe_note(const Slot& s, uint32_t param, float k_after)
             s_light_sc ? (int)rd32(param + s_light_sc) : -1, k_after);
 }
 
+// [extra] Whether the push that left these two words took the view's block (`lod`), whose base is given.
+bool extra_took_view(float k, float t, float base_view)
+{
+    return base_view > 0.0f && fabsf(k * t / base_view - 1.0f) < 1.0f / 4096.0f;
+}
+
 void env_push(int i, ppu_context* ctx)
 {
     const Slot& s = s_slot[i];
@@ -671,6 +687,8 @@ void env_push(int i, ppu_context* ctx)
         const int ll = s_lt_layers.load(std::memory_order_relaxed);
         if (ll >= 1 && (casc < 0 || ll < casc)) casc = ll;
     }
+    float extra = m == s_world_mult && s_k && s_t ? s_extra.load(std::memory_order_relaxed) : 1.0f;   // [extra]
+    float base_view = 0.0f, base_env = 0.0f;
     Saved sv;
     sv.n = 0;
     uint32_t param = 0;
@@ -679,11 +697,16 @@ void env_push(int i, ppu_context* ctx)
     if (param && !(param + s_lod + 0x40 < 0xF0000000u && plausible(rdf(param + s_lod)) && plausible(rdf(param + s_lod + 0x1C))))
         param = 0;
     if (s_world_probe) world_probe_note(s, param, s_k ? rdf(s_k) : 0.0f);
+    if (param && extra != 1.0f) {
+        base_view = rdf(param + s_lod + 4);
+        base_env = rdf(param + s_lod + 0x1C + 4);
+        if (!plausible(base_view) || !plausible(base_env)) extra = 1.0f;
+    }
     if (param) {
-        if (m != 1.0f) {
-            set32(sv, param + s_lod, fbits(rdf(param + s_lod) / m));
-            set32(sv, param + s_lod + 0x1C, fbits(rdf(param + s_lod + 0x1C) / m));
-        }
+        if (m * extra != 1.0f) set32(sv, param + s_lod, fbits(rdf(param + s_lod) / (m * extra)));
+        if (m != 1.0f) set32(sv, param + s_lod + 0x1C, fbits(rdf(param + s_lod + 0x1C) / m));
+        if (extra != 1.0f)     // [extra] so that K * T says which block the call took
+            set32(sv, param + s_lod + 0x1C + 4, fbits(base_env * (1.0f + 1.0f / 1024.0f)));
         if (rough) {
             set8(sv, param + s_lod + 0x18, 1);
             set8(sv, param + s_lod + 0x1C + 0x18, 1);
@@ -742,7 +765,11 @@ void env_push(int i, ppu_context* ctx)
     if (sv.n) restore(sv);
     // For the cars: what the K word holds now, and the track's factor that is in it.
     if (s_k) {
-        if (param && m != 1.0f) { s_world_used = m; s_world_k = rdf(s_k); }
+        if (extra != 1.0f && param) {
+            const float used = extra_took_view(rdf(s_k), rdf(s_t), base_view) ? m * extra : m;
+            s_world_used = used;
+            s_world_k = used != 1.0f ? rdf(s_k) : 0.0f;
+        } else if (param && m != 1.0f) { s_world_used = m; s_world_k = rdf(s_k); }
         else s_world_k = 0.0f;
     }
 }
@@ -1451,6 +1478,17 @@ extern "C" void gt5_carlod_gov_caps(float car, float shadow_car, float shadow_di
 extern "C" void gt5_carlod_gov_world(float f)
 {
     s_gov_world.store(f > 0.0f && f < 1.0f ? (f < 0.1f ? 0.1f : f) : 0.0f, std::memory_order_relaxed);
+}
+
+// [extra] gt5_extradetail.cpp, at the refresh: how much farther out than the player's setting the detailed models go
+// (1..2). 0: the cars' or the track's level words aren't found here, nothing can be raised.
+extern "C" int gt5_carlod_extra(float factor)
+{
+    if (!gt5_world_detail_found()) return 0;
+    if (!(factor > 1.0f)) factor = 1.0f;
+    else wrap_for_caps("extra detail");
+    s_extra.store(factor > 2.0f ? 2.0f : factor, std::memory_order_relaxed);
+    return 1;
 }
 
 // [gov] The cars' render calls so far (normal and with wheels, outermost; counted only while the caps are read).

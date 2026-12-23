@@ -5,6 +5,8 @@
 struct gt5_owncore_thread {
     unsigned long tid;
     const char* kind;     // as in the [threads] line
+    double used;          // % of a core in the period
+    bool sound;           // the sound's job thread ("spurs jc"): it stays where the runtime put it
 };
 // gt5_threadstats.cpp, once a period: every thread of the game, how much of a core the drawing thread used (100 = one),
 // how long the period was.

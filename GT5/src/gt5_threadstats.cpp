@@ -36,11 +36,14 @@
 
 #include "gt5_busy.h"
 #include "gt5_owncore.h"
+#include "gt5_squeeze.h"
 
 extern "C" void ps3_on_loaded(void (*fn)(void));
 extern "C" volatile unsigned long g_gcm_drain_tid;   // cellGcmSys.c: the thread that last walked the FIFO
 
 extern "C" uint8_t* vm_base;
+extern "C" void (*g_gt5_busiest)(double);
+void (*g_gt5_busiest)(double) = nullptr;   // told each period's busiest thread, 100 = one processor (gt5_extradetail.cpp)
 
 namespace {
 
@@ -129,9 +132,9 @@ void note_busy(const char* name, const char* kind, unsigned long tid, double v)
 gt5_owncore_thread s_all[kMaxThreads];
 int s_nall;
 double s_walker;
-void note_all(const char* kind, unsigned long tid, double v)
+void note_all(const char* kind, const char* name, unsigned long tid, double v)
 {
-    if (s_nall < kMaxThreads) s_all[s_nall++] = gt5_owncore_thread{tid, kind};
+    if (s_nall < kMaxThreads) s_all[s_nall++] = gt5_owncore_thread{tid, kind, v, strncmp(name, "spurs jc", 8) == 0};
     if (tid == g_gcm_drain_tid) s_walker = v;
 }
 
@@ -275,7 +278,7 @@ DWORD WINAPI stats_thread(LPVOID arg)
                 const char* label = kind_of(t.tid, t.h, get_desc, name);
                 if (v > top.v && strncmp(name, "ppu ", 4) == 0) { memcpy(top.name, name, sizeof name); top.v = v; }
                 note_busy(name, label, (unsigned long)t.tid, v);
-                note_all(label, (unsigned long)t.tid, v);
+                note_all(label, name, (unsigned long)t.tid, v);
                 add(sums, &nsums, label, v, wall_100ns > 0.0 ? 100.0 * (double)dsys / wall_100ns : 0.0);
                 whole += v;
                 if (v > busiest) {
@@ -298,12 +301,19 @@ DWORD WINAPI stats_thread(LPVOID arg)
         period_start = ft64(now_ft);
 
         if (!first) {
+            if (void (*const tell)(double) = g_gt5_busiest) tell(busiest);
             print_line(sums, nsums, whole, (unsigned long)(period_ms / 1000), (unsigned long)cores, busiest_label, busiest, top);
             gt5_owncore_period(s_all, s_nall, s_walker, wall_100ns * 1e-7);
+            gt5_squeeze_threads(s_all, s_nall);
             gt5_busy_period(s_busy, s_nbusy, whole, (unsigned long)cores,
                             (double)(t_now.QuadPart - t_begin.QuadPart) / (double)freq.QuadPart);
         }
-        Sleep(period_ms);
+        for (DWORD left = period_ms; left;) {   // [parked] looks every second
+            const DWORD ms = left < 1500 ? left : 1000;
+            Sleep(ms);
+            left -= ms;
+            gt5_squeeze_second();
+        }
     }
     return 0;
 }
@@ -511,7 +521,7 @@ void* stats_thread(void* arg)
             const char* label = kind_of((unsigned long)tid, name);
             if (v > top.v && strncmp(name, "ppu ", 4) == 0) { memcpy(top.name, name, sizeof name); top.v = v; }
             note_busy(name, label, (unsigned long)tid, v);
-            note_all(label, (unsigned long)tid, v);
+            note_all(label, name, (unsigned long)tid, v);
             add(sums, &nsums, label, v, wall > 0.0 ? 100.0 * (double)dsys / ticks / wall : 0.0, wall > 0.0 ? (double)dq * 1e-7 / wall : 0.0);
             whole += v;
             if (v > busiest) {
@@ -526,6 +536,7 @@ void* stats_thread(void* arg)
         }
         const double up = now_s() - t_begin;
         if (!first) {
+            if (void (*const tell)(double) = g_gt5_busiest) tell(busiest);
             print_line(sums, nsums, whole, (unsigned long)seconds, (unsigned long)cores, busiest_label, busiest, top);
             chip_line();
             gt5_owncore_period(s_all, s_nall, s_walker, wall);

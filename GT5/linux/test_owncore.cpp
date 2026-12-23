@@ -138,7 +138,7 @@ int main()
     const uint64_t all = mask_of(tid[2]);
     g_gcm_drain_tid = tid[0];
     set_env("GT5_OWN_CORE", "1");
-    const gt5_owncore_thread list[3] = {{tid[0], "rsx walker"}, {tid[1], "spu jobs"}, {tid[2], "other"}};
+    const gt5_owncore_thread list[3] = {{tid[0], "rsx walker", 90.0, false}, {tid[1], "spu jobs", 90.0, false}, {tid[2], "other", 90.0, false}};
     gt5_owncore_period(list, 3, 90.0, 5.0);
     s_flips += 200;
     gt5_owncore_period(list, 3, 90.0, 5.0);

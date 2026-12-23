@@ -73,6 +73,8 @@ No rain or dirt on glass	Scheiben ohne Regen und Schmutz
 Scenery	Umgebung
 Track detail	Streckendetails
 Detail distance	Detailentfernung
+Automatic	Automatisch
+Automatic goes farther while the PC has room.	Automatisch reicht weiter, solange der PC Reserven hat.
 Draw distance	Sichtweite
 No effect on most tracks.	Auf den meisten Strecken ohne Wirkung.
 Simplest models	Einfachste Modelle
@@ -353,6 +355,9 @@ Still too slow: a lower resolution (Display page).	Immer noch zu langsam: eine n
 The game ran on {0}. Windows Settings > Display > Graphics can give gt5.exe the faster card.	Das Spiel lief auf {0}. Unter Windows-Einstellungen > Bildschirm > Grafik kannst du gt5.exe die schnellere Karte zuweisen.
 60 fps	60 fps
 30 fps	30 fps
+Match the screen	Wie der Bildschirm
+No limit	Keine Grenze
+Above 60: races and replays, not with frame generation.	Über 60: Rennen und Wiederholungen, nicht mit Frame-Generierung.
 Frame generation	Frame-Generierung
 Multiplier	Multiplikator
 Only in replays	Nur in Wiederholungen

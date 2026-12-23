@@ -59,7 +59,12 @@ counts printed show it): the statements above, the table entry form, `spu_link(0
 `spu_drain_call(ctx, 0x...)`, `#include "spu_recomp.h"`, and `SPU_SV void gt5_<image>_spu_func_<ADDR>_sv(`
 (each table entry's code, called by that name).
 
-A loop that clears memory a word at a time (transform_fill_loops) is done at once but for its last pass.
+Loops whose lifted code does far more than their result needs, found by their text wherever they stand (an image of any
+game version), done in a short way and left to the lifted code for the last pass or where something is not as expected:
+filling memory a word at a time (transform_fill_loops), 64-bit divisions a bit at a time (transform_divisions), a run of
+4-byte PUTs one by one (transform_put_words), words written into quadwords (transform_word_loops). A loop that is not
+found stays as it is; the line printed for the image says how many were. And most labels lose their test for a pending
+interrupt (transform_irq_tests): every loop still has one.
 
 --dead-stores (GT5_SPU_DEAD_STORES, on in the build) leaves out register stores nothing reads. Lifted code keeps
 registers in C locals and stores every changed one to ctx->gpr[] wherever it leaves a function: a jump to the next
@@ -126,6 +131,29 @@ FILL_LOOP = re.compile(
     r"        (?P=i) = spu_ai\((?P=i), 4\);\r?\n"
     r"        (?P<c>r\d+) = spu_ceq\((?P=i), (?P<e>r\d+)\);\r?\n"
     r"        if \(spu_w0\((?P=c)\) == 0\) \{ goto loc_(?P=at); \}\r?\n)")
+# A loop that writes one word over and over at a place whose address lies in the local store itself: load the address, write,
+# store the address 4 on, until a count is reached.
+_LQ = r"spu_ls_lq(?:_fwd)?\(ctx, _ls, _rd, "
+_N = r"\r?\n"
+PAD_LOOP = re.compile(
+    r"(?P<head>\nloc_(?P<at>[0-9A-F]{8}):" + _N + r"(?:        _fa = 1u;" + _N + r")?(?:        if \(SPU_IRQ_PENDING\(ctx\)\) \{[^\n]*\}" + _N + r")?)"
+    r"(?P<body>        (?P<q0>r\d+) = spu_ls_lq\(ctx, _ls, _rd, (?P<cell>0x[0-9A-F]+)\);" + _N +
+    r"(?:        /\* branch hint \(ignored\) \*/;" + _N + r")?"
+    r"        (?P<a>r\d+) = spu_rotqbyi\((?P=q0), 8\);" + _N +
+    r"        (?P<a4>r\d+) = spu_ai\((?P=a), 4\);" + _N +
+    r"        (?P<q1>r\d+) = " + _LQ + r"spu_w0\((?P=a)\) \+ 0x0(?:, _fa, _fv)?\);" + _N +
+    r"        (?P<ia>_ia\d+) = spu_w0\((?P=a)\) \+ \(uint32_t\)\(0\); (?P<m>r\d+) = spu_cwd\((?P=a), 0\);" + _N +
+    r"        (?P<t>r\d+) = spu_insw\((?P=q1), (?P<v>r\d+), (?P=ia)\);" + _N +
+    r"        spu_ls_sq\(ctx, _ls, _wd, spu_w0\((?P=a)\) \+ 0x0, (?P=t)\);[^\n]*\n"
+    r"        (?P<q2>r\d+) = " + _LQ + r"spu_w0\((?P<p>r\d+)\) \+ 0x0(?:, _fa, _fv)?\);" + _N +
+    r"        (?P<u>r\d+) = spu_shufb\((?P=a4), (?P=q2), (?P<k>r\d+)\);" + _N +
+    r"        spu_ls_sq\(ctx, _ls, _wd, spu_w0\((?P=p)\) \+ 0x0, (?P=u)\);[^\n]*\n"
+    r"(?:        (?:ctx->gpr\[\d+\] = r\d+; ?)+" + _N + r")?"
+    r"loc_[0-9A-F]{8}:" + _N + r"(?:        _fa = 1u;" + _N + r")?(?:        if \(SPU_IRQ_PENDING\(ctx\)\) \{[^\n]*\}" + _N + r")?"
+    r"        (?P<c>r\d+) = spu_clgt\((?P<e>r\d+), (?P<i>r\d+)\);" + _N +
+    r"        (?:r1 = ctx->gpr\[1\]; )?(?:_ia\d+ = spu_w0\(r1\) \+ \(uint32_t\)\(8\); )?(?P=k) = spu_cwd\(r1, 8\);" + _N +
+    r"        (?P=i) = spu_ai\((?P=i), 4\);" + _N +
+    r"        if \(spu_w0\((?P=c)\) != 0\) \{ (?:r\d+ = ctx->gpr\[\d+\]; )*goto loc_(?P=at); \}" + _N + r")")
 FILL_HELPER = """/* spu_native_patch.py: every pass but the last of a loop that writes the word v from i + b on, 4 bytes a pass, until i is
  * e. The index comes back as it is before the last pass, which the loop does itself: it sets every register the loop leaves. */
 static inline u128 gt5_fill_words(uint8_t* ls, u128 i, u128 b, u128 v, u128 e)
@@ -139,26 +167,622 @@ static inline u128 gt5_fill_words(uint8_t* ls, u128 i, u128 b, u128 v, u128 e)
     for (uint32_t k = 0; k < d - 4u; k += 4u) memcpy(ls + a + k, &w, 4);
     return spu_ai(i, (int)(d - 4u));
 }
+/* ... and of a loop that writes the word v where the third word of the quadword at `cell` points, moves that pointer 4 on,
+ * and goes round again while e is above i (which is one pass ahead). p, k: the loop's own way to that word. */
+static inline u128 gt5_fill_pad(uint8_t* ls, uint32_t cell, u128 i, u128 e, u128 v, u128 p, u128 k)
+{
+    const uint32_t n = spu_w0(e) > spu_w0(i) ? (spu_w0(e) - spu_w0(i) + 3u) & ~3u : 0;
+    if (n < 12u || n >= SPU_LS_SIZE || ((spu_w0(p) ^ cell) & (SPU_LS_MASK & ~15u)) || (g_spu_ls_rdiag | g_spu_ls_wdiag)) return i;
+    if (k._u32[0] != 0x10111213u || k._u32[1] != 0x14151617u || k._u32[2] != 0x00010203u || k._u32[3] != 0x1C1D1E1Fu) return i;
+    uint8_t* const at = ls + (cell & (SPU_LS_MASK & ~15u)) + 8;
+    uint32_t a, w = spu_w0(v);
+    memcpy(&a, at, 4);
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    a = __builtin_bswap32(a); w = __builtin_bswap32(w);
+#endif
+    cell &= SPU_LS_MASK & ~15u;
+    if ((a & 3u) || a >= SPU_LS_SIZE || n > SPU_LS_SIZE - a || (a < cell + 16u && cell < a + n)) return i;
+    for (uint32_t j = 0; j < n; j += 4u) memcpy(ls + a + j, &w, 4);
+    a += n;
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    a = __builtin_bswap32(a);
+#endif
+    memcpy(at, &a, 4);
+    return spu_ai(i, (int)n);
+}
 """
 
 
 def transform_fill_loops(text):
     """The car job w018CAD00 clears its block of 1280 bytes a word at a time, each pass waiting for the quadword the pass
     before stored: 4 % of a job. All passes but the last are done at once (gt5_fill_words); the interrupt check stays in
-    front of them. Every register but the index is set anew by each pass, so the last one leaves them all as they were."""
+    front of them. Every register but the index is set anew by each pass, so the last one leaves them all as they were.
+    The model job w01695680 (and its other versions) fills its command list up to the next 128 bytes in front of each part
+    the same way, reading and writing back the list's end for every word: 4.5 % of a job (gt5_fill_pad)."""
     def go(m):
         g = m.groupdict()
         if len({g["q"], g["m"], g["t"], g["c"], g["i"]}) != 5 or {g["b"], g["v"], g["e"]} & {g["q"], g["m"], g["t"], g["c"], g["i"]}:
             return m.group(0)                                    # what the loop needs again must not be what it writes
         nl = "\r\n" if "\r\n" in g["head"] else "\n"
         return f"{g['head']}        {g['i']} = gt5_fill_words(_ls, {g['i']}, {g['b']}, {g['v']}, {g['e']});{nl}{g['body']}"
-    new = FILL_LOOP.sub(go, text)
-    n = new.count(" = gt5_fill_words(_ls, ")
+    def pad(m):
+        g = m.groupdict()
+        made = [g[x] for x in ("q0", "a", "a4", "q1", "m", "t", "q2", "u", "c", "k", "i")]
+        if len(set(made)) != len(made) or {g["v"], g["p"], g["e"], "r1"} & set(made):
+            return m.group(0)
+        nl = "\r\n" if "\r\n" in g["head"] else "\n"
+        return (f"{g['head']}        {g['i']} = gt5_fill_pad(_ls, {g['cell']}u, {g['i']}, {g['e']}, {g['v']}, {g['p']}, {g['k']});{nl}"
+                f"{g['body']}")
+    new = PAD_LOOP.sub(pad, FILL_LOOP.sub(go, text))
+    n = new.count(" = gt5_fill_words(_ls, ") + new.count(" = gt5_fill_pad(_ls, ")
     first = re.search(r"^SPU_SV void gt5_", new, re.M)          # behind the includes
     if not n or not first:
         return text, 0
     helper = "#include <string.h>\n" + FILL_HELPER
     return new[:first.start()] + (helper.replace("\n", "\r\n") if "\r\n" in new else helper) + new[first.start():], n
+
+
+# A line of a loop: the lift's comments for nop and branch hints may stand between any two.
+_J = r"(?:        /\* [^*\n]* \*/;\r?\n)*"
+_DEAD = r"(?:r\d+ = ctx->gpr\[\d+\]; (?:_u\d+ = r\d+; )?)?"        # a register loaded that the statement behind it sets
+_U = r"(?: _u\d+ = [^;\n]*;)?"                                       # the lift's second copy of a float register
+_IRQ = r"(?:        if \(SPU_IRQ_PENDING\(ctx\)\) \{[^\n]*\}\r?\n)?"
+
+
+def _loop(at, *lines):
+    """the pattern of a label (its address as the group `at`) and the lines behind it; `lines[0]` gets the group `body`"""
+    return re.compile(r"(?P<head>\nloc_(?P<at>[0-9A-F]{8}):" + _N + r"(?:        _fa = 1u;" + _N + ")?" + _IRQ + r")(?P<body>" + _J
+                      + "".join(x if x.startswith(r"loc_") else "        " + x + _N + _J for x in lines) + ")")
+
+
+def _add_helper(text, helper):
+    """the C text in front of the image's first function (behind the includes), or None"""
+    first = re.search(r"^SPU_SV void gt5_", text, re.M)
+    if not first:
+        return None
+    return text[:first.start()] + (helper.replace("\n", "\r\n") if "\r\n" in text else helper) + text[first.start():]
+
+
+# GCC's 64-bit unsigned division (__udivdi3): a bit of the quotient a pass, 61 passes for a small divisor and quotient.
+DIV_LOOP = _loop(
+    "at",
+    r"(?P<gt>r\d+) = spu_clgt\((?P<d>r\d+), (?P<n>r\d+)\);",
+    r"(?P<eq>r\d+) = spu_ceq\((?P=d), (?P=n)\);",
+    r"(?P<sx>r\d+) = spu_xswd\((?P=gt)\);",
+    r"(?P<c>r\d+) = spu_selb\((?P=gt), (?P=sx), (?P=eq)\);(?:" + _N + _J + r"        (?:ctx->gpr\[\d+\] = r\d+; ?)+)?",
+    r"loc_[0-9A-F]{8}:" + _N + r"(?:        _fa = 1u;" + _N + ")?" + _IRQ + _J,
+    r"(?P<bg>r\d+) = spu_bg\((?P=d), (?P=n)\);",
+    r"(?P<mk>r\d+) = spu_ls_lq\(ctx, _ls, _rd, (?P<at2>0x[0-9A-F]+)\);",
+    r"(?P<z>r\d+) = spu_ceqi\((?P=c), 0\);",
+    r"(?P<k>r\d+) = spu_ai\((?P=k), 1\);" + _U,
+    _DEAD + r"(?P<or>r\d+) = spu_or\((?P<q>r\d+), (?P<b>r\d+)\);" + _U,
+    r"(?P<m>r\d+) = spu_fsm\((?P=z)\);",
+    r"(?P<end>r\d+) = spu_ceqi\((?P=k), 61\);",
+    r"(?P=b) = spu_rotqmbii\((?P=b), -1\);" + _U,
+    _DEAD + r"(?P<sh>r\d+) = spu_shufb\((?P=bg), (?P=bg), (?P=mk)\);" + _U,
+    r"(?P=q) = spu_selb\((?P=q), (?P=or), (?P=m)\);" + _U,
+    r"(?P=sh) = spu_sfx\((?P=d), (?P=n), (?P=sh)\);" + _U,
+    _DEAD + r"(?P<r>r\d+) = spu_selb\((?P=n), (?P=sh), (?P=m)\);" + _U,
+    r"(?P<sw>r\d+) = spu_rotqbyi\((?P=r), 8\);" + _U,
+    r"(?P<hi>r\d+) = spu_shlqbyi\((?P=sw), 8\);" + _U,
+    r"(?P=n) = spu_shlqbii\((?P=hi), 1\);" + _U,
+    r"if \(spu_w0\((?P=end)\) == 0\) \{ (?:r\d+ = ctx->gpr\[\d+\]; )*goto loc_(?P=at); \}")
+DIV_HELPER = """/* spu_native_patch.py: all passes but the last two of a 64-bit division a bit at a time: the remainder's part in *n, the pass in
+ * *k, the quotient's bit in *b and the quotient in *q as they are before the 60th pass. The loop does two itself: a pass leaves
+ * registers of the one before it in the context. borrow: the loop's own constant for the borrow of the low word. */
+static inline __attribute__((always_inline)) void gt5_div_passes(u128 d, u128* n, u128* k, u128* b, u128* q, u128 borrow)
+{
+    const uint32_t did = spu_w0(*k);
+    if (did >= 57u || borrow._u32[0] != 0x04050607u || borrow._u32[1] != 0xC0C0C0C0u) return;
+    const uint64_t dv = ((uint64_t)d._u32[0] << 32) | d._u32[1];
+    uint64_t r = ((uint64_t)n->_u32[0] << 32) | n->_u32[1], q0 = 0, q1 = 0;
+    uint64_t b0 = ((uint64_t)b->_u32[0] << 32) | b->_u32[1], b1 = ((uint64_t)b->_u32[2] << 32) | b->_u32[3];
+    for (uint32_t i = did; i < 59u; i++) {
+        const uint64_t m = 0u - (uint64_t)(r >= dv);
+        q0 |= b0 & m; q1 |= b1 & m;
+        r = (r - (dv & m)) << 1;
+        b1 = (b1 >> 1) | (b0 << 63); b0 >>= 1;
+    }
+    n->_u32[0] = (uint32_t)(r >> 32); n->_u32[1] = (uint32_t)r; n->_u32[2] = 0; n->_u32[3] = 0;
+    b->_u32[0] = (uint32_t)(b0 >> 32); b->_u32[1] = (uint32_t)b0; b->_u32[2] = (uint32_t)(b1 >> 32); b->_u32[3] = (uint32_t)b1;
+    q->_u32[0] |= (uint32_t)(q0 >> 32); q->_u32[1] |= (uint32_t)q0; q->_u32[2] |= (uint32_t)(q1 >> 32); q->_u32[3] |= (uint32_t)q1;
+    *k = spu_ai(*k, (int)(59u - did));
+}
+"""
+
+
+def transform_divisions(text):
+    """The clean-up job w01642000 (2.01 on: w017AD080) divides 18 times a job by GCC's 64-bit routine, 61 passes each: 9 % of
+    a job. All passes but the last two are done in two host registers; those set every other register the loop leaves."""
+    n = 0
+
+    def go(m):
+        nonlocal n
+        g = m.groupdict()
+        made = [g[x] for x in ("gt", "eq", "sx", "c", "bg", "mk", "z", "k", "or", "q", "b", "m", "end", "sh", "r", "sw", "hi", "n")]
+        if len(set(made)) != len(made) or g["d"] in made:
+            return m.group(0)
+        n += 1
+        nl = "\r\n" if "\r\n" in g["head"] else "\n"
+        return (f"{g['head']}        gt5_div_passes({g['d']}, &{g['n']}, &{g['k']}, &{g['b']}, &{g['q']}, "
+                f"spu_ls_lq(ctx, _ls, _rd, {g['at2']}));{nl}{g['body']}")
+    new = DIV_LOOP.sub(go, text)
+    new = _add_helper(new, DIV_HELPER) if n else None
+    return (new, n) if new else (text, 0)
+
+
+# A loop that takes a word from local store to main memory by a PUT of its own a pass, waiting for each: first as a loop of one
+# function, then as the lift's functions for the same addresses, which jump to each other (a job gets there when the call in
+# front of the loop came back another way).
+_PUT_PASS = [
+    _DEAD + r"(?P<low>r\d+) = spu_andi\((?P<ea>r\d+), 15\);",
+    _DEAD + r"(?P<w>r\d+) = spu_ls_lq\(ctx, _ls, _rd, spu_w0\((?P<src>r\d+)\) \+ 0x0\);",
+    r"r4 = spu_ori\((?P=ea), 0\);" + _U,
+    r"(?P=ea) = spu_ai\((?P=ea), 4\);(?P<uea> _u\d+ = r\d+;)?",
+    _DEAD + r"r3 = spu_a\((?P<buf>r\d+), (?P=low)\);" + _U,
+    r"r5 = spu_il\(4\);" + _U,
+    r"r6 = spu_il\(\d+\);" + _U,
+    r"r7 = spu_il\(32\);" + _U,
+    r"(?P<v>r\d+) = spu_rotqby\((?P=w), (?P=src)\);",
+    r"(?P=src) = spu_ai\((?P=src), 4\);(?P<usrc> _u\d+ = r\d+;)?",
+    _DEAD + r"(?P<s>r\d+) = spu_shufb\((?P=v), (?P=v), (?P<pat>r\d+)\);",
+    _DEAD + r"spu_ls_sq\(ctx, _ls, _wd, spu_w0\(r1\) \+ (?P<off>0x[0-9A-F]+), (?P=s)\);",
+    r"(?P<call>r0 = spu_link\((?P<ret>0x[0-9A-F]+)\); )(?:ctx->gpr\[\d+\] = r\d+; )+\{ int32_t _si = \(int32_t\)ctx->image_id; "
+    r"ctx->host_depth\+\+; (?P<fn>gt5_\w+_spu_func_[0-9A-F]{8}_sv)\(ctx\); spu_drain_call\(ctx, (?P=ret)\); ctx->host_depth--; "
+    r"spu_img_restore\(ctx, _si\); \} ?"]
+PUT_LOOP = _loop(
+    "at", *_PUT_PASS,
+    r"loc_[0-9A-F]{8}:" + _N + _IRQ + _J,
+    _DEAD + _DEAD + r"(?P<c>r\d+) = spu_ceq\((?P<e>r\d+), (?P=ea)\);",
+    r"if \(spu_w0\((?P=c)\) == 0\) \{ (?:r\d+ = ctx->gpr\[\d+\]; (?:_u\d+ = r\d+; )?)*goto loc_(?P=at); \}")
+_DECLS = r"(?:        (?:uint8_t\* const _ls|\(void\)_ls|u128 r\d)[^\n]*\n)+"
+PUT_LOOP_SPLIT = re.compile(
+    r"(?P<head>\nSPU_SV void (?P<me>gt5_\w+_spu_func_[0-9A-F]{8})_sv\(spu_context\* ctx\) \{" + _N + _DECLS + r")(?P<body>" + _J
+    + "".join("        " + x + _N + _J for x in _PUT_PASS) + r"        \{ SPU_DIRECT_SV\(ctx, (?P=ret), (?P<next>gt5_\w+_spu_func_[0-9A-F]{8})\); \}" + _N + r"\})")
+_PUT_TEST = (r"\nSPU_SV void %s_sv\(spu_context\* ctx\) \{" + _N + _DECLS + "        " + _DEAD + _DEAD + r"(?P<c>r\d+) = spu_ceq\((?P<e>r\d+), %s\);" + _N
+             + r"        if \(spu_w0\((?P=c)\) == 0\) \{ (?:ctx->gpr\[\d+\] = r\d+; )*SPU_DIRECT_SV\(ctx, 0x[0-9A-F]+, %s\); \}")
+PUT_HELPER = """/* spu_native_patch.py: a loop that PUTs the words from src on to main memory from ea on, one by one through the quadword at
+ * r1 + off, until ea is `end`: how many bytes all passes but the last take, done at once here (0: none were). */
+extern uint32_t spu_mfc_put_words(spu_context* ctx, uint32_t lsa, uint32_t ea, uint32_t size);     /* runtime, spu_channels.c */
+static inline uint32_t gt5_put_words(spu_context* ctx, u128 ea, u128 end, u128 src, u128 buf, u128 pat, uint32_t slot)
+{
+    const uint32_t n = spu_w0(end) - spu_w0(ea) - 4u, s = spu_w0(src), at = slot & (SPU_LS_MASK & ~15u);
+    if (n - 16u > 0x8000u || (n & 3u) || (s & 3u) || (spu_w0(ea) & 3u) || spu_w0(buf) != slot || (slot & 15u)) return 0;
+    if (s >= SPU_LS_SIZE || n + 4u > SPU_LS_SIZE - s || (at < s + n + 4u && s < at + 16u) || (g_spu_ls_rdiag | g_spu_ls_wdiag)) return 0;
+    if (pat._u32[0] != 0x00010203u || pat._u32[1] != 0x00010203u || pat._u32[2] != 0x00010203u || pat._u32[3] != 0x00010203u) return 0;
+    return spu_mfc_put_words(ctx, s, spu_w0(ea), n);
+}
+"""
+_PUT_WAIT = ["LSA r3", "EAL r4", "Size r5", "TagID r9", "Cmd r7", "WrTagMask r8", "WrTagUpdate r2"]
+
+
+def _is_put_wait(text, name):
+    """is this function the SDK's "transfer and wait": r3 lsa, r4 ea, r5 size, r6 tag, r7 command, interrupts off meanwhile?"""
+    i = text.find(f"SPU_SV void {name}(spu_context* ctx) {{")
+    if i < 0:
+        return False
+    t = text[i:text.find("\n}", i)]
+    t = re.sub(r"        if \(SPU_IRQ_PENDING\(ctx\)\) \{[^\n]*\}|/\*.*?\*/;?|ctx->gpr\[\d+\] = (?:spu_opq\(r\d+\)|r\d+);", "", t)
+    t = t[:t.find("SPU_RET(ctx);")]
+    sets = re.findall(r"\b(r\d+) = ([^;]*);", re.sub(r"\b(r\d+) = ctx->gpr\[\d+\];", "", t))
+    return (re.findall(r"spu_wrch\(ctx, MFC_(\w+), (r\d+)\)", t) == [tuple(x.split()) for x in _PUT_WAIT]
+            and [a for a, _ in sets] == ["r2", "r2", "r10", "r2", "r9", "r8", "r3"]
+            and [b for _, b in sets][1:] == ["spu_ai(r2, 8)", "spu_il(1)", "spu_il(2)", "spu_ori(r6, 0)", "spu_shl(r10, r6)",
+                                             "spu_rdch(ctx, MFC_RdTagStat)"]
+            and not re.search(r"spu_ls_[ls]q", t) and "if (" not in t and "SPU_DIRECT" not in t and "(ctx);" not in t
+            and t.count("int_enable = 0") == 1 and t.rstrip().endswith("ctx->int_enable = 1;"))
+
+
+def transform_put_words(text):
+    """The clean-up job w01642000 (2.01 on: w017AD080) copies a block of 4 KB to main memory with a thousand PUTs of four bytes,
+    each through a stack slot and each waited for: 30 % of a job. All passes but the last are one copy (spu_mfc_put_words in the
+    runtime, which leaves anything a PUT of the short path would leave to the long one); the last one sets every register, the
+    slot and the channels as the loop leaves them."""
+    n = 0
+    waits = {}
+
+    def fits(g, test):
+        made = [g[x] for x in ("low", "w", "ea", "src", "v", "s")] + [test["c"], "r0", "r3", "r4", "r5", "r6", "r7"]
+        if len(set(made)) != len(made) or {test["e"], g["buf"], g["pat"], "r1"} & (set(made) | {"r2", "r8", "r9", "r10"}):
+            return False
+        if g["fn"] not in waits:
+            waits[g["fn"]] = _is_put_wait(text, g["fn"])
+        return waits[g["fn"]]
+
+    def go(m):
+        nonlocal n
+        g = m.groupdict()
+        if "= ctx->gpr[" in g["body"][:g["body"].index(g["call"])] or not fits(g, g):
+            return m.group(0)                                    # (a register loaded inside the loop: not this form)
+        n += 1
+        nl = "\r\n" if "\r\n" in g["head"] else "\n"
+        return (f"{g['head']}        {{ const int _n = (int)gt5_put_words(ctx, {g['ea']}, {g['e']}, {g['src']}, {g['buf']}, {g['pat']}, "
+                f"spu_w0(r1) + {g['off']}); if (_n) {{ {g['ea']} = spu_ai({g['ea']}, _n);{g['uea'] or ''} "
+                f"{g['src']} = spu_ai({g['src']}, _n);{g['usrc'] or ''} }} }}{nl}{g['body']}")
+
+    def go_split(m):
+        nonlocal n
+        g = m.groupdict()
+        test = re.search(_PUT_TEST % (g["next"], g["ea"], g["me"]), text)
+        if not test or not fits(g, test.groupdict()):
+            return m.group(0)
+        n += 1
+        nl = "\r\n" if "\r\n" in g["head"] else "\n"
+        ea, src, buf, pat, e = (f"ctx->gpr[{x[1:]}]" for x in (g["ea"], g["src"], g["buf"], g["pat"], test["e"]))
+        return (f"{g['head']}        {{ const int _n = (int)gt5_put_words(ctx, {ea}, {e}, {src}, {buf}, {pat}, spu_w0(ctx->gpr[1]) + {g['off']}); "
+                f"if (_n) {{ {ea} = spu_ai({ea}, _n); {src} = spu_ai({src}, _n); }} }}{nl}{g['body']}")
+    new = PUT_LOOP_SPLIT.sub(go_split, PUT_LOOP.sub(go, text))
+    new = _add_helper(new, PUT_HELPER) if n else None
+    return (new, n) if new else (text, 0)
+
+
+_IRQ_LINE = "        if (SPU_IRQ_PENDING(ctx)) {"
+_SV_HEAD = re.compile(r"SPU_SV void (gt5_\w+?_spu_func_[0-9A-F]{8}\w*)\(spu_context\* ctx\) \{")
+IRQ_LATER = """/* spu_native_patch.py, transform_irq_tests: a test for a pending interrupt that is left to the next one. The same operators as
+ * SPU_IRQ_PENDING's, so that clang still takes the function for the one it has branch counts of (spu_prof.txt). */
+#define SPU_IRQ_LATER(ctx) (__builtin_expect(0 != 0, 0) && (ctx)->int_enable && ((ctx)->event_status & (ctx)->event_mask))
+"""
+
+
+def transform_irq_tests(text):
+    """The lift tests for a pending interrupt at every label. An interrupt comes whenever another processor's write or the
+    clock brings it, so where exactly a straight piece of code takes it says nothing, but every label with a test is a place
+    where all changed registers have to be at hand. This leaves the test out (SPU_IRQ_LATER, never true) except
+      - at a label the function jumps back to: every loop still tests each pass (jumps from one piece of a function to the next,
+        SPU_DIRECT_SV, and the dispatcher test as before);
+      - in a function that turns interrupts on or off, all of it, and in front of a call of one that turns them off before
+        it tests, or of a function not known here: when interrupts go off, a pending one has been taken.
+    Returns the text and (the number of tests, how many were left out)."""
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = text.split(nl)
+    funcs, i = {}, 0
+    while i < len(lines):
+        m = _SV_HEAD.match(lines[i])
+        if m:
+            end = lines.index("}", i)
+            funcs[m[1]] = (i + 1, end)
+            i = end
+        i += 1
+    toggles, off = set(), set()
+    for f, (a, b) in funcs.items():
+        for x in lines[a:b]:
+            if "int_enable = " in x and "ctx->int_enable = " in x:
+                toggles.add(f)
+        if f in toggles:
+            for x in lines[a:b]:
+                if x.startswith(_IRQ_LINE):
+                    break
+                if "ctx->int_enable = 0" in x:
+                    off.add(f)
+                    break
+    n = left = 0
+    for f, (a, b) in funcs.items():
+        tests = [x for x in range(a, b) if lines[x].startswith(_IRQ_LINE)]
+        n += len(tests)
+        if f in toggles or not tests:
+            continue
+        at = {lines[x][:12]: x for x in range(a, b) if lines[x].startswith("loc_")}
+        keep = {g for x in range(a, b) for g in re.findall(r"goto (loc_[0-9A-F]{8});", lines[x]) if at.get(g, b) <= x}
+        lab = None
+        for x in range(a, b):
+            if lines[x].startswith("loc_"):
+                lab = lines[x][:12]
+            elif lab and "ctx->host_depth++" in lines[x]:
+                c = re.findall(r"ctx->host_depth\+\+; (\w+)\(ctx\);", lines[x])
+                if len(c) != lines[x].count("ctx->host_depth++") or any(y not in funcs or y in off for y in c):
+                    keep.add(lab)
+        lab = None
+        for x in range(a, b):
+            if lines[x].startswith("loc_"):
+                lab = lines[x][:12]
+            elif lab and lab not in keep and lines[x].startswith(_IRQ_LINE):
+                lines[x] = lines[x].replace("SPU_IRQ_PENDING", "SPU_IRQ_LATER", 1)
+                left += 1
+    new = _add_helper(nl.join(lines), IRQ_LATER) if left else None
+    return (new, (n, left)) if new else (text, (n, 0))
+
+
+_WL_END = re.compile(r"\n        if \(spu_w0\((?P<c>r\d+)\) (?P<op>==|!=) 0\) \{ goto (?P<at>loc_[0-9A-F]{8}); \}\r?\n")
+_WL_HEAD = re.compile(r"loc_[0-9A-F]{8}:" + _N + "(?:        _fa = 1u;" + _N + ")?" + _IRQ.replace("PENDING", "(?:PENDING|LATER)"))
+_WL_LABEL = re.compile(r"^(?:loc_[0-9A-F]{8}:|        _fa = 1u;|        if \(SPU_IRQ_(?:PENDING|LATER)\(ctx\)\) \{[^\n]*\}|        /\*[^\n]*\*/;?)$")
+_WL_STMT = re.compile(r"(?:(?P<d>(?:r|_u|_ia)\d+|_fa|_fv) = )?(?P<x>[^;{}]*);")
+_WL_NAME = re.compile(r"\b(?:r|_u|_ia|_w)\d+\b")
+_WL_CALL = re.compile(r"\b[A-Za-z_]\w*(?=\()")
+_WL_ADDR = r"spu_w0\((r\d+)\) \+ (?:spu_w0\((r\d+)\)|(-?0x[0-9A-F]+)|\(uint32_t\)\((-?\d+)\))"
+_WL_LQ = re.compile(r"spu_ls_lq(?:_fwd)?\(ctx, _ls, _rd, (" + _WL_ADDR + r")(?:, _fa, _fv)?\)")
+_WL_SQ = re.compile(r"spu_ls_sq\(ctx, _ls, _wd, (" + _WL_ADDR + r"), (r\d+)\)")
+_WL_INS = re.compile(r"spu_ins([bhwd])\((r\d+), (r\d+), (_ia\d+)\)")
+_WL_MASK = re.compile(r"spu_c([bhwd])[dx]\([^()]*\)")
+WL_HELPER = """#include <string.h>
+/* spu_native_patch.py: a word written into the quadword at q, at the place a gives (cwd, lqd, shufb, stqd), and one read
+ * the same way (lqd, rotqby), without the other three; and the loops of this image that do it. */
+static inline __attribute__((always_inline)) void gt5_wl_stw(uint8_t* ls, uint32_t q, uint32_t a, u128 v)
+{ const uint32_t w = __builtin_bswap32(v._u32[0]); memcpy(ls + ((q & (SPU_LS_MASK & ~15u)) | (a & 12u)), &w, 4); }
+static inline __attribute__((always_inline)) u128 gt5_wl_ldw(const uint8_t* ls, uint32_t q, uint32_t a)
+{ uint32_t w; memcpy(&w, ls + ((q & (SPU_LS_MASK & ~15u)) | (a & 12u)), 4); u128 r = {0}; r._u32[0] = __builtin_bswap32(w); return r; }
+"""
+
+
+class _No(Exception):
+    """a loop transform_word_loops leaves as it is, and why"""
+
+
+def _wl_body(text):
+    """the statements [name set or None, the rest] of a loop's text, or _No"""
+    out = []
+    for line in text.split("\n"):
+        line = line.rstrip("\r")
+        if not line or _WL_LABEL.match(line):
+            continue
+        p = 8
+        if line[:8].strip():
+            raise _No("a line")
+        while p < len(line):
+            m = _WL_STMT.match(line, p)
+            if not m:
+                raise _No("a statement")
+            out.append([m["d"], m["x"]])
+            p = m.end()
+            while p < len(line) and line[p] == " ":
+                p += 1
+    for d, x in out:
+        if "ctx->" in x or any(c.startswith(("spu_wrch", "spu_rdch", "spu_rchcnt", "gt5_", "SPU_")) or
+                               not c.startswith(("spu_",)) for c in _WL_CALL.findall(x) if c != "uint32_t"):
+            raise _No("a call")
+        if "&" in x and "SPU_LS_MASK" not in x or d and d.startswith("_u") and x.startswith("ctx"):
+            raise _No("a second result")
+        if "ctx" in x and not _WL_LQ.fullmatch(x) and not _WL_SQ.fullmatch(x):
+            raise _No("a use of ctx")
+    return out
+
+
+def _wl_loop(body, cond, op, name):
+    """the C function that does all passes but the last of this loop, and its call; or _No"""
+    # what a pass takes over from the one before: the last pass, which the loop itself does, must find it as it would be
+    names = [set(_WL_NAME.findall(x)) for d, x in body]
+    last = {d: k for k, (d, x) in enumerate(body) if d}
+    seen, carried = set(), []
+    for d, x in body:
+        carried += [r for r in dict.fromkeys(_WL_NAME.findall(x)) if r not in seen and r not in carried and (r in last or r.startswith("_ia"))]
+        seen.add(d)
+    if any(r.startswith("_ia") for r in carried):
+        raise _No("an address from outside")
+    # the lift's second copies of float registers: only those something reads
+    keep = [not (d or "").startswith("_u") or d in carried and last[d] == k for k, (d, x) in enumerate(body)]
+    again = True
+    while again:
+        again = False
+        for k, (d, x) in enumerate(body):
+            if not keep[k]:
+                for j in list(range(k + 1, len(body))) + list(range(k + 1)):
+                    if d in names[j] and keep[j]:
+                        keep[k] = again = True
+                        break
+                    if body[j][0] == d:
+                        break
+    body = [b for b, k in zip(body, keep) if k]
+    uses = [set(_WL_NAME.findall(x)) for d, x in body]
+    n = len(body)
+
+    def readers(k):
+        """who reads what statement k sets, in this pass or the next (n: the next pass, whoever it is there)"""
+        r, out = body[k][0], []
+        for j in list(range(k + 1, n)) + [n] + list(range(k + 1)):
+            if j == n:
+                if r in carried:
+                    out.append(n)
+                continue
+            if r in uses[j]:
+                out.append(j)
+            if body[j][0] == r:
+                return out
+        return out
+
+    def last_def(r, k):
+        """the statement whose value of r statement k reads: its number, or None (from the pass before, or outside)"""
+        for j in range(k - 1, -1, -1):
+            if body[j][0] == r:
+                return j
+        return None
+    defs = {}
+    for k, (d, x) in enumerate(body):
+        if d:
+            defs.setdefault(d, []).append(k)
+    # how many passes
+    k = last_def(cond, n)
+    if k is None:
+        raise _No("the end test")
+    m = re.fullmatch(r"spu_ceq\((r\d+), (r\d+)\)", body[k][1]) if op == "==" else None
+    step = None
+    if m:
+        for i, e in ((m[1], m[2]), (m[2], m[1])):
+            if e not in defs and len(defs.get(i, ())) == 1 and defs[i][0] < k:
+                step = re.fullmatch(r"spu_ai\(%s, (\d+)\)" % i, body[defs[i][0]][1])
+                if step:
+                    break
+        if not step:
+            raise _No("the count")
+        s = int(step[1])
+        if not s:
+            raise _No("the step")
+        args, count = [i, e], f"(spu_w0({e}) - spu_w0(*{i}))" + (f" / {s}u" if s > 1 else "")
+        guard = [f"!((spu_w0({e}) - spu_w0(*{i})) % {s}u)"] if s > 1 else []
+    else:
+        m = re.fullmatch(r"spu_ceqi\((r\d+), (\d+)\)", body[k][1]) if op == "==" else None
+        if m and len(defs.get(m[1], ())) == 1 and defs[m[1]][0] < k and body[defs[m[1]][0]][1] == f"spu_ai({m[1]}, 1)":
+            count, guard = f"{m[2]}u - spu_w0(*{m[1]})", []
+        elif op == "!=" and len(defs[cond]) == 1 and body[k][1] == f"spu_ai({cond}, -1)":
+            count, guard = f"spu_w0(*{cond})", []
+        else:
+            raise _No("the count")
+    # a word written into its quadword: the quadword loaded, the word put in, the quadword stored
+    new = [list(b) for b in body]
+    drop, words, reads = set(), 0, 0
+    aligned = set()
+
+    def multiple(r, k, deep=0):
+        """is r at statement k a multiple of 4 when the registers in `aligned` are at the start of a pass?"""
+        j = last_def(r, k)
+        if j is None:
+            if r in defs and r not in aligned:
+                aligned.add(r)
+                if not multiple(r, n, deep + 1):
+                    return False
+            aligned.add(r)
+            return True
+        x = body[j][1]
+        m = re.fullmatch(r"spu_(ai|ori)\((r\d+), (-?\d+)\)", x)
+        if m:
+            return int(m[3]) % 4 == 0 and (m[1] == "ai" or m[3] == "0") and multiple(m[2], j, deep + 1)
+        m = re.fullmatch(r"spu_il\((-?\d+)\)", x)
+        if m:
+            return int(m[1]) % 4 == 0
+        m = re.fullmatch(r"spu_a\((r\d+), (r\d+)\)", x)
+        return bool(m) and multiple(m[1], j, deep + 1) and multiple(m[2], j, deep + 1)
+    for k, (d, x) in enumerate(body):
+        m, ia = _WL_INS.fullmatch(x), None
+        if m:
+            kind, q, v, ia = m.groups()
+        else:
+            m = re.fullmatch(r"spu_shufb\((r\d+), (r\d+), (r\d+)\)", x)
+            j = last_def(m[3], k) if m else None
+            z = _WL_MASK.fullmatch(body[j][1]) if j else None
+            if not z or not body[j - 1][0] or not body[j - 1][0].startswith("_ia"):
+                continue
+            kind, v, q, ia = z[1], m[1], m[2], body[j - 1][0]
+        if kind != "w" or not d:
+            continue
+        lq = last_def(q, k)
+        rd = [j for j in readers(k) if body[j][0] != "_fv"]
+        if lq is None or len(rd) != 1 or rd[0] == n:
+            continue
+        sq = rd[0]
+        l, s = _WL_LQ.fullmatch(body[lq][1]), _WL_SQ.fullmatch(body[sq][1])
+        if not l or not s or s[6] != d or sq < k or l[1] != s[1]:
+            continue
+        if readers(lq) != [k]:
+            continue
+        a = set(_WL_NAME.findall(l[1]))
+        if any(body[j][0] in a for j in range(lq, sq)) or any(body[j][0] == ia for j in range(k, sq)):
+            continue
+        if any("spu_ls_sq" in body[j][1] for j in range(lq, sq)):
+            continue                            # (another store between might change the rest of the quadword)
+        if len(defs.get(ia, ())) != 1 or v == q:
+            continue
+        drop.add(lq)
+        new[k] = [f"_w{k}", v]
+        new[sq] = [None, f"gt5_wl_stw(_ls, {s[1]}, {ia}, _w{k})"]
+        words += 1
+    if not words:
+        raise _No("no word is written")
+    # a word read out of its quadword
+    for k, (d, x) in enumerate(body):
+        m = re.fullmatch(r"spu_rotqby\((r\d+), (r\d+)\)", x)
+        lq = last_def(m[1], k) if m and m[1] != m[2] else None
+        l = _WL_LQ.fullmatch(body[lq][1]) if lq is not None else None
+        if not l:
+            continue
+        if any(j == n or not (new[j][0] or "").startswith("_w") for j in readers(k)):
+            continue
+        if readers(lq) != [k]:
+            continue
+        a = set(_WL_NAME.findall(l[1]))
+        if any(body[j][0] in a for j in range(lq, k)) or any("spu_ls_sq" in body[j][1] for j in range(lq, k)):
+            continue
+        keep = set(aligned)
+        if not multiple(m[2], k):
+            aligned.clear(); aligned |= keep
+            continue
+        drop.add(lq)
+        new[k] = [d, f"gt5_wl_ldw(_ls, {l[1]}, spu_w0({m[2]}))"]
+        reads += 1
+    guard += [f"!(({' | '.join('spu_w0(%s%s)' % ('*' if r in defs else '', r) for r in sorted(aligned))}) & 3u)"] if aligned else []
+    out = []
+    for k, (d, x) in enumerate(new):
+        if k in drop or d in ("_fa", "_fv"):
+            continue
+        out.append((d, x.replace("spu_ls_lq_fwd(", "spu_ls_lq(").replace(", _fa, _fv)", ")")))
+    seen, inn = set(), list(carried)
+    for d, x in out:
+        for r in _WL_NAME.findall(x):
+            if r not in seen and r not in inn:
+                inn.append(r)
+        if d:
+            seen.add(d)
+    for r in _WL_NAME.findall(count + " ".join(guard)):
+        if r not in inn:
+            inn.append(r)
+    outs = [r for r in inn if r in defs]
+    if outs != carried:
+        raise _No("a register that is not what it seemed")
+    loc = sorted(seen - set(outs))
+    f = [f"static inline __attribute__((always_inline)) void {name}(spu_context* ctx, uint8_t* const _ls, const int _rd, const int _wd, "
+         + ", ".join(("u128* const " if r in outs else "const u128 ") + ("p" if r in outs else "") + r for r in inn) + ")", "{",
+         "    const uint32_t _n = " + re.sub(r"\*(r\d+)", r"*p\1", count) + ";",
+         "    if (_n < 2u || _n > 0x4000u || (_rd | _wd)" + "".join(" || !(%s)" % re.sub(r"\*(r\d+)", r"*p\1", g) for g in guard) + ") return;",
+         "    (void)ctx;"]
+    if outs:
+        f.append("    u128 " + ", ".join(f"{r} = *p{r}" for r in outs) + ";")
+    f.append("    for (uint32_t _k = 1u; _k < _n; _k++) {")
+    rest = [r for r in loc if not r.startswith("_ia")]
+    ia = [r for r in loc if r.startswith("_ia")]
+    if rest:
+        f.append("        u128 " + ", ".join(rest) + ";")
+    if ia:
+        f.append("        uint32_t " + ", ".join(ia) + ";")
+    f += ["        " + (f"{d} = " if d else "") + x + ";" for d, x in out]
+    f.append("    }")
+    f += [f"    *p{r} = {r};" for r in outs]
+    f.append("}")
+    call = f"        {name}(ctx, _ls, _rd, _wd, " + ", ".join(("&" if r in outs else "") + r for r in inn) + ");"
+    return "\n".join(f) + "\n", call, words, reads
+
+
+def transform_word_loops(text, why=None):
+    """A loop of one block that writes words into quadwords runs all its passes but the last in a copy of itself where such
+    a write is a 4-byte store (gt5_wl_stw) and not a quadword loaded, changed and stored, and a word fetched from memory a
+    4-byte load (gt5_wl_ldw). The SPU has only quadword loads and stores; here the next pass's load of the quadword waits
+    for the store before it, so a loop that copies a few words a pass was one long chain.
+
+    The copy keeps every other statement and the order of the loads and stores. It is made only where the number of passes
+    is known before the first (a counter against a register the loop leaves alone, against a constant, or down to 0),
+    nothing but the store reads the changed quadword, and nothing is stored between the load and the store. It runs with 2
+    to 0x4000 passes to go, no local store diagnostics on and, where words are read, addresses that are multiples of 4.
+    The loop itself then does the last pass, which sets every register the loop sets: registers and memory end up the same.
+
+    `why`: a list that gets (label, what was done or why not). Returns the text and the number of loops."""
+    funcs, edits = [], []
+    for m in _WL_END.finditer(text):
+        i = text.rfind("\n" + m["at"] + ":", 0, m.start())
+        if i < 0 or m.start() - i > 60000:
+            continue
+        i += 1
+        b = text[i:m.start() + 1]
+        if "\n}" in b or "spu_ls_sq(" not in b or "goto " in b or not re.search(r"spu_(?:insw|cwd|cwx)\(", b):
+            continue
+        h = _WL_HEAD.match(text, i)
+        try:
+            f, call, words, reads = _wl_loop(_wl_body(text[h.end():m.start() + 1]), m["c"], m["op"], f"gt5_wl_{len(funcs)}_{m['at'][7:]}")
+        except _No as e:
+            if why is not None:
+                why.append((m["at"], str(e)))
+            continue
+        if "_fa" in b and "_fa = 1u;" not in h[0]:
+            call += " _fa = 1u;"                # (what was stored last before the loop is not what is there now)
+        funcs.append(f)
+        edits.append((h.end(), call))
+        if why is not None:
+            why.append((m["at"], f"{words} words written, {reads} read"))
+    if not funcs:
+        return text, 0
+    nl = "\r\n" if "\r\n" in text else "\n"
+    out, p = [], 0
+    for at, call in edits:
+        out += [text[p:at], call, nl]
+        p = at
+    out.append(text[p:])
+    new = _add_helper("".join(out), WL_HELPER + "".join(funcs))
+    return (new, len(funcs)) if new else (text, 0)
 
 
 def transform_direct_bi(text, image, info):
@@ -288,7 +912,7 @@ _GPR = re.compile(r"ctx->gpr\[(\w+)\]")
 _CALLS = re.compile(r"\b([A-Za-z_]\w*)\s*\(\s*ctx\b")
 # the runtime's functions generated code calls with the context that neither read nor change a register
 _PURE = {"spu_ls_lq", "spu_ls_sq", "spu_ls_lq_fwd", "spu_ls_keq", "spu_rdch", "spu_wrch", "spu_rchcnt", "spu_fscrrd",
-         "spu_fscrwr", "spu_drain_call", "spu_img_restore", "SPU_IRQ_PENDING"}
+         "spu_fscrwr", "spu_drain_call", "spu_img_restore", "SPU_IRQ_PENDING", "gt5_put_words"}
 
 
 class _Opaque(Exception):
@@ -346,6 +970,9 @@ class _Func:
             while s[self.skip()] != "}":
                 self.stmt()
             self.i += 1
+            return
+        if s.startswith("if (SPU_IRQ_LATER(ctx)) {", i):       # (never)
+            self.i = _close(s, i + 24, "{", "}") + 1
             return
         if s.startswith("if (", i):
             j = _close(s, i + 3, "(", ")")
@@ -547,6 +1174,15 @@ def transform_dead_stores(text, image):
     return "".join(out), total, len(cut), opaque
 
 
+def _or_as_it_was(transform, text, done, nothing=0):
+    """a transform that only makes the code faster: when it trips over a text it does not know, the text stays as it was"""
+    try:
+        return transform(text)
+    except Exception as e:                      # (the build must not stop for it)
+        done.append(f"{transform.__name__} left out ({type(e).__name__}: {e})")
+        return text, nothing
+
+
 def main():
     args = sys.argv[1:]
     jobs_c = None
@@ -601,7 +1237,13 @@ def main():
             done.append(f"{nirq} interrupt fallbacks narrowed")
         text, nfill = transform_fill_loops(text)
         if nfill:
-            done.append(f"{nfill} clearing loops done at once")
+            done.append(f"{nfill} filling loops done at once")
+        text, ndiv = _or_as_it_was(transform_divisions, text, done)
+        if ndiv:
+            done.append(f"{ndiv} 64-bit divisions")
+        text, nput = _or_as_it_was(transform_put_words, text, done)
+        if nput:
+            done.append(f"{nput} loops of small PUTs done at once")
         info = image_info(jobs_c, image)
         if info:
             text, n, ne = transform_direct_bi(text, image, info)
@@ -610,10 +1252,18 @@ def main():
             done.append("no direct branches (not a WWS job's code or the job manager)")
     if tail:
         text += nl + '#include "spu_native.h"' + nl + nl.join(tail) + nl
+    if jobs_c:
+        text, (n, nlater) = _or_as_it_was(transform_irq_tests, text, done, (0, 0))
+        if nlater:
+            done.append(f"{nlater} of {n} interrupt tests left to the next one")
     if dead:
         text, n, ncut, nopq = transform_dead_stores(text, image)
         done.append(f"{ncut} of {n} register stores nothing reads left out"
                     + (f", {nopq} function(s) not understood and left alone" if nopq else ""))
+    if jobs_c:                                  # (last: the stores the pass above leaves out are in the loops' way)
+        text, nwl = _or_as_it_was(transform_word_loops, text, done)
+        if nwl:
+            done.append(f"{nwl} loops of word writes")
     same = write_if_changed(dst, text)
     print(f"[spu-native] {image}: {len(tail) // 8 + locals().get('n_hooked', 0)} function(s) switched"
           + (f", {', '.join(done)}" if done else "") + (" (unchanged)" if same else ""))

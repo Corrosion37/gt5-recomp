@@ -151,6 +151,7 @@ extern "C" const uint64_t function_table_count;
 extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);   // gt5_carstats.cpp
 extern "C" int ps3_ab_on(const char* what);   // PS3_AB_PERIOD / PS3_AB_WHAT (sys_ppu_thread.c): -1 = not listed
 extern "C" uint32_t cellGcm_flip_present_count(void);   // cellGcmSys.c: frames put on the display (any renderer)
+extern "C" unsigned gt5_highfps_serial(void);           // gt5_highfps.cpp: this picture's number above 60 a second, else 0
 
 namespace {
 
@@ -666,6 +667,7 @@ uint32_t s_run_this, s_run_impl;       // PassShadow's this (= PassShadowBase's 
 int s_run_far = 1;                     // this run's far-layer rate
 unsigned s_run_n;                      // runs with layers so far (whose turn it is)
 uint32_t s_run_flip, s_multi_until;    // [far] two runs in one displayed frame (several views): no layer is left out
+unsigned s_run_serial;                 // [highfps] the picture of the last run (above 60 the display is a picture or two behind)
 int s_run_layer = -1;                  // the layer being drawn (-1 = before the loop, or after it)
 bool s_held;                           // a left-out layer's clear flag and caster list are changed
 uint8_t s_held_clear;
@@ -810,7 +812,10 @@ void layers_run_start(ppu_context* ctx)
     }
     if (!s_layer_hook) far_n = 1;
     const uint32_t flip = cellGcm_flip_present_count();
-    if (s_run_n && flip == s_run_flip) {   // a second run in the same displayed frame
+    const unsigned serial = gt5_highfps_serial();
+    const bool same_picture = serial || s_run_serial ? serial == s_run_serial : flip == s_run_flip;
+    s_run_serial = serial;
+    if (s_run_n && same_picture) {   // a second run in the same displayed frame
         if ((int32_t)(s_run_flip - s_multi_until) >= 0 && far_n > 1) {
             static bool said;
             if (!said) {
@@ -1326,6 +1331,28 @@ extern "C" int gt5_pre_env_render(ppu_context*)
     if (!said && s_env_rate > 1) {
         said = true;
         fprintf(stderr, "[envshadow] the reflection pass is wrapped in this build\n");
+    }
+    // [highfps] Above 60 pictures a second the cube needs no more redraws than a game at 60 gives it: six views of the
+    // track less in the pictures between. Decided once a picture (split screen has the pass twice in one), and never two
+    // redraws under 10.5 ms apart: every 2nd picture at 100 to 190 a second, every 3rd at 240. GT5_HIGH_REFLECT=1: all.
+    if (const unsigned pic = s_env_rate <= 1 ? gt5_highfps_serial() : 0) {
+        static const char* const every = getenv("GT5_HIGH_REFLECT");
+        static unsigned last_pic;
+        static bool run = true;
+        if (pic != last_pic) {
+            last_pic = pic;
+            const double t = now_s();
+            run = (every && *every == '1') || t - s_env_last >= 0.0105 || t < s_env_last;
+            if (run) s_env_last = t;
+            static bool told;
+            if (!run && !told) {
+                told = true;
+                fprintf(stderr, "[envshadow] above 60 pictures a second: the cars' reflections are redrawn at 50 to 95 of them\n");
+            }
+        }
+        if (!run) { s_n_env_skip++; return 1; }
+        s_n_env_run++;
+        return 0;
     }
     if (!due(&s_env_last, s_env_rate)) { s_n_env_skip++; return 1; }
     s_n_env_run++;
