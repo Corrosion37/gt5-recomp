@@ -69,7 +69,7 @@ if(GT5_CHECK_ONLY)
     endif()
     # The sources the Windows build compiles that this list leaves out on purpose (ship.ps1's $notOnLinux, less the
     # three GT5_LINUX_DETAIL brings): any other src/gt5_*.cpp of GT5/CMakeLists.txt missing here stops the check.
-    set(GT5_WINDOWS_ONLY gt5_governor.cpp gt5_bspeclight.cpp gt5_idlerate.cpp gt5_cpuline.cpp gt5_threadstats.cpp gt5_ticks.cpp gt5_volread.cpp gt5_rigstate.cpp gt5_texcars.cpp)
+    set(GT5_WINDOWS_ONLY gt5_governor.cpp gt5_bspeclight.cpp gt5_idlerate.cpp gt5_cpuline.cpp gt5_ticks.cpp gt5_volread.cpp gt5_rigstate.cpp gt5_texcars.cpp)
     if(EXISTS "${GT5_DIR}/CMakeLists.txt")
         file(READ "${GT5_DIR}/CMakeLists.txt" _chk_win)
         file(READ "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt" _chk_lin)
@@ -129,6 +129,15 @@ add_subdirectory("${PS3RECOMP_DIR}" "${CMAKE_BINARY_DIR}/ps3recomp_sdk" EXCLUDE_
 file(GLOB RECOMP_SOURCES CONFIGURE_DEPENDS "${RECOMP_DIR}/*.cpp")
 list(LENGTH RECOMP_SOURCES RECOMP_SOURCE_COUNT)
 message(STATUS "Lifted sources:  ${RECOMP_SOURCE_COUNT} file(s)")
+option(GT5_PPU_NATIVE "build-time hooks and native PPU functions (src/native/ppu_natives.txt)" OFF)
+include("${GT5_DIR}/cmake/ppu_fast.cmake")
+if(NOT GT5_CHECK_ONLY)
+    set(_gt5_hooks "")
+    if(GT5_PPU_NATIVE)
+        set(_gt5_hooks "${GT5_DIR}/src/native/ppu_natives.txt")
+    endif()
+    gt5_ppu_fast(RECOMP_SOURCES "${GT5_DIR}" "${_gt5_hooks}")
+endif()
 
 set(HLE_NID_TABLE "${GT5_DIR}/src/gen/ppu_hle_nids.cpp")
 if(GT5_CHECK_ONLY)   # the smoke title's program and the table made above (no lifted code, no lift's table)
@@ -163,6 +172,11 @@ endif()
 add_executable(gt5
     "${GT5_DIR}/src/gt5_longjmp.cpp"
     "${GT5_DIR}/src/gt5_debug.cpp"
+    "${GT5_DIR}/src/gt5_threadstats.cpp"
+    "${GT5_DIR}/src/gt5_busy.cpp"
+    "${GT5_DIR}/src/gt5_owncore.cpp"
+    "${GT5_DIR}/src/gt5_timeline.cpp"
+    "${GT5_DIR}/src/gt5_names.cpp"
     "${GT5_DIR}/src/gt5_widescreen.cpp"
     "${GT5_DIR}/src/gt5_cockpit.cpp"
     "${GT5_DIR}/src/gt5_headtrack.cpp"
@@ -173,6 +187,7 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_telemetry.cpp"
     "${GT5_DIR}/src/gt5_freecam.cpp"
     "${GT5_DIR}/src/gt5_autopilot.cpp"
+    "${GT5_DIR}/src/gt5_carworkers.cpp"
     "${GT5_DIR}/src/gt5_padmap.cpp"
     "${GT5_DIR}/src/gt5_glyphs.cpp"
     "${GT5_DIR}/src/gt5_moddata.cpp"
@@ -187,6 +202,10 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_arrayguard.cpp"
     "${GT5_DIR}/src/gt5_ehcatch.cpp"
     "${GT5_DIR}/src/gt5_lobbycar.cpp"
+    "${GT5_DIR}/src/gt5_listwait.cpp"
+    "${GT5_DIR}/src/gt5_ringwait.cpp"
+    "${GT5_DIR}/src/gt5_guestcopy.cpp"
+    "${GT5_DIR}/src/gt5_purecall.cpp"
     "${GT5_DIR}/src/gt5_onemake.cpp"
     "${GT5_DIR}/src/gt5_find.cpp"
     "${GT5_DIR}/src/gt5_features.cpp"
@@ -198,6 +217,8 @@ add_executable(gt5
     # pthread_create with a second try at a bigger stack: SDL 2.30.0's PulseAudio thread asks for less than
     # this program's smallest and the game hung on a black screen (GitHub #20, 24 Nov 2026)
     "${CMAKE_CURRENT_SOURCE_DIR}/thread_stack.c"
+    # the program's code on 2 MB pages (GT5_HUGE_CODE)
+    "${CMAKE_CURRENT_SOURCE_DIR}/huge_code.c"
     ${PS3RECOMP_SCAFFOLD}
     ${HLE_NID_TABLE}
     ${RECOMP_SOURCES}
@@ -232,7 +253,6 @@ endif()
 #   camera's mount, the crash guards (array guard, exception catch) and the environment-map and far-shadow rates.
 #   Two of its hooks are in gt5_envshadow.cpp, so it brings GT5_LINUX_DETAIL with it.
 option(GT5_LINUX_DETAIL "the Detail settings (src/gt5_carlod.cpp, gt5_carshadow.cpp, gt5_envshadow.cpp)" OFF)
-option(GT5_PPU_NATIVE "build-time hooks and native PPU functions (src/native/ppu_natives.txt)" OFF)
 if(GT5_PPU_NATIVE AND NOT GT5_LINUX_DETAIL)
     message(STATUS "Detail settings: on, as GT5_PPU_NATIVE needs gt5_envshadow.cpp's hooks")
     set(GT5_LINUX_DETAIL ON)
@@ -301,12 +321,13 @@ target_sources(gt5 PRIVATE "${GT5_DIR}/src/gt5_cpuguard.c")
 set_source_files_properties("${GT5_DIR}/src/gt5_cpuguard.c" PROPERTIES COMPILE_DEFINITIONS "GT5_CPU_LEVEL=${GT5_CPU_LEVEL_N}")
 
 # The same code generation as the Windows build, so both run the game the same way: the lifted PPU
-# code at -O2 with the instructions every AVX2 CPU has (MOVBE folds the byte swap of each big-endian
+# code at -Os (busy code 7 % smaller than at -O2, as fast) with the instructions every AVX2 CPU has (MOVBE folds the byte swap of each big-endian
 # guest access into the access), SPU code with AVX2/FMA and the PS3's round-toward-zero floats. No
 # FMA contraction anywhere: floating-point results match the Windows build's. -mfma lets ppu_vmx.h
-# do vmaddfp/vnmsubfp four lanes at once with the same results (contraction stays off).
+# do vmaddfp/vnmsubfp four lanes at once with the same results (contraction stays off). No stack checks in the lifted
+# code (some distributions turn them on): its host arrays are vector registers with fixed indices.
 set_source_files_properties(${RECOMP_SOURCES} PROPERTIES
-    COMPILE_OPTIONS "-O2;-w;${GT5_CPU_PPU_FLAGS};-ffp-contract=off")
+    COMPILE_OPTIONS "-Os;-w;-fno-stack-protector;${GT5_CPU_PPU_FLAGS};-ffp-contract=off")
 if(SPU_SOURCES)
     set_source_files_properties(${SPU_SOURCES} PROPERTIES
         INCLUDE_DIRECTORIES "${PS3RECOMP_DIR}/runtime/spu"
@@ -326,7 +347,7 @@ endforeach()
 # The EQ module (socepdideq: jEB79FDFC, jE3FDDA10 from 2.01) does its FFT's phase steps in double
 # precision, and switching the rounding mode around each double op costs ten times the op: its doubles
 # round toward zero instead (SPU_X86_FAST_DOUBLE, spu_helpers.h), as in the Windows build.
-foreach(_eq_job jEB79FDFC jE3FDDA10)
+foreach(_eq_job jEB79FDFC jE3FDDA10 j0B07CA3D)
     foreach(_f spu_recomp.c spu_anyaddr.c)
         if(EXISTS "${SPU_DIR}/jobs/${_eq_job}/${_f}")
             set_source_files_properties("${SPU_DIR}/jobs/${_eq_job}/${_f}" PROPERTIES
@@ -335,11 +356,15 @@ foreach(_eq_job jEB79FDFC jE3FDDA10)
     endforeach()
 endforeach()
 
+# How often each branch of the busiest jobs runs, for the compiler (src/native/spu_prof.py), as in the Windows build.
+include("${GT5_DIR}/cmake/spu_prof.cmake")
+gt5_spu_profile("${GT5_DIR}" ${SPU_JOB_SOURCES})
+
 # Native replacements of hot SPU functions (src/native/natives.txt: image, address, symbol, source), as in
 # the Windows build (GT5/CMakeLists.txt). The lifted job file is compiled from a patched copy in which the
 # listed function is renamed and a switch with its old name picks native or lifted at run time
 # (scripts/spu_native_patch.py), so no re-lift is needed and every caller is unchanged.
-set(GT5_NATIVE_AVX2_ONLY native_w018CAD00.c native_cad00.c native_w01606C00.c native_w0163C080.c)
+set(GT5_NATIVE_AVX2_ONLY native_w018CAD00.c native_cad00.c native_w01606C00.c native_w0163C080.c native_w01603480.c)
 set(GT5_NATIVE_DIR "${GT5_DIR}/src/native")
 # Direct branches (scripts/spu_native_patch.py --direct-bi, src/native/gt5_direct_bi.c): in the lifted code of
 # every WWS job and of the WWS job manager, a branch or call to a register holding one of the image's own
@@ -351,6 +376,12 @@ set(_dbi_deps "")
 if(GT5_SPU_DIRECT_BI AND EXISTS "${GT5_DIR}/src/gen/spu_jobs.c")
     set(_dbi_args --direct-bi "${GT5_DIR}/src/gen/spu_jobs.c")
     set(_dbi_deps "${GT5_DIR}/src/gen/spu_jobs.c")
+endif()
+# Register stores nothing reads are left out of the same copies (spu_native_patch.py --dead-stores), as in the Windows
+# build. Off here: the copies as the lifter wrote them.
+option(GT5_SPU_DEAD_STORES "leave out register stores nothing reads in the lifted SPU job images" ON)
+if(GT5_SPU_DEAD_STORES AND _dbi_args)
+    list(APPEND _dbi_args --dead-stores)
 endif()
 if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
     find_program(GT5_PYTHON NAMES python python3 HINTS "${GT5_DIR}/../venv/bin")
@@ -377,6 +408,45 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
         message(STATUS "Native SPU:      ${GT5_CPU} build: ${_nat_avx2} left out (AVX2), their functions lifted")
     endif()
     file(STRINGS "${_nat_list}" _nat_lines REGEX "^[A-Za-z0-9]")
+    # The same functions in the job images of the other game versions, which natives.txt does not name: native_ports.py
+    # finds them by their code (native_ports.txt) and writes sources and more lines for this list into the build folder
+    # (its sources have a folder in their name; `<image> lift <file>`: that lifted file is compiled in the place of
+    # spu/jobs/<image>'s). Whatever goes wrong there, the image stays lifted.
+    set(_nat_ports "${CMAKE_BINARY_DIR}/spu_ports")
+    set(_nat_ports_list "")
+    if(GT5_PYTHON AND EXISTS "${GT5_NATIVE_DIR}/native_ports.py")
+        set(_ff "")
+        set(_fd "")
+        foreach(_in ${SPU_JOB_SOURCES})
+            get_filename_component(_dir "${_in}" DIRECTORY)
+            get_filename_component(_img "${_dir}" NAME)
+            get_source_file_property(_opts "${_in}" COMPILE_OPTIONS)
+            if(_opts MATCHES "SPU_X86_FAST_FLOAT=1")
+                list(APPEND _ff ${_img})
+            elseif(_opts MATCHES "SPU_X86_FAST_DOUBLE=1")
+                list(APPEND _fd ${_img})
+            endif()
+        endforeach()
+        execute_process(COMMAND "${GT5_PYTHON}" "${GT5_NATIVE_DIR}/native_ports.py" --gt5 "${GT5_DIR}"
+                --natives "${_nat_list}" --out "${_nat_ports}" --fast-float "${_ff}" --fast-double "${_fd}"
+            RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err TIMEOUT 300)
+        if(_rc STREQUAL "0" AND EXISTS "${_nat_ports}/native_ports.list")
+            set(_nat_ports_list "${_nat_ports}/native_ports.list")
+            file(STRINGS "${_nat_ports_list}" _more REGEX "^[A-Za-z0-9]")
+            list(APPEND _nat_lines ${_more})
+            file(STRINGS "${_nat_ports}/log.txt" _more)
+            foreach(_l ${_more})
+                message(STATUS "Native SPU:      ${_l}")
+            endforeach()
+        else()
+            message(STATUS "Native SPU:      other versions' job images stay lifted (native_ports.py: ${_rc})")
+        endif()
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${GT5_NATIVE_DIR}/native_ports.py"
+            "${GT5_NATIVE_DIR}/native_ports.txt" "${GT5_NATIVE_DIR}/wgen_gen.py")
+        if(EXISTS "${PS3RECOMP_DIR}/tools/spu_lifter.py")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PS3RECOMP_DIR}/tools/spu_lifter.py")
+        endif()
+    endif()
     set(_nat_skip "")
     foreach(_l ${_nat_lines})
         separate_arguments(_f UNIX_COMMAND "${_l}")
@@ -407,11 +477,19 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
                 list(APPEND _nat_skip ${_img})
                 message(STATUS "Native SPU:      ${_img} stays lifted (its lifted code is not the one the native functions were written for)")
             endif()
+        elseif(_kind STREQUAL "image-sha1" AND EXISTS "${GT5_DIR}/analysis/spu_wws/${_img}.bin")
+            file(SHA1 "${GT5_DIR}/analysis/spu_wws/${_img}.bin" _sha)
+            if(NOT _sha STREQUAL _val AND NOT _img IN_LIST _nat_skip)
+                list(APPEND _nat_skip ${_img})
+                message(STATUS "Native SPU:      ${_img} stays lifted (another release's job)")
+            endif()
         elseif(_kind STREQUAL "generate")
             list(APPEND _nat_gen_${_img} "${_val}")
+        elseif(_kind STREQUAL "lift")
+            set(_nat_lift_${_img} "${_nat_ports}/${_val}")
         endif()
     endforeach()
-    set(_nat_lists "${_nat_list}")
+    set(_nat_lists "${_nat_list}" ${_nat_ports_list})
     set(_nat_stats "")
     set(_nat_any OFF)
     set(_nat_done "")
@@ -429,6 +507,17 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
         endif()
         get_source_file_property(_opts "${_in}" COMPILE_OPTIONS)
         set(_incs "${PS3RECOMP_DIR}/runtime/spu;${SPU_DIR}/jobs/${_img};${GT5_NATIVE_DIR};${CMAKE_BINARY_DIR}/spu_native/${_img}")
+        set(_srcf "${GT5_NATIVE_DIR}/${_src}")
+        set(_lift "${_in}")
+        if(_src MATCHES "/")           # written by native_ports.py
+            set(_srcf "${_nat_ports}/${_src}")
+            if(DEFINED _nat_lift_${_img})
+                set(_lift "${_nat_lift_${_img}}")
+            endif()
+            get_filename_component(_dir "${_lift}" DIRECTORY)
+            set(_incs "${PS3RECOMP_DIR}/runtime/spu;${_dir};${GT5_NATIVE_DIR};${_nat_ports}/${_img}")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_in}")
+        endif()
         set(_stamp "")
         if(DEFINED _nat_gen_${_img})
             set(_stamp "${CMAKE_BINARY_DIR}/spu_native/${_img}/generated.stamp")
@@ -451,8 +540,8 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
             list(APPEND _nat_done ${_img})
             set(_out "${CMAKE_BINARY_DIR}/spu_native/${_img}/spu_recomp.c")
             add_custom_command(OUTPUT "${_out}"
-                COMMAND "${GT5_PYTHON}" "${GT5_DIR}/scripts/spu_native_patch.py" "${_in}" "${_out}" ${_img} ${_nat_lists} ${_dbi_args}
-                DEPENDS "${_in}" ${_nat_lists} ${_dbi_deps} "${GT5_DIR}/scripts/spu_native_patch.py"
+                COMMAND "${GT5_PYTHON}" "${GT5_DIR}/scripts/spu_native_patch.py" "${_lift}" "${_out}" ${_img} ${_nat_lists} ${_dbi_args}
+                DEPENDS "${_lift}" ${_nat_lists} ${_dbi_deps} "${GT5_DIR}/scripts/spu_native_patch.py"
                 COMMENT "Native SPU functions for ${_img}" VERBATIM)
             file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/spu_native/${_img}")
             set_source_files_properties("${_in}" PROPERTIES HEADER_FILE_ONLY ON)
@@ -460,19 +549,19 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
             set_source_files_properties("${_out}" PROPERTIES
                 INCLUDE_DIRECTORIES "${_incs}" COMPILE_DEFINITIONS SPU_USE_DISPATCH_MT COMPILE_OPTIONS "${_opts}")
         endif()
-        get_source_file_property(_have "${GT5_NATIVE_DIR}/${_src}" COMPILE_OPTIONS)
+        get_source_file_property(_have "${_srcf}" COMPILE_OPTIONS)
         if(NOT _have)
-            target_sources(gt5 PRIVATE "${GT5_NATIVE_DIR}/${_src}")
+            target_sources(gt5 PRIVATE "${_srcf}")
             set(_nat_defs "SPU_USE_DISPATCH_MT;NATIVE_HOOKED")
             if(_src MATCHES "^native_w")
                 string(APPEND _nat_defs "${_nat_stats}")
             endif()
             # -fdeclspec: native_common.h and native_w0163C080.c align their tables with __declspec(align(16)),
             # which clang takes off Windows only with this (the Windows build compiles them as they are).
-            set_source_files_properties("${GT5_NATIVE_DIR}/${_src}" PROPERTIES
+            set_source_files_properties("${_srcf}" PROPERTIES
                 INCLUDE_DIRECTORIES "${_incs}" COMPILE_DEFINITIONS "${_nat_defs}" COMPILE_OPTIONS "${_opts};-fdeclspec")
             if(_stamp)
-                set_source_files_properties("${GT5_NATIVE_DIR}/${_src}" PROPERTIES OBJECT_DEPENDS "${_stamp}")
+                set_source_files_properties("${_srcf}" PROPERTIES OBJECT_DEPENDS "${_stamp}")
             endif()
         endif()
         set(_nat_any ON)
@@ -552,8 +641,8 @@ endif()
 # from a copy in which that function is renamed func_<ADDR>_lifted and a function with the old name picks the native
 # form or the lifted one at run time (GT5_PPU_NATIVE=0 in settings.sh: lifted, as before), or runs the hook around it.
 # Only where the lifted text (or the game's code) is the one the line was proven on; everything else stays lifted.
-if(GT5_PPU_NATIVE AND EXISTS "${GT5_NATIVE_DIR}/ppu_natives.txt")
-    find_program(GT5_PYTHON NAMES python3 python HINTS "${GT5_DIR}/../venv/bin")
+if(GT5_PPU_NATIVE AND NOT GT5_PPU_FAST_ON AND EXISTS "${GT5_NATIVE_DIR}/ppu_natives.txt")
+    find_program(GT5_PYTHON NAMES python python3 HINTS "${GT5_DIR}/../venv/bin")
     set(_ppu_nat_list "${GT5_NATIVE_DIR}/ppu_natives.txt")
     set(_ppu_nat_files "")
     if(GT5_PYTHON)
@@ -578,7 +667,7 @@ if(GT5_PPU_NATIVE AND EXISTS "${GT5_NATIVE_DIR}/ppu_natives.txt")
         set_source_files_properties("${_in}" PROPERTIES HEADER_FILE_ONLY ON)
         target_sources(gt5 PRIVATE "${_out}")
         set_source_files_properties("${_out}" PROPERTIES
-            INCLUDE_DIRECTORIES "${GT5_NATIVE_DIR}" COMPILE_OPTIONS "-O2;-w;${GT5_CPU_PPU_FLAGS};-ffp-contract=off")
+            INCLUDE_DIRECTORIES "${GT5_NATIVE_DIR}" COMPILE_OPTIONS "-Os;-w;-fno-stack-protector;${GT5_CPU_PPU_FLAGS};-ffp-contract=off")
     endforeach()
     if(_ppu_nat_files)
         file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/ppu_native")

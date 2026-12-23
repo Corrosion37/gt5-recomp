@@ -16,6 +16,8 @@ EXPECT_SHA1 pins the lift this was tested against: after a re-lift, run the harn
 then update it.
 
 Usage: gen_7DC8.py <spu_recomp.c> <out_dir>
+native_ports.py calls main() with `port` (the image, the function's address) for another release's image that has the
+same function at another address, as with gen_w01606C00_blocks.py.
 """
 import hashlib
 import re
@@ -86,20 +88,24 @@ def strip(s):
     return s
 
 
-def main():
-    src, outdir = sys.argv[1], sys.argv[2]
+def main(src, outdir, port=None):
+    func = FUNC
+    if port:
+        func = FUNC.replace("w01606C00", port["image"]).replace("00007DC8", "%08X" % port["at"])
     raw = open(src, "rb").read()
     # with Windows' line ends, whatever this system writes
     h = hashlib.sha1(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest()
-    if h != EXPECT_SHA1:
+    if h != EXPECT_SHA1 and not port:
         sys.exit("spu_recomp.c changed (sha1 %s): rebuild and re-run the harness against it, then update "
                  "EXPECT_SHA1 in gen_7DC8.py" % h)
     lines = raw.decode("latin-1").replace("\r\n", "\n").split("\n")
-    start = [i for i, s in enumerate(lines) if s == FUNC]
+    start = [i for i, s in enumerate(lines) if s == func]
     assert len(start) == 1, "0x7DC8 not found exactly once"
     start = start[0]
     end = next(i for i in range(start + 1, len(lines)) if lines[i] == "}")
     body = lines[start + 1:end]
+    if port:                         # the function's own labels under w01606C00's names
+        body = [re.sub(r"\bloc_([0-9A-F]{8})\b", lambda m: "loc_%08X" % (int(m.group(1), 16) + 0x7DC8 - port["at"]), s) for s in body]
     labs = [s[:-1] for s in body if re.match(r"^loc_[0-9A-F]{8}:$", s)]
     assert labs == LABELS, "labels of 0x7DC8 changed: %s" % labs
     i10 = body.index("loc_00007F10:")
@@ -121,4 +127,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1], sys.argv[2]))

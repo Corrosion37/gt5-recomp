@@ -346,13 +346,17 @@ class Model:
             return (b, src) if src == "deck" else ("", "file")
         return self.base(key)
 
-    # which pages have their More open: their names with commas, as the launcher keeps it
+    # which pages have their More open: their names with commas, as the launcher keeps it ("detail": the Performance
+    # page's name before 22 Dec 2026)
+    def more_ids(self):
+        return ["performance" if x == "detail" else x for x in self.file.get("GT5_LAUNCHER_MORE")[1].split(",") if x]
+
     def more_open(self, page):
-        return page["id"] in self.file.get("GT5_LAUNCHER_MORE")[1].split(",")
+        return page["id"] in self.more_ids()
 
     def more_turn(self, page):
         self.file.reload()
-        ids = [x for x in self.file.get("GT5_LAUNCHER_MORE")[1].split(",") if x]
+        ids = self.more_ids()
         ids = [x for x in ids if x != page["id"]] if page["id"] in ids else ids + [page["id"]]
         self.file.put("GT5_LAUNCHER_MORE", "export GT5_LAUNCHER_MORE=" + ",".join(ids) if ids else None)
         self.file.save()

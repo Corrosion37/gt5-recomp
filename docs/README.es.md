@@ -39,7 +39,7 @@ adaptaciones de GT5 Prologue.
 - No es el juego. Necesitas un volcado de tu propio disco; el juego se compila a partir de él en tu PC, y lo que
   se compila no se debe compartir nunca. Una descarga que ya trae el juego (en Telegram, Bilibili, Baidu, Yandex
   o donde sea) no es de este proyecto.
-- No está terminado. Casi todo el juego funciona, pero en muchos PC el procesador deja las carreras por debajo de
+- No está completo. Casi todo el juego funciona, pero en muchos PC el procesador deja las carreras por debajo de
   60 imágenes por segundo.
 - No está hecho por Sony ni por Polyphony Digital, ni con ellos.
 
@@ -91,7 +91,7 @@ parrilla completa de 16 coches es el caso más duro. Lo que han contado los juga
   los ajustes del juego, y a unas 55 con ajustes más ligeros. Con 8 rivales o menos se mantiene en 60 casi siempre.
 - Con un procesador reciente de 8 núcleos, o uno rápido de 6, las carreras van a 45-60 y bajan en la salida.
 - Con un procesador de 4 núcleos o un portátil, hoy hay que esperar bastante menos de 30 en carrera.
-- La **Steam Deck** va lenta hoy: 15 a 20 en carrera.
+- La **Steam Deck** va a casi 60 con sus propios ajustes; con los del juego, a unas 33.
 
 [`check-my-pc.ps1`](https://github.com/MormonFTP-hub/gt5-recomp/raw/main/check-my-pc.ps1) mira tu PC antes de
 instalar y dice en palabras sencillas (en inglés) qué esperar: clic derecho > **Ejecutar con PowerShell**. No

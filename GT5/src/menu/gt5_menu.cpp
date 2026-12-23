@@ -1786,7 +1786,7 @@ extern "C" void gt5_menu_set_stats(const gt5_menu_stats* st)
 
 extern "C" void gt5_menu_test_goto(int page, int sub)
 {
-    if (page >= 0 && page < GT5_PAGE_COUNT) ui.page = page;
+    if (page >= 0 && page < GT5_MENU_PAGES) ui.page = page;
     ui.sub = sub;
     ui.bind = BIND_NONE;
     ui.in_content = true;
@@ -1811,7 +1811,7 @@ extern "C" int gt5_menu_test_focus(const char* key)
 {
     const gt5_setting_def* d = gt5_settings_find(key);
     if (!d || d->page < 0) return 0;
-    ui.page = d->page;
+    ui.page = page_of(d);
     ui.sub = SUB_NONE;
     ui.in_content = true;
     snprintf(ui.focus_key, sizeof ui.focus_key, "%s", d->key);
@@ -1829,7 +1829,7 @@ extern "C" int gt5_menu_test_info_get(gt5_menu_test_info* out)
     memcpy(out->panel, ui.tv.panel, sizeof out->panel);
     memcpy(out->page, ui.tv.page, sizeof out->page);
     memcpy(out->focus, ui.tv.focus, sizeof out->focus);
-    memcpy(out->nav, ui.tv.nav, sizeof out->nav);
+    memcpy(out->nav, ui.tv.nav, sizeof out->nav);   // the runtime's pages; the Camera page is the menu's own, after them
     out->stacked = ui.tv.stacked ? 1 : 0;
     out->help_cut = ui.tv.help_cut ? 1 : 0;
     out->help_inline = ui.tv.help_inline ? 1 : 0;

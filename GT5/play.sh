@@ -59,6 +59,9 @@ export PS3RECOMP_VK_NO_READBACK=1
 # them (a new car or track needs a hundred or more at once: a freeze of up to seconds). The cost: an
 # object can be missing for its first few frames on screen. 0 builds them in place, as before.
 export PS3RECOMP_VK_ASYNC_SHADERS=1
+# The game sets its brightness from a small sample of the picture. It is read without waiting for the graphics card, as
+# on Windows: about 14 % more frames a second on a Steam Deck with the same brightness (AlexWooz, GitHub #44). 0 waits.
+export VK_RB_ASYNC=1
 # Full screen: remove the # from the next line.
 # export PS3RECOMP_VK_FULLSCREEN=1
 # Resolution: the TV mode the game is told it's on, as on a PS3. 720 = its 720p mode (races drawn at
@@ -88,25 +91,22 @@ notes=""
 # export PS3_KEYS="cross:W,square:Space,l2:Q,r2:E,circle:LAlt"
 # Your own settings, one "export NAME=value" per line, win over the lines above.
 [ -f "$HERE/settings.sh" ] && . "$HERE/settings.sh"
-# Steam Deck (bash GT5/play.sh deck, or GT5_PRESET=deck in settings.sh, which bash setup.sh --deck writes): settings
+# Steam Deck (bash GT5/play.sh deck, or GT5_PRESET=deck in settings.sh, which setup.sh writes on a Deck): settings
 # that fit its processor, each only where settings.sh (read just above) hasn't set it, so a line of yours still wins.
-# The window at the Deck's screen size (in Game Mode Steam shows it full screen); the game at 30 pictures a second in
-# real time (a third less work; on the Deck's screen leave the refresh rate at 60 Hz, or 60 / 90 Hz on the OLED
-# model: 30 fits those evenly, 40 Hz doesn't); the Detail step "Very light" of the Windows launcher
+# The window at the Deck's screen size (in Game Mode Steam shows it full screen); the Detail step "Very light" of the
+# Windows launcher, at its own 60 frames a second (30 until 22 Dec 2026: a Deck drew 15 to 20 then, AlexWooz read 51 to
+# 57 in races with test build 48, #44; export GT5_SPEED=30 in settings.sh: 30 at normal speed, a third less work)
 # (GT5/config/settings.toml [preset.detail], column vlight). Its car, track and shadow rows are in every build since
 # 21 Dec 2026, unless GT5_LINUX_FULL=0 left them out (the log has [carlod] lines). Controls: the game's own; Steam Input's
 # gamepad layout passes the Deck's buttons and sticks through as a controller (gyro and trackpads: LINUX.md).
 if [ "${1:-}" = deck ] || [ "${GT5_PRESET:-}" = deck ]; then
     deck() { [ -n "${!1+x}" ] || export "$1=$2"; }
     deck PS3_WINDOW_SIZE 1280x800
-    deck GT5_SPEED 30
     deck PS3_CAR_DETAIL 35;  deck PS3_WORLD_DETAIL 35;  deck PS3_SHADOW_DIST 50;  deck PS3_SHADOW_CASCADES 2
     deck PS3_LIGHT_SHADOWS 1;  deck PS3_NO_CROWD 1;  deck PS3_NO_WINDOW_FX 1;  deck PS3_ENVMAP_RATE 4
     deck LD_SHADOWS standard;  deck PS3_CAR_NO_REFLECT 1;  deck PS3_CAR_NO_SHADOW 1;  deck LD_TEX_DETAIL half
-    # The picture's brightness sample read without waiting for the GPU, as the Windows build does by default: on a
-    # Deck about 14 % more frames a second on the starting grid with the same brightness (AlexWooz, GitHub #44),
-    # and three sessions on a Deck with it on without a fault (zarif98, #44). VK_RB_ASYNC=0 in settings.sh: off.
-    deck VK_RB_ASYNC 1
+    # The graphics clock at 1100 MHz while the game runs, instead of Auto (linux/deck_gpu.sh, near the end of this file).
+    deck GT5_DECK_GPU_CLOCK 1100
     # The log shows it took: "[RSX vulkan] window 1280x800 (PS3_WINDOW_SIZE)".
     # The settings program reads "[play.sh] Steam Deck settings: on (play.sh deck)." at the top of logs/play.err to
     # show the Deck's values after such a start (linux/settings_menu.py PLAY_DECK_NOTE): keep the two the same.
@@ -173,4 +173,10 @@ fi
 { [ -n "${notes:-}" ] && printf '%s\n' "$notes" | sed 's/^/[play.sh] /'; } > "$HERE/logs/play.err"
 [ -n "${notes:-}" ] && printf '%s\n' "$notes"
 echo "Starting (logs: $HERE/logs)"
+# Steam Deck: the graphics clock for as long as this process lives (it becomes the game in the last line), then Auto again.
+if [ "${GT5_DECK_GPU_CLOCK:-0}" != 0 ]; then
+    export PS3_AT_EXIT="bash '$HERE/linux/deck_gpu.sh' back 2>> '$HERE/logs/play.err'"
+    away=""; command -v setsid > /dev/null 2>&1 && away=setsid      # not ended together with the game's terminal
+    $away bash "$HERE/linux/deck_gpu.sh" "$GT5_DECK_GPU_CLOCK" $$ < /dev/null > /dev/null 2>> "$HERE/logs/play.err" &
+fi
 exec "$GAME" "$HERE/input/EBOOT.elf" > "$HERE/logs/play.out" 2>> "$HERE/logs/play.err"

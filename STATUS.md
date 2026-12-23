@@ -1,6 +1,6 @@
 # Current state
 
-What works, what doesn't, and what each release of the game has, as of v0.1.251 (17 December 2026). Every change,
+What works, what doesn't, and what each release of the game has, as of v1.0.0 (22 December 2026). Every change,
 with dates, is in [CHANGELOG.md](CHANGELOG.md); settings nobody has tried in a race yet are in
 [What needs a tester](docs/TESTING.md).
 
@@ -15,9 +15,16 @@ on-screen keyboard. Trophies are kept on the PC. LAN play and online parties wor
 Master Mod.
 
 In races the processor sets the pace, not the graphics card. On the tested PC below, races run at 45 to 60 frames
-a second. On a player's older 6-core processor (an i5-9400F) a full 16-car race ran at about 34 with the game's
-own settings and about 55 with the lighter ones; 4-core processors, laptops and the Steam Deck stay well under
-30 in races today. What players got on which PCs: [Will it run on my PC?](docs/WILL-IT-RUN.md)
+a second (measured before v1.0.0). Players' numbers with the test builds that became v1.0.0:
+
+| | before | v1.0.0's test builds |
+|---|---|---|
+| Steam Deck with its own settings, full starting grid | not measured | 59.5, the limit is 60 |
+| Steam Deck with the game's settings, full starting grid | 17.6 | 33.5 |
+| Ryzen 5 7600X3D, IC-10 at Rome, 2.11 | 35.4 | 50.1 |
+| i5-9400F, 2.11 | 27.2 | 38.3 |
+
+4-core processors and laptops stay well under 30 in races. More PCs: [Will it run on my PC?](docs/WILL-IT-RUN.md)
 
 <a id="tested-pc"></a><a id="-results-on-that-rig"></a>
 
@@ -78,7 +85,6 @@ features change the game's code in fixed places, and those places are only known
 | Tyre grip (v0.1.248) | yes | yes ² | yes | no | no |
 | Engine swaps (v0.1.248) | yes | no | yes | no | no |
 | LAN play and online parties | no | no | with the Master Mod | no | no |
-| 36 small functions as faster native code | yes | yes ¹ | no | no | no |
 
 "2.11" is Europe's and North America's: they have the same code. DLC works with update 2.17.
 ¹ The same code as Europe 1.00 in the same place, found by reading the game's code; not run on Asia 1.00 here.
@@ -108,12 +114,11 @@ lists every such feature and whether your release has it; the game writes the sa
   difference or colour looks. Also not on Linux: screenshots and recording, steering wheels, mouse and stick
   steering, monitor choice, ultrawide, Automatic detail and car-stats mods. The Detail settings and the parts
   that hook into the game's code (mirrors, reflections, the chase camera, mods that replace game files) are in
-  every build since v0.1.272, not yet tried in a race. `play.sh` names any
-  setting the Linux build doesn't use. v0.1.248 didn't build on Linux; v0.1.249 does again.
-- **Steam Deck**: the Linux build runs in a distrobox. A player's Deck gave 15 to 20 frames a second in races,
-  with pauses of up to 0.8 seconds ([#44](https://github.com/MormonFTP-hub/gt5-recomp/pull/44)); the car list
-  runs at about 60 since v0.1.166. `bash setup.sh --deck` (v0.1.248) turns the Deck settings on for every start;
-  it has not been tried on a Deck.
+  every build since v0.1.272. `play.sh` names any
+  setting the Linux build doesn't use.
+- **Steam Deck**: the Linux build runs in a distrobox. On a full starting grid AlexWooz measured 59.5 frames a second
+  with the [Steam Deck settings](docs/LINUX.md#steam-deck) and 33.5 without them, and about 59 while driving
+  ([#44](https://github.com/MormonFTP-hub/gt5-recomp/pull/44)). `setup.sh` turns those settings on by itself.
 
 <a id="opt-in"></a><a id="-being-worked-on"></a>
 
@@ -124,7 +129,7 @@ them has been run in a game here**: each was checked with tests, copies of saves
 launcher's windows, and its changelog entry says which. If you try one, say how it went
 ([what players said so far](#confirmed)).
 
-- **Settings help:** Find my best settings (Detail page), Watching B-Spec (a lighter game while nobody drives),
+- **Settings help:** Suggest settings (Performance page), Watching B-Spec (a lighter game while nobody drives),
   More speed options (draw distance, texture sharpness at an angle, Lighter detail on heavy tracks).
 - **Saves and career:** save profiles, real-world car prices, grid or rolling starts and the opponents' skill and
   catch-up per event, the used car lot by day, paint items that aren't used up, horns as gifts, New Game+, a
@@ -143,7 +148,6 @@ launcher's windows, and its changelog entry says which. If you try one, say how 
   (Film, Dramatic, Faded, Vintage, Bleach bypass), film grain, darker corners, sharpen, your own colour table, sun
   glare, sun shadow reach, Shadows: Ultra, fading car shadows, your own picture for a texture, music layouts,
   What's new while updating.
-- **Linux:** `setup.sh --deck`.
 
 The faster helper-processor scheduling in v0.1.248 is **on** for everyone: one player measured 34.2 to 35.9 and
 34.4 to 35.6 frames a second at Rome on a slow PC; other PCs are still to be confirmed.
@@ -186,6 +190,12 @@ GitHub and in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
 
 **Fixed, still waiting for a player's word:**
 
+- New in v1.0.0: the crash after long play ([#196](https://github.com/MormonFTP-hub/gt5-recomp/issues/196)), a mod
+  switch that stopped half-way ([#193](https://github.com/MormonFTP-hub/gt5-recomp/issues/193)), DLSS frame generation
+  jumping between 90 and 180 on a G-Sync screen, weak vibration on a DualSense
+  ([#159](https://github.com/MormonFTP-hub/gt5-recomp/issues/159)), Vulkan drawing with colours or parts missing
+  ([#82](https://github.com/MormonFTP-hub/gt5-recomp/issues/82),
+  [#99](https://github.com/MormonFTP-hub/gt5-recomp/issues/99)).
 - Levels you set in the save stay set (v0.1.251), the Real-ESRGAN button (v0.1.250), car reflections 2x and 4x
   ([#164](https://github.com/MormonFTP-hub/gt5-recomp/issues/164), v0.1.247), the installer trying a broken
   download from Microsoft again ([#162](https://github.com/MormonFTP-hub/gt5-recomp/issues/162), v0.1.246),
@@ -225,10 +235,9 @@ GitHub and in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
 
 ## Known problems
 
-- **Races are slow on most processors.** The processor sets the pace in races, and full grids are the hardest
+- **Races stay below 60 on slower processors.** The processor sets the pace in races, and full grids are the hardest
   case: [Will it run on my PC?](docs/WILL-IT-RUN.md) Known slow places: Rome near the Colosseum
-  ([#158](https://github.com/MormonFTP-hub/gt5-recomp/issues/158)), the Le Mans finish, the Steam Deck
-  ([#44](https://github.com/MormonFTP-hub/gt5-recomp/pull/44)). Several players report a hot processor in races.
+  ([#158](https://github.com/MormonFTP-hub/gt5-recomp/issues/158)), the Le Mans finish. Several players report a hot processor in races.
 - **Freezes with no cause found yet:** at the start or after the logo
   ([#74](https://github.com/MormonFTP-hub/gt5-recomp/issues/74), [#146](https://github.com/MormonFTP-hub/gt5-recomp/issues/146)),
   in a race ([#83](https://github.com/MormonFTP-hub/gt5-recomp/issues/83)), in the menus
@@ -241,12 +250,13 @@ GitHub and in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
   ([#130](https://github.com/MormonFTP-hub/gt5-recomp/issues/130), [#165](https://github.com/MormonFTP-hub/gt5-recomp/issues/165));
   one laptop closed at the first frame with screen-recording or frame-counter overlays loaded (OBS, RivaTuner;
   [#40](https://github.com/MormonFTP-hub/gt5-recomp/issues/40)). Cause not found.
-- **Intel Arc:** an Arc A380 stops when the car lists are scrolled fast
-  ([#143](https://github.com/MormonFTP-hub/gt5-recomp/issues/143)).
+- **Intel Arc:** an Arc A380 stopped when the car lists were scrolled fast
+  ([#143](https://github.com/MormonFTP-hub/gt5-recomp/issues/143)). The likely cause is switched off since v1.0.0; to be
+  confirmed.
 - **Black building walls** at Madrid and on the Fuji bridge, with DirectX 12 and Vulkan
   ([#157](https://github.com/MormonFTP-hub/gt5-recomp/issues/157)).
-- **Frame generation** is not yet even on a 180 Hz G-Sync screen for one player, with DLSS's and the built-in
-  generator; on 60 Hz screens it can switch off or halve the rate
+- **Frame generation** was not even on a 180 Hz G-Sync screen for one player with DLSS (changed in v1.0.0, to be
+  confirmed); on 60 Hz screens it can switch off or halve the rate
   ([#53](https://github.com/MormonFTP-hub/gt5-recomp/issues/53)).
 - **Steering wheels:** a Simagic shifter and pedals were no longer seen after an update, and full throttle put the
   car in neutral (one player, open). Weaker vibration with one player's Asian save
@@ -277,6 +287,22 @@ GitHub and in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
 
 The last releases; all of them are in [CHANGELOG.md](CHANGELOG.md) and [VERSIONS.md](VERSIONS.md).
 
+- **v1.0.0** (22 December 2026): races run faster on every PC measured so far; the Steam Deck's own settings are on from the start, at
+  about 60; races no longer stay at 30 on Windows; Vulkan draws parts of the scene it used to leave out; one page order
+  in all menus. Your PC builds the whole game again once.
+- **v0.1.272** (21 Dec): short menus; Linux gets the native parts and Detail settings it lacked; Vulkan draws faster;
+  updates that build the whole game again ask first.
+- **v0.1.271** (21 Dec): old save backups restore; cut-off updates finish; the launcher notices a game that closed by
+  itself; more textures kept on Vulkan (#82, #99, #143, #183).
+- **v0.1.270** (21 Dec): the coloured noise on garage pictures is gone (#157).
+- **v0.1.269** (21 Dec): gear ratios in the car stats mod.
+- **v0.1.267 and v0.1.268** (20-21 Dec): gentler DualSense vibration (#159); the mouse pointer hides while you play
+  (#185); assigning wheel buttons no longer works the menu too (#177).
+- **v0.1.262 to v0.1.266** (18-19 Dec): black walls and boards (#157); fewer texture stutters; start a new game from
+  the launcher (#181).
+- **v0.1.259 to v0.1.261** (18 Dec): the F1 menu takes the first click; no game update over the Master Mod (#170).
+- **v0.1.252 to v0.1.258** (18 Dec): the wheel and pedals window, Run cooler, the race maker, the Linux settings
+  program; fixes for what v0.1.248 added; no Visual C++ Redistributable needed.
 - **v0.1.251** (17 Dec): levels set in the save stay set.
 - **v0.1.250** (17 Dec): the Real-ESRGAN button of the HD pack maker works.
 - **v0.1.249** (17 Dec): Linux and the Steam Deck build again.
@@ -295,10 +321,6 @@ The last releases; all of them are in [CHANGELOG.md](CHANGELOG.md) and [VERSIONS
   steering; own shop music with the Sound mod.
 - **v0.1.232 to v0.1.237** (13-14 Dec): cleaner made frames and DLSS; FSR 4; the GT5 Sound mod; the sky on 2.11;
   frame generation only in replays.
-- **v0.1.224 to v0.1.231** (11-12 Dec): Original in the Detail list; G29 and G923 buttons; save notices and the
-  launcher's save windows; the AMD graphics stop (#140, #129); ultrawide list text; B-Spec driver names.
-- **v0.1.222 and v0.1.223** (10-11 Dec): the PC check for processors that calculate wrongly; a benchmark log line
-  (`GT5_BENCH=1`); the game's log on a thread of its own.
 
 ---
 

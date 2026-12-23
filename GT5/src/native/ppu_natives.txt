@@ -120,13 +120,19 @@
 0037AAA0 hook:race_racers_set ee9c33f39b33653f95d3643ad3026946a3311311
 0037AAC4 hook:race_entry_set 259b581a33dd0316263f083075b187ba271d90e1
 00379A5C hook:race_defaults d9ef59df62c25217cd8c83b6b1284201a2276623
+00379A5C hook:race_defaults elf:11:9084c067283470fa9066adb85c33745996c5d20d       # North America 2.11 (up to its first data address)
 00496410 hook:race_course_max cfb883f8954bcd85736a985ebd2b414e82063ed1
+# 2.17: the same two (the getter's ten words are 2.11's; the script native calls it at 0x000A3668). North America 2.17
+# has Europe 2.17's code at the same addresses and its read-only data elsewhere, so a 2.17 pin stops before the first
+# `lis` of a data address: the longer ones of before never matched there (a Steam Deck player's log, 21 Dec 2026:
+# race size, no interiors, music, the array and one-make fixes all "not on this version").
+00497128 hook:race_course_max elf:10:7881a4871fffb995218fcc20c394f7fe4495c4e9       # Europe and North America 2.17
 # Europe 2.17, Asia 1.00, Asia 2.01 (job touch, NOT BUILT OR RUN): the log-only probes (GT5_RACE_PROBE=1). Not
-# race_course_max: its cap needs g_script_ret (src/gt5_racecars.cpp), which is known for 1.00 and 2.11 only, and with
-# the hook in the build the features list would say "works" where Arcade races keep the game's count.
+# race_course_max on Asia: its cap needs g_script_ret (src/gt5_racecars.cpp), which is known for 1.00, 2.11 and 2.17
+# only, and with the hook in the build the features list would say "works" where Arcade races keep the game's count.
 0037B1CC hook:race_racers_set elf:6:c1f853be1643206f0e7e30964c0d60da50574eb2       # Europe 2.17
 0037B1F0 hook:race_entry_set elf:6:b7db3469a4ff326d48f9037972b484a5178e5340        # Europe 2.17
-0037A188 hook:race_defaults elf:268:4ee8780782937becb22e32937998a18cf061358b       # Europe 2.17 (as 2.11)
+0037A188 hook:race_defaults elf:11:9084c067283470fa9066adb85c33745996c5d20d       # Europe and North America 2.17
 003EEC18 hook:race_racers_set elf:6:c1f853be1643206f0e7e30964c0d60da50574eb2       # Asia 1.00
 003EEC3C hook:race_entry_set elf:6:b7db3469a4ff326d48f9037972b484a5178e5340        # Asia 1.00
 003EF634 hook:race_defaults elf:259:abab1dbc8acabdf6dd942eb9853013bab788f157       # Asia 1.00 (as 1.00)
@@ -150,6 +156,9 @@
 # parameter (they log with GT5_RACE_PROBE=1; race_course_max caps only what the script native is told). And the
 # car entry of Europe 2.11 for PS3_NO_INTERIOR (its word is at +0xA2C there):
 0016FAF4 wrap:race_enter 8ca92a853950e2770a33878ea74013dbfb4af47f
+0016FAF4 wrap:race_enter elf:286:235d744dfc95b82338f02bd7a80c5babd6c7f6a7       # North America 2.11 (up to its first data address)
+# 2.17: 2.11's function with 18 words more near its end; the reader (0x0016FF2C, word +0xA2C) is inside it.
+0016FC44 wrap:race_enter elf:286:1fe3c119bb52dd28953582b575d8fd1dbbfe9413       # Europe and North America 2.17
 # Asia 1.00 (job touch, NOT BUILT OR RUN; its no-interior reader is found by pattern there, word +0xA24 as on 1.00):
 00168FAC wrap:race_enter elf:392:7511f5130e692a86561b4d91611fc68eb53cf00c   # Asia 1.00 (as 1.00)
 
@@ -165,7 +174,7 @@
 002C5FCC wrap:car_mirrors elf:38:43e9b8f9524de45511fed9e6bf57872339c27ec8   # North America 2.11 (up to its first data address)
 # Europe 2.17 and Asia 1.00 (job touch, NOT BUILT OR RUN; gt5_mirror.cpp finds the function and its view offset by
 # pattern on both):
-002C66D8 wrap:car_mirrors elf:215:a2886cf10581c561ee44b753e401556cf9e47ceb   # Europe 2.17 (as 2.11)
+002C66D8 wrap:car_mirrors elf:38:0a4cf53f449bf09899c8b46f7a45ad593581affd       # Europe and North America 2.17
 00304BDC wrap:car_mirrors elf:248:01fc2a138a82f117a4678b97e62ce74ebec25f87   # Asia 1.00 (as 1.00)
 
 # The car's second mirror drawing (src/gt5_mirror.cpp, PS3_NO_MIRROR): the other path of the car's pre-render, taken
@@ -176,7 +185,7 @@
 002C6328 wrap:car_mirror_simple fe35174e2314aeeacaad74ddfd9309916048f22d
 002C6328 wrap:car_mirror_simple elf:35:04714817dbc08215bdf774e7f97f3af6a9e9b431   # North America 2.11 (as above)
 # Europe 2.17 and Asia 1.00 (job touch, NOT BUILT OR RUN; the wrap only logs):
-002C6A34 wrap:car_mirror_simple elf:335:1fe63a61d594c7255236c0fc28c6593138784474   # Europe 2.17 (as 2.11)
+002C6A34 wrap:car_mirror_simple elf:35:0a8f6987982c79c2d78d8ee34abf6e1419aaafd4       # Europe and North America 2.17
 00304FBC wrap:car_mirror_simple elf:352:785ed5ca03fd81848b1bf7923af45310bb3a22e6   # Asia 1.00 (as 1.00)
 
 # The chase view's distance and height (src/gt5_cockpit.cpp [chasecam], PS3_CHASE_DIST / PS3_CHASE_HEIGHT, GitHub #65):
@@ -200,7 +209,7 @@
 # same function at 00A3F580, pinned below by its game code (job touch, NOT BUILT OR RUN; gt5_arrayguard.cpp has a
 # 2.17 row).
 00A3D43C wrap:array_resize 2e3e7cd9d915762641a897c326855c1c6ba9a8f8
-00A3F580 wrap:array_resize elf:400:c147a09972ae4d42646fd8696a14eb3f892f9446   # Europe 2.17 (as 2.11)
+00A3F580 wrap:array_resize elf:58:3d203b103a7fc21ee026f258b9014fccc5212376       # Europe and North America 2.17
 
 # One Make Race left off where it cannot work (src/gt5_onemake.cpp, on unless GT5_ONEMAKE_FIX=0; Arcade Time Trial /
 # Drift Trial with the saved One Make Race box ticked, a player's report on 2.11 + Master Mod, 8 Dec 2026): the script
@@ -211,9 +220,10 @@
 000CE608 wrap:onemake_type 276b2c3bf9f49e2d00649da14f61f7ce664dd8e8
 # Europe 2.11 (pinned on the installer-test lift, not yet run here), then the same function's first 45 words in the
 # game's code (to just before its one data address, the error text's), for North America 2.11, which has the same
-# code here but lifts it to another text. Europe 2.17 has the same function at 000CC100 (not pinned: no 2.17 lift).
+# code here but lifts it to another text. 2.17 has the same function at 000CC100.
 000CC108 wrap:onemake_type 73e251dbbee3db0953081612356737be5be1159c
 000CC108 wrap:onemake_type elf:45:b9eda33e031394773b1617695ba6db0663cbb3f3
+000CC100 wrap:onemake_type elf:45:cb01b2386f9358a5e12723ba9a548823415066ff       # Europe and North America 2.17
 
 # Your own music per situation (src/gt5_music.cpp, GT5_MUSIC_MENU_DIR / _RACE_DIR / _SLIDESHOW_DIR / _PRERACE_DIR /
 # _POSTRACE_DIR / _FINISH_DIR): the script native MMusic::play(this r3, const char* name r4), which the sound script's
@@ -223,6 +233,7 @@
 00AA7A78 wrap:music_play 3e781ac216f9850c8976271be2f3a640d7e0f89a
 # Europe 2.11 (pinned on the installer-test lift, not yet run here):
 00971508 wrap:music_play 74c27fc8382a8aae90cb85efde6ff0dacb73853c
+00971508 wrap:music_play elf:17:d58fe6f721471709cac09983519f7ec31e9af71b       # North America 2.11 (up to its first data address)
 # [finish2] The game fades the player's music out at the finish and starts a fanfare of its own: MMusic::fadeout(this
 # r3, f1) and MMusic::fadeinDirect(this r3, const char* code r4, f1), the C++ functions behind the script methods
 # "fadeout" and "fadeinDirect" of pdistd::MMusic. gt5_pre_music_fadeout / gt5_pre_music_fadein leave them out while
@@ -232,11 +243,10 @@
 # Europe 2.11 (pinned on the installer-test lift, not yet run here):
 00970E9C wrap:music_fadeout 1d57abc3bc7f2ce8f546fc1a6b99721a445ad59c
 00970F38 wrap:music_fadein 776ee8e0c7d89ed9c25a0f2059a1b39897174233
-# Europe 2.17, all three together (fadeout and fadein act only on what music_play recorded; job touch, NOT BUILT OR
-# RUN). play's 400 words are 2.11's but for one address half (word 294, a lis'd string address).
-0097364C wrap:music_play elf:400:37b10f0f4100faf78c95c3351b2d1b052f4f2379      # Europe 2.17 (as 2.11)
-00972FE0 wrap:music_fadeout elf:400:cacbad30cf76abecc8356b3473745057400b1904   # Europe 2.17 (as 2.11)
-0097307C wrap:music_fadein elf:400:4339653e3875db92a7b67e41e78e43f5d007a622    # Europe 2.17 (as 2.11)
+# 2.17, all three together (fadeout and fadein act only on what music_play recorded; not run yet).
+0097364C wrap:music_play elf:17:a1fc2bd67bef483163ddfbcd74634365f43fffaf       # Europe and North America 2.17
+00972FE0 wrap:music_fadeout elf:39:221ef8dbdc84818a8db28d50dba62415c7ac740e       # Europe and North America 2.17
+0097307C wrap:music_fadein elf:46:6b76369be95e5b49e3492ce82fc6a22a6e22a3d5       # Europe and North America 2.17
 
 # Script exception catching (src/gt5_ehcatch.cpp, on unless GT5_EH_CATCH=0; the Arcade Time Trial abort of
 # 7 Dec 2026, JohnnyGusta): the script VM thread's hThread::execute, and the raise __cxa_throw calls when
@@ -309,3 +319,28 @@
 # address). Europe and North America 2.11, Europe 2.17:
 00143D70 wrap:car_copy elf:16:c68d90c0b9be2428ef0af5c3bfac1afbc3f6595c
 0014457C wrap:car_copy elf:16:4bce3914295923e128a51fb9ce35c2c7193607a3
+
+# The wait for the SPU job list (src/gt5_listwait.cpp, on unless GT5_LIST_WAIT=0): "is list r4 of r3 finished?", which the
+# game's main thread asks every 100 us each frame until it is. gt5_hook_list_finished sees a "no" and lets the sleep that
+# follows end when the SPUs are done. The whole function to its last blr, no address in it: the same 98 words in every
+# release. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+00CD27E4 hook:list_finished elf:98:3b5fdf691fba8d3317f6c8e3c28f643f24df52b7
+00DC705C hook:list_finished elf:98:3b5fdf691fba8d3317f6c8e3c28f643f24df52b7
+00B99444 hook:list_finished elf:98:3b5fdf691fba8d3317f6c8e3c28f643f24df52b7
+00B9B584 hook:list_finished elf:98:3b5fdf691fba8d3317f6c8e3c28f643f24df52b7
+
+# The game's own memcpy (src/gt5_guestcopy.cpp, on unless GT5_GUEST_COPY=0): one step for each reserved 128-byte line
+# instead of one for each 8 bytes. The whole function, no address in it: the same 369 words in every release. Europe and
+# Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+00CF9050 wrap:guest_memcpy elf:369:8fa802297cb02fbcb5f0f6774ba31a88b845becb
+00DFADD0 wrap:guest_memcpy elf:369:8fa802297cb02fbcb5f0f6774ba31a88b845becb
+00BCD4AC wrap:guest_memcpy elf:369:8fa802297cb02fbcb5f0f6774ba31a88b845becb
+00BCF5EC wrap:guest_memcpy elf:369:8fa802297cb02fbcb5f0f6774ba31a88b845becb
+
+# A method of an object that is only half there (src/gt5_purecall.cpp, on unless GT5_PURE_CALL=0): the C++ library's "pure
+# virtual method called", which ends the game. gt5_pre_pure_call notes it in the log and goes on. The first 5 words, one
+# relative call among them. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+00D1D6A8 wrap:pure_call elf:5:acbe7fb0bc4492645beb16fe1b76ef1c61fc5653
+00E14C38 wrap:pure_call elf:5:ad9f9011e14b313590d24dfc7467856b10f5da03
+00BE7238 wrap:pure_call elf:5:f11a27a7420d7b219b8efaa54b5d67f36f2ed456
+00BE9378 wrap:pure_call elf:5:1c40fc767c86020ef1e6c3dff18794678906e63c

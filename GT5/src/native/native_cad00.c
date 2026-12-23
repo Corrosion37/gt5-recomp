@@ -19,8 +19,10 @@
  * LAST passes run as the lifted loop itself, entered with its counters (and running values) as they are there,
  * which leaves every register exactly as the whole lifted loop does; the vertex groups its first of those
  * passes store leftovers into are put back after it, and the ORs set to their exact values. Under six vertex
- * groups (three for the box): the lifted loop. Its fourth loop (0xFF00, the kept triangles, ~20 %) and the
- * rest stay the lifted statements.
+ * groups (three for the box): the lifted loop. Its fourth loop (0xFF00, the kept triangles) the same way: all but
+ * the last three groups of four triangles natively, then three passes of its statements without the stores (they fill
+ * the pipeline again) and its last three passes as they are; under eight groups the lifted loop. The rest stays the
+ * lifted statements.
  * Speed (bin\ftest, the 200 real cull_F6C0 entry states of cull1): the routine 12.5 -> 6.0 us a call.
  *
  * Exactness: the routine's local-store result (records and vertices transformed, the bounding box, the vertex
@@ -72,6 +74,7 @@ enum {
     CAD_REC, CAD_REC_NATIVE, CAD_REC_SMALL, CAD_REC_SHAPE, CAD_REC_RANGE, CAD_VERTS,
     CAD_L2, CAD_L2_NATIVE, CAD_L2_SMALL, CAD_L2_SHAPE, CAD_L2_RANGE, CAD_L2_VERTS,
     CAD_L3, CAD_L3_NATIVE, CAD_L3_SMALL, CAD_L3_SHAPE, CAD_L3_RANGE,
+    CAD_L5, CAD_L5_NATIVE, CAD_L5_SMALL, CAD_L5_SHAPE, CAD_L5_TRIS,
     CAD_CMP, CAD_CMP_BAD, CAD_N
 };
 static volatile long long g_cad[CAD_N];
@@ -105,13 +108,15 @@ void cad_report(FILE* f)
     fprintf(f, "[cad00] 0xF6C0 calls %lld: native %lld, handed back %lld (GT5_CAD00_NATIVE=0 %lld, interrupt/diagnostic/MXCSR %lld, "
                "other code %lld) | transform %lld: native %lld, lifted %lld (small %lld, shape %lld, range %lld), vertices %lld | "
                "box %lld: native %lld, lifted %lld (small %lld, shape %lld, range %lld) | records %lld: native %lld, lifted %lld "
-               "(small %lld, shape %lld, range %lld), vertices %lld | compared %lld, MISMATCH %lld\n",
+               "(small %lld, shape %lld, range %lld), vertices %lld | kept triangles %lld: native %lld, lifted %lld (small %lld, "
+               "shape %lld), triangles %lld | compared %lld, MISMATCH %lld\n",
             v[CAD_CALLS], v[CAD_NATIVE], v[CAD_L_MODE] + v[CAD_L_GUARD] + v[CAD_L_IMAGE], v[CAD_L_MODE], v[CAD_L_GUARD], v[CAD_L_IMAGE],
             v[CAD_L2], v[CAD_L2_NATIVE], v[CAD_L2_SMALL] + v[CAD_L2_SHAPE] + v[CAD_L2_RANGE], v[CAD_L2_SMALL], v[CAD_L2_SHAPE],
             v[CAD_L2_RANGE], v[CAD_L2_VERTS],
             v[CAD_L3], v[CAD_L3_NATIVE], v[CAD_L3_SMALL] + v[CAD_L3_SHAPE] + v[CAD_L3_RANGE], v[CAD_L3_SMALL], v[CAD_L3_SHAPE], v[CAD_L3_RANGE],
             v[CAD_REC], v[CAD_REC_NATIVE], v[CAD_REC_SMALL] + v[CAD_REC_SHAPE] + v[CAD_REC_RANGE], v[CAD_REC_SMALL], v[CAD_REC_SHAPE],
-            v[CAD_REC_RANGE], v[CAD_VERTS], v[CAD_CMP], v[CAD_CMP_BAD]);
+            v[CAD_REC_RANGE], v[CAD_VERTS], v[CAD_L5], v[CAD_L5_NATIVE], v[CAD_L5_SMALL] + v[CAD_L5_SHAPE], v[CAD_L5_SMALL], v[CAD_L5_SHAPE],
+            v[CAD_L5_TRIS], v[CAD_CMP], v[CAD_CMP_BAD]);
     fflush(f);
 }
 void cad_reset(void)
@@ -581,9 +586,73 @@ static int cad_l3_run(spu_context* ctx, const cad_l3_in* in, u128* r21o, u128* r
     return 1;
 }
 
+/* ---- the kept triangles 0xFF00 ---------------------------------------------------------------------
+ * The list at r10 (r3 at its end, r13 = -32 * groups, both in every word), four triangles of four halfwords (three
+ * vertex numbers and one more) a group: a triangle whose three vertices' fourth words (at r7 + 16 * number, + 12)
+ * have a bit in common is dropped, the others move together at the list's start. The SPU writes every triangle, kept
+ * or not, at the place the next one takes too, a quadword at a time: at an even place the triangle and, behind it,
+ * the first half of the quadword it wrote before; at an odd place that first half again and the triangle. The loop is
+ * pipelined four passes deep (a group loaded in pass i is stored in pass i + 3) and ends two passes after the last
+ * group; r16 masks the triangles past the count, in the last group only. Natively all groups but the last three; the
+ * SPU's state is then rebuilt by three store-less passes of the loop itself over them. */
+typedef struct { u128 r2, r3, r7, r8, r10, r13, r14, r17, r19, r20; } cad_l5_in;
+static int cad_l5_run(spu_context* ctx, const cad_l5_in* in, u128* r13o, u128* r18o, u128* r8o, u128* r9o)
+{
+    uint8_t* const ls = ctx->ls;
+    CAD_ADD(CAD_L5, 1);
+    const uint32_t R0 = in->r13._u32[0], end = in->r3._u32[0], list = in->r10._u32[0], vtx = in->r7._u32[0];
+    if (!cad_splat(in->r13) || (int32_t)R0 >= 0 || (int32_t)R0 < -(int32_t)SPU_LS_SIZE || (R0 & 31u)) { CAD_ADD(CAD_L5_SHAPE, 1); return 0; }
+    const uint32_t G = (0u - R0) / 32u;
+    if (G < 8u) { CAD_ADD(CAD_L5_SMALL, 1); return 0; }
+    if (!cad_eq(in->r2, cad_u(0x10111213u, 0x14151617u, 0x00010203u, 0x04050607u)) || !cad_eq(in->r8, cad_u(0, 0, 0, 0)) ||
+        !cad_eq(in->r14, cad_u(0x0C0D0E0Fu, 0x1C1D1E1Fu, 0x08090A0Bu, 0x18191A1Bu)) ||
+        !cad_eq(in->r20, cad_u(0x08090A0Bu, 0x18191A1Bu, 0x0C0D0E0Fu, 0x1C1D1E1Fu)) || !cad_eq(in->r17, cad_u(0, 0, 0xFFFFFFFFu, 0xFFFFFFFFu)) ||
+        in->r19._u32[0] != end + 16u || end - list != 32u * G || (list & 15u) || (vtx & 15u) || end > SPU_LS_SIZE - 64u || list > end || vtx >= SPU_LS_SIZE) {
+        CAD_ADD(CAD_L5_SHAPE, 1); return 0;
+    }
+    /* the highest vertex number: the fourth words read end below top and stay clear of what is written */
+    const __m256i bs = _mm256_setr_epi8(1, 0, 3, 2, 5, 4, -1, -1, 9, 8, 11, 10, 13, 12, -1, -1, 1, 0, 3, 2, 5, 4, -1, -1, 9, 8, 11, 10, 13, 12, -1, -1);
+    const uint32_t N = G - 3u;
+    __m256i mx = _mm256_setzero_si256();
+    for (uint32_t g = 0; g < N; g++) mx = _mm256_max_epu16(mx, _mm256_shuffle_epi8(_mm256_loadu_si256((const __m256i*)(ls + list + 32u * g)), bs));
+    __m128i m = _mm_max_epu16(_mm256_castsi256_si128(mx), _mm256_extracti128_si256(mx, 1));
+    m = _mm_minpos_epu16(_mm_xor_si128(m, _mm_set1_epi32(-1)));
+    const uint32_t most = 0xFFFFu - ((uint32_t)_mm_cvtsi128_si32(m) & 0xFFFFu), top = vtx + 16u * most + 16u;
+    if (most > 4095u || top > SPU_LS_SIZE || (vtx < end + 16u && list < top)) { CAD_ADD(CAD_L5_SHAPE, 1); return 0; }
+    const uint8_t* const w = ls + vtx + 12u;
+    uint8_t* const out = ls + list;
+    uint64_t half = 0;                                                             /* the first half of the quadword written last */
+    uint32_t off = 0, at = 0;
+    {   /* before the first group: what the pipeline's first passes leave in r9 is the caller's; its first half goes behind the first triangle */
+        memcpy(&half, r9o, 8);
+        half = (half & 0xFFFFFFFFull) << 32 | half >> 32; half = __builtin_bswap64(half);
+    }
+    for (uint32_t g = 0; g < N; g++) {
+        const uint8_t* const s = out + 32u * g;
+        const __m256i raw = _mm256_loadu_si256((const __m256i*)s), a = _mm256_slli_epi16(_mm256_shuffle_epi8(raw, bs), 4);
+        const __m128i a0 = _mm256_castsi256_si128(a), a1 = _mm256_extracti128_si256(a, 1), t0 = _mm256_castsi256_si128(raw), t1 = _mm256_extracti128_si256(raw, 1);
+        const uint64_t k[4] = { (uint64_t)_mm_cvtsi128_si64(a0), (uint64_t)_mm_extract_epi64(a0, 1), (uint64_t)_mm_cvtsi128_si64(a1), (uint64_t)_mm_extract_epi64(a1, 1) };
+        const uint64_t t[4] = { (uint64_t)_mm_cvtsi128_si64(t0), (uint64_t)_mm_extract_epi64(t0, 1), (uint64_t)_mm_cvtsi128_si64(t1), (uint64_t)_mm_extract_epi64(t1, 1) };
+        for (int i = 0; i < 4; i++) {
+            uint32_t x, y, z;
+            memcpy(&x, w + (k[i] & 0xFFFFu), 4); memcpy(&y, w + ((k[i] >> 16) & 0xFFFFu), 4); memcpy(&z, w + (k[i] >> 32), 4);
+            at = off & ~15u;
+            if (off & 8u) memcpy(out + at + 8, &t[i], 8);
+            else { memcpy(out + at, &t[i], 8); memcpy(out + at + 8, &half, 8); half = t[i]; }
+            off += (x & y & z) ? 0u : 8u;
+        }
+    }
+    CAD_ADD(CAD_L5_NATIVE, 1); CAD_ADD(CAD_L5_TRIS, 4u * N);
+    *r13o = cad_u(0u - 96u, 0u - 96u, 0u - 96u, 0u - 96u);
+    *r18o = cad_u(0u - 128u, 0u - 128u, 0u - 128u, 0u - 128u);
+    *r8o = cad_u(off, off, off, off);
+    *r9o = cad_s(cad_lq(out + at));
+    return 1;
+}
+
 /* the lifted statements (gen_cad00_f6c0.py), with the loops' native entries */
 static SPU_THREAD_LOCAL int t_l4_enable;
-#ifdef CAD_HARNESS              /* the harness: CAD_NO_LOOPS=<mask> leaves loops lifted (1 transform, 2 box, 4 records) */
+#ifdef CAD_HARNESS              /* the harness: CAD_NO_LOOPS=<mask> leaves loops lifted (1 transform, 2 box, 4 records, 8 kept triangles) */
 static int cad_no(int bit) { static int m = -1; if (m < 0) m = getenv("CAD_NO_LOOPS") ? atoi(getenv("CAD_NO_LOOPS")) : 0; return (m & bit) != 0; }
 #else
 #  define cad_no(bit) 0
@@ -612,6 +681,19 @@ static int cad_no(int bit) { static int m = -1; if (m < 0) m = getenv("CAD_NO_LO
         } \
     } while (0)
 #define CAD_F6_LOOP4_DONE do { if (t_l4.on) { cad_l4_done(ctx, &r62, &r8); _u62 = r62; _u8 = r8; } } while (0)
+#define CAD_F6_LOOP5_BEGIN do { \
+        u128 _r8 = r8, _r9 = r9; int _on = 0; \
+        if (t_l4_enable && !cad_no(8)) { \
+            cad_l5_in _in = { r2, r3, r7, r8, r10, r13, r14, r17, r19, r20 }; \
+            _on = cad_l5_run(ctx, &_in, &r13, &r18, &_r8, &_r9); \
+        } \
+        if (_on) { \
+            _u13 = r13; _u18 = r18; \
+            for (int _k = 0; _k < 3; _k++)
+#define CAD_F6_LOOP5_END \
+            r8 = _r8; _u8 = r8; r9 = _r9; _u9 = r9; \
+        } \
+    } while (0)
 #ifdef CAD_PROF                  /* harness: time per region of the routine (rdtsc at its labels) */
 unsigned long long g_cad_prof[64][2]; static SPU_THREAD_LOCAL unsigned long long t_cad_t0; static SPU_THREAD_LOCAL int t_cad_reg = -1;
 static const uint32_t k_cad_prof_at[] = { 0xF6C0, 0xF828, 0xF970, 0xFA78, 0xFB40, 0xFD60, 0xFE78, 0xFF00, 0xFFFC, 0x10050 };

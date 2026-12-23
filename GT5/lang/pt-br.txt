@@ -2,9 +2,11 @@
 PC recompilation	Recompilação para PC
 Play	Jogar
 Display	Vídeo
+Performance	Desempenho
+Camera	Câmera
 Controls	Controles
-Detail	Detalhe
-Also sets the rows under More.	Também ajusta as linhas em Mais.
+Detail preset	Predefinição de detalhe
+Sets the rows below and some on Display.	Ajusta as linhas abaixo e algumas em Vídeo.
 Original	Original
 Lighter	Mais leve
 Light	Leve
@@ -12,41 +14,36 @@ Very light	Muito leve
 Custom	Personalizado
 Automatic detail	Detalhe automático
 Lowers detail while the PC can't keep up.	Reduz o detalhe enquanto o PC não dá conta.
+Shadow quality	Qualidade das sombras
+Standard	Padrão
+High	Alta
+Ultra	Ultra
 Cars in a race	Carros na corrida
 From the next race.	A partir da próxima corrida.
 Power saving	Economia de energia
 Low	Baixo
 Medium	Médio
-High (30 fps)	Alto (30 fps)
-30 fps while watching B-Spec	30 fps ao assistir ao B-Spec
-Menu frame rate	Taxa de quadros dos menus
-Auto	Auto
-Power saving in background	Economia em segundo plano
-Car detail	Detalhe dos carros
-Track detail	Detalhe da pista
-Detail distance	Distância de detalhe
+High, 30 fps	Alto, 30 fps
+Shadows	Sombras
 Shadow distance	Distância das sombras
+Sun shadow range	Alcance das sombras do sol
+Short, sharper	Curto, mais nítido
+Long	Longo
+Very long	Muito longo
 Shadow layers	Camadas de sombra
+Scenery shadows on the track	Sombras do cenário na pista
 Lamp shadows	Sombras das lâmpadas
 One lamp	Uma lâmpada
-Shadow update rate	Atualização das sombras
+Shadow draw rate	Frequência das sombras
 Lower can make shadows flicker.	Um valor menor pode fazer as sombras piscarem.
 Every frame	Todo quadro
 30 per second	30 por segundo
 15 per second	15 por segundo
 8 per second	8 por segundo
-Far shadow update rate	Atualização das sombras distantes
+Far shadow draw rate	Frequência das sombras distantes
 Every 2nd frame	A cada 2 quadros
 Every 3rd frame	A cada 3 quadros
 Every 4th frame	A cada 4 quadros
-Reflection update rate	Atualização dos reflexos
-Simplest models	Modelos mais simples
-No rear-view mirror	Sem retrovisor
-No spectators	Sem espectadores
-No rain or dirt on glass	Sem chuva nem sujeira no vidro
-No car interiors	Sem interiores dos carros
-The cockpit view may be empty.	A visão do cockpit pode ficar vazia.
-No car shadows	Sem sombras dos carros
 Car shadows	Sombras dos carros
 All cars	Todos os carros
 You + 5 nearest	Você + 5 mais próximos
@@ -55,8 +52,42 @@ You + nearest	Você + o mais próximo
 Only you	Só você
 Car shadow distance	Distância das sombras dos carros
 Unlimited	Ilimitada
+Car shadow fade	Transição da sombra dos carros
+Needs Car shadows or Car shadow distance.	Requer Sombras dos carros ou sua distância.
+Shrink	Encolher
+Fade (DirectX 12)	Esmaecer (DirectX 12)
 Simple car shadows	Sombras simples dos carros
+No car shadows	Sem sombras dos carros
+Reflections	Reflexos
+Reflection quality	Qualidade dos reflexos
+2x	2x
+4x	4x
+Reflection draw rate	Frequência dos reflexos
 No cars in reflections	Sem carros nos reflexos
+Cars	Carros
+Car detail	Detalhe dos carros
+No car interiors	Sem interiores dos carros
+The cockpit view may be empty.	A visão do cockpit pode ficar vazia.
+No rear-view mirror	Sem retrovisor
+No rain or dirt on glass	Sem chuva nem sujeira no vidro
+Scenery	Cenário
+Track detail	Detalhe da pista
+Detail distance	Distância de detalhe
+Draw distance	Distância de desenho
+No effect on most tracks.	Sem efeito na maioria das pistas.
+Simplest models	Modelos mais simples
+No spectators	Sem espectadores
+Less detail on city tracks	Menos detalhe em pistas urbanas
+A little	Um pouco
+A lot	Muito
+Processor	Processador
+Menu frame rate	Taxa de quadros dos menus
+Auto	Auto
+Background power saving	Economia em segundo plano
+30 fps in B-Spec	30 fps no B-Spec
+Asynchronous shader loading	Carregamento assíncrono de shaders
+Prepare shaders	Preparar shaders
+Textures	Texturas
 Texture detail	Detalhe das texturas
 Full	Completo
 Half	Metade
@@ -65,11 +96,6 @@ Eighth	Um oitavo
 Texture filtering	Filtragem de texturas
 Smooth	Suave
 Sharp pixels	Pixels nítidos
-Less detail on city tracks	Menos detalhe em pistas urbanas
-A little	Um pouco
-A lot	Muito
-Draw distance	Distância de desenho
-No effect on most tracks.	Sem efeito na maioria das pistas.
 Anisotropic filtering	Filtragem anisotrópica
 Game	Jogo
 Updates	Atualizações
@@ -130,16 +156,6 @@ FSR: Native AA	FSR: AA nativo
 FSR: Quality	FSR: Qualidade
 FSR: Balanced	FSR: Equilibrado
 FSR: Performance	FSR: Desempenho
-Shadows	Sombras
-Standard	Padrão
-High	Alta
-Ultra	Ultra
-Car reflections	Reflexos nos carros
-2x	2x
-4x	4x
-Asynchronous shader loading	Carregamento assíncrono de shaders
-On	Ligado
-Prepare shaders	Preparar shaders
 NVIDIA DLSS	NVIDIA DLSS
 About 60 MB. Adding it accepts [[NVIDIA's licence]].	Cerca de 60 MB. Ao adicionar, você aceita a [[licença da NVIDIA]].
 Under [[NVIDIA's licence]].	Sob a [[licença da NVIDIA]].
@@ -157,16 +173,19 @@ Adding...	Adicionando...
 Added	Adicionado
 Remove	Remover
 Removing...	Removendo...
-Screen shape	Formato da tela
+Aspect ratio	Proporção da tela
 Game video mode	Modo de vídeo do jogo
 1080p	1080p
-720p (for ultrawide screens)	720p (para telas ultrawide)
+720p	720p
+720p: sharper on ultrawide screens.	720p: mais nítido em telas ultrawide.
 Fill the screen	Preencher a tela
+On	Ligado
 Sharp final picture	Imagem final nítida
 No effect with DLSS, FSR or SMAA.	Sem efeito com DLSS, FSR ou SMAA.
 FSR version	Versão do FSR
-FSR 4 (Radeon RX 6000 or newer)	FSR 4 (Radeon RX 6000 ou mais nova)
-FSR 4 needs AMD's driver 26.10.1 or newer.	O FSR 4 requer o driver 26.10.1 da AMD ou mais novo.
+FSR 4	FSR 4
+FSR 4: Radeon RX 6000+, driver 26.10.1+.	FSR 4: Radeon RX 6000+, driver 26.10.1+.
+Window mode	Modo de janela
 Window	Janela
 Maximized	Maximizada
 Borderless full screen	Tela cheia sem bordas
@@ -319,7 +338,7 @@ This PC can run it	Este PC aguenta
 Less graphics card work	Menos trabalho da placa de vídeo
 Fits your screen and graphics card	Combina com sua tela e placa de vídeo
 Fewer pixels to draw	Menos pixels para desenhar
-Smooth edges at little cost	Bordas suaves a baixo custo
+Smoother edges, little load	Bordas mais suaves, pouca carga
 Shows 60 fps from 30	Mostra 60 fps a partir de 30
 For your high-refresh screen	Para sua tela de alta frequência
 Costs graphics card time	Gasta tempo da placa de vídeo
@@ -329,7 +348,7 @@ Lowers detail only when needed	Reduz o detalhe só quando preciso
 Your PC had time to spare	Seu PC tinha folga
 The processor was the limit	O processador era o limite
 The graphics card was the limit	A placa de vídeo era o limite
-Still too slow: fewer cars in a race (Detail page).	Ainda lento: menos carros na corrida (página Detalhe).
+Still too slow: fewer cars in a race (Performance page).	Ainda lento: menos carros na corrida (página Desempenho).
 Still too slow: a lower resolution (Display page).	Ainda lento: uma resolução menor (página Vídeo).
 The game ran on {0}. Windows Settings > Display > Graphics can give gt5.exe the faster card.	O jogo rodou em {0}. Configurações do Windows > Tela > Elementos gráficos pode dar a placa mais rápida ao gt5.exe.
 60 fps	60 fps
@@ -355,9 +374,14 @@ Renderer	Renderizador
 DirectX 12	DirectX 12
 Vulkan (experimental)	Vulkan (experimental)
 Greyed settings need DirectX 12.	As opções em cinza precisam do DirectX 12.
-Camera	Câmera
+Picture	Imagem
+Smoothing	Suavização
+Cockpit	Cockpit
+HUD	HUD
+Telemetry and Discord	Telemetria e Discord
+Tyre grip	Aderência dos pneus
 Camera preset	Predefinição de câmera
-Wheel: narrow and steady	Volante: estreita e estável
+Wheel	Volante
 Wide	Ampla
 Steady	Estável
 Look into turns	Olhar para as curvas
@@ -366,7 +390,8 @@ Cockpit FOV	FOV do cockpit
 Outside FOV	FOV externo
 Chase view distance	Distância da câmera de perseguição
 Chase view height	Altura da câmera de perseguição
-Right stick looks around	Olhar com o analógico direito
+Free look	Olhar livre
+Right stick, any view.	Analógico direito, qualquer visão.
 {0}° wider	{0}° mais amplo
 {0}° narrower	{0}° mais estreito
 Seat position	Posição do banco
@@ -378,8 +403,8 @@ Seat height	Altura do banco
 Head movement	Movimento da cabeça
 None	Nenhum
 Level horizon	Horizonte nivelado
-Cockpit for standard cars	Cockpit para carros standard
-Experimental. May not show, or not fit.	Experimental. Pode não aparecer ou não encaixar.
+Standard car cockpits	Cockpits dos carros standard
+Experimental. May not fit.	Experimental. Pode não encaixar.
 Trophies	Troféus
 Trophies...	Troféus...
 Trophies: {0} of {1}	Troféus: {0} de {1}
@@ -401,8 +426,7 @@ Silver	Prata
 Bronze	Bronze
 Head tracking	Rastreamento de cabeça
 Needs OpenTrack, output "UDP over network".	Requer o OpenTrack, saída "UDP over network".
-From this PC	Deste PC
-From the network too	Também da rede
+This PC and network	Este PC e a rede
 Head tracking port	Porta do rastreamento de cabeça
 Colours	Cores
 Colour look	Estilo de cor
@@ -416,7 +440,6 @@ Saturation	Saturação
 Contrast	Contraste
 Brightness	Brilho
 Warmth	Calor
-In a race	Na corrida
 Speedometer	Velocímetro
 Round dials	Mostradores redondos
 Digital	Digital
@@ -489,7 +512,6 @@ Driven with:	Dirigida com:
 Assists:	Assistências:
 Not given	Não informado
 Controller	Controle
-Wheel	Volante
 Keyboard	Teclado
 No ABS, TCS, ASM, line	Sem ABS, TCS, ASM, linha
 I drove this lap in Arcade > Time Trial on {0} with {1}	Fiz esta volta em Arcade > Time Trial em {0} com {1}
@@ -511,7 +533,7 @@ PS3 layout	Layout do PS3
 Button symbols	Símbolos dos botões
 PlayStation	PlayStation
 Xbox	Xbox
-Controller works in background	Controle em segundo plano
+Controller in background	Controle em segundo plano
 Keep mouse in window	Manter mouse na janela
 Hide mouse pointer after	Ocultar ponteiro do mouse após
 0: never.	0: nunca.
@@ -531,7 +553,7 @@ Tilt steering	Direção por inclinação
 DualSense and DualShock 4.	DualSense e DualShock 4.
 Tilt for full lock	Inclinação para giro máximo
 Vibration strength	Intensidade da vibração
-Vibrate both sides	Vibrar dos dois lados
+Vibration on both sides	Vibração nos dois lados
 DualSense trigger resistance	Resistência dos gatilhos do DualSense
 Strong	Forte
 Settings in the game	Configurações no jogo
@@ -757,9 +779,9 @@ Wheel Enter	Enter do volante
 Wheel model	Modelo do volante
 Logitech G27 (clutch, H-shifter)	Logitech G27 (embreagem, câmbio em H)
 Driving Force GT (+, -, dial)	Driving Force GT (+, -, seletor)
-Comfort tyre grip	Aderência: pneus Conforto
-Sports tyre grip	Aderência: pneus Esportivos
-Racing tyre grip	Aderência: pneus de Corrida
+Comfort tyres	Pneus Conforto
+Sports tyres	Pneus Esportivos
+Racing tyres	Pneus de Corrida
 AI cars too. Not in trials or online.	Carros da IA também. Não em provas de tempo ou drift, nem online.
 Game language	Idioma do jogo
 Only languages your disc has.	Só os idiomas que o seu disco tem.
@@ -802,7 +824,7 @@ Not installed, the mod has a mistake: {0}	Não instalado, o mod tem um erro: {0}
 Not installed: {0}	Não instalado: {0}
 Saved {0}.	{0} salvo.
 Couldn't save the mod: {0}	Não foi possível salvar o mod: {0}
-Same change in two mods: the higher one wins.	Mesma mudança em dois mods: vence o de cima.
+Same change twice: the higher mod wins.	Mesma mudança duas vezes: vence o mod de cima.
 Move up	Mover para cima
 Move down	Mover para baixo
 {0} also changes {1}: {2} wins.	{0} também muda {1}: {2} vence.
@@ -872,7 +894,7 @@ Use	Usar
 Delete	Apagar
 Name:	Nome:
 Save current mods	Salvar mods atuais
-Use turns on the profile's mods and all others off.	Usar liga os mods do perfil e desliga todos os outros.
+Use: only the profile's mods stay on.	Usar: só os mods do perfil ficam ligados.
 {0} missing	{0} em falta
 (on)	(ligado)
 No profiles.	Nenhum perfil.
@@ -986,7 +1008,7 @@ Garage: {0} cars, {1} different.	Garagem: {0} carros, {1} diferentes.
 Enough for the 1,000-car trophy.	Suficientes para o troféu de 1000 carros.
 Listed: {0}. You have {1} ({2} %).	Na lista: {0}. Você tem {1} ({2} %).
 Some cars can't be matched yet: tick the box and start the game once.	Alguns carros ainda não foram identificados: marque a caixa e inicie o jogo uma vez.
-Write the game's car list at the next start	Criar a lista de carros do jogo no próximo início
+Car list at the next start	Lista de carros no próximo início
 {0} cars are missing from the list: delete GT5\\mods\\car_codes.txt, tick the box and start the game once.	Faltam {0} carros na lista: apague GT5\\mods\\car_codes.txt, marque a caixa e inicie o jogo uma vez.
 On 1.00 the list has only premium cars; your standard cars are counted.	Na 1.00, a lista só tem carros premium; seus carros standard são contados.
 Used car days on 2.xx are calculated, not checked.	Os dias dos carros usados na 2.xx são calculados, não verificados.
@@ -1175,7 +1197,6 @@ Races	Corridas
 Remove race	Remover corrida
 Opponents' cars	Carros dos adversários
 Pick by power	Por potência
-Cars	Carros
 You start	Você larga
 Last	Em último
 Middle	No meio
@@ -1185,7 +1206,7 @@ Max PP	PP máx.
 Softest tyres	Pneus mais macios
 Any	Todos
 Drive	Tração
-For your car. 0: no limit. PP needs game 2.00 or later.	Para o seu carro. 0: sem limite. O PP requer o jogo 2.00 ou posterior.
+Your car. 0: no limit. PP: game 2.00+.	Seu carro. 0: sem limite. PP: jogo 2.00+.
 Replaces	Substitui
 Place {0}, level {1}: {2}	Lugar {0}, nível {1}: {2}
 championship	campeonato
@@ -1255,21 +1276,21 @@ Opponent skill	Habilidade dos adversários
 Catch-up	Recuperação do grupo
 Skill: most events have 100. Catch-up 0: none.	Habilidade: a maioria dos eventos tem 100. Recuperação 0: nenhuma.
 Shuffle career	Embaralhar carreira
-Swaps A-Spec and B-Spec events. Same number, same order.	Troca eventos A-Spec e B-Spec entre si. Mesma quantidade, mesma ordem.
+A-Spec and B-Spec events. Same number, same order.	Eventos A-Spec e B-Spec. Mesmo número, mesma ordem.
 Number	Número
 Prize cars too	Carros de prêmio também
 Shuffle	Embaralhar
 Saved as the mod shuffled-career.	Salvo como o mod shuffled-career.
 Saved as the mod shuffled-career, prize cars too. The old save is in {0}.	Salvo como o mod shuffled-career, com os carros de prêmio. O save antigo está em {0}.
 New Game+	Novo jogo+
-All events back to not done. Garage, gifts and credits stay.	Todos os eventos voltam a não feitos. Garagem, presentes e créditos são mantidos.
+Resets all events. Garage, gifts, credits stay.	Zera todos os eventos. Garagem, presentes e créditos ficam.
 Licences too	As licenças também
 Levels back to 0	Níveis de volta a 0
 Start New Game+...	Iniciar Novo jogo+...
 Set every event back to not done? Garage, gifts and credits stay. The save is backed up first.	Voltar todos os eventos para não feitos? Garagem, presentes e créditos são mantidos. O backup do save é feito antes.
 Horn (1-278)	Buzina (1-278)
 Add to Gifts	Pôr em Presentes
-In GT Mode, pick it in Gifts to fit it.	No Modo GT, escolha-a em Presentes para instalar.
+Fit it in GT Mode > Gifts.	Instale em Modo GT > Presentes.
 The horn is a number from 1 to 278.	A buzina é um número de 1 a 278.
 300 = set, x1.5 = multiply, +20 = add. Empty: original. Car *: all others.\nOnline, your name ends in -mod.	300 = definir, x1.5 = multiplicar, +20 = somar. Vazio: original. Carro *: todos os outros.\nOnline, seu nome termina em -mod.
 No car list yet: save here, start the game and open GT Mode's cars. Until then, type a label (_500_f_68).	Ainda não há lista de carros: salve aqui, inicie o jogo e abra os carros do Modo GT. Até lá, digite um rótulo (_500_f_68).
@@ -1326,6 +1347,11 @@ Turning off the Debug Cam add-on	Desligando o complemento Debug Cam
 Debug Cam add-on on.	Complemento Debug Cam ligado.
 Debug Cam add-on off.	Complemento Debug Cam desligado.
 Debug Cam add-on not changed. See the log.	Complemento Debug Cam não alterado. Veja o log.
+Finishing the add-on change	Concluindo a mudança do complemento
+The add-on is off: its change was cut short. Turn it on again on the Mods page.	O complemento está desligado: a mudança foi interrompida. Ligue-o de novo na página Mods.
+Removing a half-installed mod	Removendo um mod instalado pela metade
+The mod is out: it was only half installed. Install it again on the Mods page.	Mod removido: estava instalado pela metade. Instale-o de novo na página Mods.
+Install the GT5 Master Mod again.	Instale o GT5 Master Mod de novo.
 GT5 Sound mod	GT5 Sound mod
 Get it (3.1 GB)...	Baixar (3,1 GB)...
 Add its zip...	Adicionar o zip...
@@ -1490,10 +1516,9 @@ Couldn't move the pack: {0}	Não foi possível mover o pacote: {0}
 No .dds or .png files in this zip.	Não há arquivos .dds ou .png neste zip.
 A pack with that name exists. Remove it first.	Já existe um pacote com esse nome. Remova-o primeiro.
 HD pack from your textures	Pacote HD com suas texturas
-From saved textures. For this PC only: never share it.	Das texturas salvas. Só para este PC: nunca compartilhe.
+From saved textures. This PC only: don't share.	Das texturas salvas. Só neste PC: não compartilhe.
 No textures saved.	Nenhuma textura salva.
 {0} textures. x2: {1} on disk, up to {2} video memory. x4: {3} and {4}. Free: {5}.	{0} texturas. x2: {1} no disco, até {2} de memória de vídeo. x4: {3} e {4}. Livre: {5}.
-Textures	Texturas
 All	Todas
 Tracks and cars	Pistas e carros
 Standard cars	Carros standard
@@ -1514,7 +1539,7 @@ realesrgan-ncnn-vulkan.exe or its models folder isn't there.	O realesrgan-ncnn-v
 Make HD pack x2	Criar pacote HD x2
 Make HD pack x4	Criar pacote HD x4
 Remove HD packs	Remover pacotes HD
-Can take a while. Cancelled, it continues next time.	Pode demorar. Se cancelado, continua na próxima vez.
+Cancelled, it continues next time.	Se cancelado, continua na próxima vez.
 Making an HD pack x2	Criando um pacote HD x2
 Making an HD pack x4	Criando um pacote HD x4
 Removing the HD packs	Removendo os pacotes HD
@@ -1525,7 +1550,7 @@ The textures aren't matched to cars. Save them again, viewing one car at a time.
 Load big textures gradually	Carregar texturas grandes aos poucos
 DirectX 12 only.	Só com DirectX 12.
 Liveries	Pinturas
-New livery uses textures saved in the last 15 minutes.	Nova pintura usa as texturas salvas nos últimos 15 minutos.
+Uses textures saved in the last 15 minutes.	Usa as texturas salvas nos últimos 15 minutos.
 New livery	Nova pintura
 Make liveries	Criar pinturas
 Open liveries folder	Abrir pasta de pinturas
@@ -1574,7 +1599,7 @@ Mute in background	Silenciar em segundo plano
 Speakers	Alto-falantes
 Stereo	Estéreo
 My own music	Minha música
-Also pick it in the game: Options > Sound.	Escolha-a também no jogo: Opções > Som.
+Then in the game: Options > Sound.	Depois no jogo: Opções > Som.
 Music folder	Pasta de música
 Empty: GT5\\music.	Vazio: GT5\\music.
 Menu folder	Pasta dos menus
@@ -1876,18 +1901,9 @@ FAQ	FAQ
 Changelog	Lista de mudanças
 Discord	Discord
 Unofficial. Needs your own copy of Gran Turismo 5.	Não oficial. Requer sua própria cópia de Gran Turismo 5.
-Sun shadow range	Alcance das sombras do sol
-Short (sharper)	Curto (mais nítido)
-Long	Longo
-Very long	Muito longo
-Scenery shadows on the track	Sombras do cenário na pista
 Sun glare	Brilho do sol
 Very low	Muito baixo
 Faint	Fraco
-Car shadow fade	Transição da sombra dos carros
-Only with Car shadows or Car shadow distance set.	Só com Sombras dos carros ou Distância das sombras dos carros definida.
-Shrink	Encolher
-Fade (DirectX 12)	Esmaecer (DirectX 12)
 Film	Filme
 Dramatic	Dramático
 Faded	Desbotado
@@ -1896,8 +1912,8 @@ Bleach bypass	Bleach bypass
 Film grain	Granulação de filme
 Vignette	Vinheta
 Sharpen	Nitidez
-Colour table (.cube)	Tabela de cores (.cube)
-From GT5\\looks.	De GT5\\looks.
+Colour table	Tabela de cores
+.cube files in GT5\\looks.	Arquivos .cube em GT5\\looks.
 Colour table strength	Intensidade da tabela de cores
 100 %	100 %
 50 %	50 %
@@ -1928,7 +1944,6 @@ Edit HUD	Editar HUD
 25° wider	25° mais amplo
 30° wider	30° mais amplo
 40° wider	40° mais amplo
-Performance	Desempenho
 About	Sobre
 Enter: set. Insert or Square: add. Delete or Triangle: clear.	Enter: definir. Insert ou Quadrado: adicionar. Delete ou Triângulo: limpar.
 Enter: set. Insert or Square: none (pedal: reverse). Delete or Triangle: default.	Enter: definir. Insert ou Quadrado: nenhum (pedal: inverter). Delete ou Triângulo: padrão.
@@ -1974,7 +1989,6 @@ No data yet.	Ainda não há dados.
 game fps	fps do jogo
 , 	, 
 Restart to apply:	Reinicie para aplicar:
-HUD	HUD
 %d changed	%d alteradas
 Graphics card	Placa de vídeo
 Quit game	Sair do jogo
@@ -2125,6 +2139,8 @@ Camera path timing	Tempo do trajeto da câmera
 K add, Shift+K cut, Backspace undo, L play, Shift+L record	K adicionar, Shift+K corte, Backspace desfazer, L reproduzir, Shift+L gravar
 Best	Melhor
 Spun	Rodou
+720p (for ultrawide screens)	720p (para telas ultrawide)
+FSR 4 (Radeon RX 6000 or newer)	FSR 4 (Radeon RX 6000 ou mais nova)
 K (best)	K (melhor)
 M (faster)	M (mais rápido)
 J (less ghosting)	J (menos rastro)
@@ -2149,8 +2165,11 @@ zh-s	zh-s
 Same as launcher	Igual ao launcher
 zh	zh
 Very large	Muito grande
+FSR 4 needs AMD's driver 26.10.1 or newer.	O FSR 4 requer o driver 26.10.1 da AMD ou mais novo.
 DLSS model	Modelo do DLSS
 DLSS custom scale	Escala personalizada do DLSS
+Car reflections	Reflexos nos carros
+Screen shape	Formato da tela
 Needs Windows HDR.	Requer o HDR do Windows.
 HDR white level	Nível de branco HDR
 HDR peak brightness	Brilho máximo HDR
@@ -2160,11 +2179,14 @@ Watch mode frames	Quadros do modo espectador
 Extra SPU threads	Threads de SPU extras
 Waiting threads	Threads em espera
 Short naps	Pausas curtas
+Controller works in background	Controle em segundo plano
 Wheel pedals	Pedais do volante
 Throttle from	Acelerador de
 Brake from	Freio de
 Clutch from	Embreagem de
+Vibrate both sides	Vibrar dos dois lados
 Menu key	Tecla do menu
 Menu buttons	Botões do menu
 Menu language	Idioma do menu
 Menu size	Tamanho do menu
+Unlocked (mod)	Sem limite (mod)

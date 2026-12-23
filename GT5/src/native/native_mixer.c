@@ -40,6 +40,12 @@
 #include "native_mixer.h"
 #include <immintrin.h>
 
+/* Where the job image keeps the "swap" shuffle control 0x1908 loads. The default is jD58063CD's; for another release's
+ * mixer with the same functions native_ports.py writes a file that sets this and the names, and includes this one. */
+#ifndef NM_LS_SWAPCTL
+#  define NM_LS_SWAPCTL 0x8CB0
+#endif
+
 #ifdef NATIVE_HOOKED
 #  define ORIG_SV(A)   gt5_jD58063CD_spu_func_##A##_orig_sv
 #  define NATIVE_SV(A) gt5_jD58063CD_spu_func_##A##_sv
@@ -390,12 +396,12 @@ static void nm_fast_00001908(spu_context* ctx)
     const int ok = nblk >= 2 && nblk <= 4096
         && g[68]._u32[0] == 0x00010203u && g[68]._u32[1] == 0x14151617u && g[68]._u32[2] == 0x18191A1Bu && g[68]._u32[3] == 0x1C1D1E1Fu
         && g[69]._u32[0] == 0x10111213u && g[69]._u32[1] == 0x00010203u && g[69]._u32[2] == 0x18191A1Bu && g[69]._u32[3] == 0x1C1D1E1Fu
-        && !memcmp(ls + 0x8CB0, swapctl, 16)
+        && !memcmp(ls + NM_LS_SWAPCTL, swapctl, 16)
         && (hib & 0x7F800000u) != 0x7F800000u && (lob & 0x7F800000u) != 0x7F800000u
         && ((hib & 0x7F800000u) || !(hib & 0x007FFFFFu)) && ((lob & 0x7F800000u) || !(lob & 0x007FFFFFu))
         && !(_mm_movemask_ps(_mm_cmpgt_ss(lo, hi)) & 1)
         && o0 + 112u * (nblk - 1) <= SPU_LS_SIZE
-        && !(o0 < 0x8CC0u && o0 + 112u * (nblk - 1) > 0x8CB0u);     /* output on the control line */
+        && !(o0 < NM_LS_SWAPCTL + 16u && o0 + 112u * (nblk - 1) > NM_LS_SWAPCTL + 0u);     /* output on the control line */
     if (!ok) { NM_STAT(NATIVE_FN_1908, bail_precond, 1); return; }
     const u128 k0123 = spu_ila(0x10203);
     const __m128 hi4 = _mm_shuffle_ps(hi, hi, 0), lo4 = _mm_shuffle_ps(lo, lo, 0);

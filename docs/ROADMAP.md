@@ -15,7 +15,7 @@ each release says what it changed in the [changelog](../CHANGELOG.md). What work
 
 1. **Races at a steady 60 on ordinary processors.** A full 16-car race on a common 6-core processor (such as an
    i5-9400F or Ryzen 5 3600) with a GeForce GTX 1650-class card, and the heavy places (Rome, Le Mans, Madrid)
-   without drops. Today that PC gets about 34 with the game's own settings and about 55 with lighter ones
+   without drops. Today that PC gets about 38 with the game's own settings and about 55 with lighter ones
    ([Will it run?](WILL-IT-RUN.md)). Less processor load also means a cooler, quieter PC, which several players
    asked for. The work: more of the game's helper-processor code as hand-written native code, less waiting
    between the game's threads, and lighter detail settings that are hard to see.
@@ -31,8 +31,8 @@ each release says what it changed in the [changelog](../CHANGELOG.md). What work
    Madrid and Fuji; ultrawide right on every screen.
 6. **Steering wheels set up in one place, the first time**, with a reset, and the reported wheels working
    ([wheels](COMPATIBILITY.md#wheels-and-pads)).
-7. **Linux and the Steam Deck closer to Windows**: a settings window, wheels and ultrawide on Linux, and a
-   steady 30 on the Deck.
+7. **Linux and the Steam Deck closer to Windows**: wheels and ultrawide on Linux, and 60 in every race on the
+   Deck.
 8. **More people racing together**: online parties and time trials that are easy to join, and Course Maker tracks
    in online rooms.
 9. **Help in your language**: translations checked by people who speak them, and Traditional Chinese and Japanese.
@@ -41,16 +41,20 @@ each release says what it changed in the [changelog](../CHANGELOG.md). What work
 
 <a id="one-point-oh"></a>
 
-## What 1.0 would mean
+## v1.0.0, and what it doesn't reach yet
 
-The port is at 0.1.x. A 1.0 would mean that all of these are true:
+Until v0.1.272 this page listed five conditions for a 1.0. v1.0.0 came before all of them were met, because it is the
+largest change so far: the game's own code, its helper programs and the drawing were reworked. Where the five stand:
 
-- Every mode of the game can be played from the start to the end of the career, on the European, North American
-  and Asian copies, on 1.00 and on 2.11 with the Master Mod, with no known freeze.
-- A full 16-car race holds 60 frames a second on a common 6-core processor with one of the Detail steps.
-- The installer works the first time on a fresh Windows 10 or 11 PC, without help.
-- Everything that is on by default has been played in a race, not only tested apart from the game.
-- Linux can be set up and played without editing files.
+| Condition | Today |
+|---|---|
+| Every mode playable to the end of the career on the European, North American and Asian copies, with no known freeze | Open. A few freezes have [no known cause](../STATUS.md#known-problems). |
+| A full 16-car race at 60 on a common 6-core processor with one of the Detail steps | Open. An i5-9400F reached about 55 with the lighter settings before v1.0.0; not measured again yet. |
+| The installer works the first time on a fresh Windows 10 or 11 PC | For most players. Single reports are open. |
+| Everything on by default has been played in a race | Open for the newest parts ([what waits for a player's word](../STATUS.md#confirmed)). |
+| Linux set up and played without editing files | Yes: `setup.sh` and the settings program. |
+
+The open ones come first in the list above.
 
 <a id="not-planned"></a>
 

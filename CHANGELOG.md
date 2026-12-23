@@ -7,7 +7,370 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 22 Dec 2026
+
+🏷️ Released as **v1.0.0**
+
+📦 **A big update: your PC builds the whole game again, once**
+- The part that turns your PS3 game into a PC game has changed. The launcher says so first, shows about how long it takes on your PC, and you can pick **Later**. The Linux and console updates say it too.
+- Saves and settings stay. The **Updates** page has a button back to the version you had. Updates after this one are short again.
+
+⚡ **Races run faster** (Windows and Linux, every version of the game)
+- Measured by players with the test builds: Ryzen 5 7600X3D, IC-10 at Rome, 35.4 to 50.1 frames a second (JohnnyGusta, from v0.1.263); i5-9400F, 27.2 to 38.3 (JohnnyGusta, from v0.1.224); Steam Deck, full starting grid with the game's own settings, 17.6 to 33.5 (AlexWooz).
+- The game's main code is translated better: values stay in the PC's processor instead of going through memory at every step. All 77,940 functions were run in the old and the new form and compared.
+- The game's helper programs for car triangles, moving car parts, the cockpit view and part of the sound are native code now.
+- Car vertices are prepared on a thread of their own, the small car jobs run one after another on up to six workers, and each draw costs less. Threads that wait for each other sleep instead of keeping the processor busy.
+
+🐧 **Steam Deck: about 60 with its own settings, on from the start**
+- 59.5 frames a second on a full starting grid and about 59 while driving (AlexWooz, #44). `setup.sh` turns the settings on after its build. `bash setup.sh --deck off` turns them off.
+- The Deck's graphics clock stays at 1100 MHz while the game runs, then goes back to automatic.
+
+🐛 **Races no longer stay at 30 frames a second** (Windows, DirectX 12)
+- With vertical sync off, or on a screen of 90 Hz or more, a race that had dropped to 30 at a slow place stayed there. So it had been since v0.1.166.
+
+🔧 **Linux and Vulkan: nothing is left out while shaders are being made**
+- Parts of the track or a car were missing until the graphics driver had their shader. A general shader draws them now. Not on Intel graphics.
+- A picture is on the screen one picture sooner, so the car reacts sooner.
+- Colours could go missing after a copy. This may be the grey tail lights (#99) and the missing road and cars (#82).
+
+🩹 **Crashes and stops**
+- A crash after long play (#196, LeshaSche). A mod switch that stopped half-way and left a game that wouldn't start (#193, LeshaSche).
+- Intel graphics cards: the general shaders are off, because all three reports of a stop (#143) came while they drew.
+
+🎞️ **Even frame generation with DLSS** (Windows, G-Sync and FreeSync screens)
+- The rate jumped between 90 and 180 (dwhittz). The picture that is due goes first now.
+
+🧹 **One order in all menus**
+- The launcher, the F1 menu and the Linux settings have the same pages: Display, Performance, Camera, Controls, Game. Shorter names and texts, in all six languages. Your settings stay as they are.
+
+- **Also:** Fewer cars in a race and No car interiors on 2.17, and some parts the US copies of 2.11 and 2.17 missed. Vibration below 10 % on a DualSense, and finer steps to try with `PAD_DS_POWER=1` (#159). Frame rate says "Unlocked (mod)" with the Unlock FPS mod (#195).
+- **To be confirmed by players:** the crash and mod fixes, DLSS on a G-Sync screen, #82, #99, #143 and #159. Races on Windows with the newest parts (test builds 49 to 57) have not been played yet.
+- **Known:** a few freezes have no known cause yet ([known problems](https://github.com/MormonFTP-hub/gt5-recomp/blob/main/STATUS.md#known-problems)). If the game freezes or closes, **Help** > **Save a report** and send it.
+- **Every step** is in the [changelog](https://github.com/MormonFTP-hub/gt5-recomp/blob/main/CHANGELOG.md), under test builds 39 to 57. Nearly every new part has a switch there to turn it off.
+
+## 22 Dec 2026: test builds 42 to 57, step by step
+
+🔧 **The general shaders keep to the time the graphics card has left** (all systems)
+- While a shader is being made, a general one draws the part. That costs more graphics time, and the limit on it was only there to keep Windows from resetting the card. On a Steam Deck a new place could have been slow for some seconds. Found by reading the code, not seen by a player.
+- The game now measures how long the graphics card takes for a picture. The general shaders get what is left up to 20 ms. What doesn't fit is left out until its shader is ready, as it was before the general shaders.
+- Tested with a simulated graphics card: 133 ms a picture before, 20 ms now. Cards that are fast enough leave nothing out.
+- The log has a new line with the card's time: `[card] a picture takes the graphics card 12.3 ms`. `VK_CARD_TIME=0` or `LD_CARD_TIME=0` turns the measuring off.
+
+🔧 **DLSS frame generation: even pictures in races and 3D menus** (Windows, DirectX 12)
+- On a G-Sync or FreeSync screen the rate jumped between 90 and 180 with DLSS, not with the built-in generator (dwhittz). DLSS keeps the graphics card busy for some milliseconds in one go. Where that fell on the moment a picture was due, the picture came out up to 4 ms late, in up to 4 of 10 frames.
+- A step this long now waits until that picture is on the screen. FSR frame generation and the upscalers get the same. It works while the game holds its full rate, like the rest of `LD_FG_ROOM`.
+- Tested with the port's own frame timing code on a simulated graphics card: 99 % of the pictures within 1 ms of their time, before 12 to 83 %. Not yet seen on a G-Sync screen.
+
+🔧 **Vulkan: parts of the scene are drawn while their shader is still being made** (Linux, Steam Deck, Vulkan on Windows)
+- At a new place a part of the track or a car was left out until the graphics driver had its shader ready. In one race on a Steam Deck that was 9,000 draws in five seconds. DirectX 12 draws such a part with a general shader that can stand in for any of the game's; Vulkan does it now too.
+- Small overlays use it as well. The drawing thread used to stop and make their shader on the spot.
+- Checked with the 861 vertex and 1,214 pixel programs one PC has drawn so far: the general shaders give the same picture. A few programs can't be drawn this way and wait as before.
+- It needs a graphics driver with three newer Vulkan extensions (the log says so). Not on Intel graphics and Android. `VK_STANDIN=0` turns it off.
+
+⚡ **Vulkan: every picture is on the screen one picture sooner** (Linux, Steam Deck, Android, Vulkan on Windows)
+- A finished picture was handed to the window only when the next one was ready. It never had to wait. Now it goes out as soon as it is drawn, so the car reacts 17 ms sooner at 60 frames a second and 33 ms sooner at 30. Not with frame generation, which paces its pictures itself.
+- On Linux and the Steam Deck the thread that calls the driver does this now, not the drawing thread. In a test program that takes the drawing thread 0.05 ms a picture, before 0.27. On a Steam Deck it was 0.6 ms (AlexWooz's log).
+- `VK_PRESENT_NOW=0` brings the old way back.
+
+⚡ **Linux: the picture's brightness is read without waiting for the graphics card** (Linux; on Windows and the Steam Deck settings it was already so)
+- The game sets its brightness from a small sample of the picture, and the drawing thread waited for the graphics card each time. On a Steam Deck not waiting gave about 14 % more frames a second with the same brightness (AlexWooz, #44). It was part of the Steam Deck settings only; now every Linux PC has it. In AlexWooz's log at default settings the drawing thread still waited 6 to 7 ms a frame.
+- Settings > Linux and Steam Deck > Fast brightness readings > Off, or `VK_RB_ASYNC=0`: as before.
+
+🔧 **The drawing thread's own processor core: a decision near 60 frames a second too** (Linux, Windows)
+- The game compares both ways while it runs below 57 frames a second. With 56.7 one way and 58.8 the other it dropped every comparison and kept switching (found by AlexWooz, #44). It now decides after about 12 rounds of 5 seconds there.
+
+🔧 **Steam Deck: the graphics clock goes back to automatic when the game ends** (Linux)
+- The helper that puts it back could be ended together with the game's container, and the clock stayed on manual (AlexWooz, #44). The game now puts it back itself when its window closes.
+- After a run that still ended without it, the next start finds the note the helper left, also when Steam has set the clock to 1600 MHz meanwhile.
+
+🔧 **Event flags are not removed while a thread waits on them** (all systems)
+- The PS3 answers "busy" there. The port removed the lock the waiting thread was using. No case of it is known in GT5; found while reading the code.
+
+📋 **The log says where the drawing thread sleeps, on Linux too** (Linux, Windows)
+- A `[busy] rsx walker asleep in:` line names the function it waited in and the ones that called it. On Linux the log could only say "waiting". The SPU jobs' lines have it on Linux now as well.
+- The step-by-step lines (`[tl] card:`) say which place in the Vulkan code waited for the graphics card; `scripts/timeline_report.py` adds them up by place.
+
+⚡ **The drawing thread wakes its helper threads half as often** (all renderers; the driver's own thread is on Linux and with `VK_REC=1`)
+- One helper prepares the cars' vertices, another calls the Vulkan driver. Both are faster than the drawing thread, so they often slept, and each wake cost the drawing thread time: about 9 % of its work on a Steam Deck (AlexWooz's recording).
+- Most of these wakes were for a signal that nobody was waiting for yet. The helper is now woken at once only when an SPU job sleeps for that signal. Otherwise it starts when enough work has come together, or when the drawing thread has nothing else to do.
+- In a test program that uses the processor like a race, the vertex thread was woken 14 times a frame, before 25, and the driver's thread 3 times, before 9. The drawing thread was 5 % faster. Not measured in the game yet.
+- `RSX_FEW_WAKES=0` turns it off.
+
+⚡ **One question to Windows or Linux answers for many kept parts and textures** (all renderers, every version of the game)
+- Parts of a track and most textures are prepared once and kept. Once a frame the port asks the system for each of them whether the game has changed it. That was about a thousand questions a frame, and a tenth of the drawing thread's time on a Steam Deck. Now one question about 2 MB of the game's memory answers for all that lies there.
+- Without the game, a race-like frame of 1,500 parts of which 400 are kept: 4.5 ms with Vulkan, before 5.4; 4.2 ms with DirectX 12, before 5.3. A race has not been measured yet.
+- Only what has been unchanged for eight frames takes part, and a share of the answers is checked with a question of its own. If the game changes such a part in the middle of a frame, the change shows one frame later. A picture the game draws once and keeps, such as a car body in the garage, always asks for itself. A new `[pages]` line in the log counts these. `RSX_PAGE_GROUP=0` turns it off.
+
+⚡ **The next part's record is fetched ahead** (all renderers)
+- A picture is drawn in the same order as the one before, so while one kept part is drawn, the memory for the next one is already on its way. About 3 % less work for the drawing thread, without the game.
+
+⚡ **Less work for the drawing thread, second part** (Windows and Linux, all renderers, every version of the game)
+- A race-like frame of 1,500 parts, without the game, against test build 52: 5.3 ms with Vulkan, before 6.3; 4.3 ms with DirectX 12, before 4.7. The pictures are the same to the byte. A race has not been measured yet.
+- What the game says about a texture is worked out when it changes, not for every part drawn. A part's pixel program is asked for as soon as the game names it. The keys that find a part's vertices and shaders are shorter.
+- Vulkan: whether a texture is one of the pictures drawn this frame is told at once. Before, every one of them was compared, for every texture of every part.
+- Picture copies that change size or layout: 3 to 15 times faster. On a Steam Deck they were 2 % of the drawing thread's time. `NV3089_ROWS=0` brings the old way back.
+
+🐛 **A setting was read from the system for every SPU job** (Windows and Linux; since v0.1.248)
+- Reading a setting takes one to two millionths of a second, more when several threads ask at once, and this one was read while the other SPU threads had to wait. Now it is read once. AlexWooz saw the sign of it in a Steam Deck log.
+
+🔎 **Steam Deck: the clock helper and the log** (Linux)
+- The helper that raises the graphics clock keeps running when the terminal it was started from is closed, and it leaves a note, so the next start puts the clock back if the last one couldn't.
+- The log names two more system functions that showed as numbers.
+
+⚡ **The cars' vertices are prepared on a thread of their own** (Windows and Linux, all renderers, every version of the game)
+- In a race the game draws over a thousand car parts a frame, each with vertices it has just made. Reading and converting them took about half of the drawing thread's time, and the drawing thread is what limits the frame rate on most PCs. Now another thread does it while the drawing goes on with the next part. The game still learns that a part was drawn only when its vertices have been read.
+- Without the game, a race-like frame of 1,500 parts with other work on the neighbouring cores: 6.2 ms with DirectX 12, before 10.1; 7.7 ms with Vulkan, before 11.5. The pictures are the same to the byte. A race has not been measured yet.
+- On with 6 processor threads or more. `RSX_VQ=0` turns it off, `RSX_VQ=1` turns it on with fewer.
+- A `[vq]` line every 20 seconds says how much that thread did and whether the drawing waited for it.
+
+🐧 **Steam Deck: its own settings are on from the start, at 60** (Linux)
+- `setup.sh` turns the Steam Deck settings on after its build, once, on a Deck that hasn't chosen yet. Before, they needed `--deck` or the word `deck` in the launch options, and without them a full starting grid ran at 25 instead of 51 frames a second (AlexWooz, #44).
+- They no longer hold the game at 30. Performance > Frame rate > 30 does that, for a longer battery life.
+- `bash setup.sh --deck off` turns them off, and an update leaves them off. Lines of your own in `GT5/settings.sh` win, as before.
+
+🔎 **The log's slow-frame recording says what the drawing waits for** (Windows and Linux)
+- New row `[tl] card:`: the graphics card, the thread that calls the driver, the screen, or the frame's place in time.
+- A piece of drawing that runs when the recording begins or ends is in it now. It was missing, and that time looked like waiting.
+- Recordings are also made between 50 and 57 frames a second. A Steam Deck is there at its own settings.
+
+🐛 **The car jobs run one after another, not one per start** (Windows and Linux, every version of the game)
+- The game prepares each car part in a small job for the SPUs, some 700 a frame in a full race. Between two jobs the game's job manager asks the system whether it may go on. The port's answer said "leave" to every job list but one, so each car job was started from scratch: program loaded, list opened, one job, everything closed again. Now the answer is the console's: go on, unless something more urgent needs that worker.
+- Without the game, with the car jobs of a real race on four cores: 5.5 µs a job, before 6.6. What the jobs write is the same to the byte. With every worker busy, an urgent request still starts within about 40 µs.
+- A job list that makes room for a more urgent one is asked for again when it stops. Without that, a car list could wait behind less urgent ones (test builds 51 to 53).
+- `SPURS_POLL=0` brings the old answer back.
+
+⚙️ **Up to six workers for the car jobs, not four** (Windows and Linux, every version of the game)
+- The game takes one worker less than the console has SPUs for these jobs. In players' recordings the other workers slept while the drawing waited for car parts: on a Steam Deck for 38 % of that part of a picture, about 10 ms.
+- Six workers on 8 processor threads or more, five on 6 or 7, else the game's four. The memory for the results stays the same size.
+- Without the game, on four cores: 4.6 µs a job with six workers, 5.5 with four. A race has not been measured yet.
+- `GT5_CAR_WORKERS=4` brings the game's number back.
+
+🔎 **The log says how busy the graphics chip is** (Linux with AMD graphics; also on a Steam Deck)
+- A `[chip]` line every 5 seconds: load and clock of the graphics chip, the processor's clocks, watts and temperature. Near 100 % the graphics chip is what holds the frame rate back, so a lower resolution helps and a faster processor part doesn't.
+
+🐛 **A job that waits for the drawing to catch up is woken by it** (Windows and Linux, every version of the game)
+- Since test build 48 the car job sleeps when its output ring is full, and the drawing thread was to wake it. The wake was tied to a kind of command this game never uses, so the job woke only at its next look, up to 1 ms late (in AlexWooz's log: 0 of 464 waits ended by the drawing thread). Now every label the drawing thread writes wakes it.
+
+⚙️ **Linux: the drawing thread and the SPU jobs get a processor sooner** (kernel 6.12 and newer)
+- With every processor busy, a thread that had just been woken waited until the running one had used up its turn. These threads now ask the kernel for short turns, and it lets them in sooner. No rights are needed for it.
+- Without the game, 8 busy threads on 4 processors: a woken thread started 82 µs late on average, now 8; one in ten was 298 µs late, now 4. Older kernels ignore it, SteamOS 3.7's (6.11) among them. A race has not been measured yet.
+- `PS3_SLICE_US=0` turns it off.
+
+🐛 **The game doesn't end when two of its threads meet at a dying object** (Windows and Linux, every version of the game; #196, LeshaSche)
+- After an hour and a half of racing the game's sound driver called a sound effect that another thread was just removing. The game's C++ library ends the game in that case. Now the call is left out, noted in the log as `[pure-call]`, and the game goes on.
+- `GT5_PURE_CALL=0` brings the game's own way back. A crash report also says when the game had already ended by itself before the crash.
+
+🧪 **Finer steps for weak DualSense vibration, to try** (Windows, off unless `PAD_DS_POWER=1`; #159, lytvynenko98a)
+- A DualSense takes the vibration in 255 steps, and at a strength of 12 % only the lowest three are left: the weak effects vanish instead of getting weaker. With this switch the controller turns its own motors down, by up to seven eighths, and the steps stay: 29 at 12 %.
+- Checked by calculation and in the tests only, not with a controller. If a DualSense ignored it, a low strength would feel far too strong. At 100 % and above nothing changes.
+
+🔎 **More in the log on Linux** (#44, AlexWooz)
+- `[threads]` says how long the threads were ready but waited for a processor (`queued`). `[busy]` names the C library's copying functions and tells them apart from time inside the kernel.
+
+⚙️ **Linux: a thread of its own hands the drawing to the graphics driver** (Vulkan; also on a Steam Deck)
+- The thread that turns the game's drawing commands into the graphics card's also made every call into the Vulkan driver itself. Those calls now go into a queue, and a second thread makes them in the same order.
+- Without the game, 1,500 draws take that thread 10.9 instead of 13.1 ms on a slow core and 9.0 instead of 10.7 on a fast one. The pixels are the same in every comparison. A race and a Deck have not been measured yet.
+- `VK_REC=0` turns it off. On Windows the Vulkan renderer has it with `VK_REC=1`.
+
+🧪 **Vertices in the game's own formats, to try** (Vulkan, off unless `LD_VX_PACK=1`)
+- Every vertex is unpacked into full-size numbers before the card gets it. With this switch the card reads the game's small formats itself, so there is half as much to write and to read.
+- Without the game the same 1,500 draws take 10.0 instead of 10.9 ms on a slow core, on top of the above. It stays off until a Deck has shown a gain.
+
+⚙️ **Packed normals are unpacked faster** (every renderer, Windows and Linux)
+- The three numbers of a packed normal are now unpacked at once instead of one by one. All 7.8 million compared values are the same.
+
+🔎 **The Linux check draws with Vulkan too**
+- Every change on GitHub is now tried with Mesa's software driver: random scenes, with and without the new parts, must give the same pixels, and Vulkan's own validation must find nothing new.
+
+⚙️ **An SPU job starts without waiting for a second thread** (Windows and Linux, every version of the game)
+- A request for a job woke the SPU scheduler's own thread, and that thread woke the worker. Now the thread that asks picks the worker itself. With every core of the PC in use, the scheduler's thread often had to wait milliseconds for one of them, and the job with it.
+- Without the game, 8 threads of a processor with 6 of them kept busy: 1 to 7 of 100 jobs started 0.9 to 7 ms late, now none; the longest wait was 0.6 ms. A race has not been measured yet.
+- `SPURS_DIRECT=0` turns it off.
+
+⚙️ **Linux: lighter locks** (also on a Steam Deck)
+- The locks the game's threads share use the kernel's futex directly instead of going through pthread. A wake with nobody asleep is no system call any more. Without the game a lock and unlock take 17 instead of 27 ns, and handing over to a sleeping thread costs the same as before.
+
+⚙️ **Steam Deck: the graphics clock stays set** (#44, AlexWooz)
+- The Steam Deck settings looked at the clock once, at the start. Now they look every ten seconds: when Steam puts it back on Auto during the game they set it again, and when a clock of your own goes back to Auto they take over. After the sixth time they leave it on Auto.
+
+🔎 **More in the log about the SPU jobs** (Windows and Linux)
+- `[busy] spu jobs, a second:` counts how many runs were started, how often workers slept and were woken, and what they waited for. `[threads]` says how much of a thread's time is the system's.
+- Test runs that switch something on and off (`PS3_AB_WHAT`) no longer cost the drawing thread time of their own.
+
+⚙️ **The game's own memory copy takes fewer steps** (Windows and Linux, every version of the game)
+- Memory an SPU has ever reserved needs a lock for each store. The game copies its 7 KB of graphics state into such memory for each part of its drawing commands, 8 bytes at a time: 896 locks for one copy. Now it is one lock for each 128 bytes: 56. In JohnnyGusta's logs from two PCs this was about a quarter of the work of the game's main thread, and the SPUs wait for that thread at the start of each frame.
+- Without the game: 2 to 3 instead of 25 to 28 µs for one copy. Compared with the game's own converted code over 60,000 random copies, all the same. A race has not been measured yet.
+- `GT5_GUEST_COPY=0` turns it off.
+
+🐛 **Intel graphics cards: no stop from the quick replacement shaders** (Windows, Direct3D 12; #143, RealLaugh)
+- A shader that is still being built is drawn by a slow stand-in meanwhile. All three reports from an Arc A380 stopped while it drew, and the last one names the draw. On an Intel card it is off now, so a new car or track part can show up a moment later instead. `LD_STANDIN=1` turns it on.
+
+🐛 **Vibration strength below 10 % works in steps again** (Windows, DualSense; #159, lytvynenko98a)
+- From 4 to 10 % nearly every vibration came out as the same smallest step. Now each is rounded once, and what is weaker than half a step is still. Below 5 % a DualSense doesn't vibrate at all.
+
+🐛 **Frame rate says so when the mod "Unlock FPS" is on** (Windows; #195, mark13-byte)
+- With that mod the game isn't held at 60, but the launcher and the F1 menu still said "60 fps". Now they say "Unlocked (mod)". Turn the mod off on the Mods page for 60.
+
+⚙️ **The SPU job that prepares the cars' triangles is faster again** (Windows and Linux, processors with AVX2, every version of the game)
+- The loop that reads its command lists, the unpacking of vertices with any number of bits, and the packing of triangles no plane cuts are native code now. A loop that clears 1,280 bytes a word at a time does it at once.
+- On 128 recorded jobs of a race: 14.9 instead of 17.7 µs a job on a slow core, 6.3 instead of 8.2 on a fast one. Before build 47 it was 24.4 and 11.8. What comes out is the same in every recording, and in some 3 million made-up calls. A race has not been measured yet.
+- `GT5_CMDS=0`, `GT5_VTX=0` and `GT5_CULLX=0` bring the parts before back.
+
+⚙️ **SPU jobs sleep while they wait for the drawing** (Windows and Linux, every version of the game)
+- The game's car program writes what it makes into a ring that the drawing thread empties. When the ring is full, the program reads its timer 2,400 times before it looks again. On a PS3 that is a short pause; on a PC it keeps a core busy for 60 µs or more each time, and the room is noticed late. In JohnnyGusta's log from an i5-9400F the timer reads alone were a ninth of all SPU work.
+- Now the job sleeps and the drawing thread wakes it when there is room. The processor time goes to the other jobs.
+- Measured without the game, with five made-up SPUs and one slow drawing thread for 3 seconds: 0.4 to 0.6 instead of 14.6 to 14.7 s of processor time, no wake lost in 49,000 waits. It helps where the drawing is behind; a race has not been measured yet.
+- `GT5_RING_WAIT=0` turns it off. `[ring-wait]` in the log says how often it happened.
+
+🔎 **`[state]` in the log: how much changes from one draw to the next** (Windows and Linux)
+- Every 30 seconds, later every 5 minutes, one frame's draws are compared with the draw before. It shows what the drawing thread could keep instead of working it out again. `RSX_STATE_LOG=0` turns it off.
+
+🔎 **`[busy]` names the functions of system libraries too** (Windows and Linux)
+- And what the system does for a thread, such as waking another one, is no longer counted as waiting.
+- For the four SPU jobs that run the most it says how much of the time is their own code, how much the port's, and how much waiting, and what for.
+
+⚙️ **A processor core of its own for the drawing thread** (Windows and Linux, every version of the game)
+- One thread turns the game's drawing commands into the graphics card's, and on a fast PC a full race waits for it. The two halves of a processor core share its caches, so an SPU job on the other half slows that thread down. The game's other busy threads now keep off one core, and the drawing thread runs there.
+- Measured without the game, with a made-up race frame of 1,500 draws and SPU-like work beside it: 7.3 to 5.6 ms on five cores, 8.7 to 6.0 ms on four. The SPU-like work kept its speed until every core was full, then lost about 5 %. No race has been measured yet.
+- Below 57 fps the game compares by itself: 5 seconds with it, 5 without, and so on. The faster way stays for the rest of the run, and the log (`play.err`) says what came out in an `[own-core]` line.
+- It starts on with six or more cores with two halves each, off with four or five (the Steam Deck has four). Processors with fewer, or with one half per core, are left as they were.
+- `GT5_OWN_CORE=1` in `settings.bat`: always on. `GT5_OWN_CORE=0`: never.
+
+🐧 **Linux: the drawing thread asks for a higher priority**
+- As on Windows. It only has an effect where the system lets a game raise its priority (see `setup.sh`'s note for the Steam Deck).
+
+⚙️ **Car models: less work for each draw** (Windows and Linux, every version of the game)
+- Each frame the game's SPU programs write new vertices for every car part, so the drawing thread has to convert them again for every draw. It now takes them in the order they lie in memory, straight from the draw's index list, instead of looking each one up in the order it is first named.
+- For the car draws recorded in a race that takes about 40 % less time (3.3 to 1.9 µs for 965 indices and 278 vertices, copy to the graphics card's memory included). What is drawn is the same: checked with 180,000 random draws, and with 8,000 through the whole Vulkan draw engine. No race has been measured yet.
+- Only the vertex attributes a draw reads are looked up, not all 16.
+- Around the vertices too: a vertex program that hasn't changed isn't compared again, a pixel program isn't read again for its number, and 24 clock readings a draw are gone (`GCM_DRAIN_STAT=1`, a test setting, brings them back). With all of this the made-up race frame above takes 7.6 instead of 8.7 ms while other work shares the core; five test pictures are the same to the byte.
+- `LD_VX_ORDER=0` turns it off. It is another setting than `LD_VX_DIRECT`, which now only gets the draws this one leaves.
+
+🐧 **Vulkan: less work for each draw** (Linux, Steam Deck, Android, and Vulkan on Windows)
+- For every draw the renderer read all 16 texture units about six times over, and copied all 512 of the vertex program's constants (8 KB) when one had changed. Now it reads the units once, and copies only the constants the vertex program uses.
+- The made-up race frame of 1,500 draws takes the drawing thread 6.5 instead of 7.9 ms, with other work on the same core and without the Vulkan driver's own part. Checked with 1,200 random draws. No race has been measured yet.
+
+⚙️ **Bent car parts in native code** (Windows and Linux, every version of the game)
+- A damaged car's parts, and the ones that move, have their vertices moved by matrices in an SPU program before each draw. That part now runs as native code, four vertices at a time, with the same result to the last bit: checked with 304,000 made-up batches and 128 jobs recorded in a race.
+- Those jobs take 24.4 to 17.7 µs each on an efficiency core, 11.8 to 7.8 µs on a performance core. Jobs without bent parts take as long as before. No race has been measured yet.
+- `GT5_SKIN=0` turns it off.
+
+🩹 **Test build 46 had left out native code for three SPU programs**
+- The build only uses it with converter versions it was checked with, and the newest one was missing from that list. One of the three programs takes 1.16 ms a job with it and 1.86 ms without, a second one 1 % less. The third is faster without it by now, so it stays off there.
+
+⚙️ **SPU programs: fewer, longer pieces** (Windows and Linux, every version of the game; from an idea of AlexWooz's, #44)
+- Around each copy between the main memory and the SPUs, the converter cut the game's SPU programs into pieces of one instruction. It no longer does, so 1.00 has 21,700 pieces instead of 33,100 and 2.11 and 2.17 have 23,600 instead of 39,800. There is about a fifth less code to compile.
+- In recorded race jobs on 1.00 the car model program takes 2 to 4 % less time, a second one 2 %, a third the same. On 2.11 and 2.17 that is an estimate. No race has been measured yet.
+- Checked with the recorded jobs, 24 of each, with altered ones and with made-up ones for every changed program of every version: the same results as before.
+- The update converts and compiles the SPU programs again, not the whole game.
+
+⚙️ **Waiting for the SPU programs costs no processor time** (Windows, every version of the game)
+- In each picture the game's main thread waits until the SPUs are through with their list of work. It asked again every 0.1 ms, and as Windows can't sleep that short, the thread kept a processor busy the whole time: in JohnnyGusta's log about 0.6 of one. Now it sleeps until the last SPU is done.
+- In a test program the thread uses 0 instead of 30 to 60 % of a processor while it waits, and goes on about 10 µs after the last SPU instead of 50. This should help most on processors with four to six cores. No race has been measured yet. To be confirmed by players.
+- The log says how those waits ended (`[list-wait]`). `GT5_LIST_WAIT=0` turns it off.
+- Linux already slept there, so nothing changes on the Steam Deck.
+
+🔎 **The log says how much time each SPU program takes** (Windows and Linux)
+- In a slow stretch `play.err` now has a line `[busy] spu jobs by program`. SPU work is about two thirds of all processor work in a race, and until now the log named only half of it.
+- For the drawing thread a second line, `[busy] rsx walker, places`, has its busiest places inside each function, what it waits for and which of its functions call system libraries. JohnnyGusta's log of test build 44 shows that thread working 88 % of the time at 45 fps.
+- `scripts/timeline_report.py` lost part of the time between SPU jobs, so its picture of a frame was wrong. The logs themselves are fine: run it on them again.
+
+🐧 **Vulkan: a copy no longer changes how things are drawn** (Linux, Steam Deck, Android, and Vulkan on Windows)
+- The game moves textures and writes shader values with commands for the PS3's copy hardware. The Vulkan renderer also took those for drawing settings. After such a copy, red could be switched off, and blending and the alpha test could be wrong, until the game set them again. Direct3D 12 never did this.
+- It may be the cause of the grey tail lights (#99) and of the missing road and car (#82). To be confirmed by players.
+- `GCM_2D_TO_3D=1` brings the old way back for a comparison.
+- The list of shaders built at the start (`vk_pipelines.lst`) keeps what earlier sessions used, so it was full of the wrong ones. After test build 45 it leaves those out, and the log says how many.
+
+⚙️ **Less work for the drawing thread** (Windows and Linux, Direct3D 12 and Vulkan)
+- The game writes new colours and factors into many of its pixel programs before it draws with them. Each time, the port read the whole program again in up to six passes. Now it reads it once and recognises it: 0.19 instead of 1.73 µs in a test program. In JohnnyGusta's log from test build 43 those passes were about a tenth of the drawing thread's work. No race has been measured yet.
+- Checked with 10,391 made-up programs, each with changing constants: the same answers as before. `LD_FP_SHAPE=0` turns it off, `LD_FP_SHAPE=2` does both and says in the log if they ever differ.
+- The game's drawing commands are read faster: made-up commands for one picture (158,000 words) take 0.54 instead of 1.26 ms. In the same log, reading them was about a sixth of the drawing thread's work. The test checks that every register and all memory end up the same. `GCM_RUN_FAST=0` turns it off.
+
+🔎 **The log can show a slow frame step by step** (Windows and Linux)
+- A race can be slow without any busy thread: the game waits for the SPU programs, those wait for the drawing, and the drawing waits for them. JohnnyGusta's log from test build 43 shows this. The game's own thread waits there for about 15 of 24 ms in each frame.
+- During a slow stretch the log now gets up to four recordings of 80 ms (`[tl]` lines): when each SPU job ran, when the drawing worked or stood still, and where the game's own thread waited. `python scripts/timeline_report.py play.err` draws them. `PS3_BUSY=0` turns them off together with `[busy]`.
+
+⚙️ **The cockpit program takes far less time** (Windows and Linux, every version of the game)
+- The SPU program behind the cockpit view worked out its colours four points at a time in converted code. That part and the darker edge of its picture are native code now: 87 to 89 % less time in recorded jobs on 1.00. It needs a processor with AVX2.
+- The busiest SPU programs are now compiled with counts of which way each of their branches usually goes. The car model program takes 8 to 10 % less time in recorded jobs on 1.00, a small one 12 to 13 % less, the one that sorts out the visible car triangles 4 % less.
+- 2.01, 2.11 and 2.17 have the same cockpit program, so it is native there too. Their car model program is another build of the same code and takes most of the counts. Nothing has been measured on those versions.
+- Checked with recorded jobs, altered ones and made-up calls: the same results as before. No race has been measured yet. To be confirmed by players.
+- If the cockpit looks wrong since this version, try `GT5_GRID=0` and tell us if it helped.
+
+⚙️ **SPU programs: less writing back** (Windows and Linux, every version of the game)
+- The build leaves out register writes that are overwritten before anything reads them. In recorded race jobs, a small program takes 9 to 13 % less time, the car model program 2 to 4 %, the others about the same.
+- Two more parts of the program that sorts out the visible car triangles are native code: 9 to 10 % less time together with the change above.
+- Fixed: an SPU interrupt in the middle of that program's vertex step could put car triangles in the wrong place for one picture. Seen in our test program, never reported from a game.
+- Your PC compiles the SPU programs again for this one, not the whole game.
+
+🔎 **The log says what every busy part was doing** (Windows and Linux)
+- `[busy]` now also looks at the threads that run the SPU jobs and at the one that draws, one kind at a time, and names the port's own functions. It does so when the picture is slow and the processor is busy, for 1.6 seconds, at most 18 times a run. One `play.err` with a slow race in it now shows where the time goes on that PC or Steam Deck.
+- The build writes `gt5.map` beside `gt5.exe` for the names. `PS3_BUSY=0` turns the looks off.
+
+🐧 **Steam Deck: the graphics clock no longer sits at 200 MHz** (with the Steam Deck settings)
+- On Auto the Deck can leave its graphics chip at 200 MHz during a race. AlexWooz read 14.0 frames a second that way and 17.6 at a fixed 1100 MHz (#44). Until now you had to set that by hand in Quick Access.
+- The Steam Deck settings now ask SteamOS for 1100 MHz when the game starts and for Auto when it has ended, also after a crash. If you have set a clock of your own, it stays. `GT5_DECK_GPU_CLOCK=0` turns this off, another number is another clock.
+- Checked with a stand-in for SteamOS' command, not on a Deck. `[deck-gpu]` in `play.err` says what it did.
+
+🎞️ **Races no longer stay at 30 frames a second** (Windows, Direct3D 12)
+- With vertical sync off, or on a screen of 90 Hz or more, a frame that is ready early waits a moment so that frames are evenly spaced. When a slow place had brought a race down to 30 frames a second, that wait grew to about 12 ms a frame. The next frame then started that much later, so the race stayed at 30 after the slow place was over. This has been so since v0.1.166.
+- Now a long wait ends after three frames. Found in a log of JohnnyGusta's (Rome, 30.3 frames a second with 12 ms of waiting in each). A model of the two threads gives the same 30.4 and 11.9 ms with the old rule, and 47.6 frames a second with the new one when a frame takes 21 ms to draw. No race has been measured yet. To be confirmed by players.
+- The spacing at a steady 30 or 60 is as before. It is not used with frame generation or Vulkan, so those were not affected.
+
+⚙️ **The two busiest SPU programs take less time** (Windows and Linux)
+- The program that sorts out which car triangles are visible takes 36 to 40 % less time in recorded race jobs. Its vertex loops were still converted code that put every register away and fetched it again on each pass. They are native code now, for processors with AVX2.
+- Copies between the main memory and the SPUs take a shorter way when nothing special is asked of them. The car model program makes about 1,600 a job and takes 8 to 11 % less time, another one 16 to 22 % less. This works on every processor and every version of the game.
+- Together that is an estimated 17 to 19 % off the time inside SPU jobs in a race on 1.00. Waiting between jobs is not in that number, and on 2.11 and 2.17 it has not been measured. No race has been measured yet. To be confirmed by players.
+- Checked with 192 recorded jobs, 5,052 altered ones, 3.4 million made-up calls and 84 million copies made next to each other from eight threads: the same results as before.
+- If car models look wrong since this version, try `GT5_VTX=0`, `GT5_XFORM=0` and `SPU_DMA_SHORT=0` one at a time and tell us which one helped.
+
+⚙️ **Game memory on large pages** (Linux and the Steam Deck)
+- The game's own memory and the SPUs' work memory now ask for 2 MB pages, as the game's code already did. A race goes through some hundred MB, and the processor's list of 4 KB pages covers 6 to 12 MB of that. Not measured in a race. `[huge-mem]` in `play.err` says after one and after five minutes how much of the memory is on such pages. `PS3_HUGE_MEM=0` turns it off.
+
+🔎 **The log says what holds the frame rate back** (Windows and Linux)
+- `[threads]` names the busiest game thread. When one is at its limit, `[busy]` lists the functions it was in and where they were called from. That is what is needed to make a slow stretch faster, so a `play.err` with a slow race in it now helps more than before. `PS3_BUSY=0` turns it off.
+
+🧹 **Clearer order in the menus** (JohnnyGusta)
+- The launcher, the F1 menu and the Linux settings have the same pages in the same order: Display, Performance, Camera, Controls, Game. **Performance** is the launcher's old Detail page.
+- **Camera** is new: cockpit and chase view, free look, free camera, colours, sun glare and photos. They were on Display and Game.
+- Performance and Display have small headings: shadows, reflections, cars, scenery, processor; picture, smoothing, textures. The texture rows moved from Performance to Display.
+- Shorter names, such as **Detail preset**, **Reflection quality** (was Car reflections), **Window mode**, **Aspect ratio** (was Screen shape), **Free look** (was Right stick looks around) and **Shadow draw rate**.
+- Your settings stay as they are. All six languages have the new texts.
+
 ## 21 Dec 2026
+
+⚙️ **Versions 2.11 and 2.17 catch up** (Windows and Linux)
+- **Fewer cars in a race** and **No car interiors** work on 2.17. On the US copies of 2.11 and 2.17 the interiors option, your own music per situation and, on 2.17, the script array and one-make race fixes were missing too: the log said "not on this version of the game". Found in AlexWooz's Steam Deck log. The first two help slow PCs and the Deck most. To be confirmed by players.
+- Three more of the game's SPU programs run as native code on 2.11 and 2.17: one takes 70 % less time in recorded race jobs, one 21 to 25 % less, and the sound mixer's loops are 2 to 3 times faster. The equalizer takes about 25 % less, also on 2.01. Together a few percent of a Steam Deck's load. Version 1.00 had these already.
+- 95,040 recorded and altered jobs were run in the old and the new form. Every recorded job gave the same result.
+
+🧩 **A mod switch that stops half-way no longer breaks the game** (LeshaSche #193)
+- Stopping the change of an add-on left the game's list of files naming files that were already deleted. The game then closed itself after about 13 seconds and hung while doing it. The list now goes in last and comes out first, so a stop at any moment leaves a game that starts.
+- **Play** finds a change that was cut short, also one from an older version, and puts it right first: a half-done add-on is turned off, a half-installed mod is taken out.
+- Turning the Sound mod or another big add-on off, or removing a mod, is about five times faster (4,900 files: 12 seconds before, 2 now).
+- The game can close itself again: a thread waiting for an event is released when the game deletes what it waits on, as on the PS3.
+- The log and the freeze report say when a mod's file table is missing, and when the game was closing itself.
+
+⚙️ **The main code, second round, and the SPU programs** (Windows and Linux, every version of the game). Your PC builds the whole game again once.
+- The rewritten code of test build 39 did work nobody needed: it handed leftover register values on at almost every return, tested every load for a rare case and kept a processor flag the game never uses. All that is gone. In the two files with the most race code, the routines a race keeps busy are 36 % smaller.
+- Those routines (about 2,000 to 2,400 of them) now sit next to each other in `gt5.exe`, so the processor's caches hold more of them. The list covers 1.00, 2.11, 2.17 and the Asian 2.01. `gt5.exe` shrinks from 213 to 183 MB.
+- In a test outside the game: a matrix routine 18.1 to 8.8 ns, comparing text 31 to 20 ns, others 0 to 35 % less.
+- Seven of the game's SPU programs take 9 to 15 % less time in recorded race jobs, with the same results in all 24 recordings.
+- All 77,940 functions were run again in the old and the new form from six random starts each. No function of the game gave another result.
+- The first build removes over 1 GB of build files that versions before this one left behind.
+- Linux: `play.err` has the `[threads]` line that Windows has, which says every 5 seconds what used the processor. Threads have their names in `top -H` and `perf`.
+- Test build 39 on a Steam Deck OLED, measured by AlexWooz: 19.1 game frames a second instead of 17.6 with a full grid, paused (+8.6 %). This round has not been measured in a race yet. To be confirmed by players.
+
+⚙️ **The game's main code runs faster** (Windows and Linux, every version of the game). This is a big update: your PC builds the whole game again once.
+- The converted code of the PS3's main processor is rewritten before it is compiled. The game's registers stay in the PC's own registers, calls go straight to their function, and memory accesses need no range check. In a test outside the game, one of its text routines ran 2.5 times as fast and copying memory 1.4 times. Short routines that already had a hand-written version stay about the same.
+- In 16 race logs players sent us, the thread that runs this code was the busiest one 91 % of the time, and nearly a full core on 6-core PCs. So races should gain, but none has been measured yet. To be confirmed by players.
+- Every one of the game's 77,940 functions was run in the old and the new form from the same six random starts, and the results compared. No function of the game gave another result.
+- `gt5.exe` is a quarter smaller. Building takes about as long as before.
+- On Linux and the Steam Deck the game's code moves to 2 MB memory pages at start, so the processor looks up fewer addresses. In a test on a Linux build machine, a call into code spread over 16 MB took 11 to 20 ns instead of 26 to 31. It needs about 200 MB more memory. `GT5_HUGE_CODE=0` turns it off. Not measured in a race.
+- If the game behaves oddly since this version, tell us and go back with **Back to v0.1.272** on the Updates page.
+
+🎞️ **Frame generation stays even in menus with a car** (dwhittz)
+- The graphics card is kept free when a picture is due, as with `LD_FG_ROOM=1` before, but by itself: while the game holds its full rate, not when the card needs all its time. `LD_FG_ROOM=0` turns it off. DLSS still comes out uneven on that player's G-Sync screen.
 
 🏷️ Released as **v0.1.272**
 

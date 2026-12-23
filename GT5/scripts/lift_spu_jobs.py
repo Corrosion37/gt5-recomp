@@ -58,6 +58,20 @@ PM_OPTS = ["--const-branches", "--jump-switch", "--irq-macro", "--irq-oneword"]
 # after the image's own functions, so no address of a known image is ever interpreted.
 ANY_OPTS = ["--any-address", "spu_anyaddr.c"]   # no merged groups there: the rest do nothing
 NATIVES = ROOT / "src" / "native" / "natives.txt"
+# Two more: `brsl $rX, .+4`, which only loads its own address, and the interrupt window built from it no longer cut
+# the code around them into pieces (--getpc-exact, for the finder and the lifter; AlexWooz's, pull request 44: the
+# 16 instructions after each window were a function each), and a branch through a copy of the link register is a
+# return (--link-copies). For the Wws jobs without native functions: those with some (natives.txt) are lifted as
+# before, as is what native_ports.py lifts. FIND_NEW = LIFT_NEW = []: the old output for all.
+FIND_NEW = ["--getpc-exact"]
+LIFT_NEW = ["--getpc-exact", "--link-copies"]
+
+
+def new_opts(image):
+    """(options for find_spu_functions.py, for spu_lifter.py): FIND_NEW and LIFT_NEW, none for an image natives.txt names."""
+    if NATIVES.exists() and any(ln.split()[:1] == [image] for ln in NATIVES.read_text(encoding="utf-8").splitlines()):
+        return [], []
+    return FIND_NEW, LIFT_NEW
 
 
 def native_opts(image):
@@ -181,12 +195,13 @@ def lift_wws(job):
     outdir = OUT / name
     outdir.mkdir(parents=True, exist_ok=True)
     funcs = OUT / f"{name}_funcs.json"
+    find_new, lift_new = new_opts(name)
     out = run(TOOLS / "find_spu_functions.py", "--raw", "--base", hex(WWS_BASE), "--entry", hex(WWS_BASE + entry),
-              "--out", funcs, path)
+              "--out", funcs, path, *find_new)
     m = re.search(r"Detected ([\d,]+) function", out)
     run(TOOLS / "spu_lifter.py", path, "--base", hex(WWS_BASE), "--functions", funcs, "--code-end", hex(WWS_BASE + code),
         "--return-entries", "--merge-chunks", "--symbol-prefix", f"gt5_{name}", "--output", outdir, "--source-name", "spu_recomp.c", *ANY_OPTS,
-        *LIFT_OPTS, *native_opts(name), *static_entries(name, blob))
+        *LIFT_OPTS, *lift_new, *native_opts(name), *static_entries(name, blob))
     return int(m.group(1).replace(",", "")) if m else 0
 
 

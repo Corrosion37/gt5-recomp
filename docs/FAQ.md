@@ -124,7 +124,7 @@ with them, *Quality* is the sharpest.
 
 GT5 is a 16:9 game, so 16:9 monitors are filled as on a PS3. On ultrawide monitors the port draws a wider
 3D view (more of the track, nothing stretched) and keeps the HUD and menus as a 16:9 block in the middle.
-The launcher's Screen shape (or `PS3_ASPECT`) picks the shape:
+**Aspect ratio** on the Display page (or `PS3_ASPECT`) picks the shape:
 
 | Setting | Result |
 |---|---|
@@ -134,8 +134,8 @@ The launcher's Screen shape (or `PS3_ASPECT`) picks the shape:
 | `set "PS3_WINDOW_SIZE=2560x1080"` | Opens the window at that size |
 
 In the game's 1080p mode (the default), the race is drawn 1280 pixels across and widened to the screen, so on an
-ultrawide it is softer across than up and down. Display > **More** > **Game video mode** > *720p, drawn wide on wide
-screens* (`set "PS3_VIDEO_MODE=720"`) has the game draw races at the screen's own shape instead, which is much
+ultrawide it is softer across than up and down. Display > **More** > **Game video mode** > *720p*
+(`set "PS3_VIDEO_MODE=720"`) has the game draw races at the screen's own shape instead, which is much
 sharper across at 21:9. Not every screen is drawn wide in that mode, and the screens before a race take more
 graphics card time; **Resolution** still sets how sharp it is drawn.
 
@@ -158,7 +158,7 @@ game opens as before and `logs\play.err` says so in a `[mon]` line.
 <a id="cockpit-view"></a>
 **Q: Can I change the cockpit view?**
 
-Yes: launcher, **Game**, **Camera** (or the F1 menu). Everything is off by default. Only the cockpit view
+Yes: the **Camera** page of the launcher or the F1 menu. Everything is off by default. Only the cockpit view
 changes, except `PS3_OUTSIDE_FOV` and the chase view's two (Europe 1.00, and 2.11).
 
 | Setting | Effect |
@@ -176,7 +176,7 @@ changes, except `PS3_OUTSIDE_FOV` and the chase view's two (Europe 1.00, and 2.1
 
 `logs\play.err` has a `[cockpit]` line with the old and new values.
 
-**Camera preset** at the top of the launcher's Camera settings applies a set of them at once: a few
+**Camera preset** (launcher > **Camera** > **More**) applies a set of them at once: a few
 starting points (a narrow steady view for a steering wheel, a wide view, a steady view, look into turns for a
 controller) and your own. Type a name next to **Save** to keep the settings as they are now; your presets
 are kept in `GT5\camera_presets.txt`, one per line, and can be passed on to others.
@@ -184,15 +184,15 @@ are kept in `GT5\camera_presets.txt`, one per line, and can be passed on to othe
 <a id="head-tracking"></a>
 **Q: Does head tracking work (OpenTrack, TrackIR, a webcam, a phone)?**
 
-Yes, in the cockpit view: your own head turns and moves the driver's. Launcher, **Game**, **Camera**,
-**Head tracking** (or the F1 menu); off by default.
+Yes, in the cockpit view: your own head turns and moves the driver's. Launcher or F1 menu,
+**Camera** > **More** > **Head tracking**; off by default.
 
 1. Install [OpenTrack](https://github.com/opentrack/opentrack) and pick your tracker as its input (a webcam
    with its neuralnet tracker, TrackIR, a phone app such as SmoothTrack, AITrack).
 2. Set OpenTrack's output to **UDP over network**, address `127.0.0.1`, port `4242`, and press Start.
-3. In the launcher choose **From this PC**, start a race and pick the cockpit view.
+3. In the launcher choose **This PC**, start a race and pick the cockpit view.
 
-A phone app that sends OpenTrack's UDP data itself can skip OpenTrack: choose **On: from the network too**
+A phone app that sends OpenTrack's UDP data itself can skip OpenTrack: choose **This PC and network**
 and give the app this PC's address and port 4242. Windows asks once whether the game may use the network.
 
 | Setting | Effect |
@@ -210,7 +210,7 @@ sample that arrived. Not tried with a real tracker here yet: say in the
 **Q: Is there a free camera?**
 
 Yes: **F6** in a race or replay, F6 again to return. It starts where the game's camera was; the car gets
-no input while it's on. Pause first to look around a frozen moment. The F1 menu's Game page can turn it
+no input while it's on. Pause first to look around a frozen moment. The F1 menu's Camera page can turn it
 off or change the key.
 
 | | Keyboard and mouse | Controller |
@@ -241,7 +241,7 @@ too) or replay.
 4. When the bar is full, **Enter**, **F8** or Cross saves it. **P** again, or Esc, closes the panel.
 
 As in the game's own Photo Mode, a photo is many pictures added up, each seen from another point of the lens
-(64 unless F1 > **Game** > **Photo Mode: pictures per photo** says otherwise; about two seconds). What is at
+(64 unless F1 > **Camera** > **More** > **Photo samples** says otherwise; about two seconds). What is at
 the focus stays in the same place in all of them and stays sharp; what is nearer or farther moves a little and
 blurs. With the lens **Off** the pictures move by less than a pixel, which only smooths the edges. Anything
 that moves while the photo builds up (cars in a race that is not paused, smoke) comes out as several faint
@@ -265,8 +265,8 @@ itself allows:
 <a id="photo-looks"></a>
 **Q: Can a photo get a border, another shape or a caption?**
 
-Yes, on a copy: the original file is never changed. Launcher > **Game** > **More** > **Photo crop**, **Photo border**
-and **Photo caption** (also on the F1 menu's Game page, where the caption is none or the date). With any of
+Yes, on a copy: the original file is never changed. Launcher > **Camera** > **More** > **Photo crop**, **Photo border**
+and **Photo caption** (also on the F1 menu's Camera page, where the caption is none or the date). With any of
 them set, every photo
 from the free camera's Photo Mode and every F8 screenshot gets a second file beside it, `..._framed.png`:
 
@@ -292,13 +292,13 @@ Yes, from the [free camera](#free-camera): you mark points, and the camera flies
 | `L` | Plays the path from its start, or stops it |
 | `Shift`+`L` | Plays it and records it as a video, as the [video key](#replay-video) does; the video stops at the path's end |
 
-The camera takes 4 seconds to each new point (F1 > **Game** > **Camera path: time to each new point**: 2 to 12;
+The camera takes 4 seconds to each new point (F1 > **Camera** > **More** > **Camera path timing**: 2 to 12;
 a point keeps the time it was added with), moving smoothly and slowing down into each point. The path plays
 in real time from the moment you press L: start the replay where you want it, then press L. Points are places
 on the track, so a path fits the track it was made on. Keyboard only for now.
 
 The path is a small text file, `GT5\camera\path.txt`, saved at every change. To share a path, send that file.
-To use one someone sent, put it in `GT5\camera` and give its name in launcher > **Game** > **More** > **Camera path file**
+To use one someone sent, put it in `GT5\camera` and give its name in launcher > **Camera** > **More** > **Camera path file**
 (`GT5_CAMERA_PATH` in `settings.bat`). Recording works with DirectX 12 and frame generation off, as the video
 key does. Not tried in the game yet.
 
@@ -412,7 +412,7 @@ this runs. Not yet tried with the real Discord: say how it does.
 <a id="car-data"></a>
 **Q: Can dashboards, rev lights or bass shakers read the car (SimHub and the like)?**
 
-Yes, as an option: launcher > **Game** > **More** > **In a race** > **Telemetry (UDP)** (or the Game
+Yes, as an option: launcher > **Game** > **More** > **Telemetry (UDP)** (or the Game
 page of the F1 menu). GT5 has no such feed of its own, so the port reads the car from the game while you
 drive and sends it over UDP in a format those programs already know:
 
@@ -464,7 +464,7 @@ SimHub or a real device here yet: say in the
 <a id="race-displays"></a>
 **Q: Can it show my pedals, how this lap compares with my best, or the cars around me?**
 
-Yes, all off until switched on: launcher > **Game** > **More** > **In a race**, or the Game page of the F1 menu.
+Yes, all off until switched on: launcher > **Game** > **More** > **HUD**, or the Game page of the F1 menu.
 
 - **Pedals and steering**: bottom right, two bars that grow from the middle. Above, the steering to
   the left and right; under it the brake to the left and the accelerator to the right. They show what the
@@ -514,7 +514,7 @@ time you steer; with a wheel it starts with a guess, so tell us if the steering 
 <a id="game-hud"></a>
 **Q: Can I have the round speedometer in every view, or the race display at the edges of a wide screen?**
 
-Yes, in the same places (launcher > **Game** > **More** > **In a race**, or the Game page of the F1 menu). Both change
+Yes, in the same places (launcher > **Game** > **More** > **HUD**, or the Game page of the F1 menu). Both change
 the game's own display, also while you drive.
 
 - **Speedometer** (`GT5_HUD_METER`): the game shows two round dials in the bumper view and a
@@ -551,7 +551,7 @@ GT5's own pieces change on the picture when the race goes on: while the F1 menu 
 and may show its pause screen. Their outlines are worked out from the game's places at 16:9, so they are
 close, not exact; the course map's has no outline.
 
-**Themes** (launcher > **Game** > **More** > **In a race** > **HUD theme**, or the row of the same name in
+**Themes** (launcher > **Game** > **More** > **HUD theme**, or the row of the same name in
 F1): *GT5* (the game's own places), *Clean* (no list of drivers, G bar, pedals or boost, a fainter lap time),
 *Corner meter* (the round dials and the speed in the bottom right corner), *Photo* (everything hidden but the
 wrong-way sign) and *Wide centre* (the side pieces nearer the middle, for a wide screen). Your own changes go
@@ -571,8 +571,8 @@ log's `[hud]` lines say what was found.
 <a id="colour-look"></a>
 **Q: Can I change the colours of the picture?**
 
-Yes: launcher > **Display** > **More** > **Colours**, or the end of the Display page of the F1 menu, where a change
-shows at once. Nothing is changed until you pick something.
+Yes: the **Camera** page of the launcher or the F1 menu, where a change shows at once. The rows
+besides **Colour look** are under **More** > **Colours**. Nothing is changed until you pick something.
 
 - **Colour look**: Vivid, Warm, Cool, Soft, Black and white, Film, Dramatic, Faded, Vintage or Bleach bypass.
 - **Saturation**, **Contrast**, **Brightness** and **Warmth**: four numbers that work on top of the
@@ -584,8 +584,8 @@ rows. Screenshots the game saves itself (Photo Mode) keep the game's own colours
 keys are `GT5_LOOK` (`vivid`, `warm`, `cool`, `soft`, `mono`, `film`, `dramatic`, `faded`, `vintage`, `bleach`),
 `GT5_LOOK_COLOUR`, `GT5_LOOK_CONTRAST`, `GT5_LOOK_BRIGHT` and `GT5_LOOK_WARM`.
 
-**Film grain**, **Vignette** and **Sharpen** (Light, Medium, Strong) go with any look. **Colour table
-(.cube)** takes a colour table as photo and video editors make them (3D, up to 64 steps): put the `.cube` file in
+**Film grain**, **Vignette** and **Sharpen** (Light, Medium, Strong) go with any look. **Colour table**
+takes a colour table as photo and video editors make them (3D, up to 64 steps): put the `.cube` file in
 the `looks` folder (`GT5\looks`; the launcher's **Add .cube file...** copies one there), pick it, and choose how
 much of it to use. In the launcher, **Save look** writes all these rows to a small text file in `GT5\looks` that
 you can share; **Saved look** picks one, and while one is picked it decides the colours (a colour table it names
@@ -703,7 +703,7 @@ screen smaller than the picture it is scaled down, which smooths edges further. 
 the list also goes down to 540p, 480p, 360p and 240p: the picture is drawn that small and stretched.
 
 The reflections in the cars' paint are drawn at the PS3's size whatever the resolution, so on a 4K screen
-they can look blocky. Display > **More** > **Car reflections** draws them at 2x or 4x that size (DirectX 12;
+they can look blocky. Performance > **More** > **Reflection quality** draws them at 2x or 4x that size (DirectX 12;
 `LD_REFLECTIONS`). It costs a little graphics card time and memory; the default is the game's size.
 
 <a id="vulkan"></a>
@@ -730,8 +730,8 @@ Please don't ask for builds or share them. The [installer](../README.md#install)
 <a id="slow-pc"></a>
 **Q: It's slow on my PC or laptop.**
 
-On most PCs the CPU sets the pace, so lower graphics settings rarely help. The launcher's **Detail** page
-has what takes work off the CPU (the same rows are in the F1 menu). Its first row, **Detail**, sets the
+On most PCs the CPU sets the pace, so lower graphics settings rarely help. The launcher's **Performance** page
+has what takes work off the CPU (the same rows are in the F1 menu). Its first row, **Detail preset**, sets the
 others in one step, and Original puts everything back:
 
 - *Lighter*: simpler cars sooner, plain shadows.
@@ -747,9 +747,9 @@ own objects, **Shadow distance**, **Shadow layers** and **Lamp shadows** shrink 
 passes, **Simplest models** draws everything in its simplest form, and **No car shadows** and
 **No cars in reflections** leave the cars out of two of the game's passes. **Cars in a race** starts races
 with fewer cars (12, 8, 6 or 4; licence tests and missions keep their own), **No rear-view mirror** stops the second drawing of the track for the
-cockpit view's mirrors, and **No spectators** and **No rain or dirt on glass** leave those out. **Shadow update
-rate** and **Reflection update rate** make the game redraw those two extra pictures of the scene less often
-(30, 15 or 8 times a second), and **No car interiors** loads the cars without their cockpits. **Texture detail** and the lower **Resolution** steps (down to 240p, on the Display page)
+cockpit view's mirrors, and **No spectators** and **No rain or dirt on glass** leave those out. **Shadow draw
+rate** and **Reflection draw rate** make the game redraw those two extra pictures of the scene less often
+(30, 15 or 8 times a second), and **No car interiors** loads the cars without their cockpits. **Texture detail** and the lower **Resolution** steps (down to 240p), both on the Display page,
 help a slow graphics chip. There are also
 **Less detail on city tracks** (less drawn only while you drive Rome, London, Madrid, Tokyo R246, Côte d'Azur
 and Special Stage Route 5), a shorter **Draw distance** for the tracks that set one and a lower **Anisotropic
@@ -827,9 +827,9 @@ Two ways to keep new shaders from pausing the game.
 
 - **Preparing shaders:** after an update or a setting that changes shaders, the launcher builds the shaders
   your game has used before, in a short step before the game starts (`GT5\logs\prepare.log`). Shaders used
-  with other settings are made for the new ones too. Display > **More** > **Prepare shaders** > **Off**
+  with other settings are made for the new ones too. Performance > **More** > **Prepare shaders** > **Off**
   skips the step (DirectX 12; Vulkan keeps its own list).
-- **Asynchronous shader loading** (Display, on by default, DirectX 12): a part whose shader isn't ready is
+- **Asynchronous shader loading** (Performance > **More**, on by default, DirectX 12): a part whose shader isn't ready is
   drawn with a stand-in until it is, instead of pausing. **Off** waits. Vulkan always works this way.
 
 <a id="units"></a>

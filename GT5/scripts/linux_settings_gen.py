@@ -31,8 +31,8 @@ LAUNCHER = os.path.join(DEV, "share_docs", "launcher", "GT5Launcher.cs")
 PLAY_SH = os.path.join(GT5, "play.sh")
 
 # The launcher's pages in its own order (LauncherForm: names[]); Play, Online parties and Help have no settings rows.
-PAGES = [("Display", "nav.display"), ("Detail", "nav.detail"), ("Controls", "nav.controls"), ("Game", "nav.game"),
-         ("Mods", "nav.mods"), ("Lan", "nav.lan"), ("Updates", "nav.updates")]
+PAGES = [("Display", "nav.display"), ("Performance", "nav.performance"), ("Camera", "nav.camera"), ("Controls", "nav.controls"),
+         ("Game", "nav.game"), ("Mods", "nav.mods"), ("Lan", "nav.lan"), ("Updates", "nav.updates")]
 
 # Languages: (code, name in itself). en and zh are in the launcher's texts; the rest in GT5/lang/<code>.txt.
 LANGS = [("en", "English"), ("zh", "中文（简体）"), ("es", "Español"), ("pt-br", "Português (Brasil)"),
@@ -363,6 +363,34 @@ def verdict(key, v):
     return "no", "dx12" if dx_only else "windows"
 
 
+def lone_headings_out(items):
+    """A small heading that has one row left here (the others do nothing on Linux) goes. Under More its row then comes
+    before the first heading there; above it, the row stays where it is."""
+    out, first = [], None                       # first: where More's first small heading is in `out`
+    i = 0
+    while i < len(items):
+        it = items[i]
+        if "heading" in it and it.get("level") == 2:
+            j = i + 1
+            while j < len(items) and "key" in items[j] and items[j].get("more") == it.get("more"):
+                j += 1
+            if j - i == 2:
+                if it.get("more") and first is not None:
+                    out.insert(first, items[i + 1])
+                    first += 1
+                else:
+                    out.append(items[i + 1])
+                i = j
+                continue
+            if it.get("more") and first is None:
+                first = len(out)
+        out.append(it)
+        i += 1
+    if [i for i, it in enumerate(out) if "heading" in it and not it.get("more")] == [0]:
+        out.pop(0)                              # the only heading above More, over all of its rows: the page's name says it
+    return out
+
+
 def build(rt=None):
     import settings_inventory as inv
     import renderer_parity as rp
@@ -456,6 +484,7 @@ def build(rt=None):
         if off and any("key" in it and it["linux"] != "no" for it in kept):
             kept = [it for it in kept if it.get("linux") != "no"]
             kept = [it for i, it in enumerate(kept) if "key" in it or (i + 1 < len(kept) and "key" in kept[i + 1])]
+            kept = lone_headings_out(kept)
             kept += [{"heading": {"ui": "not_linux"}, "level": 2, "more": True}] + off
         elif off:                      # nothing on that page does anything here
             kept = []
@@ -463,7 +492,7 @@ def build(rt=None):
             pages.append({"id": page.lower(), "title": T(texts, nav), "items": kept})
 
     # The Linux page: this program's language, what only the Linux build has, and the Steam Deck settings.
-    shaders_choices = [{"value": "1", "label": T(texts, "shaders.bg")}, {"value": "0", "label": T(texts, "shaders.wait")}]
+    shaders_choices = [{"value": "1", "label": T(texts, "on")}, {"value": "0", "label": T(texts, "off")}]
     linux_items = lang_row + [
         {"key": "GT5_PRESET", "kind": "list", "label": {"ui": "deck_label"}, "help": {"ui": "deck_help"}, "linux": "yes",
          "choices": [{"value": "", "label": {"ui": "off"}}, {"value": "deck", "label": {"ui": "on"}}], "deck": True},
@@ -471,8 +500,8 @@ def build(rt=None):
          "help": {"ui": "fullscreen_help"}, "linux": "yes"},
         {"key": "PS3RECOMP_VK_ASYNC_SHADERS", "kind": "list", "label": T(texts, "shaders"),
          "linux": "yes", "choices": shaders_choices, "start": starts.get("PS3RECOMP_VK_ASYNC_SHADERS", "1")},
-        {"key": "VK_RB_ASYNC", "kind": "tick", "on": "1", "label": {"ui": "rb"}, "help": {"ui": "rb_help"},
-         "linux": "yes"},
+        {"key": "VK_RB_ASYNC", "kind": "list", "label": {"ui": "rb"}, "help": {"ui": "rb_help"},
+         "linux": "yes", "choices": shaders_choices, "start": starts.get("VK_RB_ASYNC", "1")},
         {"key": "VK_IMAGE_POOL", "kind": "list", "label": {"ui": "pool"}, "help": {"ui": "pool_help"}, "linux": "yes",
          "choices": [{"value": "", "label": {"ui": "on"}}, {"value": "0", "label": {"ui": "off"}}]},
     ]

@@ -37,7 +37,7 @@ adaptações do GT5 Prologue.
 - Não é o jogo. Você precisa de um dump do seu próprio disco; o jogo é compilado a partir dele no seu PC, e o que
   é compilado nunca deve ser compartilhado. Um download que já vem com o jogo (no Telegram, Bilibili, Baidu,
   Yandex ou em qualquer lugar) não é deste projeto.
-- Não está pronto. Quase todo o jogo funciona, mas em muitos PCs o processador deixa as corridas abaixo de 60
+- Não está completo. Quase todo o jogo funciona, mas em muitos PCs o processador deixa as corridas abaixo de 60
   quadros por segundo.
 - Não é feito pela Sony nem pela Polyphony Digital, nem com elas.
 
@@ -89,7 +89,7 @@ um grid completo de 16 carros é o caso mais pesado. O que os jogadores contaram
   configurações do jogo, e a uns 55 com configurações mais leves. Com 8 adversários ou menos fica em 60 quase sempre.
 - Num processador recente de 8 núcleos, ou num de 6 rápido, as corridas rodam a 45-60 e caem na largada.
 - Num processador de 4 núcleos ou num notebook, hoje espere bem menos de 30 em corrida.
-- O **Steam Deck** está lento hoje: 15 a 20 em corrida.
+- O **Steam Deck** roda a quase 60 com as configurações próprias dele; com as do jogo, a uns 33.
 
 O [`check-my-pc.ps1`](https://github.com/MormonFTP-hub/gt5-recomp/raw/main/check-my-pc.ps1) olha o seu PC antes
 de instalar e diz em palavras simples (em inglês) o que esperar: clique com o botão direito > **Executar com o

@@ -163,7 +163,7 @@ class DeckTest(Scratch):
         self.m.choose("GT5_PRESET", "deck")
         self.assertEqual(self.file().splitlines()[-1], "export GT5_PRESET=deck")
         self.assertEqual(self.m.value("PS3_WINDOW_SIZE"), ("1280x800", "deck"))
-        self.assertEqual(self.m.value("GT5_SPEED"), ("30", "deck"))
+        self.assertEqual(self.m.value("GT5_SPEED"), ("", "game"))      # 60, the game's own (30 until 22 Dec 2026)
         self.m.choose("PS3_WINDOW_SIZE", "1920x1080")
         self.assertEqual(self.m.value("PS3_WINDOW_SIZE"), ("1920x1080", "file"))
         # "Default" over the Deck block: an empty value (the block fills only names not set at all)
@@ -176,10 +176,11 @@ class DeckTest(Scratch):
     def test_play_sh_deck_block_matches_table(self):
         starts, deck = gen.play_sh()
         self.assertEqual(deck, TABLE["deck"])
-        self.assertEqual(deck.get("GT5_SPEED"), "30")
+        self.assertNotIn("GT5_SPEED", deck)                  # 60: AlexWooz's Deck, 51 to 57 in races (#44)
         self.assertEqual(deck.get("PS3_WINDOW_SIZE"), "1280x800")
         self.assertEqual(starts.get("PS3_VIDEO_MODE"), "720")
-        self.assertEqual(deck.get("VK_RB_ASYNC"), "1")      # AlexWooz's +14 % on a Deck (#44)
+        self.assertEqual(starts.get("VK_RB_ASYNC"), "1")    # AlexWooz's +14 % on a Deck (#44), on for every Linux PC
+        self.assertNotIn("VK_RB_ASYNC", deck)
         self.assertNotIn("VK_IMAGE_POOL", deck)              # on for every Linux player by default
 
     def test_deck_row_says_what_it_sets(self):
@@ -188,12 +189,11 @@ class DeckTest(Scratch):
         notes = self.m.deck_note(row, t)
         self.assertEqual(len(notes), 1)
         self.assertIn("1280", notes[0])
-        self.assertIn(t.t(TABLE_ROWS["VK_RB_ASYNC"]["label"]) + ": " + t.u("on"), notes[0])
         self.assertEqual(self.m.deck_note(TABLE_ROWS["GT5_SPEED"], t), [])
         self.m.choose("GT5_PRESET", "deck")
-        self.assertEqual(self.m.value("VK_RB_ASYNC"), ("1", "deck"))
-        self.m.choose("VK_RB_ASYNC", "")                     # unticked over the Deck's: an empty value, which is off
-        self.assertIn("export VK_RB_ASYNC=\n", self.file())
+        self.assertEqual(self.m.value("VK_RB_ASYNC")[0], "1")
+        self.m.choose("VK_RB_ASYNC", "0")
+        self.assertIn("export VK_RB_ASYNC=0\n", self.file())
 
     def test_setup_sh_deck_line(self):
         # setup.sh --deck writes "export GT5_PRESET=deck" and --deck off drops every line matching this pattern
@@ -284,7 +284,7 @@ TABLE_ROWS = {it["key"]: it for p in TABLE["pages"] for it in p["items"] if "key
 class TableTest(unittest.TestCase):
     def test_every_launcher_page_and_rows(self):
         ids = [p["id"] for p in TABLE["pages"]]
-        self.assertEqual(ids[:5], ["linux", "display", "detail", "controls", "game"])
+        self.assertEqual(ids[:6], ["linux", "display", "performance", "camera", "controls", "game"])
         self.assertGreater(len(TABLE_ROWS), 140)
         for k in ("LD_RES_TARGET", "GT5_SPEED", "PS3_VIDEO_MODE", "GT5_DETAIL", "PAD_TRIGGERS", "GT5_LAN"):
             self.assertEqual(TABLE_ROWS[k]["linux"], "yes", k)

@@ -52,6 +52,21 @@
 #error "native_w01606C00.c must be built like the lifted SPU code: -mavx2 -mfma -DSPU_X86_RZ_ALWAYS=1, no SPU_X86_FAST_FLOAT"
 #endif
 
+/* Where the image has the three functions, the grid pass's constants and its tables (offsets from r126). The defaults
+ * are w01606C00's; for another release's image with the same functions native_ports.py writes a file that sets these
+ * and the names, and includes this one. The addresses in the comments are always w01606C00's. */
+#ifndef NX8_AT
+#  define NX8_AT    0x8038u
+#  define NX8_KC    0x8E60u          /* 48 bytes */
+#  define NX8_TAB_A 0x5000u
+#  define NX8_TAB_B 0x6000u
+#  define NX8_TAB_C 0x7000u
+#  define NFILL_AT  0x5BA8u
+#  define NX7_AT    0x7DC8u
+#endif
+#define NX8_ROW  (NX8_AT + 0x200u)   /* 0x8238 */
+#define NX8_CELL (NX8_AT + 0x260u)   /* 0x8298 */
+
 #ifdef NATIVE_HOOKED
 SPU_SV void gt5_w01606C00_spu_func_00008038_orig_sv(spu_context* ctx);
 #  define NX8_ORIG_SV   gt5_w01606C00_spu_func_00008038_orig_sv
@@ -455,9 +470,9 @@ static NX8_NOINLINE int fast_setup(Fast* f, const State* st) {
     const uint32_t sp = g[1]._u32[0];
     const __m128i m01 = _mm_setr_epi32(-1, -1, 0, 0);
     if (sp & 15u) return 0;                                   /* the insert positions and the row tables assume it */
-    if (memcmp(ls + 0x8E60, k_const_8E60, 48) != 0) return 0;
+    if (memcmp(ls + NX8_KC, k_const_8E60, 48) != 0) return 0;
     f->rngp = g[34]._u32[0] & LSM;
-    if (f->rngp - 0x8E60u < 0x30u) return 0;
+    if (f->rngp - NX8_KC < 0x30u) return 0;
     if (!nx8_plain_lanes(g[76], 3) || !nx8_plain_lanes(g[75], 3) || !nx8_plain_lanes(g[73], 3) ||
         !nx8_plain_lanes(g[58], 3) || !nx8_plain_lanes(g[64], 3) || !nx8_plain_lanes(g[74], 3) ||
         !nx8_plain_lanes(g[65], 3) || !nx8_plain_lanes(g[84], 4) || !nx8_plain_lanes(g[83], 4) ||
@@ -474,7 +489,7 @@ static NX8_NOINLINE int fast_setup(Fast* f, const State* st) {
     f->dt = PS(_mm_and_si128(nx8_ld(g[65]), m01));
     f->r67 = _mm_and_si128(nx8_ld(g[67]), m01);
     f->r62 = nx8_ld(g[62]);
-    f->tblA = g[126]._u32[0] + 0x5000u; f->tblB = g[126]._u32[0] + 0x6000u; f->tblC = g[126]._u32[0] + 0x7000u;
+    f->tblA = g[126]._u32[0] + NX8_TAB_A; f->tblB = g[126]._u32[0] + NX8_TAB_B; f->tblC = g[126]._u32[0] + NX8_TAB_C;
     f->tbase = sp + 32u;
     f->m44_0 = g[44]._u32[0]; f->m44_1 = g[44]._u32[1];
     f->xmax = g[46]._s32[2]; f->ymax = g[46]._s32[3];
@@ -719,7 +734,7 @@ static NX8_NOINLINE void nx8_precompute(Pre* pre, const Fast* f, const uint8_t* 
 /* Hand the rest of the function to the lifted code at label `pc` (0x8238: before a row header;
  * 0x8298: before the cell in column k). */
 static NX8_NOINLINE void nx8_deopt(spu_context* ctx, State* st, uint32_t pc, uint32_t k, __m128i r53, __m128i r51) {
-    if (pc == 0x8298) {
+    if (pc == NX8_CELL) {
         state_materialise(st);
         st->rf.gpr[55] = nx8_st(_mm_set1_epi32((int)k)); st->rf.gpr[53] = nx8_st(r53); st->rf.gpr[51] = nx8_st(r51);
     }
@@ -786,7 +801,7 @@ static SPU_SV void nx8_native_sv(spu_context* ctx) {
     if (mode == 0) {
         fast = fast_setup(&f, st);
         if (!fast) {
-            nx8_deopt(ctx, st, 0x8238, 0, _mm_setzero_si128(), _mm_setzero_si128());
+            nx8_deopt(ctx, st, NX8_ROW, 0, _mm_setzero_si128(), _mm_setzero_si128());
             __attribute__((musttail)) return gt5_w01606C00_spu_func_00008238_sv(ctx);
         }
     }
@@ -838,7 +853,7 @@ static SPU_SV void nx8_native_sv(spu_context* ctx) {
                 if (mode == 0) {                              /* the constants changed under us */
                     st->e_valid = e_row != 0xFFFFFFFFu;
                     NX8_STAT(1, seq - nslow); NX8_STAT(2, nslow); NX8_STAT(4, nbail);
-                    nx8_deopt(ctx, st, 0x8298, k, r53, r51);
+                    nx8_deopt(ctx, st, NX8_CELL, k, r53, r51);
                     __attribute__((musttail)) return gt5_w01606C00_spu_func_00008298_sv(ctx);
                 }
                 goto slow;
@@ -1004,7 +1019,7 @@ static SPU_SV void nx8_native_sv(spu_context* ctx) {
                             const uint32_t dest = ((x << 4) + nx8_be32(ls + (ra & (SPU_LS_MASK & ~3u)))) & LSM;
                             const __m128i oraw = _mm_loadu_si128((const __m128i*)(ls + dest));
                             lg->ld[li++] = oraw;
-                            if (NX8_UNLIKELY(dest - 0x8E60u < 0x30u)) goto bail;
+                            if (NX8_UNLIKELY(dest - NX8_KC < 0x30u)) goto bail;
                             _mm_storeu_si128((__m128i*)(ls + dest), nx8_bswap(_mm_slli_si128(
                                 _mm_cvtsi64_si128((long long)(((uint64_t)fxw << 32) | nx8_bits(w))), 8)));
                             ua[nu] = dest; uv[nu++] = oraw;
@@ -1025,7 +1040,7 @@ static SPU_SV void nx8_native_sv(spu_context* ctx) {
                             if ((int32_t)nx8_be32(ls + dest + 8) >= 0x00800000) continue;       /* r21: mass there already */
                             bbm |= 0x4000u;
                             const __m128 w = _mm_min_ss(_mm_max_ss(nx8_flushf(_mm_sub_ss(m2, nx8_scalar(f.a60))), kmc), kpc);   /* r19, r12, r15 */
-                            if (NX8_UNLIKELY(dest - 0x8E60u < 0x30u)) goto bail;
+                            if (NX8_UNLIKELY(dest - NX8_KC < 0x30u)) goto bail;
                             _mm_storeu_si128((__m128i*)(ls + dest), nx8_bswap(_mm_unpacklo_epi64(SI(r60c),
                                 _mm_cvtsi64_si128((long long)(((uint64_t)fxw << 32) | nx8_bits(w))))));
                             ua[nu] = dest; uv[nu++] = oraw;
@@ -1084,7 +1099,7 @@ static SPU_SV void nx8_native_sv(spu_context* ctx) {
                                                             _mm_mul_ps(dir2, _mm_shuffle_ps(m2, m2, 0)));   /* r6, r3 */
                             const __m128 mc = _mm_min_ss(_mm_max_ss(nx8_flushf(_mm_add_ss(m2, om)), kmc), kpc);   /* r19, r15, r4 */
                             const uint32_t mcb = nx8_bits(mc);
-                            if (NX8_UNLIKELY((mcb & 0x7F800000u) == 0 || dest - 0x8E60u < 0x30u)) goto bail;
+                            if (NX8_UNLIKELY((mcb & 0x7F800000u) == 0 || dest - NX8_KC < 0x30u)) goto bail;
                             const __m128 vc = _mm_min_ps(_mm_max_ps(nx8_flushf(_mm_mul_ps(mom,
                                                   nx8_splat(nx8_fi(mcb, nx8_frest(mcb))))), km79), kp79);   /* r17, r9, r11, r6 */
                             _mm_storeu_si128((__m128i*)(ls + dest), nx8_bswap(_mm_unpacklo_epi64(SI(vc),
@@ -1125,11 +1140,11 @@ slow:
                 if (NX8_UNLIKELY(bb == 0)) {                  /* a stencil cell with more than MAXE entries */
                     st->e_valid = e_row != 0xFFFFFFFFu;
                     NX8_STAT(1, seq - nslow); NX8_STAT(2, nslow); NX8_STAT(4, nbail);
-                    nx8_deopt(ctx, st, 0x8298, k, r53, r51);
+                    nx8_deopt(ctx, st, NX8_CELL, k, r53, r51);
                     __attribute__((musttail)) return gt5_w01606C00_spu_func_00008298_sv(ctx);
                 }
                 state_retain(st, bb);
-                if (fast && memcmp(ls + 0x8E60, k_const_8E60, 48) != 0) fast = 0;
+                if (fast && memcmp(ls + NX8_KC, k_const_8E60, 48) != 0) fast = 0;
                 if (fast) NX8_RNG_RELOAD();
             }
 tail:
@@ -1225,7 +1240,7 @@ static NX8_NOINLINE int ngeo_compare_whole(spu_context* ctx, unsigned addr, SPU_
 SPU_SV void NX8_NATIVE_SV(spu_context* ctx) {
     const int m = native_geo_mode();
     if (NX8_LIKELY(m == 1)) { __attribute__((musttail)) return nx8_native_sv(ctx); }
-    if (m == 2 && ngeo_compare_whole(ctx, 0x8038, nx8_native_sv, NX8_ORIG_SV, 0x8038u, 0x8980u)) return;
+    if (m == 2 && ngeo_compare_whole(ctx, NX8_AT, nx8_native_sv, NX8_ORIG_SV, NX8_AT, NX8_AT + 0x948u)) return;
     __attribute__((musttail)) return NX8_ORIG_SV(ctx);
 }
 
@@ -1353,7 +1368,7 @@ static NX8_NOINLINE int nfill_compare(spu_context* ctx) {
     if ((span & 15u) != 0 || span == 0 || span > SPU_LS_SIZE) return 0;     /* not a fill the fast block takes */
     const uint32_t a = a0 & LSM, first = SPU_LS_SIZE - a < span ? SPU_LS_SIZE - a : span;
     ngeo_range r[2] = { { a, first }, { 0, span - first } };
-    return ngeo_compare_ranges(ctx, 0x5BA8, nfill_fast_fn, NFILL_ORIG_SV, r, span - first ? 2 : 1);
+    return ngeo_compare_ranges(ctx, NFILL_AT, nfill_fast_fn, NFILL_ORIG_SV, r, span - first ? 2 : 1);
 }
 
 SPU_SV void NFILL_NATIVE_SV(spu_context* ctx) {
@@ -1567,7 +1582,7 @@ SPU_SV void NX7_NATIVE_SV(spu_context* ctx) {
     const int m = native_geo_mode();
     NX7_STAT(0, 1);
     if (NX8_LIKELY(m == 1)) { __attribute__((musttail)) return nx7_native_sv(ctx); }
-    if (m == 2 && ngeo_compare_whole(ctx, 0x7DC8, nx7_native_sv, NX7_ORIG_SV, 0x7DC8u, 0x7FE0u)) return;
+    if (m == 2 && ngeo_compare_whole(ctx, NX7_AT, nx7_native_sv, NX7_ORIG_SV, NX7_AT, NX7_AT + 0x218u)) return;
     __attribute__((musttail)) return NX7_ORIG_SV(ctx);
 }
 

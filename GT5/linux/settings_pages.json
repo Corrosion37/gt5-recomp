@@ -1,6 +1,6 @@
 {
  "deck": {
-  "GT5_SPEED": "30",
+  "GT5_DECK_GPU_CLOCK": "1100",
   "LD_SHADOWS": "standard",
   "LD_TEX_DETAIL": "half",
   "PS3_CAR_DETAIL": "35",
@@ -13,8 +13,7 @@
   "PS3_SHADOW_CASCADES": "2",
   "PS3_SHADOW_DIST": "50",
   "PS3_WINDOW_SIZE": "1280x800",
-  "PS3_WORLD_DETAIL": "35",
-  "VK_RB_ASYNC": "1"
+  "PS3_WORLD_DETAIL": "35"
  },
  "detail_ladder": {
   "key": "GT5_DETAIL",
@@ -371,16 +370,32 @@
      "start": "1"
     },
     {
+     "choices": [
+      {
+       "label": {
+        "en": "On",
+        "zh": "开"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "0"
+      }
+     ],
      "help": {
       "ui": "rb_help"
      },
      "key": "VK_RB_ASYNC",
-     "kind": "tick",
+     "kind": "list",
      "label": {
       "ui": "rb"
      },
      "linux": "yes",
-     "on": "1"
+     "start": "1"
     },
     {
      "choices": [
@@ -484,38 +499,6 @@
      "choices": [
       {
        "label": {
-        "en": "Standard",
-        "zh": "标准"
-       },
-       "value": "standard"
-      },
-      {
-       "label": {
-        "en": "High",
-        "zh": "高"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Ultra",
-        "zh": "极高"
-       },
-       "value": "ultra"
-      }
-     ],
-     "key": "LD_SHADOWS",
-     "kind": "list",
-     "label": {
-      "en": "Shadows",
-      "zh": "阴影"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
         "en": "60 fps",
         "zh": "60 fps"
        },
@@ -534,38 +517,6 @@
      "label": {
       "en": "Frame rate",
       "zh": "帧率"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "On",
-        "zh": "开"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Only in replays",
-        "zh": "仅回放"
-       },
-       "value": "replay"
-      }
-     ],
-     "key": "LD_FRAMEGEN",
-     "kind": "list",
-     "label": {
-      "en": "Frame generation",
-      "zh": "帧生成"
      },
      "linux": "yes"
     },
@@ -691,8 +642,8 @@
      "key": "PS3_ASPECT",
      "kind": "list",
      "label": {
-      "en": "Screen shape",
-      "zh": "画面比例"
+      "en": "Aspect ratio",
+      "zh": "宽高比"
      },
      "linux": "yes"
     },
@@ -700,104 +651,6 @@
      "choices": [
       {
        "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Short (sharper)",
-        "zh": "短（更清晰）"
-       },
-       "value": "sharp"
-      },
-      {
-       "label": {
-        "en": "Long",
-        "zh": "长"
-       },
-       "value": "long"
-      },
-      {
-       "label": {
-        "en": "Very long",
-        "zh": "很长"
-       },
-       "value": "longer2"
-      }
-     ],
-     "key": "PS3_SHADOW_REACH",
-     "kind": "list",
-     "label": {
-      "en": "Sun shadow range",
-      "zh": "阳光阴影范围"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "key": "PS3_TRACK_SHADOWS",
-     "kind": "tick",
-     "label": {
-      "en": "Scenery shadows on the track",
-      "zh": "场景阴影投到赛道"
-     },
-     "linux": "native",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Low",
-        "zh": "低"
-       },
-       "value": "75"
-      },
-      {
-       "label": {
-        "en": "Very low",
-        "zh": "很低"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "Faint",
-        "zh": "微弱"
-       },
-       "value": "25"
-      },
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": "0"
-      }
-     ],
-     "key": "PS3_SUN_GLARE",
-     "kind": "list",
-     "label": {
-      "en": "Sun glare",
-      "zh": "阳光眩光"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
         "en": "Off",
         "zh": "关"
        },
@@ -805,31 +658,26 @@
       },
       {
        "label": {
-        "en": "Shrink",
-        "zh": "缩小"
+        "en": "On",
+        "zh": "开"
        },
        "value": "1"
       },
       {
        "label": {
-        "en": "Fade (DirectX 12)",
-        "zh": "淡出（DirectX 12）"
+        "en": "Only in replays",
+        "zh": "仅回放"
        },
-       "value": "2"
+       "value": "replay"
       }
      ],
-     "help": {
-      "en": "Only with Car shadows or Car shadow distance set.",
-      "zh": "仅在设置了车辆阴影或其距离时有效。"
-     },
-     "key": "PS3_CAR_SHADOW_FADE",
+     "key": "LD_FRAMEGEN",
      "kind": "list",
      "label": {
-      "en": "Car shadow fade",
-      "zh": "车辆阴影淡出"
+      "en": "Frame generation",
+      "zh": "帧生成"
      },
-     "linux": "detail",
-     "more": true
+     "linux": "yes"
     },
     {
      "choices": [
@@ -842,12 +690,16 @@
       },
       {
        "label": {
-        "en": "720p (for ultrawide screens)",
-        "zh": "720p（用于超宽屏）"
+        "en": "720p",
+        "zh": "720p"
        },
        "value": "720"
       }
      ],
+     "help": {
+      "en": "720p: sharper on ultrawide screens.",
+      "zh": "720p：在超宽屏上更清晰。"
+     },
      "key": "PS3_VIDEO_MODE",
      "kind": "list",
      "label": {
@@ -901,6 +753,123 @@
     },
     {
      "heading": {
+      "en": "Textures",
+      "zh": "贴图"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Full",
+        "zh": "完整"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Half",
+        "zh": "一半"
+       },
+       "value": "half"
+      },
+      {
+       "label": {
+        "en": "Quarter",
+        "zh": "四分之一"
+       },
+       "value": "quarter"
+      },
+      {
+       "label": {
+        "en": "Eighth",
+        "zh": "八分之一"
+       },
+       "value": "eighth"
+      }
+     ],
+     "key": "LD_TEX_DETAIL",
+     "kind": "list",
+     "label": {
+      "en": "Texture detail",
+      "zh": "贴图细节"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Smooth",
+        "zh": "平滑"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Sharp pixels",
+        "zh": "锐利像素"
+       },
+       "value": "sharp"
+      }
+     ],
+     "key": "LD_TEX_FILTER",
+     "kind": "list",
+     "label": {
+      "en": "Texture filtering",
+      "zh": "贴图过滤"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "16x"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "8x"
+       },
+       "value": "8"
+      },
+      {
+       "label": {
+        "en": "4x"
+       },
+       "value": "4"
+      },
+      {
+       "label": {
+        "en": "2x"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "1"
+      }
+     ],
+     "key": "LD_ANISO",
+     "kind": "list",
+     "label": {
+      "en": "Anisotropic filtering",
+      "zh": "各向异性过滤"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "heading": {
       "ui": "not_linux"
      },
      "level": 2,
@@ -932,6 +901,60 @@
      "linux": "no",
      "more": true,
      "why": "vulkan"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Window",
+        "zh": "窗口模式"
+       },
+       "value": "windowed"
+      },
+      {
+       "label": {
+        "en": "Maximized",
+        "zh": "最大化"
+       },
+       "value": "max"
+      },
+      {
+       "label": {
+        "en": "Borderless full screen",
+        "zh": "无边框全屏"
+       },
+       "value": "borderless"
+      }
+     ],
+     "key": "GT5_LAUNCH_WINDOW",
+     "kind": "list",
+     "label": {
+      "en": "Window mode",
+      "zh": "窗口模式"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Where the mouse is",
+        "zh": "鼠标所在的显示器"
+       },
+       "value": ""
+      }
+     ],
+     "key": "PS3_MONITOR",
+     "kind": "list",
+     "label": {
+      "en": "Monitor",
+      "zh": "显示器"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
     },
     {
      "choices": [
@@ -1033,15 +1056,15 @@
       },
       {
        "label": {
-        "en": "FSR 4 (Radeon RX 6000 or newer)",
-        "zh": "FSR 4（Radeon RX 6000 及更新）"
+        "en": "FSR 4",
+        "zh": "FSR 4"
        },
        "value": "auto"
       }
      ],
      "help": {
-      "en": "FSR 4 needs AMD's driver 26.10.1 or newer.",
-      "zh": "FSR 4 需要 AMD 驱动 26.10.1 或更新版本。"
+      "en": "FSR 4: Radeon RX 6000+, driver 26.10.1+.",
+      "zh": "FSR 4：Radeon RX 6000 以上，驱动 26.10.1 以上。"
      },
      "key": "GT5_FSR_UP_VERSION",
      "kind": "list",
@@ -1122,59 +1145,1001 @@
      "linux": "no",
      "more": true,
      "why": "dx12"
-    },
+    }
+   ],
+   "title": {
+    "en": "Display",
+    "zh": "画面"
+   }
+  },
+  {
+   "id": "performance",
+   "items": [
     {
      "choices": [
       {
        "label": {
-        "en": "Window",
-        "zh": "窗口模式"
-       },
-       "value": "windowed"
-      },
-      {
-       "label": {
-        "en": "Maximized",
-        "zh": "最大化"
-       },
-       "value": "max"
-      },
-      {
-       "label": {
-        "en": "Borderless full screen",
-        "zh": "无边框全屏"
-       },
-       "value": "borderless"
-      }
-     ],
-     "key": "GT5_LAUNCH_WINDOW",
-     "kind": "list",
-     "label": {
-      "en": "Window",
-      "zh": "窗口"
-     },
-     "linux": "no",
-     "more": true,
-     "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Where the mouse is",
-        "zh": "鼠标所在的显示器"
+        "en": "Original",
+        "zh": "原始"
        },
        "value": ""
+      },
+      {
+       "label": {
+        "en": "Lighter",
+        "zh": "较轻"
+       },
+       "value": "lighter"
+      },
+      {
+       "label": {
+        "en": "Light",
+        "zh": "轻"
+       },
+       "value": "light"
+      },
+      {
+       "label": {
+        "en": "Very light",
+        "zh": "很轻"
+       },
+       "value": "vlight"
+      },
+      {
+       "label": {
+        "en": "1999"
+       },
+       "value": "1999"
+      },
+      {
+       "label": {
+        "en": "Custom",
+        "zh": "自定义"
+       },
+       "value": "custom"
       }
      ],
-     "key": "PS3_MONITOR",
+     "help": {
+      "en": "Sets the rows below and some on Display.",
+      "zh": "设置下面的各项和“画面”页的部分项。"
+     },
+     "key": "GT5_DETAIL",
      "kind": "list",
      "label": {
-      "en": "Monitor",
-      "zh": "显示器"
+      "en": "Detail preset",
+      "zh": "细节预设"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Standard",
+        "zh": "标准"
+       },
+       "value": "standard"
+      },
+      {
+       "label": {
+        "en": "High",
+        "zh": "高"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Ultra",
+        "zh": "极高"
+       },
+       "value": "ultra"
+      }
+     ],
+     "key": "LD_SHADOWS",
+     "kind": "list",
+     "label": {
+      "en": "Shadow quality",
+      "zh": "阴影质量"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "12"
+       },
+       "value": "12"
+      },
+      {
+       "label": {
+        "en": "8"
+       },
+       "value": "8"
+      },
+      {
+       "label": {
+        "en": "6"
+       },
+       "value": "6"
+      },
+      {
+       "label": {
+        "en": "4"
+       },
+       "value": "4"
+      }
+     ],
+     "help": {
+      "en": "From the next race.",
+      "zh": "下一场比赛起生效。"
+     },
+     "key": "PS3_RACE_CARS",
+     "kind": "list",
+     "label": {
+      "en": "Cars in a race",
+      "zh": "比赛车辆数"
+     },
+     "linux": "native"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Low",
+        "zh": "低"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Medium",
+        "zh": "中"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "High, 30 fps",
+        "zh": "高，30 fps"
+       },
+       "value": "3"
+      }
+     ],
+     "key": "GT5_COOL",
+     "kind": "list",
+     "label": {
+      "en": "Power saving",
+      "zh": "省电"
+     },
+     "linux": "yes"
+    },
+    {
+     "key": "GT5_BSPEC_LIGHT",
+     "kind": "tick",
+     "label": {
+      "en": "30 fps in B-Spec",
+      "zh": "B-Spec 时 30 fps"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "heading": {
+      "en": "Shadows",
+      "zh": "阴影"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "75 %"
+       },
+       "value": "75"
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "25 %"
+       },
+       "value": "25"
+      },
+      {
+       "label": {
+        "en": "10 %"
+       },
+       "value": "10"
+      }
+     ],
+     "key": "PS3_SHADOW_DIST",
+     "kind": "list",
+     "label": {
+      "en": "Shadow distance",
+      "zh": "阴影距离"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Short, sharper",
+        "zh": "短，更清晰"
+       },
+       "value": "sharp"
+      },
+      {
+       "label": {
+        "en": "Long",
+        "zh": "长"
+       },
+       "value": "long"
+      },
+      {
+       "label": {
+        "en": "Very long",
+        "zh": "很长"
+       },
+       "value": "longer2"
+      }
+     ],
+     "key": "PS3_SHADOW_REACH",
+     "kind": "list",
+     "label": {
+      "en": "Sun shadow range",
+      "zh": "阳光阴影范围"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "2"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "1"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "PS3_SHADOW_CASCADES",
+     "kind": "list",
+     "label": {
+      "en": "Shadow layers",
+      "zh": "阴影层数"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "key": "PS3_TRACK_SHADOWS",
+     "kind": "tick",
+     "label": {
+      "en": "Scenery shadows on the track",
+      "zh": "场景阴影投到赛道"
+     },
+     "linux": "native",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "One lamp",
+        "zh": "一盏灯"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "None",
+        "zh": "无"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "PS3_LIGHT_SHADOWS",
+     "kind": "list",
+     "label": {
+      "en": "Lamp shadows",
+      "zh": "灯光阴影"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Every frame",
+        "zh": "每帧"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "30 per second",
+        "zh": "每秒 30 次"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "15 per second",
+        "zh": "每秒 15 次"
+       },
+       "value": "4"
+      },
+      {
+       "label": {
+        "en": "8 per second",
+        "zh": "每秒 8 次"
+       },
+       "value": "8"
+      }
+     ],
+     "help": {
+      "en": "Lower can make shadows flicker.",
+      "zh": "较低时阴影可能闪烁。"
+     },
+     "key": "PS3_SHADOW_RATE",
+     "kind": "list",
+     "label": {
+      "en": "Shadow draw rate",
+      "zh": "阴影绘制频率"
+     },
+     "linux": "native",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Every frame",
+        "zh": "每帧"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Every 2nd frame",
+        "zh": "每 2 帧"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "Every 3rd frame",
+        "zh": "每 3 帧"
+       },
+       "value": "3"
+      },
+      {
+       "label": {
+        "en": "Every 4th frame",
+        "zh": "每 4 帧"
+       },
+       "value": "4"
+      }
+     ],
+     "key": "PS3_SHADOW_FAR_RATE",
+     "kind": "list",
+     "label": {
+      "en": "Far shadow draw rate",
+      "zh": "远处阴影绘制频率"
+     },
+     "linux": "native",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "All cars",
+        "zh": "所有车辆"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "You + 5 nearest",
+        "zh": "你和最近 5 辆"
+       },
+       "value": "5"
+      },
+      {
+       "label": {
+        "en": "You + 3 nearest",
+        "zh": "你和最近 3 辆"
+       },
+       "value": "3"
+      },
+      {
+       "label": {
+        "en": "You + nearest",
+        "zh": "你和最近 1 辆"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Only you",
+        "zh": "仅你的车"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "PS3_CAR_SHADOW_NEAR",
+     "kind": "list",
+     "label": {
+      "en": "Car shadows",
+      "zh": "车辆阴影"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Unlimited",
+        "zh": "不限"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "80 m"
+       },
+       "value": "80"
+      },
+      {
+       "label": {
+        "en": "50 m"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "30 m"
+       },
+       "value": "30"
+      },
+      {
+       "label": {
+        "en": "15 m"
+       },
+       "value": "15"
+      }
+     ],
+     "key": "PS3_CAR_SHADOW_DIST",
+     "kind": "list",
+     "label": {
+      "en": "Car shadow distance",
+      "zh": "车辆阴影距离"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Shrink",
+        "zh": "缩小"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Fade (DirectX 12)",
+        "zh": "淡出（DirectX 12）"
+       },
+       "value": "2"
+      }
+     ],
+     "help": {
+      "en": "Needs Car shadows or Car shadow distance.",
+      "zh": "需要设置车辆阴影或其距离。"
+     },
+     "key": "PS3_CAR_SHADOW_FADE",
+     "kind": "list",
+     "label": {
+      "en": "Car shadow fade",
+      "zh": "车辆阴影淡出"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "key": "PS3_CAR_SHADOW_ROUGH",
+     "kind": "tick",
+     "label": {
+      "en": "Simple car shadows",
+      "zh": "简化车辆阴影"
+     },
+     "linux": "detail",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "key": "PS3_CAR_NO_SHADOW",
+     "kind": "tick",
+     "label": {
+      "en": "No car shadows",
+      "zh": "车辆无阴影"
+     },
+     "linux": "detail",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "heading": {
+      "en": "Reflections",
+      "zh": "反射"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Every frame",
+        "zh": "每帧"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "30 per second",
+        "zh": "每秒 30 次"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "15 per second",
+        "zh": "每秒 15 次"
+       },
+       "value": "4"
+      },
+      {
+       "label": {
+        "en": "8 per second",
+        "zh": "每秒 8 次"
+       },
+       "value": "8"
+      }
+     ],
+     "key": "PS3_ENVMAP_RATE",
+     "kind": "list",
+     "label": {
+      "en": "Reflection draw rate",
+      "zh": "反射绘制频率"
+     },
+     "linux": "native",
+     "more": true
+    },
+    {
+     "key": "PS3_CAR_NO_REFLECT",
+     "kind": "tick",
+     "label": {
+      "en": "No cars in reflections",
+      "zh": "反射中不显示车辆"
+     },
+     "linux": "detail",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "heading": {
+      "en": "Cars",
+      "zh": "车辆"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "200 %"
+       },
+       "value": "200"
+      },
+      {
+       "label": {
+        "en": "140 %"
+       },
+       "value": "140"
+      },
+      {
+       "label": {
+        "en": "70 %"
+       },
+       "value": "70"
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "35 %"
+       },
+       "value": "35"
+      },
+      {
+       "label": {
+        "en": "20 %"
+       },
+       "value": "20"
+      },
+      {
+       "label": {
+        "en": "10 %"
+       },
+       "value": "10"
+      }
+     ],
+     "key": "PS3_CAR_DETAIL",
+     "kind": "list",
+     "label": {
+      "en": "Car detail",
+      "zh": "车辆细节"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "help": {
+      "en": "The cockpit view may be empty.",
+      "zh": "车内视角可能为空。"
+     },
+     "key": "PS3_NO_INTERIOR",
+     "kind": "tick",
+     "label": {
+      "en": "No car interiors",
+      "zh": "不加载车内饰"
+     },
+     "linux": "native",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "key": "PS3_NO_MIRROR",
+     "kind": "tick",
+     "label": {
+      "en": "No rear-view mirror",
+      "zh": "无后视镜"
+     },
+     "linux": "native",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "key": "PS3_NO_WINDOW_FX",
+     "kind": "tick",
+     "label": {
+      "en": "No rain or dirt on glass",
+      "zh": "车窗无雨滴和污渍"
+     },
+     "linux": "detail",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "heading": {
+      "en": "Scenery",
+      "zh": "场景"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "200 %"
+       },
+       "value": "200"
+      },
+      {
+       "label": {
+        "en": "140 %"
+       },
+       "value": "140"
+      },
+      {
+       "label": {
+        "en": "70 %"
+       },
+       "value": "70"
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "35 %"
+       },
+       "value": "35"
+      },
+      {
+       "label": {
+        "en": "20 %"
+       },
+       "value": "20"
+      },
+      {
+       "label": {
+        "en": "10 %"
+       },
+       "value": "10"
+      }
+     ],
+     "key": "PS3_WORLD_DETAIL",
+     "kind": "list",
+     "label": {
+      "en": "Track detail",
+      "zh": "赛道细节"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "150 %"
+       },
+       "value": "150"
+      },
+      {
+       "label": {
+        "en": "200 %"
+       },
+       "value": "200"
+      },
+      {
+       "label": {
+        "en": "300 %"
+       },
+       "value": "300"
+      }
+     ],
+     "key": "PS3_DETAIL_DIST",
+     "kind": "list",
+     "label": {
+      "en": "Detail distance",
+      "zh": "细节距离"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "75 %"
+       },
+       "value": "75"
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "25 %"
+       },
+       "value": "25"
+      }
+     ],
+     "help": {
+      "en": "No effect on most tracks.",
+      "zh": "对大多数赛道无效。"
+     },
+     "key": "PS3_DRAW_DIST",
+     "kind": "list",
+     "label": {
+      "en": "Draw distance",
+      "zh": "绘制距离"
+     },
+     "linux": "detail",
+     "more": true
+    },
+    {
+     "key": "PS3_WORLD_ROUGHEST",
+     "kind": "tick",
+     "label": {
+      "en": "Simplest models",
+      "zh": "最简模型"
+     },
+     "linux": "detail",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "key": "PS3_NO_CROWD",
+     "kind": "tick",
+     "label": {
+      "en": "No spectators",
+      "zh": "无观众"
+     },
+     "linux": "detail",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "A little",
+        "zh": "少量"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Medium",
+        "zh": "中等"
+       },
+       "value": "2"
+      },
+      {
+       "label": {
+        "en": "A lot",
+        "zh": "大量"
+       },
+       "value": "3"
+      }
+     ],
+     "key": "GT5_HEAVY_TRACKS",
+     "kind": "list",
+     "label": {
+      "en": "Less detail on city tracks",
+      "zh": "城市赛道减少细节"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "heading": {
+      "ui": "not_linux"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "help": {
+      "en": "Lowers detail while the PC can't keep up.",
+      "zh": "电脑跟不上时降低细节。"
+     },
+     "key": "GT5_AUTO_DETAIL",
+     "kind": "tick",
+     "label": {
+      "en": "Automatic detail",
+      "zh": "自动细节"
      },
      "linux": "no",
      "more": true,
+     "on": "1",
      "why": "windows"
     },
     {
@@ -1204,12 +2169,80 @@
      "key": "LD_REFLECTIONS",
      "kind": "list",
      "label": {
-      "en": "Car reflections",
-      "zh": "车身反射"
+      "en": "Reflection quality",
+      "zh": "反射质量"
      },
      "linux": "no",
      "more": true,
      "why": "dx12"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Auto",
+        "zh": "自动"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "30 fps",
+        "zh": "30 fps"
+       },
+       "value": "30"
+      },
+      {
+       "label": {
+        "en": "60 fps",
+        "zh": "60 fps"
+       },
+       "value": "60"
+      }
+     ],
+     "key": "GT5_MENU_FPS",
+     "kind": "list",
+     "label": {
+      "en": "Menu frame rate",
+      "zh": "菜单帧率"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Auto",
+        "zh": "自动"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "On",
+        "zh": "开"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "GT5_BACKGROUND",
+     "kind": "list",
+     "label": {
+      "en": "Background power saving",
+      "zh": "后台省电"
+     },
+     "linux": "no",
+     "more": true,
+     "why": "windows"
     },
     {
      "choices": [
@@ -1226,13 +2259,6 @@
         "zh": "关"
        },
        "value": "wait"
-      },
-      {
-       "label": {
-        "en": "On",
-        "zh": "开"
-       },
-       "value": "bg"
       }
      ],
      "key": "LD_SHADERS",
@@ -1271,6 +2297,736 @@
      "linux": "no",
      "more": true,
      "why": "dx12"
+    }
+   ],
+   "title": {
+    "en": "Performance",
+    "zh": "性能"
+   }
+  },
+  {
+   "id": "camera",
+   "items": [
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0}° narrower",
+        "zh": "缩小 {0}°"
+       },
+       "value": "-10"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0}° narrower",
+        "zh": "缩小 {0}°"
+       },
+       "value": "-5"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "5"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "10"
+      },
+      {
+       "arg": 15,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "15"
+      },
+      {
+       "arg": 20,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "20"
+      },
+      {
+       "arg": 25,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "25"
+      },
+      {
+       "arg": 30,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "30"
+      },
+      {
+       "arg": 40,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "40"
+      }
+     ],
+     "key": "PS3_COCKPIT_FOV",
+     "kind": "list",
+     "label": {
+      "en": "Cockpit FOV",
+      "zh": "车内视野"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0}° narrower",
+        "zh": "缩小 {0}°"
+       },
+       "value": "-10"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0}° narrower",
+        "zh": "缩小 {0}°"
+       },
+       "value": "-5"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "5"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "10"
+      },
+      {
+       "arg": 15,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "15"
+      },
+      {
+       "arg": 20,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "20"
+      },
+      {
+       "arg": 25,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "25"
+      },
+      {
+       "arg": 30,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "30"
+      },
+      {
+       "arg": 40,
+       "label": {
+        "en": "{0}° wider",
+        "zh": "加宽 {0}°"
+       },
+       "value": "40"
+      }
+     ],
+     "key": "PS3_OUTSIDE_FOV",
+     "kind": "list",
+     "label": {
+      "en": "Outside FOV",
+      "zh": "车外视野"
+     },
+     "linux": "yes"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "60 %"
+       },
+       "value": "60"
+      },
+      {
+       "label": {
+        "en": "70 %"
+       },
+       "value": "70"
+      },
+      {
+       "label": {
+        "en": "80 %"
+       },
+       "value": "80"
+      },
+      {
+       "label": {
+        "en": "90 %"
+       },
+       "value": "90"
+      },
+      {
+       "label": {
+        "en": "110 %"
+       },
+       "value": "110"
+      },
+      {
+       "label": {
+        "en": "125 %"
+       },
+       "value": "125"
+      },
+      {
+       "label": {
+        "en": "150 %"
+       },
+       "value": "150"
+      },
+      {
+       "label": {
+        "en": "200 %"
+       },
+       "value": "200"
+      }
+     ],
+     "key": "PS3_CHASE_DIST",
+     "kind": "list",
+     "label": {
+      "en": "Chase view distance",
+      "zh": "追尾视角距离"
+     },
+     "linux": "native"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "60 %"
+       },
+       "value": "60"
+      },
+      {
+       "label": {
+        "en": "70 %"
+       },
+       "value": "70"
+      },
+      {
+       "label": {
+        "en": "80 %"
+       },
+       "value": "80"
+      },
+      {
+       "label": {
+        "en": "90 %"
+       },
+       "value": "90"
+      },
+      {
+       "label": {
+        "en": "110 %"
+       },
+       "value": "110"
+      },
+      {
+       "label": {
+        "en": "125 %"
+       },
+       "value": "125"
+      },
+      {
+       "label": {
+        "en": "150 %"
+       },
+       "value": "150"
+      },
+      {
+       "label": {
+        "en": "200 %"
+       },
+       "value": "200"
+      }
+     ],
+     "key": "PS3_CHASE_HEIGHT",
+     "kind": "list",
+     "label": {
+      "en": "Chase view height",
+      "zh": "追尾视角高度"
+     },
+     "linux": "native"
+    },
+    {
+     "help": {
+      "en": "Right stick, any view.",
+      "zh": "右摇杆，任何视角。"
+     },
+     "key": "GT5_ORBIT_CAM",
+     "kind": "tick",
+     "label": {
+      "en": "Free look",
+      "zh": "自由环顾"
+     },
+     "linux": "yes",
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "Low",
+        "zh": "低"
+       },
+       "value": "75"
+      },
+      {
+       "label": {
+        "en": "Very low",
+        "zh": "很低"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "Faint",
+        "zh": "微弱"
+       },
+       "value": "25"
+      },
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "PS3_SUN_GLARE",
+     "kind": "list",
+     "label": {
+      "en": "Sun glare",
+      "zh": "阳光眩光"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "help": {
+      "en": "Empty: GT5\\photos.",
+      "zh": "留空：GT5\\photos。"
+     },
+     "key": "GT5_PHOTO_DIR",
+     "kind": "text",
+     "label": {
+      "en": "Photo folder",
+      "zh": "照片文件夹"
+     },
+     "linux": "yes",
+     "max": 240,
+     "more": true
+    },
+    {
+     "heading": {
+      "en": "Cockpit",
+      "zh": "驾驶舱"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "arg": 30,
+       "label": {
+        "en": "{0} cm back",
+        "zh": "向后 {0} 厘米"
+       },
+       "value": "-30"
+      },
+      {
+       "arg": 20,
+       "label": {
+        "en": "{0} cm back",
+        "zh": "向后 {0} 厘米"
+       },
+       "value": "-20"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0} cm back",
+        "zh": "向后 {0} 厘米"
+       },
+       "value": "-10"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0} cm back",
+        "zh": "向后 {0} 厘米"
+       },
+       "value": "-5"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0} cm forward",
+        "zh": "向前 {0} 厘米"
+       },
+       "value": "5"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0} cm forward",
+        "zh": "向前 {0} 厘米"
+       },
+       "value": "10"
+      },
+      {
+       "arg": 20,
+       "label": {
+        "en": "{0} cm forward",
+        "zh": "向前 {0} 厘米"
+       },
+       "value": "20"
+      },
+      {
+       "arg": 30,
+       "label": {
+        "en": "{0} cm forward",
+        "zh": "向前 {0} 厘米"
+       },
+       "value": "30"
+      }
+     ],
+     "key": "PS3_COCKPIT_SEAT",
+     "kind": "list",
+     "label": {
+      "en": "Seat position",
+      "zh": "座椅前后"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0} cm lower",
+        "zh": "降低 {0} 厘米"
+       },
+       "value": "-10"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0} cm lower",
+        "zh": "降低 {0} 厘米"
+       },
+       "value": "-5"
+      },
+      {
+       "arg": 5,
+       "label": {
+        "en": "{0} cm higher",
+        "zh": "升高 {0} 厘米"
+       },
+       "value": "5"
+      },
+      {
+       "arg": 10,
+       "label": {
+        "en": "{0} cm higher",
+        "zh": "升高 {0} 厘米"
+       },
+       "value": "10"
+      }
+     ],
+     "key": "PS3_COCKPIT_HEIGHT",
+     "kind": "list",
+     "label": {
+      "en": "Seat height",
+      "zh": "座椅高度"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Original",
+        "zh": "原版"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "75 %"
+       },
+       "value": "75"
+      },
+      {
+       "label": {
+        "en": "50 %"
+       },
+       "value": "50"
+      },
+      {
+       "label": {
+        "en": "25 %"
+       },
+       "value": "25"
+      },
+      {
+       "label": {
+        "en": "None",
+        "zh": "无"
+       },
+       "value": "0"
+      }
+     ],
+     "key": "PS3_COCKPIT_HEAD",
+     "kind": "list",
+     "label": {
+      "en": "Head movement",
+      "zh": "头部晃动"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "key": "PS3_COCKPIT_LEVEL",
+     "kind": "tick",
+     "label": {
+      "en": "Level horizon",
+      "zh": "保持地平线水平"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "10°"
+       },
+       "value": "10"
+      },
+      {
+       "label": {
+        "en": "20°"
+       },
+       "value": "20"
+      },
+      {
+       "label": {
+        "en": "30°"
+       },
+       "value": "30"
+      },
+      {
+       "label": {
+        "en": "45°"
+       },
+       "value": "45"
+      },
+      {
+       "label": {
+        "en": "60°"
+       },
+       "value": "60"
+      }
+     ],
+     "key": "PS3_COCKPIT_LOOK",
+     "kind": "list",
+     "label": {
+      "en": "Look into turns",
+      "zh": "转弯时看向弯道"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "help": {
+      "en": "Experimental. May not fit.",
+      "zh": "实验性。可能不合适。"
+     },
+     "key": "GT5_STD_COCKPIT",
+     "kind": "tick",
+     "label": {
+      "en": "Standard car cockpits",
+      "zh": "标准车驾驶舱"
+     },
+     "linux": "yes",
+     "more": true,
+     "on": "1"
+    },
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Off",
+        "zh": "关"
+       },
+       "value": ""
+      },
+      {
+       "label": {
+        "en": "This PC",
+        "zh": "本机"
+       },
+       "value": "1"
+      },
+      {
+       "label": {
+        "en": "This PC and network",
+        "zh": "本机和网络"
+       },
+       "value": "2"
+      }
+     ],
+     "help": {
+      "en": "Needs OpenTrack, output \"UDP over network\".",
+      "zh": "需要 OpenTrack，输出为 “UDP over network”。"
+     },
+     "key": "PS3_HEADTRACK",
+     "kind": "list",
+     "label": {
+      "en": "Head tracking",
+      "zh": "头部追踪"
+     },
+     "linux": "yes",
+     "more": true
+    },
+    {
+     "decimals": 0,
+     "default": 4242,
+     "key": "PS3_HEADTRACK_PORT",
+     "kind": "number",
+     "label": {
+      "en": "Head tracking port",
+      "zh": "头部追踪端口"
+     },
+     "linux": "yes",
+     "max": 65535,
+     "min": 1024,
+     "more": true,
+     "step": 1,
+     "unit": ""
+    },
+    {
+     "heading": {
+      "ui": "not_linux"
+     },
+     "level": 2,
+     "more": true
     },
     {
      "choices": [
@@ -1591,14 +3347,14 @@
       }
      ],
      "help": {
-      "en": "From GT5\\looks.",
-      "zh": "来自 GT5\\looks。"
+      "en": ".cube files in GT5\\looks.",
+      "zh": "GT5\\looks 中的 .cube 文件。"
      },
      "key": "GT5_LOOK_LUT",
      "kind": "list",
      "label": {
-      "en": "Colour table (.cube)",
-      "zh": "颜色表（.cube）"
+      "en": "Colour table",
+      "zh": "颜色表"
      },
      "linux": "no",
      "more": true,
@@ -1665,989 +3421,62 @@
      "linux": "no",
      "more": true,
      "why": "windows"
-    }
-   ],
-   "title": {
-    "en": "Display",
-    "zh": "画面"
-   }
-  },
-  {
-   "id": "detail",
-   "items": [
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原始"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Lighter",
-        "zh": "较轻"
-       },
-       "value": "lighter"
-      },
-      {
-       "label": {
-        "en": "Light",
-        "zh": "轻"
-       },
-       "value": "light"
-      },
-      {
-       "label": {
-        "en": "Very light",
-        "zh": "很轻"
-       },
-       "value": "vlight"
-      },
-      {
-       "label": {
-        "en": "1999"
-       },
-       "value": "1999"
-      },
-      {
-       "label": {
-        "en": "Custom",
-        "zh": "自定义"
-       },
-       "value": "custom"
-      }
-     ],
-     "help": {
-      "en": "Also sets the rows under More.",
-      "zh": "同时设置“更多”下的各项。"
-     },
-     "key": "GT5_DETAIL",
-     "kind": "list",
-     "label": {
-      "en": "Detail",
-      "zh": "细节"
-     },
-     "linux": "yes"
     },
     {
      "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "12"
-       },
-       "value": "12"
-      },
-      {
-       "label": {
-        "en": "8"
-       },
-       "value": "8"
-      },
-      {
-       "label": {
-        "en": "6"
-       },
-       "value": "6"
-      },
-      {
-       "label": {
-        "en": "4"
-       },
-       "value": "4"
-      }
-     ],
-     "help": {
-      "en": "From the next race.",
-      "zh": "下一场比赛起生效。"
-     },
-     "key": "PS3_RACE_CARS",
-     "kind": "list",
-     "label": {
-      "en": "Cars in a race",
-      "zh": "比赛车辆数"
-     },
-     "linux": "native"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Low",
-        "zh": "低"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Medium",
-        "zh": "中"
-       },
-       "value": "2"
-      },
-      {
-       "label": {
-        "en": "High (30 fps)",
-        "zh": "高（30 fps）"
-       },
-       "value": "3"
-      }
-     ],
-     "key": "GT5_COOL",
-     "kind": "list",
-     "label": {
-      "en": "Power saving",
-      "zh": "省电"
-     },
-     "linux": "yes"
-    },
-    {
-     "key": "GT5_BSPEC_LIGHT",
-     "kind": "tick",
-     "label": {
-      "en": "30 fps while watching B-Spec",
-      "zh": "观看 B-Spec 时 30 fps"
-     },
-     "linux": "yes",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "200 %"
-       },
-       "value": "200"
-      },
-      {
-       "label": {
-        "en": "140 %"
-       },
-       "value": "140"
-      },
-      {
-       "label": {
-        "en": "70 %"
-       },
-       "value": "70"
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "35 %"
-       },
-       "value": "35"
-      },
-      {
-       "label": {
-        "en": "20 %"
-       },
-       "value": "20"
-      },
-      {
-       "label": {
-        "en": "10 %"
-       },
-       "value": "10"
-      }
-     ],
-     "key": "PS3_CAR_DETAIL",
-     "kind": "list",
-     "label": {
-      "en": "Car detail",
-      "zh": "车辆细节"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "200 %"
-       },
-       "value": "200"
-      },
-      {
-       "label": {
-        "en": "140 %"
-       },
-       "value": "140"
-      },
-      {
-       "label": {
-        "en": "70 %"
-       },
-       "value": "70"
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "35 %"
-       },
-       "value": "35"
-      },
-      {
-       "label": {
-        "en": "20 %"
-       },
-       "value": "20"
-      },
-      {
-       "label": {
-        "en": "10 %"
-       },
-       "value": "10"
-      }
-     ],
-     "key": "PS3_WORLD_DETAIL",
-     "kind": "list",
-     "label": {
-      "en": "Track detail",
-      "zh": "赛道细节"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "150 %"
-       },
-       "value": "150"
-      },
-      {
-       "label": {
-        "en": "200 %"
-       },
-       "value": "200"
-      },
-      {
-       "label": {
-        "en": "300 %"
-       },
-       "value": "300"
-      }
-     ],
-     "key": "PS3_DETAIL_DIST",
-     "kind": "list",
-     "label": {
-      "en": "Detail distance",
-      "zh": "细节距离"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "75 %"
-       },
-       "value": "75"
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "25 %"
-       },
-       "value": "25"
-      },
-      {
-       "label": {
-        "en": "10 %"
-       },
-       "value": "10"
-      }
-     ],
-     "key": "PS3_SHADOW_DIST",
-     "kind": "list",
-     "label": {
-      "en": "Shadow distance",
-      "zh": "阴影距离"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "2"
-       },
-       "value": "2"
-      },
-      {
-       "label": {
-        "en": "1"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": "0"
-      }
-     ],
-     "key": "PS3_SHADOW_CASCADES",
-     "kind": "list",
-     "label": {
-      "en": "Shadow layers",
-      "zh": "阴影层数"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "One lamp",
-        "zh": "一盏灯"
-       },
-       "value": "1"
-      },
       {
        "label": {
         "en": "None",
         "zh": "无"
        },
-       "value": "0"
-      }
-     ],
-     "key": "PS3_LIGHT_SHADOWS",
-     "kind": "list",
-     "label": {
-      "en": "Lamp shadows",
-      "zh": "灯光阴影"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Every frame",
-        "zh": "每帧"
-       },
        "value": ""
       },
       {
        "label": {
-        "en": "30 per second",
-        "zh": "每秒 30 次"
+        "en": "4:5"
        },
-       "value": "2"
+       "value": "4:5"
       },
       {
        "label": {
-        "en": "15 per second",
-        "zh": "每秒 15 次"
+        "en": "1:1"
        },
-       "value": "4"
+       "value": "1:1"
       },
       {
        "label": {
-        "en": "8 per second",
-        "zh": "每秒 8 次"
+        "en": "3:2"
        },
-       "value": "8"
+       "value": "3:2"
+      },
+      {
+       "label": {
+        "en": "16:9"
+       },
+       "value": "16:9"
+      },
+      {
+       "label": {
+        "en": "21:9"
+       },
+       "value": "21:9"
+      },
+      {
+       "label": {
+        "en": "9:16"
+       },
+       "value": "9:16"
       }
      ],
      "help": {
-      "en": "Lower can make shadows flicker.",
-      "zh": "较低时阴影可能闪烁。"
+      "en": "Saved as a second file.",
+      "zh": "另存为第二个文件。"
      },
-     "key": "PS3_SHADOW_RATE",
+     "key": "GT5_PHOTO_CROP",
      "kind": "list",
      "label": {
-      "en": "Shadow update rate",
-      "zh": "阴影更新频率"
-     },
-     "linux": "native",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Every frame",
-        "zh": "每帧"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Every 2nd frame",
-        "zh": "每 2 帧"
-       },
-       "value": "2"
-      },
-      {
-       "label": {
-        "en": "Every 3rd frame",
-        "zh": "每 3 帧"
-       },
-       "value": "3"
-      },
-      {
-       "label": {
-        "en": "Every 4th frame",
-        "zh": "每 4 帧"
-       },
-       "value": "4"
-      }
-     ],
-     "key": "PS3_SHADOW_FAR_RATE",
-     "kind": "list",
-     "label": {
-      "en": "Far shadow update rate",
-      "zh": "远处阴影更新频率"
-     },
-     "linux": "native",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Every frame",
-        "zh": "每帧"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "30 per second",
-        "zh": "每秒 30 次"
-       },
-       "value": "2"
-      },
-      {
-       "label": {
-        "en": "15 per second",
-        "zh": "每秒 15 次"
-       },
-       "value": "4"
-      },
-      {
-       "label": {
-        "en": "8 per second",
-        "zh": "每秒 8 次"
-       },
-       "value": "8"
-      }
-     ],
-     "key": "PS3_ENVMAP_RATE",
-     "kind": "list",
-     "label": {
-      "en": "Reflection update rate",
-      "zh": "反射更新频率"
-     },
-     "linux": "native",
-     "more": true
-    },
-    {
-     "key": "PS3_WORLD_ROUGHEST",
-     "kind": "tick",
-     "label": {
-      "en": "Simplest models",
-      "zh": "最简模型"
-     },
-     "linux": "detail",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "key": "PS3_NO_MIRROR",
-     "kind": "tick",
-     "label": {
-      "en": "No rear-view mirror",
-      "zh": "无后视镜"
-     },
-     "linux": "native",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "key": "PS3_NO_CROWD",
-     "kind": "tick",
-     "label": {
-      "en": "No spectators",
-      "zh": "无观众"
-     },
-     "linux": "detail",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "key": "PS3_NO_WINDOW_FX",
-     "kind": "tick",
-     "label": {
-      "en": "No rain or dirt on glass",
-      "zh": "车窗无雨滴和污渍"
-     },
-     "linux": "detail",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "help": {
-      "en": "The cockpit view may be empty.",
-      "zh": "车内视角可能为空。"
-     },
-     "key": "PS3_NO_INTERIOR",
-     "kind": "tick",
-     "label": {
-      "en": "No car interiors",
-      "zh": "不加载车内饰"
-     },
-     "linux": "native",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "key": "PS3_CAR_NO_SHADOW",
-     "kind": "tick",
-     "label": {
-      "en": "No car shadows",
-      "zh": "车辆无阴影"
-     },
-     "linux": "detail",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "All cars",
-        "zh": "所有车辆"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "You + 5 nearest",
-        "zh": "你和最近 5 辆"
-       },
-       "value": "5"
-      },
-      {
-       "label": {
-        "en": "You + 3 nearest",
-        "zh": "你和最近 3 辆"
-       },
-       "value": "3"
-      },
-      {
-       "label": {
-        "en": "You + nearest",
-        "zh": "你和最近 1 辆"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Only you",
-        "zh": "仅你的车"
-       },
-       "value": "0"
-      }
-     ],
-     "key": "PS3_CAR_SHADOW_NEAR",
-     "kind": "list",
-     "label": {
-      "en": "Car shadows",
-      "zh": "车辆阴影"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Unlimited",
-        "zh": "不限"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "80 m"
-       },
-       "value": "80"
-      },
-      {
-       "label": {
-        "en": "50 m"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "30 m"
-       },
-       "value": "30"
-      },
-      {
-       "label": {
-        "en": "15 m"
-       },
-       "value": "15"
-      }
-     ],
-     "key": "PS3_CAR_SHADOW_DIST",
-     "kind": "list",
-     "label": {
-      "en": "Car shadow distance",
-      "zh": "车辆阴影距离"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "key": "PS3_CAR_SHADOW_ROUGH",
-     "kind": "tick",
-     "label": {
-      "en": "Simple car shadows",
-      "zh": "简化车辆阴影"
-     },
-     "linux": "detail",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "key": "PS3_CAR_NO_REFLECT",
-     "kind": "tick",
-     "label": {
-      "en": "No cars in reflections",
-      "zh": "反射中不显示车辆"
-     },
-     "linux": "detail",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Full",
-        "zh": "完整"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Half",
-        "zh": "一半"
-       },
-       "value": "half"
-      },
-      {
-       "label": {
-        "en": "Quarter",
-        "zh": "四分之一"
-       },
-       "value": "quarter"
-      },
-      {
-       "label": {
-        "en": "Eighth",
-        "zh": "八分之一"
-       },
-       "value": "eighth"
-      }
-     ],
-     "key": "LD_TEX_DETAIL",
-     "kind": "list",
-     "label": {
-      "en": "Texture detail",
-      "zh": "贴图细节"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Smooth",
-        "zh": "平滑"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "Sharp pixels",
-        "zh": "锐利像素"
-       },
-       "value": "sharp"
-      }
-     ],
-     "key": "LD_TEX_FILTER",
-     "kind": "list",
-     "label": {
-      "en": "Texture filtering",
-      "zh": "贴图过滤"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "A little",
-        "zh": "少量"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "Medium",
-        "zh": "中等"
-       },
-       "value": "2"
-      },
-      {
-       "label": {
-        "en": "A lot",
-        "zh": "大量"
-       },
-       "value": "3"
-      }
-     ],
-     "key": "GT5_HEAVY_TRACKS",
-     "kind": "list",
-     "label": {
-      "en": "Less detail on city tracks",
-      "zh": "城市赛道减少细节"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "75 %"
-       },
-       "value": "75"
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "25 %"
-       },
-       "value": "25"
-      }
-     ],
-     "help": {
-      "en": "No effect on most tracks.",
-      "zh": "对大多数赛道无效。"
-     },
-     "key": "PS3_DRAW_DIST",
-     "kind": "list",
-     "label": {
-      "en": "Draw distance",
-      "zh": "绘制距离"
-     },
-     "linux": "detail",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "16x"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "8x"
-       },
-       "value": "8"
-      },
-      {
-       "label": {
-        "en": "4x"
-       },
-       "value": "4"
-      },
-      {
-       "label": {
-        "en": "2x"
-       },
-       "value": "2"
-      },
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": "1"
-      }
-     ],
-     "key": "LD_ANISO",
-     "kind": "list",
-     "label": {
-      "en": "Anisotropic filtering",
-      "zh": "各向异性过滤"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "heading": {
-      "ui": "not_linux"
-     },
-     "level": 2,
-     "more": true
-    },
-    {
-     "help": {
-      "en": "Lowers detail while the PC can't keep up.",
-      "zh": "电脑跟不上时降低细节。"
-     },
-     "key": "GT5_AUTO_DETAIL",
-     "kind": "tick",
-     "label": {
-      "en": "Automatic detail",
-      "zh": "自动细节"
-     },
-     "linux": "no",
-     "more": true,
-     "on": "1",
-     "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Auto",
-        "zh": "自动"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "30 fps",
-        "zh": "30 fps"
-       },
-       "value": "30"
-      },
-      {
-       "label": {
-        "en": "60 fps",
-        "zh": "60 fps"
-       },
-       "value": "60"
-      }
-     ],
-     "key": "GT5_MENU_FPS",
-     "kind": "list",
-     "label": {
-      "en": "Menu frame rate",
-      "zh": "菜单帧率"
+      "en": "Photo crop",
+      "zh": "照片裁剪"
      },
      "linux": "no",
      "more": true,
@@ -2657,40 +3486,79 @@
      "choices": [
       {
        "label": {
-        "en": "Auto",
-        "zh": "自动"
+        "en": "None",
+        "zh": "无"
        },
        "value": ""
       },
       {
        "label": {
-        "en": "On",
-        "zh": "开"
+        "en": "White",
+        "zh": "白色"
        },
-       "value": "1"
+       "value": "white"
       },
       {
        "label": {
-        "en": "Off",
-        "zh": "关"
+        "en": "Black",
+        "zh": "黑色"
        },
-       "value": "0"
+       "value": "black"
+      },
+      {
+       "label": {
+        "en": "Wide white",
+        "zh": "宽白边"
+       },
+       "value": "gallery"
       }
      ],
-     "key": "GT5_BACKGROUND",
+     "key": "GT5_PHOTO_BORDER",
      "kind": "list",
      "label": {
-      "en": "Power saving in background",
-      "zh": "后台省电"
+      "en": "Photo border",
+      "zh": "照片边框"
      },
      "linux": "no",
+     "more": true,
+     "why": "windows"
+    },
+    {
+     "help": {
+      "en": "Your text; {date} adds the date.",
+      "zh": "你的文字；{date} 加入日期。"
+     },
+     "key": "GT5_PHOTO_CAPTION",
+     "kind": "text",
+     "label": {
+      "en": "Photo caption",
+      "zh": "照片文字"
+     },
+     "linux": "no",
+     "max": 120,
+     "more": true,
+     "why": "windows"
+    },
+    {
+     "help": {
+      "en": "Empty: camera\\path.txt.",
+      "zh": "留空：camera\\path.txt。"
+     },
+     "key": "GT5_CAMERA_PATH",
+     "kind": "text",
+     "label": {
+      "en": "Camera path file",
+      "zh": "镜头路径文件"
+     },
+     "linux": "no",
+     "max": 240,
      "more": true,
      "why": "windows"
     }
    ],
    "title": {
-    "en": "Detail",
-    "zh": "细节"
+    "en": "Camera",
+    "zh": "视角"
    }
   },
   {
@@ -2827,8 +3695,8 @@
      "key": "PAD_RUMBLE_BOTH",
      "kind": "tick",
      "label": {
-      "en": "Vibrate both sides",
-      "zh": "两侧都振动"
+      "en": "Vibration on both sides",
+      "zh": "两侧振动"
      },
      "linux": "yes",
      "more": true,
@@ -3048,8 +3916,8 @@
      "key": "PAD_BACKGROUND",
      "kind": "tick",
      "label": {
-      "en": "Controller works in background",
-      "zh": "后台时手柄仍有效"
+      "en": "Controller in background",
+      "zh": "后台使用手柄"
      },
      "linux": "no",
      "more": true,
@@ -3475,186 +4343,6 @@
      "max": 16
     },
     {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0}° narrower",
-        "zh": "缩小 {0}°"
-       },
-       "value": "-10"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0}° narrower",
-        "zh": "缩小 {0}°"
-       },
-       "value": "-5"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "5"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "10"
-      },
-      {
-       "arg": 15,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "15"
-      },
-      {
-       "arg": 20,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "20"
-      },
-      {
-       "arg": 25,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "25"
-      },
-      {
-       "arg": 30,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "30"
-      },
-      {
-       "arg": 40,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "40"
-      }
-     ],
-     "key": "PS3_COCKPIT_FOV",
-     "kind": "list",
-     "label": {
-      "en": "Cockpit FOV",
-      "zh": "车内视野"
-     },
-     "linux": "yes"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0}° narrower",
-        "zh": "缩小 {0}°"
-       },
-       "value": "-10"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0}° narrower",
-        "zh": "缩小 {0}°"
-       },
-       "value": "-5"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "5"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "10"
-      },
-      {
-       "arg": 15,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "15"
-      },
-      {
-       "arg": 20,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "20"
-      },
-      {
-       "arg": 25,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "25"
-      },
-      {
-       "arg": 30,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "30"
-      },
-      {
-       "arg": 40,
-       "label": {
-        "en": "{0}° wider",
-        "zh": "加宽 {0}°"
-       },
-       "value": "40"
-      }
-     ],
-     "key": "PS3_OUTSIDE_FOV",
-     "kind": "list",
-     "label": {
-      "en": "Outside FOV",
-      "zh": "车外视野"
-     },
-     "linux": "yes"
-    },
-    {
      "decimals": 0,
      "default": 100,
      "key": "GT5_VOLUME",
@@ -3711,479 +4399,8 @@
     },
     {
      "heading": {
-      "en": "Camera",
-      "zh": "视角"
-     },
-     "level": 2,
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "60 %"
-       },
-       "value": "60"
-      },
-      {
-       "label": {
-        "en": "70 %"
-       },
-       "value": "70"
-      },
-      {
-       "label": {
-        "en": "80 %"
-       },
-       "value": "80"
-      },
-      {
-       "label": {
-        "en": "90 %"
-       },
-       "value": "90"
-      },
-      {
-       "label": {
-        "en": "110 %"
-       },
-       "value": "110"
-      },
-      {
-       "label": {
-        "en": "125 %"
-       },
-       "value": "125"
-      },
-      {
-       "label": {
-        "en": "150 %"
-       },
-       "value": "150"
-      },
-      {
-       "label": {
-        "en": "200 %"
-       },
-       "value": "200"
-      }
-     ],
-     "key": "PS3_CHASE_DIST",
-     "kind": "list",
-     "label": {
-      "en": "Chase view distance",
-      "zh": "追尾视角距离"
-     },
-     "linux": "native",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "60 %"
-       },
-       "value": "60"
-      },
-      {
-       "label": {
-        "en": "70 %"
-       },
-       "value": "70"
-      },
-      {
-       "label": {
-        "en": "80 %"
-       },
-       "value": "80"
-      },
-      {
-       "label": {
-        "en": "90 %"
-       },
-       "value": "90"
-      },
-      {
-       "label": {
-        "en": "110 %"
-       },
-       "value": "110"
-      },
-      {
-       "label": {
-        "en": "125 %"
-       },
-       "value": "125"
-      },
-      {
-       "label": {
-        "en": "150 %"
-       },
-       "value": "150"
-      },
-      {
-       "label": {
-        "en": "200 %"
-       },
-       "value": "200"
-      }
-     ],
-     "key": "PS3_CHASE_HEIGHT",
-     "kind": "list",
-     "label": {
-      "en": "Chase view height",
-      "zh": "追尾视角高度"
-     },
-     "linux": "native",
-     "more": true
-    },
-    {
-     "key": "GT5_ORBIT_CAM",
-     "kind": "tick",
-     "label": {
-      "en": "Right stick looks around",
-      "zh": "右摇杆环顾"
-     },
-     "linux": "yes",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "arg": 30,
-       "label": {
-        "en": "{0} cm back",
-        "zh": "向后 {0} 厘米"
-       },
-       "value": "-30"
-      },
-      {
-       "arg": 20,
-       "label": {
-        "en": "{0} cm back",
-        "zh": "向后 {0} 厘米"
-       },
-       "value": "-20"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0} cm back",
-        "zh": "向后 {0} 厘米"
-       },
-       "value": "-10"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0} cm back",
-        "zh": "向后 {0} 厘米"
-       },
-       "value": "-5"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0} cm forward",
-        "zh": "向前 {0} 厘米"
-       },
-       "value": "5"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0} cm forward",
-        "zh": "向前 {0} 厘米"
-       },
-       "value": "10"
-      },
-      {
-       "arg": 20,
-       "label": {
-        "en": "{0} cm forward",
-        "zh": "向前 {0} 厘米"
-       },
-       "value": "20"
-      },
-      {
-       "arg": 30,
-       "label": {
-        "en": "{0} cm forward",
-        "zh": "向前 {0} 厘米"
-       },
-       "value": "30"
-      }
-     ],
-     "key": "PS3_COCKPIT_SEAT",
-     "kind": "list",
-     "label": {
-      "en": "Seat position",
-      "zh": "座椅前后"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0} cm lower",
-        "zh": "降低 {0} 厘米"
-       },
-       "value": "-10"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0} cm lower",
-        "zh": "降低 {0} 厘米"
-       },
-       "value": "-5"
-      },
-      {
-       "arg": 5,
-       "label": {
-        "en": "{0} cm higher",
-        "zh": "升高 {0} 厘米"
-       },
-       "value": "5"
-      },
-      {
-       "arg": 10,
-       "label": {
-        "en": "{0} cm higher",
-        "zh": "升高 {0} 厘米"
-       },
-       "value": "10"
-      }
-     ],
-     "key": "PS3_COCKPIT_HEIGHT",
-     "kind": "list",
-     "label": {
-      "en": "Seat height",
-      "zh": "座椅高度"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Original",
-        "zh": "原版"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "75 %"
-       },
-       "value": "75"
-      },
-      {
-       "label": {
-        "en": "50 %"
-       },
-       "value": "50"
-      },
-      {
-       "label": {
-        "en": "25 %"
-       },
-       "value": "25"
-      },
-      {
-       "label": {
-        "en": "None",
-        "zh": "无"
-       },
-       "value": "0"
-      }
-     ],
-     "key": "PS3_COCKPIT_HEAD",
-     "kind": "list",
-     "label": {
-      "en": "Head movement",
-      "zh": "头部晃动"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "key": "PS3_COCKPIT_LEVEL",
-     "kind": "tick",
-     "label": {
-      "en": "Level horizon",
-      "zh": "保持地平线水平"
-     },
-     "linux": "yes",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "10°"
-       },
-       "value": "10"
-      },
-      {
-       "label": {
-        "en": "20°"
-       },
-       "value": "20"
-      },
-      {
-       "label": {
-        "en": "30°"
-       },
-       "value": "30"
-      },
-      {
-       "label": {
-        "en": "45°"
-       },
-       "value": "45"
-      },
-      {
-       "label": {
-        "en": "60°"
-       },
-       "value": "60"
-      }
-     ],
-     "key": "PS3_COCKPIT_LOOK",
-     "kind": "list",
-     "label": {
-      "en": "Look into turns",
-      "zh": "转弯时看向弯道"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "help": {
-      "en": "Experimental. May not show, or not fit.",
-      "zh": "实验性。可能不显示或不合适。"
-     },
-     "key": "GT5_STD_COCKPIT",
-     "kind": "tick",
-     "label": {
-      "en": "Cockpit for standard cars",
-      "zh": "标准车的驾驶舱"
-     },
-     "linux": "yes",
-     "more": true,
-     "on": "1"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "Off",
-        "zh": "关"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "From this PC",
-        "zh": "来自本机"
-       },
-       "value": "1"
-      },
-      {
-       "label": {
-        "en": "From the network too",
-        "zh": "也来自网络"
-       },
-       "value": "2"
-      }
-     ],
-     "help": {
-      "en": "Needs OpenTrack, output \"UDP over network\".",
-      "zh": "需要 OpenTrack，输出为 “UDP over network”。"
-     },
-     "key": "PS3_HEADTRACK",
-     "kind": "list",
-     "label": {
-      "en": "Head tracking",
-      "zh": "头部追踪"
-     },
-     "linux": "yes",
-     "more": true
-    },
-    {
-     "decimals": 0,
-     "default": 4242,
-     "key": "PS3_HEADTRACK_PORT",
-     "kind": "number",
-     "label": {
-      "en": "Head tracking port",
-      "zh": "头部追踪端口"
-     },
-     "linux": "yes",
-     "max": 65535,
-     "min": 1024,
-     "more": true,
-     "step": 1,
-     "unit": ""
-    },
-    {
-     "heading": {
-      "en": "In a race",
-      "zh": "比赛中"
+      "en": "HUD",
+      "zh": "比赛 HUD"
      },
      "level": 2,
      "more": true
@@ -4342,6 +4559,14 @@
      "unit": "%"
     },
     {
+     "heading": {
+      "en": "Telemetry and Discord",
+      "zh": "遥测和 Discord"
+     },
+     "level": 2,
+     "more": true
+    },
+    {
      "choices": [
       {
        "label": {
@@ -4410,6 +4635,30 @@
      "linux": "yes",
      "more": true,
      "on": "1"
+    },
+    {
+     "help": {
+      "en": "From discord.com/developers. Empty: off.",
+      "zh": "来自 discord.com/developers。留空：关闭。"
+     },
+     "key": "GT5_DISCORD_APP",
+     "kind": "text",
+     "label": {
+      "en": "Discord application ID",
+      "zh": "Discord 应用 ID"
+     },
+     "linux": "yes",
+     "max": 22,
+     "more": true,
+     "plain": true
+    },
+    {
+     "heading": {
+      "en": "Tyre grip",
+      "zh": "轮胎抓地力"
+     },
+     "level": 2,
+     "more": true
     },
     {
      "choices": [
@@ -4494,8 +4743,8 @@
      "key": "GT5_GRIP_COMFORT",
      "kind": "list",
      "label": {
-      "en": "Comfort tyre grip",
-      "zh": "舒适胎抓地力"
+      "en": "Comfort tyres",
+      "zh": "舒适胎"
      },
      "linux": "native",
      "more": true
@@ -4579,8 +4828,8 @@
      "key": "GT5_GRIP_SPORTS",
      "kind": "list",
      "label": {
-      "en": "Sports tyre grip",
-      "zh": "运动胎抓地力"
+      "en": "Sports tyres",
+      "zh": "运动胎"
      },
      "linux": "native",
      "more": true
@@ -4664,27 +4913,11 @@
      "key": "GT5_GRIP_RACING",
      "kind": "list",
      "label": {
-      "en": "Racing tyre grip",
-      "zh": "竞速胎抓地力"
+      "en": "Racing tyres",
+      "zh": "竞速胎"
      },
      "linux": "native",
      "more": true
-    },
-    {
-     "help": {
-      "en": "From discord.com/developers. Empty: off.",
-      "zh": "来自 discord.com/developers。留空：关闭。"
-     },
-     "key": "GT5_DISCORD_APP",
-     "kind": "text",
-     "label": {
-      "en": "Discord application ID",
-      "zh": "Discord 应用 ID"
-     },
-     "linux": "yes",
-     "max": 22,
-     "more": true,
-     "plain": true
     },
     {
      "heading": {
@@ -4696,8 +4929,8 @@
     },
     {
      "help": {
-      "en": "Also pick it in the game: Options > Sound.",
-      "zh": "也需在游戏内选择：Options > Sound。"
+      "en": "Then in the game: Options > Sound.",
+      "zh": "然后在游戏内：Options > Sound。"
      },
      "key": "GT5_MUSIC",
      "kind": "tick",
@@ -4921,29 +5154,6 @@
      "linux": "native",
      "more": true,
      "on": "1"
-    },
-    {
-     "heading": {
-      "en": "Photos",
-      "zh": "照片"
-     },
-     "level": 2,
-     "more": true
-    },
-    {
-     "help": {
-      "en": "Empty: GT5\\photos.",
-      "zh": "留空：GT5\\photos。"
-     },
-     "key": "GT5_PHOTO_DIR",
-     "kind": "text",
-     "label": {
-      "en": "Photo folder",
-      "zh": "照片文件夹"
-     },
-     "linux": "yes",
-     "max": 240,
-     "more": true
     },
     {
      "heading": {
@@ -5228,139 +5438,6 @@
      "linux": "no",
      "more": true,
      "why": "overlay"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "None",
-        "zh": "无"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "4:5"
-       },
-       "value": "4:5"
-      },
-      {
-       "label": {
-        "en": "1:1"
-       },
-       "value": "1:1"
-      },
-      {
-       "label": {
-        "en": "3:2"
-       },
-       "value": "3:2"
-      },
-      {
-       "label": {
-        "en": "16:9"
-       },
-       "value": "16:9"
-      },
-      {
-       "label": {
-        "en": "21:9"
-       },
-       "value": "21:9"
-      },
-      {
-       "label": {
-        "en": "9:16"
-       },
-       "value": "9:16"
-      }
-     ],
-     "help": {
-      "en": "Saved as a second file.",
-      "zh": "另存为第二个文件。"
-     },
-     "key": "GT5_PHOTO_CROP",
-     "kind": "list",
-     "label": {
-      "en": "Photo crop",
-      "zh": "照片裁剪"
-     },
-     "linux": "no",
-     "more": true,
-     "why": "windows"
-    },
-    {
-     "choices": [
-      {
-       "label": {
-        "en": "None",
-        "zh": "无"
-       },
-       "value": ""
-      },
-      {
-       "label": {
-        "en": "White",
-        "zh": "白色"
-       },
-       "value": "white"
-      },
-      {
-       "label": {
-        "en": "Black",
-        "zh": "黑色"
-       },
-       "value": "black"
-      },
-      {
-       "label": {
-        "en": "Wide white",
-        "zh": "宽白边"
-       },
-       "value": "gallery"
-      }
-     ],
-     "key": "GT5_PHOTO_BORDER",
-     "kind": "list",
-     "label": {
-      "en": "Photo border",
-      "zh": "照片边框"
-     },
-     "linux": "no",
-     "more": true,
-     "why": "windows"
-    },
-    {
-     "help": {
-      "en": "Your text; {date} adds the date.",
-      "zh": "你的文字；{date} 加入日期。"
-     },
-     "key": "GT5_PHOTO_CAPTION",
-     "kind": "text",
-     "label": {
-      "en": "Photo caption",
-      "zh": "照片文字"
-     },
-     "linux": "no",
-     "max": 120,
-     "more": true,
-     "why": "windows"
-    },
-    {
-     "help": {
-      "en": "Empty: camera\\path.txt.",
-      "zh": "留空：camera\\path.txt。"
-     },
-     "key": "GT5_CAMERA_PATH",
-     "kind": "text",
-     "label": {
-      "en": "Camera path file",
-      "zh": "镜头路径文件"
-     },
-     "linux": "no",
-     "max": 240,
-     "more": true,
-     "why": "windows"
     }
    ],
    "title": {
@@ -5463,7 +5540,8 @@
   "PS3_VIDEO_MODE": "720",
   "SPURS_EXTRA_SPUS": "2",
   "SPU_DMA_REPEAT_SECS": "100000",
-  "VK_DRAW_BATCH": "1"
+  "VK_DRAW_BATCH": "1",
+  "VK_RB_ASYNC": "1"
  },
  "ui": {
   "build_std": {

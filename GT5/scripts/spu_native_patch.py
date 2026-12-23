@@ -2,7 +2,7 @@
 """Switch hand-written native functions in for lifted SPU functions, and take a lifted job image's
 branches to its own entries directly, at build time (no re-lift).
 
-    spu_native_patch.py <lifted spu_recomp.c> <patched copy> <image> [<natives list>...] [--direct-bi <spu_jobs.c>]
+    spu_native_patch.py <lifted spu_recomp.c> <patched copy> <image> [<natives list>...] [--direct-bi <spu_jobs.c>] [--dead-stores]
 
 GT5/src/native/natives.txt lists the replacements, one a line:
 
@@ -58,6 +58,20 @@ Lift text this depends on (a re-lift that changes it leaves those branches with 
 counts printed show it): the statements above, the table entry form, `spu_link(0x...)`,
 `spu_drain_call(ctx, 0x...)`, `#include "spu_recomp.h"`, and `SPU_SV void gt5_<image>_spu_func_<ADDR>_sv(`
 (each table entry's code, called by that name).
+
+A loop that clears memory a word at a time (transform_fill_loops) is done at once but for its last pass.
+
+--dead-stores (GT5_SPU_DEAD_STORES, on in the build) leaves out register stores nothing reads. Lifted code keeps
+registers in C locals and stores every changed one to ctx->gpr[] wherever it leaves a function: a jump to the next
+piece of code, a call, a channel operation. Much of that is overwritten before anything loads it. transform_dead_stores
+follows the statements of the whole image backwards and keeps a store unless, on every way on from it, the register is
+stored again before it is read. Where the way on is not known, every register counts as read: a return (its caller may
+be anybody), a branch or call through a register, a stop, a function the text does not hold (another image, a hooked
+native), a statement or function it does not understand. A call needs what the callee reads and, of what the callee
+leaves alone, what the caller reads afterwards. r0 and r1 are always stored (SPU_RET and an interrupt handler read
+them), and so are the stores where a pending interrupt is taken (its handler puts all registers on its stack, where a
+recording shows them) and everything in a native's lifted fallback (..._orig_sv, ..._lifted_...: the compare modes look at every
+register). Only registers nothing can read differ: a developer's register dump or SPU_LOCKSTEP may show old values.
 """
 import re
 import sys
@@ -100,6 +114,51 @@ def transform_irq_fallback(text):
         text = (text[:eol + 1] + "extern int g_gt5_direct_bi;   /* src/native/gt5_direct_bi.c (spu_native_patch.py: interrupt fallbacks) */"
                 + ("\r\n" if text[eol - 1:eol] == "\r" else "\n") + text[eol + 1:])
     return text, n
+
+
+# A loop that writes one word over and over: load the quadword, insert, store back, 4 bytes on, until the index is the end.
+FILL_LOOP = re.compile(
+    r"(?P<head>\nloc_(?P<at>[0-9A-F]{8}):\r?\n(?:        _fa = 1u;\r?\n)?(?:        if \(SPU_IRQ_PENDING\(ctx\)\) \{[^\n]*\}\r?\n)?)"
+    r"(?P<body>        (?P<q>r\d+) = spu_ls_lq(?:_fwd)?\(ctx, _ls, _rd, spu_w0\((?P<i>r\d+)\) \+ spu_w0\((?P<b>r\d+)\)(?:, _fa, _fv)?\);\r?\n"
+    r"        (?P<ia>_ia\d+) = spu_w0\((?P=i)\) \+ spu_w0\((?P=b)\); (?P<m>r\d+) = spu_cwx\((?P=i), (?P=b)\);\r?\n"
+    r"        (?P<t>r\d+) = spu_insw\((?P=q), (?P<v>r\d+), (?P=ia)\);\r?\n"
+    r"        spu_ls_sq\(ctx, _ls, _wd, spu_w0\((?P=i)\) \+ spu_w0\((?P=b)\), (?P=t)\);[^\n]*\n"
+    r"        (?P=i) = spu_ai\((?P=i), 4\);\r?\n"
+    r"        (?P<c>r\d+) = spu_ceq\((?P=i), (?P<e>r\d+)\);\r?\n"
+    r"        if \(spu_w0\((?P=c)\) == 0\) \{ goto loc_(?P=at); \}\r?\n)")
+FILL_HELPER = """/* spu_native_patch.py: every pass but the last of a loop that writes the word v from i + b on, 4 bytes a pass, until i is
+ * e. The index comes back as it is before the last pass, which the loop does itself: it sets every register the loop leaves. */
+static inline u128 gt5_fill_words(uint8_t* ls, u128 i, u128 b, u128 v, u128 e)
+{
+    const uint32_t d = spu_w0(e) - spu_w0(i), a = spu_w0(i) + spu_w0(b);
+    if (d < 32u || (d & 3u) || (a & 3u) || a >= SPU_LS_SIZE || d > SPU_LS_SIZE - a || (g_spu_ls_rdiag | g_spu_ls_wdiag)) return i;
+    uint32_t w = spu_w0(v);
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    w = __builtin_bswap32(w);
+#endif
+    for (uint32_t k = 0; k < d - 4u; k += 4u) memcpy(ls + a + k, &w, 4);
+    return spu_ai(i, (int)(d - 4u));
+}
+"""
+
+
+def transform_fill_loops(text):
+    """The car job w018CAD00 clears its block of 1280 bytes a word at a time, each pass waiting for the quadword the pass
+    before stored: 4 % of a job. All passes but the last are done at once (gt5_fill_words); the interrupt check stays in
+    front of them. Every register but the index is set anew by each pass, so the last one leaves them all as they were."""
+    def go(m):
+        g = m.groupdict()
+        if len({g["q"], g["m"], g["t"], g["c"], g["i"]}) != 5 or {g["b"], g["v"], g["e"]} & {g["q"], g["m"], g["t"], g["c"], g["i"]}:
+            return m.group(0)                                    # what the loop needs again must not be what it writes
+        nl = "\r\n" if "\r\n" in g["head"] else "\n"
+        return f"{g['head']}        {g['i']} = gt5_fill_words(_ls, {g['i']}, {g['b']}, {g['v']}, {g['e']});{nl}{g['body']}"
+    new = FILL_LOOP.sub(go, text)
+    n = new.count(" = gt5_fill_words(_ls, ")
+    first = re.search(r"^SPU_SV void gt5_", new, re.M)          # behind the includes
+    if not n or not first:
+        return text, 0
+    helper = "#include <string.h>\n" + FILL_HELPER
+    return new[:first.start()] + (helper.replace("\n", "\r\n") if "\r\n" in new else helper) + new[first.start():], n
 
 
 def transform_direct_bi(text, image, info):
@@ -218,6 +277,276 @@ def transform_direct_bi(text, image, info):
     return text, sites + calls + nstub, len(ents)
 
 
+_ALL = (1 << 128) - 1       # every register
+_RET = -1                    # a plain return (bi $r0)
+_KEEP = 3                    # r0 (the link: SPU_RET reads it) and r1 (the stack: an interrupt handler uses it)
+_HEAD = re.compile(r"^SPU_SV void (gt5_(\w+?)_spu_func_[0-9A-F]{8}\w*)\(spu_context\* ctx\) \{\r?$", re.M)
+_TOK = re.compile(r"\s+|/\*.*?\*/|//[^\n]*", re.S)
+_STORE = re.compile(r"ctx->gpr\[(\d+)\] = (?:spu_opq\(r\d+\)|r\d+);")
+_LOAD = re.compile(r"r\d+ = ctx->gpr\[(\d+)\];")
+_GPR = re.compile(r"ctx->gpr\[(\w+)\]")
+_CALLS = re.compile(r"\b([A-Za-z_]\w*)\s*\(\s*ctx\b")
+# the runtime's functions generated code calls with the context that neither read nor change a register
+_PURE = {"spu_ls_lq", "spu_ls_sq", "spu_ls_lq_fwd", "spu_ls_keq", "spu_rdch", "spu_wrch", "spu_rchcnt", "spu_fscrrd",
+         "spu_fscrwr", "spu_drain_call", "spu_img_restore", "SPU_IRQ_PENDING"}
+
+
+class _Opaque(Exception):
+    pass
+
+
+def _close(s, i, a, b):
+    d = 0
+    while True:
+        c = s[i]
+        if c == a:
+            d += 1
+        elif c == b:
+            d -= 1
+            if not d:
+                return i
+        i += 1
+
+
+class _Func:
+    """One lifted function's text from s[i] to s[end] as blocks [events in order, successors (block numbers)]. Events:
+    ("s", register, start, end) a store (end 0: it stays), ("g", registers) reads, ("c", function) a call, ("x", function)
+    leaves for it (_RET: a plain return; _ALL: for somewhere unknown). _Opaque: a statement this does not know."""
+    def __init__(self, s, i, end):
+        self.s, self.end, self.blocks, self.labels, self.gotos = s, end, [], {}, []
+        self.cur = self.new()
+        self.i, self.keep = i, False
+        while self.skip() < end:
+            self.stmt()
+        self.term(_RET)                     # falling off the end: a plain return
+        for b, l in self.gotos:
+            if l not in self.labels:
+                raise _Opaque(l)
+            b[1].append(self.labels[l])
+
+    def new(self):
+        self.blocks.append([[], []])        # events (in order), successors
+        return self.blocks[-1]
+
+    def skip(self):
+        while True:
+            m = _TOK.match(self.s, self.i)
+            if not m:
+                return self.i
+            self.i = m.end()
+
+    def term(self, what):                   # leaves the function: what = a function's name, _RET, or _ALL
+        self.cur[0].append(("x", what))
+        self.cur = self.new()
+
+    def stmt(self):
+        s, i = self.s, self.skip()
+        if s[i] == "{":
+            self.i = i + 1
+            while s[self.skip()] != "}":
+                self.stmt()
+            self.i += 1
+            return
+        if s.startswith("if (", i):
+            j = _close(s, i + 3, "(", ")")
+            self.expr(s[i + 3:j + 1], i)
+            before = self.cur
+            self.cur = self.new()
+            before[1].append(len(self.blocks) - 1)
+            self.i = j + 1
+            self.keep = "SPU_IRQ_PENDING" in s[i:j] or "event_status" in s[i:j]
+            self.stmt()
+            self.keep = False
+            t_end = self.cur
+            self.skip()
+            if s.startswith("else", self.i) and not (s[self.i + 4].isalnum() or s[self.i + 4] == "_"):
+                self.i += 4
+                self.cur = self.new()
+                before[1].append(len(self.blocks) - 1)
+                self.stmt()
+                e_end = self.cur
+                self.cur = self.new()
+                e_end[1].append(len(self.blocks) - 1)
+            else:
+                self.cur = self.new()
+                before[1].append(len(self.blocks) - 1)
+            t_end[1].append(len(self.blocks) - 1)
+            return
+        m = re.compile(r"(loc_[0-9A-F]+):").match(s, i)
+        if m:
+            nxt = self.new()
+            self.cur[1].append(len(self.blocks) - 1)
+            self.cur = nxt
+            self.labels[m[1]] = len(self.blocks) - 1
+            self.i = m.end()
+            return
+        m = re.compile(r"goto (loc_[0-9A-F]+);").match(s, i)
+        if m:
+            self.gotos.append((self.cur, m[1]))
+            self.cur = self.new()
+            self.i = m.end()
+            return
+        m = re.compile(r"(?:switch|for|while|do|case|default|asm|__asm__|#)\b|#|\w+:(?!:)").match(s, i)
+        if m:
+            raise _Opaque(m[0])
+        # up to the semicolon
+        j = i
+        while s[j] != ";":
+            if s[j] in "({":
+                j = _close(s, j, s[j], ")" if s[j] == "(" else "}")
+            elif s[j] == "}":
+                raise _Opaque(s[i:j])
+            j += 1
+        t = s[i:j + 1]
+        self.i = j + 1
+        m = _STORE.fullmatch(t)
+        if m:
+            self.cur[0].append(("s", int(m[1]), i, 0 if self.keep else j + 1))
+            return
+        m = _LOAD.fullmatch(t)
+        if m:
+            self.cur[0].append(("g", 1 << int(m[1])))
+            return
+        m = re.fullmatch(r"SPU_DIRECT_SV\(ctx, 0x[0-9A-F]+, (\w+)\);", t)
+        if m:
+            self.term(m[1])
+            return
+        if t.startswith("SPU_RET(ctx)"):
+            self.term(_RET)
+            return
+        if t.startswith("SPU_RET_REG(") or re.match(r"(__attribute__\(\(musttail\)\) )?return\b", t):
+            self.term(_ALL)
+            return
+        m = re.fullmatch(r"g_spu_trampoline_fn = (\w+);", t)
+        if m:
+            r = re.compile(r"\s*return;").match(s, self.i)
+            if not r:
+                raise _Opaque(t)
+            self.i = r.end()
+            self.term(m[1])
+            return
+        m = re.fullmatch(r"(gt5_\w+_spu_func_\w+)\(ctx\);", t)
+        if m:
+            self.cur[0].append(("c", m[1]))
+            return
+        self.expr(t, i)
+
+    def expr(self, t, i):
+        g = 0
+        for m in _GPR.finditer(t):
+            g |= 1 << int(m[1]) if m[1].isdigit() else _ALL
+        for m in _CALLS.finditer(t):
+            if m[1] not in _PURE:
+                g = _ALL
+        if re.search(r"[(,]\s*&?ctx\s*[,)]", _CALLS.sub("(", t)):
+            g = _ALL                        # the context handed on in another way
+        if re.search(r"\b[A-Z][A-Z0-9_]*\(", t) and re.search(r"\bSPU_(?!IRQ_PENDING\(|LS_MASK\b)[A-Z0-9_]+\(", t):
+            g = _ALL                        # a macro this does not know
+        if g:
+            self.cur[0].append(("g", g))
+
+
+def transform_dead_stores(text, image):
+    """(text without the register stores nothing reads, how many there were, how many went, functions not understood)"""
+    funcs, opaque = {}, 0
+    for m in _HEAD.finditer(text):
+        if m[2] != image:
+            continue
+        end = text.index("\n}", m.end())
+        f = None
+        if m[1] in funcs:                   # two definitions of one name: neither is looked into
+            opaque += 1
+        elif "_orig" not in m[1]:           # not a native's own fallback (its compare mode looks at every register)
+            try:
+                f = _Func(text, m.end(), end)
+            except (_Opaque, IndexError):
+                opaque += 1
+        funcs[m[1]] = f
+
+    def entry(name):
+        f = funcs.get(name)
+        if f is None and not name.endswith("_sv"):      # the thunk the dispatcher calls: NAME calls NAME_sv
+            f = funcs.get(name + "_sv")
+            name += "_sv"
+        return name if f is not None else None
+    # Two needs per function, both at its entry: live[0] = what it reads itself, live[1] = that and what it hands
+    # through to whoever it returns to (a return needs every register there: its caller may be anybody). A call
+    # needs what the callee reads, and of what the callee hands through the part this caller reads afterwards.
+    # One pass over a function therefore carries the pair (reads, reads or hands through).
+    users, live, work = {}, {}, []
+
+    def step(ev, a0, a1):
+        for e in reversed(ev):
+            k = e[0]
+            if k == "s":
+                m = ~(1 << e[1]); a0 &= m; a1 &= m
+            elif k == "g":
+                a0 |= e[1]; a1 |= e[1]
+            elif k == "c":
+                l0, l1 = live[e[1]] if e[1] else (_ALL, _ALL)
+                a0 = l0 | (l1 & a0); a1 = l0 | (l1 & a1)
+            elif k == "x":
+                a0, a1 = live[e[1]] if e[1] else (_ALL, _ALL)
+            else:                           # "r": a return
+                a0, a1 = _KEEP, _ALL
+        return a0, a1
+
+    for n, f in funcs.items():
+        if f is None:
+            continue
+        live[n] = (0, 0)
+        for ev, succ in f.blocks:
+            for k, e in enumerate(ev):
+                if e[0] in "cx" and e[1] is not _RET:
+                    w = entry(e[1]) if isinstance(e[1], str) else None
+                    ev[k] = (e[0], w)
+                    if w:
+                        users.setdefault(w, set()).add(n)
+                elif e[0] == "x":
+                    ev[k] = ("r",)
+        f.inn = [(0, 0)] * len(f.blocks)
+        work.append(n)
+    queued = set(work)
+    while work:
+        n = work.pop(); queued.discard(n)
+        f = funcs[n]; inn, changed = f.inn, True
+        while changed:
+            changed = False
+            for b in range(len(inn) - 1, -1, -1):
+                ev, succ = f.blocks[b]
+                a0 = a1 = 0
+                for x in succ:
+                    a0 |= inn[x][0]; a1 |= inn[x][1]
+                v = step(ev, a0, a1)
+                if v != inn[b]:
+                    inn[b] = v; changed = True
+        if inn[0] != live[n]:
+            live[n] = inn[0]
+            for u in users.get(n, ()):
+                if u not in queued:
+                    queued.add(u); work.append(u)
+    cut, total = [], 0
+    for n, f in funcs.items():
+        if f is None:
+            continue
+        for ev, succ in f.blocks:
+            a0 = a1 = 0
+            for x in succ:
+                a0 |= f.inn[x][0]; a1 |= f.inn[x][1]
+            for e in reversed(ev):
+                if e[0] == "s":
+                    total += 1
+                    if e[3] and not (a1 >> e[1] & 1) and not (_KEEP >> e[1] & 1):
+                        cut.append((e[2], e[3]))
+                a0, a1 = step((e,), a0, a1)
+    cut.sort()
+    out, p = [], 0
+    for i, j in cut:
+        out.append(text[p:i]); p = j + (text[j] == " ")
+    out.append(text[p:])
+    return "".join(out), total, len(cut), opaque
+
+
 def main():
     args = sys.argv[1:]
     jobs_c = None
@@ -225,6 +554,9 @@ def main():
         i = args.index("--direct-bi")
         jobs_c = args[i + 1]
         del args[i:i + 2]
+    dead = "--dead-stores" in args
+    if dead:
+        args.remove("--dead-stores")
     src, dst, image = args[:3]
     listings = args[3:]
     text = open(src, encoding="latin-1", newline="").read()
@@ -267,6 +599,9 @@ def main():
         text, nirq = transform_irq_fallback(text)
         if nirq:
             done.append(f"{nirq} interrupt fallbacks narrowed")
+        text, nfill = transform_fill_loops(text)
+        if nfill:
+            done.append(f"{nfill} clearing loops done at once")
         info = image_info(jobs_c, image)
         if info:
             text, n, ne = transform_direct_bi(text, image, info)
@@ -275,6 +610,10 @@ def main():
             done.append("no direct branches (not a WWS job's code or the job manager)")
     if tail:
         text += nl + '#include "spu_native.h"' + nl + nl.join(tail) + nl
+    if dead:
+        text, n, ncut, nopq = transform_dead_stores(text, image)
+        done.append(f"{ncut} of {n} register stores nothing reads left out"
+                    + (f", {nopq} function(s) not understood and left alone" if nopq else ""))
     same = write_if_changed(dst, text)
     print(f"[spu-native] {image}: {len(tail) // 8 + locals().get('n_hooked', 0)} function(s) switched"
           + (f", {', '.join(done)}" if done else "") + (" (unchanged)" if same else ""))

@@ -39,8 +39,9 @@ GT5 Prologue ports.
 **It is a static recompilation.** The game's own code is translated once, on your PC, into a Windows program:
 
 - The code for the PS3's main processor (PowerPC) is translated into C++, and the code for its helper
-  processors (the SPUs) into C, by the tools of [ps3recomp](https://github.com/sp00nznet/ps3recomp). Clang then
-  compiles them for your x64 processor.
+  processors (the SPUs) into C, by the tools of [ps3recomp](https://github.com/sp00nznet/ps3recomp). A step of this
+  port (`GT5/scripts/ppu_opt.py`) then rewrites the C++ so that it runs faster, and Clang compiles it all for your
+  x64 processor.
 - Everything around the game is written anew for the PC: the PS3's system libraries, its graphics chip (drawn
   with Direct3D 12 or Vulkan), sound, controllers, files and saves. No PS3 system software file is needed.
 - No emulator runs the game. `gt5.exe` is the game, compiled. It starts no other program and loads nothing
@@ -63,8 +64,9 @@ GT5 Prologue ports.
 - Not the game. You need your own disc dump; the game is built from it on your PC, and what is built must
   never be shared. A download that comes with the game in it (on Telegram, Bilibili, Baidu, Yandex or
   anywhere else) is not from this project.
-- Not finished. Most of the game works, but on many PCs the processor holds races below 60 frames a second:
-  [Will it run on my PC?](docs/WILL-IT-RUN.md)
+- Not complete. Most of the game works, but slower processors hold races below 60 frames a second
+  ([Will it run on my PC?](docs/WILL-IT-RUN.md)), and a few freezes have no known cause yet
+  ([known problems](STATUS.md#known-problems)).
 - Not made by, or with, Sony or Polyphony Digital.
 
 It is built on [ps3recomp](https://github.com/sp00nznet/ps3recomp) and borrows from the
@@ -347,7 +349,7 @@ Every answer in full: [Questions and answers](docs/FAQ.md). Where the longer ans
 - <a id="surround"></a>**5.1 and 7.1 sound:** launcher > **Game** > **Speakers** ([more](docs/FAQ.md#surround)).
 - <a id="sound-gaps"></a>**Sound gaps on a busy processor:** three switches to try ([more](docs/FAQ.md#sound-gaps)).
 - <a id="photo-export"></a>**Photo Mode pictures:** saved in the `photos` folder ([more](docs/FAQ.md#photo-export)).
-- <a id="slow-pc"></a>**A slow PC or laptop:** the launcher's **Detail** page ([more](docs/FAQ.md#slow-pc)).
+- <a id="slow-pc"></a>**A slow PC or laptop:** the launcher's **Performance** page ([more](docs/FAQ.md#slow-pc)).
 - <a id="move"></a>**Moving the game to another drive:** move the whole folder, start the launcher once ([more](docs/FAQ.md#move)).
 - <a id="shaders"></a>**Preparing shaders and asynchronous shader loading** ([more](docs/FAQ.md#shaders)).
 - <a id="player-name"></a>**Player name:** launcher > **Game** > **Player name** ([more](docs/FAQ.md#player-name)).

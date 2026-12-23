@@ -56,14 +56,16 @@ def write_known(found, reg_keys, path=KNOWN):
 
 
 def page_rows_outside_blocks(reg, found):
-    """Launcher rows on a generated page that are not inside its generated block."""
+    """Launcher rows on a generated page that are not inside its generated block. A `mixed` page has rows written by
+    hand too: there only the registry's own rows have to be inside."""
     bad = []
     src = open(gen.LAUNCHER, encoding="utf-8-sig").read().split("\n")
-    pages = {p for p in reg.get("page", {})}
+    pages = reg.get("page", {})
+    own = {s["key"]: s["launcher"]["page"] for s in reg.get("setting", []) if "launcher" in s}
     for key, v in found.items():
         for r in (v.get("launcher") or {}).get("rows", []):
             page = (r.get("page") or "").lower()
-            if page not in pages:
+            if page not in pages or (pages[page].get("mixed") and own.get(key) != page):
                 continue
             line = r["line"]
             name = "launcher-rows " + page

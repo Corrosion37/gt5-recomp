@@ -19,6 +19,9 @@ code leaves alone). EXPECT_SHA1 pins the lift the blocks were tested against: af
 run the harness again and then update it.
 
 Usage: gen_blocks.py <spu_recomp.c> <out_dir>
+native_ports.py calls main() with `port` for another release's image that has the same function at another address
+(it has compared the code and pinned the lifter): the image, the function's address, the three constants' address.
+The blocks keep the labels of w01606C00; everything else in them is that image's own.
 """
 import hashlib
 import re
@@ -83,21 +86,30 @@ def block(lines, first, last, end_labels, const_loads=False, bbs=False):
     return "\n".join(out) + "\n", nbb
 
 
-def main():
-    src, outdir = sys.argv[1], sys.argv[2]
+def main(src, outdir, port=None):
+    global CONSTS
+    func = FUNC
+    if port:
+        func = FUNC.replace("w01606C00", port["image"]).replace("00008038", "%08X" % port["at"])
+        CONSTS = {"0x%X" % (port["kc"] + 16 * i): i for i in range(3)}
     raw = open(src, "rb").read()
     # with Windows' line ends, whatever this system writes
     h = hashlib.sha1(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest()
-    if h != EXPECT_SHA1:
+    if h != EXPECT_SHA1 and not port:
         sys.exit("spu_recomp.c changed (sha1 %s): rebuild and re-run the harness against it, then update "
                  "EXPECT_SHA1 in gen_blocks.py" % h)
     lines = raw.decode("latin-1").replace("\r\n", "\n").split("\n")
-    start = [i for i, s in enumerate(lines) if s == FUNC]
+    start = [i for i, s in enumerate(lines) if s == func]
     assert len(start) == 1, "0x8038 not found exactly once"
     start = start[0]
     end = next(i for i in range(start + 1, len(lines)) if lines[i] == "}")
+    if port:                         # the function's own labels under w01606C00's names
+        for i in range(start, end):
+            lines[i] = re.sub(r"\bloc_([0-9A-F]{8})\b", lambda m: "loc_%08X" % (int(m.group(1), 16) + 0x8038 - port["at"]), lines[i])
     lab = {}
     seen = [s[:-1] for s in lines[start:end] if re.match(r"^loc_[0-9A-F]{8}:$", s)]
+    if port:                         # an address of the straight start may be a label there (a constant equal to it): harmless
+        seen = [s for s in seen if s in LABELS or s > LABELS[0]]
     assert seen == LABELS, "labels of 0x8038 changed: %s" % seen
     for i in range(start, end):
         if lines[i][:-1] in LABELS and lines[i].endswith(":"):
@@ -123,7 +135,7 @@ def main():
     order = re.findall(r"(loc_[0-9A-F]{8}):\n        BBM\((\d+)\);", text)
     assert order == [("loc_000083C8", "4"), ("loc_000083D8", "5"), ("loc_0000860C", "7"), ("loc_00008800", "10"),
                      ("loc_000088A0", "13"), ("loc_0000890C", "16")], order
-    for i, a in ((0, "0x8E60"), (1, "0x8E70"), (2, "0x8E80")):
+    for a, i in CONSTS.items():
         assert text.count("LQC(%d, %s);" % (i, a)) == 1, a
     with open(outdir + "/blk_cell.inc", "w", newline="\n") as f:
         f.write(head % "0x8298 up to 0x891C")
@@ -146,4 +158,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1], sys.argv[2]))

@@ -391,11 +391,11 @@ if ($step -ge 3) { $res = "720p" }
 elseif ($h -ge 2000) { $res = if ($gt -ge 4) { "4K" } elseif ($gt -eq 3) { "1440p (4K with DLSS or FSR)" } elseif ($gt -eq 2) { "1440p" } else { "1080p" } }
 elseif ($h -ge 1400) { $res = if ($gt -ge 2) { "1440p" } else { "1080p" } }
 else { $res = "1080p" }
-Say "Where to start (launcher > Detail and Display pages):" White
-Say ("  Detail: {0}. Resolution: {1}. Automatic detail: on." -f $stepName, $res)
+Say "Where to start (launcher > Performance and Display pages):" White
+Say ("  Detail preset: {0}. Resolution: {1}. Automatic detail: on." -f $stepName, $res)
 if ($step -ge 3) { Say "  Very light also runs the game at its own 30 frames a second: steady, instead of swinging below 60." }
 if ($ct -le 2) { Say "  In full races, Car detail at 50 % does the most. Cars in a race 8 helps a lot where the game allows it." }
-Say "  The launcher's Find my best settings button makes the same guess, and a better one after your first drive."
+Say "  The launcher's Suggest settings button makes the same guess, and a better one after your first drive."
 Say ""
 
 Say "Install:" White

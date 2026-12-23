@@ -20,7 +20,7 @@ void photo_pad(bool usable, unsigned buttons);
 // The panel is up: the frame is built for it (gt5_menu.cpp build_frame), and drawn by ui_build_photo().
 bool photo_panel_shown();
 void ui_build_photo();
-// The Game page's rows (gt5_menu_ui.cpp), shown with the free camera's.
+// The Camera page's rows (gt5_menu_ui.cpp), shown with the free camera's.
 const gt5_setting_def* photo_rows(int* n);
 // The renderer's side (gt5_menu_dx12.cpp, once per picture sent to the window): Photo Mode wants this frame;
 // what to do with this picture (w x h: the back buffer); a save that couldn't be recorded after all.
@@ -36,7 +36,7 @@ void photo_shot_framed(const std::filesystem::path& file, const uint8_t* bgr, un
 // ---- the camera path (gt5_camera_path.cpp) -------------------------------------------------------------------
 bool campath_key(unsigned vk, bool repeat, bool shift);   // as photo_key
 void campath_frame();                                     // once a frame (gt5_menu.cpp build_frame)
-const gt5_setting_def* campath_rows(int* n);              // the Game page's rows
+const gt5_setting_def* campath_rows(int* n);              // the Camera page's rows
 
 // ---- from the menu's files, for these two ---------------------------------------------------------------------
 const char* menu_text(const char* en, const char* zh);   // gt5_menu_ui.cpp: T(), the menu's language

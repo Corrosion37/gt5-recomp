@@ -351,12 +351,12 @@ namespace Gt5Launcher
             { "subtitle", new[] { "PC recompilation", "PC 重编译版" } },
             { "nav.play", new[] { "Play", "开始" } },
             { "nav.display", new[] { "Display", "画面" } },
+            { "nav.performance", new[] { "Performance", "性能" } },
+            { "nav.camera", new[] { "Camera", "视角" } },
             { "nav.controls", new[] { "Controls", "操控" } },
-            { "nav.detail", new[] { "Detail", "细节" } },
-            // <settings-gen launcher-texts detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
-            { "detail.title", new[] { "Detail", "细节" } },
-            { "detail", new[] { "Detail", "细节" } },
-            { "detail.help", new[] { "Also sets the rows under More.", "同时设置“更多”下的各项。" } },
+            // <settings-gen launcher-texts performance> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
+            { "detail", new[] { "Detail preset", "细节预设" } },
+            { "detail.help", new[] { "Sets the rows below and some on Display.", "设置下面的各项和“画面”页的部分项。" } },
             { "detail.orig", new[] { "Original", "原始" } },
             { "detail.lighter", new[] { "Lighter", "较轻" } },
             { "detail.light", new[] { "Light", "轻" } },
@@ -364,41 +364,36 @@ namespace Gt5Launcher
             { "detail.custom", new[] { "Custom", "自定义" } },
             { "autodetail", new[] { "Automatic detail", "自动细节" } },
             { "autodetail.help", new[] { "Lowers detail while the PC can't keep up.", "电脑跟不上时降低细节。" } },
+            { "shadows", new[] { "Shadow quality", "阴影质量" } },
+            { "shadows.standard", new[] { "Standard", "标准" } },
+            { "shadows.high", new[] { "High", "高" } },
+            { "shadows.ultra", new[] { "Ultra", "极高" } },
             { "racecars", new[] { "Cars in a race", "比赛车辆数" } },
             { "racecars.help", new[] { "From the next race.", "下一场比赛起生效。" } },
             { "cool", new[] { "Power saving", "省电" } },
             { "cool.1", new[] { "Low", "低" } },
             { "cool.2", new[] { "Medium", "中" } },
-            { "cool.3", new[] { "High (30 fps)", "高（30 fps）" } },
-            { "bspeclight", new[] { "30 fps while watching B-Spec", "观看 B-Spec 时 30 fps" } },
-            { "menufps", new[] { "Menu frame rate", "菜单帧率" } },
-            { "menufps.cool", new[] { "Auto", "自动" } },
-            { "bglight", new[] { "Power saving in background", "后台省电" } },
-            { "cardetail", new[] { "Car detail", "车辆细节" } },
-            { "worlddetail", new[] { "Track detail", "赛道细节" } },
-            { "detaildist", new[] { "Detail distance", "细节距离" } },
+            { "cool.3", new[] { "High, 30 fps", "高，30 fps" } },
+            { "grp.shadows", new[] { "Shadows", "阴影" } },
             { "shadowdist", new[] { "Shadow distance", "阴影距离" } },
+            { "shadowreach", new[] { "Sun shadow range", "阳光阴影范围" } },
+            { "reach.sharp", new[] { "Short, sharper", "短，更清晰" } },
+            { "reach.long", new[] { "Long", "长" } },
+            { "reach.longer2", new[] { "Very long", "很长" } },
             { "shadowlayers", new[] { "Shadow layers", "阴影层数" } },
+            { "trackshadows", new[] { "Scenery shadows on the track", "场景阴影投到赛道" } },
             { "lampshadows", new[] { "Lamp shadows", "灯光阴影" } },
             { "lampshadows.one", new[] { "One lamp", "一盏灯" } },
-            { "shadowrate", new[] { "Shadow update rate", "阴影更新频率" } },
+            { "shadowrate", new[] { "Shadow draw rate", "阴影绘制频率" } },
             { "shadowrate.help", new[] { "Lower can make shadows flicker.", "较低时阴影可能闪烁。" } },
             { "redraw.every", new[] { "Every frame", "每帧" } },
             { "redraw.30", new[] { "30 per second", "每秒 30 次" } },
             { "redraw.15", new[] { "15 per second", "每秒 15 次" } },
             { "redraw.8", new[] { "8 per second", "每秒 8 次" } },
-            { "farshadowrate", new[] { "Far shadow update rate", "远处阴影更新频率" } },
+            { "farshadowrate", new[] { "Far shadow draw rate", "远处阴影绘制频率" } },
             { "redraw.far2", new[] { "Every 2nd frame", "每 2 帧" } },
             { "redraw.far3", new[] { "Every 3rd frame", "每 3 帧" } },
             { "redraw.far4", new[] { "Every 4th frame", "每 4 帧" } },
-            { "envrate", new[] { "Reflection update rate", "反射更新频率" } },
-            { "roughest", new[] { "Simplest models", "最简模型" } },
-            { "nomirror", new[] { "No rear-view mirror", "无后视镜" } },
-            { "nocrowd", new[] { "No spectators", "无观众" } },
-            { "noglassfx", new[] { "No rain or dirt on glass", "车窗无雨滴和污渍" } },
-            { "nointerior", new[] { "No car interiors", "不加载车内饰" } },
-            { "nointerior.help", new[] { "The cockpit view may be empty.", "车内视角可能为空。" } },
-            { "carnoshadow", new[] { "No car shadows", "车辆无阴影" } },
             { "carshadownear", new[] { "Car shadows", "车辆阴影" } },
             { "csn.all", new[] { "All cars", "所有车辆" } },
             { "csn.5", new[] { "You + 5 nearest", "你和最近 5 辆" } },
@@ -407,8 +402,45 @@ namespace Gt5Launcher
             { "csn.0", new[] { "Only you", "仅你的车" } },
             { "carshadowdist", new[] { "Car shadow distance", "车辆阴影距离" } },
             { "csd.any", new[] { "Unlimited", "不限" } },
+            { "shadowfade", new[] { "Car shadow fade", "车辆阴影淡出" } },
+            { "shadowfade.help", new[] { "Needs Car shadows or Car shadow distance.", "需要设置车辆阴影或其距离。" } },
+            { "fade.shrink", new[] { "Shrink", "缩小" } },
+            { "fade.lighter", new[] { "Fade (DirectX 12)", "淡出（DirectX 12）" } },
             { "carshadowrough", new[] { "Simple car shadows", "简化车辆阴影" } },
+            { "carnoshadow", new[] { "No car shadows", "车辆无阴影" } },
+            { "grp.refl", new[] { "Reflections", "反射" } },
+            { "refl", new[] { "Reflection quality", "反射质量" } },
+            { "refl.2", new[] { "2x", "2x" } },
+            { "refl.4", new[] { "4x", "4x" } },
+            { "envrate", new[] { "Reflection draw rate", "反射绘制频率" } },
             { "carnoreflect", new[] { "No cars in reflections", "反射中不显示车辆" } },
+            { "grp.cars", new[] { "Cars", "车辆" } },
+            { "cardetail", new[] { "Car detail", "车辆细节" } },
+            { "nointerior", new[] { "No car interiors", "不加载车内饰" } },
+            { "nointerior.help", new[] { "The cockpit view may be empty.", "车内视角可能为空。" } },
+            { "nomirror", new[] { "No rear-view mirror", "无后视镜" } },
+            { "noglassfx", new[] { "No rain or dirt on glass", "车窗无雨滴和污渍" } },
+            { "grp.scenery", new[] { "Scenery", "场景" } },
+            { "worlddetail", new[] { "Track detail", "赛道细节" } },
+            { "detaildist", new[] { "Detail distance", "细节距离" } },
+            { "drawdist", new[] { "Draw distance", "绘制距离" } },
+            { "drawdist.help", new[] { "No effect on most tracks.", "对大多数赛道无效。" } },
+            { "roughest", new[] { "Simplest models", "最简模型" } },
+            { "nocrowd", new[] { "No spectators", "无观众" } },
+            { "heavytracks", new[] { "Less detail on city tracks", "城市赛道减少细节" } },
+            { "heavytracks.1", new[] { "A little", "少量" } },
+            { "heavytracks.2", new[] { "Medium", "中等" } },
+            { "heavytracks.3", new[] { "A lot", "大量" } },
+            { "grp.cpu", new[] { "Processor", "处理器" } },
+            { "menufps", new[] { "Menu frame rate", "菜单帧率" } },
+            { "menufps.cool", new[] { "Auto", "自动" } },
+            { "bglight", new[] { "Background power saving", "后台省电" } },
+            { "bspeclight", new[] { "30 fps in B-Spec", "B-Spec 时 30 fps" } },
+            { "shaders", new[] { "Asynchronous shader loading", "异步着色器加载" } },
+            { "prepare", new[] { "Prepare shaders", "预先准备着色器" } },
+            // </settings-gen launcher-texts performance>
+            // <settings-gen launcher-texts display> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
+            { "grp.tex", new[] { "Textures", "贴图" } },
             { "texdetail", new[] { "Texture detail", "贴图细节" } },
             { "texdetail.full", new[] { "Full", "完整" } },
             { "texdetail.half", new[] { "Half", "一半" } },
@@ -417,14 +449,8 @@ namespace Gt5Launcher
             { "texfilter", new[] { "Texture filtering", "贴图过滤" } },
             { "texfilter.smooth", new[] { "Smooth", "平滑" } },
             { "texfilter.sharp", new[] { "Sharp pixels", "锐利像素" } },
-            { "heavytracks", new[] { "Less detail on city tracks", "城市赛道减少细节" } },
-            { "heavytracks.1", new[] { "A little", "少量" } },
-            { "heavytracks.2", new[] { "Medium", "中等" } },
-            { "heavytracks.3", new[] { "A lot", "大量" } },
-            { "drawdist", new[] { "Draw distance", "绘制距离" } },
-            { "drawdist.help", new[] { "No effect on most tracks.", "对大多数赛道无效。" } },
             { "aniso", new[] { "Anisotropic filtering", "各向异性过滤" } },
-            // </settings-gen launcher-texts detail>
+            // </settings-gen launcher-texts display>
             { "nav.game", new[] { "Game", "游戏" } },
             { "nav.updates", new[] { "Updates", "更新" } },
             { "nav.help", new[] { "Help", "帮助" } },
@@ -496,23 +522,6 @@ namespace Gt5Launcher
             { "aa.fsr_q", new[] { "FSR: Quality", "FSR：质量" } },
             { "aa.fsr_b", new[] { "FSR: Balanced", "FSR：平衡" } },
             { "aa.fsr_p", new[] { "FSR: Performance", "FSR：性能" } },
-            { "shadows", new[] { "Shadows", "阴影" } },
-            { "shadows.standard", new[] { "Standard", "标准" } },
-            { "shadows.high", new[] { "High", "高" } },
-            { "shadows.ultra", new[] { "Ultra", "极高" } },
-            // Car reflections (LD_REFLECTIONS, #164), as the game's menu says it (gt5_settings_table.h, k_ch_reflections).
-            { "refl", new[] { "Car reflections", "车身反射" } },
-            { "refl.game", new[] { "Original", "原版" } },
-            { "refl.2", new[] { "2x", "2x" } },
-            { "refl.4", new[] { "4x", "4x" } },
-            // New shaders (LD_SHADERS), as the game's menu says it (gt5_settings_table.h, k_ch_shaders).
-            { "shaders", new[] { "Asynchronous shader loading", "异步着色器加载" } },
-            { "shaders.wait", new[] { "Off", "关" } },
-            { "shaders.bg", new[] { "On", "开" } },
-            // [prepare] Shaders made before the game starts (gt5.exe --prepare-shaders; GT5_PREPARE_SHADERS=0 off).
-            { "prepare", new[] { "Prepare shaders", "预先准备着色器" } },
-            { "prepare.on", new[] { "On", "开" } },
-            { "prepare.off", new[] { "Off", "关" } },
             // The NVIDIA DLSS row under Anti-aliasing (an add-on: see class Addon). [[...]] is the link.
             { "dlss.name", new[] { "NVIDIA DLSS", "NVIDIA DLSS" } },
             { "dlss.note", new[] { "About 60 MB. Adding it accepts [[NVIDIA's licence]].", "约 60 MB。添加即表示接受 [[NVIDIA 的许可]]。" } },
@@ -531,20 +540,21 @@ namespace Gt5Launcher
             { "addon.added", new[] { "Added", "已添加" } },
             { "addon.remove", new[] { "Remove", "移除" } },
             { "addon.removing", new[] { "Removing...", "正在移除…" } },
-            { "shape", new[] { "Screen shape", "画面比例" } },
+            { "shape", new[] { "Aspect ratio", "宽高比" } },
             { "shape.auto", new[] { "Auto", "自动" } },
             { "vmode", new[] { "Game video mode", "游戏视频模式" } },
             { "vmode.1080", new[] { "1080p", "1080p" } },
-            { "vmode.720", new[] { "720p (for ultrawide screens)", "720p（用于超宽屏）" } },
+            { "vmode.720", new[] { "720p", "720p" } },
+            { "vmode.help", new[] { "720p: sharper on ultrawide screens.", "720p：在超宽屏上更清晰。" } },
             { "fill", new[] { "Fill the screen", "铺满画面" } },
             { "fill.on", new[] { "On", "开" } },
             { "fill.off", new[] { "Off", "关" } },
             { "conv", new[] { "Sharp final picture", "最终画面锐利读取" } },
             { "conv.help", new[] { "No effect with DLSS, FSR or SMAA.", "使用 DLSS、FSR 或 SMAA 时无效。" } },
             { "fsrver", new[] { "FSR version", "FSR 版本" } },
-            { "fsrver.newest", new[] { "FSR 4 (Radeon RX 6000 or newer)", "FSR 4（Radeon RX 6000 及更新）" } },
-            { "fsrver.help", new[] { "FSR 4 needs AMD's driver 26.10.1 or newer.", "FSR 4 需要 AMD 驱动 26.10.1 或更新版本。" } },
-            { "window", new[] { "Window", "窗口" } },
+            { "fsrver.newest", new[] { "FSR 4", "FSR 4" } },
+            { "fsrver.help", new[] { "FSR 4: Radeon RX 6000+, driver 26.10.1+.", "FSR 4：Radeon RX 6000 以上，驱动 26.10.1 以上。" } },
+            { "window", new[] { "Window mode", "窗口模式" } },
             { "window.windowed", new[] { "Window", "窗口模式" } },
             { "window.max", new[] { "Maximized", "最大化" } },
             { "window.borderless", new[] { "Borderless full screen", "无边框全屏" } },
@@ -677,7 +687,7 @@ namespace Gt5Launcher
             { "party.no.full", new[] { "The party is full.", "派对已满。" } },
             { "party.no.lobbyfull", new[] { "The party list is full. Try again later.", "派对列表已满。请稍后再试。" } },
             { "uname", new[] { "Player name", "玩家名称" } },
-            // [tune] Find my best settings (the Detail page's button and its window).
+            // [tune] Find my best settings (the Performance page's button and its window).
             { "tune.button", new[] { "Suggest settings...", "推荐设置..." } },
             { "tune.title", new[] { "Suggest settings", "推荐设置" } },
             { "tune.pc", new[] { "Your PC", "你的电脑" } },
@@ -711,7 +721,7 @@ namespace Gt5Launcher
             { "tune.why.gpu", new[] { "Less graphics card work", "减少显卡负担" } },
             { "tune.why.res", new[] { "Fits your screen and graphics card", "适合你的屏幕和显卡" } },
             { "tune.why.upscale", new[] { "Fewer pixels to draw", "绘制的像素更少" } },
-            { "tune.why.aa", new[] { "Smooth edges at little cost", "以很小代价平滑边缘" } },
+            { "tune.why.aa", new[] { "Smoother edges, little load", "边缘更平滑，负担小" } },
             { "tune.why.aaoff", new[] { "Less graphics card work", "减少显卡负担" } },
             { "tune.why.fg", new[] { "Shows 60 fps from 30", "由 30 fps 显示为 60 fps" } },
             { "tune.why.fgreplay", new[] { "For your high-refresh screen", "用于你的高刷新率屏幕" } },
@@ -722,11 +732,12 @@ namespace Gt5Launcher
             { "tune.why.more", new[] { "Your PC had time to spare", "本机仍有余量" } },
             { "tune.why.cpu.measured", new[] { "The processor was the limit", "处理器是瓶颈" } },
             { "tune.why.gpu.measured", new[] { "The graphics card was the limit", "显卡是瓶颈" } },
-            { "tune.tip.cars", new[] { "Still too slow: fewer cars in a race (Detail page).", "仍然太慢：减少比赛车辆（细节页）。" } },
+            { "tune.tip.cars", new[] { "Still too slow: fewer cars in a race (Performance page).", "仍然太慢：减少比赛车辆（性能页）。" } },
             { "tune.tip.res", new[] { "Still too slow: a lower resolution (Display page).", "仍然太慢：降低分辨率（画面页）。" } },
             { "tune.tip.gpu", new[] { "The game ran on {0}. Windows Settings > Display > Graphics can give gt5.exe the faster card.", "游戏在 {0} 上运行。可在 Windows 设置 > 显示 > 图形中让 gt5.exe 使用更快的显卡。" } },
             { "speed.full", new[] { "60 fps", "60 fps" } },
             { "speed.30", new[] { "30 fps", "30 fps" } },
+            { "speed.mod", new[] { "Unlocked (mod)", "不限（模组）" } },
             { "framegen", new[] { "Frame generation", "帧生成" } },
             { "fgmult", new[] { "Multiplier", "倍数" } },
             { "fg.off", new[] { "Off", "关" } },
@@ -756,11 +767,17 @@ namespace Gt5Launcher
             { "renderer.vk", new[] { "Vulkan (experimental)", "Vulkan（实验性）" } },
             // Under Renderer while Vulkan is chosen: the rows it does nothing with yet are greyed.
             { "renderer.dx12only", new[] { "Greyed settings need DirectX 12.", "灰色的设置需要 DirectX 12。" } },
-            { "camera", new[] { "Camera", "视角" } },
+            // Headings over groups of rows (the rest: settings.toml, `group`). The game's menu has the same (group_name).
+            { "grp.picture", new[] { "Picture", "图像" } },
+            { "grp.smooth", new[] { "Smoothing", "平滑" } },
+            { "grp.cockpit", new[] { "Cockpit", "驾驶舱" } },
+            { "grp.hud", new[] { "HUD", "比赛 HUD" } },
+            { "grp.tele", new[] { "Telemetry and Discord", "遥测和 Discord" } },
+            { "grp.grip", new[] { "Tyre grip", "轮胎抓地力" } },
             { "cockpit.game", new[] { "Original", "原版" } },
             { "cpreset", new[] { "Camera preset", "视角预设" } },
             { "cpreset.custom", new[] { "Custom", "自定义" } },
-            { "cpreset.sim", new[] { "Wheel: narrow and steady", "方向盘：窄而稳" } },
+            { "cpreset.sim", new[] { "Wheel", "方向盘" } },
             { "cpreset.wide", new[] { "Wide", "宽" } },
             { "cpreset.steady", new[] { "Steady", "稳定" } },
             { "cpreset.turns", new[] { "Look into turns", "看向弯内" } },
@@ -769,7 +786,8 @@ namespace Gt5Launcher
             { "ofov", new[] { "Outside FOV", "车外视野" } },
             { "chdist", new[] { "Chase view distance", "追尾视角距离" } },
             { "chhigh", new[] { "Chase view height", "追尾视角高度" } },
-            { "orbit", new[] { "Right stick looks around", "右摇杆环顾" } },
+            { "orbit", new[] { "Free look", "自由环顾" } },
+            { "orbit.help", new[] { "Right stick, any view.", "右摇杆，任何视角。" } },
             { "cfov.wider", new[] { "{0}° wider", "加宽 {0}°" } },
             { "cfov.narrower", new[] { "{0}° narrower", "缩小 {0}°" } },
             { "cseat", new[] { "Seat position", "座椅前后" } },
@@ -784,8 +802,8 @@ namespace Gt5Launcher
             { "clook", new[] { "Look into turns", "转弯时看向弯道" } },
             { "clook.off", new[] { "Off", "关" } },
             // [stdcockpit] GT5_STD_COCKPIT (gt5_carstats.cpp): standard cars with a premium car's cockpit.
-            { "stdcockpit", new[] { "Cockpit for standard cars", "标准车的驾驶舱" } },
-            { "stdcockpit.help", new[] { "Experimental. May not show, or not fit.", "实验性。可能不显示或不合适。" } },
+            { "stdcockpit", new[] { "Standard car cockpits", "标准车驾驶舱" } },
+            { "stdcockpit.help", new[] { "Experimental. May not fit.", "实验性。可能不合适。" } },
             // The game's trophies (TrophiesForm, the Play page's line).
             { "tro.title", new[] { "Trophies", "奖杯" } },
             { "tro.button", new[] { "Trophies...", "奖杯..." } },
@@ -810,8 +828,8 @@ namespace Gt5Launcher
             { "htrack", new[] { "Head tracking", "头部追踪" } },
             { "htrack.help", new[] { "Needs OpenTrack, output \"UDP over network\".", "需要 OpenTrack，输出为 “UDP over network”。" } },
             { "htrack.off", new[] { "Off", "关" } },
-            { "htrack.pc", new[] { "From this PC", "来自本机" } },
-            { "htrack.net", new[] { "From the network too", "也来自网络" } },
+            { "htrack.pc", new[] { "This PC", "本机" } },
+            { "htrack.net", new[] { "This PC and network", "本机和网络" } },
             { "htport", new[] { "Head tracking port", "头部追踪端口" } },
             { "colours", new[] { "Colours", "色彩" } },
             { "collook", new[] { "Colour look", "色彩风格" } },
@@ -825,7 +843,6 @@ namespace Gt5Launcher
             { "lcontrast", new[] { "Contrast", "对比度" } },
             { "lbright", new[] { "Brightness", "亮度" } },
             { "lwarm", new[] { "Warmth", "色温" } },
-            { "inrace", new[] { "In a race", "比赛中" } },
             { "hmeter", new[] { "Speedometer", "车速表" } },
             { "hmeter.dials", new[] { "Round dials", "圆形仪表" } },
             { "hmeter.digital", new[] { "Digital", "数字显示" } },
@@ -932,7 +949,7 @@ namespace Gt5Launcher
             { "symbols.xbox", new[] { "Xbox", "Xbox" } },
             { "symbols.keys", new[] { "Keyboard", "键盘" } },
             { "symbols.auto", new[] { "Auto", "自动" } },
-            { "padbg", new[] { "Controller works in background", "后台时手柄仍有效" } },
+            { "padbg", new[] { "Controller in background", "后台使用手柄" } },
             { "clip", new[] { "Keep mouse in window", "鼠标限制在窗口内" } },
             { "curhide", new[] { "Hide mouse pointer after", "隐藏鼠标指针" } },
             { "curhide.help", new[] { "0: never.", "0：从不。" } },
@@ -955,7 +972,7 @@ namespace Gt5Launcher
             { "tilt.help", new[] { "DualSense and DualShock 4.", "DualSense 和 DualShock 4。" } },
             { "tiltangle", new[] { "Tilt for full lock", "满舵所需倾斜角度" } },
             { "rumpct", new[] { "Vibration strength", "振动强度" } },
-            { "rumboth", new[] { "Vibrate both sides", "两侧都振动" } },
+            { "rumboth", new[] { "Vibration on both sides", "两侧振动" } },
             { "dstrig", new[] { "DualSense trigger resistance", "DualSense 扳机阻力" } },
             { "dstrig.light", new[] { "Light", "轻" } },
             { "dstrig.strong", new[] { "Strong", "强" } },
@@ -1201,9 +1218,9 @@ namespace Gt5Launcher
             { "wmodel.g27", new[] { "Logitech G27 (clutch, H-shifter)", "Logitech G27（离合、H 挡）" } },
             { "wmodel.dfgt", new[] { "Driving Force GT (+, -, dial)", "Driving Force GT（+、-、旋钮）" } },
             // [grip] tyre grip in local races
-            { "gripc", new[] { "Comfort tyre grip", "舒适胎抓地力" } },
-            { "grips", new[] { "Sports tyre grip", "运动胎抓地力" } },
-            { "gripr", new[] { "Racing tyre grip", "竞速胎抓地力" } },
+            { "gripc", new[] { "Comfort tyres", "舒适胎" } },
+            { "grips", new[] { "Sports tyres", "运动胎" } },
+            { "gripr", new[] { "Racing tyres", "竞速胎" } },
             { "grip.help", new[] { "AI cars too. Not in trials or online.", "对电脑车也有效。计时赛和在线时无效。" } },
             // Game
             { "lang", new[] { "Game language", "游戏语言" } },
@@ -1253,7 +1270,7 @@ namespace Gt5Launcher
             { "mods.share.done", new[] { "Saved {0}.", "已保存 {0}。" } },
             { "mods.share.fail", new[] { "Couldn't save the mod: {0}", "无法保存模组：{0}" } },
             // The mods' order (GT5\mods\order.txt, top first) and what two mods both change (mod_tool.py status "conflicts").
-            { "mods.order.help", new[] { "Same change in two mods: the higher one wins.", "两个模组更改相同内容时：靠上的生效。" } },
+            { "mods.order.help", new[] { "Same change twice: the higher mod wins.", "更改重复时：靠上的模组生效。" } },
             { "mods.up", new[] { "Move up", "上移" } },
             { "mods.down", new[] { "Move down", "下移" } },
             { "mods.cf.note", new[] { "{0} also changes {1}: {2} wins.", "{0} 也更改{1}：{2}生效。" } },
@@ -1328,7 +1345,7 @@ namespace Gt5Launcher
             { "mp.delete", new[] { "Delete", "删除" } },
             { "mp.name", new[] { "Name:", "名称：" } },
             { "mp.save", new[] { "Save current mods", "保存当前模组" } },
-            { "mp.help", new[] { "Use turns on the profile's mods and all others off.", "“使用”会开启该配置的模组并关闭其他模组。" } },
+            { "mp.help", new[] { "Use: only the profile's mods stay on.", "“使用”：仅开启该配置的模组。" } },
             { "mp.n", new[] { "{0} mods", "{0} 个模组" } },
             { "mp.missing", new[] { "{0} missing", "缺少 {0} 个" } },
             { "mp.now", new[] { "(on)", "（已开启）" } },
@@ -1459,7 +1476,7 @@ namespace Gt5Launcher
             { "col.k1000.done", new[] { "Enough for the 1,000-car trophy.", "已达到 1000 辆车奖杯的数量。" } },
             { "col.known", new[] { "Listed: {0}. You have {1} ({2} %).", "已列出：{0}。你有 {1}（{2} %）。" } },
             { "col.nolist", new[] { "Some cars can't be matched yet: tick the box and start the game once.", "部分车辆尚无法匹配：请勾选并启动一次游戏。" } },
-            { "col.listbox", new[] { "Write the game's car list at the next start", "下次启动时写出游戏的车辆列表" } },
+            { "col.listbox", new[] { "Car list at the next start", "下次启动时写入车辆列表" } },
             { "col.listold", new[] { "{0} cars are missing from the list: delete GT5\\mods\\car_codes.txt, tick the box and start the game once.", "列表缺少 {0} 辆车：删除 GT5\\mods\\car_codes.txt，勾选并启动一次游戏。" } },
             { "col.premium", new[] { "On 1.00 the list has only premium cars; your standard cars are counted.", "1.00 的列表只有高级车；你的标准车也计入。" } },
             { "col.lot2xx", new[] { "Used car days on 2.xx are calculated, not checked.", "2.xx 的二手车日期为计算值，未经核对。" } },
@@ -1683,7 +1700,7 @@ namespace Gt5Launcher
             { "rm.tyres", new[] { "Softest tyres", "最软轮胎" } },
             { "rm.any", new[] { "Any", "不限" } },
             { "rm.drive", new[] { "Drive", "驱动方式" } },
-            { "rm.rules.help", new[] { "For your car. 0: no limit. PP needs game 2.00 or later.", "针对你的车辆。0：不限。PP 需要游戏 2.00 或更高版本。" } },
+            { "rm.rules.help", new[] { "Your car. 0: no limit. PP: game 2.00+.", "你的车辆。0：不限。PP：游戏 2.00 以上。" } },
             { "rm.place", new[] { "Replaces", "替换" } },
             { "rm.placeline", new[] { "Place {0}, level {1}: {2}", "位置 {0}，等级 {1}：{2}" } },
             { "rm.champ", new[] { "championship", "锦标赛" } },
@@ -1766,21 +1783,21 @@ namespace Gt5Launcher
             { "ev.catch", new[] { "Catch-up", "追赶" } },
             { "ev.opp.help", new[] { "Skill: most events have 100. Catch-up 0: none.", "水平：多数赛事为 100。追赶 0：无。" } },
             { "car.shuf", new[] { "Shuffle career", "打乱生涯" } },
-            { "car.shuf.help", new[] { "Swaps A-Spec and B-Spec events. Same number, same order.", "互换 A-Spec 和 B-Spec 赛事。编号相同则顺序相同。" } },
+            { "car.shuf.help", new[] { "A-Spec and B-Spec events. Same number, same order.", "A-Spec 和 B-Spec 赛事。编号相同则顺序相同。" } },
             { "car.seed", new[] { "Number", "数字" } },
             { "car.shuf.cars", new[] { "Prize cars too", "包括奖励车" } },
             { "car.shuf.go", new[] { "Shuffle", "打乱" } },
             { "car.shuf.done", new[] { "Saved as the mod shuffled-career.", "已保存为模组 shuffled-career。" } },
             { "car.shuf.done.cars", new[] { "Saved as the mod shuffled-career, prize cars too. The old save is in {0}.", "已保存为模组 shuffled-career，包括奖励车。旧存档在 {0}。" } },
             { "car.ngp", new[] { "New Game+", "新游戏+" } },
-            { "car.ngp.help", new[] { "All events back to not done. Garage, gifts and credits stay.", "所有赛事恢复为未完成。车库、礼物和积分保留。" } },
+            { "car.ngp.help", new[] { "Resets all events. Garage, gifts, credits stay.", "重置所有赛事。车库、礼物和积分保留。" } },
             { "car.ngp.lic", new[] { "Licences too", "驾照也重置" } },
             { "car.ngp.lv", new[] { "Levels back to 0", "等级归零" } },
             { "car.ngp.go", new[] { "Start New Game+...", "开始 New Game+..." } },
             { "car.ngp.ask", new[] { "Set every event back to not done? Garage, gifts and credits stay. The save is backed up first.", "把所有赛事恢复为未完成？车库、礼物和积分保留。会先备份存档。" } },
             { "car.horn", new[] { "Horn (1-278)", "喇叭（1-278）" } },
             { "car.horn.go", new[] { "Add to Gifts", "加入 Gifts" } },
-            { "car.horn.help", new[] { "In GT Mode, pick it in Gifts to fit it.", "在 GT Mode 的 Gifts 中选择即可安装。" } },
+            { "car.horn.help", new[] { "Fit it in GT Mode > Gifts.", "在 GT Mode > Gifts 中安装。" } },
             { "car.horn.bad", new[] { "The horn is a number from 1 to 278.", "喇叭编号为 1 到 278。" } },
             { "cs.title", new[] { "Car stats", "车辆参数" } },
             { "cs.intro", new[] { "300 = set, x1.5 = multiply, +20 = add. Empty: original. Car *: all others.\nOnline, your name ends in -mod.", "300 = 设定，x1.5 = 相乘，+20 = 相加。留空：原值。车辆 *：其他所有车辆。\n在线时名字以 -mod 结尾。" } },
@@ -1844,6 +1861,12 @@ namespace Gt5Launcher
             { "dcam.on", new[] { "Debug Cam add-on on.", "Debug Cam 附加组件已开启。" } },
             { "dcam.off", new[] { "Debug Cam add-on off.", "Debug Cam 附加组件已关闭。" } },
             { "dcam.fail", new[] { "Debug Cam add-on not changed. See the log.", "Debug Cam 附加组件未更改。请查看日志。" } },
+            // An add-on's change or a mod's install that was cut short, put right before Play (FinishModChange).
+            { "fix.addon.title", new[] { "Finishing the add-on change", "正在完成附加组件的更改" } },
+            { "fix.addon.done", new[] { "The add-on is off: its change was cut short. Turn it on again on the Mods page.", "附加组件已关闭：上次更改中断。可在模组页重新开启。" } },
+            { "fix.mod.title", new[] { "Removing a half-installed mod", "正在移除未装完的模组" } },
+            { "fix.mod.done", new[] { "The mod is out: it was only half installed. Install it again on the Mods page.", "模组已移除：它未装完。请在模组页重新安装。" } },
+            { "fix.again", new[] { "Install the GT5 Master Mod again.", "请重新安装 GT5 Master Mod。" } },
             // Lunard's GT5 Sound mod (install_mod.ps1 with its zip, then -Addon GT5_Sound_mod): a tick once it is here, else two buttons.
             { "mods.gsm", new[] { "GT5 Sound mod", "GT5 Sound mod" } },
             { "mods.gsm.get", new[] { "Get it (3.1 GB)...", "获取（3.1 GB）..." } },
@@ -2046,7 +2069,7 @@ namespace Gt5Launcher
             { "tex.f.there", new[] { "A pack with that name exists. Remove it first.", "已有同名贴图包。请先移除。" } },
             // [wtex] HD packs made on this PC, liveries, theme packs (the Mods page, AddHdPackRows)
             { "hdp.head", new[] { "HD pack from your textures", "由你的贴图制作 HD 包" } },
-            { "hdp.help", new[] { "From saved textures. For this PC only: never share it.", "由已保存的贴图制作。仅供本机：请勿分享。" } },
+            { "hdp.help", new[] { "From saved textures. This PC only: don't share.", "由已保存的贴图制作。仅供本机：请勿分享。" } },
             { "hdp.est.none", new[] { "No textures saved.", "没有已保存的贴图。" } },
             { "hdp.est", new[] { "{0} textures. x2: {1} on disk, up to {2} video memory. x4: {3} and {4}. Free: {5}.", "{0} 个贴图。x2：磁盘 {1}，显存至多 {2}。x4：{3} 和 {4}。可用：{5}。" } },
             { "hdp.only", new[] { "Textures", "贴图" } },
@@ -2072,7 +2095,7 @@ namespace Gt5Launcher
             { "hdp.make2", new[] { "Make HD pack x2", "制作 HD 包 x2" } },
             { "hdp.make4", new[] { "Make HD pack x4", "制作 HD 包 x4" } },
             { "hdp.remove", new[] { "Remove HD packs", "移除 HD 包" } },
-            { "hdp.make.help", new[] { "Can take a while. Cancelled, it continues next time.", "可能需要较长时间。取消后下次会继续。" } },
+            { "hdp.make.help", new[] { "Cancelled, it continues next time.", "取消后下次继续。" } },
             { "hdp.title2", new[] { "Making an HD pack x2", "正在制作高清纹理包 x2" } },
             { "hdp.title4", new[] { "Making an HD pack x4", "正在制作高清纹理包 x4" } },
             { "hdp.rtitle", new[] { "Removing the HD packs", "正在移除高清纹理包" } },
@@ -2083,7 +2106,7 @@ namespace Gt5Launcher
             { "hdp.smooth", new[] { "Load big textures gradually", "逐步加载大贴图" } },
             { "hdp.smooth.help", new[] { "DirectX 12 only.", "仅 DirectX 12。" } },
             { "hdp.liv.head", new[] { "Liveries", "涂装" } },
-            { "hdp.liv.help", new[] { "New livery uses textures saved in the last 15 minutes.", "新涂装使用最近 15 分钟内保存的贴图。" } },
+            { "hdp.liv.help", new[] { "Uses textures saved in the last 15 minutes.", "使用最近 15 分钟内保存的贴图。" } },
             { "hdp.liv.new", new[] { "New livery", "新建涂装" } },
             { "hdp.liv.make", new[] { "Make liveries", "生成涂装" } },
             { "hdp.liv.folder", new[] { "Open liveries folder", "打开涂装文件夹" } },
@@ -2139,7 +2162,7 @@ namespace Gt5Launcher
             { "speakers", new[] { "Speakers", "扬声器" } },
             { "speakers.stereo", new[] { "Stereo", "立体声" } },
             { "mymusic", new[] { "My own music", "我自己的音乐" } },
-            { "mymusic.help", new[] { "Also pick it in the game: Options > Sound.", "也需在游戏内选择：Options > Sound。" } },
+            { "mymusic.help", new[] { "Then in the game: Options > Sound.", "然后在游戏内：Options > Sound。" } },
             { "musicdir", new[] { "Music folder", "音乐文件夹" } },
             { "musicdir.help", new[] { "Empty: GT5\\music.", "留空：GT5\\music。" } },
             { "musicmenu", new[] { "Menu folder", "菜单文件夹" } },
@@ -2497,20 +2520,10 @@ namespace Gt5Launcher
             { "help.about", new[] { "Unofficial. Needs your own copy of Gran Turismo 5.", "非官方。需要你自己的 Gran Turismo 5。" } },
             { "on", new[] { "On", "开" } },
             // [wlook] job wlook's rows (17 Dec): LauncherForm's Wlook* methods at the end of this file.
-            { "shadowreach", new[] { "Sun shadow range", "阳光阴影范围" } },
-            { "reach.sharp", new[] { "Short (sharper)", "短（更清晰）" } },
-            { "reach.long", new[] { "Long", "长" } },
-            { "reach.longer2", new[] { "Very long", "很长" } },
-            { "trackshadows", new[] { "Scenery shadows on the track", "场景阴影投到赛道" } },
             { "sunglare", new[] { "Sun glare", "阳光眩光" } },
             { "glare.75", new[] { "Low", "低" } },
             { "glare.50", new[] { "Very low", "很低" } },
             { "glare.25", new[] { "Faint", "微弱" } },
-            { "shadowfade", new[] { "Car shadow fade", "车辆阴影淡出" } },
-            { "shadowfade.help", new[] { "Only with Car shadows or Car shadow distance set.", "仅在设置了车辆阴影或其距离时有效。" } },
-            { "fade.once", new[] { "Off", "关" } },
-            { "fade.shrink", new[] { "Shrink", "缩小" } },
-            { "fade.lighter", new[] { "Fade (DirectX 12)", "淡出（DirectX 12）" } },
             { "collook.film", new[] { "Film", "胶片" } },
             { "collook.dramatic", new[] { "Dramatic", "浓烈" } },
             { "collook.faded", new[] { "Faded", "褪色" } },
@@ -2522,8 +2535,8 @@ namespace Gt5Launcher
             { "lvl.light", new[] { "Light", "轻" } },
             { "lvl.medium", new[] { "Medium", "中" } },
             { "lvl.strong", new[] { "Strong", "强" } },
-            { "llut", new[] { "Colour table (.cube)", "颜色表（.cube）" } },
-            { "llut.help", new[] { "From GT5\\looks.", "来自 GT5\\looks。" } },
+            { "llut", new[] { "Colour table", "颜色表" } },
+            { "llut.help", new[] { ".cube files in GT5\\looks.", "GT5\\looks 中的 .cube 文件。" } },
             { "llut.none", new[] { "None", "无" } },
             { "llutmix", new[] { "Colour table strength", "颜色表强度" } },
             { "llutmix.all", new[] { "100 %", "100 %" } },
@@ -2668,19 +2681,22 @@ namespace Gt5Launcher
             new[] { "GT5_LOOK", "" }, new[] { "GT5_LOOK_COLOUR", "" }, new[] { "GT5_LOOK_CONTRAST", "" }, new[] { "GT5_LOOK_BRIGHT", "" }, new[] { "GT5_LOOK_WARM", "" }, new[] { "GT5_LOOK_PIXELS", "" },
             new[] { "GT5_MUSIC", "" }, new[] { "GT5_MUSIC_DIR", "" }, new[] { "GT5_MUSIC_SHUFFLE", "" }, new[] { "GT5_MUSIC_MENU_DIR", "" }, new[] { "GT5_MUSIC_RACE_DIR", "" }, new[] { "GT5_MUSIC_SLIDESHOW_DIR", "" }, new[] { "GT5_MUSIC_PRERACE_DIR", "" }, new[] { "GT5_MUSIC_POSTRACE_DIR", "" }, new[] { "GT5_MUSIC_FINISH_DIR", "" }, new[] { "GT5_MUSIC_DEALER_DIR", "" }, new[] { "GT5_MUSIC_DEALER_KEEP", "" }, new[] { "GT5_MUSIC_USEDCAR_DIR", "" }, new[] { "GT5_MUSIC_USEDCAR_KEEP", "" }, new[] { "GT5_MUSIC_GTAUTO_DIR", "" }, new[] { "GT5_MUSIC_GTAUTO_KEEP", "" }, new[] { "GT5_MUSIC_TUNING_DIR", "" }, new[] { "GT5_MUSIC_TUNING_KEEP", "" }, new[] { "GT5_MUSIC_REWARD_DIR", "" }, new[] { "GT5_MUSIC_REWARD_KEEP", "" }, new[] { "GT5_PHOTO_DIR", "" }, new[] { "GT5_PHOTO_CROP", "" }, new[] { "GT5_PHOTO_BORDER", "" }, new[] { "GT5_PHOTO_CAPTION", "" }, new[] { "GT5_CAMERA_PATH", "" }, new[] { "GT5_UPDATE_NEWS", "" },
             new[] { "GT5_UNIT_POWER", "" }, new[] { "GT5_UNIT_TORQUE", "" }, new[] { "GT5_HUD_METER", "" }, new[] { "GT5_HUD_WIDE", "" }, new[] { "GT5_HUD_INPUTS", "" }, new[] { "GT5_HUD_DELTA", "" }, new[] { "GT5_HUD_RADAR", "" }, new[] { "GT5_HUD_RADAR_RANGE", "" }, new[] { "GT5_HUD_RADAR_POS", "" }, new[] { "GT5_HUD_RADAR_SIZE", "" }, new[] { "GT5_HUD_RADAR_STYLE", "" }, new[] { "GT5_HUD_RADAR_X", "" }, new[] { "GT5_HUD_RADAR_Y", "" }, new[] { "GT5_TELEMETRY", "" }, new[] { "GT5_TELEMETRY_ADDR", "" }, new[] { "GT5_LAP_POST", "" },
-            // [wlook] the look's new parts, sun glare and shadow reach, the car shadows' fade, the drift display; [track]
+            // [wlook] the look's new parts, sun glare, the drift display
             new[] { "GT5_LOOK_GRAIN", "" }, new[] { "GT5_LOOK_VIGNETTE", "" }, new[] { "GT5_LOOK_SHARPEN", "" }, new[] { "GT5_LOOK_LUT", "" }, new[] { "GT5_LOOK_LUT_MIX", "" }, new[] { "GT5_LOOK_FILE", "" },
-            new[] { "PS3_SUN_GLARE", "" }, new[] { "PS3_SHADOW_REACH", "" }, new[] { "PS3_TRACK_SHADOWS", "" }, new[] { "PS3_CAR_SHADOW_FADE", "" }, new[] { "GT5_HUD_DRIFT", "" },
+            new[] { "PS3_SUN_GLARE", "" }, new[] { "GT5_HUD_DRIFT", "" },
             new[] { "PS3_OUTSIDE_FOV", "" }, new[] { "PS3_CHASE_DIST", "" }, new[] { "PS3_CHASE_HEIGHT", "" }, new[] { "GT5_ORBIT_CAM", "" }, new[] { "PS3_USER_NAME", "" }, new[] { "GT5_DISCORD_APP", "" },
-            // The Detail page (BuildDetailPage): for slow PCs. "" = the game's own.
-            // <settings-gen launcher-keys detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
-            new[] { "GT5_DETAIL", "" }, new[] { "GT5_AUTO_DETAIL", "" }, new[] { "PS3_RACE_CARS", "" }, new[] { "GT5_COOL", "" }, new[] { "GT5_BSPEC_LIGHT", "" }, new[] { "GT5_MENU_FPS", "" },
-            new[] { "GT5_BACKGROUND", "" }, new[] { "PS3_CAR_DETAIL", "" }, new[] { "PS3_WORLD_DETAIL", "" }, new[] { "PS3_DETAIL_DIST", "" }, new[] { "PS3_SHADOW_DIST", "" }, new[] { "PS3_SHADOW_CASCADES", "" },
-            new[] { "PS3_LIGHT_SHADOWS", "" }, new[] { "PS3_SHADOW_RATE", "" }, new[] { "PS3_SHADOW_FAR_RATE", "" }, new[] { "PS3_ENVMAP_RATE", "" }, new[] { "PS3_WORLD_ROUGHEST", "" }, new[] { "PS3_NO_MIRROR", "" },
-            new[] { "PS3_NO_CROWD", "" }, new[] { "PS3_NO_WINDOW_FX", "" }, new[] { "PS3_NO_INTERIOR", "" }, new[] { "PS3_CAR_NO_SHADOW", "" }, new[] { "PS3_CAR_SHADOW_NEAR", "" }, new[] { "PS3_CAR_SHADOW_DIST", "" },
-            new[] { "PS3_CAR_SHADOW_ROUGH", "" }, new[] { "PS3_CAR_NO_REFLECT", "" }, new[] { "LD_TEX_DETAIL", "" }, new[] { "LD_TEX_FILTER", "" }, new[] { "GT5_HEAVY_TRACKS", "" }, new[] { "PS3_DRAW_DIST", "" },
-            new[] { "LD_ANISO", "" },
-            // </settings-gen launcher-keys detail>
+            // The Performance page (BuildPerformancePage) and the texture rows on Display. "" = the game's own.
+            // <settings-gen launcher-keys performance> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
+            new[] { "GT5_DETAIL", "" }, new[] { "GT5_AUTO_DETAIL", "" }, new[] { "PS3_RACE_CARS", "" }, new[] { "GT5_COOL", "" }, new[] { "PS3_SHADOW_DIST", "" }, new[] { "PS3_SHADOW_REACH", "" },
+            new[] { "PS3_SHADOW_CASCADES", "" }, new[] { "PS3_TRACK_SHADOWS", "" }, new[] { "PS3_LIGHT_SHADOWS", "" }, new[] { "PS3_SHADOW_RATE", "" }, new[] { "PS3_SHADOW_FAR_RATE", "" }, new[] { "PS3_CAR_SHADOW_NEAR", "" },
+            new[] { "PS3_CAR_SHADOW_DIST", "" }, new[] { "PS3_CAR_SHADOW_FADE", "" }, new[] { "PS3_CAR_SHADOW_ROUGH", "" }, new[] { "PS3_CAR_NO_SHADOW", "" }, new[] { "PS3_ENVMAP_RATE", "" }, new[] { "PS3_CAR_NO_REFLECT", "" },
+            new[] { "PS3_CAR_DETAIL", "" }, new[] { "PS3_NO_INTERIOR", "" }, new[] { "PS3_NO_MIRROR", "" }, new[] { "PS3_NO_WINDOW_FX", "" }, new[] { "PS3_WORLD_DETAIL", "" }, new[] { "PS3_DETAIL_DIST", "" },
+            new[] { "PS3_DRAW_DIST", "" }, new[] { "PS3_WORLD_ROUGHEST", "" }, new[] { "PS3_NO_CROWD", "" }, new[] { "GT5_HEAVY_TRACKS", "" }, new[] { "GT5_MENU_FPS", "" }, new[] { "GT5_BACKGROUND", "" },
+            new[] { "GT5_BSPEC_LIGHT", "" },
+            // </settings-gen launcher-keys performance>
+            // <settings-gen launcher-keys display> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
+            new[] { "LD_TEX_DETAIL", "" }, new[] { "LD_TEX_FILTER", "" }, new[] { "LD_ANISO", "" },
+            // </settings-gen launcher-keys display>
             // LAN play (BuildLanPage; play.bat turns them into the game's network settings).
             new[] { "GT5_LAN", "" }, new[] { "GT5_LAN_IP", "" }, new[] { "GT5_LAN_PEERS", "" }, new[] { "GT5_LAN_ID", "" }, new[] { "GT5_LAN_PASSWORD", "" },
         };
@@ -5829,7 +5845,7 @@ namespace Gt5Launcher
     // A page shows what most people change; BeginMore ... EndMore put the rest under one switch at its end. Closed, all of
     // it is hidden and takes no room. Which pages have it open is remembered (GT5_LAUNCHER_MORE: their names with commas;
     // nothing = all closed), and the switch says how many of its rows are not at their default. The search finds the rows
-    // in a closed one too, and opens it (SofaGoTo). The Detail page's two calls are made by settings_gen.py.
+    // in a closed one too, and opens it (SofaGoTo). The Performance page's two calls are made by settings_gen.py.
     partial class LauncherForm
     {
         class MoreBox
@@ -5871,7 +5887,14 @@ namespace Gt5Launcher
             refreshers.Add(delegate { MoreText(m); });
             return y;
         }
-        List<string> MoreList() { return new List<string>(S.Get("GT5_LAUNCHER_MORE").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)); }
+        // ("detail": the Performance page's name before 22 Dec.)
+        List<string> MoreList()
+        {
+            var l = new List<string>(S.Get("GT5_LAUNCHER_MORE").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+            int i = l.IndexOf("detail");
+            if (i >= 0) l[i] = "performance";
+            return l;
+        }
         void MoreOpen(MoreBox m, bool open)
         {
             m.Open = open;
@@ -10908,6 +10931,7 @@ namespace Gt5Launcher
         static readonly Regex GitSize = new Regex(@",\s*([\d.]+)\s*(KiB|MiB|GiB)");
         static readonly Regex NinjaLine = new Regex(@"^\[(\d+)/(\d+)\]");
         static readonly Regex BytesLine = new Regex(@"([\d.]+)\s*(MB|MiB)\s*(?:of|/)\s*([\d.]+)\s*(MB|MiB)", RegexOptions.IgnoreCase);
+        static readonly Regex FilesLine = new Regex(@"^(\d{1,7}) of (\d{1,7}) files$");    // install_mod.ps1
         static readonly Regex AddProgress = new Regex(@"^GT5_ADD (\w+) (\d+|-) ?(.*)$");
         bool addFmt;       // the script prints GT5_ADD lines: they lead the bar
         string addEnd;     // the words of its last "fail" or "skip" line
@@ -11252,6 +11276,12 @@ namespace Gt5Launcher
                     pct = Math.Min(100, a * 100 / b);
                     figure = string.Format(CultureInfo.InvariantCulture, "{0:0} MB", a);
                 }
+                return;
+            }
+            m = FilesLine.Match(t);
+            if (m.Success)
+            {
+                pct = Math.Min(100, 100.0 * int.Parse(m.Groups[1].Value) / Math.Max(1, int.Parse(m.Groups[2].Value)));
                 return;
             }
             if (t.StartsWith("== ")) { Phase(PhaseOf(t.Substring(3))); return; }
@@ -11661,9 +11691,6 @@ namespace Gt5Launcher
                                                  "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX", "GT5_LOOK_FILE",
                                                  // [hunt] framed copies: of Photo Mode's photos and F8 screenshots, both DirectX 12 only
                                                  "GT5_PHOTO_CROP", "GT5_PHOTO_BORDER", "GT5_PHOTO_CAPTION" };
-        // New shaders (LD_SHADERS) when not chosen ("" = this): false = wait for them, true = build in the background.
-        // The game has the same constant (gt5_settings.h, GT5_SHADERS_BG_DEFAULT): flip both together.
-        static readonly bool ShadersBgDefault = true;
         // The smallest window (its inside): the widest page row (the add-on rows, 700) beside the page list, and
         // room for a few rows above Play.
         const int MinClientW = 960, MinClientH = 540;
@@ -12000,11 +12027,11 @@ namespace Gt5Launcher
             var nav = new Panel { Dock = DockStyle.Left, Width = 180, BackColor = Look.Nav, Padding = new Padding(0, 8, 0, 0) };
             // Online parties only when ticked on the LAN page (GT5_PARTIES), or while this PC is in a party.
             bool parties = S.Get("GT5_PARTIES") == "1" || File.Exists(PartyFile("link_session.json"));
-            string[] names = parties ? new[] { "nav.play", "nav.display", "nav.detail", "nav.controls", "nav.game", "nav.mods", "nav.lan", "nav.party", "nav.updates", "nav.help" }
-                                     : new[] { "nav.play", "nav.display", "nav.detail", "nav.controls", "nav.game", "nav.mods", "nav.lan", "nav.updates", "nav.help" };
+            string[] names = parties ? new[] { "nav.play", "nav.display", "nav.performance", "nav.camera", "nav.controls", "nav.game", "nav.mods", "nav.lan", "nav.party", "nav.updates", "nav.help" }
+                                     : new[] { "nav.play", "nav.display", "nav.performance", "nav.camera", "nav.controls", "nav.game", "nav.mods", "nav.lan", "nav.updates", "nav.help" };
             int y = 10;
-            // Ten pages (with Online parties) are one more than the list's height holds at the usual size.
-            int pitch = names.Length > 9 ? 41 : 46;
+            // Ten pages, eleven with Online parties: as tall as the list's height holds at the usual size (SofaLayoutNav: any size).
+            int pitch = Math.Min(46, 408 / names.Length);
             foreach (var n in names)
             {
                 var b = new FlatButton("   " + T.Get(n), Look.Nav, Look.NavHot) { TextAlign = ContentAlignment.MiddleLeft, Font = Look.F(11f, FontStyle.Regular), Size = new Size(180, pitch - 2), Location = new Point(0, y) };
@@ -12026,7 +12053,8 @@ namespace Gt5Launcher
 
             addons = Addons();
             pages["nav.display"] = BuildDisplayPage();
-            pages["nav.detail"] = BuildDetailPage();
+            pages["nav.performance"] = BuildPerformancePage();
+            pages["nav.camera"] = BuildCameraPage();
             pages["nav.controls"] = BuildControlsPage();
             pages["nav.game"] = BuildGamePage();
             pages["nav.mods"] = BuildModsPage();
@@ -12225,7 +12253,7 @@ namespace Gt5Launcher
                         return w != "" && !w.Equals("windowed", StringComparison.OrdinalIgnoreCase);
                     }
                 case "PS3_MOUSE_STEER_SENS": case "PS3_MOUSE_STEER_CENTER": return !IsOn(S.Get("PS3_MOUSE_STEER"));
-                case "GT5_GRIP_COMFORT": case "GT5_GRIP_SPORTS": case "GT5_GRIP_RACING": return S.Get("GT5_GHOSTS") == "1" || S.Get("GT5_LAN") == "1";   // [grip]
+                case "grip.head": case "GT5_GRIP_COMFORT": case "GT5_GRIP_SPORTS": case "GT5_GRIP_RACING": return S.Get("GT5_GHOSTS") == "1" || S.Get("GT5_LAN") == "1";   // [grip]
                 // [radar] Its style, range, place and size with the radar off; the own place's two numbers without "Own place"
                 // (or both set by hand: the game places it by them then too).
                 case "GT5_HUD_RADAR_RANGE": case "GT5_HUD_RADAR_POS": case "GT5_HUD_RADAR_SIZE": case "GT5_HUD_RADAR_STYLE": return S.Get("GT5_HUD_RADAR").Trim() == "";
@@ -12417,6 +12445,7 @@ namespace Gt5Launcher
                                     DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22 };
             cb.DrawItem += DrawDarkItem;
             WheelScrollsPage(cb);
+            if (key == "GT5_SPEED" && FpsUnlocked()) choices[0].Label = T.Get("speed.mod");
             foreach (var c in choices) cb.Items.Add(c);
             var prev = new[] { SelectValue(cb, key, S.Get(key)) };
             cb.SelectedIndex = prev[0];
@@ -12735,6 +12764,7 @@ namespace Gt5Launcher
         {
             var p = NewPage(); int y = 0;
             y = AddPageHead(p, "nav.display", "docs/SETTINGS.md", y);
+            y = AddSubHeading(p, T.Get("grp.picture"), y);
             // The renderers this gt5.exe has: Vulkan is built in by setup and updates (build\SDL2.dll says so); a game
             // built without it (its libraries couldn't be had) lists DirectX 12 alone until the next update adds it.
             if (VulkanBuilt())
@@ -12751,11 +12781,22 @@ namespace Gt5Launcher
                 p.Controls.Add(new Label { Text = T.Get("renderer.dx12"), AutoSize = true, Location = new Point(256, y + 4), ForeColor = Look.Text });
                 y += 40;
             }
-            // The rows in the game's order (its Display page; Frame rate, from its Performance page, sits right above
-            // Frame generation, which can fill 30 back up to 60). One Resolution:
-            // the renderer scales the game's video mode (1080p unless Game's video mode, below, says 720p) to it.
+            // The rows in the order of the game's Display page. One Resolution: the renderer scales the game's video mode (1080p unless Game's video mode, below, says 720p) to it.
             y = AddCombo(p, "res", null, "LD_RES_TARGET", new[] { new Choice("240", "240p"), new Choice("360", "360p"), new Choice("480", "480p"), new Choice("540", "540p"),
                 new Choice("720", "720p"), new Choice("", "1080p"), new Choice("1440", "1440p"), new Choice("2160", "4K"), new Choice("2880", "5K") }, y);
+            // Frame rate: 30 fps is the game's own 30 frames a second, at real speed (its half rate: the game's menu,
+            // Display page; libs\video\rsx_frame_rate.c). Frame generation fills it back up to 60 on both renderers
+            // (LD_FRAMEGEN_FILL).
+            y = AddCombo(p, "speed", null, "GT5_SPEED", new[] { new Choice("", T.Get("speed.full")), new Choice("30", T.Get("speed.30")) }, y);
+            // Vertical sync, as the game's menu has it (LD_PRESENT_SYNC: on unless 0). Off lets a G-Sync / FreeSync
+            // screen follow uneven frames (it tears on a fixed-refresh one).
+            y = AddCombo(p, "vsync", null, "LD_PRESENT_SYNC", new[] { new Choice("", T.Get("vsync.on")), new Choice("0", T.Get("vsync.off")) }, y);
+            y = AddCombo(p, "window", null, "GT5_LAUNCH_WINDOW", new[] { new Choice("windowed", T.Get("window.windowed")), new Choice("max", T.Get("window.max")), new Choice("borderless", T.Get("window.borderless")) }, y);
+            y = AddCombo(p, "size", null, "PS3_WINDOW_SIZE", WindowSizes(), y);
+            y = AddCombo(p, "shape", null, "PS3_ASPECT", new[] { new Choice("auto", T.Get("shape.auto")), new Choice("16:9", "16:9"), new Choice("21:9", "21:9"), new Choice("32:9", "32:9") }, y);
+            // [mon] (#89) The monitor the game opens on (libs\video\display_aspect.c, PS3_MONITOR: the n of \\.\DISPLAYn).
+            y = AddCombo(p, "monitor", null, "PS3_MONITOR", MonitorChoices(), y);
+            y = AddSubHeading(p, T.Get("grp.smooth"), y + 8);
             // Anti-aliasing: the game's own SMAA on any PC, NVIDIA DLSS on a PC with an NVIDIA RTX card, AMD FSR on any
             // (all DirectX 12). It never asks: without its add-on a mode is greyed; the row under it adds DLSS, the
             // Generator row's adds FSR. (The game's FXAA and MSAA entries can't be picked anywhere yet.)
@@ -12778,13 +12819,7 @@ namespace Gt5Launcher
             // Under an FSR choice: the upscaler pinned here (3.1), or the newest AMD's file offers for the card (FSR 4 on
             // a Radeon RX 6000, 7000 or 9000; GT5\src\upscale\upscale_fsr.cpp, mas yuusa, 13 Dec).
             if (fsr != null) y = AddCombo(p, "fsrver", "fsrver.help", "GT5_FSR_UP_VERSION", new[] { new Choice("", "FSR 3.1"), new Choice("auto", T.Get("fsrver.newest")) }, y);
-            // Shadows: DirectX 12 draws the sun's shadow map at 2x (High, the default) or 4x with soft edges.
-            y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")), new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);
             p.VisibleChanged += delegate { if (p.Visible) RefreshAddons(); };
-            // Frame rate: 30 fps is the game's own 30 frames a second, at real speed (its half rate: the game's menu,
-            // Performance page; libs\video\rsx_frame_rate.c). Right above Frame generation, which fills it back up to
-            // 60 on both renderers (LD_FRAMEGEN_FILL).
-            y = AddCombo(p, "speed", null, "GT5_SPEED", new[] { new Choice("", T.Get("speed.full")), new Choice("30", T.Get("speed.30")) }, y);
             // Frame generation, as in the game's menu: one switch; the generator (automatic unless one is named;
             // NVIDIA's and AMD's each need their add-on) and the multiplier only while it is on.
             y = AddCombo(p, "framegen", null, "LD_FRAMEGEN", new[] { new Choice("", T.Get("fg.off")), new Choice("1", T.Get("fg.on")), new Choice("replay", T.Get("fg.replay")) }, y);
@@ -12797,30 +12832,11 @@ namespace Gt5Launcher
             y = AddAddonRow(p, fsr, y);   // part of the Generator row (Addon.ForKey)
             // 3x and 4x: the built-in generator (the others make one frame between two: the row goes, as in the game).
             y = AddCombo(p, "fgmult", null, "LD_FRAMEGEN_MULT", new[] { new Choice("2", "2x"), new Choice("3", "3x"), new Choice("4", "4x") }, y);
-            // Vertical sync, as the game's menu has it (LD_PRESENT_SYNC: on unless 0). Off lets a G-Sync / FreeSync
-            // screen follow uneven frames (it tears on a fixed-refresh one).
-            y = AddCombo(p, "vsync", null, "LD_PRESENT_SYNC", new[] { new Choice("", T.Get("vsync.on")), new Choice("0", T.Get("vsync.off")) }, y);
-            y = AddCombo(p, "window", null, "GT5_LAUNCH_WINDOW", new[] { new Choice("windowed", T.Get("window.windowed")), new Choice("max", T.Get("window.max")), new Choice("borderless", T.Get("window.borderless")) }, y);
-            // [mon] (#89) The monitor the game opens on (libs\video\display_aspect.c, PS3_MONITOR: the n of \\.\DISPLAYn).
-            y = AddCombo(p, "monitor", null, "PS3_MONITOR", MonitorChoices(), y);
-            y = AddCombo(p, "size", null, "PS3_WINDOW_SIZE", WindowSizes(), y);
-            y = AddCombo(p, "shape", null, "PS3_ASPECT", new[] { new Choice("auto", T.Get("shape.auto")), new Choice("16:9", "16:9"), new Choice("21:9", "21:9"), new Choice("32:9", "32:9") }, y);
             y = BeginMore(p, "display", y);
-            y = WlookShadowRows(p, y);   // [wlook] sun shadow reach, scenery shadows on the track, sun glare, car shadows' fade
-            // Car reflections: DirectX 12 draws the reflection cube in the cars' paint at 2x or 4x a side (#164; rsx_live_draw.c
-            // [refl]). Off by default; greyed with Vulkan (VulkanLacks).
-            y = AddCombo(p, "refl", null, "LD_REFLECTIONS", new[] { new Choice("", T.Get("refl.game")), new Choice("2", T.Get("refl.2")), new Choice("4", T.Get("refl.4")) }, y);
-            // New shaders: wait for them, or build them in the background (DirectX 12; Vulkan always builds in the background).
-            y = AddCombo(p, "shaders", null, "LD_SHADERS", ShadersBgDefault
-                ? new[] { new Choice("", T.Get("shaders.bg")), new Choice("wait", T.Get("shaders.wait")) }
-                : new[] { new Choice("", T.Get("shaders.wait")), new Choice("bg", T.Get("shaders.bg")) }, y);
-            // [prepare] Shaders made before the game starts (PrepareFirst; setup and updates run the same step, which
-            // reads the setting itself): on unless set to 0. DirectX 12 only (VulkanLacks: Vulkan keeps its own list).
-            y = AddCombo(p, "prepare", null, "GT5_PREPARE_SHADERS", new[] { new Choice("", T.Get("prepare.on")), new Choice("0", T.Get("prepare.off")) }, y);
             // [vmode] (#64) The video mode the game is offered (PS3_VIDEO_MODE, libs\video\cellVideoOut.c). 1080p draws
             // the race 1280 pixels across and, on a wider screen, stretches it; 720p draws it at the screen's shape
             // (display_aspect.c, up to 1920x720), measured much sharper across at 21:9 (TacticalTurtleneck, 9 Dec).
-            y = AddCombo(p, "vmode", null, "PS3_VIDEO_MODE", new[] { new Choice("1080", T.Get("vmode.1080")), new Choice("720", T.Get("vmode.720")) }, y);
+            y = AddCombo(p, "vmode", "vmode.help", "PS3_VIDEO_MODE", new[] { new Choice("1080", T.Get("vmode.1080")), new Choice("720", T.Get("vmode.720")) }, y);
             // [fill] LD_FILL (on unless 0): GT5 draws inside a 90 % frame with a black border; on, the window shows only
             // the part drawn in (enlarged by 1/0.9); off, the whole frame 1:1, border and all (JohnnyGusta, #ideas, 6 Dec).
             y = AddCombo(p, "fill", null, "LD_FILL", new[] { new Choice("", T.Get("fill.on")), new Choice("0", T.Get("fill.off")) }, y);
@@ -12828,32 +12844,24 @@ namespace Gt5Launcher
             // LD_CONV_FILTER=point (rsx_live_draw.c decode_sampler; steiner_77's blocky rain drops, JohnnyGusta's lamp
             // posts in dots). Before v0.1.232 it was the other way round ("linear" stored then means the same as "").
             y = AddCheck(p, "conv", "conv.help", "LD_CONV_FILTER", "point", y);
-            // The colour look (GT5\src\menu\gt5_look_dx12.cpp, DirectX 12): a named look ("" = none), and four numbers
-            // on top of it (nothing written = the game's own: 100, 100, 0, 0).
-            y = AddSubHeading(p, T.Get("colours"), y + 10);
-            y = AddCombo(p, "collook", "collook.help", "GT5_LOOK", new[] { new Choice("", T.Get("cockpit.game")), new Choice("vivid", T.Get("collook.vivid")),
-                new Choice("warm", T.Get("collook.warm")), new Choice("cool", T.Get("collook.cool")), new Choice("soft", T.Get("collook.soft")),
-                new Choice("mono", T.Get("collook.mono")),
-                new Choice("film", T.Get("collook.film")), new Choice("dramatic", T.Get("collook.dramatic")),
-                new Choice("faded", T.Get("collook.faded")), new Choice("vintage", T.Get("collook.vintage")),
-                new Choice("bleach", T.Get("collook.bleach")) }, y);   // [wlook] the last five
-            y = AddNumber(p, "lcolour", null, "GT5_LOOK_COLOUR", 0m, 200m, 5m, 100m, 0, "%", y);
-            y = AddNumber(p, "lcontrast", null, "GT5_LOOK_CONTRAST", 50m, 150m, 2m, 100m, 0, "%", y);
-            y = AddNumber(p, "lbright", null, "GT5_LOOK_BRIGHT", -20m, 20m, 1m, 0m, 0, "", y);
-            y = AddNumber(p, "lwarm", null, "GT5_LOOK_WARM", -20m, 20m, 1m, 0m, 0, "", y);
-            // The old-console picture (gt5_look_dx12.cpp, the same pass): big pixels, fewer colours. "" = off.
-            y = AddCombo(p, "lpixels", "lpixels.help", "GT5_LOOK_PIXELS", new[] { new Choice("", T.Get("lpixels.off")), new Choice("480", T.Get("lpixels.480")),
-                new Choice("360", T.Get("lpixels.360")), new Choice("240", T.Get("lpixels.240")), new Choice("144", T.Get("lpixels.144")) }, y + 4);
-            y = WlookLookRows(p, y);   // [wlook] grain, corners, sharpen, colour table, saved looks
+            // <settings-gen launcher-rows display> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
+            y = AddSubHeading(p, T.Get("grp.tex"), y + 8);
+            y = AddCombo(p, "texdetail", null, "LD_TEX_DETAIL", new[] { new Choice("", T.Get("texdetail.full")),
+                new Choice("half", T.Get("texdetail.half")), new Choice("quarter", T.Get("texdetail.quarter")),
+                new Choice("eighth", T.Get("texdetail.eighth")) }, y);
+            y = AddCombo(p, "texfilter", null, "LD_TEX_FILTER", new[] { new Choice("", T.Get("texfilter.smooth")),
+                new Choice("sharp", T.Get("texfilter.sharp")) }, y);
+            y = AddCombo(p, "aniso", null, "LD_ANISO", new[] { new Choice("", "16x"), new Choice("8", "8x"), new Choice("4", "4x"),
+                new Choice("2", "2x"), new Choice("1", T.Get("off")) }, y);
+            // </settings-gen launcher-rows display>
             y = EndMore(p, y);
             return p;
         }
 
-        // Detail: what a slow PC can leave out. Each row is one of the game's own settings.bat keys and is also in the
-        // game's menu (F1: Performance and Display pages); nothing is changed until the player picks something.
+        // Performance: what a slow PC can leave out. Each row is one of the game's own settings.bat keys and is also in the
+        // game's menu (F1: its Performance page); nothing is changed until the player picks something.
         // Car and track detail and the cars' passes are game-side (GT5\src\gt5_carlod.cpp) and work with either
-        // renderer; the two texture rows are the renderers' samplers (LD_TEX_DETAIL, LD_TEX_FILTER), from the next start.
-        // The one Detail setting (GT5_DETAIL): a step writes the settings in DetailTable; nothing in the game reads the
+        // renderer. The one Detail preset (GT5_DETAIL): a step writes the settings in DetailTable; nothing in the game reads the
         // key itself. The game's menu has the same table (k_detail_keys in GT5\src\menu\gt5_menu_ui.cpp): both are
         // made from [preset.detail] in GT5\config\settings.toml. "^" = the player's own value stays, unless it is one
         // a step puts there (then back to the game's).
@@ -12928,7 +12936,7 @@ namespace Gt5Launcher
             if (i >= 0 && !DetailHolds(i)) { S.Set("GT5_DETAIL", "custom"); SaveQuiet(); }
         }
 
-        // The Detail list's own step: picking one writes the settings of its column in DetailTable (the generated
+        // Detail preset's own step: picking one writes the settings of its column in DetailTable (the generated
         // rows call this right after making the list, as the hand-written page did).
         void DetailHook()
         {
@@ -12942,74 +12950,83 @@ namespace Gt5Launcher
             };
         }
 
-        Panel BuildDetailPage()
+        Panel BuildPerformancePage()
         {
             var p = NewPage(); int y = 0;
-            y = AddPageHead(p, "nav.detail", "docs/SETTINGS.md", y);
+            y = AddPageHead(p, "nav.performance", "docs/SETTINGS.md", y);
             refreshers.Add(DetailSync);   // before the list's own refresher, which then shows what this left
             DetailSync();
             y = AddTuneButton(p, y);   // [tune] Find my best settings
-            // <settings-gen launcher-rows detail> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
+            // <settings-gen launcher-rows performance> made by GT5/scripts/settings_gen.py from GT5/config/settings.toml: change that file, not these lines
             y = AddCombo(p, "detail", "detail.help", "GT5_DETAIL", new[] { new Choice("", T.Get("detail.orig")),
                 new Choice("lighter", T.Get("detail.lighter")), new Choice("light", T.Get("detail.light")),
                 new Choice("vlight", T.Get("detail.vlight")), new Choice("1999", "1999"), new Choice("custom", T.Get("detail.custom")) }, y);
             DetailHook();
             y = AddCheck(p, "autodetail", "autodetail.help", "GT5_AUTO_DETAIL", "1", y + 2);
+            y = AddCombo(p, "shadows", null, "LD_SHADOWS", new[] { new Choice("standard", T.Get("shadows.standard")),
+                new Choice("", T.Get("shadows.high")), new Choice("ultra", T.Get("shadows.ultra")) }, y);
             y = AddCombo(p, "racecars", "racecars.help", "PS3_RACE_CARS", new[] { new Choice("", T.Get("cockpit.game")), new Choice("12", "12"),
-                new Choice("8", "8"), new Choice("6", "6"), new Choice("4", "4") }, y + 6);
+                new Choice("8", "8"), new Choice("6", "6"), new Choice("4", "4") }, y);
             y = AddCombo(p, "cool", null, "GT5_COOL", new[] { new Choice("", T.Get("off")), new Choice("1", T.Get("cool.1")),
-                new Choice("2", T.Get("cool.2")), new Choice("3", T.Get("cool.3")) }, y + 2);
-            y = BeginMore(p, "detail", y);
-            y = AddCheck(p, "bspeclight", null, "GT5_BSPEC_LIGHT", "1", y);
-            y = AddCombo(p, "menufps", null, "GT5_MENU_FPS", new[] { new Choice("", T.Get("menufps.cool")), new Choice("30", T.Get("speed.30")),
-                new Choice("60", T.Get("speed.full")) }, y);
-            y = AddCombo(p, "bglight", null, "GT5_BACKGROUND", new[] { new Choice("", T.Get("menufps.cool")), new Choice("1", T.Get("on")),
-                new Choice("0", T.Get("off")) }, y);
-            y = AddCombo(p, "cardetail", null, "PS3_CAR_DETAIL", new[] { new Choice("", T.Get("cockpit.game")), new Choice("200", "200 %"),
-                new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", "50 %"), new Choice("35", "35 %"), new Choice("20", "20 %"),
-                new Choice("10", "10 %") }, y);
-            y = AddCombo(p, "worlddetail", null, "PS3_WORLD_DETAIL", new[] { new Choice("", T.Get("cockpit.game")), new Choice("200", "200 %"),
-                new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", "50 %"), new Choice("35", "35 %"), new Choice("20", "20 %"),
-                new Choice("10", "10 %") }, y);
-            y = AddCombo(p, "detaildist", null, "PS3_DETAIL_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("150", "150 %"),
-                new Choice("200", "200 %"), new Choice("300", "300 %") }, y);
+                new Choice("2", T.Get("cool.2")), new Choice("3", T.Get("cool.3")) }, y);
+            y = BeginMore(p, "performance", y);
+            y = AddSubHeading(p, T.Get("grp.shadows"), y);
             y = AddCombo(p, "shadowdist", null, "PS3_SHADOW_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
                 new Choice("50", "50 %"), new Choice("25", "25 %"), new Choice("10", "10 %") }, y);
+            y = AddCombo(p, "shadowreach", null, "PS3_SHADOW_REACH", new[] { new Choice("", T.Get("cockpit.game")),
+                new Choice("sharp", T.Get("reach.sharp")), new Choice("long", T.Get("reach.long")), new Choice("longer2", T.Get("reach.longer2")) }, y);
             y = AddCombo(p, "shadowlayers", null, "PS3_SHADOW_CASCADES", new[] { new Choice("", T.Get("cockpit.game")), new Choice("2", "2"),
                 new Choice("1", "1"), new Choice("0", T.Get("off")) }, y);
+            y = AddCheck(p, "trackshadows", null, "PS3_TRACK_SHADOWS", "1", y);
             y = AddCombo(p, "lampshadows", null, "PS3_LIGHT_SHADOWS", new[] { new Choice("", T.Get("cockpit.game")),
                 new Choice("1", T.Get("lampshadows.one")), new Choice("0", T.Get("chead.none")) }, y);
             y = AddCombo(p, "shadowrate", "shadowrate.help", "PS3_SHADOW_RATE", new[] { new Choice("", T.Get("redraw.every")),
                 new Choice("2", T.Get("redraw.30")), new Choice("4", T.Get("redraw.15")), new Choice("8", T.Get("redraw.8")) }, y);
             y = AddCombo(p, "farshadowrate", null, "PS3_SHADOW_FAR_RATE", new[] { new Choice("", T.Get("redraw.every")),
                 new Choice("2", T.Get("redraw.far2")), new Choice("3", T.Get("redraw.far3")), new Choice("4", T.Get("redraw.far4")) }, y);
-            y = AddCombo(p, "envrate", null, "PS3_ENVMAP_RATE", new[] { new Choice("", T.Get("redraw.every")), new Choice("2", T.Get("redraw.30")),
-                new Choice("4", T.Get("redraw.15")), new Choice("8", T.Get("redraw.8")) }, y);
-            y = AddCheck(p, "roughest", null, "PS3_WORLD_ROUGHEST", "1", y + 4);
-            y = AddCheck(p, "nomirror", null, "PS3_NO_MIRROR", "1", y);
-            y = AddCheck(p, "nocrowd", null, "PS3_NO_CROWD", "1", y);
-            y = AddCheck(p, "noglassfx", null, "PS3_NO_WINDOW_FX", "1", y);
-            y = AddCheck(p, "nointerior", "nointerior.help", "PS3_NO_INTERIOR", "1", y);
-            y = AddCheck(p, "carnoshadow", null, "PS3_CAR_NO_SHADOW", "1", y);
             y = AddCombo(p, "carshadownear", null, "PS3_CAR_SHADOW_NEAR", new[] { new Choice("", T.Get("csn.all")), new Choice("5", T.Get("csn.5")),
                 new Choice("3", T.Get("csn.3")), new Choice("1", T.Get("csn.1")), new Choice("0", T.Get("csn.0")) }, y);
             y = AddCombo(p, "carshadowdist", null, "PS3_CAR_SHADOW_DIST", new[] { new Choice("", T.Get("csd.any")), new Choice("80", "80 m"),
                 new Choice("50", "50 m"), new Choice("30", "30 m"), new Choice("15", "15 m") }, y);
+            y = AddCombo(p, "shadowfade", "shadowfade.help", "PS3_CAR_SHADOW_FADE", new[] { new Choice("", T.Get("off")),
+                new Choice("1", T.Get("fade.shrink")), new Choice("2", T.Get("fade.lighter")) }, y);
             y = AddCheck(p, "carshadowrough", null, "PS3_CAR_SHADOW_ROUGH", "1", y);
+            y = AddCheck(p, "carnoshadow", null, "PS3_CAR_NO_SHADOW", "1", y);
+            y = AddSubHeading(p, T.Get("grp.refl"), y + 8);
+            y = AddCombo(p, "refl", null, "LD_REFLECTIONS", new[] { new Choice("", T.Get("cockpit.game")), new Choice("2", T.Get("refl.2")),
+                new Choice("4", T.Get("refl.4")) }, y);
+            y = AddCombo(p, "envrate", null, "PS3_ENVMAP_RATE", new[] { new Choice("", T.Get("redraw.every")), new Choice("2", T.Get("redraw.30")),
+                new Choice("4", T.Get("redraw.15")), new Choice("8", T.Get("redraw.8")) }, y);
             y = AddCheck(p, "carnoreflect", null, "PS3_CAR_NO_REFLECT", "1", y);
-            y = AddCombo(p, "texdetail", null, "LD_TEX_DETAIL", new[] { new Choice("", T.Get("texdetail.full")),
-                new Choice("half", T.Get("texdetail.half")), new Choice("quarter", T.Get("texdetail.quarter")),
-                new Choice("eighth", T.Get("texdetail.eighth")) }, y + 4);
-            y = AddCombo(p, "texfilter", null, "LD_TEX_FILTER", new[] { new Choice("", T.Get("texfilter.smooth")),
-                new Choice("sharp", T.Get("texfilter.sharp")) }, y);
-            y = AddCombo(p, "heavytracks", null, "GT5_HEAVY_TRACKS", new[] { new Choice("", T.Get("off")), new Choice("1", T.Get("heavytracks.1")),
-                new Choice("2", T.Get("heavytracks.2")), new Choice("3", T.Get("heavytracks.3")) }, y);
+            y = AddSubHeading(p, T.Get("grp.cars"), y + 8);
+            y = AddCombo(p, "cardetail", null, "PS3_CAR_DETAIL", new[] { new Choice("", T.Get("cockpit.game")), new Choice("200", "200 %"),
+                new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", "50 %"), new Choice("35", "35 %"), new Choice("20", "20 %"),
+                new Choice("10", "10 %") }, y);
+            y = AddCheck(p, "nointerior", "nointerior.help", "PS3_NO_INTERIOR", "1", y);
+            y = AddCheck(p, "nomirror", null, "PS3_NO_MIRROR", "1", y);
+            y = AddCheck(p, "noglassfx", null, "PS3_NO_WINDOW_FX", "1", y);
+            y = AddSubHeading(p, T.Get("grp.scenery"), y + 8);
+            y = AddCombo(p, "worlddetail", null, "PS3_WORLD_DETAIL", new[] { new Choice("", T.Get("cockpit.game")), new Choice("200", "200 %"),
+                new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", "50 %"), new Choice("35", "35 %"), new Choice("20", "20 %"),
+                new Choice("10", "10 %") }, y);
+            y = AddCombo(p, "detaildist", null, "PS3_DETAIL_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("150", "150 %"),
+                new Choice("200", "200 %"), new Choice("300", "300 %") }, y);
             y = AddCombo(p, "drawdist", "drawdist.help", "PS3_DRAW_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
                 new Choice("50", "50 %"), new Choice("25", "25 %") }, y);
-            y = AddCombo(p, "aniso", null, "LD_ANISO", new[] { new Choice("", "16x"), new Choice("8", "8x"), new Choice("4", "4x"),
-                new Choice("2", "2x"), new Choice("1", T.Get("off")) }, y);
+            y = AddCheck(p, "roughest", null, "PS3_WORLD_ROUGHEST", "1", y);
+            y = AddCheck(p, "nocrowd", null, "PS3_NO_CROWD", "1", y);
+            y = AddCombo(p, "heavytracks", null, "GT5_HEAVY_TRACKS", new[] { new Choice("", T.Get("off")), new Choice("1", T.Get("heavytracks.1")),
+                new Choice("2", T.Get("heavytracks.2")), new Choice("3", T.Get("heavytracks.3")) }, y);
+            y = AddSubHeading(p, T.Get("grp.cpu"), y + 8);
+            y = AddCombo(p, "menufps", null, "GT5_MENU_FPS", new[] { new Choice("", T.Get("menufps.cool")), new Choice("30", T.Get("speed.30")),
+                new Choice("60", T.Get("speed.full")) }, y);
+            y = AddCombo(p, "bglight", null, "GT5_BACKGROUND", new[] { new Choice("", T.Get("menufps.cool")), new Choice("1", T.Get("on")),
+                new Choice("0", T.Get("off")) }, y);
+            y = AddCheck(p, "bspeclight", null, "GT5_BSPEC_LIGHT", "1", y);
+            y = AddCombo(p, "shaders", null, "LD_SHADERS", new[] { new Choice("", T.Get("on")), new Choice("wait", T.Get("off")) }, y);
+            y = AddCombo(p, "prepare", null, "GT5_PREPARE_SHADERS", new[] { new Choice("", T.Get("on")), new Choice("0", T.Get("off")) }, y);
             y = EndMore(p, y);
-            // </settings-gen launcher-rows detail>
+            // </settings-gen launcher-rows performance>
             return p;
         }
 
@@ -13202,6 +13219,60 @@ namespace Gt5Launcher
             foreach (int v in steps)
                 c.Add(new Choice(v.ToString(), string.Format(T.Get(v > 0 ? plusKey : minusKey), Math.Abs(v))));
             return c.ToArray();
+        }
+
+        // Camera: the outside and cockpit views, the colour look and the framed photos. The game's menu has the same page.
+        Panel BuildCameraPage()
+        {
+            var p = NewPage(); int y = 0;
+            y = AddPageHead(p, "nav.camera", "docs/SETTINGS.md", y);
+            // The cockpit view and the outside views (GT5\src\gt5_cockpit.cpp): "" = the game's own camera.
+            y = AddCombo(p, "cfov", null, "PS3_COCKPIT_FOV", CockpitChoices(new[] { -10, -5, 5, 10, 15, 20, 25, 30, 40 }, "cfov.wider", "cfov.narrower"), y);
+            y = AddCombo(p, "ofov", null, "PS3_OUTSIDE_FOV", CockpitChoices(new[] { -10, -5, 5, 10, 15, 20, 25, 30, 40 }, "cfov.wider", "cfov.narrower"), y);
+            // [chasecam] #65: the chase view's distance and height, percent of each car's own (gt5_cockpit.cpp).
+            y = AddCombo(p, "chdist", null, "PS3_CHASE_DIST", ChasePct(), y);
+            y = AddCombo(p, "chhigh", null, "PS3_CHASE_HEIGHT", ChasePct(), y);
+            y = AddCheck(p, "orbit", "orbit.help", "GT5_ORBIT_CAM", "1", y + 4);   // [orbit] gt5_cockpit.cpp
+            // The colour look (GT5\src\menu\gt5_look_dx12.cpp, DirectX 12): a named look ("" = none), and four numbers
+            // on top of it (nothing written = the game's own: 100, 100, 0, 0).
+            y = AddCombo(p, "collook", "collook.help", "GT5_LOOK", new[] { new Choice("", T.Get("cockpit.game")), new Choice("vivid", T.Get("collook.vivid")),
+                new Choice("warm", T.Get("collook.warm")), new Choice("cool", T.Get("collook.cool")), new Choice("soft", T.Get("collook.soft")),
+                new Choice("mono", T.Get("collook.mono")),
+                new Choice("film", T.Get("collook.film")), new Choice("dramatic", T.Get("collook.dramatic")),
+                new Choice("faded", T.Get("collook.faded")), new Choice("vintage", T.Get("collook.vintage")),
+                new Choice("bleach", T.Get("collook.bleach")) }, y);   // [wlook] the last five
+            y = BeginMore(p, "camera", y);
+            y = AddCameraPresets(p, y);
+            y = AddSubHeading(p, T.Get("grp.cockpit"), y + 8);
+            y = AddCombo(p, "cseat", null, "PS3_COCKPIT_SEAT", CockpitChoices(new[] { -30, -20, -10, -5, 5, 10, 20, 30 }, "cseat.fwd", "cseat.back"), y);
+            y = AddCombo(p, "cheight", null, "PS3_COCKPIT_HEIGHT", CockpitChoices(new[] { -10, -5, 5, 10 }, "cheight.up", "cheight.down"), y);
+            // The driver's head movement (percent kept, "" = all of the game's) and a level horizon (gt5_cockpit.cpp).
+            y = AddCombo(p, "chead", null, "PS3_COCKPIT_HEAD", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
+                new Choice("50", "50 %"), new Choice("25", "25 %"), new Choice("0", T.Get("chead.none")) }, y);
+            y = AddCheck(p, "clevel", null, "PS3_COCKPIT_LEVEL", "1", y + 4);
+            // Look into turns: degrees the cockpit view turns toward the steering at full lock ("" = off).
+            y = AddCombo(p, "clook", null, "PS3_COCKPIT_LOOK", new[] { new Choice("", T.Get("clook.off")), new Choice("10", "10°"),
+                new Choice("20", "20°"), new Choice("30", "30°"), new Choice("45", "45°"), new Choice("60", "60°") }, y + 4);
+            // [stdcockpit] Standard cars with a premium car's cockpit (gt5_carstats.cpp; experimental, from the next start).
+            y = AddCheck(p, "stdcockpit", "stdcockpit.help", "GT5_STD_COCKPIT", "1", y + 4);
+            // Head tracking (GT5\src\gt5_headtrack.cpp): OpenTrack's UDP output moves the cockpit view ("" = off).
+            y = AddCombo(p, "htrack", "htrack.help", "PS3_HEADTRACK", new[] { new Choice("", T.Get("htrack.off")), new Choice("1", T.Get("htrack.pc")),
+                new Choice("2", T.Get("htrack.net")) }, y + 4);
+            y = AddNumber(p, "htport", null, "PS3_HEADTRACK_PORT", 1024m, 65535m, 1m, 4242m, 0, "", y);
+            y = AddSubHeading(p, T.Get("colours"), y + 8);
+            y = AddNumber(p, "lcolour", null, "GT5_LOOK_COLOUR", 0m, 200m, 5m, 100m, 0, "%", y);
+            y = AddNumber(p, "lcontrast", null, "GT5_LOOK_CONTRAST", 50m, 150m, 2m, 100m, 0, "%", y);
+            y = AddNumber(p, "lbright", null, "GT5_LOOK_BRIGHT", -20m, 20m, 1m, 0m, 0, "", y);
+            y = AddNumber(p, "lwarm", null, "GT5_LOOK_WARM", -20m, 20m, 1m, 0m, 0, "", y);
+            // The old-console picture (gt5_look_dx12.cpp, the same pass): big pixels, fewer colours. "" = off.
+            y = AddCombo(p, "lpixels", "lpixels.help", "GT5_LOOK_PIXELS", new[] { new Choice("", T.Get("lpixels.off")), new Choice("480", T.Get("lpixels.480")),
+                new Choice("360", T.Get("lpixels.360")), new Choice("240", T.Get("lpixels.240")), new Choice("144", T.Get("lpixels.144")) }, y);
+            y = WlookLookRows(p, y);   // [wlook] grain, corners, sharpen, sun glare, colour table, saved looks
+            y = AddSubHeading(p, T.Get("photos"), y + 8);
+            y = AddText(p, "photodir", "photodir.help", "GT5_PHOTO_DIR", 240, y);
+            y = AddPhotoRows(p, y);        // [photo] [campath] the framed copy; the camera path file
+            y = EndMore(p, y);
+            return p;
         }
 
         Panel BuildControlsPage()
@@ -14465,7 +14536,10 @@ namespace Gt5Launcher
         {
             var c = new List<Choice> { new Choice("", T.Get("cockpit.game")) };
             foreach (int v in new[] { 50, 70, 80, 90, 110, 120, 130, 140, 150, 175, 200 }) c.Add(new Choice(v.ToString(), v + " %"));
-            y = AddCombo(p, "gripc", "grip.help", "GT5_GRIP_COMFORT", c.ToArray(), y + 4);
+            int c0 = p.Controls.Count, y0 = y;
+            y = AddSubHeading(p, T.Get("grp.grip"), y + 8);
+            Own("grip.head", p, c0, y0, y);
+            y = AddCombo(p, "gripc", "grip.help", "GT5_GRIP_COMFORT", c.ToArray(), y);
             y = AddCombo(p, "grips", null, "GT5_GRIP_SPORTS", c.ToArray(), y);
             y = AddCombo(p, "gripr", null, "GT5_GRIP_RACING", c.ToArray(), y);
             return y;
@@ -14488,9 +14562,6 @@ namespace Gt5Launcher
             y = AddCheck(p, "intro", null, "PS3_SKIP_INTRO", "1", y + 4);
             // The player's name (PS3_USER_NAME, ps3recomp libs\system\cellUserInfo.c): "" = the game's "User".
             y = AddText(p, "uname", null, "PS3_USER_NAME", 16, y + 4);
-            // The cockpit view and the outside views (GT5\src\gt5_cockpit.cpp): "" = the game's own camera.
-            y = AddCombo(p, "cfov", null, "PS3_COCKPIT_FOV", CockpitChoices(new[] { -10, -5, 5, 10, 15, 20, 25, 30, 40 }, "cfov.wider", "cfov.narrower"), y);
-            y = AddCombo(p, "ofov", null, "PS3_OUTSIDE_FOV", CockpitChoices(new[] { -10, -5, 5, 10, 15, 20, 25, 30, 40 }, "cfov.wider", "cfov.narrower"), y);
             // Sound, as on the game's Sound page (cellAudio.c): the volume of what reaches the speakers, 0-100 % in steps
             // of 5 (100 = nothing written), and quiet while another window is in front.
             y = AddNumber(p, "volume", null, "GT5_VOLUME", 0m, 100m, 5m, 100m, 0, "%", y);
@@ -14501,30 +14572,9 @@ namespace Gt5Launcher
                 new Choice("6", "5.1"), new Choice("8", "7.1") }, y + 4);
             y = BeginMore(p, "game", y);
             y = AddSaveTools(p, y);
-            y = AddSubHeading(p, T.Get("camera"), y + 6);
-            y = AddCameraPresets(p, y);
-            // [chasecam] #65: the chase view's distance and height, percent of each car's own (gt5_cockpit.cpp).
-            y = AddCombo(p, "chdist", null, "PS3_CHASE_DIST", ChasePct(), y);
-            y = AddCombo(p, "chhigh", null, "PS3_CHASE_HEIGHT", ChasePct(), y);
-            y = AddCheck(p, "orbit", null, "GT5_ORBIT_CAM", "1", y + 4);   // [orbit] gt5_cockpit.cpp
-            y = AddCombo(p, "cseat", null, "PS3_COCKPIT_SEAT", CockpitChoices(new[] { -30, -20, -10, -5, 5, 10, 20, 30 }, "cseat.fwd", "cseat.back"), y + 4);
-            y = AddCombo(p, "cheight", null, "PS3_COCKPIT_HEIGHT", CockpitChoices(new[] { -10, -5, 5, 10 }, "cheight.up", "cheight.down"), y);
-            // The driver's head movement (percent kept, "" = all of the game's) and a level horizon (gt5_cockpit.cpp).
-            y = AddCombo(p, "chead", null, "PS3_COCKPIT_HEAD", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
-                new Choice("50", "50 %"), new Choice("25", "25 %"), new Choice("0", T.Get("chead.none")) }, y);
-            y = AddCheck(p, "clevel", null, "PS3_COCKPIT_LEVEL", "1", y + 4);
-            // Look into turns: degrees the cockpit view turns toward the steering at full lock ("" = off).
-            y = AddCombo(p, "clook", null, "PS3_COCKPIT_LOOK", new[] { new Choice("", T.Get("clook.off")), new Choice("10", "10°"),
-                new Choice("20", "20°"), new Choice("30", "30°"), new Choice("45", "45°"), new Choice("60", "60°") }, y + 4);
-            // [stdcockpit] Standard cars with a premium car's cockpit (gt5_carstats.cpp; experimental, from the next start).
-            y = AddCheck(p, "stdcockpit", "stdcockpit.help", "GT5_STD_COCKPIT", "1", y + 4);
-            // Head tracking (GT5\src\gt5_headtrack.cpp): OpenTrack's UDP output moves the cockpit view ("" = off).
-            y = AddCombo(p, "htrack", "htrack.help", "PS3_HEADTRACK", new[] { new Choice("", T.Get("htrack.off")), new Choice("1", T.Get("htrack.pc")),
-                new Choice("2", T.Get("htrack.net")) }, y + 4);
-            y = AddNumber(p, "htport", null, "PS3_HEADTRACK_PORT", 1024m, 65535m, 1m, 4242m, 0, "", y);
             // In a race (GT5\src\gt5_telemetry.cpp): the two displays the in-game menu draws from the car's data, and that
             // data for other programs over UDP ("" = off; the address "" = this PC and the format's usual port).
-            y = AddSubHeading(p, T.Get("inrace"), y + 10);
+            y = AddSubHeading(p, T.Get("grp.hud"), y + 8);
             // [gamehud] The game's own display (GT5\src\gt5_hud.cpp): which speedometer, its pieces at a wide picture's edges.
             y = AddCombo(p, "hmeter", null, "GT5_HUD_METER", new[] { new Choice("", T.Get("cockpit.game")), new Choice("dials", T.Get("hmeter.dials")),
                 new Choice("digital", T.Get("hmeter.digital")) }, y);
@@ -14548,8 +14598,9 @@ namespace Gt5Launcher
                 new Choice("140", T.Get("hradars.large")) }, y);
             y = WlookDriftRow(p, y);   // [wlook] drift angle and points
             y = AddSpotterRows(p, y);       // [spotter]
+            y = AddSubHeading(p, T.Get("grp.tele"), y + 8);
             y = AddCombo(p, "tele", null, "GT5_TELEMETRY", new[] { new Choice("", T.Get("tele.off")), new Choice("dirt", T.Get("tele.dirt")),
-                new Choice("outgauge", T.Get("tele.og")), new Choice("gt7", T.Get("tele.gt7")) }, y + 4);   // [gt7]
+                new Choice("outgauge", T.Get("tele.og")), new Choice("gt7", T.Get("tele.gt7")) }, y);   // [gt7]
             y = AddText(p, "teleaddr", "teleaddr.help", "GT5_TELEMETRY_ADDR", 40, y);
             // [lapfile] Laps to Discord: the game writes whole laps to GT5\laps\laps.txt (gt5_telemetry.cpp); the window
             // posts one to the Workshop Discord's time trial when the player presses Post it (LapsForm).
@@ -14557,10 +14608,10 @@ namespace Gt5Launcher
             var lapsBtn = PageButton(p, T.Get("lapopen"), 250, y, 240);
             lapsBtn.Click += delegate { using (var f = new LapsForm(P)) f.ShowDialog(this); };
             y += 46;
-            y = AddGripRows(p, y);   // [grip]
             // The game on the player's Discord profile (GT5\src\gt5_discord.cpp): the id of an application of their own.
             y = AddText(p, "discord", "discord.help", "GT5_DISCORD_APP", 22, y, null, true);
-            y = AddSubHeading(p, T.Get("sound"), y + 10);
+            y = AddGripRows(p, y);   // [grip]
+            y = AddSubHeading(p, T.Get("sound"), y + 8);
             // Your own music (ps3recomp libs/codec/music_host.c, libs/misc/cellMusicDecode2_hle.c): where the game asks
             // the PS3 for music from its library it gets a folder of files ("" = off; the folder "" = GT5/music).
             // Photo Mode's export (libs/misc/cellPhotoExport_hle.c) saves a file ("" = GT5/photos).
@@ -14599,9 +14650,6 @@ namespace Gt5Launcher
             y = AddText(p, "musicreward", null, "GT5_MUSIC_REWARD_DIR", 240, y);
             y = AddCheck(p, "musicrewardkeep", null, "GT5_MUSIC_REWARD_KEEP", "1", y);
             y = AddMusicLayoutRow(p, y);   // [musiclayout] the folders above as a file to share, without songs
-            y = AddSubHeading(p, T.Get("photos"), y);
-            y = AddText(p, "photodir", "photodir.help", "GT5_PHOTO_DIR", 240, y);
-            y = AddPhotoRows(p, y);        // [photo] [campath] the framed copy; the camera path file
             y = EndMore(p, y);
             return p;
         }
@@ -16052,6 +16100,12 @@ namespace Gt5Launcher
         List<ModInfo> modsShown = new List<ModInfo>();   // the Mods page's list, in the game's order
         ToolTip modTips;
 
+        // The RPCS3 patch "Unlock FPS" is in and on: the game is not held at 60, whatever Frame rate says (#195).
+        bool FpsUnlocked()
+        {
+            foreach (var m in LoadMods()) if (m.Switch == "GT5_MOD_RPCS3_UNLOCK_FPS") return ModIsOn(m);
+            return false;
+        }
         bool ModIsOn(ModInfo mod) { string cur = S.Get(mod.Switch); return cur == "" ? mod.Default : cur == "1"; }
 
         // "This mod and X both change car values, game files; X wins." per other mod that is on (and per winner),
@@ -16562,16 +16616,89 @@ namespace Gt5Launcher
             if (GameRunning() || running) { strip.Note("help.mm", "fail.game"); undo(); return; }
             if (!File.Exists(ModScript())) { strip.Note("help.mm", "fail.update"); undo(); return; }
             var j = new HelperJob { TitleKey = key + (on ? ".title" : ".rtitle"), StartKey = on ? "st.install" : "st.remove", Script = ModScript(),
-                                    Log = "install_mod-addon", DoneKey = key + (on ? ".on" : ".off") };
+                                    Log = "install_mod-addon", DoneKey = key + (on ? ".on" : ".off"), NoCancel = true };
             j.Args.Add("-Addon"); j.Args.Add(name);
             if (!on) j.Args.Add("-Off");
             else if (zip != null) { j.Args.Add("-Zip"); j.Args.Add(zip); }
+            j.Explain = AddonWhy;
             j.Ended = delegate (bool ok)
             {
                 status.Text = T.Get(key + (ok ? (on ? ".on" : ".off") : ".fail"));
                 RebuildModsPage();
             };
             StartJob(j);
+        }
+
+        // Why an add-on's change stopped, from install_mod.ps1's line.
+        static string AddonWhy(string l, bool worked)
+        {
+            if (worked) return null;
+            if (l.Contains("is missing from PDIPFS_before_addon")) return "fix.again";
+            if (l.StartsWith("The mod is only half installed")) return "mod.needmm";
+            return null;
+        }
+
+        // A mod or an add-on whose change was cut short (Cancel, a crash, a power cut): "mod", the add-on's name, or null.
+        // install_mod.ps1 has an "unfinished:" line in its list from the first file to the last. Versions before that line
+        // copied and deleted from the top of the list down, so there the first or the last file the add-on brought is
+        // missing (#193: the game closed itself 13 seconds after each start). One small text file and two looks at the
+        // disk: Play asks this every time.
+        string ModCutShort()
+        {
+            try
+            {
+                string games = Path.Combine(P.Gt5, "hdd0", "game");
+                if (!Directory.Exists(games)) return null;
+                foreach (string g in Directory.GetDirectories(games))
+                {
+                    string usr = Path.Combine(g, "USRDIR"), mod = Path.Combine(usr, "mod_installed.txt"), on = Path.Combine(usr, "addon_installed.txt");
+                    if (!File.Exists(mod)) continue;
+                    foreach (string l in File.ReadLines(mod))
+                    {
+                        if (l.StartsWith("unfinished: ", StringComparison.Ordinal)) return "mod";
+                        if (l.StartsWith("+ ", StringComparison.Ordinal) || l.StartsWith("* ", StringComparison.Ordinal)) break;
+                    }
+                    if (!File.Exists(on)) continue;
+                    string name = null, first = null, last = null;
+                    foreach (string l in File.ReadLines(on))
+                    {
+                        if (l.StartsWith("+ ", StringComparison.Ordinal)) { last = l; if (first == null) first = l; }
+                        else if (l.StartsWith("addon: ", StringComparison.Ordinal)) name = l.Substring(7).Trim();
+                        else if (l.StartsWith("unfinished: ", StringComparison.Ordinal)) return name;
+                    }
+                    if (name == null || first == null) continue;
+                    foreach (string l in new[] { first, last })
+                        if (!File.Exists(Path.Combine(usr, "PDIPFS", l.Substring(2).Trim().Replace('/', '\\')))) return name;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        // That change put right before Play: the add-on off (it takes moments to a minute, and always can be: turning it on
+        // again needs its files and the room for them), then the game starts. A half-installed mod comes out, and the game
+        // waits: a save made with the mod may not load without it. false: there is nothing to put right, or it couldn't be
+        // (then Play starts the game as it is, the second time).
+        bool modFixFailed;
+        bool FinishModChange()
+        {
+            string what = modFixFailed || !File.Exists(ModScript()) ? null : ModCutShort();
+            if (what == null) return false;
+            bool mod = what == "mod";
+            var j = new HelperJob { TitleKey = mod ? "fix.mod.title" : "fix.addon.title", StartKey = "st.remove", Script = ModScript(), Log = "install_mod-finish",
+                                    DoneKey = mod ? "fix.mod.done" : "fix.addon.done", AutoHide = false, NoCancel = true, Explain = AddonWhy };
+            if (mod) j.Args.Add("-Remove");
+            else { j.Args.Add("-Addon"); j.Args.Add(what); j.Args.Add("-Off"); }
+            j.Ended = delegate (bool ok)
+            {
+                modFixFailed = !ok || ModCutShort() != null;
+                status.Text = ok ? T.Get(j.DoneKey) : "";
+                RebuildModsPage();
+                if (ok && !mod) BeginInvoke((MethodInvoker)delegate { Play(); });
+            };
+            ProblemReport.Log(P, "mods: a change that was cut short is put right before the game starts (" + what + ")");
+            StartJob(j);
+            return true;
         }
 
         // The Mods page made again in its place (after a mod came or went), the others left as they are.
@@ -18252,7 +18379,7 @@ namespace Gt5Launcher
         bool PrepareFirst()
         {
             if (prepDone || VulkanChosen() || !File.Exists(P.Exe)) return false;
-            if (S.Get("GT5_PREPARE_SHADERS") == "0") return false;   // [prepare] Display > Prepare shaders before playing: Off
+            if (S.Get("GT5_PREPARE_SHADERS") == "0") return false;   // [prepare] Performance > Prepare shaders: Off
             if (!PrepareWanted()) return false;
             Process me = Process.GetCurrentProcess();
             IntPtr wasAff = IntPtr.Zero;
@@ -18317,6 +18444,7 @@ namespace Gt5Launcher
             if (running || GameRunning()) { status.Text = T.Get("already"); return; }
             if (SaveProfiles.Unfinished(P)) { FinishProfileSwitch(Play); return; }   // the save first, whole
             if (VersionUnfinished("cut")) return;
+            if (FinishModChange()) return;
             // Play is greyed while the game can't start, and the Play page says why (--play gets here anyway).
             if (!CanStart()) { status.Text = Warning(); ShowPage("nav.play"); return; }
             if (!File.Exists(P.Vol) && P.VolInPieces() && File.Exists(P.FixFiles))
@@ -18883,7 +19011,7 @@ namespace Gt5Launcher
     }
 
     // ---- [tune] Find my best settings (want 60, 17 Dec 2026) -------------------------------------------------------
-    // The Detail page's "Find my best settings" button (Giovana: "an 'auto configure' button ... decide which options
+    // The Performance page's "Find my best settings" button (Giovana: "an 'auto configure' button ... decide which options
     // are best"). One window with a short list of changes the player applies, keeps away from (Keep mine) or takes back
     // later (Undo); nothing changes before Apply. The list comes from one of two places:
     //   - this PC's parts (TuneProbe: the processor's name, cores, threads, clock and AVX2; the graphics card's name and
@@ -19814,7 +19942,7 @@ namespace Gt5Launcher
 
     partial class LauncherForm
     {
-        // The Detail page's button, right under its first lines.
+        // The Performance page's button, right under its first lines.
         int AddTuneButton(Panel p, int y)
         {
             var b = new FlatButton(T.Get("tune.button"), Look.Blue, Color.FromArgb(90, 160, 240)) { Location = new Point(0, y), Size = new Size(230, 34) };
@@ -23370,10 +23498,9 @@ namespace Gt5Launcher
         }
     }
 
-    // ---- [wlook] Job wlook's rows (17 Dec): the look's new parts and saved looks (Display, Colours), sun shadow reach and
-    // sun glare (Display, under Shadows), the drift display (Game, In a race). The game reads them at once: the looks in
-    // GT5\src\menu\gt5_look_files.cpp (DirectX 12), PS3_SUN_GLARE in gt5_sunglare.cpp, PS3_SHADOW_REACH in
-    // gt5_shadowreach.cpp through gt5_carlod.cpp, PS3_TRACK_SHADOWS in gt5_envshadow.cpp, GT5_HUD_DRIFT in
+    // ---- [wlook] Job wlook's rows (17 Dec): the look's new parts and saved looks (Camera, Colours), sun glare
+    // (the same page) and the drift display (Game, HUD). The game reads them at once: the looks in
+    // GT5\src\menu\gt5_look_files.cpp (DirectX 12), PS3_SUN_GLARE in gt5_sunglare.cpp, GT5_HUD_DRIFT in
     // gt5_drift_ui.cpp. Their texts are in class T under "[wlook]". A saved look is GT5\looks\<name>.txt with the GT5_LOOK* lines only; a colour table is a .cube there.
     partial class LauncherForm
     {
@@ -23417,30 +23544,18 @@ namespace Gt5Launcher
             comboQuiet = was;
         }
 
-        // Display page, under Shadows.
-        int WlookShadowRows(Panel p, int y)
-        {
-            y = AddCombo(p, "shadowreach", null, "PS3_SHADOW_REACH", new[] { new Choice("", T.Get("cockpit.game")),
-                new Choice("sharp", T.Get("reach.sharp")), new Choice("long", T.Get("reach.long")), new Choice("longer2", T.Get("reach.longer2")) }, y);
-            y = AddCheck(p, "trackshadows", null, "PS3_TRACK_SHADOWS", "1", y);   // [track] gt5_envshadow.cpp
-            y = AddCombo(p, "sunglare", null, "PS3_SUN_GLARE", new[] { new Choice("", T.Get("cockpit.game")),
-                new Choice("75", T.Get("glare.75")), new Choice("50", T.Get("glare.50")), new Choice("25", T.Get("glare.25")),
-                new Choice("0", T.Get("off")) }, y);
-            // [fade] how a car's shadow goes and comes back when Car shadows / Car shadow distance (Detail page) take it away
-            y = AddCombo(p, "shadowfade", "shadowfade.help", "PS3_CAR_SHADOW_FADE", new[] { new Choice("", T.Get("fade.once")),
-                new Choice("1", T.Get("fade.shrink")), new Choice("2", T.Get("fade.lighter")) }, y);
-            return y;
-        }
-
-        // Display page, Colours, under the old-console picture.
+        // Camera page, Colours, under the old-console picture.
         int WlookLookRows(Panel p, int y)
         {
             Func<Choice[]> levels = () => new[] { new Choice("", T.Get("off")), new Choice("30", T.Get("lvl.light")),
                 new Choice("60", T.Get("lvl.medium")), new Choice("100", T.Get("lvl.strong")) };
-            y = AddCombo(p, "lgrain", null, "GT5_LOOK_GRAIN", levels(), y + 4);
+            y = AddCombo(p, "lgrain", null, "GT5_LOOK_GRAIN", levels(), y);
             y = AddCombo(p, "lvignette", null, "GT5_LOOK_VIGNETTE", new[] { new Choice("", T.Get("off")),
                 new Choice("35", T.Get("lvl.light")), new Choice("60", T.Get("lvl.medium")), new Choice("100", T.Get("lvl.strong")) }, y);
             y = AddCombo(p, "lsharpen", null, "GT5_LOOK_SHARPEN", levels(), y);
+            y = AddCombo(p, "sunglare", null, "PS3_SUN_GLARE", new[] { new Choice("", T.Get("cockpit.game")),
+                new Choice("75", T.Get("glare.75")), new Choice("50", T.Get("glare.50")), new Choice("25", T.Get("glare.25")),
+                new Choice("0", T.Get("off")) }, y);
             y = AddCombo(p, "llut", "llut.help", "GT5_LOOK_LUT", WlookFileChoices(".cube", "llut.none"), y);
             y = AddCombo(p, "llutmix", null, "GT5_LOOK_LUT_MIX", new[] { new Choice("", T.Get("llutmix.all")), new Choice("75", "75 %"),
                 new Choice("50", T.Get("llutmix.half")), new Choice("25", "25 %") }, y);
@@ -23469,7 +23584,7 @@ namespace Gt5Launcher
                 {
                     Directory.CreateDirectory(WlookLooksDir);
                     var sb = new StringBuilder();
-                    sb.Append("# GT5 Recomp look \"" + n + "\": the colour look's settings (Display, Colours). Put this file in GT5\\looks\r\n");
+                    sb.Append("# GT5 Recomp look \"" + n + "\": the colour look's settings (Camera, Colours). Put this file in GT5\\looks\r\n");
                     sb.Append("# and pick it under Saved look. Only GT5_LOOK lines are read from it.\r\n");
                     foreach (var k in WlookLookKeys) { string v = (S.Get(k) ?? "").Trim(); if (v != "") sb.Append(k + "=" + v + "\r\n"); }
                     File.WriteAllText(Path.Combine(WlookLooksDir, n + ".txt"), sb.ToString(), new UTF8Encoding(false));
@@ -23501,7 +23616,7 @@ namespace Gt5Launcher
             return y;
         }
 
-        // Game page, In a race, under the radar's rows.
+        // Game page, HUD, under the radar's rows.
         int WlookDriftRow(Panel p, int y)
         {
             return AddCheck(p, "hdrift", null, "GT5_HUD_DRIFT", "1", y + 4);

@@ -1,7 +1,7 @@
 // Free camera: in a race or a replay, the view leaves the game's camera and flies where the player steers it
 // (asked for on 24 Nov 2026: GT5's Photo Mode isn't offered in Arcade).
 //
-// Off until the player switches it on (GT5_FREECAM_KEY, F6 unless set; or the in-game menu's Game page), and
+// Off until the player switches it on (GT5_FREECAM_KEY, F6 unless set; or the in-game menu's Camera page), and
 // until then nothing here touches the game. Switched on, it starts exactly where the game's camera is, and the
 // game gets no input while it is on (gt5_menu.cpp holds the controller at rest, as for the menu), so the car
 // doesn't drive off. It works while GT5 is paused too, so a race or a replay can be paused and looked around.

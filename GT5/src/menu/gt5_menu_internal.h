@@ -21,6 +21,11 @@ struct gt5_lang_table;   // gt5_lang_data.h
 
 namespace gt5m {
 
+// The menu's pages: the runtime's (gt5_settings.h), and Camera, which is the menu's own and comes after them. The page
+// list shows them in the order of k_page_order (gt5_menu_ui.cpp).
+const gt5_setting_page GT5_PAGE_CAMERA = (gt5_setting_page)GT5_PAGE_COUNT;
+enum { GT5_MENU_PAGES = GT5_PAGE_COUNT + 1 };
+
 enum Sub { SUB_NONE = 0, SUB_KEYS = 1, SUB_WHEEL = 2, SUB_HUD = 3 };   // SUB_HUD: [hudlay] the Race display screen
 enum BindKind { BIND_NONE = 0, BIND_KEY_ROW, BIND_MENU_KEY, BIND_WHEEL_BUTTON, BIND_WHEEL_PEDAL, BIND_FREECAM_KEY, BIND_AUTOPILOT_KEY };
 
@@ -51,7 +56,7 @@ struct Ui {
     float scale = 1.0f;             // the size of everything in the window's pixels: 1 = 100 % scaling, Normal size
     char scrolled_to[64] = "";      // the row the page last scrolled to show whole (once per focus change)
     int  shown_page = -1, shown_sub = -1;   // what the page area showed last frame: another starts at its top
-    float page_scroll[GT5_PAGE_COUNT] = {}; // [scrollmem] where each page was scrolled to: it opens there again
+    float page_scroll[GT5_MENU_PAGES] = {}; // [scrollmem] where each page was scrolled to: it opens there again
     // waiting for a key or a wheel button
     int  bind = BIND_NONE;
     int  bind_row = 0;
@@ -71,7 +76,7 @@ struct Ui {
     double fps_t = 0;
     // what the last frame laid out, in the window's pixels (gt5_menu_test_info_get)
     struct {
-        float panel[4], page[4], focus[4], nav[GT5_PAGE_COUNT][4];
+        float panel[4], page[4], focus[4], nav[GT5_MENU_PAGES][4];
         float cap_px, small_px, density;
         bool  stacked, help_cut, help_inline;
         char  focus_key[64];
@@ -119,7 +124,7 @@ void         core_set_size(unsigned w, unsigned h);   // the picture the menu is
 void         core_shutdown_begin();
 void         core_shutdown_end();
 // [look] The colour look (gt5_look_dx12.cpp, Direct3D 12): the renderer says whether it can draw one (the
-// Display page's rows show only then) and asks each frame for the numbers (false: no look chosen).
+// Camera page's rows show only then) and asks each frame for the numbers (false: no look chosen).
 void         core_look_available(bool yes);
 bool         core_look_ok();
 bool         core_look(gt5look::Params* out);
@@ -144,6 +149,7 @@ void         core_rec_failed_folder();
 
 // gt5_menu_ui.cpp
 void         ui_opened();
+int          page_of(const gt5_setting_def* d);   // the page the menu shows a setting on
 void         ui_build(const PadEdges& pad);  // the menu, between NewFrame and Render
 void         ui_build_osd();                 // the corner readout alone
 void         ui_build_quit();                // [win] "Quit the game?" alone (over the game or the menu)
@@ -163,9 +169,8 @@ struct RadarLook {
 void         ui_build_radar(const RadarLook& look);   // [radar] the cars around, from above
 bool         drift_hud_on();                 // [drift] GT5_HUD_DRIFT (gt5_drift_ui.cpp; reads it when the settings change)
 void         ui_build_drift();               // [drift] drift angle and points, top centre
-// [wlook] the F1 rows of job wlook's settings (gt5_menu_wlook.cpp): where 0 = under the colour look (Display), 1 = the
-// end of a page; row = gt5_menu_ui.cpp's row drawer
-void         wlook_rows(int page, int where, void (*row)(const gt5_setting_def*, const PadEdges&), const PadEdges& pad);
+// [wlook] the F1 rows of job wlook's settings (gt5_menu_wlook.cpp) on a page; row = gt5_menu_ui.cpp's row collector
+void         wlook_rows(int page, void (*row)(const gt5_setting_def*, const PadEdges&), const PadEdges& pad);
 void         ui_key_taken(const char* key_name);   // a key arrived for the row that waits (NULL = cancelled)
 void         ui_apply_style(float scale);
 void         ui_set_lang(const char* code);  // en, zh, es, pt-br, fr, it, de; "" = Windows' display language

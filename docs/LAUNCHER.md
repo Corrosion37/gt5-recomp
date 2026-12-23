@@ -15,22 +15,24 @@ Each page shows the settings most people change. The rest is under **More** at t
 launcher remembers which pages have it open. The **?** beside a page's title opens its page of this guide.
 
 - **Play:** the main settings of the other pages in one place.
-- **Display:** renderer, resolution (up to 5K), anti-aliasing (SMAA and AMD FSR on any card, NVIDIA DLSS
-  on RTX cards), shadows, frame rate (60 or 30), frame generation, V-sync, window, monitor and screen shape
-  (ultrawide). More: sun shadows and glare, [car reflections](FAQ.md#resolution) at 2x or 4x,
-  [asynchronous shader loading](FAQ.md#shaders), the game's video mode and [colours](FAQ.md#colour-look).
-- **Detail:** for [slow PCs](FAQ.md#slow-pc): one setting from Original down to 1999, automatic detail, cars in a
-  race and power saving. **Suggest settings...** reads your last drives and names settings that fit this PC.
-  More: each part on its own (cars, track, shadows, reflections, mirror, spectators, textures, draw distance).
+- **Display:** renderer, resolution (up to 5K), frame rate (60 or 30), V-sync, window mode, aspect ratio
+  (ultrawide), monitor, anti-aliasing (SMAA and AMD FSR on any card, NVIDIA DLSS on RTX cards) and frame
+  generation. More: the game's video mode and textures.
+- **Performance:** for [slow PCs](FAQ.md#slow-pc): a detail preset from Original down to 1999, automatic detail,
+  shadow quality, cars in a race and power saving. **Suggest settings...** reads your last drives and names
+  settings that fit this PC. More: each part on its own (shadows, [reflections](FAQ.md#resolution) at 2x or 4x,
+  cars, scenery) and what the processor does ([asynchronous shader loading](FAQ.md#shaders), menu frame rate).
+- **Camera:** [field of view](FAQ.md#cockpit-view), chase view, free look and [colour look](FAQ.md#colour-look). More:
+  camera presets, seat, [head tracking](FAQ.md#head-tracking), colours, sun glare and [photos](FAQ.md#photo-looks).
 - **Controls:** triggers, vibration, button symbols, steering wheel and force feedback. More: steering with the
   [stick, by tilting](CONTROLS.md#stick-steering) or with the [mouse](CONTROLS.md#mouse-steering), dead zones,
   [keyboard keys](CONTROLS.md#keyboard-keys) and [device profiles](CONTROLS.md#input-profiles).
 - **Game:** new game, [save profiles](MODS-AND-SAVES.md#save-profiles) and [backups](MODS-AND-SAVES.md#save-backups), language, units,
-  [player name](FAQ.md#player-name), [field of view](FAQ.md#cockpit-view), volume and speakers
+  [player name](FAQ.md#player-name), volume and speakers
   ([stereo, 5.1 or 7.1](FAQ.md#surround)). More: save tools ([credits and levels](MODS-AND-SAVES.md#save-edit),
   [licences](MODS-AND-SAVES.md#licence-edit), [B-Spec drivers' names](MODS-AND-SAVES.md#driver-names), [garage and gifts](MODS-AND-SAVES.md#garage-edit),
-  [career](MODS-AND-SAVES.md#career), [car collection](MODS-AND-SAVES.md#car-collection), [progress and trophies](MODS-AND-SAVES.md#progress)), camera,
-  [race displays](FAQ.md#race-displays), tyre grip, music and photos.
+  [career](MODS-AND-SAVES.md#career), [car collection](MODS-AND-SAVES.md#car-collection), [progress and trophies](MODS-AND-SAVES.md#progress)),
+  [race displays](FAQ.md#race-displays), telemetry, tyre grip and music.
 - **Mods:** the mods in `GT5\mods` with their settings and their order ([install one from a zip, find one
   other players have shared, or share yours](MODS-AND-SAVES.md#sharing-mods)), the [Master Mod](GAME-VERSIONS.md#game-mods) and other
   mods for the game's files. More: [RPCS3's community patches](MODS-AND-SAVES.md#rpcs3-patches), **Car stats** (weight, power, torque, rev

@@ -359,14 +359,14 @@ def check_value(v, text):
 NO_GOOD_HERE = {}
 
 # Patches that fit and work, with something to know first: added to RPCS3's own notes in the list and in the mod's
-# description. "Unlock FPS" sets the game's wait for the screen refresh to 0. The port shows a frame at most 60 times
-# a second, so a race stays at 60 (MODDING.md, measured 17 Nov 2026), but the screens where GT5 halves its own rate,
-# B-Spec races and the menus before and after a race, go from 30 to 60 (Keroppi, Europe 2.11, 18 Dec 2026). With it
+# description. "Unlock FPS" sets the game's wait for the screen refresh to 0. Races then run at up to the screen's rate
+# (120 on a 120 Hz screen: #195, test build 46; before test build 42 they stayed at 60), and B-Spec races and the menus
+# before and after a race go from 30 to 60 (Keroppi, Europe 2.11, 18 Dec 2026). With it
 # on, the lists of a LAN room (the cars to pick, the room's messages) stop scrolling or stop half way (Keroppi,
 # 17 Dec; they scroll with it off). v0.1.255 greyed it for that; v0.1.261 lets it be added again, with this note.
 PORT_NOTES = {
-    "unlock fps": "In this port: a race you drive stays at 60 fps, but B-Spec races and the menus before and after "
-                  "a race go from 30 to 60 fps. With it on, the lists in a LAN room stop scrolling, so take it out "
+    "unlock fps": "In this port: races are no longer held at 60 fps, and B-Spec races and the menus before and after "
+                  "a race are no longer held at 30. With it on, the lists in a LAN room stop scrolling, so take it out "
                   "(and let the game build again) before LAN play.",
 }
 

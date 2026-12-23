@@ -8,12 +8,13 @@ Short answer: almost any Windows PC from the last ten years with a DirectX 12 gr
 the game. Races are another matter. In a race the **processor** sets the pace, not the graphics card, and a full grid of 16 cars
 is the hardest case. The game aims for 60 frames a second, as on the PS3.
 
-- On an older 6-core processor a full 16-car race runs at **about 30 to 35** frames a second with the game's
+- On an older 6-core processor a full 16-car race runs at **about 30 to 38** frames a second with the game's
   own settings, and about 55 with the lighter settings below. With those and 8 or fewer opponents it holds 60
   most of the time.
 - On a recent 8-core or fast 6-core processor, races run at 45 to 60 and full grids dip at the start.
 - On a 4-core processor or a laptop, expect well under 30 in races today.
-- The **Steam Deck** is slow today: 15 to 20 in races, with pauses. Work on it continues.
+- A **Steam Deck** with its [own settings](LINUX.md#steam-deck) drew a full starting grid at 59.5 and drove at about
+  59; with the game's own settings 33.5.
 
 The figures below come from players' reports and logs, of different versions of the port. They are ranges,
 not promises: the same processor can do better or worse with other settings, tracks and game versions.
@@ -29,14 +30,14 @@ others. Frames a second, as the game's log or a counter showed them.
 |---|---|---|---|---|---|---|
 | Laptop, 4 cores and 8 threads (Intel 11th generation U, such as i5-1135G7) | Intel Iris Xe (built in) | 720p | not reported | not reported | 25 to 30 in an A-Spec race; 5 to 14 in early versions | 720p. See the [built-in graphics note](#intel-graphics). |
 | Older desktop, 4 cores (Intel 4th generation Core i7, Xeon E3 v3) | Radeon RX 550, GeForce RTX 3060 | 1080p | not reported | 22 to 30; under 10 at the Le Mans finish | not reported | Detail tips; an earlier version gave 8 to 10. |
-| 6 cores, 6 threads (Intel 9th generation, i5-9400F) | GeForce GTX 1650 | 1080p | not reported | 34 with the game's settings; 55 with the speed settings | 60 most of the time with 8 or fewer opponents and the speed settings | Car detail, no car interiors, cars cast no shadows, shorter shadows, roof camera. Measured from the game's own log, three runs each. |
+| 6 cores, 6 threads (Intel 9th generation, i5-9400F) | GeForce GTX 1650 | 1080p | not reported | 34, later 38, with the game's settings; 55 with the speed settings | 60 most of the time with 8 or fewer opponents and the speed settings | Car detail, no car interiors, cars cast no shadows, shorter shadows, roof camera. Measured from the game's own log, three runs each. |
 | 6 cores, 12 threads (Ryzen 5 3600) | GeForce GTX 1650 Super | 1080p | not reported | the slowest corner went from 15 to 30 with Car detail at 50 % | not reported | Car detail |
 | 6 cores, 12 threads (Ryzen 5 5600X) | GeForce RTX 3070 | 4K | not reported | 50 to 60 | 60 when well ahead | not said |
 | 6 cores, 12 threads (Ryzen 5 5600 class) | GeForce RTX 2070 Super to RTX 3070 | not said | not reported | 30 to 45; dips to about 15 at the start | 60 in time trials | not said |
 | 8 cores, 3D cache (Ryzen 7 5700X3D, 5800X3D) | GeForce RTX 4070 class | not said | not reported | 30 at the start, 45 to 50 later; 60 once in the lead | 60 | not said |
-| 6 cores, 3D cache (Ryzen 5 7600X3D) | Radeon RX 9060 XT | 1440p | "very responsive" | 20 to 60 at first; later "solid 60" | 45 to 60 in GT mode races; 60 in time trials | Car detail |
+| 6 cores, 3D cache (Ryzen 5 7600X3D) | Radeon RX 9060 XT | 1440p | "very responsive" | 20 to 60 at first; later "solid 60"; IC-10 at Rome 35, later 50 | 45 to 60 in GT mode races; 60 in time trials | Car detail |
 | Intel 14th generation (Core i5-14600KF, i9-14900KF) | GeForce RTX 4070 Ti Super, RTX 5070 Ti | 1440p to 4K | 60 | 45 to 60 | 60; 120 on screen with frame generation | Original detail. The i9-14900KF is the development PC. |
-| Steam Deck (Zen 2, 4 cores) | Steam Deck (built in) | 800p | 25 to 30; the car list at about 60 since v0.1.166 | 15 to 20, with pauses of 0.3 to 0.8 seconds | not reported | Linux build; the `--deck` setting set has not been tried on a Deck. |
+| Steam Deck (Zen 2, 4 cores) | Steam Deck (built in) | 800p | the car list at about 60 | 59.5 on a full starting grid, about 59 while driving | not reported | Linux build with the [Steam Deck settings](LINUX.md#steam-deck); 33.5 on the grid without them. |
 
 Not in the table, because nobody has sent a log yet: Intel Arc and AMD's built-in Radeon graphics in races,
 any processor with only 2 cores, and Windows on ARM (the game is built for x64 processors; not tried).
@@ -59,7 +60,7 @@ any processor with only 2 cores, and Windows on ARM (the game is built for x64 p
 
 ## Where to start with the settings
 
-The launcher's **Detail** page has the settings that take work off the processor, and a **Detail** row that sets
+The launcher's **Performance** page has the settings that take work off the processor, and a **Detail preset** row that sets
 them in one step: Original, Lighter, Light, Very light and 1999. The F1 menu in the game has the same rows. What
 each one does: [It's slow on my PC](FAQ.md#slow-pc).
 
@@ -70,11 +71,11 @@ each one does: [It's slow on my PC](FAQ.md#slow-pc).
 | 6 cores with 12 threads, older (Ryzen 5 3600, Intel 10th and 11th generation) | **Lighter**, Car detail at 50 % |
 | Recent 6 or 8 cores (Ryzen 5000 and later, Intel 12th generation and later) | **Original**; Car detail at 50 % if full grids dip |
 
-**Automatic detail** (Detail page) lowers the least visible detail only while the PC can't keep up, and gives
+**Automatic detail** (Performance page) lowers the least visible detail only while the PC can't keep up, and gives
 it back when it can. **Frame rate: 30 fps** runs the game at its own half rate at full speed: a steady 30
 instead of a rate that swings between 30 and 60.
 
-The launcher's **Suggest settings** button (Detail page, since v0.1.248) suggests a step from your
+The launcher's **Suggest settings** button (Performance page, since v0.1.248) suggests a step from your
 processor, graphics card and screen, and later from the numbers of your last drive. It is new and has been
 tried on few PCs: check what it suggests before you press **Apply**.
 
@@ -122,6 +123,6 @@ This is not the same as `pc-check.ps1`, which tests whether a processor calculat
 
 The table grows from players' reports. To add your PC: set `GT5_BENCH=1` ([how](SETTINGS.md)), drive a race,
 and post the `[benchmark]` line from `GT5\logs\play.err` with your processor, graphics card, resolution, the
-number of cars and your Detail step, on the [Discord](https://discord.gg/9cVPS7r5Ha) or with the
+number of cars and your detail preset, on the [Discord](https://discord.gg/9cVPS7r5Ha) or with the
 [tried-it form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=1-tried-it.yml). Leave out
 anything personal; the line itself holds only frame counts and times.

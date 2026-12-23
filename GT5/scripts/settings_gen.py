@@ -9,7 +9,8 @@
 
 A generated block is the lines between "<settings-gen NAME>" and "</settings-gen NAME>" comments:
     share_docs/launcher/GT5Launcher.cs   launcher-texts PAGE (in class T), launcher-keys PAGE (Settings.Defaults),
-                                         launcher-preset NAME (the ladder's tables), launcher-rows PAGE (Build<Page>Page)
+                                         launcher-preset NAME (the ladder's tables), launcher-rows PAGE (Build<Page>Page;
+                                         a `mixed` page has rows written by hand around the block)
     GT5/src/menu/gt5_menu_ui.cpp         menu-rows (the F1 arrays settings_page() draws)
 Everything outside the markers stays hand-written: page headings, show conditions (gt5_*_found()), the code that runs
 when a row changes. Files keep their encoding (BOM) and line ends. Needs Python 3.11+ (tomllib); reads and
@@ -111,6 +112,9 @@ def check_registry(reg):
                 need(s["menu"].get("choices_array"), "%s: menu.choices_array (the F1 list's C name) is missing" % k)
         if "launcher" in s:
             need(s["launcher"].get("page") in reg.get("page", {}), "%s: launcher.page has no [page.NAME]" % k)
+            if "group" in s["launcher"]:
+                text(k + " group", s["launcher"]["group"])
+                need(s["launcher"]["group"].get("t"), "%s: a group needs t" % k)
         if "menu" in s:
             need(s["menu"].get("page") in MENU_PAGES, "%s: menu.page must be one of %s" % (k, sorted(MENU_PAGES)))
     for name, p in reg.get("preset", {}).items():
@@ -187,6 +191,7 @@ def launcher_texts(reg, page, indent):
             out.append(" " * (len(indent) + len(head)) + lit(t.get("zh") or "") + " } },")
     emit(reg["page"][page].get("title"))
     for s in page_settings(reg, page):
+        emit(s["launcher"].get("group"))
         emit(s.get("label"))
         emit(s.get("help"))
         if s["type"] == "choice":
@@ -215,6 +220,8 @@ def launcher_rows(reg, page, indent):
         if s["key"] == more:   # the page's More switch: this row and the ones after it (the launcher's [more])
             out.append(indent + "y = BeginMore(p, %s, y);" % lit(page))
         L = s["launcher"]
+        if L.get("group"):    # a small heading over this row and the ones up to the next heading
+            out.append(indent + "y = AddSubHeading(p, T.Get(%s), y%s);" % (lit(L["group"]["t"]), "" if s["key"] == more else " + 8"))
         y = "y + %d" % L["gap"] if L.get("gap") else "y"
         label, help_ = lit(s["label"]["t"]), lit(s["help"]["t"]) if s.get("help", {}).get("t") else "null"
         if "help" in L:       # the launcher row's own help: "" = none, or another text's key (one help under a group)
@@ -437,6 +444,7 @@ def strings_list(reg):
     for name, page in reg.get("page", {}).items():
         add(page.get("title"), "launcher %s" % (page.get("title") or {}).get("t"))
     for s in reg.get("setting", []):
+        add(s.get("launcher", {}).get("group"), s["key"] + " group")
         add(s.get("label"), s["key"] + " label")
         add(s.get("help"), s["key"] + " help")
         for c in choices_of(reg, s) if s["type"] == "choice" else []:

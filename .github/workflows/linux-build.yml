@@ -23,11 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build tools and libraries (what setup.sh installs on Ubuntu)
+      - name: Build tools and libraries (what setup.sh installs on Ubuntu, and a Vulkan driver for the tests)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends git python3 clang lld cmake ninja-build pkg-config \
-            libsdl2-dev libvulkan-dev glslang-dev glslang-tools libavcodec-dev libavformat-dev
+            libsdl2-dev libvulkan-dev glslang-dev glslang-tools libavcodec-dev libavformat-dev \
+            mesa-vulkan-drivers vulkan-validationlayers
 
       - name: Compile and link the hand-written code for Linux
         run: bash GT5/linux/check_build.sh "$RUNNER_TEMP/gt5-check"

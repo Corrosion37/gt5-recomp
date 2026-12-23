@@ -1,0 +1,74 @@
+# What native_ports.py looks for in the job images natives.txt does not name (another game version's): the functions
+# the native sources replace, by hash. The rows are made with native_ports.py --pin / --pin-job. Addresses are those
+# of the source's own image, in hexadecimal.
+#   source <file> <its image> <float flags the image must be built with: plain, fast-float, fast-double>
+#   fn <file> <address> <instructions> <CRC-32 of the first four, places left out> <SHA-1 of the code> [another]
+#                                             (another: the same work with other registers, compared as well)
+#   at <file> <macro>[+<n>] <instruction>     the macro is the address that instruction names there (less n)
+#   free <file> <instruction> ...             an address the source does not depend on
+#   base <file> <macro> <function>            the macro is where that function is there
+#   name <file> <symbol> ...                  the source's global names (made unique when two images use it)
+#   gen <file> <script> <macro> [key=<macro>] writes what the source includes, from the image's lift
+#   job wws <SHA-1 of the image, places left out> <load address> <entry>   generated as a whole by wgen_gen.py
+#
+# The sound mixer (2.11, 2.17: jCB9BD024)
+source native_mixer.c jD58063CD fast-float
+fn native_mixer.c 4720 40 A97E5BEC 039e44eb44a7982169e3df1c7c532e31092cd0bd
+fn native_mixer.c 4C80 44 9F91177C c51b5436efe9573b5dac9aa79a03fbc4e1665336
+fn native_mixer.c 44CC 65 CC5A3E4E c17f9a1933a3f5543227d6b5804f72641609a58c
+fn native_mixer.c 4E58 58 4FF26A2D f042df3c83ac64e31139eea361ec51da8feb9112
+fn native_mixer.c 1908 440 A8669F29 c40d8b416a7aa84fd9df37011144cbfe28146c71 bcf13837c7d9637175a5e8045354963bf226c2bb
+at native_mixer.c NM_LS_SWAPCTL 1914
+free native_mixer.c 45B8
+name native_mixer.c g_native_mixer g_native_cmp_calls g_native_cmp_mismatches g_native_stats g_native_fault
+# The EQ's FFT (2.01: jE3FDDA10)
+source native_jEB79FDFC.c jEB79FDFC fast-double
+fn native_jEB79FDFC.c 3ADC 51 5C6FD79E 019c3172221514343936b151c4c469dba6fcc066
+fn native_jEB79FDFC.c 3C6C 49 D090BB26 a85d8e0876d8a32a95458bb8916913de0b9ed084
+fn native_jEB79FDFC.c 3D80 56 F12A1472 8b8426a241e93ecde7bb325ca7415b7dc543da8b
+fn native_jEB79FDFC.c 4008 42 24DDA117 bc8313e92e856daa7525bc36e72342b5ba298912
+fn native_jEB79FDFC.c 4158 50 ECCD9C98 0027dfdf80ba4d557fd862fde6318830176716b4
+fn native_jEB79FDFC.c 43C0 48 B8AD0C81 8ba4c0da889707f0600fb9f3ce2eaa3d5d9a491a
+# The grid job (2.01, 2.11, 2.17: w01770680)
+source native_w01606C00.c w01606C00 plain
+fn native_w01606C00.c 8038 594 34584A11 2f0cf1f32fb85395d71bb8e119b67d3cead164b5
+fn native_w01606C00.c 5BA8 42 F7DAB834 3718e10a76a6035a2f91bddbdedb288ed070cb63
+fn native_w01606C00.c 7DC8 134 65895F52 14faffcff9ae19ff93e8992f8e0340da971624bd
+base native_w01606C00.c NX8_AT 8038
+base native_w01606C00.c NFILL_AT 5BA8
+base native_w01606C00.c NX7_AT 7DC8
+at native_w01606C00.c NX8_KC 82AC
+at native_w01606C00.c NX8_KC+10 85A4
+at native_w01606C00.c NX8_KC+20 85AC
+at native_w01606C00.c NX8_TAB_A 82C8
+at native_w01606C00.c NX8_TAB_B 82E0
+at native_w01606C00.c NX8_TAB_C 84DC
+free native_w01606C00.c 806C 7E2C 7E34 7E64 7EFC 7F00 7F04
+gen native_w01606C00.c gen_w01606C00_blocks.py NX8_AT kc=NX8_KC
+gen native_w01606C00.c gen_w01606C00_7DC8.py NX7_AT
+name native_w01606C00.c g_native8038_min_cells g_native8038_mode g_native8038_fault g_native8038_faults
+name native_w01606C00.c g_native8038_stat g_native8038_blocks g_native5BA8_stat g_native5BA8_fault
+name native_w01606C00.c g_native7DC8_stat g_native7DC8_fault g_native7DC8_faults
+# The cockpit job (2.01, 2.11, 2.17: w0176CF80)
+source native_w01603480.c w01603480 plain
+fn native_w01603480.c 6378 825 A07EFFE6 ed1d16015b96870899b9d1a6d877ff41d02b5ae9
+fn native_w01603480.c 4360 209 F79D0A7E 7c688a08a87434855a2f12ad1a25d13eb00da47e
+base native_w01603480.c NK_AT 6378
+base native_w01603480.c NE_AT 4360
+at native_w01603480.c NK_K 653C
+at native_w01603480.c NK_K+10 6AE4
+at native_w01603480.c NK_K+20 6AFC
+at native_w01603480.c NK_K+30 6B34
+at native_w01603480.c NK_K+40 6B54
+at native_w01603480.c NK_K+50 6B6C
+at native_w01603480.c NK_K+60 6C3C
+at native_w01603480.c NK_K+70 6DCC
+at native_w01603480.c NK_K+80 6DD8
+at native_w01603480.c NK_K+90 6DF0
+at native_w01603480.c NK_K+A0 6E00
+at native_w01603480.c NE_K 43E4
+at native_w01603480.c NE_K+10 4574
+at native_w01603480.c NE_K+20 4578
+# Whole jobs as generated code. w017A5980 is 2.01's, 2.11's and 2.17's w0163C080, w01770680 their w01606C00.
+job wws 082fe833cee091ffff61a0cc0aa65918efbb3c5d 4000 4030
+job wws 42e49abbeb44b8ed895e030e5177765ac43f0d63 4000 4030

@@ -7,7 +7,7 @@ long it did take, so the next estimate is this PC's own.
     python update_estimate.py big --from REV --to REV [--tags v0.1.272,v0.1.280] [--always 1]
         prints "GT5_BIG <minutes>" when going from one version to the other converts and builds the whole game
         again: one of the tags (channels.json "big") lies between them, or what the code is translated with
-        changed. Nothing for any other update. --always 1: the minutes without looking at versions
+        changed, or the converted code is written anew (ppu_opt.py). Nothing for any other update. --always 1: the minutes without looking at versions
     python update_estimate.py record <stage> <seconds>              relift, finish or shaders: this PC's time
     python update_estimate.py record-build <build dir> <seconds>
         the build's wall time, right after it; the compile time of each step comes from .ninja_log (the steps
@@ -44,7 +44,7 @@ REPO = BASE              # estimate --repo DIR: the versions of another clone (t
 REF = {"ppu": 44.1, "ppu_native": 50.0, "spu_patched": 10.9, "spu_any": 7.8, "spu_program": 5.5,
        "runtime": 1.14, "game": 1.7, "natives": 1.7, "menu": 2.7, "custom": 1.7, "other": 1.5}
 # A full build: how many of each.
-FULL = {"ppu": 27, "ppu_native": 21, "spu_patched": 43, "spu_any": 43, "spu_program": 8,
+FULL = {"ppu": 48, "spu_patched": 43, "spu_any": 43, "spu_program": 8,
         "runtime": 162, "game": 35, "natives": 15, "menu": 13, "custom": 92}
 REF_LINK = 80.0          # lld-link of gt5.exe, unloaded (s)
 REF_CONFIGURE = 20.0     # CMake's check and a configure when it runs (s)
@@ -95,9 +95,9 @@ def group(path):
         return "link"
     if not p.endswith(".obj"):
         return "custom"
-    if "ppu_native/" in p:
+    if "ppu_native/" in p:                      # with -DGT5_PPU_FAST=OFF
         return "ppu_native"
-    if "/generated/ppu_recomp_" in p:
+    if "ppu_fast/" in p or "/generated/ppu_recomp_" in p:
         return "ppu"
     if "spu_native/" in p or "spu_dbi/" in p:
         return "spu_patched"
@@ -177,7 +177,7 @@ def work(changed, a, b, relift):
     what = []
     if relift:
         # Every lifted file at worst (a change to the lifter changes them all); keep_times.py keeps the rest.
-        for k in ("ppu", "ppu_native", "spu_patched", "spu_any", "spu_program"):
+        for k in ("ppu", "spu_patched", "spu_any", "spu_program"):
             add(k, FULL[k])
         add("custom", FULL["custom"])
         what.append("the game's code translated again")
@@ -202,6 +202,8 @@ def work(changed, a, b, relift):
             add("game", FULL["game"])
         else:
             add("runtime", len(srcs))
+        if any(f.startswith("runtime/ppu/ppu_fast") for f in heads) and not relift:
+            add("ppu", FULL["ppu"])
         if any(f.startswith("tools/") for f in diff) and not relift:
             what.append("lift tools changed")
         if diff:
@@ -209,11 +211,9 @@ def work(changed, a, b, relift):
     # Native copies: only those whose text changes are compiled (ppu_native_patch.py, spu_native_patch.py write
     # an unchanged copy not at all), so a change to a list rebuilds at most one copy per changed line; a change
     # to the script, the generator or a header the copies include rebuilds them all.
-    for lst, gen, k in (("GT5/src/native/ppu_natives.txt",
-                         ("GT5/src/native/gen_ppu_leaf.py", "GT5/scripts/ppu_native_patch.py", "GT5/src/native/ppu_native.h"),
-                         "ppu_native"),
+    for lst, gen, k in (("GT5/src/native/ppu_natives.txt", ("GT5/scripts/ppu_opt.py", "GT5/cmake/ppu_fast.cmake"), "ppu"),
                         ("GT5/src/native/natives.txt", ("GT5/scripts/spu_native_patch.py",), "spu_patched")):
-        if relift:
+        if relift or n.get(k, 0) >= FULL[k]:
             continue
         m = FULL[k] if any(c in gen for c in gt5) else min(FULL[k], changed_lines(a, b, lst)) if lst in gt5 else 0
         if m:
@@ -365,16 +365,31 @@ def translates(a, b):
     return any(re.fullmatch(r"tools/[^/]+\.py", f) and old.get(f) != new.get(f) for f in set(old) | set(new))
 
 
+def rewrites(a, b):
+    """Is the converted code written anew (scripts/ppu_opt.py) or built against another ppu_fast.h? All of it is
+    compiled again then, without converting the game again."""
+    changed = git_changed(a, b) or []
+    if any(c in ("GT5/scripts/ppu_opt.py", "GT5/cmake/ppu_fast.cmake") for c in changed):
+        return True
+    if "GT5/patches/ps3recomp.patch" not in changed:
+        return False
+    old = patch_files(git_show(a, "GT5/patches/ps3recomp.patch"))
+    new = patch_files(git_show(b, "GT5/patches/ps3recomp.patch"))
+    return any(f.startswith("runtime/ppu/ppu_fast") and old.get(f) != new.get(f) for f in set(old) | set(new))
+
+
 def big(args):
     global REPO
     REPO = args.get("repo") or REPO
     a, b = args.get("from", ""), args.get("to", "")
+    relift = "1"
     if args.get("always") != "1":
         tags = [t for t in args.get("tags", "").split(",") if t.strip()]
         if not (a and b) or not (any(None not in (has(a, t), has(b, t)) and has(a, t) != has(b, t) for t in tags)
-                                 or translates(a, b)):
+                                 or translates(a, b) or rewrites(a, b)):
             return 0
-    args.update(relift="1", full="1")
+        relift = "1" if translates(a, b) else "0"
+    args.update(relift=relift, full="1")
     print(f"GT5_BIG {max(1, int(round(figure(args)[0] / 60.0)))}")
     return 0
 

@@ -21,24 +21,24 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 
 | What | Turn on | Send |
 |---|---|---|
-| Car shadows for your car and the nearest ones | Detail > **More** > **Car shadows**, **Car shadow distance** (`PS3_CAR_SHADOW_NEAR`, `PS3_CAR_SHADOW_DIST`); `GT5_CARSHADOW_PROBE=1` adds a line a second | the `[carshadow]` lines |
-| Simple car shadows | Detail > **More** > **Simple car shadows** (`PS3_CAR_SHADOW_ROUGH=1`) | the `[carlod]` lines; whether the cars' shadows look wrong |
-| Far shadow update rate | Detail > **More** > **Far shadow update rate** (`PS3_SHADOW_FAR_RATE=2`, `3` or `4`) | the `[envshadow] far shadow layers` lines; whether far shadows trail |
-| Automatic detail | Detail > **Automatic detail** (`GT5_AUTO_DETAIL=1`) | the `[gov]` lines: one per step and one per race |
-| 30 fps while watching B-Spec | Detail > **More** > **30 fps while watching B-Spec** (`GT5_BSPEC_LIGHT=1`), then a B-Spec race, and the lap after one of your own races | the `[bspec-light]` lines; whether it ever came on while you were driving |
-| Power saving | Detail > **Power saving** 1, 2 or 3 (`GT5_COOL`), then a race and some time in the menus; for a before-and-after, the same race once with it off and `GT5_CPU_LOG=30` in `settings.bat` | the `[cool]`, `[idle]`, `[background]` and `[cpu]` lines; the processor's temperature and the frame rate with and without it |
-| Menus at 30 fps | Detail > **More** > **Menu frame rate** 30 fps (`GT5_MENU_FPS=30`), then menus, a race's pause screen and a LAN room | the `[idle]` lines; whether a menu, a loading screen or a video ever felt slow |
-| Power saving in background | Detail > **More** > **Power saving in background** (`GT5_BACKGROUND=1`), then another window in front for more than 10 s | the `[background]` lines; whether the sound stayed right |
-| Suggest settings | Detail > **Suggest settings**, before and after one race | what it suggested, and whether the next race ran better (the `tune:` lines in `GT5\logs\launcher.log`) |
-| Shadow layers: Off | Detail > **More** > **Shadow layers** > Off (`PS3_SHADOW_CASCADES=0`) | the `[envshadow] sun shadows off` line |
-| No rear-view mirror in the bumper view | Detail > **More** > **No rear-view mirror** (`PS3_NO_MIRROR=1`), then race in the bumper view | the `[mirror]` lines |
+| Car shadows for your car and the nearest ones | Performance > **More** > **Car shadows**, **Car shadow distance** (`PS3_CAR_SHADOW_NEAR`, `PS3_CAR_SHADOW_DIST`); `GT5_CARSHADOW_PROBE=1` adds a line a second | the `[carshadow]` lines |
+| Simple car shadows | Performance > **More** > **Simple car shadows** (`PS3_CAR_SHADOW_ROUGH=1`) | the `[carlod]` lines; whether the cars' shadows look wrong |
+| Far shadow draw rate | Performance > **More** > **Far shadow draw rate** (`PS3_SHADOW_FAR_RATE=2`, `3` or `4`) | the `[envshadow] far shadow layers` lines; whether far shadows trail |
+| Automatic detail | Performance > **Automatic detail** (`GT5_AUTO_DETAIL=1`) | the `[gov]` lines: one per step and one per race |
+| 30 fps in B-Spec | Performance > **More** > **30 fps in B-Spec** (`GT5_BSPEC_LIGHT=1`), then a B-Spec race, and the lap after one of your own races | the `[bspec-light]` lines; whether it ever came on while you were driving |
+| Power saving | Performance > **Power saving** 1, 2 or 3 (`GT5_COOL`), then a race and some time in the menus; for a before-and-after, the same race once with it off and `GT5_CPU_LOG=30` in `settings.bat` | the `[cool]`, `[idle]`, `[background]` and `[cpu]` lines; the processor's temperature and the frame rate with and without it |
+| Menus at 30 fps | Performance > **More** > **Menu frame rate** 30 fps (`GT5_MENU_FPS=30`), then menus, a race's pause screen and a LAN room | the `[idle]` lines; whether a menu, a loading screen or a video ever felt slow |
+| Background power saving | Performance > **More** > **Background power saving** (`GT5_BACKGROUND=1`), then another window in front for more than 10 s | the `[background]` lines; whether the sound stayed right |
+| Suggest settings | Performance > **Suggest settings**, before and after one race | what it suggested, and whether the next race ran better (the `tune:` lines in `GT5\logs\launcher.log`) |
+| Shadow layers: Off | Performance > **More** > **Shadow layers** > Off (`PS3_SHADOW_CASCADES=0`) | the `[envshadow] sun shadows off` line |
+| No rear-view mirror in the bumper view | Performance > **More** > **No rear-view mirror** (`PS3_NO_MIRROR=1`), then race in the bumper view | the `[mirror]` lines |
 
 ## Picture
 
 | What | Turn on | Send |
 |---|---|---|
 | HDR | Windows HDR on, then F1 > **Display** > **HDR** (`LD_HDR=1`), DirectX 12 | the `[hdr]` lines; a photo of the screen if it looks wrong (screenshots stay as they were) |
-| Detail distance, for fast PCs | Detail > **More** > **Detail distance** 150, 200 or 300 (`PS3_DETAIL_DIST`) | the frame rate with and without it |
+| Detail distance, for fast PCs | Performance > **More** > **Detail distance** 150, 200 or 300 (`PS3_DETAIL_DIST`) | the frame rate with and without it |
 | Frame rate 30 with frame generation, on Vulkan | Display > **Renderer** Vulkan, **Frame rate** 30, **Frame generation** on | the `[frame-rate]` and `[framegen]` lines; whether it looks like 60 |
 | Texture packs on Vulkan | a pack in `GT5\textures\replace`, Display > **Renderer** Vulkan | the `[texpack]` lines; a photo from the game's Photo Mode |
 
@@ -56,7 +56,7 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 | A profile for a real wheel | Controls > **Device profiles**, then **Save profile** | the `[input]` and `[wheel]` lines |
 | A wheel that stops answering mid-race ([#34](https://github.com/MormonFTP-hub/gt5-recomp/issues/34)) | the same profile with its reconnect box ticked (`watch = reopen` in the file) | the `[input]` and `[wheel]` lines of the race where it stopped |
 | The launcher with a controller, and its big-screen layout | a controller in the launcher; **F11** or **Play** > **More** > **Big-screen layout** | what didn't work, with a photo or screenshot |
-| Looking around with the right stick in the bumper, cockpit and roof views | Game > More > Camera > **Right stick looks around** (`GT5_ORBIT_CAM=1`) | the `[orbit]` lines |
+| Looking around with the right stick in the bumper, cockpit and roof views | Camera > **Free look** (`GT5_ORBIT_CAM=1`) | the `[orbit]` lines |
 
 ## Playing together and videos
 

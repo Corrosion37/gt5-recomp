@@ -102,7 +102,7 @@ extern SPU_THREAD_LOCAL int g_spu_lk_why;
 static inline int gt5_dbi_step_ok(const spu_context* ctx)
 {
     const uint32_t pc = ctx->pc;
-    return g_spu_direct > 0 && ctx->steps && !g_spu_stack_reset_hint[(pc >> 2) & 1023u] &&
+    return SPU_DIRECT_GATE(pc) && ctx->steps &&
            !(ctx->int_enable && (ctx->event_status & ctx->event_mask)) &&
            !(ctx->irq_saved && ctx->int_enable && (pc & SPU_LS_MASK) == (ctx->irq_resume_pc & SPU_LS_MASK)) &&
            !ctx->resident_task;
@@ -115,7 +115,7 @@ static inline int gt5_dbi_step_ok(const spu_context* ctx)
 static inline int gt5_dbi_call_ok(const spu_context* ctx)
 {
     const uint32_t pc = ctx->pc;
-    return g_spu_direct > 0 && !g_spu_stack_reset_hint[(pc >> 2) & 1023u] &&
+    return SPU_DIRECT_GATE(pc) &&
            !(ctx->irq_saved && ctx->int_enable && (pc & SPU_LS_MASK) == (ctx->irq_resume_pc & SPU_LS_MASK)) &&
            !ctx->resident_task;
 }

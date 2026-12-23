@@ -49,6 +49,12 @@ w018CAD00 0001011C - native_w018CAD00.c hooked
 # lifted (the default since D69), 1 native, 2 native with every result checked, 3 lifted with the ring checks of 2
 # watching what the lifted 0x4330 takes.
 w018CAD00 00004330 - native_w018CAD00.c hooked
+# The cockpit job w01603480: the colours of its grids of vertices, 0x6378 (three quarters of the job), and the darker edge of its
+# picture, 0x4360 (most of the rest). GT5_GRID=0/1/2.
+# (image-sha1, not lift-sha1: that would have the image lifted with its functions kept whole, which this code was not compared with.)
+w01603480 image-sha1 83718a5206161589917c86efa13bea07eaec8576
+w01603480 00006378 - native_w01603480.c hooked
+w01603480 00004360 - native_w01603480.c hooked
 w018CAD00 000041E8 - native_w018CAD00.c hooked
 w018CAD00 000040A0 - native_w018CAD00.c hooked
 w018CAD00 00004650 - native_w018CAD00.c hooked
@@ -70,6 +76,29 @@ w018CAD00 00008E80 - native_w018CAD00.c hooked
 # before and copies the block kept then; 4 converts and compares; 1-4 count it). Unset or 0: a load and a branch
 # a call, then the lifted function.
 w018CAD00 000057D8 - native_w018CAD00.c hooked
+# What the job does with each vertex attribute: unpacking (0x9080 words as they are, 0x9200 half floats, 0x9400 bytes,
+# 0x9410 16-bit, 0x95C0 10:11:11, 0x9900 any number of bits) and packing by the vertex map (0xB9C0 floats, 0xBC40 16-bit, 0xBEC0 half floats, 0xC1C0 bytes, 0xC440
+# 10:11:11), one loop over the vertices each. GT5_VTX=0 the lifted loops, 1 native (default), 2 both run and compared.
+w018CAD00 00009080 - native_w018CAD00.c hooked
+w018CAD00 00009200 - native_w018CAD00.c hooked
+w018CAD00 00009400 - native_w018CAD00.c hooked
+w018CAD00 00009410 - native_w018CAD00.c hooked
+w018CAD00 000095C0 - native_w018CAD00.c hooked
+w018CAD00 00009900 - native_w018CAD00.c hooked
+w018CAD00 0000B9C0 - native_w018CAD00.c hooked
+w018CAD00 0000BC40 - native_w018CAD00.c hooked
+w018CAD00 0000BEC0 - native_w018CAD00.c hooked
+w018CAD00 0000C1C0 - native_w018CAD00.c hooked
+w018CAD00 0000C440 - native_w018CAD00.c hooked
+# Its vertices moved by the car's matrices (op 33: positions and normals 0xC760, with tangents 0xC778), four at a time.
+# GT5_SKIN=0 the lifted routine, 1 native (default), 2 both run and compared.
+w018CAD00 0000C760 - native_w018CAD00.c hooked
+w018CAD00 0000C778 - native_w018CAD00.c hooked
+# The command lists: 0x5340 reads each command and calls its routine. GT5_CMDS=0/1/2.
+w018CAD00 00005340 - native_w018CAD00.c hooked
+# The batch's packed triangle indices: two triangles a nibble of control, by the job's shuffle table (0xA3C0).
+# GT5_INDEX=0 the lifted loop, 1 native (default), 2 both run and compared.
+w018CAD00 0000A3C0 - native_w018CAD00.c hooked
 # Each image's native functions were written against exactly this lifted file (lift-sha1): with any
 # other, the image is left as lifted code.
 jD58063CD lift-sha1 f0ac19ba3adbcde465340abe99842c50a2d626d5
@@ -96,8 +125,11 @@ w01606C00 generate wgen_gen.py
 w01606C00 4030 - wgen_w01606C00.c hooked
 # The per-batch geometry job w018CAD00 as generated native code too (wgen_gen.py); it hands over to the
 # hand-written natives above where they hook. GT5_WGEN_W018CAD00 / GT5_WGEN = 0 lifted, 1 native, 2 compared.
-w018CAD00 generate wgen_gen.py
-w018CAD00 000107D8 - wgen_w018CAD00.c hooked
+# OFF since the lifter keeps an SPU function's registers in the processor's own (spu6): the lifted code is now the faster
+# one, 24 early jobs 33.6 -> 31.1 us and 128 jobs of a race 27.1 -> 24.4 us each (E core; P core 14.9 -> 13.7 and
+# 13.3 -> 12.2). To turn it on, take the '#' off.
+#w018CAD00 generate wgen_gen.py
+#w018CAD00 000107D8 - wgen_w018CAD00.c hooked
 # The sound jobs and the WWS job manager as generated native code (wgen_gen.py, from this copy's own job image files
 # in analysis/spu_miss): generated and checked on 24 real captures each (n_mdl round 4: every one reproduced), but NOT
 # faster than their lift with the hand-written natives above, so they stay lifted. The manager is checked only on

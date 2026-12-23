@@ -40,7 +40,7 @@ GT5-Portierung, oder mit den Portierungen von GT5 Prologue.
 - Nicht das Spiel. Du brauchst einen Dump deiner eigenen Disc; das Spiel wird daraus auf deinem PC gebaut, und was
   gebaut wird, darf nie weitergegeben werden. Ein Download, in dem das Spiel schon steckt (auf Telegram, Bilibili,
   Baidu, Yandex oder sonst wo), stammt nicht von diesem Projekt.
-- Nicht fertig. Fast das ganze Spiel funktioniert, aber auf vielen PCs hält der Prozessor Rennen unter 60 Bildern
+- Nicht vollständig. Fast das ganze Spiel funktioniert, aber auf vielen PCs hält der Prozessor Rennen unter 60 Bildern
   pro Sekunde.
 - Nicht von oder mit Sony oder Polyphony Digital gemacht.
 
@@ -96,7 +96,7 @@ Feld mit 16 Autos ist der schwerste Fall. Was Spieler berichtet haben:
 - Mit einem aktuellen 8-Kern-Prozessor oder einem schnellen 6-Kerner laufen Rennen mit 45 bis 60 und brechen am
   Start ein.
 - Mit einem 4-Kern-Prozessor oder einem Laptop sind heute im Rennen deutlich unter 30 zu erwarten.
-- Das **Steam Deck** ist heute langsam: 15 bis 20 im Rennen.
+- Das **Steam Deck** fährt mit seinen eigenen Einstellungen mit knapp 60; mit denen des Spiels kommt es auf etwa 33.
 
 [`check-my-pc.ps1`](https://github.com/MormonFTP-hub/gt5-recomp/raw/main/check-my-pc.ps1) prüft deinen PC vor der
 Installation und sagt in einfachen Worten (auf Englisch), was du erwarten kannst: Rechtsklick > **Mit PowerShell

@@ -35,6 +35,12 @@
 #   the game here, checks that the installed Master Mod is the version it was made over, keeps that part in
 #   USRDIR\mod_addons\GT5_Sound_mod\files.zip and turns it on like any add-on (one add-on at a time). It stays a zip
 #   there: it is nearly 5,000 files, and writing them twice takes a hard disk many minutes.
+# - Stopped at any moment (Cancel, a crash, a power cut) the game still starts: PDIPFS\K\4D is the game's list of its
+#   files, so it goes in last, once every file it names is there, and comes out first, before any of them goes (#193,
+#   21 Dec 2026: Cancel while the Sound mod's files were going, its list still in place: the game closed itself after 13
+#   seconds). "unfinished: on" or "unfinished: off" in addon_installed.txt or mod_installed.txt says that a change is
+#   going on: the first thing written and the last to go. The same command run again finishes it, and the launcher's Play
+#   does (a half-done add-on is turned off, a half-installed mod taken out).
 param([Parameter(Position = 0)][string]$Zip = "", [switch]$Remove, [string]$Gt5 = "", [string]$Addon = "", [switch]$Off)
 $ErrorActionPreference = "Stop"
 if (-not $Gt5) { $Gt5 = Split-Path $PSScriptRoot -Parent }
@@ -109,6 +115,110 @@ if (Test-Path -LiteralPath $gameRoot) {
         $_.Name -match '^[A-Z]{4}\d{5}$' -and (Test-Path -LiteralPath (Join-Path $_.FullName "USRDIR\PDIPFS")) })
 }
 
+# ---- Files in and out (see "Stopped at any moment" at the top) -------------------------------------------------
+$toc = "K/4D"                                       # the game's list of its files
+function At([string]$dir, [string]$rel) { return [IO.Path]::Combine($dir, $rel.Replace('/', '\')) }
+# Thousands of files at a time: [IO.File], as a cmdlet for each takes many times longer. Gone already is as good.
+function Drop-File([string]$p) {
+    try { [IO.File]::Delete($p) }
+    catch [IO.DirectoryNotFoundException] { }
+    catch [UnauthorizedAccessException] { [IO.File]::SetAttributes($p, [IO.FileAttributes]::Normal); [IO.File]::Delete($p) }   # read-only
+}
+function Drop-Files([string]$pd, $rels) {
+    $n = 0; $tick = [Environment]::TickCount
+    foreach ($rel in $rels) {
+        Drop-File (At $pd $rel)
+        $n++
+        if ([Environment]::TickCount - $tick -ge 2000) { $tick = [Environment]::TickCount; Say "  $n of $($rels.Count) files" }
+    }
+}
+# One file put in place ($from: a path, a zip's entry or the lines of a list): written beside PDIPFS, on the disk, then
+# swapped in, so the file there is the old one or the new one and never a part of it.
+function Swap-File($from, [string]$dst, [string]$usr) {
+    $tmp = Join-Path $usr "mod_switch.tmp"
+    $when = $null
+    $out = [IO.File]::Create($tmp)
+    try {
+        if ($from -is [Collections.Generic.List[string]]) {
+            $b = (New-Object Text.UTF8Encoding $false).GetBytes([string]::Join("`r`n", $from) + "`r`n")
+            $out.Write($b, 0, $b.Length)
+        } else {
+            if ($from -is [string]) { $in = [IO.File]::OpenRead($from); $when = [IO.File]::GetLastWriteTime($from) }
+            else { $in = $from.Open(); $when = $from.LastWriteTime.DateTime }
+            try { $in.CopyTo($out) } finally { $in.Close() }
+        }
+        $out.Flush($true)
+    } finally { $out.Close() }
+    if ($when) { [IO.File]::SetLastWriteTime($tmp, $when) }
+    $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dst))
+    if (-not [IO.File]::Exists($dst)) { [IO.File]::Move($tmp, $dst); return }
+    [IO.File]::SetAttributes($dst, [IO.FileAttributes]::Normal)
+    try { [IO.File]::Replace($tmp, $dst, [NullString]::Value) }
+    catch { [IO.File]::Copy($tmp, $dst, $true); [IO.File]::Delete($tmp) }      # a disk that can't swap
+}
+# The files a mod or an add-on adds, written ($src: { rel = path or zip entry }). Those of the last seconds may not be on
+# the disk yet: made sure of, so a power cut can't leave the list of files with an empty file behind it.
+function Add-Files([string]$pd, $rels, $src, [int]$total) {
+    $n = 0; $tick = [Environment]::TickCount
+    $late = New-Object Collections.Generic.Queue[object]
+    foreach ($rel in $rels) {
+        $dst = At $pd $rel
+        $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dst))
+        if ($src[$rel] -is [string]) { [IO.File]::Copy($src[$rel], $dst, $true) }
+        else { [IO.Compression.ZipFileExtensions]::ExtractToFile($src[$rel], $dst, $true) }
+        $n++
+        $now = [Environment]::TickCount
+        $late.Enqueue(@($now, $dst))
+        while ($now - $late.Peek()[0] -gt 10000) { $null = $late.Dequeue() }
+        if ($now - $tick -ge 2000) { $tick = $now; Say "  $n of $total files" }
+    }
+    foreach ($f in $late) {
+        try { $h = [IO.File]::Open($f[1], [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite); try { $h.Flush($true) } finally { $h.Close() } } catch { }
+    }
+}
+# mod_installed.txt or addon_installed.txt: the files it added and those it replaced, the game's list of files first.
+function Read-List([string]$list) {
+    $r = @{ Added = New-Object Collections.Generic.List[string]; Replaced = New-Object Collections.Generic.List[string]; Unfinished = $false }
+    foreach ($l in [IO.File]::ReadAllLines($list)) {
+        if ($l.StartsWith("unfinished: ")) { $r.Unfinished = $true; continue }
+        if ($l.Length -lt 3 -or ($l[0] -ne '+' -and $l[0] -ne '*')) { continue }
+        $rel = $l.Substring(2).Trim()
+        if (-not $rel -or $rel.Contains("..") -or [IO.Path]::IsPathRooted($rel)) { continue }
+        if ($l[0] -eq '+') { $r.Added.Add($rel) } elseif ($rel -eq $toc) { $r.Replaced.Insert(0, $rel) } else { $r.Replaced.Add($rel) }
+    }
+    return $r
+}
+# The list's "unfinished:" line ("on", "off", or "" when the change is done).
+function Mark-List([string]$list, [string]$what, [string]$usr) {
+    $new = New-Object Collections.Generic.List[string]
+    foreach ($l in [IO.File]::ReadAllLines($list)) { if (-not $l.StartsWith("unfinished: ")) { $new.Add($l) } }
+    if ($what) {
+        $i = 0
+        while ($i -lt $new.Count -and -not ($new[$i].StartsWith("+ ") -or $new[$i].StartsWith("* "))) { $i++ }
+        $new.Insert($i, "unfinished: $what")
+    }
+    Swap-File $new $list $usr
+}
+function Put-Back([string]$rel, [string]$keep, [string]$pd, [string]$usr) {
+    $old = At $keep $rel; $dst = At $pd $rel
+    # The same already (a change that never got to it, or a second try): nothing to write, so a full disk is no trouble.
+    if ([IO.File]::Exists($dst) -and [Linq.Enumerable]::SequenceEqual([IO.File]::ReadAllBytes($old), [IO.File]::ReadAllBytes($dst))) { return }
+    Swap-File $old $dst $usr
+}
+function First-Lost($rels, [string]$keep) {
+    foreach ($rel in $rels) { if (-not [IO.File]::Exists((At $keep $rel))) { return $rel } }
+    return ""
+}
+# An add-on that is only half on: its list says so, or (a version before that line was there: both copied and deleted
+# from the top of the list) the first or the last file it added is missing.
+function Half-On([string]$usr) {
+    $l = Read-List (Join-Path $usr "addon_installed.txt")
+    if ($l.Unfinished) { return $true }
+    if (-not $l.Added.Count) { return $false }
+    $pd = Join-Path $usr "PDIPFS"
+    return -not ([IO.File]::Exists((At $pd $l.Added[0])) -and [IO.File]::Exists((At $pd $l.Added[$l.Added.Count - 1])))
+}
+
 # Puts back the mod's own files an add-on replaced and deletes what it added, from its list. Returns the number of
 # files handled, -1 when no add-on is on.
 function Remove-Addon([string]$usr) {
@@ -116,55 +226,57 @@ function Remove-Addon([string]$usr) {
     if (-not (Test-Path -LiteralPath $list)) { return -1 }
     $keep = Join-Path $usr "PDIPFS_before_addon"
     $pd = Join-Path $usr "PDIPFS"
-    $n = 0; $missing = @()
-    foreach ($l in [IO.File]::ReadAllLines($list)) {
-        if ($l.Length -lt 3 -or ($l[0] -ne '+' -and $l[0] -ne '*')) { continue }
-        $rel = $l.Substring(2).Trim()
-        if (-not $rel -or $rel.Contains("..") -or [IO.Path]::IsPathRooted($rel)) { continue }
-        $dst = Join-Path $pd $rel
-        if ($l[0] -eq '*') {
-            $old = Join-Path $keep $rel
-            # The mod's own copy is gone (the folder deleted by hand, say): the add-on's file stays for now and the rest
-            # goes on, so turning it off, removing the mod or installing it again still works (both put that file right).
-            if (-not (Test-Path -LiteralPath $old)) { $missing += $rel; continue }
-            Copy-Item -LiteralPath $old -Destination $dst -Force
-        } elseif (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
-        $n++
-    }
-    if ($missing.Count) {
-        Say "  note: the mod's own copy of $($missing.Count) file(s) wasn't in PDIPFS_before_addon ($($missing[0])$(if ($missing.Count -gt 1) { ', ...' })), so the add-on's copy stays there. Installing the mod again puts the mod's own back; removing the mod puts the game's own back." Yellow
-    }
+    $l = Read-List $list
+    # Without the mod's own copy (the folder deleted by hand, say) the add-on's stays, and then so does all it added.
+    $lost = First-Lost $l.Replaced $keep
+    if ($lost) { Fail "The mod's own copy of PDIPFS\$lost is missing from PDIPFS_before_addon, so the add-on's files were left as they are. Installing the mod again puts its own files back." }
+    # (a full disk can't take the line: the rest frees space, and the launcher knows a half-done one without it)
+    try { Mark-List $list "off" $usr } catch { }
+    foreach ($rel in $l.Replaced) { Put-Back $rel $keep $pd $usr }
+    Drop-Files $pd $l.Added
     # The list first: without it nothing points at the folder, so a stop between the two leaves no add-on "on".
-    Remove-Item -LiteralPath $list -Force
+    Drop-File $list
     Remove-Item -LiteralPath $keep -Recurse -Force -ErrorAction SilentlyContinue
-    return $n
+    Drop-File (Join-Path $usr "mod_switch.tmp")
+    return $l.Replaced.Count + $l.Added.Count
 }
 
-# Puts back what a mod replaced and deletes what it added, from its list. Returns the number of files handled.
+# Puts back what a mod replaced and deletes what it added, from its list, with the add-on that is over it. Returns the
+# number of files handled.
 function Remove-Mod([string]$usr) {
     $list = Join-Path $usr "mod_installed.txt"
     $keep = Join-Path $usr "PDIPFS_before_mod"
     $pd = Join-Path $usr "PDIPFS"
-    # Its add-on first, so the files below are the mod's own again.
-    $null = Remove-Addon $usr
-    $n = 0
-    foreach ($l in [IO.File]::ReadAllLines($list)) {
-        if ($l.Length -lt 3 -or ($l[0] -ne '+' -and $l[0] -ne '*')) { continue }
-        $rel = $l.Substring(2).Trim()
-        if (-not $rel -or $rel.Contains("..") -or [IO.Path]::IsPathRooted($rel)) { continue }
-        $dst = Join-Path $pd $rel
-        if ($l[0] -eq '*') {
-            $old = Join-Path $keep $rel
-            if (-not (Test-Path -LiteralPath $old)) { Fail "The game's own copy of PDIPFS\$rel is missing from PDIPFS_before_mod: nothing more was changed. Install the game update again to put the game back." }
-            Copy-Item -LiteralPath $old -Destination $dst -Force
-        } elseif (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
-        $n++
+    $m = Read-List $list
+    $lost = First-Lost $m.Replaced $keep
+    if ($lost) { Fail "The game's own copy of PDIPFS\$lost is missing from PDIPFS_before_mod: nothing was changed. Install the game update again to put the game back." }
+    try { Mark-List $list "off" $usr } catch { }
+    # The game's own list of files first: from there on the mod's and the add-on's are files nothing asks for.
+    foreach ($rel in $m.Replaced) { Put-Back $rel $keep $pd $usr }
+    $onList = Join-Path $usr "addon_installed.txt"
+    if (Test-Path -LiteralPath $onList) {
+        $a = Read-List $onList
+        $keepA = Join-Path $usr "PDIPFS_before_addon"
+        $mods = New-Object 'Collections.Generic.HashSet[string]'
+        foreach ($rel in $m.Added) { $null = $mods.Add($rel) }
+        foreach ($rel in $m.Replaced) { $null = $mods.Add($rel) }
+        # A file of the game that only the add-on replaced (the mod's own are back already, or go below).
+        foreach ($rel in $a.Replaced) {
+            if ($mods.Contains($rel)) { continue }
+            if ([IO.File]::Exists((At $keepA $rel))) { Put-Back $rel $keepA $pd $usr }
+            else { Say "  note: the game's own PDIPFS\$rel wasn't in PDIPFS_before_addon: the add-on's copy stays there. Installing the game update again puts it back." Yellow }
+        }
+        Drop-Files $pd @($a.Added | Where-Object { -not $m.Replaced.Contains($_) })
+        Drop-File $onList
+        Remove-Item -LiteralPath $keepA -Recurse -Force -ErrorAction SilentlyContinue
     }
-    # The list first, as for an add-on: stopped between the two, nothing says "installed" with the kept files gone.
-    Remove-Item -LiteralPath $list -Force
-    Remove-Item -LiteralPath $keep -Recurse -Force -ErrorAction SilentlyContinue
+    Drop-Files $pd $m.Added
     Remove-Item -LiteralPath (Join-Path $usr "mod_addons") -Recurse -Force -ErrorAction SilentlyContinue
-    return $n
+    # The list first, as for an add-on: stopped between the two, nothing says "installed" with the kept files gone.
+    Drop-File $list
+    Remove-Item -LiteralPath $keep -Recurse -Force -ErrorAction SilentlyContinue
+    Drop-File (Join-Path $usr "mod_switch.tmp")
+    return $m.Replaced.Count + $m.Added.Count
 }
 
 # The add-ons in a mod's zip: { name = { rel = entry } }, from the folders beside the mod's PDIPFS ($parent: the path
@@ -300,7 +412,8 @@ if ($Addon) {
         Say "Turned the add-on $Addon off: the mod's own files are back ($n files)." Green
         exit 0
     }
-    if ($onName -eq $Addon) { Say "The add-on $Addon is on already." Green; exit 0 }
+    if ((Read-List (Join-Path $usr "mod_installed.txt")).Unfinished) { Fail "The mod is only half installed: install it again, then its add-on." }
+    if ($onName -eq $Addon -and -not (Half-On $usr)) { Say "The add-on $Addon is on already." Green; exit 0 }
     # (off always works: it only puts the mod's own files back)
     Check-ModFits $g $usr $modLine
 
@@ -341,22 +454,22 @@ if ($Addon) {
     $src = Join-Path $kept "PDIPFS"
     $kz = Join-Path $kept "files.zip"
     $pack = $null
-    $rels = @(); $inZip = @{}
+    $files = @{}                                    # rel -> its path, or its entry in files.zip
     if (Test-Path -LiteralPath $kz) {
         try { $pack = [IO.Compression.ZipFile]::OpenRead($kz) } catch { Fail "The add-on's files can't be read: install it again from its own zip. Nothing was changed." }
         foreach ($e in $pack.Entries) {
             $n = $e.FullName.Replace('\', '/')
-            if ($e.Name -and $n.StartsWith("PDIPFS/")) { $inZip[$n.Substring(7)] = $e }
+            if ($e.Name -and $n.StartsWith("PDIPFS/")) { $files[$n.Substring(7)] = $e }
         }
-        $rels = @($inZip.Keys)
     } else {
-        $rels = @(Get-ChildItem -LiteralPath $src -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName.Substring($src.Length + 1).Replace('\', '/') })
+        Get-ChildItem -LiteralPath $src -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $files[$_.FullName.Substring($src.Length + 1).Replace('\', '/')] = $_.FullName }
     }
+    $rels = @($files.Keys)
     if (-not $rels) { Fail "The add-on's files aren't here. Installing the mod again keeps them." }
     foreach ($rel in $rels) {
         if ($rel -notmatch '^[A-Za-z0-9_.\-]+(/[A-Za-z0-9_.\-]+)*$' -or $rel.Contains("..")) { Fail "The add-on has a file name this won't write ($rel): nothing was changed." }
     }
-    # Another add-on is on: off first, so what gets kept below is the mod's own files.
+    # Another add-on is on (or this one half): off first, so what gets kept below is the mod's own files.
     if ($onName) { $null = Remove-Addon $usr; Say "  turned the add-on $onName off first" }
     $pd = Join-Path $usr "PDIPFS"
     $keep = Join-Path $usr "PDIPFS_before_addon"
@@ -364,29 +477,26 @@ if ($Addon) {
     $lines.Add("# Written by install_mod.ps1: the add-on that is on, and what it added (+) and replaced (*) in PDIPFS. -Addon <name> -Off reads this.")
     $lines.Add("addon: $Addon")
     $lines.Add("installed: " + (Get-Date).ToString("yyyy-MM-dd HH:mm"))
-    $added = 0; $replaced = 0
+    $new = New-Object Collections.Generic.List[string]; $over = New-Object Collections.Generic.List[string]
     foreach ($rel in ($rels | Sort-Object)) {
-        $dst = Join-Path $pd $rel.Replace('/', '\')
-        if (Test-Path -LiteralPath $dst) {
-            $old = Join-Path $keep $rel.Replace('/', '\')
-            New-Item -ItemType Directory -Force (Split-Path $old -Parent) | Out-Null
-            Copy-Item -LiteralPath $dst -Destination $old -Force
-            $lines.Add("* $rel"); $replaced++
-        } else { $lines.Add("+ $rel"); $added++ }
+        $dst = At $pd $rel
+        if ([IO.File]::Exists($dst)) { Swap-File $dst (At $keep $rel) $usr; $lines.Add("* $rel"); $over.Add($rel) }
+        else { $lines.Add("+ $rel"); $new.Add($rel) }
     }
     # The list before the first file, as for the mod: a copy cut short can still be taken off.
-    [IO.File]::WriteAllLines($onList, $lines)
-    $done = 0; $tick = [Environment]::TickCount
-    foreach ($rel in ($rels | Sort-Object)) {
-        $dst = [IO.Path]::Combine($pd, $rel.Replace('/', '\'))
-        $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dst))
-        if ($pack) { [IO.Compression.ZipFileExtensions]::ExtractToFile($inZip[$rel], $dst, $true) }
-        else { [IO.File]::Copy([IO.Path]::Combine($src, $rel.Replace('/', '\')), $dst, $true) }
-        $done++
-        if ([Environment]::TickCount - $tick -ge 2000) { $tick = [Environment]::TickCount; Say "  $done of $($rels.Count) files" }
+    $lines.Insert(3, "unfinished: on")
+    Swap-File $lines $onList $usr
+    try {
+        Add-Files $pd $new $files $rels.Count
+        foreach ($rel in @($over | Sort-Object { $_ -eq $toc })) { Swap-File $files[$rel] (At $pd $rel) $usr }      # the list of files last
+        Mark-List $onList "" $usr
+    } catch {
+        $why = $_.Exception.Message
+        $null = Remove-Addon $usr
+        Fail "The add-on $Addon couldn't be turned on ($why). The mod's own files are back."
     }
     if ($pack) { $pack.Dispose() }
-    Say "Turned the add-on $Addon on: $added files added, $replaced replaced (the mod's own kept in PDIPFS_before_addon)." Green
+    Say "Turned the add-on $Addon on: $($new.Count) files added, $($over.Count) replaced (the mod's own kept in PDIPFS_before_addon)." Green
     exit 0
 }
 
@@ -499,48 +609,45 @@ try {
     # The game update it went on (Check-ModFits reads it before an add-on goes on).
     if ($tv) { $lines.Add("game: $tv") }
     $lines.Add("installed: " + (Get-Date).ToString("yyyy-MM-dd HH:mm"))
-    # The list is written before the first file, and again complete at the end: a copy that is cut short can
-    # still be taken out.
+    $lines.Add("unfinished: on")
     $list = Join-Path $usr "mod_installed.txt"
-    $added = 0; $replaced = 0
+    $new = New-Object Collections.Generic.List[string]; $over = New-Object Collections.Generic.List[string]
     # Over a mod copied in by hand, the files it brought aren't the game's: the zip's originals are the game's own
     # files it replaces (the Master Mod's guide reverts with exactly those), everything else of the mod's is new.
     $byHand = $changed.Count -gt 0
     foreach ($rel in ($mod.Keys | Sort-Object)) {
-        $dst = Join-Path $pd $rel.Replace('/', '\')
-        $old = Join-Path $keep $rel.Replace('/', '\')
-        if ($orig.ContainsKey($rel)) {
-            New-Item -ItemType Directory -Force (Split-Path $old -Parent) | Out-Null
-            [IO.Compression.ZipFileExtensions]::ExtractToFile($orig[$rel], $old, $true)
-            $lines.Add("* $rel"); $replaced++
-        } elseif ((Test-Path -LiteralPath $dst) -and -not $byHand) {
-            New-Item -ItemType Directory -Force (Split-Path $old -Parent) | Out-Null
-            Copy-Item -LiteralPath $dst -Destination $old -Force
-            $lines.Add("* $rel"); $replaced++
-        } else { $lines.Add("+ $rel"); $added++ }
+        $dst = At $pd $rel
+        if ($orig.ContainsKey($rel)) { Swap-File $orig[$rel] (At $keep $rel) $usr }
+        elseif ([IO.File]::Exists($dst) -and -not $byHand) { Swap-File $dst (At $keep $rel) $usr }
+        else { $lines.Add("+ $rel"); $new.Add($rel); continue }
+        $lines.Add("* $rel"); $over.Add($rel)
     }
     # The game's own files a mod copied in by hand had changed and this one leaves alone: they stay as they are, but
     # their originals are kept, so Remove puts the game back exactly.
+    $replaced = $over.Count
     foreach ($rel in $changed) {
         if ($mod.ContainsKey($rel)) { continue }
-        $old = Join-Path $keep $rel.Replace('/', '\')
-        New-Item -ItemType Directory -Force (Split-Path $old -Parent) | Out-Null
-        [IO.Compression.ZipFileExtensions]::ExtractToFile($orig[$rel], $old, $true)
+        Swap-File $orig[$rel] (At $keep $rel) $usr
         $lines.Add("* $rel"); $replaced++
     }
-    [IO.File]::WriteAllLines($list, $lines)
-    foreach ($rel in ($mod.Keys | Sort-Object)) {
-        $dst = Join-Path $pd $rel.Replace('/', '\')
-        New-Item -ItemType Directory -Force (Split-Path $dst -Parent) | Out-Null
-        [IO.Compression.ZipFileExtensions]::ExtractToFile($mod[$rel], $dst, $true)
+    # The list before the first file: a copy that is cut short can still be taken out.
+    Swap-File $lines $list $usr
+    try {
+        # The zip's add-ons (the Master Mod's Debug_Cam_Addon), kept for -Addon; none is put on here.
+        $all = Zip-Addons $z.Entries $prefix.Substring(0, $prefix.Length - "PDIPFS/".Length)
+        foreach ($a in $all.Keys) {
+            Keep-Addon $usr $a $all[$a] "mod: $modName"
+            Say "  kept its add-on $a ($($all[$a].Count) files): off until it is turned on"
+        }
+        Add-Files $pd $new $mod $mod.Count
+        foreach ($rel in @($over | Sort-Object { $_ -eq $toc })) { Swap-File $mod[$rel] (At $pd $rel) $usr }        # the list of files last
+        Mark-List $list "" $usr
+    } catch {
+        $why = $_.Exception.Message
+        $null = Remove-Mod $usr
+        Fail "The mod couldn't be installed ($why). The game's own files are back."
     }
-    # The zip's add-ons (the Master Mod's Debug_Cam_Addon), kept for -Addon; none is put on here.
-    $all = Zip-Addons $z.Entries $prefix.Substring(0, $prefix.Length - "PDIPFS/".Length)
-    foreach ($a in $all.Keys) {
-        Keep-Addon $usr $a $all[$a] "mod: $modName"
-        Say "  kept its add-on $a ($($all[$a].Count) files): off until it is turned on"
-    }
-    Say "Installed the mod: $added files added, $replaced replaced (kept in PDIPFS_before_mod)." Green
+    Say "Installed the mod: $($new.Count) files added, $replaced replaced (kept in PDIPFS_before_mod)." Green
     Say "The first start after this can take a while: the game rebuilds its lists."
     Say "To take it out again: install_mod.ps1 -Remove (the launcher's Help page has it too)."
 } finally { $z.Dispose() }

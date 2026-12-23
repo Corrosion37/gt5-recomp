@@ -159,13 +159,29 @@ def read_list(listing):
     return out
 
 
+def hook_text(text, src, listing):
+    """The text of a lifted file with its hooks and wraps in, for scripts/ppu_opt.py (which has no use for leaves)."""
+    text = patch_text(text, src, listing, [x for x in read_list(listing) if x[1] != "leaf"])[0]
+    return text.replace('#include "ppu_native.h"\n', "", 1)     # only the leaves need it
+
+
 def patch(src, dst, listing):
+    text = open(src, encoding="latin-1", newline="").read()
+    text, done, kept = patch_text(text, src, listing, read_list(listing))
+    same = write_if_changed(dst, text)
+    msg = f"[ppu-native] {os.path.basename(src)}: {len(done)} function(s) native" + (" (unchanged)" if same else "")
+    if kept:
+        msg += "; stay lifted: " + ", ".join(kept)
+    print(msg)
+
+
+def patch_text(text, src, listing, lines):
+    """(the patched text, the addresses done, those left out and why). src names the lift, for its executable."""
     gen = load_gen(listing)
     elf = elf_for(os.path.dirname(os.path.abspath(src)))
-    text = open(src, encoding="latin-1", newline="").read()
     nl = "\r\n" if "\r\n" in text else "\n"
     tail, done, kept = [], [], []
-    for addr, pins in by_address(read_list(listing)):
+    for addr, pins in by_address(lines):
         name = f"func_{addr}"
         span = gen.find_function(text, name)
         if not span:
@@ -232,11 +248,7 @@ def patch(src, dst, listing):
         body = "\n".join(["", "/* ppu_native_patch.py: native forms of the functions GT5/src/native/ppu_natives.txt lists */",
                           '#include "ppu_native.h"', ""] + tail)
         text += body.replace("\n", nl)
-    same = write_if_changed(dst, text)
-    msg = f"[ppu-native] {os.path.basename(src)}: {len(done)} function(s) native" + (" (unchanged)" if same else "")
-    if kept:
-        msg += "; stay lifted: " + ", ".join(kept)
-    print(msg)
+    return text, done, kept
 
 
 def where(listing, gdir):

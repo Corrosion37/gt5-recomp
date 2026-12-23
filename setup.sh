@@ -13,7 +13,8 @@
 #   bash setup.sh --master-mod            the newest Master Mod, with update 2.11 if it isn't there yet
 #   bash setup.sh --remove-mod            the game's own files back
 #
-# The Steam Deck settings for every start (a line in GT5/settings.sh that play.sh reads; nothing is built):
+# The Steam Deck settings for every start (a line in GT5/settings.sh that play.sh reads; nothing is built). On a Deck
+# setup turns them on once by itself:
 #   bash setup.sh --deck                  on          bash setup.sh --deck off   off again
 #
 # Updating later: git pull, then bash setup.sh again (it re-patches, re-lifts and rebuilds only what
@@ -42,7 +43,7 @@ while [ $# -gt 0 ]; do
         --remove-mod) CHANGE=(remove-mod) ;;
         --deck) DECK=on; case "${2:-}" in on|off) DECK="$2"; shift ;; esac ;;
         --deck=*) DECK="${1#*=}" ;;
-        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
         *) echo "setup.sh: unknown option $1 (try --help)"; exit 1 ;;
     esac
     shift
@@ -60,24 +61,39 @@ have() { command -v "$1" > /dev/null 2>&1; }
 case "$(uname -m)" in x86_64|amd64) ;; *) stop "x86-64 only (this is $(uname -m))." ;; esac
 # --deck / --deck off: "export GT5_PRESET=deck" in GT5/settings.sh, or out of it again; the file's other lines stay.
 # play.sh then starts with the Steam Deck settings (its deck block) without the word deck in Steam's launch options.
-if [ -n "$DECK" ]; then
-    case "$DECK" in on|off) ;; *) stop "--deck takes on or off." ;; esac
-    f="$GT5/settings.sh"
-    if [ "$DECK" = off ] && ! grep -qs '^[[:space:]]*export[[:space:]][[:space:]]*GT5_PRESET=' "$f"; then
-        echo "Steam Deck settings are already off."
-        exit 0
-    fi
+# $STATE/deck-asked: the choice was made (here, or by setup itself on a Deck), so setup never turns them on again.
+deck_line() { grep -qs '^[[:space:]]*export[[:space:]][[:space:]]*GT5_PRESET=' "$GT5/settings.sh"; }
+deck_write() {
+    local f="$GT5/settings.sh"
+    mkdir -p "$STATE" && : > "$STATE/deck-asked"
     { [ -f "$f" ] && grep -v '^[[:space:]]*export[[:space:]][[:space:]]*GT5_PRESET=' "$f"; } > "$f.new"
-    if [ "$DECK" = on ]; then
+    if [ "$1" = on ]; then
         [ -s "$f.new" ] || echo '# Your own settings for play.sh, one "export NAME=value" a line; they win over play.sh'"'"'s.' > "$f.new"
         echo 'export GT5_PRESET=deck' >> "$f.new"
     fi
-    mv -f "$f.new" "$f" || stop "GT5/settings.sh could not be written."
+    mv -f "$f.new" "$f"
+}
+# After a build on a Steam Deck (LCD "Jupiter", OLED "Galileo"): on, once, unless the player has chosen already.
+deck_first() {
+    case "$(cat "${GT5_DECK_DMI:-/sys/devices/virtual/dmi/id/product_name}" 2> /dev/null)" in Jupiter|Galileo) ;; *) return 0 ;; esac
+    if [ ! -f "$STATE/deck-asked" ] && ! deck_line; then
+        deck_write on || return 0
+        echo "${G}Steam Deck settings: on${N} (1280x800, Detail: Very light). Off: bash setup.sh --deck off"
+    fi
+}
+if [ -n "$DECK" ]; then
+    case "$DECK" in on|off) ;; *) stop "--deck takes on or off." ;; esac
+    if [ "$DECK" = off ] && ! deck_line; then
+        mkdir -p "$STATE" && : > "$STATE/deck-asked"
+        echo "Steam Deck settings are already off."
+        exit 0
+    fi
+    deck_write "$DECK" || stop "GT5/settings.sh could not be written."
     if [ "$DECK" = off ]; then
         echo "Steam Deck settings: off"
         exit 0
     fi
-    echo "${G}Steam Deck settings: on${N} (1280x800, 30 fps, Detail: Very light)"
+    echo "${G}Steam Deck settings: on${N} (1280x800, Detail: Very light)"
     grep -qs '^GT5_LINUX_DETAIL:[A-Z]*=ON' "$GT5/build-linux/CMakeCache.txt" ||
         echo "Detail settings need another build: bash setup.sh"
     echo "On the Deck: 60 Hz, frame limit off (OLED: 60 or 90 Hz). More: LINUX.md, Steam Deck"
@@ -364,17 +380,11 @@ done
 echo
 echo "${G}Done. Play: bash GT5/play.sh${N}"
 echo "Settings: bash GT5/play.sh settings"
+deck_first
 if [ -n "${CONTAINER_ID:-}" ]; then
     # In a distrobox (the Steam Deck route): how to start it from Steam, where the Deck's controls work.
     echo "Steam: Add a Non-Steam Game > /usr/bin/distrobox-enter, launch options:"
     echo "  -n $CONTAINER_ID -- bash \"$GT5/play.sh\""
-    # A Steam Deck (LCD "Jupiter", OLED "Galileo"): the preset with settings for its processor (play.sh deck).
-    case "$(cat /sys/devices/virtual/dmi/id/product_name 2> /dev/null)" in
-    Jupiter|Galileo)
-        echo "With the Steam Deck settings:  -n $CONTAINER_ID -- bash \"$GT5/play.sh\" deck"
-        [ "$FULL" = ON ] || echo "(Detail settings need another build: bash setup.sh with GT5_LINUX_FULL=1)"
-        ;;
-    esac
     # The game asks the host to run its busiest threads at a raised priority, the way it does on Windows
     # (SetThreadPriority, mapped to nice on Linux). An unprivileged distrobox is capped below what that
     # needs (SteamOS's own nice ceiling is -8, not the -10/-20 some threads ask for), and Feral GameMode

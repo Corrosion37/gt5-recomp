@@ -38,7 +38,7 @@ GT5 Prologue.
 - Non è il gioco. Serve un dump del tuo disco; il gioco viene compilato a partire da quello sul tuo PC, e ciò che
   viene compilato non va mai condiviso. Un download che contiene già il gioco (su Telegram, Bilibili, Baidu, Yandex
   o altrove) non viene da questo progetto.
-- Non è finito. Quasi tutto il gioco funziona, ma su molti PC il processore tiene le gare sotto i 60 fotogrammi al
+- Non è completo. Quasi tutto il gioco funziona, ma su molti PC il processore tiene le gare sotto i 60 fotogrammi al
   secondo.
 - Non è fatto da Sony né da Polyphony Digital, né insieme a loro.
 
@@ -91,7 +91,7 @@ gare sono un'altra cosa: in gara comanda il **processore**, non la scheda video,
   sempre.
 - Con un processore recente a 8 core, o un 6 core veloce, le gare girano a 45-60 e calano alla partenza.
 - Con un processore a 4 core o un portatile, oggi aspettati molto meno di 30 in gara.
-- Lo **Steam Deck** oggi è lento: 15-20 in gara.
+- Lo **Steam Deck** gira a quasi 60 con le sue impostazioni; con quelle del gioco, a circa 33.
 
 [`check-my-pc.ps1`](https://github.com/MormonFTP-hub/gt5-recomp/raw/main/check-my-pc.ps1) controlla il tuo PC prima
 dell'installazione e dice in parole semplici (in inglese) cosa aspettarti: clic destro > **Esegui con PowerShell**.

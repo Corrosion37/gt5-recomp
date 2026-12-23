@@ -33,6 +33,7 @@
 #include <vector>
 
 #include "rsx_dispatch.h"
+#include "rsx_page_group.h"
 #include "rsx_texture_layout.h"
 #include "gt5_glyph_art.h"
 
@@ -853,6 +854,7 @@ void handle(const rsx_dsp_texture& t)
     }
     if (want_hash == h) return;
     write_texture(p, want->data(), s);
+    rsx_pg_wrote((uint32_t)(p - vm_base), s.span);
     m.quick = quick_sig(p, top);
     if (!e->said || g_style == STYLE_GAME) {
         static int lines;

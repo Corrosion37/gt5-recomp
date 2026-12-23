@@ -1,6 +1,6 @@
 // gt5_menu_wlook.cpp - the F1 menu's rows for job wlook's settings (17 Dec): the drift display, the look's new parts,
 // sun glare, sun shadow reach, the scenery's shadows on the track and the car shadows' fade. gt5_menu_ui.cpp's
-// settings_page calls wlook_rows() at two places with its own row drawer; each row is shown only where what it
+// page_rows calls wlook_rows() with its own row collector; each row is shown only where what it
 // switches was found. Not in the settings registry: in settings.bat, read at once by the files named at each row. UTF-8.
 #include "gt5_menu_internal.h"
 #include "gt5_look_files.h"
@@ -21,7 +21,7 @@ bool core_look_ok();   // gt5_menu.cpp: the renderer in use draws the look
 
 namespace {
 
-// [drift] Game page, under the radar's rows.
+// [drift] Game page, HUD, under the radar's rows.
 const gt5_setting_def k_drift_row = {
     "GT5_HUD_DRIFT", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
     "Drift angle and points", "漂移角度和得分",
@@ -29,7 +29,7 @@ const gt5_setting_def k_drift_row = {
     NULL,
     "1", "", 0, 0, 0, 0, NULL, NULL, 0 };
 
-// [looks2] Display page, under the colour look's rows (gt5_look_files.cpp reads them).
+// [looks2] Camera page, under the colour look's rows (gt5_look_files.cpp reads them).
 const gt5_choice k_ch_grain[] = {           /* (launcher) lgrain */
     { "",    "Off", "关", 0 },
     { "30",  "Light", "轻", 0 },
@@ -54,7 +54,7 @@ const gt5_choice k_ch_lut_mix[] = {         /* (launcher) llutmix */
     { "50", "50 %", NULL, 0 },
     { "25", "25 %", NULL, 0 },
 };
-// The files in GT5\looks, read again every two seconds while the Display page is open.
+// The files in GT5\looks, read again every two seconds while the Camera page is open.
 enum { MAX_FILES = 32 };
 char g_lut_names[MAX_FILES][64], g_file_names[MAX_FILES][64];
 gt5_choice g_ch_lut[MAX_FILES + 1], g_ch_file[MAX_FILES + 1];
@@ -77,39 +77,39 @@ void list_looks()
 }
 
 gt5_setting_def k_look2_rows[] = {
-    { "GT5_LOOK_GRAIN", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    { "GT5_LOOK_GRAIN", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
       "Film grain", "胶片颗粒",
       NULL,
       NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_grain, (int)(sizeof k_ch_grain / sizeof k_ch_grain[0]) },
-    { "GT5_LOOK_VIGNETTE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    { "GT5_LOOK_VIGNETTE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
       "Vignette", "暗角",
       NULL,
       NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_vignette, (int)(sizeof k_ch_vignette / sizeof k_ch_vignette[0]) },
-    { "GT5_LOOK_SHARPEN", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    { "GT5_LOOK_SHARPEN", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
       "Sharpen", "锐化",
       NULL,
       NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_sharpen, (int)(sizeof k_ch_sharpen / sizeof k_ch_sharpen[0]) },
-    { "GT5_LOOK_LUT", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
-      "Colour table (.cube)", "颜色表（.cube）",
-      "From GT5\\looks.",
-      "来自 GT5\\looks。",
+    { "GT5_LOOK_LUT", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
+      "Colour table", "颜色表",
+      ".cube files in GT5\\looks.",
+      "GT5\\looks 中的 .cube 文件。",
       NULL, NULL, 0, 0, 0, 0, NULL, g_ch_lut, 1 },
-    { "GT5_LOOK_LUT_MIX", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    { "GT5_LOOK_LUT_MIX", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
       "Colour table strength", "颜色表强度",
       NULL,
       NULL,
       NULL, NULL, 0, 0, 0, 0, NULL, k_ch_lut_mix, (int)(sizeof k_ch_lut_mix / sizeof k_ch_lut_mix[0]) },
-    { "GT5_LOOK_FILE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    { "GT5_LOOK_FILE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
       "Saved look", "已保存的风格",
       "Replaces the colour rows.",
       "取代上面的颜色设置。",
       NULL, NULL, 0, 0, 0, 0, NULL, g_ch_file, 1 },
 };
 
-// [glare] Display page, at its end.
+// [glare] Camera page, Colours.
 const gt5_choice k_ch_sun_glare[] = {       /* (launcher) sunglare */
     { "",   "Original", "原版", 0 },
     { "75", "Low", "低", 0 },
@@ -118,29 +118,29 @@ const gt5_choice k_ch_sun_glare[] = {       /* (launcher) sunglare */
     { "0",  "Off", "关", 0 },
 };
 const gt5_setting_def k_sun_glare_row = {
-    "PS3_SUN_GLARE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    "PS3_SUN_GLARE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
     "Sun glare", "阳光眩光",
     NULL,
     NULL,
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_sun_glare, (int)(sizeof k_ch_sun_glare / sizeof k_ch_sun_glare[0]) };
 
-// [reach] Display page, at its end.
+// [reach] Performance page, Shadows.
 const gt5_choice k_ch_shadow_reach[] = {    /* (launcher) shadowreach */
     { "",        "Original", "原版", 0 },
-    { "sharp",   "Short (sharper)", "短（更清晰）", 0 },
+    { "sharp",   "Short, sharper", "短，更清晰", 0 },
     { "long",    "Long", "长", 0 },
     { "longer2", "Very long", "很长", 0 },
 };
 const gt5_setting_def k_shadow_reach_row = {
-    "PS3_SHADOW_REACH", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    "PS3_SHADOW_REACH", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Sun shadow range", "阳光阴影范围",
     NULL,
     NULL,
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_shadow_reach, (int)(sizeof k_ch_shadow_reach / sizeof k_ch_shadow_reach[0]) };
 
-// [track] Display page, under the shadow reach (gt5_envshadow.cpp reads it at once).
+// [track] Performance page, under the shadow reach (gt5_envshadow.cpp reads it at once).
 const gt5_setting_def k_track_shadow_row = {
-    "PS3_TRACK_SHADOWS", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_DISPLAY, 0, "",
+    "PS3_TRACK_SHADOWS", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Scenery shadows on the track", "场景阴影投到赛道",
     NULL,
     NULL,
@@ -156,16 +156,15 @@ const gt5_choice k_ch_shadow_fade[] = {     /* (launcher) shadowfade */
 const gt5_setting_def k_shadow_fade_row = {
     "PS3_CAR_SHADOW_FADE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Car shadow fade", "车辆阴影淡出",
-    "Only with Car shadows or Car shadow distance set.",
-    "仅在设置了车辆阴影或其距离时有效。",
+    "Needs Car shadows or Car shadow distance.",
+    "需要设置车辆阴影或其距离。",
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_shadow_fade, (int)(sizeof k_ch_shadow_fade / sizeof k_ch_shadow_fade[0]) };
 
 }  // namespace
 
-// where: 0 = under the colour look's rows (Display), 1 = the end of the page.
-void wlook_rows(int page, int where, void (*row)(const gt5_setting_def*, const PadEdges&), const PadEdges& pad)
+void wlook_rows(int page, void (*row)(const gt5_setting_def*, const PadEdges&), const PadEdges& pad)
 {
-    if (page == GT5_PAGE_DISPLAY && where == 0 && core_look_ok()) {   // [looks2]
+    if (page == GT5_PAGE_CAMERA && core_look_ok()) {                     // [looks2]
         list_looks();
         k_look2_rows[3].n_choices = g_n_lut;
         k_look2_rows[5].n_choices = g_n_file;
@@ -176,15 +175,13 @@ void wlook_rows(int page, int where, void (*row)(const gt5_setting_def*, const P
             row(&k_look2_rows[i], pad);
         }
     }
-    if (page == GT5_PAGE_DISPLAY && where == 1) {
-        if (gt5_sunglare_found()) row(&k_sun_glare_row, pad);                    // [glare]
+    if (page == GT5_PAGE_CAMERA && gt5_sunglare_found()) row(&k_sun_glare_row, pad);   // [glare]
+    if (page == GT5_PAGE_PERFORMANCE) {
         if (gt5_world_shadow_found() & 1) row(&k_shadow_reach_row, pad);         // [reach]
         if (gt5_envshadow_found() & 16) row(&k_track_shadow_row, pad);           // [track]
+        if ((gt5_car_passes_found() & 1) && gt5_carshadow_found()) row(&k_shadow_fade_row, pad);   // [fade]
     }
-    if (page == GT5_PAGE_GAME && where == 1 && gt5_radar_found()) row(&k_drift_row, pad);   // [drift]
-    // [fade] last on the Performance page, right under the car shadow rows
-    if (page == GT5_PAGE_PERFORMANCE && where == 1 && (gt5_car_passes_found() & 1) && gt5_carshadow_found())
-        row(&k_shadow_fade_row, pad);
+    if (page == GT5_PAGE_GAME && gt5_radar_found()) row(&k_drift_row, pad);   // [drift]
 }
 
 }  // namespace gt5m

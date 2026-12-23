@@ -135,6 +135,14 @@ class Game:
         except OSError:
             return ""
 
+    def mod_cut_short(self):
+        """The mod's install or its removal was stopped before its end."""
+        try:
+            with open(os.path.join(self.usr, "mod_installed.txt"), encoding="utf-8-sig") as f:
+                return any(line.startswith("unfinished: ") for line in f)
+        except OSError:
+            return False
+
     def is_disc_elf(self):
         return os.path.isfile(self.elf) and sha1(self.elf) in DISC_SHA
 
@@ -365,6 +373,37 @@ def keep_save(g, why):
         pass
 
 
+# Stopped at any moment, the game still starts: PDIPFS/K/4D is the game's list of its files, so it goes in last, once
+# every file it names is there, and comes out first. An "unfinished:" line in the mod's list says a change is going on: the
+# first thing written and the last to go (install_mod.ps1 does the same on Windows).
+TOC = "K/4D"
+
+
+def put_in(g, src, dst):
+    """One file put in place (src: an open file, or bytes): written beside PDIPFS, on the disk, then swapped in, so the
+    file there is the old one or the new one and never a part of it."""
+    tmp = os.path.join(g.usr, "mod_switch.tmp")
+    with open(tmp, "wb") as o:
+        if isinstance(src, bytes):
+            o.write(src)
+        else:
+            shutil.copyfileobj(src, o, 1 << 20)
+        o.flush()
+        os.fsync(o.fileno())
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    os.replace(tmp, dst)
+
+
+def mark_list(g, path, what):
+    """The list's "unfinished:" line: "on", "off", or "" when the change is done."""
+    with open(path, encoding="utf-8-sig") as f:
+        lines = [x.rstrip("\r\n") for x in f if not x.startswith("unfinished: ")]
+    if what:
+        i = next((i for i, x in enumerate(lines) if x[:2] in ("+ ", "* ")), len(lines))
+        lines.insert(i, "unfinished: " + what)
+    put_in(g, ("\n".join(lines) + "\n").encode("utf-8"), path)
+
+
 def take_out(g, listname, keepname):
     """Puts back what a mod (or its add-on) replaced and deletes what it added, from its list."""
     path = os.path.join(g.usr, listname)
@@ -376,11 +415,17 @@ def take_out(g, listname, keepname):
     lost = [r for k, r in rows if k == "*" and not os.path.isfile(os.path.join(g.usr, keepname, *r.split("/")))]
     if lost:
         raise Stop("The game's own copy of PDIPFS/%s is missing from %s: nothing was changed. Install the game update again to put the game back." % (lost[0], keepname))
+    try:
+        mark_list(g, path, "off")
+    except OSError:
+        pass                                                        # a full disk: the rest frees space
+    # What was replaced first, the list of files before the others: from there on nothing asks for what was added.
+    for r in sorted((r for k, r in rows if k == "*"), key=lambda r: r != TOC):
+        with open(os.path.join(g.usr, keepname, *r.split("/")), "rb") as f:
+            put_in(g, f, os.path.join(g.usr, "PDIPFS", *r.split("/")))
     for k, r in rows:
         dst = os.path.join(g.usr, "PDIPFS", *r.split("/"))
-        if k == "*":
-            shutil.copyfile(os.path.join(g.usr, keepname, *r.split("/")), dst)
-        elif os.path.isfile(dst):
+        if k == "+" and os.path.isfile(dst):
             os.remove(dst)
     os.remove(path)
     shutil.rmtree(os.path.join(g.usr, keepname), ignore_errors=True)
@@ -493,31 +538,41 @@ def install_mod(g, path):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             with z.open(info) as s, open(dst, "wb") as o:
                 shutil.copyfileobj(s, o, 1 << 20)
+
+        def swap(info, dst):
+            with z.open(info) as s:
+                put_in(g, s, dst)
         lines = ["# Written by game_version.py: what the mod added (+) and replaced (*) in PDIPFS. --remove-mod reads this.",
-                 "mod: " + name, "installed: " + time.strftime("%Y-%m-%d %H:%M")]
-        added = replaced = 0
+                 "mod: " + name, "installed: " + time.strftime("%Y-%m-%d %H:%M"), "unfinished: on"]
+        new, over = [], []
         for rel in sorted(mod):
             if rel in orig:
-                put(orig[rel], at("PDIPFS_before_mod", rel))
+                swap(orig[rel], at("PDIPFS_before_mod", rel))
             elif os.path.isfile(at("PDIPFS", rel)) and not changed:
-                os.makedirs(os.path.dirname(at("PDIPFS_before_mod", rel)), exist_ok=True)
-                shutil.copyfile(at("PDIPFS", rel), at("PDIPFS_before_mod", rel))
+                with open(at("PDIPFS", rel), "rb") as f:
+                    put_in(g, f, at("PDIPFS_before_mod", rel))
             else:
                 lines.append("+ " + rel)
-                added += 1
+                new.append(rel)
                 continue
             lines.append("* " + rel)
-            replaced += 1
+            over.append(rel)
+        added, replaced = len(new), len(over)
         for rel in changed:
             if rel not in mod:                          # changed by the mod that was copied in, left alone by this one
-                put(orig[rel], at("PDIPFS_before_mod", rel))
+                swap(orig[rel], at("PDIPFS_before_mod", rel))
                 lines.append("* " + rel)
                 replaced += 1
         # The list before the first file: a copy that is cut short can still be taken out.
-        with open(os.path.join(g.usr, "mod_installed.txt"), "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(lines) + "\n")
-        for rel in sorted(mod):
+        listed = os.path.join(g.usr, "mod_installed.txt")
+        put_in(g, ("\n".join(lines) + "\n").encode("utf-8"), listed)
+        for rel in new:
             put(mod[rel], at("PDIPFS", rel))
+        if hasattr(os, "sync"):
+            os.sync()                                   # all of them on the disk before the list of files names them
+        for rel in sorted(over, key=lambda r: r == TOC):
+            swap(mod[rel], at("PDIPFS", rel))
+        mark_list(g, listed, "")
     say("Installed the mod: %d files added, %d replaced (kept in PDIPFS_before_mod)." % (added, replaced))
     say("The first start after this can take a while: the game rebuilds its lists.")
 
@@ -537,7 +592,7 @@ def cmd_master_mod(g, path=""):
         if n:
             path = os.path.join(cache, n[0])
             say("  " + n[0])
-            if g.mod() == os.path.splitext(n[0])[0] and g.version() == "02.11":
+            if g.mod() == os.path.splitext(n[0])[0] and g.version() == "02.11" and not g.mod_cut_short():
                 return say("It's installed already: nothing to do.")
             if not zip_ok(path):
                 room(cache, 3 << 29, "the Master Mod")

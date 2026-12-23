@@ -14,7 +14,7 @@
 //
 // The path is a small text file, written at every change: GT5\camera\path.txt, or the file GT5_CAMERA_PATH
 // names (a name alone: in GT5\camera; else relative to the GT5 folder). It is read again when that setting
-// changes, so a shared path is used by copying its file into GT5\camera and naming it there (launcher > Game >
+// changes, so a shared path is used by copying its file into GT5\camera and naming it there (launcher > Camera >
 // Camera path file, or settings.bat). The format is in
 // gt5_camera_path.h. Works wherever the free camera does; the recording part with Direct3D 12 only, as F10.
 #include "gt5_menu_internal.h"
@@ -167,7 +167,7 @@ const gt5_choice k_ch_secs[] = {
     { "12", "12 s", "12 秒", 0 },
 };
 const gt5_setting_def k_campath_rows[] = {
-    { "GT5_CAMERA_PATH_SECS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_GAME, 0, "",
+    { "GT5_CAMERA_PATH_SECS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
       "Camera path timing", "镜头路径间隔",
       "K add, Shift+K cut, Backspace undo, L play, Shift+L record",
       "K 添加，Shift+K 切换点，Backspace 撤销，L 播放，Shift+L 录制",
