@@ -2021,6 +2021,9 @@ Esc or Circle  back	Esc oder Kreis  zurück
 L1 / R1 or Page Up / Down  page	L1 / R1 oder Page Up / Down  Seite
 No	Nein
 Quit the game?	Spiel beenden?
+Not saved since the start	Seit dem Start nicht gespeichert
+Saved less than a minute ago	Vor weniger als einer Minute gespeichert
+Last saved %d min ago	Zuletzt gespeichert vor %d Min.
 Xbox button	Xbox-Taste
 %s / %s: settings	%s / %s: Einstellungen
 %s: settings	%s: Einstellungen

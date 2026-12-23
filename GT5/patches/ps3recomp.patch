@@ -21540,10 +21540,10 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..3b6464fc1ebc9fb913eb4a4a95543f69
      return ((u32)px[3] << 24) | ((u32)px[0] << 16) |
 diff --git a/libs/video/rsx_frame_rate.c b/libs/video/rsx_frame_rate.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..4ec52900efb3215ab3d6d0d6b799042cccb05727
+index 0000000000000000000000000000000000000000..8ebae96cdc489b092e44b8d704bbc34ac408475f
 --- /dev/null
 +++ b/libs/video/rsx_frame_rate.c
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,170 @@
 +/*
 + * rsx_frame_rate.c - the Frame rate setting: 60 or 30 (rsx_frame_rate.h). Sets the title's half-rate switch from
 + * GT5_SPEED, at the first vblank beat and whenever the setting changes (the in-game menu's row counts at once).
@@ -21655,6 +21655,9 @@ index 0000000000000000000000000000000000000000..4ec52900efb3215ab3d6d0d6b799042c
 +    return gt5_cool_level() >= 3 && gt5_setting_is("GT5_SPEED", "") && (!net_talks() || mod30_kept());
 +}
 +
++static void (*volatile s_beat)(void);   /* [screens60] rsx_frame_rate.h */
++void rsx_frame_rate_set_beat(void (*fn)(void)) { s_beat = fn; }
++
 +void rsx_frame_rate_apply(void)
 +{
 +    static unsigned gen;
@@ -21662,6 +21665,8 @@ index 0000000000000000000000000000000000000000..4ec52900efb3215ab3d6d0d6b799042c
 +    static int req_seen;       /* [bspec] [idle] the requests at the last look */
 +    static int req_found = -1; /* [bspec] the switch as the request found it, when the setting didn't put it there */
 +    static int net_seen;       /* [cool] net_talks() at the last look, only while Run cooler 3 can use it */
++    void (*const beat)(void) = s_beat;
++    if (beat) beat();
 +    const int req = rsx_rate_requests();
 +    int* const sw = s_switch;
 +    if (sw && s_mod30 < 0)   /* the first look, before anything here wrote the switch: the mod's own value */
@@ -21711,10 +21716,10 @@ index 0000000000000000000000000000000000000000..4ec52900efb3215ab3d6d0d6b799042c
 +}
 diff --git a/libs/video/rsx_frame_rate.h b/libs/video/rsx_frame_rate.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..3ef7cf578f74e2225bd46b08e0b300116190013b
+index 0000000000000000000000000000000000000000..4429f66b9819b7587b66b1fe4a3584bedac6232f
 --- /dev/null
 +++ b/libs/video/rsx_frame_rate.h
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,72 @@
 +/*
 + * rsx_frame_rate - the Frame rate setting (GT5_SPEED in settings.bat; the in-game menu's Performance page and
 + * the launcher's Display page): "" = 60 (the game's own pace, the default), "30" = half rate (the game waits two
@@ -21738,6 +21743,10 @@ index 0000000000000000000000000000000000000000..3ef7cf578f74e2225bd46b08e0b30011
 +/* 1 while the game runs at half rate (the switch is on: Frame rate 30, or GT5_MOD_HALF_RATE=1 at start), for the
 + * logs that read frame times. Any thread. */
 +int  rsx_frame_rate_half(void);
++
++/* [screens60] Called at every vblank beat, before anything else here: the title keeps its own screens at 60
++ * (GT5\src\gt5_framerate.cpp). One function; NULL = none. */
++void rsx_frame_rate_set_beat(void (*fn)(void));
 +
 +/* At every vblank beat, from the ticker's thread: one load of the settings generation unless a setting changed;
 + * then the switch follows Frame rate, with one [frame-rate] line. At start a Frame rate of 60 leaves the switch as
@@ -55111,7 +55120,7 @@ index 82ea66c6fae95e29f454f9600096ed0f0cf15f01..782aa51c562d1a63321e141cf02a6d0f
          }
      }
 diff --git a/libs/system/cellSaveData.c b/libs/system/cellSaveData.c
-index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc7f177990 100644
+index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..70e3c7cb227ddcafbac6224b2bcf5973958ad310 100644
 --- a/libs/system/cellSaveData.c
 +++ b/libs/system/cellSaveData.c
 @@ -13,6 +13,7 @@
@@ -55414,7 +55423,23 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc
          return failed ? CELL_SAVEDATA_ERROR_ACCESS_ERROR : (s32)wrote;
      }
  
-@@ -859,12 +957,46 @@ static s32 savedata_execute(const char* dirName, int is_save,
+@@ -847,6 +945,15 @@ static void read_param_sfo(const char* save_path, CellSaveDataSystemFileParam* p
+ static volatile int s_savedata_busy;
+ int ps3_savedata_busy(void) { return __atomic_load_n(&s_savedata_busy, __ATOMIC_ACQUIRE); }
+ 
++/* [last-save] Milliseconds since the player's own save was last written, -1 = not since the start. The backup some
++ * titles write at the start ("...-BKUP") is no save of the player's progress. For a host's quit question. Any thread. */
++static volatile unsigned long long s_sd_saved_at;
++long long ps3_savedata_since_ms(void)
++{
++    const unsigned long long at = __atomic_load_n(&s_sd_saved_at, __ATOMIC_ACQUIRE), now = sd_now_ms();
++    return !at ? -1 : now > at ? (long long)(now - at) : 0;
++}
++
+ static s32 savedata_execute_run(const char* dirName, int is_save,
+                                 CellSaveDataSetBuf* setBuf,
+                                 CellSaveDataStatCallback funcStat,
+@@ -859,12 +966,50 @@ static s32 savedata_execute(const char* dirName, int is_save,
                               CellSaveDataFileCallback funcFile,
                               void* userdata)
  {
@@ -55430,6 +55455,10 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc
      const s32 r = savedata_execute_run(dirName, is_save, setBuf, funcStat, funcFile, userdata);
      __atomic_sub_fetch(&s_savedata_busy, 1, __ATOMIC_ACQ_REL);
 +    s_sd_t0 = 0;
++    if (is_save && r == 0 && !strstr(s_sd_dir, "-BKUP")) {
++        const unsigned long long at = sd_now_ms();
++        __atomic_store_n(&s_sd_saved_at, at ? at : 1, __ATOMIC_RELEASE);
++    }
 +    const unsigned long long ms = sd_now_ms() - t0;
 +    if (ms >= 2000)
 +        fprintf(stderr, "[save-fz] the %s of %s took %.1f s (result 0x%08X; slowest file: %s, %.1f s)\n",
@@ -55461,7 +55490,7 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc
  static s32 savedata_execute_run(const char* dirName, int is_save,
                                  CellSaveDataSetBuf* setBuf,
                                  CellSaveDataStatCallback funcStat,
-@@ -895,12 +1027,13 @@ static s32 savedata_execute_run(const char* dirName, int is_save,
+@@ -895,12 +1040,13 @@ static s32 savedata_execute_run(const char* dirName, int is_save,
      if (file_list_max > CELL_SAVEDATA_LISTITEM_MAX) return CELL_SAVEDATA_ERROR_PARAM;
      CellSaveDataFileStat* fileList = NULL;
      u32 fileNum = 0;
@@ -55476,7 +55505,7 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc
          }
      }
  
-@@ -935,8 +1068,22 @@ static s32 savedata_execute_run(const char* dirName, int is_save,
+@@ -935,8 +1081,22 @@ static s32 savedata_execute_run(const char* dirName, int is_save,
      statGet.fileListNum = fileNum < file_list_max ? fileNum : file_list_max;
      statGet.fileList = fileList;
      statGet.bind = 0;
@@ -55501,7 +55530,7 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc
  
      /* Call stat callback */
      CellSaveDataCBResult cbResult;
-@@ -951,8 +1098,14 @@ static s32 savedata_execute_run(const char* dirName, int is_save,
+@@ -951,8 +1111,14 @@ static s32 savedata_execute_run(const char* dirName, int is_save,
       * -- the moment Tokyo Jungle autosaved. Route it through the marshalling
       * dispatcher, which builds StatGet/StatSet in guest memory. */
      u32 callback_userdata = (u32)(uintptr_t)userdata;
@@ -55517,7 +55546,7 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc
  
      if (cbResult.result < 0) {
          printf("[cellSaveData] stat callback returned error %d\n", cbResult.result);
-@@ -977,10 +1130,14 @@ static s32 savedata_execute_run(const char* dirName, int is_save,
+@@ -977,10 +1143,14 @@ static s32 savedata_execute_run(const char* dirName, int is_save,
          u32 exc_size = 0;
          while (1) {
              CellSaveDataFileSet fileSet;
@@ -55532,7 +55561,7 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc
              printf("[cellSaveData] file op=%u type=%u name='%s' off=%u size=%u buf=%u -> %d\n",
                     fileSet.fileOperation, fileSet.fileType,
                     fileSet.fileName ? fileSet.fileName : "", fileSet.fileOffset,
-@@ -1259,9 +1416,17 @@ s32 cellSaveDataAutoSave2(u32 version, const char* dirName,
+@@ -1259,9 +1429,17 @@ s32 cellSaveDataAutoSave2(u32 version, const char* dirName,
                             CellSaveDataFileCallback funcFile,
                             u32 container, void* userdata)
  {
@@ -55552,7 +55581,7 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..680d09047a0c8c5efb70004748a0babc
  
      /* Delegate to the non-_2 entry, which marshals. This used to call
       * savedata_execute(), which invokes funcStat as a HOST function pointer
-@@ -1563,9 +1728,9 @@ static void hle_cellSaveDataUserAutoSave(ppu_context* ctx)
+@@ -1563,9 +1741,9 @@ static void hle_cellSaveDataUserAutoSave(ppu_context* ctx)
      uint32_t userdata = savedata_arg9(ctx);
  
      printf("[cellSaveData] UserAutoSave(user=%u, userdata=0x%08X)\n", userId, userdata);

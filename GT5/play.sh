@@ -175,7 +175,7 @@ fi
 echo "Starting (logs: $HERE/logs)"
 # Steam Deck: the graphics clock for as long as this process lives (it becomes the game in the last line), then Auto again.
 if [ "${GT5_DECK_GPU_CLOCK:-0}" != 0 ]; then
-    export PS3_AT_EXIT="bash '$HERE/linux/deck_gpu.sh' back 2>> '$HERE/logs/play.err'"
+    export PS3_AT_EXIT="LD_PRELOAD= bash '$HERE/linux/deck_gpu.sh' back 2>> '$HERE/logs/play.err'"
     away=""; command -v setsid > /dev/null 2>&1 && away=setsid      # not ended together with the game's terminal
     $away bash "$HERE/linux/deck_gpu.sh" "$GT5_DECK_GPU_CLOCK" $$ < /dev/null > /dev/null 2>> "$HERE/logs/play.err" &
 fi

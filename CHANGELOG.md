@@ -7,6 +7,21 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 23 Dec 2026
+
+🏷️ Released as **v1.0.1**
+
+🎮 **Menus and the screen before a race run at 60 fps** (Windows, Linux and Android, every version of the game)
+- GT5 holds many of its own screens at 30 frames a second: the main menu while its tips show, car dealers, licence introductions, the screen before a race, the B-Spec views and Photo Mode. The PS3 needed that; a PC doesn't, so they now run at 60. Races and the game's speed are unchanged.
+- The choices for 30 fps (Frame rate, Menu frame rate, Power saving) work as before. `GT5_GAME_30FPS=1` brings the game's own 30 fps screens back.
+- Checked in five versions of the game's program (Europe and Asia 1.00, 2.01, 2.11, 2.17) without running it; to be confirmed by players. The log says `[frame-rate] ... stays at 60` each time a screen asks for 30. Tell us if anything on one of these screens moves too fast.
+
+💾 **"Quit the game?" says when the game last saved** (Windows)
+- GT5 writes its save at its own moments, some seconds after a race's results for example. Money won since then is gone when you quit before that (LeshaSche, [#198](https://github.com/MormonFTP-hub/gt5-recomp/issues/198)).
+
+🐧 **Steam Deck: the graphics clock goes back to Auto after the game** ([#44](https://github.com/MormonFTP-hub/gt5-recomp/pull/44))
+- Steam ends the box the game runs in before anything inside it can put the clock back (AlexWooz, test build 57). The small helper that sets the clock now runs on the Deck itself and outlives the box. Checked against stand-ins for SteamOS' commands; to be confirmed on a Deck.
+
 ## 22 Dec 2026
 
 🏷️ Released as **v1.0.0**

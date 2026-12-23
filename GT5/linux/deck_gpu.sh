@@ -2,6 +2,7 @@
 # Steam Deck: a fixed graphics clock while the game runs (GT5_DECK_GPU_CLOCK, MHz; play.sh starts this next to the game).
 #   deck_gpu.sh <MHz> <process id of the game>
 #   deck_gpu.sh back      the game is closing: what the first one set goes back to Auto now (PS3_AT_EXIT)
+#   deck_gpu.sh <MHz> <process id> host      the first one, started on the Deck itself (below)
 # On Auto the Deck's graphics chip can stay at 200 MHz during a race, because the game keeps the processor far busier than
 # the graphics chip: AlexWooz read 14.0 frames a second that way and 17.6 at a fixed 1100 MHz (GitHub #44). This is what
 # Quick Access > Performance > Manual GPU Clock does, through SteamOS' own command (steamosctl), as the user, no password.
@@ -12,7 +13,11 @@
 #   - Should this helper itself be ended first (AlexWooz's log of test build 50 has no last line from it), the next start
 #     finds the note it left in logs/, and takes its own clock for Auto. A distrobox can end together with the game and
 #     take this helper with it, so the game asks for "back" itself before it ends.
-mhz="${1:-0}" pid="${2:-0}"
+#   - Steam's stop of the box leaves no time for that either (AlexWooz, test build 57: four runs, no "back" that got to its
+#     end). So in a box this starts itself once more on the Deck, as a unit of the user's own systemd, which the box doesn't
+#     take with it. The process numbers of a distrobox are the Deck's own; where they aren't, it stays in the box as before.
+unset LD_PRELOAD                                 # Steam's overlay: nothing here draws, and each program would complain
+mhz="${1:-0}" pid="${2:-0}" where="${3:-}"
 only_back=""; [ "$mhz" = back ] && { only_back=1; mhz=1; }
 say() { echo "[deck-gpu] $*" >&2; }
 note="${GT5_DECK_NOTE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/logs/deck-gpu.on}"
@@ -29,6 +34,15 @@ elif [ -x "$host/usr/bin/steamosctl" ]; then
 else
     say "no steamosctl here: graphics clock left alone (Quick Access > Performance > Manual GPU Clock sets it by hand)"; exit 0
 fi
+on_host() {   # the same helper on the Deck itself; 0 = it runs there and sees the game
+    [ -z "$where" ] && [ -x "$host/usr/bin/systemd-run" ] || return 1
+    rm -f "$note.host"
+    timeout 5 "$host/usr/lib/ld-linux-x86-64.so.2" --library-path "$host/usr/lib:$host/usr/lib/systemd" "$host/usr/bin/systemd-run" \
+        --user --collect --quiet -p "StandardError=append:$(dirname "$note")/play.err" -- \
+        /usr/bin/env bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/deck_gpu.sh" "$mhz" "$pid" host > /dev/null 2>&1 || return 1
+    local i; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do [ -e "$note.host" ] && return 0; sleep 0.2; done
+    return 1
+}
 level() { ctl get-gpu-performance-level | sed -n 's/^GPU performance level: *//p' | tr 'A-Z' 'a-z'; }
 clock() { ctl get-manual-gpu-clock | sed -n 's/^Manual GPU Clock: *\([0-9]*\).*/\1/p'; }
 put() {
@@ -38,9 +52,19 @@ back() { [ "$(level)" = manual ] && [ "$(clock)" = "$mhz" ] && ctl set-gpu-perfo
 
 if [ -n "$only_back" ]; then
     read -r mhz helper 2> /dev/null < "$note" || exit 0
-    rm -f "$note"                                # the helper, if it still runs, has nothing left to do
+    [ -e "$note.host" ] && kill -0 "${helper:-0}" 2> /dev/null && exit 0      # the one on the Deck does it
+    mv -f "$note" "$note.closing"                # the helper, if it still runs, has nothing left to do
     back && say "the game is closing: graphics clock back on Auto"
+    rm -f "$note.closing"                        # still there at the next start = the box ended before the line above
     exit 0
+fi
+if [ "$where" = host ]; then
+    kill -0 "$pid" 2> /dev/null || exit 0        # this isn't the process number of the game out here
+    : > "$note.host" || exit 0
+    trap 'rm -f "$note.host"' EXIT
+else
+    [ -e "$note.closing" ] && mv -f "$note.closing" "$note"
+    on_host && exit 0
 fi
 ours=0 times=0 noted=""
 done_by_game() { [ $ours = 1 ] && [ -n "$noted" ] && [ ! -e "$note" ]; }     # "back" did it, and said so

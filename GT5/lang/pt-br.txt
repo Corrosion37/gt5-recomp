@@ -2021,6 +2021,9 @@ Esc or Circle  back	Esc ou Círculo  voltar
 L1 / R1 or Page Up / Down  page	L1 / R1 ou Page Up / Down  página
 No	Não
 Quit the game?	Sair do jogo?
+Not saved since the start	Nada foi salvo desde o início
+Saved less than a minute ago	Salvo há menos de um minuto
+Last saved %d min ago	Último salvamento: há %d min
 Xbox button	Botão Xbox
 %s / %s: settings	%s / %s: configurações
 %s: settings	%s: configurações

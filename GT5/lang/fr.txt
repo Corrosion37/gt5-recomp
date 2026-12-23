@@ -2021,6 +2021,9 @@ Esc or Circle  back	Échap ou Rond  retour
 L1 / R1 or Page Up / Down  page	L1 / R1 ou Page Up / Down  page
 No	Non
 Quit the game?	Quitter le jeu ?
+Not saved since the start	Aucune sauvegarde depuis le démarrage
+Saved less than a minute ago	Sauvegardé il y a moins d'une minute
+Last saved %d min ago	Dernière sauvegarde : il y a %d min
 Xbox button	Bouton Xbox
 %s / %s: settings	%s / %s : paramètres
 %s: settings	%s : paramètres

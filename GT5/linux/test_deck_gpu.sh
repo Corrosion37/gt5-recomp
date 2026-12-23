@@ -69,6 +69,30 @@ kill -9 $g; wait $w; want "and back" "auto 1100" "back on Auto"
 begin auto 200 "Some PC"; go 1100 $$;   want "not a Deck" "auto 200" "not a Steam Deck"
 begin; go 0 $$;                         want "0 = off" "auto 200" ""
 begin; go fast $$;                      want "not a number" "auto 200" "not a number"
+# In a box: the helper runs on the Deck itself, and lives on when the box and everything in it is gone.
+mkdir -p "$T/h/usr/lib" "$T/h/usr/bin"
+printf '#!/usr/bin/env bash\nshift 2\nexec "$@"\n' > "$T/h/usr/lib/ld-linux-x86-64.so.2"
+cat > "$T/h/usr/bin/systemd-run" <<'S'
+#!/usr/bin/env bash
+[ -f "$ST/nounit" ] && exit 1
+while [ "$1" != -- ]; do shift; done; shift
+( "$@" < /dev/null > /dev/null 2>> "$ST/log" & )
+S
+chmod +x "$T/h/usr/lib/ld-linux-x86-64.so.2" "$T/h/usr/bin/systemd-run"
+gone() { local i; for i in $(seq 60); do [ -e "$T/note.host" ] || return; sleep 0.1; done; }
+begin; sleep 60 & g=$!; GT5_DECK_HOST="$T/h" bash "$D/deck_gpu.sh" 1100 $g 2>> "$T/log"; until_said "while the game runs"
+want "in a box: set from the Deck, the one in the box has ended" "manual 1100" "while the game runs"
+GT5_DECK_HOST="$T/h" bash "$D/deck_gpu.sh" back 2>> "$T/log"
+want "in a box: the closing game leaves it to the one on the Deck" "manual 1100" "while the game runs"
+kill -9 $g; wait $g 2> /dev/null; gone
+want "in a box: back when the game is gone" "auto 1100" "the game has ended: graphics clock back on Auto"
+begin; touch "$T/nounit"; sleep 60 & g=$!; GT5_DECK_HOST="$T/h" bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_said "while the game runs"
+want "in a box without the user's systemd: as before" "manual 1100" "while the game runs"
+rm -f "$T/nounit"; kill -9 $g; wait $w
+want "and back as before" "auto 1100" "back on Auto"
+begin manual 1600; echo "1100 4194000" > "$T/note.closing"; sleep 60 & g=$!; bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_said "while the game runs"
+want "a run cut off while it put the clock back" "manual 1100" "still at 1600 MHz from the last run"
+kill -9 $g; wait $w
 begin; touch "$T/refuse"; go 1100 $$;   want "SteamOS says no" "auto 200" "could not be set"
 begin; touch "$T/broken"; go 1100 $$;   want "SteamOS' service is not there" "auto 200" "left alone"
 begin; rm "$T/bin/steamosctl"; go 1100 $$; want "no steamosctl" "auto 200" "no steamosctl here"

@@ -287,6 +287,8 @@ GitHub and in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
 
 The last releases; all of them are in [CHANGELOG.md](CHANGELOG.md) and [VERSIONS.md](VERSIONS.md).
 
+- **v1.0.1** (23 Dec): the menus and scenes GT5 itself holds at 30 fps, like the one before a race, run at 60;
+  the quit question says when the game last saved.
 - **v1.0.0** (22 December 2026): races run faster on every PC measured so far; the Steam Deck's own settings are on from the start, at
   about 60; races no longer stay at 30 on Windows; Vulkan draws parts of the scene it used to leave out; one page order
   in all menus. Your PC builds the whole game again once.

@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.0.1](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.0.1) | 23 Dec 2026 | Menus and the screen before a race run at 60 fps |
 | [v1.0.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.0.0) | 22 Dec 2026 | Races run faster, the Steam Deck near 60, one order in all menus |
 | [v0.1.272](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.272) | 21 Dec 2026 | Short menus, Linux catch-up, faster Vulkan drawing, big updates ask first (#44, #99) |
 | [v0.1.271](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v0.1.271) | 21 Dec 2026 | Saves, updates and Vulkan textures: old backups restore, cut-off updates finish, the launcher notices a game that closed by itself (#82, #99, #143, #183) |

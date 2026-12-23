@@ -2675,6 +2675,7 @@ void ui_build_osd()
 
 // Asked over the game (Esc, the window's X, Alt+F4) or over the menu (its About page). Two buttons, No
 // with the focus; Enter or Cross takes the one with the focus, Esc or Circle is No, the mouse clicks.
+extern "C" long long ps3_savedata_since_ms(void);   // ps3recomp libs/system/cellSaveData.c
 void ui_build_quit()
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -2699,6 +2700,16 @@ void ui_build_quit()
     if (row > qw) ImGui::SetCursorPosX(ImGui::GetCursorPosX() + floorf((row - qw) * 0.5f));
     ImGui::TextUnformatted(q);
     ImGui::PopFont();
+    // [last-save] The game writes its save at its own moments (after a race's results, in the menus), so say how old
+    // the last one is: money won since then is gone with a Yes.
+    const long long since = ps3_savedata_since_ms();
+    char last[96];
+    if (since < 0) snprintf(last, sizeof last, "%s", T("Not saved since the start", "本次启动后还没有存档"));
+    else if (since < 60000) snprintf(last, sizeof last, "%s", T("Saved less than a minute ago", "不到一分钟前已存档"));
+    else snprintf(last, sizeof last, T("Last saved %d min ago", "上次存档：%d 分钟前"), (int)(since / 60000));
+    const float lw = ImGui::CalcTextSize(last).x;
+    if (row > lw) ImGui::SetCursorPosX(ImGui::GetCursorPosX() + floorf((row - lw) * 0.5f));
+    ImGui::TextUnformatted(last);
     ImGui::Dummy(ImVec2(0, S(14)));
     if (qw > row) ImGui::SetCursorPosX(ImGui::GetCursorPosX() + floorf((qw - row) * 0.5f));
     bool said_yes = ImGui::Button(yes, ImVec2(bw, b * 2.0f));
