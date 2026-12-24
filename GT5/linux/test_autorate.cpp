@@ -15,7 +15,7 @@ static void check(const char* what, bool ok, double got)
     if (!ok) s_bad++;
     printf("  %s %s (%.6g)\n", ok ? "ok   " : "WRONG", what, got);
 }
-static int s_cool, s_auto = 1, s_mhz, s_sync = 1, s_lan, s_rec, s_race = -7, s_menu = -7, s_sets;
+static int s_cool, s_auto = 1, s_mhz, s_sync = 1, s_lan, s_rec, s_race = -7, s_sets;
 static long long s_view = -1;
 static int s_late, s_hold = -1;
 static unsigned s_serial;
@@ -26,11 +26,11 @@ int gt5_highfps_late(void) { return s_late; }
 void gt5_highfps_hold(int at60) { s_hold = at60; s_late = 0; }
 int gt5_cool_level(void) { return s_cool; }
 int rsx_high_rate_auto(void) { return s_auto; }
-void rsx_high_rate_auto_set(int a, int b) { s_race = a; s_menu = b; s_sets++; }
-void rsx_high_rate_screen_read(int* a, int* b, int* c) { *a = s_mhz; *b = s_sync; *c = -1; }
+void rsx_high_rate_auto_set(int a) { s_race = a; s_sets++; }
+void rsx_high_rate_screen_read(int* a, int* b) { *a = s_mhz; *b = s_sync; }
 int rsx_frame_rate_net_talks(void) { return s_lan; }
 }
-static int after(int beats = 15) { for (int i = 0; i < beats; i++) gt5_autorate_beat(); return s_race == s_menu ? s_race : -1; }
+static int after(int beats = 15) { for (int i = 0; i < beats; i++) gt5_autorate_beat(); return s_race; }
 
 int main()
 {

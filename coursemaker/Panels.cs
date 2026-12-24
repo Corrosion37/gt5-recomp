@@ -292,8 +292,8 @@ namespace Gt5CourseMaker
             Controls.Add(Reach);
             reachText = new Label { AutoSize = false, Location = new Point(450, 8), Size = new Size(56, 30), ForeColor = Look.Text, TextAlign = ContentAlignment.MiddleLeft };
             Controls.Add(reachText);
-            Reach.ValueChanged += delegate { reachText.Text = Reach.Value + " m"; if (ToolChanged != null) ToolChanged(this, EventArgs.Empty); };
-            reachText.Text = Reach.Value + " m";
+            Reach.ValueChanged += delegate { reachText.Text = Reach.Value + " " + S.Get("unit.m"); if (ToolChanged != null) ToolChanged(this, EventArgs.Empty); };
+            reachText.Text = Reach.Value + " " + S.Get("unit.m");
             Make = new FlatButton(S.Get("ob.make"), Look.Blue, Look.BlueHot) { Size = new Size(190, 30) };
             tip.SetToolTip(Make, S.Get("ob.make.tip"));
             Make.Click += delegate { if (MakeRoad != null) MakeRoad(this, EventArgs.Empty); };

@@ -3,7 +3,7 @@
 // GT5_HUD_THEME   ""          = as the game (also "gt5")
 //                 clean       = no list of drivers, G bar, pedal row piece or boost; the lap time in the middle fainter
 //                 corner      = the round dials and the digital speed in the bottom right corner
-//                 photo       = everything hidden but the wrong-way sign (the F7 key hides it all, menus too)
+//                 photo       = everything hidden (the F7 key hides the game's menus too)
 //                 widecentre  = the pieces at the sides 160 points nearer the middle, the round dials a little smaller
 //                 other       = GT5\hud\<name>.txt, a theme of the player's (the menu's "Save as a theme" writes one)
 // GT5_HUD_LAYOUT  the player's own changes on top of the theme, one piece after another:
@@ -80,7 +80,7 @@ const Builtin k_builtin[] = {
       "dials = 555, 5, 80, 100\nspeed = 645, 0, 100, 100\n" },
     { "photo", "Photo",
       "position = hide\ntimes = hide\nlaptime = hide\nmap = hide\ndials = hide\nrow = hide\n"
-      "radar = hide\ninputs = hide\ndelta = hide\nsectors = hide\nfuelinfo = hide\n" },
+      "radar = hide\ninputs = hide\ndelta = hide\nsectors = hide\nfuelinfo = hide\nmessages = hide\n" },
     { "widecentre", "Wide centre",
       "position = 160, 0, 100, 100\ntimes = -160, 0, 100, 100\nmap = 160, 0, 100, 100\ndials = 0, 0, 90, 100\n"
       "tyres = 160, 0, 100, 100\nfuel = 160, 0, 100, 100\npedals = 160, 0, 100, 100\nspeed = 160, 0, 100, 100\n"

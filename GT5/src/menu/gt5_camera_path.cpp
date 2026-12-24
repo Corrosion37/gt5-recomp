@@ -158,29 +158,7 @@ void hook()
     gt5_freecam_driver(drive);
 }
 
-const gt5_choice k_ch_secs[] = {
-    { "2",  "2 s", "2 秒", 0 },
-    { "3",  "3 s", "3 秒", 0 },
-    { "",   "4 s", "4 秒", 0 },
-    { "6",  "6 s", "6 秒", 0 },
-    { "8",  "8 s", "8 秒", 0 },
-    { "12", "12 s", "12 秒", 0 },
-};
-const gt5_setting_def k_campath_rows[] = {
-    { "GT5_CAMERA_PATH_SECS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
-      "Camera path timing", "镜头路径间隔",
-      "K add, Shift+K cut, Backspace undo, L play, Shift+L record",
-      "K 添加，Shift+K 切换点，Backspace 撤销，L 播放，Shift+L 录制",
-      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_secs, (int)(sizeof k_ch_secs / sizeof k_ch_secs[0]) },
-};
-
 }  // namespace
-
-const gt5_setting_def* campath_rows(int* n)
-{
-    if (n) *n = (int)(sizeof k_campath_rows / sizeof k_campath_rows[0]);
-    return k_campath_rows;
-}
 
 bool campath_key(unsigned vk, bool repeat, bool shift)
 {

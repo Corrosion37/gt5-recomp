@@ -1,49 +1,43 @@
-"""settings_gen.py: makes the hand-kept copies of the settings from the registry, GT5/config/settings.toml.
+"""settings_gen.py: makes every copy of the settings from the one list, GT5/config/settings.toml, and its texts,
+GT5/config/settings_text.txt.
 
-    python GT5/scripts/settings_gen.py                write the generated blocks (launcher, F1 menu)
-    python GT5/scripts/settings_gen.py --check        change nothing; exit 1 when a generated block is not what the
-                                                      registry makes (someone edited it, or the registry changed)
-    python GT5/scripts/settings_gen.py --preview DIR  also write what the other generators make, for review: the
-                                                      README's rows, the translators' list, a C header with one
-                                                      reader per switch (not used by the build yet)
+    python GT5/scripts/settings_gen.py [--runtime DIR]          write the files below
+    python GT5/scripts/settings_gen.py --check [--runtime DIR]  change nothing; exit 1 when one isn't what the list makes
 
-A generated block is the lines between "<settings-gen NAME>" and "</settings-gen NAME>" comments:
-    share_docs/launcher/GT5Launcher.cs   launcher-texts PAGE (in class T), launcher-keys PAGE (Settings.Defaults),
-                                         launcher-preset NAME (the ladder's tables), launcher-rows PAGE (Build<Page>Page;
-                                         a `mixed` page has rows written by hand around the block)
-    GT5/src/menu/gt5_menu_ui.cpp         menu-rows (the F1 arrays settings_page() draws)
-Everything outside the markers stays hand-written: page headings, show conditions (gt5_*_found()), the code that runs
-when a row changes. Files keep their encoding (BOM) and line ends. Needs Python 3.11+ (tomllib); reads and
-writes only the files above.
-"""
+    share_docs/launcher/app/SettingsTable.cs           the launcher's rows
+    GT5/src/menu/gt5_menu_list.h                       the F1 menu's rows
+    share_docs/docs/SETTINGS.md                        its tables, between the two marks
+    runtime/settings/gt5_settings_table.h              the game's list of keys (in the runtime's tree)
+
+What the fields of the list mean stands at its top. Needs Python 3.11 or newer (tomllib)."""
 import argparse, os, re, sys, tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GT5 = os.path.dirname(HERE)
 ROOT = os.path.dirname(GT5)
 REGISTRY = os.path.join(GT5, "config", "settings.toml")
-LAUNCHER = os.path.join(ROOT, "share_docs", "launcher", "GT5Launcher.cs")
-MENU_UI = os.path.join(GT5, "src", "menu", "gt5_menu_ui.cpp")
+TEXTS = os.path.join(GT5, "config", "settings_text.txt")
+MENU_LIST = os.path.join(GT5, "src", "menu", "gt5_menu_list.h")
+DOC = os.path.join(ROOT, "share_docs", "docs", "SETTINGS.md")
+LAUNCHER_TABLE = os.path.join(ROOT, "share_docs", "launcher", "app", "SettingsTable.cs")
 
+LANGS = ("en", "zh", "es", "pt-br", "fr", "it", "de", "ru")
+PAGES = ("graphics", "controls", "game")
+PLACES = PAGES + ("all", "none")
+KINDS = ("toggle", "choice", "number", "text", "action")
+SOURCES = ("quality", "resolutions", "rates", "monitors", "languages", "controllers", "looks", "hud")
+WORDS = ("dx12", "vulkan", "fg3", "fg4", "rtx", "fsr", "smaa", "hdr", "monitors2", "wide", "wheel", "sony", "windows")
+FIELDS = {"key", "id", "place", "group", "name", "kind", "apply", "default", "when", "only", "found", "source", "values", "on", "off",
+          "min", "max", "step", "shown", "unit", "old", "note", "host", "launcher"}
+RATES = ("30", "60", "120", "144", "165", "240", "display", "max")     # what GT5_SPEED takes (rsx_frame_rate.c)
 KEY_RE = re.compile(r"^[A-Z][A-Z0-9]*_[A-Z0-9_]*[A-Z0-9]$")
-TYPES = {"bool", "choice", "int", "float", "text"}
-VISIBILITY = {"player", "advanced", "developer"}
-RENDERERS = {"both", "dx12", "vulkan"}
-MENU_PAGES = {"display", "performance", "controls", "game", "sound", "about", "none"}
-WIDTH = 150       # longer generated C# lines are wrapped between list items
+# values that read the same everywhere: numbers with a unit, shapes, apertures
+PLAIN = re.compile(r"^[-+]?\d[\d.:]*( ?(%|°|x|cm|m|h|min))?$|^f/\d")
+ROWS_ON_A_PAGE = 9
 
 
 class RegistryError(Exception):
     pass
-
-
-# ---- the registry -------------------------------------------------------------------------------------------------
-
-def load(path=REGISTRY):
-    with open(path, "rb") as f:
-        reg = tomllib.load(f)
-    check_registry(reg)
-    return reg
 
 
 def need(cond, msg):
@@ -51,475 +45,428 @@ def need(cond, msg):
         raise RegistryError(msg)
 
 
-def choices_of(reg, s):
-    """A setting's choice items: its own list, or the [choices.NAME] list it names."""
-    c = s.get("choices")
-    if isinstance(c, str):
-        need(c in reg.get("choices", {}), "%s: no [choices.%s]" % (s["key"], c))
-        return reg["choices"][c]["items"]
-    return c or []
+# ---- reading ------------------------------------------------------------------------------------------------------
 
-
-def check_registry(reg):
-    seen = set()
-    texts = {}
-
-    def text(where, t):
-        need(isinstance(t, dict) and t.get("en"), "%s: a text needs en" % where)
-        if t.get("t") and not t.get("shared"):
-            prev = texts.setdefault(t["t"], (t["en"], t.get("zh")))
-            need(prev == (t["en"], t.get("zh")), "%s: launcher text %s has two different wordings" % (where, t["t"]))
-
-    for name, page in reg.get("page", {}).items():
-        for part in ("title",):
-            if part in page:
-                text("page %s %s" % (name, part), page[part])
-        if "more" in page:
-            need(page["more"] in [s.get("key") for s in reg.get("setting", []) if s.get("launcher", {}).get("page") == name],
-                 "page %s: more is the key of one of its rows (the first one under More)" % name)
-    for s in reg.get("setting", []):
-        k = s.get("key", "?")
-        need(KEY_RE.match(k), "%s: not a switch name (CAPITALS_WITH_UNDERSCORES)" % k)
-        need(k not in seen, "%s: listed twice" % k)
-        seen.add(k)
-        need(s.get("type") in TYPES, "%s: type must be one of %s" % (k, sorted(TYPES)))
-        need(isinstance(s.get("default"), str), "%s: default must be a string (\"\" = not set)" % k)
-        need(s.get("apply") in ("live", "restart"), "%s: apply must be live or restart" % k)
-        need(s.get("visibility") in VISIBILITY, "%s: visibility must be one of %s" % (k, sorted(VISIBILITY)))
-        need(s.get("renderers") in RENDERERS, "%s: renderers must be one of %s" % (k, sorted(RENDERERS)))
-        if s["visibility"] == "player":
-            need("label" in s, "%s: a player's switch needs a label" % k)
-        for part in ("label", "help"):
-            if part in s:
-                text(k + " " + part, s[part])
-        if s["type"] == "bool":
-            need(isinstance(s.get("on_value"), str) and s["on_value"], "%s: a bool needs on_value" % k)
-        if s["type"] in ("int", "float"):
-            n = s.get("number") or {}
-            for f in ("min", "max", "step", "shown_unset"):
-                need(isinstance(n.get(f), (int, float)), "%s: a number needs number.%s" % (k, f))
-            need(n["min"] <= n["shown_unset"] <= n["max"], "%s: number.shown_unset is outside min..max" % k)
-            need(s["type"] == "float" or all(float(n[f]) == int(n[f]) for f in ("min", "max", "step", "shown_unset")),
-                 "%s: an int has whole numbers only" % k)
-        if s["type"] == "choice":
-            items = choices_of(reg, s)
-            need(items, "%s: a choice needs choices" % k)
-            values = [c["value"] for c in items]
-            need(len(values) == len(set(values)), "%s: a value is listed twice" % k)
-            for c in items:
-                text("%s value %r" % (k, c["value"]), c)
-            if "menu" in s:
-                need(s["menu"].get("choices_array"), "%s: menu.choices_array (the F1 list's C name) is missing" % k)
-        if "launcher" in s:
-            need(s["launcher"].get("page") in reg.get("page", {}), "%s: launcher.page has no [page.NAME]" % k)
-            if "group" in s["launcher"]:
-                text(k + " group", s["launcher"]["group"])
-                need(s["launcher"]["group"].get("t"), "%s: a group needs t" % k)
-        if "menu" in s:
-            need(s["menu"].get("page") in MENU_PAGES, "%s: menu.page must be one of %s" % (k, sorted(MENU_PAGES)))
-    for name, p in reg.get("preset", {}).items():
-        n = len(p["steps"])
-        need(p["key"] in seen, "preset %s: its key %s is not a [[setting]]" % (name, p["key"]))
-        for key, vals in p["set"].items():
-            need(KEY_RE.match(key), "preset %s: %s is not a switch name" % (name, key))
-            need(len(vals) == n, "preset %s: %s has %d values for %d steps" % (name, key, len(vals), n))
-    for a in reg.get("menu_array", []):
-        need(a.get("kind") in ("rows", "row", "preset"), "menu_array %s: kind must be rows, row or preset" % a.get("name"))
-        if a["kind"] == "preset":
-            need(a["name"] in reg.get("preset", {}), "menu_array %s: no [preset.%s]" % (a["name"], a["name"]))
+def load_texts(path=TEXTS):
+    """English text -> its eight columns."""
+    out = {}
+    for n, line in enumerate(open(path, encoding="utf-8"), 1):
+        line = line.rstrip("\n")
+        if not line.strip() or line.startswith("#"):
             continue
-        for key in a["keys"]:
-            s = setting(reg, key)
-            need(s and "menu" in s, "menu_array %s: %s is not a [[setting]] with a [setting.menu]" % (a["name"], key))
-        need(a["kind"] == "rows" or len(a["keys"]) == 1, "menu_array %s: a row has one key" % a["name"])
+        cols = [c.strip() for c in line.split("|")]
+        need(len(cols) == len(LANGS), "settings_text.txt:%d: %d columns, not %d" % (n, len(cols), len(LANGS)))
+        need(cols[0] not in out, "settings_text.txt:%d: %s is there twice" % (n, cols[0]))
+        out[cols[0]] = cols
+    return out
 
 
-def setting(reg, key):
-    return next((s for s in reg.get("setting", []) if s["key"] == key), None)
+def split_when(text, where):
+    for word in text.split():
+        w = word.lstrip("!")
+        if "=" in w:
+            need(w.startswith("lang=") or KEY_RE.match(w.split("=", 1)[0]), "%s: when: %s" % (where, word))
+        else:
+            need(w in WORDS, "%s: when: there is no word %s" % (where, w))
+    return text
 
 
-# ---- strings for C# and C -----------------------------------------------------------------------------------------
+def value_of(v, in_menu, where):
+    """A value of the list, however it was written, with all its fields."""
+    if isinstance(v, str):
+        v = {"v": v}
+    elif isinstance(v, list):
+        v = {"v": v[0], "name": v[1]}
+    need(not set(v) - {"v", "name", "sets", "when", "hidden"}, "%s: a value has v, name, sets, when, hidden" % where)
+    sets = v.get("sets", "").split()
+    for x in sets:
+        need(re.match(r"^[A-Z0-9_]+=\S*$", x), "%s: sets: %s" % (where, x))
+    return {"v": v.get("v", ""), "name": v.get("name", ""), "sets": sets, "when": split_when(v.get("when", ""), where),
+            "hidden": bool(v.get("hidden"))}
 
-def lit(s):
-    """A C# or C string literal (the texts here have no control characters)."""
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+def load(path=REGISTRY, texts=TEXTS):
+    """The list, checked, each setting with every field filled in; its rows in the order of the file."""
+    with open(path, "rb") as f:
+        reg = tomllib.load(f)
+    reg["text"] = load_texts(texts)
+    keys, ids, used = {}, {}, set()
+
+    def text(t, where):
+        need(t in reg["text"] or PLAIN.match(t), "%s: \"%s\" is not in settings_text.txt" % (where, t))
+        used.add(t)
+
+    for t in list(reg["groups"]) + list(reg["words"]):
+        text(t, "groups, words")
+    for s in reg["setting"]:
+        key = s.get("key", "")
+        where = key or s.get("id", "")
+        need(where, "a setting without key and id")
+        need(not set(s) - FIELDS, "%s: unknown field %s" % (where, ", ".join(sorted(set(s) - FIELDS))))
+        need(not key or KEY_RE.match(key), "%s: not a key" % where)
+        need(s.get("place") in PLACES, "%s: place is one of %s" % (where, ", ".join(PLACES)))
+        need(s.get("kind") in KINDS, "%s: kind is one of %s" % (where, ", ".join(KINDS)))
+        need(s.get("apply", "live") in ("live", "restart"), "%s: apply is live or restart" % where)
+        need(s.get("source", SOURCES[0]) in SOURCES, "%s: source is one of %s" % (where, ", ".join(SOURCES)))
+        need(s.get("only", "f1") in ("f1", "launcher"), "%s: only is \"f1\" or \"launcher\"" % where)
+        for f, d in (("id", key.lower()), ("apply", "live"), ("default", ""), ("when", ""), ("only", ""), ("found", ""), ("source", ""),
+                     ("unit", ""), ("old", {}), ("note", ""), ("group", ""), ("name", ""), ("key", "")):
+            s.setdefault(f, d)
+        need(s["id"] not in ids, "%s: the id %s is there twice" % (where, s["id"]))
+        ids[s["id"]] = s
+        split_when(s["when"], where)
+        in_menu = s["place"] != "none"
+        if in_menu:
+            text(s["name"], where)
+            need((s["place"] == "all") == bool(s["group"]), "%s: a group is for place = all" % where)
+            need(not s["group"] or s["group"] in reg["groups"], "%s: no group %s" % (where, s["group"]))
+            need(not s["note"], "%s: a row in a menu needs no note" % where)
+        else:
+            need(s["note"], "%s: place = none needs a note for docs/SETTINGS.md" % where)
+            need(key, "%s: place = none is for keys" % where)
+        need((s["kind"] == "action") == (not key and not s.get("values")), "%s: an action has no key and no values" % where)
+        if key:
+            keys.setdefault(key, s)       # a key with two rows (LD_AA: Upscaling, Anti-aliasing) goes by the first
+        if s["kind"] == "toggle":
+            s.setdefault("on", "1")
+            s.setdefault("off", "")
+            need(s["on"].split("|")[0] != s["off"].split("|")[0], "%s: on and off are the same" % where)
+        if s["kind"] == "number":
+            need(all(k in s for k in ("min", "max", "step", "shown")), "%s: a number needs min, max, step, shown" % where)
+        s["values"] = [value_of(v, in_menu, where) for v in s.get("values", [])]
+        for v in s["values"] if in_menu else []:
+            text(v["name"], where)
+        need(s["values"] or s["source"] or s["kind"] != "choice", "%s: a choice needs values or a source" % where)
+        need(key or all(v["sets"] for v in s["values"]), "%s: without a key every value needs sets" % where)
+        if s["id"] == "quality":
+            for v in s["values"]:
+                named = {x.split("=")[0] for x in v["sets"]}
+                v["sets"] += [k + "=" for k in reg["quality_clears"] if k not in named]
+    need("quality" in ids, "there is no quality row")
+    for s in reg["setting"]:
+        for v in s["values"]:
+            for x in v["sets"]:
+                need(x.split("=")[0] in keys, "%s: sets %s, which is not in the list" % (s["id"], x))
+        for w in s["when"].split():
+            need("=" not in w or w.lstrip("!").split("=")[0] in {"lang", *keys}, "%s: when: %s is not in the list" % (s["id"], w))
+    for p in PAGES:
+        n = sum(1 for s in reg["setting"] if s["place"] == p)
+        need(n <= ROWS_ON_A_PAGE, "%s has %d rows; %d fit" % (p, n, ROWS_ON_A_PAGE))
+    spare = sorted(set(reg["text"]) - used)
+    need(not spare, "settings_text.txt: nobody uses: " + ", ".join(spare))
+    reg["key"], reg["id"] = keys, ids
+    return reg
 
 
-def c_lit(s):
-    return lit(s) if s is not None else "NULL"
+def rows(reg, f1):
+    """The rows of a menu in its order: the three pages, then All group by group."""
+    out = []
+    for p in PAGES:
+        out += [s for s in reg["setting"] if s["place"] == p]
+    for g in reg["groups"]:
+        out += [s for s in reg["setting"] if s["place"] == "all" and s["group"] == g]
+    return [s for s in out if s["only"] in ("", "f1" if f1 else "launcher")]
+
+
+def columns(reg, text):
+    """Its eight columns, "" where it is as in English."""
+    c = list(reg["text"].get(text) or [text])
+    c += [""] * (len(LANGS) - len(c))
+    return [c[0]] + ["" if x == c[0] else x for x in c[1:]]
 
 
 def num(x):
-    """A number as the hand-written rows have it: 5, -20, 0.5."""
-    return str(int(x)) if float(x) == int(x) else repr(float(x))
+    return ("%d" % x) if float(x) == int(x) else repr(float(x))
 
 
-def wrap(head, items, tail, indent, cont):
-    """head + items joined by ", " + tail, broken between items when longer than WIDTH; continuation lines start at
-    `cont` spaces."""
-    lines, cur = [], indent + head
-    for i, it in enumerate(items):
-        piece = it + (", " if i < len(items) - 1 else "")
-        if len(cur) + len(piece.rstrip()) > WIDTH and cur.strip():
-            lines.append(cur.rstrip())
-            cur = " " * cont
-        cur += piece
-    lines.append(cur + tail)
-    return lines
+def lit(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-# ---- the launcher -------------------------------------------------------------------------------------------------
+# ---- the launcher's table -----------------------------------------------------------------------------------------
 
-def page_settings(reg, page):
-    return [s for s in reg.get("setting", []) if s.get("launcher", {}).get("page") == page]
+def launcher_table(reg):
+    def names(t):
+        c = columns(reg, t)
+        while len(c) > 1 and not c[-1]:
+            c.pop()
+        return "new[] { " + ", ".join(lit(x) for x in c) + " }"
+
+    L = ["// Made by GT5/scripts/settings_gen.py from GT5/config/settings.toml. Change that file, not this one.",
+         "// Languages: " + ", ".join(LANGS) + "; empty or missing: as in English.",
+         "namespace Gt5Launcher",
+         "{",
+         "    static class SettingsTable",
+         "    {",
+         "        public static readonly SetRow[] Rows =",
+         "        {"]
+    order = {}
+    for s in rows(reg, False):
+        order[s["place"]] = order.get(s["place"], 0) + 1
+        f = ["Id = " + lit(s["id"]), "Place = " + lit(s["place"]), "Order = %d" % order[s["place"]], "Group = " + lit(s["group"]),
+             "Kind = " + lit("bool" if s["kind"] == "toggle" else s["kind"]), "Key = " + lit(s["key"]), "Default = " + lit(s["default"]),
+             "Live = " + ("true" if s["apply"] == "live" else "false"), "When = " + lit(" ".join(w for w in s["when"].split() if w != "smaa"))]
+        if s["source"]:
+            f.append("Source = " + lit(s["source"]))
+        if s["kind"] == "toggle":
+            f += ["On = " + lit(s["on"]), "Off = " + lit(s["off"])]
+        if s["kind"] == "number":
+            f += ["%s = %s" % (n, num(s[k])) for n, k in (("Min", "min"), ("Max", "max"), ("Step", "step"), ("Shown", "shown"))]
+        if s["unit"]:
+            f.append("Unit = " + lit(s["unit"].strip()))
+        L.append("            new SetRow { " + ", ".join(f) + ",")
+        if s["group"]:
+            L.append("                GroupName = " + names(s["group"]) + ",")
+        L.append("                Name = " + names(s["name"]) + ("," if s["values"] else " },"))
+        if s["values"]:
+            L.append("                Choices = new[]")
+            L.append("                {")
+            for v in s["values"]:
+                f = ["Value = " + lit(v["v"]), "Name = " + names(v["name"])]
+                if v["when"]:
+                    f.append("When = " + lit(v["when"]))
+                if v["hidden"]:
+                    f.append("Hidden = true")
+                if v["sets"]:
+                    f.append("Sets = new[] { " + ", ".join(lit(x) for x in v["sets"]) + " }")
+                L.append("                    new SetChoice { " + ", ".join(f) + " },")
+            L.append("                } },")
+    L += ["        };",
+          "",
+          "        // Keys whose \"not set\" isn't their default: settings.bat always names them.",
+          "        public static readonly string[][] AlwaysWritten =",
+          "        {"]
+    L += ["            new[] { %s, %s }," % (lit(s["key"]), lit(s["default"])) for s in reg["setting"] if s["default"]]
+    L += ["        };",
+          "",
+          "        // Every key of the list, those in no menu too.",
+          "        public static readonly string[] Keys =",
+          "        {"]
+    line = "           "
+    for k in sorted(reg["key"]):
+        if len(line) + len(k) + 4 > 150:
+            L.append(line)
+            line = "           "
+        line += " " + lit(k) + ","
+    L += [line,
+          "        };",
+          "",
+          "        // Values older versions wrote: key, value, what it is now.",
+          "        public static readonly string[][] Old =",
+          "        {"]
+    L += ["            new[] { %s, %s, %s }," % (lit(s["key"]), lit(a), lit(b)) for s in reg["setting"] for a, b in s["old"].items()]
+    L += ["        };",
+          "",
+          "        // Words both menus use.",
+          "        public static readonly string[][] Words =",
+          "        {"]
+    L += ["            %s," % names(w) for w in reg["words"]]
+    L += ["        };",
+          "    }",
+          "}"]
+    return "\n".join(L) + "\n"
 
 
-def launcher_texts(reg, page, indent):
-    """class T's entries the page owns: its heading texts, then each row's label, help and choice texts."""
-    out, done = [], set()
+# ---- the F1 menu's rows ---------------------------------------------------------------------------------------------
 
-    def emit(t):
-        if not t or not t.get("t") or t.get("shared") or t["t"] in done:
-            return
-        done.add(t["t"])
-        head = "{ %s, new[] { " % lit(t["t"])
-        one = indent + head + lit(t["en"]) + ", " + lit(t.get("zh") or "") + " } },"
-        if len(one) <= WIDTH or t.get("zh") is None:
-            out.append(one)
-        else:
-            out.append(indent + head + lit(t["en"]) + ",")
-            out.append(" " * (len(indent) + len(head)) + lit(t.get("zh") or "") + " } },")
-    emit(reg["page"][page].get("title"))
-    for s in page_settings(reg, page):
-        emit(s["launcher"].get("group"))
-        emit(s.get("label"))
-        emit(s.get("help"))
-        if s["type"] == "choice":
-            for c in choices_of(reg, s):
-                emit(c)
-    return out
+def c_lit(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def launcher_keys(reg, page, indent):
-    items = ["new[] { %s, %s }" % (lit(s["key"]), lit(s["default"])) for s in page_settings(reg, page)
-             if s["launcher"].get("key_list")]
+def menu_list(reg):
+    def names(t):
+        c = columns(reg, t)
+        while len(c) > 1 and not c[-1]:
+            c.pop()
+        return "{ " + ", ".join(c_lit(x) if x else "0" for x in c) + " }"
+
+    L = ["// Made by GT5/scripts/settings_gen.py from GT5/config/settings.toml. Change that file, not this one.",
+         "// Included by gt5_menu_rows.cpp. Languages: " + ", ".join(LANGS) + "; 0: as in English.",
+         ""]
+    calls = sorted({f for s in rows(reg, True) for f in re.findall(r"\b((?:gt5|ps3)_\w+)\(\)", s["found"])})
+    L += ["extern \"C\" int %s(void);" % f for f in calls]
+    L += ["", "namespace gt5m {", "",
+          "const char* const k_group_name[][LANGS] = {"]
+    L += ["    %s," % names(g) for g in reg["groups"]]
+    L += ["};",
+          "enum Word { " + ", ".join("W_" + re.sub(r"\W+", "_", w).strip("_").upper() for w in reg["words"]) + " };",
+          "const char* const k_word[][LANGS] = {"]
+    L += ["    %s," % names(w) for w in reg["words"]]
+    L += ["};", ""]
+    table = []
+    for n, s in enumerate(rows(reg, True)):
+        vals = "0, 0"
+        if s["values"]:
+            L.append("const ListValue k_v%d[] = {" % n)
+            for v in s["values"]:
+                L.append("    { %s, %s, %s, %s, %s }," % (c_lit(v["v"]), names(v["name"]), c_lit(v["when"]) if v["when"] else "0",
+                                                          c_lit(" ".join(v["sets"])) if v["sets"] else "0", "true" if v["hidden"] else "false"))
+            L.append("};")
+            vals = "k_v%d, %d" % (n, len(s["values"]))
+        number = "0, 0, 0, 0"
+        if s["kind"] == "number":
+            number = ", ".join(num(s[k]) for k in ("min", "max", "step", "shown"))
+        table.append("    { %s, %s, P_%s, %d, K_%s, S_%s, %s, %s, %s, %s, %s, %s, %s, %s, %s }," % (
+            c_lit(s["id"]), c_lit(s["key"]), s["place"].upper(), reg["groups"].index(s["group"]) if s["group"] else -1, s["kind"].upper(),
+            (s["source"] or "list").upper(), "true" if s["apply"] == "live" else "false", names(s["name"]),
+            c_lit(s["when"]) if s["when"] else "0", "[] { return (bool)(%s); }" % s["found"] if s["found"] else "0",
+            c_lit(s.get("on", "")), c_lit(s.get("off", "")), number, c_lit(s["unit"]) if s["unit"] else "0", vals))
+    L += ["", "const ListRow k_rows[] = {"] + table + ["};", "", "}  // namespace gt5m"]
+    return "\n".join(L) + "\n"
+
+
+# ---- the game's list of keys ----------------------------------------------------------------------------------------
+
+def runtime_table(reg):
+    L = ["/* Made by GT5's scripts/settings_gen.py from its config/settings.toml. Change that file, not this one.",
+         " * Included by gt5_settings.c: every setting that is in a menu or in docs/SETTINGS.md, what it takes and whether a change",
+         " * counts at once. What a player reads is in the menus' own lists. */",
+         ""]
+    order = sorted(reg["key"])
+    table = []
+    for n, key in enumerate(order):
+        s = reg["key"][key]
+        values, off = [s["on"].split("|")[0], s["off"].split("|")[0]] if s["kind"] == "toggle" else [], set()
+        for x in reg["setting"]:              # LD_AA has two rows
+            for v in x["values"] if x["key"] == key else []:
+                for a in v["v"].split("|"):
+                    if a not in values:
+                        values.append(a)
+                        if {"rtx", "fsr"} & set(v["when"].replace("!rtx", "").split()):
+                            off.add(a)
+        if s["source"] == "rates":
+            values = list(RATES)
+        ch = "0, 0"
+        if values and s["kind"] in ("choice", "toggle"):
+            L.append("static const gt5_choice k_c%d[] = {%s };   /* %s */" % (
+                n, ",".join(" { %s, %s }" % (c_lit(v), "GT5_CF_UNAVAILABLE" if v in off else "0") for v in values), key))
+            ch = "k_c%d, %d" % (n, len(values))
+        flags = [f for f, on in (("GT5_SF_LAUNCHER", s["default"]), ("GT5_SF_NEEDS_HOST", s.get("host")), ("GT5_SF_NOT_ENV", s.get("launcher"))) if on]
+        kind = {"toggle": "BOOL", "choice": "CHOICE", "text": "STRING"}.get(s["kind"]) or ("INT" if float(s["step"]) == int(s["step"]) else "FLOAT")
+        table.append("    { %s, GT5_SET_%s, GT5_APPLY_%s, %s, %s, %s, %s, %s, %s }," % (
+            c_lit(key), kind, s["apply"].upper(), " | ".join(flags) or "0", c_lit(s["default"]),
+            c_lit(s["on"].split("|")[0]) if s["kind"] == "toggle" else "0", c_lit(s["off"].split("|")[0]) if s["kind"] == "toggle" else "0",
+            ", ".join(num(s[k]) for k in ("min", "max", "step", "shown")) if s["kind"] == "number" else "0, 0, 0, 0", ch))
+    L += ["", "static const gt5_setting_def k_defs[] = {"] + table + ["};", "",
+          "/* Values older versions wrote, and what they are now. */",
+          "static const struct { const char* key; const char* old_value; const char* value; } k_renamed[] = {"]
+    L += ["    { %s, %s, %s }," % (c_lit(s["key"]), c_lit(a), c_lit(b)) for s in reg["setting"] for a, b in s["old"].items()]
+    L += ["    { 0, 0, 0 }", "};"]
+    return "\n".join(L) + "\n"
+
+
+# ---- docs/SETTINGS.md ----------------------------------------------------------------------------------------------
+
+DOC_MARKS = ("<!-- made by GT5/scripts/settings_gen.py -->", "<!-- end -->")
+DOC_SOURCE = {"resolutions": "lines, `240` to `4320`; empty: the screen's", "rates": "`30`, `60`, `120`, ..., `max`; empty: the screen's",
+              "monitors": "its number", "controllers": "empty: a wheel, if there is one; `off`: no wheel; a part of a wheel's name: that one", "languages": "`en`, `en-gb`, `ja`, `fr`, `it`, `de`, `es`, ..."}
+
+
+def doc_values(s):
+    """What a setting takes, for the third column."""
+    def one(v, name):
+        v = v.split("|")[0]
+        return ("`%s`" % v if v else "empty") + ("" if not name or v and (name == v or name == v + s["unit"]) else " " + name)
+    if s["kind"] == "toggle":
+        return ", ".join((one(s["on"], "On"), one(s["off"], "Off"))) if s["place"] != "none" else ", ".join(
+            "`%s`" % v for v in (s["on"].split("|")[0], s["off"].split("|")[0]) if v)
+    if s["kind"] == "number":
+        return "`%s` to `%s`%s" % (s["min"], s["max"], s["unit"].replace("%", " %") if s["unit"].startswith("%") else s["unit"])
+    if s["source"] in DOC_SOURCE:
+        return DOC_SOURCE[s["source"]]
+    shown = [v for v in s["values"] if not v["hidden"]]
+    if s["key"]:
+        return ", ".join(one(v["v"], v["name"]) for v in shown) or "text"
+    if s["id"] == "quality":
+        return ", ".join(v["name"] for v in shown)
+    full = lambda x: x.split("=")[0] + "=" + next((a for a in x.split("=", 1)[1].split("|") if a), "")
+    sets = [[full(x) for x in v["sets"]] for v in shown]
+    same = [{x.split("=")[1] for x in one_of} for one_of in sets]      # one number for all of them: Tyre grip
+    if all(len(x) == 1 and next(iter(x)).isdigit() for x in same):
+        numbers = sorted(int(next(iter(x))) for x in same)
+        return "`%d` to `%d`, the same in each" % (numbers[0], numbers[-1])
     out = []
-    for i in range(0, len(items), 6):
-        out.append(indent + ", ".join(items[i:i + 6]) + ",")
+    for v, put in zip(shown, sets):
+        text = "%s: %s" % (v["name"], " ".join("`%s`" % x for x, y in zip(put, v["sets"]) if not x.endswith("=") and y.count("|") < 3))
+        if text not in out:
+            out.append(text)
+    return "; ".join(out)
+
+
+def doc_tables(reg):
+    """The menus' rows page by page, then what no menu has."""
+    out = []
+    pages = [("Graphics", [s for s in reg["setting"] if s["place"] == "graphics"]), ("Controls", [s for s in reg["setting"] if s["place"] == "controls"]),
+             ("Game", [s for s in reg["setting"] if s["place"] == "game"])]
+    pages += [("All settings: " + g, [s for s in reg["setting"] if s["place"] == "all" and s["group"] == g]) for g in reg["groups"]]
+    for title, those in pages:
+        lines = []
+        for s in those:
+            if s["kind"] == "action":
+                continue
+            keys = [s["key"]] if s["key"] else [] if s["id"] == "quality" else sorted({x.split("=")[0] for v in s["values"] for x in v["sets"]})
+            lines.append("| %s | %s | %s |" % (s["name"], ", ".join("`%s`" % k for k in keys), doc_values(s)))
+        if lines:
+            out += ["## " + title, "", "| | `settings.bat` | |", "|---|---|---|"] + lines + [""]
+    out += ["## In no menu", "", "| `settings.bat` | Values | |", "|---|---|---|"]
+    out += ["| `%s` | %s | %s |" % (s["key"], doc_values(s), s["note"]) for s in sorted(reg["setting"], key=lambda s: s["key"]) if s["place"] == "none"]
+    return "\n".join(out)
+
+
+def doc_file(reg):
+    with open(DOC, encoding="utf-8") as f:
+        have = f.read()
+    a, b = have.find(DOC_MARKS[0]), have.find(DOC_MARKS[1])
+    need(0 <= a < b, "docs/SETTINGS.md: its two marks are gone")
+    return have[:a] + DOC_MARKS[0] + "\n\n" + doc_tables(reg) + "\n\n" + have[b:]
+
+
+# ---- writing ------------------------------------------------------------------------------------------------------
+
+def outputs(reg, runtime=None):
+    """path -> text, for everything the list makes."""
+    out = {LAUNCHER_TABLE: launcher_table(reg), MENU_LIST: menu_list(reg), DOC: doc_file(reg)}
+    if runtime:
+        out[os.path.join(runtime, "runtime", "settings", "gt5_settings_table.h")] = runtime_table(reg)
     return out
 
 
-def launcher_choice(c):
-    label = "T.Get(%s)" % lit(c["t"]) if c.get("t") else lit(c["en"])
-    return "new Choice(%s, %s)" % (lit(c["value"]), label)
-
-
-def launcher_rows(reg, page, indent):
-    out, more = [], reg["page"][page].get("more")
-    for s in page_settings(reg, page):
-        if s["key"] == more:   # the page's More switch: this row and the ones after it (the launcher's [more])
-            out.append(indent + "y = BeginMore(p, %s, y);" % lit(page))
-        L = s["launcher"]
-        if L.get("group"):    # a small heading over this row and the ones up to the next heading
-            out.append(indent + "y = AddSubHeading(p, T.Get(%s), y%s);" % (lit(L["group"]["t"]), "" if s["key"] == more else " + 8"))
-        y = "y + %d" % L["gap"] if L.get("gap") else "y"
-        label, help_ = lit(s["label"]["t"]), lit(s["help"]["t"]) if s.get("help", {}).get("t") else "null"
-        if "help" in L:       # the launcher row's own help: "" = none, or another text's key (one help under a group)
-            help_ = lit(L["help"]) if L["help"] else "null"
-        if s["type"] == "choice":
-            items = [launcher_choice(c) for c in choices_of(reg, s)]
-            head = "y = AddCombo(p, %s, %s, %s, new[] { " % (label, help_, lit(s["key"]))
-            out += wrap(head, items, " }, %s);" % y, indent, len(indent) + 4)
-        elif s["type"] == "bool":
-            out.append(indent + "y = AddCheck(p, %s, %s, %s, %s, %s);" % (label, help_, lit(s["key"]), lit(s["on_value"]), y))
-        elif s["type"] in ("int", "float"):
-            n = s["number"]
-            out.append(indent + "y = AddNumber(p, %s, %s, %s, %sm, %sm, %sm, %sm, %d, %s, %s);"
-                       % (label, help_, lit(s["key"]), num(n["min"]), num(n["max"]), num(n["step"]), num(n["shown_unset"]),
-                          n.get("decimals", 0), lit(n.get("unit", "")), y))
-        else:
-            raise RegistryError("%s: the launcher generator has no %s rows yet" % (s["key"], s["type"]))
-        if L.get("after"):
-            out.append(indent + L["after"])
-    if more:
-        out.append(indent + "y = EndMore(p, y);")
-    return out
-
-
-def preset_table(p):
-    """The ladder's columns padded as the hand-written tables were."""
-    rows = [[k] + list(v) for k, v in p["set"].items()]
-    widths = [max(len(lit(r[i])) for r in rows) for i in range(len(rows[0]))]
-    return rows, widths
-
-
-def launcher_preset(reg, name, indent):
-    p = reg["preset"][name]
-    steps_name, table_name = p["launcher_names"]
-    rows, widths = preset_table(p)
-    out = [indent + "static readonly string[] %s = { %s };" % (steps_name, ", ".join(lit(s) for s in p["steps"])),
-           indent + "static readonly string[][] %s =" % table_name, indent + "{"]
-    for r in rows:
-        cells = [(lit(v) + ",").ljust(widths[i] + 2) for i, v in enumerate(r[:-1])] + [lit(r[-1])]
-        out.append(indent + "    new[] { " + "".join(cells).rstrip() + " },")
-    out.append(indent + "};")
-    return out
-
-
-# ---- the F1 menu --------------------------------------------------------------------------------------------------
-
-def menu_choices(name, items, indent):
-    width = max(len(lit(c["value"])) for c in items) + 1
-    out = [indent + "const gt5_choice %s[] = {" % name]
-    for c in items:
-        out.append(indent + "    { " + (lit(c["value"]) + ",").ljust(width + 1) + "%s, %s, 0 }," % (lit(c["en"]), c_lit(c.get("zh"))))
-    out.append(indent + "};")
-    return out
-
-
-def menu_def(reg, s, indent):
-    """The 19 fields of a gt5_setting_def, as the hand-written rows have them."""
-    m = s["menu"]
-    t = {"bool": "GT5_SET_BOOL", "choice": "GT5_SET_CHOICE", "int": "GT5_SET_INT", "float": "GT5_SET_FLOAT",
-         "text": "GT5_SET_STRING"}[s["type"]]
-    apply_ = "GT5_APPLY_LIVE" if s["apply"] == "live" else "GT5_APPLY_RESTART"
-    lines = ["%s, %s, %s, GT5_PAGE_%s, 0, %s," % (lit(s["key"]), t, apply_, m["page"].upper(), lit(s["default"])),
-             "%s, %s," % (lit(s["label"]["en"]), c_lit(s["label"].get("zh")))]
-    h = s.get("help")
-    lines += ["%s," % c_lit(h["en"]), "%s," % c_lit(h.get("zh"))] if h else ["NULL,", "NULL,"]
-    if s["type"] == "bool":
-        lines.append('%s, "", 0, 0, 0, 0, NULL, NULL, 0' % lit(s["on_value"]))
-    elif s["type"] == "choice":
-        a = m["choices_array"]
-        lines.append("NULL, NULL, 0, 0, 0, 0, NULL, %s, (int)(sizeof %s / sizeof %s[0])" % (a, a, a))
-    elif s["type"] in ("int", "float"):
-        n = s["number"]
-        lines.append("NULL, NULL, %s, %s, %s, %s, %s, NULL, 0" % (num(n["min"]), num(n["max"]), num(n["step"]),
-                                                               num(n["shown_unset"]), c_lit(n.get("unit") or None)))
-    else:
-        raise RegistryError("%s: the menu generator has no %s rows yet" % (s["key"], s["type"]))
-    return lines
-
-
-def menu_rows(reg, indent):
-    out, made = [], set()
-    for a in reg.get("menu_array", []):
-        if a.get("note"):
-            if out:
-                out.append("")
-            out += [indent + ("// " + l).rstrip() for l in a["note"].split("\n")]
-        if a["kind"] == "preset":
-            p = reg["preset"][a["name"]]
-            n_name, steps_name, keys_name = p["menu_names"]
-            rows, widths = preset_table(p)
-            out.append(indent + "const int %s = %d;" % (n_name, len(p["steps"])))
-            out.append(indent + "const char* const %s[%s] = { %s };" % (steps_name, n_name, ", ".join(lit(s) for s in p["steps"])))
-            out.append(indent + "const struct { const char* key; const char* v[%s]; } %s[] = {" % (n_name, keys_name))
-            for r in rows:
-                vals = [(lit(v) + ",").ljust(widths[i + 1] + 2) for i, v in enumerate(r[1:-1])] + [lit(r[-1])]
-                out.append(indent + "    { " + (lit(r[0]) + ",").ljust(widths[0] + 2) + "{ " + "".join(vals).rstrip() + " } },")
-            out.append(indent + "};")
-            continue
-        settings = [setting(reg, k) for k in a["keys"]]
-        for s in settings:
-            if s["type"] == "choice" and s["menu"]["choices_array"] not in made:
-                made.add(s["menu"]["choices_array"])
-                out += menu_choices(s["menu"]["choices_array"], choices_of(reg, s), indent)
-        if a["kind"] == "row":
-            body = menu_def(reg, settings[0], indent)
-            out.append(indent + "const gt5_setting_def %s = {" % a["name"])
-            out += [indent + "    " + l for l in body[:-1]]
-            out.append(indent + "    " + body[-1] + " };")
-        else:
-            out.append(indent + "const gt5_setting_def %s[] = {" % a["name"])
-            for s in settings:
-                body = menu_def(reg, s, indent)
-                out.append(indent + "    { " + body[0])
-                out += [indent + "      " + l for l in body[1:-1]]
-                out.append(indent + "      " + body[-1] + " },")
-            out.append(indent + "};")
-    return out
-
-
-# ---- blocks in files ----------------------------------------------------------------------------------------------
-
-def blocks_for(reg):
-    """(file, block name) -> function(indent) giving the block's lines."""
-    out = {}
-    for page in reg.get("page", {}):
-        if page_settings(reg, page):
-            out[(LAUNCHER, "launcher-texts " + page)] = lambda ind, p=page: launcher_texts(reg, p, ind)
-            out[(LAUNCHER, "launcher-keys " + page)] = lambda ind, p=page: launcher_keys(reg, p, ind)
-            out[(LAUNCHER, "launcher-rows " + page)] = lambda ind, p=page: launcher_rows(reg, p, ind)
-    for name, p in reg.get("preset", {}).items():
-        if p.get("launcher_names"):
-            out[(LAUNCHER, "launcher-preset " + name)] = lambda ind, n=name: launcher_preset(reg, n, ind)
-    if reg.get("menu_array"):
-        out[(MENU_UI, "menu-rows")] = lambda ind: menu_rows(reg, ind)
-    return out
-
-
-class Text:
-    """A source file's lines, with its BOM and line end kept."""
-
-    def __init__(self, path):
-        raw = open(path, "rb").read()
-        self.path = path
-        self.bom = raw.startswith(b"\xef\xbb\xbf")
-        text = raw.decode("utf-8-sig")
-        self.nl = "\r\n" if "\r\n" in text else "\n"
-        self.lines = text.split(self.nl)
-
-    def bytes(self):
-        return (b"\xef\xbb\xbf" if self.bom else b"") + self.nl.join(self.lines).encode("utf-8")
-
-
-def find_block(lines, name, path):
-    start = [i for i, l in enumerate(lines) if "<settings-gen %s>" % name in l]
-    end = [i for i, l in enumerate(lines) if "</settings-gen %s>" % name in l]
-    if len(start) != 1 or len(end) != 1 or end[0] < start[0]:
-        raise RegistryError("%s: needs exactly one <settings-gen %s> ... </settings-gen %s> pair"
-                            % (os.path.basename(path), name, name))
-    return start[0], end[0]
-
-
-def run(reg, write):
-    """Returns the names of the blocks that differ from what the registry makes (and writes them when asked)."""
-    files, differ = {}, []
-    for (path, name), make in blocks_for(reg).items():
-        f = files.setdefault(path, Text(path))
-        a, b = find_block(f.lines, name, path)
-        indent = re.match(r"\s*", f.lines[a]).group(0)
-        new = make(indent)
-        if f.lines[a + 1:b] != new:
-            differ.append("%s: %s" % (os.path.basename(path), name))
-            f.lines[a + 1:b] = new
-    for path, f in files.items():
-        markers = set(re.findall(r"<settings-gen ([^>]+)>", "\n".join(f.lines)))
-        unknown = sorted(m for m in markers if (path, m) not in blocks_for(reg))
-        if unknown:
-            raise RegistryError("%s: blocks the registry makes nothing for: %s" % (os.path.basename(path), ", ".join(unknown)))
-        if write:
-            data = f.bytes()
-            if data != open(path, "rb").read():
-                open(path, "wb").write(data)
+def run(reg, write=True, runtime=None):
+    """Writes the files that differ; returns their names."""
+    differ = []
+    for path, text in outputs(reg, runtime).items():
+        data = text.encode("utf-8")
+        try:
+            with open(path, "rb") as f:
+                have = f.read().replace(b"\r\n", b"\n")
+        except FileNotFoundError:
+            have = None
+        if have != data:
+            differ.append(os.path.basename(path))
+            if write:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as f:
+                    f.write(data)
     return differ
-
-
-# ---- previews: README rows, the translators' list, a C header -----------------------------------------------------
-
-def readme_rows(reg):
-    out = ["| In `GT5\\settings.bat` | What it does |", "|---|---|"]
-    for s in reg.get("setting", []):
-        if s["visibility"] == "developer":
-            continue
-        if s["type"] == "bool":
-            name = "%s=%s" % (s["key"], s["on_value"])
-        elif s["type"] == "choice":
-            vals = [c["value"] for c in choices_of(reg, s) if c["value"]]
-            name = "%s=%s" % (s["key"], "/".join(vals[:4]) + ("/..." if len(vals) > 4 else ""))
-        elif s["type"] in ("int", "float"):
-            name = "%s=%s..%s" % (s["key"], num(s["number"]["min"]), num(s["number"]["max"]))
-        else:
-            name = s["key"]
-        where = []
-        if "launcher" in s:
-            where.append("launcher: %s > **%s**" % (reg["page"][s["launcher"]["page"]].get("title", {}).get("en", "").split(":")[0]
-                                                   or s["launcher"]["page"].capitalize(), s["label"]["en"]))
-        if "menu" in s:
-            where.append("F1: %s" % s["menu"]["page"].capitalize())
-        when = "" if s["apply"] == "live" else " From the next start."
-        out.append("| `%s` | %s%s (%s) |" % (name, (s.get("help") or s["label"])["en"], when, "; ".join(where)))
-    return out
-
-
-def strings_list(reg):
-    """What gen_lang.py extract lists for these rows: every English text once, with where it is from."""
-    out, seen = [], set()
-
-    def add(t, where):
-        if t and t["en"] not in seen and re.search(r"[A-Za-z]", t["en"]):
-            seen.add(t["en"])
-            out.append("# %s\n%s\t" % (where, t["en"]))
-    for name, page in reg.get("page", {}).items():
-        add(page.get("title"), "launcher %s" % (page.get("title") or {}).get("t"))
-    for s in reg.get("setting", []):
-        add(s.get("launcher", {}).get("group"), s["key"] + " group")
-        add(s.get("label"), s["key"] + " label")
-        add(s.get("help"), s["key"] + " help")
-        for c in choices_of(reg, s) if s["type"] == "choice" else []:
-            add(c, "%s = %s" % (s["key"], c["value"] or '""'))
-    return out
-
-
-def c_name(key):
-    return "gt5s_" + key.lower()
-
-
-def c_header(reg):
-    """One reader per switch, parsed once each time the settings change (gt5_settings_gen counts the changes)."""
-    out = ["/* gt5_settings_keys.h: made by GT5/scripts/settings_gen.py from GT5/config/settings.toml. Do not edit.",
-           " * One reader per switch: the value is parsed once after each change of the settings (gt5_settings_gen),",
-           " * not at every call. A choice of words reads as its index in the list (0 = the first, the default); a choice of",
-           " * numbers reads as the number, and unset as -1 when 0 is one of the choices. */",
-           "#pragma once", '#include "gt5_settings.h"', "#include <string.h>", ""]
-    for s in reg.get("setting", []):
-        k, f = s["key"], c_name(s["key"])
-        out.append("/* %s: %s (%s, %s) */" % (k, s["label"]["en"], s["type"], s["apply"]))
-        if s["type"] == "bool":
-            body = "v = gt5_setting_is(%s, %s);" % (lit(k), lit(s["on_value"]))
-        elif s["type"] == "choice" and all(re.match(r"^\d*$", c["value"]) for c in choices_of(reg, s)):
-            # unset must not read as a value the list offers: "0" is Off in some lists (shadow layers, lamp shadows)
-            unset = -1 if any(c["value"] == "0" for c in choices_of(reg, s)) else 0
-            body = "v = gt5_setting_int(%s, %d);   /* %d = %s */" % (lit(k), unset, unset, choices_of(reg, s)[0]["en"])
-        elif s["type"] == "choice":
-            items = choices_of(reg, s)
-            enum = "enum { " + ", ".join("%s_%s = %d" % (f.upper(), re.sub(r"\W", "_", c["value"] or "default").upper(), i)
-                                          for i, c in enumerate(items)) + " };"
-            out.append(enum)
-            vals = ", ".join(lit(c["value"]) for c in items)
-            body = ("char b[32]; static const char* const k[] = { %s }; gt5_setting_str(%s, b, sizeof b); v = 0; "
-                    "for (int i = 1; i < %d; i++) if (!strcmp(b, k[i])) v = i;" % (vals, lit(k), len(items)))
-        elif s["type"] == "int":
-            body = "v = gt5_setting_int(%s, %s);" % (lit(k), num(s["number"]["shown_unset"]))
-        elif s["type"] == "float":
-            body = "v = gt5_setting_float(%s, %s);" % (lit(k), repr(float(s["number"]["shown_unset"])))
-        else:
-            continue
-        ctype = "double" if s["type"] == "float" else "int"
-        out.append("static inline %s %s(void)" % (ctype, f))
-        out.append("{")
-        out.append("    static unsigned gen = ~0u; static %s v;" % ctype)
-        out.append("    unsigned g = gt5_settings_gen();")
-        out.append("    if (gen != g) { %s gen = g; }" % body)
-        out.append("    return v;")
-        out.append("}")
-    return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--check", action="store_true", help="change nothing; exit 1 when a block is out of step")
-    ap.add_argument("--preview", metavar="DIR", help="also write the README rows, the translators' list and a C header here")
+    ap.add_argument("--check", action="store_true", help="change nothing; exit 1 when a file is out of step")
+    ap.add_argument("--runtime", help="the runtime's tree")
     a = ap.parse_args()
     try:
         reg = load()
-        differ = run(reg, write=not a.check)
+        differ = run(reg, write=not a.check, runtime=a.runtime)
     except RegistryError as e:
         print("settings_gen: " + str(e))
         return 2
-    if a.preview:
-        os.makedirs(a.preview, exist_ok=True)
-        for name, lines in (("readme_rows.md", readme_rows(reg)), ("strings_from_registry.txt", strings_list(reg)),
-                            ("gt5_settings_keys.h", c_header(reg))):
-            open(os.path.join(a.preview, name), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
-        print("previews in " + a.preview)
     if a.check:
         for d in differ:
             print("out of step: " + d)
-        print("settings_gen --check: %s" % ("FAILED (run settings_gen.py)" if differ else "all generated blocks match the registry"))
+        print("settings_gen --check: %s" % ("FAILED (run settings_gen.py)" if differ else "all files match the list"))
         return 1 if differ else 0
-    print("settings_gen: %d block(s) written%s" % (len(differ), (": " + ", ".join(differ)) if differ else " (none changed)"))
+    print("settings_gen: " + ("wrote " + ", ".join(differ) if differ else "nothing to change"))
     return 0
 
 

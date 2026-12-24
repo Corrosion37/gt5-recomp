@@ -1,8 +1,9 @@
-// Power and torque in the unit the player picks.
+// Speed, power and torque in the unit the player picks.
 //
+// GT5_UNIT_SPEED    kmh, mph                unset = the game's choice (its Options > Units)
 // GT5_UNIT_POWER    hp, ps, cv, ch, kw      unset = the game's choice
 // GT5_UNIT_TORQUE   ftlb, kgfm, nm          unset = the game's choice
-// Both follow the settings registry, so the in-game menu changes them while the game runs (a page that is already open
+// All follow the settings registry, so the in-game menu changes them while the game runs (a page that is already open
 // keeps its text until it is opened again). Unset, nothing here touches the game.
 //
 // The game has one object with its units, and everything it shows goes through it: the codes of the units, the
@@ -103,11 +104,12 @@ struct Power {
 const Power kPower[] = {
     {"hp", 1, -1, 1}, {"ps", 0, 0, 0}, {"cv", 0, 4, 5}, {"ch", 0, 3, 3}, {"kw", 2, -1, 4},
 };
-struct Torque {
-    const char* value;   // GT5_UNIT_TORQUE
+struct Unit {
+    const char* value;   // GT5_UNIT_TORQUE, GT5_UNIT_SPEED
     uint32_t code;
 };
-const Torque kTorque[] = {{"ftlb", 1}, {"kgfm", 0}, {"nm", 2}};
+const Unit kTorque[] = {{"ftlb", 1}, {"kgfm", 0}, {"nm", 2}};
+const Unit kSpeed[] = {{"kmh", 0}, {"mph", 1}};
 
 // The game's lists: the names for code 0 (the first five languages are enough to know them) and the keys, which all
 // start with POWER_.
@@ -116,7 +118,7 @@ const char* const kKeys[] = {"PS", "HP", "BHP", "CH", "KW", "CV"};
 const char kKeyStart[] = "POWER_";
 const int kLanguages = 16, kKeyCount = 6;
 
-const uint32_t kAtLanguage = 0, kAtPower = 8, kAtTorque = 12;
+const uint32_t kAtLanguage = 0, kAtSpeed = 4, kAtPower = 8, kAtTorque = 12;
 
 // ---- what was found -----------------------------------------------------------------------------------------------
 
@@ -135,10 +137,10 @@ std::mutex s_mu;
 bool s_wrapped;                                  // the two functions are run through here
 bool s_in_call;                                  // one of them is running: its end puts the player's units in
 bool s_put;                                      // the player's units are in the object
-uint32_t s_own_power, s_own_torque;              // what the game had there
-uint32_t s_put_power, s_put_torque;              // what was put there
+uint32_t s_own_speed, s_own_power, s_own_torque; // what the game had there
+uint32_t s_put_speed, s_put_power, s_put_torque; // what was put there
 const Power* s_power;                            // the player's choice, nullptr = the game's
-const Torque* s_torque;
+const Unit *s_torque, *s_speed;
 
 const char* power_name(uint32_t code) { return code == 1 ? "hp" : code == 2 ? "kw" : "ps/cv"; }
 const char* torque_name(uint32_t code) { return code == 1 ? "ftlb" : code == 2 ? "nm" : "kgfm"; }
@@ -154,6 +156,7 @@ void name_units()   // under s_mu
 void take_back()    // under s_mu (a value that is no longer the player's was put there by the game: it stays)
 {
     if (!s_put) return;
+    if (rd32(s_object + kAtSpeed) == s_put_speed) wr32(s_object + kAtSpeed, s_own_speed);
     if (rd32(s_object + kAtPower) == s_put_power) wr32(s_object + kAtPower, s_own_power);
     if (rd32(s_object + kAtTorque) == s_put_torque) wr32(s_object + kAtTorque, s_own_torque);
     s_put = false;
@@ -161,19 +164,22 @@ void take_back()    // under s_mu (a value that is no longer the player's was pu
 
 void put()          // under s_mu, after take_back
 {
-    const uint32_t power = rd32(s_object + kAtPower), torque = rd32(s_object + kAtTorque);
-    if (power > 2 || torque > 2) return;         // not the units
+    const uint32_t speed = rd32(s_object + kAtSpeed), power = rd32(s_object + kAtPower), torque = rd32(s_object + kAtTorque);
+    if (speed > 1 || power > 2 || torque > 2) return;   // not the units
     name_units();
     static uint32_t said = ~0u;
     const uint32_t language = rd32(s_object + kAtLanguage);
     const uint32_t say = (s_power ? (uint32_t)(s_power - kPower) : 15u) | (s_torque ? (uint32_t)(s_torque - kTorque) : 15u) << 4 |
-                         power << 8 | torque << 10 | (language & 31u) << 12;
-    if (say != said && (s_power || s_torque || said != ~0u))
-        fprintf(stderr, "[units] power %s, torque %s (the game's own for its language %u: %s, %s)\n",
-                s_power ? s_power->value : "as in the game", s_torque ? s_torque->value : "as in the game", language,
-                power_name(power), torque_name(torque));
+                         power << 8 | torque << 10 | (language & 31u) << 12 | (s_speed ? s_speed->code : 3u) << 17 | speed << 19;
+    if (say != said && (s_speed || s_power || s_torque || said != ~0u))
+        fprintf(stderr, "[units] speed %s, power %s, torque %s (the game's own for its language %u: %s, %s, %s)\n",
+                s_speed ? s_speed->value : "as in the game", s_power ? s_power->value : "as in the game",
+                s_torque ? s_torque->value : "as in the game", language, speed ? "mph" : "kmh", power_name(power), torque_name(torque));
     said = say;
-    if (!s_power && !s_torque) return;
+    if (!s_speed && !s_power && !s_torque) return;
+    s_own_speed = speed;
+    s_put_speed = s_speed ? s_speed->code : speed;
+    wr32(s_object + kAtSpeed, s_put_speed);
     s_own_power = power;
     s_own_torque = torque;
     s_put_power = s_power ? s_power->code : power;
@@ -203,22 +209,25 @@ void set_distance(ppu_context* ctx) { run_units(ctx, s_distance.game); }
 void refresh(bool at_start)
 {
     const Power* power = nullptr;
-    const Torque* torque = nullptr;
+    const Unit *torque = nullptr, *speed = nullptr;
     for (const Power& p : kPower)
         if (gt5_setting_is("GT5_UNIT_POWER", p.value)) power = &p;
-    for (const Torque& t : kTorque)
+    for (const Unit& t : kTorque)
         if (gt5_setting_is("GT5_UNIT_TORQUE", t.value)) torque = &t;
+    for (const Unit& v : kSpeed)
+        if (gt5_setting_is("GT5_UNIT_SPEED", v.value)) speed = &v;
     std::lock_guard<std::mutex> lk(s_mu);
-    if (!power && !torque && !s_wrapped) return;   // the game as it is
+    if (!speed && !power && !torque && !s_wrapped) return;   // the game as it is
     if (s_missing) {
         static bool said;
         if (!said)
-            fprintf(stderr, "[units] %s not found in this executable: GT5_UNIT_POWER and GT5_UNIT_TORQUE ignored\n", s_missing);
+            fprintf(stderr, "[units] %s not found in this executable: GT5_UNIT_SPEED, GT5_UNIT_POWER and GT5_UNIT_TORQUE ignored\n", s_missing);
         said = true;
         return;
     }
     s_power = power;
     s_torque = torque;
+    s_speed = speed;
     if (!s_wrapped) {
         wr32(s_system.opd, s_system.opd);
         wr32(s_distance.opd, s_distance.opd);
@@ -361,6 +370,7 @@ void units_loaded()
 {
     s_missing = find_units();
     refresh(true);
+    gt5_settings_on_change("GT5_UNIT_SPEED", changed, nullptr);
     gt5_settings_on_change("GT5_UNIT_POWER", changed, nullptr);
     gt5_settings_on_change("GT5_UNIT_TORQUE", changed, nullptr);
 }
@@ -369,5 +379,16 @@ const int s_registered = (ps3_on_loaded(units_loaded), 0);
 
 }  // namespace
 
-// Whether this executable has what the two settings need (gt5_features.cpp, the F1 menu).
+// Whether this executable has what the three settings need (gt5_features.cpp, the F1 menu).
 extern "C" int gt5_units_found(void) { return s_missing ? 0 : 1; }
+// The game's own speed (0 km/h, 1 mph) and power (0 PS, 1 hp, 2 kW), under what the player picked; 0 = it has none yet.
+extern "C" int gt5_units_own(int* speed, int* power)
+{
+    std::lock_guard<std::mutex> lk(s_mu);
+    if (s_missing || !vm_base) return 0;
+    const uint32_t v = s_put ? s_own_speed : rd32(s_object + kAtSpeed), p = s_put ? s_own_power : rd32(s_object + kAtPower);
+    if (v > 1 || p > 2 || !(v | p | rd32(s_object + kAtLanguage) | rd32(s_object + kAtTorque))) return 0;
+    *speed = (int)v;
+    *power = (int)p;
+    return 1;
+}

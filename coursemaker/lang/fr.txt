@@ -361,3 +361,5 @@ wx.0	Non spécifiée
 wx.1	Ensoleillé
 wx.2	Mouillé
 wx.3	Neige
+unit.km	km
+unit.m	m

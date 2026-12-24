@@ -69,13 +69,13 @@ namespace Gt5CourseMaker
                 {
                     float y = Ys(z);
                     g.DrawLine(pen, L, y, Width - R, y);
-                    Look.Draw(g, Math.Round(z) + " m", Look.F(8f), new Rectangle(0, (int)y - Dpi.S(8), L - Dpi.S(6), Dpi.S(16)), Look.Faint, TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+                    Look.Draw(g, Math.Round(z) + " " + S.Get("unit.m"), Look.F(8f), new Rectangle(0, (int)y - Dpi.S(8), L - Dpi.S(6), Dpi.S(16)), Look.Faint, TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
                 }
             double kmStep = Nice(Geo.Length / 1000 / Math.Max(2, Math.Min(8, (Width - L - R) / Dpi.S(70))));   // fewer labels on a narrow window
             for (double km = 0; km <= Geo.Length / 1000 + 1e-9; km += kmStep)
             {
                 float x = Xs(km * 1000);
-                Look.Draw(g, km.ToString("0.#") + " km", Look.F(8f), new Rectangle((int)x - Dpi.S(30), Height - B + Dpi.S(8), Dpi.S(60), Dpi.S(14)), Look.Faint, TextFormatFlags.HorizontalCenter | TextFormatFlags.Top);
+                Look.Draw(g, km.ToString("0.#") + " " + S.Get("unit.km"), Look.F(8f), new Rectangle((int)x - Dpi.S(30), Height - B + Dpi.S(8), Dpi.S(60), Dpi.S(14)), Look.Faint, TextFormatFlags.HorizontalCenter | TextFormatFlags.Top);
             }
             // The profile.
             int cols = Math.Max(2, Width - L - R);
@@ -216,7 +216,7 @@ namespace Gt5CourseMaker
                 Math.Round(st.HeightDiff).ToString("#,0"),
                 warn > 0 ? warn.ToString() : note > 0 ? note.ToString() : S.Get("st.ok")
             };
-            string[] units = { "km", "", "m", "m", warn > 0 ? S.Get(warn == 1 ? "st.warn1" : "st.warnN") : note > 0 ? S.Get(note == 1 ? "st.note1" : "st.noteN") : "" };
+            string[] units = { S.Get("unit.km"), "", S.Get("unit.m"), S.Get("unit.m"), warn > 0 ? S.Get(warn == 1 ? "st.warn1" : "st.warnN") : note > 0 ? S.Get(note == 1 ? "st.note1" : "st.noteN") : "" };
             int n = heads.Length, pad = Dpi.S(12);
             float w = (Width - pad * (n + 1)) / (float)n;
             for (int k = 0; k < n; k++)

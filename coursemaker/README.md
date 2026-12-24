@@ -4,7 +4,7 @@ A track editor for the tracks made in Gran Turismo 5's own Course Maker. It open
 shows their road as the game stores it, lets you reshape that road and change the track's settings, and saves
 the track back into the game.
 
-The launcher's Mods page has a **Course Maker...** button. The program is `GT5CourseMaker.exe` in the install
+It opens from the launcher: **Mods** > **Create** > **Tracks**. The program is `GT5CourseMaker.exe` in the install
 folder, next to `GT5Launcher.exe`.
 
 ## What it does
@@ -101,7 +101,7 @@ new track to the game's track list uses the install's track helper (`GT5\scripts
 install's own Python in `venv`); replacing a track works without it.
 
 Settings (window size, recent files, view choices) are kept in `%APPDATA%\GT5 Course Maker\settings.txt`.
-Languages: English, Español, Português (Brasil), Français, Italiano, Deutsch and 中文. The Course Maker uses the
+Languages: English, Español, Português (Brasil), Français, Italiano, Deutsch, Русский and 中文. The Course Maker uses the
 launcher's language setting, or the Windows language when that isn't set. The texts are in `lang\<code>.txt`, one
 `key<TAB>text` per line (the English keys are in `Strings.cs`); the build puts them inside the exe.
 

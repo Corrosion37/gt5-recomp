@@ -14,10 +14,7 @@
 // The looks folder is GT5\looks (next to settings.bat). Only names are taken from the settings and from look files,
 // never paths: a look file someone shares can't make the game read anything outside that folder, and its lines can
 // change nothing but the look. UTF-8.
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <windows.h>
+#include "gt5_menu_win.h"
 
 #include "gt5_look_files.h"
 #include "gt5_look_dx12.h"
@@ -32,6 +29,16 @@
 #include <mutex>
 #include <string>
 #include <vector>
+
+#ifndef _WIN32
+#include <dirent.h>
+#include <strings.h>
+#define sscanf_s sscanf
+#define SLASH "/"
+static int fopen_s(FILE** f, const char* path, const char* mode) { *f = fopen(path, mode); return *f ? 0 : 1; }
+#else
+#define SLASH "\\"
+#endif
 
 namespace gt5look {
 namespace {
@@ -95,7 +102,7 @@ void load_look_file(const char* name)
     const ULONGLONG now = GetTickCount64();
     if (same && now - f.read_at < 1000) return;
     std::string text;
-    const bool read = *name && name_ok(name) && read_file(looks_dir() + "\\" + name + ".txt", &text, 64 * 1024);
+    const bool read = *name && name_ok(name) && read_file(looks_dir() + SLASH + name + ".txt", &text, 64 * 1024);
     if (same && read && text == f.text) { f.read_at = now; return; }
     f.file = name;
     f.file_ok = false;
@@ -151,7 +158,7 @@ void load_lut(const std::string& name)
     std::string text, why;
     std::vector<float> rgb;
     unsigned n = 0;
-    if (!name_ok(name.c_str()) || !read_file(looks_dir() + "\\" + name, &text, 16u << 20)) {
+    if (!name_ok(name.c_str()) || !read_file(looks_dir() + SLASH + name, &text, 16u << 20)) {
         fprintf(stderr, "[look] colour table \"%s\" isn't in the looks folder: no table\n", name.c_str());
         lut_set(nullptr, 0);
         return;
@@ -172,7 +179,7 @@ std::string looks_dir()
     std::string d = gt5_settings_path();
     const size_t s = d.find_last_of("\\/");
     d = s == std::string::npos ? std::string(".") : d.substr(0, s);
-    return d + "\\looks";
+    return d + SLASH "looks";
 }
 
 bool parse_cube(const char* text, size_t len, std::vector<float>* rgb, unsigned* n_out, std::string* why)
@@ -260,6 +267,21 @@ bool read_settings(Params* out)
 
 int list_files(const char* ext, char (*names)[64], int max)
 {
+#ifndef _WIN32
+    DIR* const dir = opendir(looks_dir().c_str());
+    if (!dir) return 0;
+    int n = 0;
+    const size_t el = strlen(ext);
+    for (struct dirent* e; n < max && (e = readdir(dir)) != nullptr; ) {
+        size_t l = strlen(e->d_name);
+        if (l <= el || strcasecmp(e->d_name + l - el, ext)) continue;
+        if (!strcmp(ext, ".txt")) l -= el;
+        if (l >= 64) continue;
+        memcpy(names[n], e->d_name, l);
+        names[n++][l] = 0;
+    }
+    closedir(dir);
+#else
     WIN32_FIND_DATAA fd;
     const std::string pat = looks_dir() + "\\*" + ext;
     HANDLE h = FindFirstFileA(pat.c_str(), &fd);
@@ -277,6 +299,7 @@ int list_files(const char* ext, char (*names)[64], int max)
         n++;
     } while (n < max && FindNextFileA(h, &fd));
     FindClose(h);
+#endif
     // in name order (FindFirstFile's order is the folder's)
     for (int i = 1; i < n; i++)
         for (int j = i; j > 0 && _stricmp(names[j - 1], names[j]) > 0; j--) {

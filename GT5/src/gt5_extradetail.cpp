@@ -2,9 +2,9 @@
 //
 // Once a second of a race or a replay: how many of the frames due were shown, how long the card worked, the busiest thread
 // (gt5_threadstats.cpp) and how full the memory for drawing commands got (gt5_cmdpool.cpp). Two things use that:
-//   - gt5_autoquality.cpp chooses the shadows', reflections' and detail distance's steps from it at the next track load. How
-//     far out the detailed models go is one number for a whole race. When it moved in a race (till 23 Dec 2026), models
-//     changed in plain view, which a player saw as scenery popping up.
+//   - gt5_auto.cpp decides from it at the next track load what is on Automatic: resolution, shadows, reflections, detail
+//     distance. How far out the detailed models go is one number for a whole race. When it moved in a race (till 23 Dec 2026),
+//     models changed in plain view, which a player saw as scenery popping up.
 //   - two things nobody sees change go by the rule in gt5_extradetail.h at once: the trees in the mirrors (gt5_trees.cpp) and
 //     how much tyre smoke and dust is drawn straight into the picture (gt5_smoke.cpp, with limits of its own: kSmoke). Up a
 //     step after some seconds in a row with every frame shown and room to spare; back at once when frames are lost, no new
@@ -18,7 +18,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "gt5_autoquality.h"
+#include "gt5_auto_api.h"
+#include "gt5_autorate.h"
 #include "gt5_cmdpool.h"
 #include "gt5_extradetail.h"
 #include "gt5_smoke.h"
@@ -95,7 +96,7 @@ void look()
     t0 = now; card0 = card; pics0 = pics; shown0 = shown; raced = true;
     if (first) return;
     seconds++;
-    gt5_autoquality_second(s.race, rsx_frame_rate_half() ? 2.0f * of60 : of60, s.card, s.busy < 0.0f ? -1.0f : s.busy / 100.0f, pool);
+    gt5_auto_second(s.race, rsx_frame_rate_half() ? 2.0f * of60 : of60, s.shown, s.card, s.busy < 0.0f ? -1.0f : s.busy / 100.0f, pool);
     const auto turn = [&](gt5_extradetail_rule& rule, bool allowed, const char* what, double (*now_at)(int)) {
         s.allowed = allowed;
         const int was = rule.step;
@@ -119,7 +120,8 @@ void beat()
     static int trees_at;
     static bool no_distance, no_smoke, no_trees;   // not found in this executable
     gt5_cmdpool_beat();
-    const bool chooses = gt5_autoquality_beat() != 0;   // it needs what is measured here
+    gt5_autorate_beat();
+    const bool chooses = gt5_auto_beat() != 0;       // it needs what is measured here
     if (no_smoke && no_trees && !chooses) return;
     look();
     if (s_trees.step != trees_at && !no_trees) {
@@ -131,7 +133,7 @@ void beat()
         smoke_at = smoke;
         if (!gt5_smoke_step(smoke)) no_smoke = true;
     }
-    const float want = gt5_autoquality_distance();   // moves while a track loads
+    const float want = gt5_auto_distance();          // moves while a track loads
     if (at == want || no_distance) return;
     at = want;
     if (!gt5_carlod_extra(at)) no_distance = true;

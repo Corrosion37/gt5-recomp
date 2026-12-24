@@ -1,7 +1,7 @@
 <# : GT5-Installer.bat
 @echo off
 rem GT5 Recomp - installer. Double-click it. A window asks for your own copy of GT5, then installs
-rem everything else and builds the game, showing how far it has got.
+rem everything else and builds the game.
 rem Run it again any time to update, or to carry on if something stopped it: it skips what's already done.
 setlocal
 set "GT5_INSTALLER=%~f0"
@@ -124,9 +124,7 @@ $SpaceGB   = @{ Game = 17; Rest = 7; Toolchain = 2 }
 # about 140 with the compiler tools (the Windows SDK's headers). Windows' own limit is 259, and cmd.exe and the
 # compiler keep to it even where long paths are switched on.
 $MaxBaseLen = 110
-$StepTitles = @("Getting ready", "Downloading the code", "Build tools",
-                "Your game files", "Preparing the game",
-                "Converting the game", "Building the game")
+$StepTitles = @("Checking", "Downloading", "Downloading tools", "Copying the game", "Unlocking", "Converting", "Building")
 $Total = $StepTitles.Count
 $Utf8 = New-Object Text.UTF8Encoding($false)
 # Git for Windows' portable MinGit, used when the PC has no Git. The same pin is in get-git.ps1.
@@ -215,20 +213,20 @@ function Dismount-Iso([string]$iso) {
         Start-Sleep -Milliseconds 400
     }
 }
-# What the picked game is: @{ Ok; Text; Ps3Game; TitleId; Iso }
+# What the picked game is: @{ Ok; Text; Say; Ps3Game; TitleId; Iso }. Say: the window shows the text though all is well.
 function Get-GameInfo([string]$pick) {
     if (-not $pick) { return @{ Ok = $false; Text = "" } }
     $iso = $null; $folder = $pick
     if ($pick -match '\.iso$') {
-        if (-not (Test-Path -LiteralPath $pick)) { return @{ Ok = $false; Text = "That file isn't there." } }
+        if (-not (Test-Path -LiteralPath $pick)) { return @{ Ok = $false; Text = "File not found." } }
         $iso = $pick; $m = Mount-Iso $pick
         if ($m) { $folder = $m.Root }
-        if (-not $m) { return @{ Ok = $false; Text = "Couldn't open this .iso. Double-click it in Explorer, then choose its drive with Folder... instead." } }
+        if (-not $m) { return @{ Ok = $false; Text = "This .iso doesn't open. Use a folder." } }
     }
     $g = Find-Ps3Game $folder
     $info = @{ Ok = $false; Iso = $iso; Ps3Game = $g }
     if (-not $g) {
-        $info.Text = "No game here. Pick the folder with PS3_GAME in it."
+        $info.Text = "No PS3_GAME folder here."
     } else {
         $sfo = Read-Sfo (Join-Path $g "PARAM.SFO")
         $id = if ($sfo) { [string]$sfo["TITLE_ID"] } else { "" }
@@ -237,13 +235,13 @@ function Get-GameInfo([string]$pick) {
         $info.TitleId = $id
         $eboot = Join-Path $g "USRDIR\EBOOT.BIN"
         if (-not (Test-Path -LiteralPath $eboot)) {
-            $info.Text = "$id is not complete: PS3_GAME\USRDIR\EBOOT.BIN is missing."
+            $info.Text = "EBOOT.BIN is missing."
         } elseif (-not (Test-ExeHeader $eboot)) {
             # An encrypted disc image (a "Redump" .iso) shows its folders and PARAM.SFO, but its files read as noise
             # (#92: it used to be found only in step 5, after the 17 GB copy).
-            $info.Text = "$id is encrypted (a Redump .iso?). Decrypt it, or use a folder dump."
+            $info.Text = "This copy is encrypted. Decrypt it first."
         } elseif ($Supported.ContainsKey($id) -and -not (Test-Path -LiteralPath (Join-Path $g "USRDIR\GT.VOL"))) {
-            $info.Text = "$id is not complete: PS3_GAME\USRDIR\GT.VOL is missing."
+            $info.Text = "GT.VOL is missing."
         } elseif ($Supported.ContainsKey($id)) {
             $info.Ok = $true; $info.Text = "Found: $title, $($Supported[$id]) ($id)"
         } elseif ($title -notmatch $Prologue -and ($title -match $Gt5Title -or $OtherIds -contains $id)) {
@@ -252,13 +250,13 @@ function Get-GameInfo([string]$pick) {
             if ($id -eq "BCAS20108") { $info.Text = "Found: $title, Hong Kong / Asia ($id)" }
             else { $info.Text = "Found: $title ($id). This release is untested." }
         } else {
-            $info.Text = "That's $title ($id), not Gran Turismo 5."
+            $info.Text = $(if ($title) { "This is $title." } else { "PARAM.SFO can't be read." })
         }
         # A copy with a game update built in (APP_VER 02.xx, the disc says 01.00): its EBOOT.BIN is the
         # update's. 2.01 runs (v0.1.22) but also needs the update's data, which the installer doesn't copy.
         $v = 0.0
         if ($info.Ok -and [double]::TryParse($appVer, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$v) -and $v -ge 2) {
-            $info.Text = "Found: $title ($id), version $appVer. Its update data must also go in GT5\hdd0 (README, Game updates)."
+            $info.Text = "Version $appVer also needs its update in GT5\hdd0."; $info.Say = $true
         }
         # Its size, for the space check (a disc's PS3_GAME is a few dozen files).
         if ($info.Ok) {
@@ -295,12 +293,12 @@ function Get-DestState([string]$d, [double]$gameGB = 0, [bool]$needTc = $false) 
     if (-not $d) { return @{ Ok = $false; Text = "Choose a folder." } }
     # A network folder (\\server\share) before anything looks at it: looking can wait a long time on a server that
     # isn't there, and cmd.exe, which runs the build, can't work in one at all.
-    if ($d -match '^[\\/]{2}') { return @{ Ok = $false; Text = "That's a network folder: the build can't run there. Choose a folder on this PC, such as C:\Games\GT5-PC." } }
-    try { $full = [IO.Path]::GetFullPath($d) } catch { return @{ Ok = $false; Text = "That isn't a valid folder path." } }
+    if ($d -match '^[\\/]{2}') { return @{ Ok = $false; Text = "Network folders don't work." } }
+    try { $full = [IO.Path]::GetFullPath($d) } catch { return @{ Ok = $false; Text = "Not a folder." } }
     # A name Windows keeps for a device (CON, NUL, COM1...) turns into \\.\CON.
-    if ($full -notmatch '^[A-Za-z]:\\') { return @{ Ok = $false; Text = "That isn't a folder on a drive. Choose one such as C:\Games\GT5-PC." } }
+    if ($full -notmatch '^[A-Za-z]:\\') { return @{ Ok = $false; Text = "Not a folder on a drive." } }
     $root = [IO.Path]::GetPathRoot($full)
-    if (-not (Test-Path -LiteralPath $root)) { return @{ Ok = $false; Text = "Drive $root isn't there." } }
+    if (-not (Test-Path -LiteralPath $root)) { return @{ Ok = $false; Text = "Drive $root not found." } }
     $drive = New-Object IO.DriveInfo($root)
     $free = [math]::Round($drive.AvailableFreeSpace / 1GB)
     if ("$env:GT5_INSTALL_FREEGB" -match '^\d+$') { $free = [int]$env:GT5_INSTALL_FREEGB }
@@ -323,23 +321,20 @@ function Get-DestState([string]$d, [double]$gameGB = 0, [bool]$needTc = $false) 
     $new = -not $existing -and -not $resume
     $pathBad = if ($new) { Get-PathTrouble $full } else { "" }
     if ($new -and (Test-Path -LiteralPath $full) -and (Get-ChildItem -LiteralPath $full -Force | Select-Object -First 1)) {
-        $st.Ok = $false; $st.Text = "This folder isn't empty. Choose an empty or new one."
+        $st.Ok = $false; $st.Text = "This folder isn't empty."
     } elseif ($new -and $net) {
-        $st.Ok = $false; $st.Text = "Network drives don't work. Choose a drive in this PC."
+        $st.Ok = $false; $st.Text = "Network drives don't work."
     } elseif ($new -and $fs -match '^FAT') {
         # FAT32 holds no file over 4 GB, and the game's data is one 12 GB file.
-        $st.Ok = $false; $st.Text = "Drive $root can't hold the game. Choose another drive."
+        $st.Ok = $false; $st.Text = "$fs drives don't work. Use an NTFS drive."
     } elseif ($new -and $full -match '[^\x20-\x7E]') {
         # The tools and the game read folder names in the PC's code page: letters outside it break them.
-        $st.Ok = $false; $st.Text = "Choose a path with only English letters and numbers."
+        $st.Ok = $false; $st.Text = "Only English letters and numbers work in the path."
     } elseif ($pathBad) {
         $st.Ok = $false; $st.Text = $pathBad
     } elseif ($free -lt $need) {
-        $st.Ok = $false; $st.Text = "$free GB free on $root, $need GB needed. Free some space or choose another drive."
-    } elseif ($existing -and (Test-Mark $full "started")) { $st.Text = "Unfinished install: $(Get-ResumeShort $full) $free GB free." }
-    elseif ($existing) { $st.Text = "Installed here: will be updated. $free GB free." }
-    elseif ($resume) { $st.Text = "Unfinished install: $(Get-ResumeShort $full) $free GB free." }
-    else { $st.Text = "$free GB free." }
+        $st.Ok = $false; $st.Text = "$free GB free, $need GB needed."
+    }
     return $st
 }
 # A new install folder's path, as text: "" when the build's tools can use it, else what is wrong and what to do.
@@ -350,13 +345,13 @@ function Get-PathTrouble([string]$full) {
     $rest = $full.Substring(3)
     $bad = [regex]::Match($rest, "[^A-Za-z0-9 _.\-\\+@~]")
     if ($bad.Success -and $bad.Value -match '[\x21-\x7E]') {
-        return "The build tools can't use a folder with $($bad.Value) in its path. Choose another, such as C:\Games\GT5-PC."
+        return "$($bad.Value) doesn't work in the path."
     }
     foreach ($part in $rest.Split('\')) {
-        if ($part -match '^(?i)(CON|PRN|AUX|NUL|COM\d|LPT\d)(\..*)?$') { return "Windows keeps the name $part for a device. Choose another folder, such as C:\Games\GT5-PC." }
+        if ($part -match '^(?i)(CON|PRN|AUX|NUL|COM\d|LPT\d)(\..*)?$') { return "$part doesn't work in the path." }
     }
     if ($full.TrimEnd('\').Length -gt $MaxBaseLen) {
-        return "That folder's path is too long for the build tools ($($full.TrimEnd('\').Length) characters, at most $MaxBaseLen). Choose a shorter one, such as C:\Games\GT5-PC."
+        return "The path is too long."
     }
     return ""
 }
@@ -379,14 +374,6 @@ function Get-ResumeText([string]$base) {
     $span = if ($k -eq 1) { "Step 1 is" } else { "Steps 1-$k are" }
     return "$span done; continuing with step $($k + 1) ($($StepTitles[$k]))."
 }
-# The same for the first page's line: "steps 1-4 of 7 are done; Install carries on with step 5." or "it carries on
-# where it stopped."
-function Get-ResumeShort([string]$base) {
-    $k = Get-StepsDone $base
-    if ($k -lt 1) { return "Install continues it." }
-    $span = if ($k -eq 1) { "step 1 of $Total is" } else { "steps 1-$k of $Total are" }
-    return "$span done. Install continues."
-}
 function Write-StepDone([int]$n) {
     if (-not $script:Base -or $n -lt 1 -or -not (Test-Mark $script:Base "started")) { return }
     try { [IO.File]::AppendAllText((Get-Mark $script:Base "steps"), "$n`r`n") } catch {}
@@ -404,13 +391,16 @@ function Get-Preflight($st) {
     if ($env:GT5_INSTALL_WINVER) { try { $ver = [version]"$env:GT5_INSTALL_WINVER" } catch {} }
     $script:PfFacts += "Windows $ver$(if ([Environment]::Is64BitOperatingSystem) { ' 64-bit' } else { ' 32-bit' })"
     try { $script:PfFacts += "code pages ANSI $([Text.Encoding]::Default.CodePage), OEM $([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)" } catch {}
-    if ($ver.Major -lt 10) { return "Windows 10 or 11 (64-bit) needed." }
-    if (-not [Environment]::Is64BitOperatingSystem) { return "Windows 10 or 11 (64-bit) needed." }
+    if ($ver.Major -lt 10) { return "Windows 10 or 11, 64-bit, is needed." }
+    if (-not [Environment]::Is64BitOperatingSystem) { return "Windows 10 or 11, 64-bit, is needed." }
     # Windows' own programs the install runs: robocopy copies the game, cmd.exe runs the build.
     $gone = @("$env:GT5_INSTALL_NOTOOL" -split '[,;\s]+' | Where-Object { $_ })
+    # They are in System32, which a PATH somebody edited may have lost.
+    $sys = Join-Path $env:windir "System32"
+    if (-not (Get-Command "robocopy.exe" -CommandType Application -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath (Join-Path $sys "robocopy.exe"))) { $env:Path = "$sys;$env:Path" }
     foreach ($t in @(@{ N = "robocopy"; F = "robocopy.exe" }, @{ N = "cmd"; F = "cmd.exe" })) {
         if (($gone -contains $t.N) -or -not (Get-Command $t.F -CommandType Application -ErrorAction SilentlyContinue)) {
-            return "Windows' $($t.F) wasn't found. Add C:\Windows\System32 to PATH, then run the installer again."
+            return "Windows has no $($t.F)."
         }
     }
     if (-not $st -or -not $st.Ok -or $st.Existing -or $st.Resume) { return "" }
@@ -419,12 +409,12 @@ function Get-Preflight($st) {
     # marks Windows puts on their folders. Syncing would upload the 25 GB install and hold its files while the build
     # writes them.
     foreach ($c in @($env:OneDrive, $env:OneDriveConsumer, $env:OneDriveCommercial)) {
-        if ($c -and (Test-Under $full $c)) { return "This folder is in OneDrive. Choose another one, such as C:\Games\GT5-PC." }
+        if ($c -and (Test-Under $full $c)) { return "OneDrive folders don't work." }
     }
     $anc = Get-ExistingAncestor $full
-    if ($anc -and (Test-CloudFolder $anc)) { return "This folder is synced to the internet. Choose another one, such as C:\Games\GT5-PC." }
+    if ($anc -and (Test-CloudFolder $anc)) { return "Synced folders don't work." }
     foreach ($s in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432, $env:windir)) {
-        if ($s -and (Test-Under $full $s)) { return "Windows protects $s. Choose another folder, such as C:\Games\GT5-PC." }
+        if ($s -and (Test-Under $full $s)) { return "Windows protects this folder." }
     }
     # Controlled folder access (Windows Security, Ransomware protection) stops programs it doesn't know (the compiler,
     # Python, the game) from writing in Documents, Pictures, Videos, Music, Desktop and Favorites.
@@ -432,10 +422,10 @@ function Get-Preflight($st) {
         $script:PfFacts += "Controlled folder access on"
         foreach ($k in "MyDocuments", "MyPictures", "MyVideos", "MyMusic", "Desktop", "DesktopDirectory", "Favorites") {
             $p = ""; try { $p = [Environment]::GetFolderPath($k) } catch {}
-            if ($p -and (Test-Under $full $p)) { return "Windows' Controlled folder access blocks this folder. Choose another one, such as C:\Games\GT5-PC." }
+            if ($p -and (Test-Under $full $p)) { return "Windows protects this folder." }
         }
     }
-    if (-not $anc -or -not (Test-Writable $anc)) { return "No permission to write in $(if ($anc) { $anc } else { $full }). Choose another folder, such as C:\Games\GT5-PC." }
+    if (-not $anc -or -not (Test-Writable $anc)) { return "No permission to write here." }
     return ""
 }
 function Test-Under([string]$path, [string]$dir) {
@@ -542,12 +532,12 @@ function Get-PcProblem {
     }
     if ($env:GT5_INSTALL_NOSSE42) { $sse42 = $false; $how = "GT5_INSTALL_NOSSE42" }
     $script:PcFacts = "processor: $how"
-    if (-not $sse42) { return "This PC's processor is too old (no SSE4.2)." }
+    if (-not $sse42) { return "This processor is too old." }
     $gb = 0
     try { $kb = [uint64]0; if ([Gt5Pc.Cpu]::GetPhysicallyInstalledSystemMemory([ref]$kb)) { $gb = [int][math]::Round($kb / 1MB) } } catch {}
     if ($env:GT5_INSTALL_RAMGB) { $gb = [int]$env:GT5_INSTALL_RAMGB }
     $script:PcFacts += ", memory: $gb GB"
-    if ($gb -gt 0 -and $gb -lt $NeedRamGB) { return "This PC has $gb GB of memory, $NeedRamGB GB needed." }
+    if ($gb -gt 0 -and $gb -lt $NeedRamGB) { return "$gb GB of memory, $NeedRamGB GB needed." }
     return ""
 }
 
@@ -579,6 +569,7 @@ function Get-InstallMinutes {
         $lift = (80 + 170 * 16 / [math]::Max(1, $lpar)) / $speed
         $other = 240 + 90 / $speed
         $m = [int]([math]::Ceiling(($build + $lift + $other) / 60 / 5) * 5)
+        $script:EstSecs = @{ Build = $build; Lift = $lift }
         $script:PcFacts += ", estimate: $m min (loop $([math]::Round($best, 3)) s, $cores cores, $threads threads, $jobs jobs)"
         return $m
     } catch { return 0 }
@@ -659,7 +650,7 @@ function Add-Recent([string]$t) {
     $script:Recent.Add($t)
     if ($script:Recent.Count -gt 600) { $script:Recent.RemoveRange(0, 200) }
 }
-# A line of detail (the full text: the window's Details, the console, the log).
+# A line of detail (the full text: the console, the log, a report).
 function Say([string]$t, [string]$c = "Gray") {
     Add-Recent $t
     if ($script:Pipe) {
@@ -713,7 +704,7 @@ function Set-Pct([double]$p, [string]$sub = "") {
     $dec = [int][math]::Floor($p / 10)
     if ($dec -ne $script:LastDecile) { $script:LastDecile = $dec; Say ("  {0,3}%  {1}" -f [int]$p, $sub) "DarkGray" }
 }
-# Worth knowing, but not a stop: a retry, a fallback, a warning.
+# Worth knowing, but not a stop: a retry, a fallback, a warning (with the window: the log only).
 function Note([string]$t) {
     if ($script:Pipe) { Send "note" @($t); return }
     Say "  $t" "Yellow"
@@ -729,7 +720,7 @@ function Exit-Engine([int]$code) {
 function Stop-Install([string]$t) {
     $lines = $script:Recent.ToArray()
     $key = Get-KeyLine $lines
-    $fix = if ($t -match '(?i)\bagain\b|\bchoose\b|\bclose\b|\bdecrypt') { "" } else { Get-FixFor $key $lines }
+    $fix = if ($t -match '(?i)\bcheck the\b|\bchoose\b|\bclose\b|\bdecrypt') { "" } else { Get-FixFor $key $lines }
     $step = $script:CurStep
     if ($script:Pipe) { Send "stop" @($t, "$step", $key, $fix) }
     else {
@@ -737,10 +728,9 @@ function Stop-Install([string]$t) {
         Write-Host ""
         Write-Host "Stopped$($where): $t" -ForegroundColor Red
         if ($fix) { Write-Host $fix -ForegroundColor Yellow }
-        if ($key) { Write-Host "Log: $key" }
-        Write-Host "Run GT5-Installer.bat again to continue."
-        Write-Host "Whole log: $LogPath"
-        Write-Host "Report it with the log: $HelpPage"
+        if ($key) { Write-Host $key }
+        Write-Host "Log: $LogPath"
+        Write-Host "Report: $HelpPage"
         Write-LogLine ""; Write-LogLine "Stopped: $t"
         if ($where) { Write-LogLine "  Step:$where" }
         if ($fix) { Write-LogLine "  What to do: $fix" }
@@ -772,35 +762,39 @@ function Get-KeyLine([string[]]$lines) {
 # first that matches any line of the step.
 $FixTable = @(
     @{ Re = 'no space left|not enough space|disk is full|ERROR_DISK_FULL|WinError 112|0x80070070|There is not enough space'
-       Fix = "The drive is full. Free some space, then press Try again." }
+       Fix = "The drive is full. Free some space." }
     @{ Re = 'inflate: data stream error|inflate returned|pack has bad object|invalid distance too far back|incorrect data check|delta replay|serious inflate inconsistency|came out damaged'
-       Fix = "Downloaded files were damaged on this PC. Press Try again. If it repeats, see README.md: A processor that calculates wrongly." }
+       Fix = "The downloaded files are damaged." }
     @{ Re = 'not a SELF|encrypted disc image'
-       Fix = "The game is encrypted (a Redump .iso?). Decrypt it or use a folder dump, then press Try again." }
+       Fix = "This copy of the game is encrypted. Decrypt it first." }
     @{ Re = 'dubious ownership'
-       Fix = "This drive doesn't work. Install to an NTFS drive, then run the installer again." }
+       Fix = "This folder can't be used. Choose one on an NTFS drive." }
     @{ Re = 'trust anchors|SSL certificate|certificate verify|CRYPT_E_|SEC_E_|unable to get local issuer|schannel'
-       Fix = "No secure connection. Allow github.com in your antivirus or try another network, then press Try again." }
-    @{ Re = 'Could not resolve host|Failed to connect|Connection (timed out|reset|refused)|Operation timed out|getaddrinfo|No such host|remote name could not be resolved|Unable to connect|unable to access|couldn''t reach GitHub'
-       Fix = "No internet. Check the connection, VPN and firewall, then press Try again." }
+       Fix = "No secure connection to github.com." }
+    @{ Re = 'Connection (was )?reset|Recv failure|early EOF|unexpected disconnect|IncompleteRead'
+       Fix = "The connection broke off." }
+    @{ Re = 'Could not resolve host|Failed to connect|Connection (timed out|refused)|Operation timed out|getaddrinfo|No such host|remote name could not be resolved|Unable to connect|unable to access|couldn''t reach GitHub'
+       Fix = "github.com can't be reached." }
     @{ Re = 'contains a virus|potentially unwanted|WinError 225|0x800700E1'
-       Fix = "Your antivirus removed a file. Allow the install folder, then press Try again." }
+       Fix = "The antivirus blocked a file. Allow the install folder." }
     @{ Re = 'Access is denied|Permission denied|PermissionError|WinError 5\b|being used by another process|WinError 32\b|EBUSY|EACCES|Unlink of file|LNK1104: cannot open file ''[^'']*\.(exe|pdb|dll)'''
-       Fix = "A file is in use. Close the game, the launcher and the install folder, then press Try again." }
+       Fix = "A file can't be written. Close the game and the launcher." }
     @{ Re = 'MemoryError|out of memory|bad_alloc|not enough memory|\bC1060\b|\bC1076\b|\bC3859\b|paging file|0xC0000017'
-       Fix = "Not enough memory. Close other programs, then press Try again." }
+       Fix = "Not enough memory. Close other programs." }
     @{ Re = 'filename or extension is too long|path too long|WinError 206|ENAMETOOLONG|exceeds the maximum path'
-       Fix = "The path is too long. Choose a shorter one, such as C:\Games\GT5-PC." }
+       Fix = "The path is too long. Use a shorter one." }
     @{ Re = 'kernel32\.lib|user32\.lib|has no Windows SDK|windows\.h.{0,20}not found'
-       Fix = "Visual Studio has no Windows SDK. Add the Windows 11 SDK in the Visual Studio Installer, then press Try again." }
+       Fix = "Visual Studio has no Windows SDK. Add it in the Visual Studio Installer." }
     @{ Re = 'portable tools .* missing or unfinished'
-       Fix = "The build tools aren't complete. Delete the tools\toolchain folder, then press Try again." }
+       Fix = "The build tools aren't complete. Delete the folder tools\toolchain." }
     @{ Re = 'vcvars64|Visual Studio with .Desktop development with C\+\+. and .C\+\+ Clang tools'
-       Fix = "Visual Studio's C++ tools aren't complete. Repair Visual Studio, then press Try again." }
+       Fix = "Visual Studio's C++ tools don't start. Repair Visual Studio." }
     @{ Re = 'UnicodeEncodeError|UnicodeDecodeError|codec can''t (en|de)code'
-       Fix = "A tool failed on this PC's language settings. Press Try again. If it repeats, report it with the log." }
-    @{ Re = 'Illegal instruction|0xC000001D|too old for the game'
-       Fix = "This PC's processor can't run the game." }
+       Fix = "A tool met text it can't read." }
+    @{ Re = 'too old for the game'
+       Fix = "This processor is too old." }
+    @{ Re = 'Illegal instruction|0xC000001D'
+       Fix = "A tool stopped at an instruction this processor refused." }
 )
 function Get-FixFor([string]$key, [string[]]$lines) {
     if ($key) { foreach ($e in $FixTable) { if ($key -match "(?i)$($e.Re)") { return $e.Fix } } }
@@ -836,7 +830,7 @@ function Ask-Licences($parts) {
     Write-Host "  $(Get-LicenceLine $parts)"
     foreach ($p in $parts) { Write-Host "    $($p.Name): $($p.Url)" -ForegroundColor Cyan }
     Write-Host ""
-    $a = Read-Host "  Press Enter to accept them and install (type no to stop)"
+    $a = Read-Host "  Enter: accept and install, no: stop"
     Write-LogLine "$(Get-LicenceLine $parts) Answered '$a'."
     return ("$a".Trim() -notmatch '^(?i)n')
 }
@@ -1028,12 +1022,12 @@ function Install-PortableGit([string]$dir) {
     New-Item -ItemType Directory -Force $work | Out-Null
     $zip = Join-Path $work $GitPin.File
     if (-not (Get-Download $GitPin.Url $zip $GitPin.Size "Git $($GitPin.Version) (MinGit, Git for Windows' portable build)")) {
-        Stop-Install "Git couldn't be downloaded. Check the internet connection, then press Try again."
+        Stop-Install "Git couldn't be downloaded."
     }
     $h = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
     if ($h -ne $GitPin.Sha256) {
         Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
-        Stop-Install "the Git download is damaged (SHA-256 $h) and was deleted. Press Try again. If it repeats, report it."
+        Stop-Install "the Git download is damaged (SHA-256 $h)."
     }
     Set-Now "Setting up"; Set-Pct -1
     try {
@@ -1044,7 +1038,7 @@ function Install-PortableGit([string]$dir) {
     $sig = if (Test-Path -LiteralPath $exe) { Get-AuthenticodeSignature -LiteralPath $exe } else { $null }
     if (-not $sig -or $sig.Status -ne "Valid" -or "$($sig.SignerCertificate.Subject)" -notmatch [regex]::Escape($GitPin.Signer)) {
         Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
-        Stop-Install "the Git download isn't signed by its maker and was deleted. Please report it."
+        Stop-Install "the Git download isn't signed by its maker."
     }
     Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
     Move-Item -LiteralPath (Join-Path $work "x") -Destination $dir
@@ -1084,7 +1078,7 @@ function Use-TestBuild([string]$base) {
         Say "  No test build is newer than $new, so this is the release."; return
     }
     if ((Invoke-Tool $git @("-C", $base, "checkout", "--quiet", "-f", "--detach", "refs/tags/$n") -Quiet) -eq 0) {
-        Say "  $($n -replace '^test-build-', 'Test build '), as this download is a test build's. Updates > Update now goes to the release."
+        Say "  $($n -replace '^test-build-', 'Test build '), as this download is a test build's. The launcher's Update button goes to the release."
     }
 }
 # A new install: the code from GitHub into the folder. Not "git clone", which wants an empty folder: the
@@ -1094,22 +1088,33 @@ function Get-Code([string]$base) {
     $git = $script:GitExe
     Remove-GitLocks $base
     if (-not (Test-Path -LiteralPath (Join-Path $base ".git"))) {
-        if ((Invoke-Tool $git @("-C", $base, "init", "--quiet")) -ne 0) { Stop-Install "Git doesn't work in $base. See Details." }
+        if ((Invoke-Tool $git @("-C", $base, "init", "--quiet")) -ne 0) { Stop-Install "Git doesn't work in $base." }
     }
-    if ((Invoke-Tool $git @("-C", $base, "remote", "add", "origin", $RepoUrl) -Quiet) -ne 0) {
-        [void](Invoke-Tool $git @("-C", $base, "remote", "set-url", "origin", $RepoUrl) -Quiet)
+    Get-History @("-C", $base)
+    Set-Now "Unpacking the code"; Set-Pct -1
+    $code = Invoke-Tool $git @("-C", $base, "checkout", "--progress", "-f", "-B", "main", "--track", "origin/main") -OnLine { param($l) Read-GitProgress $l }
+    [void](Invoke-Tool $git @("-C", $base, "remote", "set-head", "origin", "main") -Quiet)
+    if ($code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $base "setup.ps1"))) { Stop-Install "the download couldn't be unpacked." }
+    Use-UpdateChannel $base
+    if ($script:FromTest) { Use-TestBuild $base }
+}
+# The versions and their code from GitHub into the git folder that $at names (-C <folder>, or --git-dir=<folder>).
+function Get-History([string[]]$at) {
+    $git = $script:GitExe
+    if ((Invoke-Tool $git ($at + @("remote", "add", "origin", $RepoUrl)) -Quiet) -ne 0) {
+        [void](Invoke-Tool $git ($at + @("remote", "set-url", "origin", $RepoUrl)) -Quiet)
     }
     Set-Now "Downloading the code"
     $seen = New-Object Collections.Generic.List[string]
-    $code = Invoke-Tool $git @("-C", $base, "fetch", "--progress", "--tags", "origin") -OnLine { param($l) $seen.Add($l); Read-GitProgress $l }
+    $code = Invoke-Tool $git ($at + @("fetch", "--progress", "--tags", "origin")) -OnLine { param($l) $seen.Add($l); Read-GitProgress $l }
     if ($code -ne 0 -and (Test-DamagedDownload $seen.ToArray())) {
         # Git found what arrived damaged: this PC calculating wrongly, not the connection. The processor check needs
         # the Python that comes with this code (step 3), so here only a second try.
         Note "Download damaged. Trying once more."
         $seen.Clear()
-        $code = Invoke-Tool $git @("-C", $base, "fetch", "--progress", "--tags", "origin") -OnLine { param($l) $seen.Add($l); Read-GitProgress $l }
+        $code = Invoke-Tool $git ($at + @("fetch", "--progress", "--tags", "origin")) -OnLine { param($l) $seen.Add($l); Read-GitProgress $l }
         if ($code -ne 0 -and (Test-DamagedDownload $seen.ToArray())) {
-            Stop-Install "the download was damaged twice on this PC. Press Try again, or see https://github.com/MormonFTP-hub/gt5-recomp#processor-check"
+            Stop-Install "the download was damaged twice."
         }
     }
     if ($code -ne 0) {
@@ -1117,21 +1122,51 @@ function Get-Code([string]$base) {
         # #46) still reaches GitHub through Windows' certificate store. The setting stays in this install's
         # repository, so updates use it too; it is taken out again if that doesn't help either.
         Say "  Trying again with Windows' certificate store (http.sslBackend=schannel)."
-        [void](Invoke-Tool $git @("-C", $base, "config", "http.sslBackend", "schannel") -Quiet)
-        $code = Invoke-Tool $git @("-C", $base, "fetch", "--progress", "--tags", "origin") -OnLine { param($l) Read-GitProgress $l }
-        if ($code -ne 0) { [void](Invoke-Tool $git @("-C", $base, "config", "--unset", "http.sslBackend") -Quiet) }
+        [void](Invoke-Tool $git ($at + @("config", "http.sslBackend", "schannel")) -Quiet)
+        $code = Invoke-Tool $git ($at + @("fetch", "--progress", "--tags", "origin")) -OnLine { param($l) Read-GitProgress $l }
+        if ($code -ne 0) { [void](Invoke-Tool $git ($at + @("config", "--unset", "http.sslBackend")) -Quiet) }
     }
-    if ($code -ne 0) { Stop-Install "the download failed. Check the internet connection." }
-    Set-Now "Unpacking the code"; Set-Pct -1
-    $code = Invoke-Tool $git @("-C", $base, "checkout", "--progress", "-f", "-B", "main", "--track", "origin/main") -OnLine { param($l) Read-GitProgress $l }
-    [void](Invoke-Tool $git @("-C", $base, "remote", "set-head", "origin", "main") -Quiet)
-    if ($code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $base "setup.ps1"))) { Stop-Install "the download couldn't be unpacked. See Details." }
-    Use-UpdateChannel $base
-    if ($script:FromTest) { Use-TestBuild $base }
+    if ($code -ne 0) { Stop-Install "the download failed. Try again when the internet connection works." }
+}
+# An install copied in Explorer lacks git's folder (.git): it is hidden, and a copy leaves hidden folders out. It is fetched again
+# for the files that are here, which stay as they are: the commit of the version the folder says it is, the one with the fewest files
+# that differ. The folder is then updated like any other. A ZIP from GitHub names no version and stays what it is. The same as
+# Restore-GitData in update.ps1, for a folder whose update.ps1 is older than that.
+function Restore-Code([string]$base) {
+    $git = $script:GitExe; $state = Join-Path $base ".gt5"; $names = @()
+    foreach ($f in "version.txt", "switch-pending.txt", "built.txt") {
+        try { $l = @([IO.File]::ReadAllLines((Join-Path $state $f))) } catch { continue }
+        $n = if ($f -eq "built.txt") { "$($l | Where-Object { $_ -match '^commit ' } | Select-Object -First 1)" -replace '^commit\s+', '' } elseif ($l) { $l[0].Trim() } else { "" }
+        if ($n -match '^(v\d\S*|test-build-\S+)$') { $names += "refs/tags/$n" }
+        elseif ($n -match '^test build (\S+)$') { $names += "refs/tags/test-build-$($Matches[1])" }
+        elseif ($n -match '^development build (?:(\S+)-\d+-g)?([0-9a-f]{7,40})$') { $names += $Matches[2]; if ($Matches[1]) { $names += "refs/tags/$($Matches[1])" } }
+        elseif ($n -match '^[0-9a-f]{40}$') { $names += $n }
+    }
+    if (-not $names) { return }
+    $new = Join-Path $state "git-again"; $g = "--git-dir=$(Join-Path $new '.git')"; $at = @($g, "--work-tree=$base", "-C", $base)
+    Remove-Item -LiteralPath $new -Recurse -Force -ErrorAction SilentlyContinue
+    if ((Invoke-Tool $git @("init", "--quiet", $new)) -ne 0) { Stop-Install "Git doesn't work in $base." }
+    [void](Invoke-Tool $git @($g, "config", "core.autocrlf", "false") -Quiet)
+    Get-History @($g)
+    $best = ""; $least = -1
+    foreach ($n in $names) {
+        $c = "$(& $git $g rev-parse -q --verify "$n^{commit}" 2>$null)".Trim()
+        if (-not $c -and $n -match '^[0-9a-f]{40}$' -and (Invoke-Tool $git @($g, "fetch", "--quiet", "origin", $n) -Quiet) -eq 0) { $c = $n }
+        if (-not $c -or $c -eq $best -or (Invoke-Tool $git ($at + @("read-tree", $c)) -Quiet) -ne 0) { continue }
+        [void](Invoke-Tool $git ($at + @("update-index", "-q", "--refresh")) -Quiet)
+        $k = @(& $git @at diff-files --name-only 2>$null).Count
+        if ($least -lt 0 -or $k -lt $least) { $best = $c; $least = $k }
+    }
+    if ($best) {
+        foreach ($a in @("update-ref", "--no-deref", "HEAD", $best), @("branch", "--quiet", "--track", "main", "origin/main"), @("remote", "set-head", "origin", "main"),
+                       @("read-tree", $best), @("checkout-index", "--all", "--quiet"), @("update-index", "-q", "--refresh")) { [void](Invoke-Tool $git ($at + $a) -Quiet) }
+        try { [IO.Directory]::Move((Join-Path $new ".git"), (Join-Path $base ".git")); Say "  Git's hidden folder was missing (a copied install) and is here again." } catch { Say "  $($_.Exception.Message)" }
+    }
+    Remove-Item -LiteralPath $new -Recurse -Force -ErrorAction SilentlyContinue
 }
 # The update channel of a new install: channels.json in the code just fetched names the release each channel gives
 # and, as "fresh", the one a new install follows (GitHub's Latest release is that one too). The folder goes to that
-# release and .gt5\channel.txt keeps the choice, so updates stay on it; the launcher's Updates page changes it. A
+# release and .gt5\channel.txt keeps the choice, so updates stay on it; update.ps1 -Channel changes it. A
 # folder that already has a choice (an install that stopped part way) keeps it. Without the file, or when the
 # channel names no release, the newest code, as before.
 function Use-UpdateChannel([string]$base) {
@@ -1192,9 +1227,9 @@ function Invoke-Ps3Unlock([string[]]$a, [string]$now, [string]$hint, [scriptbloc
 function Unlock-Eboot([string]$bin, [string]$elf) {
     $u = Invoke-Ps3Unlock @("eboot", $bin, $elf) "Unlocking EBOOT.BIN" "A few seconds."
     if ($u.Code -eq 0 -and (Test-ElfFile $elf)) { return $true }
-    if ($u.Code -eq 3) { Stop-Install "the game couldn't be unlocked: $($u.Line). If it's an encrypted .iso, decrypt it or use a folder dump." }
-    if ($u.Code -eq 2) { Stop-Install "the download for unlocking the game failed ($($u.Line)). Check the internet connection, then press Try again." }
-    if ($u.Code -eq 99) { Stop-Install "the unlock tool is missing. Press Try again." }
+    if ($u.Code -eq 3) { Stop-Install "the game couldn't be unlocked ($($u.Line))." }
+    if ($u.Code -eq 2) { Stop-Install "a download failed ($($u.Line)). Try again." }
+    if ($u.Code -eq 99) { Stop-Install "the unlock tool is missing." }
     Say "  Unlocking EBOOT.BIN didn't work ($(if ($u.Line) { $u.Line } else { "code $($u.Code)" }))."
     return $false
 }
@@ -1312,7 +1347,7 @@ function Invoke-Install {
             if ($accepted -notcontains "msvc") {
                 # The line by the Install button didn't name them (this PC changed since the window looked):
                 # back to the first page, where it now does.
-                Stop-Install "choose Install again. The build tools must be downloaded, and their licence is now listed."
+                Stop-Install "choose Install again."
             }
         }
     }
@@ -1332,6 +1367,7 @@ function Invoke-Install {
     # ---- 2. The port's code ----------------------------------------------------------------------------
     Step-Start 2 $(if ($dest.Existing) { "Up to a few minutes." } else { "About a minute." })
     if ($dest.Existing) {
+        if (-not (Test-Path -LiteralPath (Join-Path $base ".git"))) { Restore-Code $base }
         if (Test-Path -LiteralPath (Join-Path $base ".git")) {
             # Rerun = update: the newest version first, so every script used below is the newest.
             Set-Now "Checking for a newer version"; Set-Pct -1
@@ -1354,7 +1390,9 @@ function Invoke-Install {
             }
             if (-not $script:TestDone) { $code = Invoke-Ps (Join-Path $base "update.ps1") @("-NoBuild") -Dir $base -OnLine $onLine }
             if ($code -ne 0) {
-                if ($up.Fail -match 'close the game') { Stop-Install "The game is running. Close it, then press Try again." }
+                if ($up.Fail -match 'close the game') { Stop-Install "The game is running. Close it." }
+                # The code is switched already then, so "the one here" would be a mix.
+                if ($up.Fail -match 'GitHub for ps3recomp') { Stop-Install "The download broke off. Run the installer again." }
                 # Only a newer version that couldn't be fetched lets the install carry on with the one already here: an
                 # update that stopped part way could leave a mix of two versions to build.
                 # (a download git found damaged on this PC leaves the version here as it was: update.ps1 says so)
@@ -1387,7 +1425,7 @@ function Invoke-Install {
             $n = 0; try { $n = @([IO.Directory]::EnumerateFiles($pyw.Dir, "*", [IO.SearchOption]::AllDirectories)).Count } catch {}
             if ($n -gt 1) { Set-Pct -1 "$n files unpacked" }
         })
-        if (-not (Test-Path -LiteralPath (Join-Path $tools "python\python.exe"))) { Stop-Install "Python couldn't be downloaded. Check the internet connection." }
+        if (-not (Test-Path -LiteralPath (Join-Path $tools "python\python.exe"))) { Stop-Install "Python couldn't be downloaded." }
     } else { Say "  This copy of the code has no get-python.ps1 yet: setup.ps1 fetches Python." }
     $env:GT5_OWN_PYTHON = "1"
     # Processors that calculate wrongly are left out of everything this installer starts from here on
@@ -1405,7 +1443,7 @@ function Invoke-Install {
         if (-not $tc) {
             $getTc = Join-Path $base "get-toolchain.ps1"
             if (-not (Test-Path -LiteralPath $getTc) -or ([IO.File]::ReadAllText($getTc) -notmatch '\[switch\]\$AcceptLicence')) {
-                Stop-Install "this copy is too old. Run Update.bat in $base, then run the installer again."
+                Stop-Install "this copy is too old. Run Update.bat in $base."
             }
             Set-Now "Downloading build tools (1.5 GB)" "10 to 30 minutes"
             # -AcceptLicence: the player accepted Microsoft's licence with the Install button, whose line named it
@@ -1423,7 +1461,7 @@ function Invoke-Install {
             }
             $tc = Find-Toolchain $base
             if (-not $tc) {
-                Stop-Install "the build tools couldn't be downloaded. Press Try again. See Details."
+                Stop-Install "the build tools couldn't be downloaded."
             }
         }
         Say "  Compiler tools: ready in $tc"
@@ -1447,7 +1485,7 @@ function Invoke-Install {
         if ($game.Iso) {
             Set-Now "Opening your game"
             $m = Mount-Iso $game.Iso
-            if (-not $m) { Stop-Install "the .iso didn't open. Double-click it in Explorer, then choose its drive as the game folder." }
+            if (-not $m) { Stop-Install "the .iso doesn't open." }
             if ($m.Ours) { Set-Mounted $game.Iso }
             $src = Find-Ps3Game $m.Root
         } else { $src = $game.Ps3Game }
@@ -1470,14 +1508,14 @@ function Invoke-Install {
                 }
             }
             if ($script:Mounted) { Dismount-Iso $script:Mounted; Set-Mounted $null }
-            if ($code -ge 8 -or $code -lt 0) { Say "  robocopy ended with code $code"; Stop-Install "the game files weren't copied. Check the free space." }
+            if ($code -ge 8 -or $code -lt 0) { Say "  robocopy ended with code $code"; Stop-Install "the game couldn't be copied." }
             Clear-Mark $base "game-partial"
             Step-End "done" "Done"
         }
         if ($script:Mounted) { Dismount-Iso $script:Mounted; Set-Mounted $null }
     } elseif ((Test-Path -LiteralPath (Join-Path $vfsGame "USRDIR")) -and -not (Test-Mark $base "game-partial")) { Step-End "skip" "Done" }
-    elseif (Test-Mark $base "game-partial") { Stop-Install "the last copy didn't finish. Choose your GT5 folder or .iso." }
-    else { Stop-Install "choose your GT5 folder or .iso." }
+    elseif (Test-Mark $base "game-partial") { Stop-Install "choose the game." }
+    else { Stop-Install "choose the game." }
 
     # ---- 5. Unlock EBOOT.BIN ------------------------------------------------------------------------------
     $elf = Join-Path $gt5 "input\EBOOT.elf"
@@ -1491,7 +1529,7 @@ function Invoke-Install {
             try { Copy-Item -LiteralPath $bin -Destination $elf -Force -ErrorAction Stop } catch { Say "  $($_.Exception.Message)" }
             if (-not (Test-ElfFile $elf)) { Stop-Install "EBOOT.BIN couldn't be copied to GT5\input." }
         } elseif (-not (Unlock-Eboot $bin $elf)) {
-            Stop-Install "the game couldn't be unlocked. If it's an encrypted .iso, decrypt it or use a folder dump."
+            Stop-Install "the game couldn't be unlocked."
         }
         $sha = (Get-FileHash -LiteralPath $elf -Algorithm SHA1).Hash
         Say "  EBOOT.elf SHA-1 $sha"
@@ -1515,7 +1553,7 @@ function Invoke-Install {
         if ($t -match '^\[missing\]\s+(.*)$') { $sp.Missing += $Matches[1] }
         elseif ($t -match '^setup stopped: (.*)$') { $sp.Msg = $Matches[1] }
         elseif ($t -match '^downloading FFmpeg') { Set-Now "Downloading the video player (75 MB)" }
-        # An optional part that didn't come: the install goes on, and the finish page says in a few words what is missing.
+        # An optional part that didn't come: the install goes on, the log says what is missing, and the next update gets it.
         elseif ($t -match '^\[note\]\s+FFmpeg') { $sp.Lost += "The game's movies need the next update." }
         # setup.ps1's estimate for this PC (GT5\scripts\update_estimate.py): "GT5_ESTIMATE total convert build finish",
         # seconds. The two steps' hints say it instead of the general figures.
@@ -1526,7 +1564,6 @@ function Invoke-Install {
         }
         elseif ($t -match '^Generating the game code') { $sp.Gen = $true; Set-Now "Converting the game" $sp.GenHint; Set-Pct 0 }
         elseif ($t -match '^Trying once more from the start') {
-            # A retry is Details' business, not a note in the main window.
             Say "  The code generation stopped; it is being run once more from the start."
             Set-Now "Converting the game" $sp.GenHint; Set-Pct 0
         }
@@ -1554,6 +1591,7 @@ function Invoke-Install {
             Say "  The compiler stopped on a file (it happens on busy PCs): carrying on with $($Matches[1]) jobs at a time."
             Set-Now "Building the game"
         }
+        elseif ($t -match '^The build stopped\. Building once more') { Set-Now "Building the game"; Set-Pct -1 }
         elseif ($t -match '^launcher: built') { Set-Now "Finishing up" }
         elseif ($t -match '^GT5_ADD (\w+) (\S+) ?(.*)$') {
             # The parts setup.ps1 adds (Vulkan before the build, AMD FSR 3 and NVIDIA DLSS after it): their
@@ -1571,8 +1609,8 @@ function Invoke-Install {
         $false
     }
     if ($code -ne 0) {
-        # setup.ps1's stop is a few plain words already; what led to it is in Details.
-        $why = if ($sp.Msg) { $sp.Msg } elseif ($sp.Missing.Count) { "these are still missing: $($sp.Missing -join '; ')." } else { "the setup didn't finish (Details has the whole text)." }
+        # setup.ps1's stop is a few plain words already; what led to it is in the log.
+        $why = if ($sp.Msg) { $sp.Msg } elseif ($sp.Missing.Count) { "these are still missing: $($sp.Missing -join '; ')." } else { "the setup didn't finish." }
         Stop-Install $why
     }
     foreach ($l in $sp.Lost) { if ($script:Pipe) { Send "lost" @($l) } else { Say "  $l" "Yellow" } }
@@ -1584,7 +1622,7 @@ function Invoke-Install {
         if ($script:Pipe) { Send "done" @($base, "nobuild") }
         Exit-Engine 0
     }
-    if (-not (Test-Path -LiteralPath (Join-Path $gt5 "build\gt5.exe"))) { Stop-Install "the build made no gt5.exe. See Details." }
+    if (-not (Test-Path -LiteralPath (Join-Path $gt5 "build\gt5.exe"))) { Stop-Install "the build made no gt5.exe." }
     if ($script:CurStep -eq 8) { Step-End "done" "Done" }
     Clear-Mark $base "started"; Clear-Mark $base "steps"
     if ($tmpWhy) { Remove-Item -LiteralPath (Join-Path $base ".gt5\tmp") -Recurse -Force -ErrorAction SilentlyContinue }
@@ -1594,8 +1632,6 @@ function Invoke-Install {
     Write-Host ""
     Write-Host "  Installed" -ForegroundColor Green
     Write-Host "  Start: Gran Turismo 5 (PC) on the desktop"
-    Write-Host "  Keyboard: Z Cross, X Circle, arrows, Enter Start"
-    Write-Host "  Updates: in the launcher"
     Write-LogLine "Done: installed in $base (shortcut $lnk)"
     Save-InstallLog $base
     Exit-Engine 0
@@ -1606,7 +1642,7 @@ function Invoke-Engine {
     # the console and write in its code page).
     try { [Console]::OutputEncoding = $Utf8 } catch {}
     # Below normal priority, and so is everything started from here (git, Python, the compiler: a child takes a below
-    # normal parent's class): "You can keep using your PC" while the hour-long build runs.
+    # normal parent's class): the PC stays usable while the hour-long build runs.
     try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = [Diagnostics.ProcessPriorityClass]::BelowNormal } catch {}
     if (-not $script:Pipe) {
         $script:LogW = Open-LogWriter
@@ -1620,9 +1656,8 @@ function Invoke-Engine {
 }
 
 # =====================================================================================================
-# The window. It shows the choices, then turns into the progress view, the licence page when needed, the
-# result of a stop, and the finish page. The work runs in the engine process; the window reads its report
-# lines on a timer and never blocks.
+# The window, in the launcher's look: the two choices, then one bar for the whole install, then Play. The work runs
+# in the engine process; the window reads its report lines on a timer and never blocks.
 # =====================================================================================================
 $script:U = @{}
 function S([double]$v) { return [int][math]::Round($v * $script:U.K) }
@@ -1634,18 +1669,75 @@ function New-Ctl([string]$type, $parent, [double]$x, [double]$y, [double]$w, [do
     $parent.Controls.Add($c)
     return $c
 }
-function New-Btn($parent, [string]$text, [double]$x, [double]$y, [double]$w) {
-    $b = New-Ctl "Button" $parent $x $y $w 28 $text
-    $b.FlatStyle = "System"
-    return $b
-}
 function Set-DoubleBuffered($c) {
     try { [Windows.Forms.Control].GetProperty("DoubleBuffered", [Reflection.BindingFlags]"NonPublic,Instance").SetValue($c, $true, $null) } catch {}
+}
+function Get-Round([double]$x, [double]$y, [double]$w, [double]$h, [double]$r) {
+    $p = New-Object Drawing.Drawing2D.GraphicsPath
+    $d = [float](2 * $r); $x = [float]$x; $y = [float]$y; $w = [float]$w; $h = [float]$h
+    $p.AddArc($x, $y, $d, $d, 180, 90); $p.AddArc(($x + $w - $d), $y, $d, $d, 270, 90)
+    $p.AddArc(($x + $w - $d), ($y + $h - $d), $d, $d, 0, 90); $p.AddArc($x, ($y + $h - $d), $d, $d, 90, 90)
+    $p.CloseFigure()
+    return $p
+}
+function Test-Hover($c) { return $c.ClientRectangle.Contains($c.PointToClient([Windows.Forms.Cursor]::Position)) }
+# A button, drawn here. $kind: "red" (the page's one main button), "plain", "bare" (a sign in the title line).
+function New-Btn($parent, [string]$text, [double]$x, [double]$y, [double]$w, [double]$h, [string]$kind = "plain") {
+    $b = New-Ctl "Button" $parent $x $y $w $h $text
+    $b.FlatStyle = "Flat"; $b.FlatAppearance.BorderSize = 0; $b.BackColor = $script:U.Bg; $b.Tag = $kind
+    $b.Add_Paint({ param($s, $e) try { Draw-Btn $s $e.Graphics } catch { Write-UiLog "button: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" } })
+    return $b
+}
+function Draw-Btn($b, [Drawing.Graphics]$g) {
+    $U = $script:U
+    $g.SmoothingMode = "AntiAlias"; $g.Clear($U.Bg)
+    $hot = $b.Enabled -and -not $U.SnapDir -and (Test-Hover $b)
+    $w = $b.ClientSize.Width; $h = $b.ClientSize.Height
+    if ($b.Tag -eq "bare") {
+        $pen = New-Object Drawing.Pen($(if ($hot) { $U.Text } else { $U.Dim }), [float][math]::Max(1.0, 1.2 * $U.K))
+        $c = [float](S 5); $mx = [float]($w / 2); $my = [float]($h / 2)
+        if ($b.Text -eq "x") { $g.DrawLine($pen, ($mx - $c), ($my - $c), ($mx + $c), ($my + $c)); $g.DrawLine($pen, ($mx + $c), ($my - $c), ($mx - $c), ($my + $c)) }
+        else { $g.DrawLine($pen, ($mx - $c), $my, ($mx + $c), $my) }
+        $pen.Dispose()
+        return
+    }
+    $red = $b.Tag -eq "red"
+    $fill = if ($red -and $b.Enabled) { if ($hot) { $U.RedHot } else { $U.Red } } elseif ($hot) { $U.Hot } elseif ($red) { $U.Hot } else { $U.Card }
+    $col = if ($b.Enabled) { if ($red) { [Drawing.Color]::White } else { $U.Text } } else { $U.Off }
+    $p = Get-Round 1 1 ($w - 3) ($h - 3) (S 5)
+    $br = New-Object Drawing.SolidBrush($fill); $g.FillPath($br, $p); $br.Dispose()
+    if ($b.Focused -and $U.Keys) { $pen = New-Object Drawing.Pen($U.Text, [float](1.5 * $U.K)); $g.DrawPath($pen, $p); $pen.Dispose() }
+    $p.Dispose()
+    [Windows.Forms.TextRenderer]::DrawText($g, $b.Text, $b.Font, (New-Object Drawing.Rectangle(0, 0, $w, $h)), $col, [Windows.Forms.TextFormatFlags]"HorizontalCenter, VerticalCenter, SingleLine, NoPrefix")
+}
+# A line to type in: the box sits in a panel that is drawn round.
+function New-Field($parent, [double]$x, [double]$y, [double]$w) {
+    $U = $script:U
+    $pn = New-Ctl "Panel" $parent $x $y $w 36; $pn.BackColor = $U.Bg; $pn.Cursor = "IBeam"
+    $tb = New-Object Windows.Forms.TextBox
+    $tb.BorderStyle = "None"; $tb.BackColor = $U.Card; $tb.ForeColor = $U.Text; $tb.Font = $U.Font
+    $pn.Controls.Add($tb)
+    $tb.SetBounds((S 12), [int](((S 36) - $tb.Height) / 2), ((S $w) - (S 24)), $tb.Height)
+    $pn.Add_Paint({ param($s, $e) try {
+        $e.Graphics.SmoothingMode = "AntiAlias"
+        $p = Get-Round 1 1 ($s.ClientSize.Width - 3) ($s.ClientSize.Height - 3) (S 5)
+        $br = New-Object Drawing.SolidBrush($script:U.Card); $e.Graphics.FillPath($br, $p); $br.Dispose()
+        if ($s.Controls[0].Focused -and $script:U.Keys) { $pen = New-Object Drawing.Pen($script:U.Text, [float](1.5 * $script:U.K)); $e.Graphics.DrawPath($pen, $p); $pen.Dispose() }
+        $p.Dispose() } catch {} })
+    $pn.Add_Click({ param($s, $e) [void]$s.Controls[0].Focus() })
+    $tb.Add_Enter({ param($s, $e) $s.Parent.Invalidate() }); $tb.Add_Leave({ param($s, $e) $s.Parent.Invalidate() })
+    $tb.Add_TextChanged({ $script:U.CheckAt = [Environment]::TickCount + 600 })
+    return $tb
 }
 function Format-Span([double]$sec) {
     $s = [int]$sec
     if ($s -ge 3600) { return ("{0}:{1:D2}:{2:D2}" -f [int][math]::Floor($s / 3600), [int]([math]::Floor($s / 60) % 60), ($s % 60)) }
     return ("{0}:{1:D2}" -f [int][math]::Floor($s / 60), ($s % 60))
+}
+function Format-Minutes([double]$sec) {
+    $m = [math]::Max(1.0, [math]::Ceiling($sec / 60))
+    if ($m -gt 20) { $m = [math]::Ceiling($m / 5) * 5 }
+    return "$([int]$m) min"
 }
 
 function Show-Window {
@@ -1654,7 +1746,10 @@ function Show-Window {
     try {
         Add-Type -Namespace Gt5Ui -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
-[DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
+[DllImport("user32.dll")] public static extern bool ReleaseCapture();
+[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
+[DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int what, ref int value, int size);
+[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);
 '@
         [void][Gt5Ui.Native]::SetProcessDPIAware()
     } catch {}
@@ -1665,16 +1760,14 @@ function Show-Window {
     if ($env:GT5_INSTALL_UISCALE) { $want = [double]$env:GT5_INSTALL_UISCALE; $fk = $want / $U.K; $U.K = $want }   # testing
     $U.Log = Open-LogWriter
     Write-UiLog ""; Write-UiLog "==== GT5-Installer $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), window ===="
-    $U.Band = [Drawing.Color]::FromArgb(24, 27, 36); $U.Accent = [Drawing.Color]::FromArgb(40, 116, 208); $U.Ok = [Drawing.Color]::FromArgb(20, 120, 50)
-    $U.Bad = [Drawing.Color]::FromArgb(180, 30, 30); $U.Amber = [Drawing.Color]::FromArgb(150, 90, 0)
-    $U.Dim = [Drawing.Color]::DimGray; $U.Wait = [Drawing.Color]::FromArgb(150, 150, 150)
-    $U.Font = New-Object Drawing.Font("Segoe UI", (10 * $fk)); $U.Bold = New-Object Drawing.Font("Segoe UI Semibold", (10 * $fk))
-    $U.Small = New-Object Drawing.Font("Segoe UI", (9 * $fk)); $U.NowFont = New-Object Drawing.Font("Segoe UI Semibold", (11 * $fk))
-    $U.Big = New-Object Drawing.Font("Segoe UI Semibold", (16 * $fk)); $U.Mono = New-Object Drawing.Font("Consolas", (9 * $fk))
-    $U.BrOk = New-Object Drawing.SolidBrush($U.Ok); $U.BrBad = New-Object Drawing.SolidBrush($U.Bad)
-    $U.BrAmber = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(200, 130, 0)); $U.BrBar = New-Object Drawing.SolidBrush($U.Accent)
-    $U.BrBarBg = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(228, 228, 228))
-    $U.St = @(); $U.StNote = @(); for ($i = 0; $i -lt $Total; $i++) { $U.St += "wait"; $U.StNote += "" }
+    # The launcher's colours (share_docs\launcher\app\Ui.cs).
+    $rgb = { param($v) [Drawing.Color]::FromArgb((($v -shr 16) -band 255), (($v -shr 8) -band 255), ($v -band 255)) }
+    $U.Bg = & $rgb 0x0F1013; $U.Card = & $rgb 0x1A1D24; $U.Hot = & $rgb 0x242831; $U.Text = & $rgb 0xF3F4F6; $U.Dim = & $rgb 0x9197A3
+    $U.Red = & $rgb 0xE1222B; $U.RedHot = & $rgb 0xF0353E; $U.Off = & $rgb 0x5C6270
+    $U.Font = New-Object Drawing.Font("Segoe UI", (10.5 * $fk)); $U.Small = New-Object Drawing.Font("Segoe UI", (9 * $fk))
+    $U.Bold = New-Object Drawing.Font("Segoe UI Semibold", (10.5 * $fk)); $U.Big = New-Object Drawing.Font("Segoe UI Semibold", (17 * $fk))
+    $U.Main = New-Object Drawing.Font("Segoe UI Semibold", (13 * $fk))
+    $U.St = @(); for ($i = 0; $i -lt $Total; $i++) { $U.St += "wait" }
     $U.Lines = New-Object Collections.Generic.List[string]
     $U.SnapDir = $env:GT5_INSTALL_SNAP; $U.SnapN = 0; $U.SnapDue = 0; $U.SnapName = ""
     if ($U.SnapDir) { New-Item -ItemType Directory -Force $U.SnapDir | Out-Null }
@@ -1682,47 +1775,53 @@ function Show-Window {
     $f = New-Object Windows.Forms.Form
     $U.Form = $f
     $f.AutoScaleMode = "None"
-    $f.Text = "GT5 Recomp - installer"; $f.ClientSize = New-Object Drawing.Size((S 760), (S 520))
-    $f.FormBorderStyle = "FixedDialog"; $f.MaximizeBox = $false
-    $f.Font = $U.Font; $f.BackColor = [Drawing.Color]::White
+    $f.Text = "Gran Turismo 5"; $f.FormBorderStyle = "None"; $f.ClientSize = New-Object Drawing.Size((S 720), (S 400))
+    $f.Font = $U.Font; $f.BackColor = $U.Bg; $f.ForeColor = $U.Text; $f.KeyPreview = $true; $f.AllowDrop = $true
     try {
-        $ib = New-Object Drawing.Bitmap 32, 32; $ig = [Drawing.Graphics]::FromImage($ib); $ig.Clear($U.Band)
+        $ib = New-Object Drawing.Bitmap 32, 32; $ig = [Drawing.Graphics]::FromImage($ib); $ig.Clear($U.Bg)
         $ig.TextRenderingHint = "AntiAlias"; $ig.DrawString("GT", (New-Object Drawing.Font("Segoe UI", 13, [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel)), [Drawing.Brushes]::White, 3, 7)
         $f.Icon = [Drawing.Icon]::FromHandle($ib.GetHicon())
     } catch {}
     if ($U.SnapDir) { $f.StartPosition = "Manual"; $f.Location = New-Object Drawing.Point(-10000, -10000); $f.ShowInTaskbar = $false }
     else { $f.StartPosition = "CenterScreen" }
 
-    $band = New-Ctl "Panel" $f 0 0 760 78; $band.BackColor = $U.Band
-    $t1 = New-Ctl "Label" $band 22 6 700 40 "GT5 Recomp"; $t1.ForeColor = [Drawing.Color]::White
-    $t1.Font = New-Object Drawing.Font("Segoe UI Semibold", (20 * $fk))
-    $U.Sub = New-Ctl "Label" $band 25 48 720 24; $U.Sub.ForeColor = [Drawing.Color]::FromArgb(186, 192, 208); $U.Sub.AutoEllipsis = $true
+    # The title line: the name, minimise, close. The window is moved by it.
+    $top = New-Ctl "Panel" $f 0 0 720 52; $top.BackColor = $U.Bg
+    $top.Add_Paint({ param($s, $e) try {
+        $U = $script:U; $fl = [Windows.Forms.TextFormatFlags]"Left, VerticalCenter, SingleLine, NoPrefix, NoPadding"
+        $w = [Windows.Forms.TextRenderer]::MeasureText($e.Graphics, "GRAN TURISMO ", $U.Bold, (New-Object Drawing.Size(9999, 99)), $fl).Width
+        [Windows.Forms.TextRenderer]::DrawText($e.Graphics, "GRAN TURISMO", $U.Bold, (New-Object Drawing.Rectangle((S 24), 0, (S 300), (S 52))), $U.Text, $fl)
+        [Windows.Forms.TextRenderer]::DrawText($e.Graphics, "5", $U.Bold, (New-Object Drawing.Rectangle(((S 24) + $w), 0, (S 40), (S 52))), $U.Red, $fl) } catch {} })
+    $top.Add_MouseDown({ param($s, $e) if ($e.Button -eq "Left") { [void][Gt5Ui.Native]::ReleaseCapture(); [void][Gt5Ui.Native]::SendMessage($script:U.Form.Handle, 0xA1, [IntPtr]2, [IntPtr]::Zero) } })
+    $x = New-Btn $top "x" 676 12 30 28 "bare"; $x.TabStop = $false; $x.AccessibleName = "Close"; $x.Add_Click({ $script:U.Form.Close() })
+    $m = New-Btn $top "-" 642 12 30 28 "bare"; $m.TabStop = $false; $m.AccessibleName = "Minimise"; $m.Add_Click({ $script:U.Form.WindowState = "Minimized" })
     $U.Pages = @{}
-    foreach ($n in "pick", "work", "fin") {
-        $pg = New-Ctl "Panel" $f 0 78 760 442; $pg.Visible = $false; $U.Pages[$n] = $pg
+    foreach ($n in "pick", "work") {
+        $pg = New-Ctl "Panel" $f 0 52 720 348; $pg.Visible = $false; $U.Pages[$n] = $pg
     }
-    Build-PickPage $U.Pages.pick
     Build-WorkPage $U.Pages.work
-    Build-FinishPage $U.Pages.fin
+    Build-PickPage $U.Pages.pick
 
     $U.Timer = New-Object Windows.Forms.Timer
     $U.Timer.Interval = 50
     $U.Timer.Add_Tick({ try { On-Tick } catch { Write-UiLog "window: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" } })
+    $f.Add_KeyDown({ param($s, $e) if ("Tab", "Up", "Down", "Left", "Right" -contains "$($e.KeyCode)" -and -not $script:U.Keys) { $script:U.Keys = $true; $script:U.Form.Invalidate($true) }
+                     if ($e.KeyCode -eq "Escape" -and -not $script:U.Proc) { $script:U.Form.Close() } })
+    # A folder or an .iso dropped on the window is the game.
+    $f.Add_DragEnter({ param($s, $e) if ($script:U.Page -eq "pick" -and $e.Data.GetDataPresent([Windows.Forms.DataFormats]::FileDrop)) { $e.Effect = "Copy" } })
+    $f.Add_DragDrop({ param($s, $e) try { $script:U.Rg.Box.Text = @($e.Data.GetData([Windows.Forms.DataFormats]::FileDrop))[0]; & $script:U.Check } catch {} })
     $f.Add_Shown({
         try {
-            Show-Page "pick"
-            & $U.Check
+            try { $two = 2; [void][Gt5Ui.Native]::DwmSetWindowAttribute($f.Handle, 33, [ref]$two, 4) } catch {}   # round corners (Windows 11)
+            if ($U.PcProblem) { Show-Blocked $U.PcProblem } else { Show-Page "pick"; & $U.Check }
             if (-not $U.SnapDir) { $f.Activate() }
             $U.Timer.Start()
         } catch { Write-UiLog "window: $($_.Exception.Message)" }
     })
     $f.Add_FormClosing({
-        param($s, $e)
         try {
-            if ($U.Proc -and -not $U.ClosingNow) {
-                if (-not (Request-Cancel)) { $e.Cancel = $true; return }
-            }
-            if ($U.Page -eq "fin") { Set-ShortcutChoice }
+            if ($U.Proc -and -not (Request-Cancel -Ask:("$($_.CloseReason)" -eq "UserClosing"))) { $_.Cancel = $true; return }
+            if ($U.Mode -eq "done") { Set-ShortcutChoice }
             $U.Timer.Stop()
         } catch { Write-UiLog "window: $($_.Exception.Message)" }
     })
@@ -1735,11 +1834,7 @@ function Show-Page([string]$name) {
     $U = $script:U
     foreach ($k in @($U.Pages.Keys)) { $U.Pages[$k].Visible = ($k -eq $name) }
     $U.Page = $name
-    $U.Sub.Text = switch ($name) {
-        "pick" { "Installer" }
-        "work" { if ($U.Mode -eq "run") { "Installing" } else { $U.Sub.Text } }
-        "fin"  { "Finished" }
-    }
+    if ($name -eq "pick") { $U.Form.AcceptButton = $U.Go }
     Request-Snap $name
 }
 function Request-Snap([string]$name) {
@@ -1751,90 +1846,90 @@ function Save-Snap([string]$name) {
     try {
         $w = $U.Form.Width; $h = $U.Form.Height
         $bmp = New-Object Drawing.Bitmap($w, $h)
-        $g = [Drawing.Graphics]::FromImage($bmp); $hdc = $g.GetHdc()
-        [void][Gt5Ui.Native]::PrintWindow($U.Form.Handle, $hdc, 2)
-        $g.ReleaseHdc($hdc); $g.Dispose()
+        $U.Form.DrawToBitmap($bmp, (New-Object Drawing.Rectangle(0, 0, $w, $h)))
         $U.SnapN++
         $bmp.Save((Join-Path $U.SnapDir ("{0:D2}-{1}.png" -f $U.SnapN, $name)), [Drawing.Imaging.ImageFormat]::Png)
         $bmp.Dispose()
     } catch { Write-UiLog "snap: $($_.Exception.Message)" }
 }
 
-# ---- Page: the three choices ----------------------------------------------------------------------------
+# ---- Page: the two choices ------------------------------------------------------------------------------
+# Where to install when nothing says so: C:\Games\GT5-PC, or the same folder on the drive with the most room when C:
+# hasn't got enough.
+function Get-DefaultDest([double]$needGB) {
+    $best = $null
+    try {
+        foreach ($d in [IO.DriveInfo]::GetDrives()) {
+            if ("$($d.DriveType)" -ne "Fixed" -or -not $d.IsReady -or "$($d.DriveFormat)" -match '^(ex)?FAT') { continue }
+            if ($d.Name -eq "C:\" -and $d.AvailableFreeSpace -ge $needGB * 1GB) { $best = $d; break }
+            if (-not $best -or $d.AvailableFreeSpace -gt $best.AvailableFreeSpace) { $best = $d }
+        }
+    } catch {}
+    return "$(if ($best) { $best.Name } else { 'C:\' })Games\GT5-PC"
+}
 function Build-PickPage($pg) {
     $U = $script:U
-    function New-Row([int]$y, [string]$title, [string]$hint) {
-        $l = New-Ctl "Label" $pg 22 $y 716 21 $title; $l.Font = $U.Bold
-        $h = New-Ctl "Label" $pg 22 ($y + 21) 716 21 $hint; $h.ForeColor = $U.Dim
-        $tb = New-Ctl "TextBox" $pg 22 ($y + 46) 470 26
-        $st = New-Ctl "Label" $pg 22 ($y + 76) 716 22; $st.AutoEllipsis = $true
-        return @{ Box = $tb; Status = $st; Y = $y + 45 }
+    # A row: its name, the box, its buttons, and under them what is wrong with it (nothing when all is well).
+    function New-Row([string]$title) {
+        $row = New-Ctl "Panel" $pg 0 0 720 88; $row.BackColor = $U.Bg
+        $l = New-Ctl "Label" $row 40 0 110 36 $title; $l.TextAlign = "MiddleLeft"
+        $tb = New-Field $row 150 0 380; $tb.AccessibleName = $title
+        $st = New-Ctl "Label" $row 162 41 518 42; $st.ForeColor = $U.Dim; $st.Font = $U.Small
+        return @{ Row = $row; Box = $tb; Status = $st }
     }
-    $rg = New-Row 14  "Game" "Your GT5 disc: the folder with PS3_GAME in it, or an .iso."
-    $rd = New-Row 118 "Install to" "Needs $NeedGB GB."
+    $rg = New-Row "Game"; $rd = New-Row "Install to"
     $U.Rg = $rg; $U.Rd = $rd
-    $bgF = New-Btn $pg "Folder..." 502 $rg.Y 110; $bgI = New-Btn $pg "ISO file..." 620 $rg.Y 118
-    $bdB = New-Btn $pg "Browse..." 502 $rd.Y 110
-    $note = New-Ctl "Label" $pg 22 222 716 40; $note.ForeColor = $U.Dim
-    $note.Text = "Time: about an hour, plus downloads."
-    # This PC can't run the game (no SSE4.2, too little memory): that line instead, and no Install. Asked once.
+    $bgF = New-Btn $rg.Row "Folder" 538 0 76 36; $bgI = New-Btn $rg.Row "ISO" 620 0 60 36
+    $bdB = New-Btn $rd.Row "Browse" 538 0 142 36
+    # Can this PC run the game (SSE4.2, memory)? Asked once; when not, the window says so and nothing else.
     $U.PcProblem = Get-PcProblem
-    # Otherwise this PC's own figure for the first time (Get-InstallMinutes), when it can tell.
-    $mins = if (-not $U.PcProblem) { Get-InstallMinutes } else { 0 }
-    if ($mins -gt 0) { $note.Text = "Time: about $mins minutes on this PC, plus downloads." }
+    $U.Mins = if (-not $U.PcProblem) { Get-InstallMinutes } else { 0 }
     Write-UiLog "PC: $script:PcFacts$(if ($U.PcProblem) { " -> $($U.PcProblem)" })"
-    if ($U.PcProblem) { $note.Text = $U.PcProblem; $note.ForeColor = $U.Bad; $note.Font = $U.Bold }
-    # A check of Windows or of the folder that failed (Get-Preflight) takes this line too, while it fails.
-    $U.PickNote = $note; $U.PickNoteText = $note.Text; $U.PfLast = $null
+    $U.PfLast = $null
     # The licences of the parts it downloads, when there are any: one line, the names are links. Pressing
     # Install is the acceptance (Get-LicenceParts; set again by $U.Check, as it depends on the folder).
-    $U.Lic = New-Ctl "LinkLabel" $pg 22 264 716 20; $U.Lic.ForeColor = $U.Dim; $U.Lic.Font = $U.Small
-    $U.Lic.LinkBehavior = "HoverUnderline"
+    $U.Lic = New-Ctl "LinkLabel" $pg 40 234 640 20; $U.Lic.ForeColor = $U.Dim; $U.Lic.Font = $U.Small
+    $U.Lic.LinkBehavior = "HoverUnderline"; $U.Lic.LinkColor = $U.Text; $U.Lic.ActiveLinkColor = $U.Text; $U.Lic.VisitedLinkColor = $U.Text
     $U.Lic.Add_LinkClicked({ param($s, $e) try { Start-Process ([string]$e.Link.LinkData) } catch {} })
     $U.LicParts = @()
     $U.VsOk = [bool]((-not $env:GT5_INSTALL_NOVS) -and (Find-VsClang) -and (Test-WinSdk))
     $U.Rtx = Test-RtxCard
-    $U.Go = New-Btn $pg "Install" 520 392 110; $U.Go.Font = $U.Bold
-    $cancel = New-Btn $pg "Cancel" 638 392 100
-    $U.Form.AcceptButton = $U.Go
+    $U.Size = New-Ctl "Label" $pg 40 268 400 48; $U.Size.ForeColor = $U.Dim; $U.Size.TextAlign = "MiddleLeft"
+    $U.Go = New-Btn $pg "Install" 500 268 180 48 "red"; $U.Go.Font = $U.Main
 
     # Saved choices from the last run, and the usual folder.
     $saved = @{}
     try { $k = Get-ItemProperty -Path $RegKey -ErrorAction Stop; foreach ($n in "Game", "Dest") { $saved[$n] = $k.$n } } catch {}
-    # A remembered game that isn't there any more (deleted, or on a drive not plugged in) isn't filled
-    # in: an install that already has it doesn't need it, and a red "isn't there" would only stop Install.
+    # A remembered game that isn't there any more (deleted, or on a drive not plugged in) isn't filled in.
     if ($saved.Game -and -not (Test-Path -LiteralPath $saved.Game)) { Write-UiLog "The game remembered from last time isn't there now: $($saved.Game)"; $saved.Game = $null }
     $rg.Box.Text = if ($env:GT5_INSTALL_GAME) { $env:GT5_INSTALL_GAME } else { $saved.Game }
-    $rd.Box.Text = if ($env:GT5_INSTALL_DEST) { $env:GT5_INSTALL_DEST } elseif ($saved.Dest) { $saved.Dest } else { "C:\Games\GT5-PC" }
+    $rd.Box.Text = if ($env:GT5_INSTALL_DEST) { $env:GT5_INSTALL_DEST } elseif ($saved.Dest) { $saved.Dest } else { Get-DefaultDest $NeedGB }
 
     $U.Check = {
         $U = $script:U
+        $U.CheckAt = 0
         $dp = $U.Rd.Box.Text.Trim('"', ' ')
         $d = Get-DestState $dp 0 (-not $U.VsOk)
         $gp = $U.Rg.Box.Text.Trim('"', ' ')
         # Already in the install folder: a path that isn't there now (the .iso was deleted after the first install)
-        # counts as nothing chosen. The game is only needed when the folder lacks it.
-        $gpGone = $gp -and -not (Test-Path -LiteralPath $gp) -and $d.Ok -and $d.HasGame
-        if ($gpGone) { $gp = "" }
-        if ($gp -ne $U.GamePick) { $U.GamePick = $gp; $U.Form.Cursor = "WaitCursor"; $U.Game = Get-GameInfo $gp; $U.Form.Cursor = "Default" }
+        # counts as nothing chosen. The game is only needed when the folder lacks it, and only then asked for.
+        if ($gp -and -not (Test-Path -LiteralPath $gp) -and $d.Ok -and $d.HasGame) { $gp = "" }
+        if ($gp -ne $U.GamePick) { $U.GamePick = $gp; $U.Form.Cursor = "WaitCursor"; $U.Game = Get-GameInfo $gp; $U.Form.Cursor = "Default"; Write-UiLog "Game: '$gp' $($U.Game.Text)" }
         $g = $U.Game
         # The space needed, with the picked game's own size.
         if ($g -and $g.Ok -and $g.GB) { $d = Get-DestState $dp ([double]$g.GB) (-not $U.VsOk) }
         $U.Dest = $d
-        $U.Rd.Status.Text = $d.Text; $U.Rd.Status.ForeColor = $(if ($d.Ok) { $U.Ok } else { $U.Bad })
-        # Windows and the folder (one plain sentence in the line above the licences while a check fails).
         $pf = Get-Preflight $d
         if ($pf -ne $U.PfLast) { $U.PfLast = $pf; Write-UiLog "Checks: $(if ($pf) { $pf } else { 'all fine' }) ($($script:PfFacts -join ', '))" }
-        if (-not $U.PcProblem) {
-            if ($pf) { $U.PickNote.Text = $pf; $U.PickNote.ForeColor = $U.Bad; $U.PickNote.Font = $U.Bold }
-            else { $U.PickNote.Text = $U.PickNoteText; $U.PickNote.ForeColor = $U.Dim; $U.PickNote.Font = $U.Font }
-        }
-        if ($g -and $g.Ok) { $U.Rg.Status.Text = $g.Text; $U.Rg.Status.ForeColor = $U.Ok }
-        elseif ($g -and $g.Text) { $U.Rg.Status.Text = $g.Text; $U.Rg.Status.ForeColor = $U.Bad }
-        elseif ($d.Ok -and $d.HasGame) { $U.Rg.Status.Text = "Already in the install folder."; $U.Rg.Status.ForeColor = $U.Ok }
-        else { $U.Rg.Status.Text = "" }
-        $gameReady = ($g -and $g.Ok) -or ((-not $gp) -and $d.Ok -and $d.HasGame)
-        $U.Go.Enabled = [bool]($d.Ok -and $gameReady -and -not $U.PcProblem -and -not $pf)
+        $U.Rd.Status.Text = $(if (-not $d.Ok) { $d.Text } else { $pf })
+        $U.Rg.Status.Text = $(if ($g -and (-not $g.Ok -or $g.Say)) { $g.Text } else { "" })
+        $here = [bool]($d.Ok -and $d.HasGame)
+        $U.Rg.Row.Visible = -not $here
+        $y = 32; if (-not $here) { $U.Rg.Row.Top = (S $y); $y += 92 }
+        $U.Rd.Row.Top = (S $y)
+        $U.Go.Text = $(if (-not $d.Ok) { "Install" } elseif ($d.Resume -or ($d.Existing -and (Test-Mark $d.Full "started"))) { "Continue" } elseif ($d.Existing) { "Update" } else { "Install" })
+        $U.Go.Enabled = [bool]($d.Ok -and (($g -and $g.Ok) -or $here) -and -not $pf)
+        $U.Go.Invalidate()
         $U.GameArg = $gp   # what Install passes on (a path that's gone and not needed: nothing)
         # The licence line: only the parts this install will download.
         $U.LicParts = Get-LicenceParts $(if ($d.Ok) { $d.Full } else { "" }) $U.VsOk $U.Rtx
@@ -1844,19 +1939,22 @@ function Build-PickPage($pg) {
             foreach ($p in $U.LicParts) { [void]$U.Lic.Links.Add($line.LastIndexOf($p.Name), $p.Name.Length, $p.Url) }
         }
         $U.Lic.Visible = [bool]$line
+        # Space and time, the time as the bar will count it.
+        Set-Shares
+        $U.Size.Text = $(if (-not $d.Ok -or $U.Go.Text -ne "Install") { "" } elseif ($U.Mins -gt 0) { "$($d.Need) GB,  $(Format-Minutes ($U.Share | Measure-Object -Sum).Sum)" } else { "$($d.Need) GB" })
     }
-    foreach ($r in @($rg, $rd)) { $r.Box.Add_Leave({ try { & $script:U.Check } catch {} }) }
-    $bgF.Add_Click({ $dlg = New-Object Windows.Forms.FolderBrowserDialog; $dlg.Description = "Choose the folder with PS3_GAME in it"
+    foreach ($r in @($rg, $rd)) { $r.Box.Add_Leave({ try { if ($script:U.CheckAt) { & $script:U.Check } } catch {} }) }
+    $bgF.Add_Click({ $dlg = New-Object Windows.Forms.FolderBrowserDialog; $dlg.Description = "PS3_GAME"; $dlg.ShowNewFolderButton = $false
                      if ($dlg.ShowDialog($script:U.Form) -eq "OK") { $script:U.Rg.Box.Text = $dlg.SelectedPath; & $script:U.Check } })
-    $bgI.Add_Click({ $dlg = New-Object Windows.Forms.OpenFileDialog; $dlg.Filter = "Disc image (*.iso)|*.iso"; $dlg.Title = "Choose your GT5 .iso"
+    $bgI.Add_Click({ $dlg = New-Object Windows.Forms.OpenFileDialog; $dlg.Filter = "ISO|*.iso"
                      if ($dlg.ShowDialog($script:U.Form) -eq "OK") { $script:U.Rg.Box.Text = $dlg.FileName; & $script:U.Check } })
-    $bdB.Add_Click({ $dlg = New-Object Windows.Forms.FolderBrowserDialog; $dlg.Description = "Choose where to install (a new folder is made inside if this one isn't empty)"
+    # A folder that isn't empty gets a new one inside it.
+    $bdB.Add_Click({ $dlg = New-Object Windows.Forms.FolderBrowserDialog
                      if ($dlg.ShowDialog($script:U.Form) -eq "OK") {
                          $p = $dlg.SelectedPath
                          if ((Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue | Select-Object -First 1) -and -not (Test-Path -LiteralPath (Join-Path $p "setup.ps1")) -and -not (Test-Mark $p "started")) { $p = Join-Path $p "GT5-PC" }
                          $script:U.Rd.Box.Text = $p; & $script:U.Check } })
     $U.Go.Add_Click({ try { Start-Install } catch { Write-UiLog "window: $($_.Exception.Message)" } })
-    $cancel.Add_Click({ $script:U.Form.Close() })
 }
 
 function Start-Install {
@@ -1866,76 +1964,74 @@ function Start-Install {
     $U.Choice = @{ Game = $U.GameArg; Dest = $U.Rd.Box.Text.Trim('"', ' ') }
     # Pressing Install with the licence line shown accepts the parts it names.
     $U.Accepted = if ($U.LicParts.Count -gt 0) { (@($U.LicParts | ForEach-Object { $_.Id }) -join ",") } else { "none" }
-    Write-UiLog "Install pressed. $(if ($U.Lic.Visible) { "Licence line shown: $($U.Lic.Text) ($((@($U.LicParts | ForEach-Object { $_.Url })) -join ', '))" } else { 'No licence line (nothing it downloads needs one).' })"
+    Write-UiLog "$($U.Go.Text) pressed. $(if ($U.LicParts.Count -gt 0) { "Licence line shown: $($U.Lic.Text) ($((@($U.LicParts | ForEach-Object { $_.Url })) -join ', '))" } else { 'No licence line (nothing it downloads needs one).' })"
     $U.Base = $U.Dest.Full
-    $U.T0 = Get-Date
     Show-Page "work"
     Start-Engine
 }
 
-# ---- Page: the work ---------------------------------------------------------------------------------------
+# ---- Page: the work, a stop, the end --------------------------------------------------------------------------
 function Build-WorkPage($pg) {
     $U = $script:U
-    $U.Steps = New-Ctl "Panel" $pg 22 12 716 (26 * $Total + 4)
-    Set-DoubleBuffered $U.Steps
-    $U.Steps.Add_Paint({ param($s, $e) try { Draw-Steps $e.Graphics $s.ClientSize.Width } catch {} })
-    $U.Details = New-Ctl "TextBox" $pg 22 12 716 226
-    $U.Details.Multiline = $true; $U.Details.ReadOnly = $true; $U.Details.WordWrap = $false
-    $U.Details.ScrollBars = "Both"; $U.Details.Font = $U.Mono; $U.Details.Visible = $false
-    $U.Details.BackColor = [Drawing.Color]::FromArgb(248, 248, 248)
-    $U.NowL = New-Ctl "Label" $pg 22 246 716 24; $U.NowL.Font = $U.NowFont; $U.NowL.AutoEllipsis = $true
-    $U.Bar = New-Ctl "Panel" $pg 22 274 716 12
+    $U.NowL = New-Ctl "Label" $pg 38 96 480 40; $U.NowL.Font = $U.Big; $U.NowL.TextAlign = "BottomLeft"
+    $U.PctL = New-Ctl "Label" $pg 520 96 162 40; $U.PctL.Font = $U.Big; $U.PctL.TextAlign = "BottomRight"
+    $U.Bar = New-Ctl "Panel" $pg 40 150 640 6
     Set-DoubleBuffered $U.Bar
-    $U.Bar.Add_Paint({ param($s, $e) try { Draw-Bar $e.Graphics $s.ClientSize.Width $s.ClientSize.Height } catch {} })
-    $U.SubL = New-Ctl "Label" $pg 22 290 520 20; $U.SubL.ForeColor = $U.Dim; $U.SubL.AutoEllipsis = $true
-    $U.TimeL = New-Ctl "Label" $pg 542 290 196 20; $U.TimeL.ForeColor = $U.Dim; $U.TimeL.TextAlign = "TopRight"
-    $U.HintL = New-Ctl "Label" $pg 22 310 716 20; $U.HintL.ForeColor = $U.Dim; $U.HintL.AutoEllipsis = $true
-    $U.NoteL = New-Ctl "Label" $pg 22 334 716 54; $U.NoteL.ForeColor = $U.Amber
-    $U.DetBtn = New-Btn $pg "Details" 22 392 120
-    $U.DetBtn.Add_Click({ try { Show-Details (-not $script:U.Details.Visible) } catch {} })
-    $U.Report = New-Ctl "LinkLabel" $pg 150 397 140 22 "Report a problem"; $U.Report.Visible = $false
-    $U.Report.Add_LinkClicked({ Start-Process $HelpPage })
-    $U.CopyBtn = New-Btn $pg "Copy details" 298 392 112
-    $U.CopyBtn.Add_Click({ try { Copy-Details } catch {} })
-    $U.LogBtn = New-Btn $pg "Open the log" 416 392 112
-    $U.LogBtn.Add_Click({ try { Start-Process notepad.exe -ArgumentList "`"$LogPath`"" } catch {} })
-    $U.RetryBtn = New-Btn $pg "Try again" 534 392 98; $U.RetryBtn.Font = $U.Bold
+    $U.Bar.Add_Paint({ param($s, $e) try {
+        $U = $script:U; $e.Graphics.Clear($U.Hot)
+        $w = [int]($s.ClientSize.Width * [math]::Max(0.0, [math]::Min(1.0, $U.Shown)))
+        if ($w -gt 0) { $br = New-Object Drawing.SolidBrush($U.Red); $e.Graphics.FillRectangle($br, 0, 0, $w, $s.ClientSize.Height); $br.Dispose() } } catch {} })
+    $U.TimeL = New-Ctl "Label" $pg 440 164 242 24; $U.TimeL.ForeColor = $U.Dim; $U.TimeL.TextAlign = "TopRight"
+    $U.NoteL = New-Ctl "Label" $pg 40 150 640 80
+    $U.CancelBtn = New-Btn $pg "Cancel" 580 274 100 36
+    $U.CancelBtn.Add_Click({ try { [void](Request-Cancel -Ask) } catch {} })
+    $U.Report = New-Btn $pg "Report" 390 274 100 36
+    $U.Report.Add_Click({ try { Copy-Details; Start-Process $HelpPage } catch {} })
+    $U.RetryBtn = New-Btn $pg "Try again" 500 268 180 48 "red"; $U.RetryBtn.Font = $U.Main
     $U.RetryBtn.Add_Click({ try { Restart-Install } catch { Write-UiLog "window: $($_.Exception.Message)" } })
-    $U.CancelBtn = New-Btn $pg "Cancel" 638 392 100
-    $U.CancelBtn.Add_Click({ try { if ($script:U.Proc) { [void](Request-Cancel) } else { $script:U.Form.Close() } } catch {} })
+    $U.LnkTick = New-Ctl "CheckBox" $pg 40 268 300 48 "Desktop shortcut"; $U.LnkTick.Checked = $true; $U.LnkTick.BackColor = $U.Bg
+    $U.LnkTick.Add_Paint({ param($s, $e) try { Draw-Switch $s $e.Graphics } catch {} })
+    $U.PlayBtn = New-Btn $pg "PLAY" 500 268 180 48 "red"; $U.PlayBtn.Font = $U.Main
+    $U.PlayBtn.Add_Click({ try { Start-Game } catch { Write-UiLog "window: $($_.Exception.Message)" } })
+    $U.Shown = 0.0
     Set-WorkMode "run"
 }
-# The buttons for: "run" (working), "fail" (stopped by a problem), "stop" (stopped by the player).
+function Draw-Switch($c, [Drawing.Graphics]$g) {
+    $U = $script:U
+    $g.SmoothingMode = "AntiAlias"; $g.Clear($U.Bg)
+    $w = S 40; $h = S 22; $y = [int](($c.ClientSize.Height - $h) / 2)
+    $p = Get-Round 1 $y ($w - 2) ($h - 1) (($h - 1) / 2.0)
+    $br = New-Object Drawing.SolidBrush($(if ($c.Checked) { $U.Red } else { $U.Hot })); $g.FillPath($br, $p); $br.Dispose()
+    if ($c.Focused -and $U.Keys) { $pen = New-Object Drawing.Pen($U.Text, [float](1.5 * $U.K)); $g.DrawPath($pen, $p); $pen.Dispose() }
+    $p.Dispose()
+    $k = S 14; $kx = if ($c.Checked) { $w - $k - (S 5) } else { S 5 }
+    $br = New-Object Drawing.SolidBrush($(if ($c.Checked) { [Drawing.Color]::White } else { $U.Dim })); $g.FillEllipse($br, $kx, ($y + ($h - $k) / 2), $k, $k); $br.Dispose()
+    [Windows.Forms.TextRenderer]::DrawText($g, $c.Text, $c.Font, (New-Object Drawing.Rectangle(($w + (S 12)), 0, ($c.ClientSize.Width - $w - (S 12)), $c.ClientSize.Height)), $U.Text, [Windows.Forms.TextFormatFlags]"Left, VerticalCenter, SingleLine, NoPrefix")
+}
+# "run" (working), "fail" (stopped by a problem), "stop" (stopped by the player), "done", "no" (this PC can't run the game).
 function Set-WorkMode([string]$mode) {
     $U = $script:U
     $U.Mode = $mode
-    $U.Report.Visible = ($mode -eq "fail"); $U.CopyBtn.Visible = ($mode -eq "fail"); $U.LogBtn.Visible = ($mode -ne "run")
-    $U.RetryBtn.Visible = ($mode -ne "run")
-    $U.CancelBtn.Text = if ($mode -eq "run") { "Cancel" } else { "Close" }
-    # Stopped: the message takes the room of the figures and times.
-    $U.SubL.Visible = ($mode -eq "run"); $U.TimeL.Visible = ($mode -eq "run"); $U.HintL.Visible = ($mode -eq "run")
-    $U.Bar.Visible = ($mode -eq "run")
-    if ($mode -eq "run") { $U.NoteL.SetBounds((S 22), (S 334), (S 716), (S 54)) }
-    else { $U.NoteL.SetBounds((S 22), (S 276), (S 716), (S 112)) }
+    $bad = $mode -eq "fail" -or $mode -eq "no"
+    $U.NowL.Visible = -not $bad; $U.Bar.Visible = -not $bad; $U.NoteL.Visible = $bad
+    $U.PctL.Visible = ($mode -eq "run"); $U.TimeL.Visible = ($mode -eq "run"); $U.CancelBtn.Visible = ($mode -eq "run")
+    $U.Report.Visible = ($mode -eq "fail"); $U.RetryBtn.Visible = ($mode -eq "fail" -or $mode -eq "stop")
+    $U.RetryBtn.Text = $(if ($mode -eq "stop") { "Continue" } else { "Try again" })
+    $U.PlayBtn.Visible = ($mode -eq "done"); $U.LnkTick.Visible = ($mode -eq "done")
+    $U.Form.AcceptButton = $(if ($mode -eq "done") { $U.PlayBtn } elseif ($U.RetryBtn.Visible) { $U.RetryBtn } else { $null })
+    # The PC stays awake while the install works.
+    try { [void][Gt5Ui.Native]::SetThreadExecutionState($(if ($mode -eq "run" -and $U.Page -eq "work") { [uint32]2147483649 } else { [uint32]2147483648 })) } catch {}
 }
-function Show-Details([bool]$on) {
-    $U = $script:U
-    $U.Details.Visible = $on; $U.Steps.Visible = -not $on
-    $U.DetBtn.Text = if ($on) { "Hide details" } else { "Details" }
-    if ($on) { $U.DetDirty = $true; Update-Details }
+function Show-Blocked([string]$text) {
+    $script:U.NoteL.Text = $text
+    Set-WorkMode "no"
+    Show-Page "work"
 }
+# What the tools print: for a report.
 function Add-Detail([string]$l) {
     $U = $script:U
     $U.Lines.Add($l)
     if ($U.Lines.Count -gt 3000) { $U.Lines.RemoveRange(0, 500) }
-    $U.DetDirty = $true
-}
-function Update-Details {
-    $U = $script:U
-    if (-not $U.Details.Visible -or -not $U.DetDirty) { return }
-    $U.DetDirty = $false; $U.DetT = [Environment]::TickCount
-    $U.Details.Text = [string]::Join("`r`n", $U.Lines.ToArray()) + "`r`n"   # ends on an empty line: no sideways scroll
-    $U.Details.SelectionStart = $U.Details.TextLength; $U.Details.ScrollToCaret()
 }
 function Copy-Details {
     $U = $script:U
@@ -1945,93 +2041,60 @@ function Copy-Details {
     if ([int]$U.StopStep -ge 1) { $head += "Step: $($U.StopStep) of $Total ($($StepTitles[[int]$U.StopStep - 1]))`r`n" }
     if ($U.StopFix) { $head += "What to do: $($U.StopFix)`r`n" }
     if ($U.StopKey) { $head += "From the log: $($U.StopKey)`r`n" }
-    $txt = $head + "The whole log: $LogPath`r`n`r`n" + [string]::Join("`r`n", $tail)
-    [Windows.Forms.Clipboard]::SetText($txt)
-    $U.CopyBtn.Text = "Copied"
+    [Windows.Forms.Clipboard]::SetText($head + "The whole log: $LogPath`r`n`r`n" + [string]::Join("`r`n", $tail))
 }
-function Draw-Steps([Drawing.Graphics]$g, [int]$w) {
+
+# ---- One bar for the whole install ------------------------------------------------------------------------
+# Each step's share is the time it should take on this PC, in seconds: the first page's estimate, then what the step
+# itself says when it starts ("About N minutes on this PC").
+function Set-Shares {
     $U = $script:U
-    $g.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $rowH = S 26; $d = [float](S 16); $x0 = [float](S 3)
-    $flags = [Windows.Forms.TextFormatFlags]"Left, VerticalCenter, EndEllipsis, NoPrefix, SingleLine"
-    $right = [Windows.Forms.TextFormatFlags]"Right, VerticalCenter, EndEllipsis, NoPrefix, SingleLine"
+    $upd = $U.Dest -and $U.Dest.Existing -and -not (Test-Mark $U.Dest.Full "started")
+    $e = if ($script:EstSecs) { $script:EstSecs } else { @{ Lift = 600; Build = 1800 } }
+    $tc = @($U.LicParts | Where-Object { $_.Id -eq "msvc" }).Count -gt 0
+    $U.Share = @(5, $(if ($upd) { 30 } else { 60 }), $(if ($tc) { 900 } else { 5 }), $(if ($U.Dest -and $U.Dest.HasGame) { 2 } else { 200 }), 10, [double]$e.Lift, [double]$e.Build)
+    $U.Part = 0.0; $U.Shown = 0.0; $U.TimeT = 0
+}
+# How far the running step is (0 to 1). It never goes back: a step has several parts, each with its own figure.
+function Get-Part {
+    $U = $script:U
+    if ($U.Cur -lt 1) { return 0.0 }
+    $p = if ($U.Pct -ge 0) { 0.98 * $U.Pct / 100 } else { 0.9 * (1 - [math]::Exp(-((Get-Date) - $U.StepT0).TotalSeconds / [math]::Max(3.0, $U.Share[$U.Cur - 1]))) }
+    if ($p -gt $U.Part) { $U.Part = $p }
+    return $U.Part
+}
+function Update-Bar {
+    $U = $script:U
+    $all = 0.0; $have = 0.0; $later = 0.0; $part = Get-Part
     for ($i = 0; $i -lt $Total; $i++) {
-        $y = $i * $rowH
-        $cy = [float]($y + ($rowH - $d) / 2)
-        $r = New-Object Drawing.RectangleF($x0, $cy, $d, $d)
-        $st = $U.St[$i]
-        $pw = [float][math]::Max(1.5, (S 2))
-        if ($st -eq "done" -or $st -eq "skip") {
-            $g.FillEllipse($U.BrOk, $r)
-            $pen = New-Object Drawing.Pen([Drawing.Color]::White, $pw)
-            $g.DrawLines($pen, [Drawing.PointF[]]@((New-Object Drawing.PointF(($x0 + $d * 0.26), ($cy + $d * 0.52))),
-                                                  (New-Object Drawing.PointF(($x0 + $d * 0.44), ($cy + $d * 0.70))),
-                                                  (New-Object Drawing.PointF(($x0 + $d * 0.76), ($cy + $d * 0.32)))))
-            $pen.Dispose()
-        } elseif ($st -eq "run") {
-            $pen = New-Object Drawing.Pen([Drawing.Color]::FromArgb(225, 225, 225), $pw); $g.DrawEllipse($pen, $r); $pen.Dispose()
-            $pen = New-Object Drawing.Pen($U.Accent, $pw); $g.DrawArc($pen, $r, [float]$U.Spin, [float]110); $pen.Dispose()
-        } elseif ($st -eq "fail" -or $st -eq "stop") {
-            $g.FillEllipse($(if ($st -eq "fail") { $U.BrBad } else { $U.BrAmber }), $r)
-            $pen = New-Object Drawing.Pen([Drawing.Color]::White, $pw)
-            if ($st -eq "fail") {
-                $g.DrawLine($pen, ($x0 + $d * 0.32), ($cy + $d * 0.32), ($x0 + $d * 0.68), ($cy + $d * 0.68))
-                $g.DrawLine($pen, ($x0 + $d * 0.68), ($cy + $d * 0.32), ($x0 + $d * 0.32), ($cy + $d * 0.68))
-            } else { $g.DrawLine($pen, ($x0 + $d * 0.3), ($cy + $d * 0.5), ($x0 + $d * 0.7), ($cy + $d * 0.5)) }
-            $pen.Dispose()
-        } else {
-            $pen = New-Object Drawing.Pen([Drawing.Color]::FromArgb(200, 200, 200), [float][math]::Max(1, (S 1.5))); $g.DrawEllipse($pen, $r); $pen.Dispose()
-        }
-        $font = if ($st -eq "run") { $U.Bold } else { $U.Font }
-        $col = if ($st -eq "wait") { $U.Wait } else { [Drawing.Color]::Black }
-        $tx = S 28; $tw = S 300
-        [Windows.Forms.TextRenderer]::DrawText($g, ("{0}.  {1}" -f ($i + 1), $StepTitles[$i]), $font, (New-Object Drawing.Rectangle($tx, $y, $tw, $rowH)), $col, $flags)
-        if ($U.StNote[$i]) {
-            $nc = if ($st -eq "fail") { $U.Bad } elseif ($st -eq "stop") { $U.Amber } else { $U.Dim }
-            $nx = $tx + $tw; $nw = $w - $nx - (S 2)
-            [Windows.Forms.TextRenderer]::DrawText($g, $U.StNote[$i], $U.Small, (New-Object Drawing.Rectangle($nx, $y, $nw, $rowH)), $nc, $right)
-        }
+        $s = [double]$U.Share[$i]; $all += $s
+        if ($i -lt $U.Cur - 1) { $have += $s } elseif ($i -eq $U.Cur - 1) { $have += $s * $part } else { $later += $s }
     }
-}
-function Draw-Bar([Drawing.Graphics]$g, [int]$w, [int]$h) {
-    $U = $script:U
-    $g.FillRectangle($U.BrBarBg, 0, 0, $w, $h)
-    if ($U.Shown -ge 0) {
-        $fw = [int]($w * [math]::Min(100, $U.Shown) / 100)
-        if ($fw -gt 0) { $g.FillRectangle($U.BrBar, 0, 0, $fw, $h) }
-    } elseif ($U.Proc) {
-        $bw = [int]($w / 5); $x = [int](($U.Anim % ($w + $bw)) - $bw)
-        $g.FillRectangle($U.BrBar, $x, 0, $bw, $h)
+    $to = [math]::Min(0.99, $have / $all)
+    if ($to -gt $U.Shown) { $U.Shown += ($to - $U.Shown) * 0.2; $U.Bar.Invalidate() }
+    $t = "$([int][math]::Floor(100 * $U.Shown)) %"
+    if ($U.PctL.Text -ne $t) { $U.PctL.Text = $t }
+    # The time left, now and then: this step by its own figure once it has one, the later ones by their share.
+    if ([Environment]::TickCount - $U.TimeT -gt 5000 -or $U.TimeT -eq 0) {
+        $U.TimeT = [Environment]::TickCount
+        $left = if ($U.Cur -ge 1) { $U.Share[$U.Cur - 1] * (1 - $part) } else { 0 }
+        if ($U.EtaBase -and $U.Pct -gt $U.EtaBase.P + 1) {
+            $el = ((Get-Date) - $U.EtaBase.T).TotalSeconds
+            if ($el -gt 15) { $left = $el * (100 - $U.Pct) / ($U.Pct - $U.EtaBase.P) }
+        }
+        $U.TimeL.Text = Format-Minutes ($left + $later)
     }
 }
 
-# ---- Page: finished ---------------------------------------------------------------------------------------
-function Build-FinishPage($pg) {
-    $U = $script:U
-    $U.FinBig = New-Ctl "Label" $pg 22 18 716 40 "Installed"; $U.FinBig.Font = $U.Big; $U.FinBig.ForeColor = $U.Ok
-    $U.FinWhere = New-Ctl "Label" $pg 22 64 716 22; $U.FinWhere.AutoEllipsis = $true
-    $tips = New-Ctl "Label" $pg 22 100 716 110
-    $tips.Text = "Keyboard: Z Cross, X Circle, arrows, Enter Start.`r`nUpdates: in the launcher."
-    $U.LnkTick = New-Ctl "CheckBox" $pg 22 230 716 26 "Desktop shortcut"
-    $U.LnkTick.Checked = $true
-    # An optional part that didn't come this time (the install went on without it): what that means, in a few words.
-    $U.FinLost = New-Ctl "Label" $pg 22 270 716 44; $U.FinLost.ForeColor = $U.Dim
-    $U.PlayBtn = New-Btn $pg "Play" 520 392 110; $U.PlayBtn.Font = $U.Bold
-    $U.PlayBtn.Add_Click({ try { Start-Game } catch { Write-UiLog "window: $($_.Exception.Message)" } })
-    $close = New-Btn $pg "Close" 638 392 100
-    $close.Add_Click({ $script:U.Form.Close() })
-}
+# ---- Finished ---------------------------------------------------------------------------------------------
 function Show-Finish([string]$base, [string]$kind) {
     $U = $script:U
     $U.Base = $base
-    $U.FinWhere.Text = "Installed in $base"
-    $U.FinLost.Text = (@($U.Lost) -join "`r`n")
-    if ($kind -eq "nobuild") {
-        $U.FinBig.Text = "Stopped before building (GT5_INSTALL_NOBUILD)."; $U.FinBig.ForeColor = $U.Amber
-        $U.LnkTick.Checked = $false
-    }
+    $U.NowL.Text = "Installed"; $U.Shown = 1.0; $U.Bar.Invalidate()
+    if ($kind -eq "nobuild") { $U.LnkTick.Checked = $false }
     $U.PlayBtn.Enabled = (Test-Path -LiteralPath (Join-Path $base "GT5Launcher.exe")) -or (Test-Path -LiteralPath (Join-Path $base "GT5\build\gt5.exe"))
-    Show-Page "fin"
+    Set-WorkMode "done"
+    Request-Snap "fin"
     if (-not $U.SnapDir) { $U.Form.Activate() }
 }
 function Set-ShortcutChoice {
@@ -2052,13 +2115,13 @@ function Start-Game {
 # ---- The engine, from the window --------------------------------------------------------------------------
 function Start-Engine {
     $U = $script:U
-    for ($i = 0; $i -lt $Total; $i++) { $U.St[$i] = "wait"; $U.StNote[$i] = "" }
-    $U.Cur = 0; $U.Now = "Starting"; $U.Hint = ""; $U.Pct = -1; $U.Shown = -1; $U.SubText = ""; $U.NoteText = ""
-    $U.StopText = ""; $U.StopStep = 0; $U.StopKey = ""; $U.StopFix = ""; $U.Done = $null; $U.Cancelled = $false; $U.Mounted = $null; $U.EtaBase = $null; $U.CopyBtn.Text = "Copy details"; $U.Lost = @()
-    $U.NoteL.Text = ""; $U.NoteL.ForeColor = $U.Amber
+    for ($i = 0; $i -lt $Total; $i++) { $U.St[$i] = "wait" }
+    $U.Cur = 0; $U.Pct = -1
+    $U.StopText = ""; $U.StopStep = 0; $U.StopKey = ""; $U.StopFix = ""; $U.Done = $null; $U.Mounted = $null; $U.EtaBase = $null
     $U.StepT0 = Get-Date; $U.RunT0 = Get-Date; $U.ExitSeen = 0; $U.LastSnapT = [Environment]::TickCount
+    $U.NowL.Text = $StepTitles[0]
+    Set-Shares
     Set-WorkMode "run"
-    $U.Sub.Text = "Installing"
     $psi = New-Object Diagnostics.ProcessStartInfo (Join-Path $PSHOME "powershell.exe")
     $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -Command "iex ([IO.File]::ReadAllText($env:GT5_INSTALLER))"'
     $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
@@ -2071,18 +2134,18 @@ function Start-Engine {
     Write-UiLog ""; Write-UiLog "---- Install started $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'): game '$($U.Choice.Game)', folder '$($U.Choice.Dest)'"
     Add-Detail "Installing to $($U.Choice.Dest)"
     try { $U.Proc = [Diagnostics.Process]::Start($psi) }
-    catch { $U.Proc = $null; Show-Failed "The installer couldn't start its work ($($_.Exception.Message))."; return }
+    catch { $U.Proc = $null; $U.StopText = "The installer couldn't start its work ($($_.Exception.Message))."; Show-Failed $U.StopText; return }
     $U.Streams = @($U.Proc.StandardOutput, $U.Proc.StandardError)
     $U.Reads = @($U.Streams[0].ReadLineAsync(), $U.Streams[1].ReadLineAsync())
 }
 function Restart-Install {
     $U = $script:U
-    # A stop about one of the three choices goes back to them; anything else carries on at once.
-    if ($U.StopText -match '(?i)\bchoose\b') { Show-Page "pick"; & $U.Check; return }
+    # A stop about one of the choices goes back to them; anything else carries on at once.
+    if ($U.Mode -eq "fail" -and ([int]$U.StopStep -lt 1 -or $U.StopText -match '(?i)\bchoose\b')) { $U.GamePick = $null; Show-Page "pick"; & $U.Check; return }
     Add-Detail ""; Add-Detail "---- Trying again"
     & $U.Check
     if ($U.Dest -and $U.Dest.Ok) { $U.Base = $U.Dest.Full }
-    elseif ($U.Dest) { $U.StopStep = 0; $U.StopKey = ""; $U.StopFix = ""; Show-Failed $U.Dest.Text; return }
+    elseif ($U.Dest) { Show-Page "pick"; return }
     Start-Engine
 }
 # Stops the engine and everything it started (git, Python, the compiler), then tidies what a cut
@@ -2102,49 +2165,36 @@ function Stop-Engine {
     if ($U.Mounted) { Dismount-Iso $U.Mounted; $U.Mounted = $null }
     Remove-GitLocks $U.Base 0
 }
-function Request-Cancel {
+# Continue, or the installer started again, goes on from there. -Ask: one question while it converts or builds, which is the long part.
+# True when nothing works any more.
+function Request-Cancel([switch]$Ask) {
     $U = $script:U
     if (-not $U.Proc) { return $true }
-    $sure = $true
-    if (-not $env:GT5_INSTALL_TESTCANCEL) {
-        $sure = ([Windows.Forms.MessageBox]::Show($U.Form, "Stop the installation?`r`n`r`nTry again continues from here.", "GT5 Recomp - installer", "YesNo", "Question") -eq "Yes")
+    if ($Ask -and $U.Cur -ge 6 -and -not $U.SnapDir) {
+        if ([Windows.Forms.MessageBox]::Show($U.Form, "Stop? The next start goes on from here.", "Gran Turismo 5", "YesNo", "None", "Button2") -ne "Yes") { return $false }
+        if (-not $U.Proc) { return $true }
     }
-    if (-not $sure -or -not $U.Proc) { return $false }
-    $U.Cancelled = $true
     Write-UiLog "Stopped from the window ($(Get-Date -Format HH:mm:ss))."
+    $U.Form.Cursor = "WaitCursor"
     Stop-Engine
-    if ($U.Cur -ge 1) { $U.St[$U.Cur - 1] = "stop"; $U.StNote[$U.Cur - 1] = "stopped" }
-    $U.Now = "Stopped."; $U.Pct = -1; $U.Shown = -1; $U.SubText = ""; $U.Hint = ""
-    $U.NoteL.ForeColor = $U.Amber
-    $U.NoteL.Text = "Try again continues from here."
+    $U.Form.Cursor = "Default"
+    if ($U.Cur -ge 1) { $U.St[$U.Cur - 1] = "stop" }
+    $U.NowL.Text = "Stopped"
     Set-WorkMode "stop"
-    $U.Sub.Text = "Stopped"
-    if ($U.Page -ne "work") { Show-Page "work" } else { Request-Snap "stopped" }
+    Request-Snap "stopped"
     return $true
 }
-# A stop: which step, what didn't work and what to do (the engine's "stop" line: the text, the step, the one line of the
-# tools' output that matters, the fix for it), and where the whole log is.
+# A stop: one line. A known failure says what to do about it, any other what didn't work; the rest (the step, the line
+# of the tools' output that matters, the log) goes with Report.
 function Show-Failed([string]$msg) {
     $U = $script:U
-    if ($U.Cur -ge 1 -and $U.St[$U.Cur - 1] -eq "run") { $U.St[$U.Cur - 1] = "fail"; $U.StNote[$U.Cur - 1] = "stopped here" }
-    $sn = [int]$U.StopStep
-    $U.Now = if ($sn -ge 1) { "Stopped in step $sn of $($Total): $($StepTitles[$sn - 1])" } else { "Stopped" }
-    $U.Pct = -1; $U.Shown = -1; $U.SubText = ""; $U.Hint = ""
-    $m = $msg.Trim()
+    if ($U.Cur -ge 1 -and $U.St[$U.Cur - 1] -eq "run") { $U.St[$U.Cur - 1] = "fail" }
+    $m = $(if ($U.StopFix) { $U.StopFix } else { $msg.Trim() })
     if ($m.Length -gt 0) { $m = $m.Substring(0, 1).ToUpper() + $m.Substring(1) }
-    $U.NoteL.ForeColor = $U.Bad
-    if ($U.StopFix) { $m += " " + $U.StopFix }
-    elseif ($m -notmatch '(?i)again') { $m += " Press Try again." }
-    if ($U.StopKey) {
-        $k = $U.StopKey
-        if ($k.Length -gt 110) { $k = $k.Substring(0, 50) + " ... " + $k.Substring($k.Length - 55) }
-        $m += "`r`nLog: $k"
-    }
-    $m += "`r`nWhole log: $LogPath"
     $U.NoteL.Text = $m
     Set-WorkMode "fail"
-    $U.Sub.Text = "Stopped"
-    if ($U.Page -ne "work") { Show-Page "work" } else { Request-Snap "failed" }
+    if ($U.Page -ne "work") { Show-Page "work" }
+    Request-Snap "failed"
     if (-not $U.SnapDir) { $U.Form.Activate() }
 }
 
@@ -2157,29 +2207,26 @@ function On-EngineLine([string]$l) {
     switch ($f[1]) {
         "step" {
             $n = [int]$f[2]
-            if ($U.Cur -ge 1 -and $U.St[$U.Cur - 1] -eq "run") { $U.St[$U.Cur - 1] = "done"; $U.StNote[$U.Cur - 1] = Format-Span ($now - $U.StepT0).TotalSeconds }
-            $U.Cur = $n; $U.St[$n - 1] = "run"; $U.StepT0 = $now
-            $U.Now = $StepTitles[$n - 1]; $U.Hint = $f[3]; $U.Pct = -1; $U.SubText = ""; $U.EtaBase = $null
+            if ($U.Cur -ge 1 -and $U.St[$U.Cur - 1] -eq "run") { $U.St[$U.Cur - 1] = "done"; Write-UiLog "  ($(Format-Span ($now - $U.StepT0).TotalSeconds))" }
+            $U.Cur = $n; $U.St[$n - 1] = "run"; $U.StepT0 = $now; $U.Pct = -1; $U.EtaBase = $null; $U.Part = 0.0; $U.TimeT = 0
+            if ($f[3] -match '^About (\d+) minutes on this PC') { $U.Share[$n - 1] = 60.0 * [int]$Matches[1] }
+            $U.NowL.Text = $StepTitles[$n - 1]
             $h = "[$n/$Total] $($StepTitles[$n - 1])"
             Add-Detail ""; Add-Detail $h; Write-UiLog ""; Write-UiLog "$h  ($(Get-Date -Format HH:mm:ss))"
             Request-Snap "step$n"
         }
-        "end" {
-            $n = [int]$f[2]
-            $U.St[$n - 1] = $f[3]; $U.StNote[$n - 1] = $f[4]
-            Add-Detail "  $($f[4])"; Write-UiLog "  $($f[4])"
-        }
+        "end" { $U.St[[int]$f[2] - 1] = $f[3]; Add-Detail "  $($f[4])"; Write-UiLog "  $($f[4])" }
         "now" {
-            $U.Now = $f[2]; if ($f.Count -gt 3 -and $f[3]) { $U.Hint = $f[3] }
-            $U.SubText = ""; $U.EtaBase = $null
+            if ($f.Count -gt 3 -and $U.Cur -ge 1 -and $f[3] -match '^About (\d+) minutes on this PC') { $U.Share[$U.Cur - 1] = 60.0 * [int]$Matches[1] }
+            $U.EtaBase = $null
             Add-Detail "  $($f[2])..."; Write-UiLog "  $($f[2])..."
         }
         "pct" {
             $p = [double]::Parse($f[2], [Globalization.CultureInfo]::InvariantCulture)
             if ($p -ge 0 -and ($null -eq $U.EtaBase -or $p -lt $U.Pct)) { $U.EtaBase = @{ P = $p; T = $now } }
-            $U.Pct = $p; $U.SubText = if ($f.Count -gt 3) { $f[3] } else { "" }
+            $U.Pct = $p
         }
-        "note" { $U.NoteL.ForeColor = $U.Amber; $U.NoteL.Text = $f[2]; Add-Detail "  $($f[2])"; Write-UiLog "  Note: $($f[2])" }
+        "note" { Add-Detail "  $($f[2])"; Write-UiLog "  Note: $($f[2])" }
         "stop" {
             $U.StopText = $f[2]; Add-Detail "Stopped: $($f[2])"; Write-UiLog ""; Write-UiLog "Stopped: $($f[2])"
             if ($f.Count -gt 3 -and $f[3] -match '^\d+$') { $U.StopStep = [int]$f[3] }
@@ -2189,9 +2236,9 @@ function On-EngineLine([string]$l) {
             if ($U.StopFix) { Add-Detail "  What to do: $($U.StopFix)"; Write-UiLog "  What to do: $($U.StopFix)" }
             if ($U.StopKey) { Add-Detail "  From the log: $($U.StopKey)"; Write-UiLog "  From the log: $($U.StopKey)" }
         }
-        "resume" { $U.Sub.Text = "Installing. $($f[2])"; Write-UiLog "  $($f[2])" }
+        "resume" { Write-UiLog "  $($f[2])" }
         "done" { $U.Done = @{ Base = $f[2]; Kind = $f[3] }; Write-UiLog "Done ($($f[3])): $($f[2])" }
-        "lost" { $U.Lost = @($U.Lost) + $f[2]; Add-Detail "  $($f[2])"; Write-UiLog "  Left out: $($f[2])" }
+        "lost" { Add-Detail "  $($f[2])"; Write-UiLog "  Left out: $($f[2])" }
         "mount" { $U.Mounted = $f[2] }
         "unmount" { $U.Mounted = $null }
     }
@@ -2203,16 +2250,11 @@ function On-EngineExit {
     $U.Proc = $null
     $U.Mounted = $null   # the engine dismounts it itself when it ends normally
     Write-UiLog "(the work ended with code $code, $(Get-Date -Format HH:mm:ss))"
-    # The log into the install's GT5\logs, for the launcher's "Make a report".
+    # The log into the install's GT5\logs, for the launcher's report.
     Save-InstallLog $U.Base
-    if ($U.Done) {
-        if ($U.Cur -ge 1 -and $U.St[$U.Cur - 1] -eq "run") { $U.St[$U.Cur - 1] = "done" }
-        for ($i = 0; $i -lt $Total; $i++) { if ($U.St[$i] -eq "wait") { $U.St[$i] = "skip"; $U.StNote[$i] = "not run" } }
-        Show-Finish $U.Done.Base $U.Done.Kind
-        return
-    }
-    $msg = if ($U.StopText) { $U.StopText } else { "The installer's work ended unexpectedly (code $code). Details says where." }
-    Show-Failed $msg
+    if ($U.Done) { Show-Finish $U.Done.Base $U.Done.Kind; return }
+    if (-not $U.StopText) { $U.StopText = "The install stopped (code $code)."; $U.StopStep = $U.Cur }
+    Show-Failed $U.StopText
 }
 
 function On-Tick {
@@ -2237,43 +2279,15 @@ function On-Tick {
             elseif (([Environment]::TickCount - $U.ExitSeen) -gt 3000) { On-EngineExit }
         }
     }
-    # The moving parts: the running step's circle, the bar, the times.
-    $U.Spin = ($U.Spin + 12) % 360
-    $U.Anim += (S 5)
-    if ($U.Pct -lt 0) { $U.Shown = -1 }
-    elseif ($U.Shown -lt 0 -or $U.Pct -lt $U.Shown) { $U.Shown = $U.Pct }
-    else { $U.Shown += ($U.Pct - $U.Shown) * 0.3 }
-    if ($U.Page -eq "work") {
-        if ($U.NowL.Text -ne $U.Now) { $U.NowL.Text = $U.Now }
-        $sub = $U.SubText
-        if ($U.Proc -and $U.EtaBase -and $U.Pct -gt $U.EtaBase.P + 1) {
-            $el = ((Get-Date) - $U.EtaBase.T).TotalSeconds
-            if ($el -gt 15) {
-                $left = $el * (100 - $U.Pct) / ($U.Pct - $U.EtaBase.P)
-                $eta = if ($left -lt 90) { "about a minute left" } elseif ($left -lt 3600) { "about $([int][math]::Round($left / 60)) min left" } else { "about $([math]::Round($left / 3600, 1)) h left" }
-                $sub = if ($sub) { "$sub - $eta" } else { $eta }
-            }
-        }
-        if ($U.Proc -and $U.Pct -ge 0) { $sub = if ($sub) { "$([int]$U.Pct)%  -  $sub" } else { "$([int]$U.Pct)%" } }
-        if ($U.SubL.Text -ne $sub) { $U.SubL.Text = $sub }
-        $hint = if ($U.Proc -and $U.Hint) { "How long: $($U.Hint.Substring(0, 1).ToLower())$($U.Hint.Substring(1))" } else { "" }
-        if ($U.HintL.Text -ne $hint) { $U.HintL.Text = $hint }
-        if ($U.Proc -and $U.RunT0) {
-            $tt = "this step $(Format-Span ((Get-Date) - $U.StepT0).TotalSeconds), in all $(Format-Span ((Get-Date) - $U.RunT0).TotalSeconds)"
-            if ($U.TimeL.Text -ne $tt) { $U.TimeL.Text = $tt }
-            if ($U.Cur -ge 1 -and $U.St[$U.Cur - 1] -eq "run") { $U.StNote[$U.Cur - 1] = Format-Span ((Get-Date) - $U.StepT0).TotalSeconds }
-        }
-        if ($U.Steps.Visible) { $U.Steps.Invalidate() }
-        $U.Bar.Invalidate()
-        if ($U.Details.Visible -and $U.DetDirty -and ([Environment]::TickCount - $U.DetT) -gt 300) { Update-Details }
-    }
+    if ($U.Page -eq "work" -and $U.Mode -eq "run" -and $U.Proc) { Update-Bar }
+    if ($U.Page -eq "pick" -and $U.CheckAt -and [Environment]::TickCount -ge $U.CheckAt) { & $U.Check }
     # Test hooks.
     if ($U.SnapDue -and [Environment]::TickCount -ge $U.SnapDue) {
         $name = $U.SnapName; $U.SnapDue = 0
         Save-Snap $name
         if ($name -eq "pick" -and $env:GT5_INSTALL_AUTOGO -and -not $U.AutoWent) { $U.AutoWent = $true; Start-Install }
-        elseif ($name -eq "failed" -and -not $U.Details.Visible) { Show-Details $true; Update-Details; Request-Snap "failed-details" }
-        elseif ($env:GT5_INSTALL_AUTOCLOSE -and ($name -eq "fin" -or (($name -eq "failed-details" -or $name -eq "stopped" -or $name -eq "work") -and -not $U.Proc -and $U.Mode -ne "run"))) { $U.Form.Close() }
+        if ($name -eq "pick" -and $U.Page -eq "pick" -and $env:GT5_INSTALL_AUTOCLOSE) { $U.Form.Close() }
+        elseif ($env:GT5_INSTALL_AUTOCLOSE -and -not $U.Proc -and $U.Page -eq "work" -and $U.Mode -ne "run") { $U.Form.Close() }
     }
     if ($U.SnapDir -and $U.Proc -and $U.Page -eq "work" -and ([Environment]::TickCount - $U.LastSnapT) -gt 20000) { $U.LastSnapT = [Environment]::TickCount; Save-Snap "work-step$($U.Cur)" }
     if ($env:GT5_INSTALL_TESTCANCEL -and $U.Proc -and -not $U.TestCancelled -and ((Get-Date) - $U.RunT0).TotalSeconds -ge [double]$env:GT5_INSTALL_TESTCANCEL) {
@@ -2286,9 +2300,9 @@ if ($Role -eq "lib") { return }   # testing: only the functions above, nothing r
 if ($Role -eq "ui") {
     try { Show-Window }
     catch {
-        $m = "The installer window hit an error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))."
+        $m = "The installer's window hit an error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))."
         try { [IO.File]::AppendAllText($LogPath, "`r`n$m`r`n") } catch {}
-        try { [void][Windows.Forms.MessageBox]::Show("$m`r`n`r`nLog: $LogPath`r`nWithout a window: set GT5_INSTALL_NOGUI=1", "GT5 Recomp - installer") } catch {}
+        try { [void][Windows.Forms.MessageBox]::Show("The installer stopped.`r`n$LogPath", "Gran Turismo 5") } catch {}
         if ($script:U.Proc) { Stop-Engine }
     }
     exit 0

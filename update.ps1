@@ -12,7 +12,7 @@
 #                                                                           tried out, when there is one (plain
 #                                                                           update.ps1 goes back to the release)
 # -NoBuild switches without building (build later with GT5\scripts\build.cmd gt5); -Force re-lifts and
-# rebuilds even when nothing changed. Easiest: the launcher's Updates page, or double-click Update.bat.
+# rebuilds even when nothing changed. Easiest: the launcher's Update button, or double-click Update.bat.
 # (-Relaunch <exe>: the launcher's Update button; this opens it again when done.)
 # -Mods builds this version again for the game-code mods in GT5\mods (the launcher's Mods page does it after
 # adding or removing one): re-lifted when they changed, then built, with no switch and nothing fetched.
@@ -91,10 +91,13 @@ function Invoke-VersionChange([string]$what) {
 }
 function Warn([string]$m) { Write-Host $m -ForegroundColor Yellow }
 # This folder was moved or copied (to an SSD, another drive): its Python environment still names the Python it was
-# made from at the old place, and doesn't start there any more (or would use the other copy's). It is made again
+# made from at the old place, and doesn't start there any more (or would use the other copy's). GT5\scripts\own_folder.ps1
+# puts that right, with the other files that name the old place. Where that isn't enough it is made again
 # here from the port's own Python, which moved along in tools\python; the pip step further down fills it. The build
 # folder is set up again by scripts\build.cmd. Game files, saves and settings move as they are.
 function Repair-MovedVenv {
+    $ownFolder = Join-Path $gt5 "scripts\own_folder.ps1"
+    if (Test-Path -LiteralPath $ownFolder) { . $ownFolder; if (Repair-OwnFolder $base) { return } }
     $cfg = Join-Path $base "venv\pyvenv.cfg"
     if (-not (Test-Path -LiteralPath $cfg)) { return }
     # Python writes pyvenv.cfg in UTF-8 (in the PC's code page a folder name outside plain ASCII never matched).
@@ -109,7 +112,11 @@ function Repair-MovedVenv {
 }
 Repair-MovedVenv
 function Describe {
-    if (-not (Test-Path (Join-Path $base ".git"))) { return "a downloaded copy (not a git clone)" }
+    if (-not (Test-Path (Join-Path $base ".git"))) {
+        # A copy without git's folder (Get-LostVersions) keeps the name it has.
+        if (Get-LostVersions) { return (Get-FirstLine (Join-Path $state "version.txt")) }
+        return "a downloaded copy (not a git clone)"
+    }
     $t = git -C $base describe --tags --exact-match HEAD 2>$null
     if ($t) { return $t }
     $d = git -C $base describe --tags 2>$null
@@ -136,7 +143,7 @@ function Test-OtherCpuBuild {
 # error) has already switched this folder to the new version, so the next one said "Already on ..." and the old game
 # stayed. From the moment the converting and building start until the build is done there is a note in
 # .gt5\build-pending.txt; while it is there, an update finishes the job even on the same version (and the launcher
-# keeps Update now on).
+# shows Finish).
 $pendingFile = Join-Path $state "build-pending.txt"
 # As it was before this run (this run writes it before its build; the version handed over to reads it the same way).
 $switchFile = Join-Path $state "switch-pending.txt"
@@ -144,8 +151,8 @@ $pendingAtStart = (Test-Path -LiteralPath $pendingFile) -or (-not $AfterSwitch -
 
 # ---- Update channels ------------------------------------------------------------------------------------------
 # channels.json at the top of the published repository names the release each channel gives (ship.ps1 moves test
-# with each release; promote.ps1 moves weekly and stable). This install's choice: .gt5\channel.txt (the launcher's
-# Updates page, or -Channel); none = test, the newest release. A channel with no release named gives the next faster
+# with each release; promote.ps1 moves weekly and stable). This install's choice: .gt5\channel.txt (-Channel, or
+# the launcher up to 1.0.3); none = test, the newest release. A channel with no release named gives the next faster
 # one's (stable -> weekly -> test); a file that can't be read gives the newest release, as before channels.
 $channelFile = Join-Path $state "channel.txt"
 $channelNames = @("stable", "weekly", "test")
@@ -382,6 +389,76 @@ function Restore-KeptBuild([string]$toCommit) {
     if ($out) { Write-Host "$from is kept for going back." }
     return $true
 }
+# ---- Git's own folder in a copy that lacks it --------------------------------------------------------------------
+# .git is hidden, and Explorer leaves hidden folders out of a copy ("select all, copy"). The files are all there, only git
+# knows nothing of them any more. What this folder says it is (.gt5\version.txt, a switch that was cut short, the last build):
+# the names git may know it by. None in a ZIP from GitHub, which never had a .git: it stays what it is.
+function Get-FirstLine([string]$f) { try { return "$(Get-Content -LiteralPath $f -TotalCount 1 -ErrorAction Stop)".Trim() } catch { return "" } }
+function Get-LostVersions {
+    foreach ($n in (Get-FirstLine (Join-Path $state "version.txt")), (Get-FirstLine $switchFile), (Read-Info $builtInfo).commit) {
+        if ($n -match '^(v\d\S*|test-build-\S+)$') { "refs/tags/$n" }
+        elseif ($n -match '^test build (\S+)$') { "refs/tags/test-build-$($Matches[1])" }
+        elseif ($n -match '^development build (?:(\S+)-\d+-g)?([0-9a-f]{7,40})$') { $Matches[2]; if ($Matches[1]) { "refs/tags/$($Matches[1])" } }
+        elseif ($n -match '^[0-9a-f]{40}$') { $n }
+    }
+}
+# Fetches git's data for the files in $dir, which stay as they are, and says which commit they are: of $names the one with the fewest
+# files that differ (the player's own edits differ, and are treated as edits from then on). -Fill: files that are missing come back.
+# Made in .gt5\git-again and put in place at the end, so one that breaks off leaves nothing half-done. "" when done, else why not.
+function Restore-GitData([string]$dir, [string]$url, [string[]]$names, [switch]$Fill) {
+    $new = Join-Path $state "git-again"
+    Remove-Item -LiteralPath $new -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Force $new | Out-Null
+    git init --quiet $new | Out-Null
+    $g = "--git-dir=$(Join-Path $new '.git')"
+    $git = @($g, "--work-tree=$dir", "-C", $dir)
+    git $g remote add origin $url | Out-Null
+    git $g config core.autocrlf false | Out-Null   # the files are stored byte for byte
+    $ssl = if (Test-Path -LiteralPath (Join-Path $base ".git")) { "$(git -C $base config --local --get http.sslBackend 2>$null)".Trim() } else { "" }
+    if ($ssl) { git $g config http.sslBackend $ssl | Out-Null }
+    $why = ""
+    $code = Invoke-Fetch @($g, "fetch", "--quiet", "--tags", "origin")
+    if ($code -ne 0 -and -not $fetchDamaged -and $ssl -ne "schannel") {
+        # A Git whose own certificate file is damaged (#46): Windows' certificates, as the installer does it.
+        git $g config http.sslBackend schannel | Out-Null
+        $code = Invoke-Fetch @($g, "fetch", "--quiet", "--tags", "origin")
+    }
+    if ($code -ne 0) { $why = "net" }
+    else {
+        $best = ""; $least = -1
+        foreach ($n in $names) {
+            $c = "$(git $g rev-parse -q --verify "$n^{commit}" 2>$null)".Trim()
+            if (-not $c -and $n -match '^[0-9a-f]{40}$' -and (Invoke-Fetch @($g, "fetch", "--quiet", "origin", $n)) -eq 0) { $c = $n }
+            if (-not $c -or $c -eq $best) { continue }
+            git @git read-tree $c | Out-Null
+            if ($LASTEXITCODE -ne 0) { continue }
+            git @git update-index -q --refresh | Out-Null
+            $k = @(git @git diff-files --name-only).Count
+            if ($least -lt 0 -or $k -lt $least) { $best = $c; $least = $k }
+        }
+        if (-not $best) { $why = "version" }
+        else {
+            git $g update-ref --no-deref HEAD $best | Out-Null
+            git $g branch --quiet --track main origin/main 2>$null | Out-Null
+            git $g remote set-head origin main 2>$null | Out-Null
+            git @git read-tree $best | Out-Null
+            if ($Fill) { git @git checkout-index --all --quiet 2>$null | Out-Null }
+            git @git update-index -q --refresh | Out-Null
+            try { [IO.Directory]::Move((Join-Path $new ".git"), (Join-Path $dir ".git")) } catch { $why = $_.Exception.Message }
+        }
+    }
+    Remove-Item -LiteralPath $new -Recurse -Force -ErrorAction SilentlyContinue
+    return $why
+}
+# In sight, git's folders go along with the next copy.
+function Show-GitFolders {
+    foreach ($d in $base, $rc) {
+        try {
+            $i = Get-Item -LiteralPath (Join-Path $d ".git") -Force -ErrorAction Stop
+            if ($i.Attributes -band [IO.FileAttributes]::Hidden) { $i.Attributes = $i.Attributes -bxor [IO.FileAttributes]::Hidden }
+        } catch { }
+    }
+}
 # Some updates convert and build the whole game again (channels.json "big", or what the code is converted with
 # changed: GT5\scripts\update_estimate.py big). The minutes such an update takes on this PC, 0 for any other one.
 function Get-BigMinutes([string]$fromRev, [string]$toRev) {
@@ -416,7 +493,8 @@ function Resolve-PrevCommit {
 }
 
 # -Here (setup.ps1's step) also works in a ZIP download; switching versions needs a git clone.
-if (-not $Here -and -not (Test-Path (Join-Path $base ".git"))) {
+$lost = @(if (-not (Test-Path (Join-Path $base ".git"))) { Get-LostVersions })
+if (-not $Here -and -not $lost -and -not (Test-Path (Join-Path $base ".git"))) {
     Fail "this folder isn't an install (no .git). See README.md."
 }
 if (Test-Path (Join-Path $base ".git\gt5-publish-repo")) { Fail "this is the publishing copy of the repository, not an install" }
@@ -468,6 +546,17 @@ function Invoke-Fetch([string[]]$GitArgs) {
     $out | ForEach-Object { Write-Host $_ }
     $script:fetchDamaged = Test-WrongCalculation -Lines $out
     return $code
+}
+
+# A copy without git's folder (Get-LostVersions): fetched again first. -Here switches nothing and does without.
+if ($lost -and -not $Here) {
+    Write-Host "This copy lacks git's hidden folder. Fetching it again..."
+    $why = Restore-GitData $base "https://github.com/MormonFTP-hub/gt5-recomp.git" $lost -Fill
+    if ($why) {
+        if ($fetchDamaged) { Fail $damagedText }
+        Fail $(if ($why -eq "net") { "couldn't reach GitHub" } elseif ($why -eq "version") { "GitHub doesn't know this version" } else { $why })
+    }
+    Show-GitFolders
 }
 
 # ---- List the versions ------------------------------------------------------------------------------
@@ -709,8 +798,10 @@ if (-not $Here -and -not $AfterSwitch) {
             $mine = Join-Path $backups "my-edits-$stamp.patch"
             git -C $base reset --quiet --hard HEAD
             cmd /c "git -C `"$base`" stash show -p stash@{0} > `"$mine`""
-            git -C $base stash drop --quiet
-            Warn "Your edits to $files don't fit this version. Saved in backups\$(Split-Path $mine -Leaf)."
+            if ((Test-Path -LiteralPath $mine) -and (Get-Item -LiteralPath $mine).Length -gt 0) {
+                git -C $base stash drop --quiet
+                Warn "Your edits to $files don't fit this version. Saved in backups\$(Split-Path $mine -Leaf)."
+            } else { Warn "Your edits to $files don't fit this version. They are in git's stash of this folder." }
         }
     }
     $switched = $fromCommit -and ($targetCommit -ne $fromCommit)
@@ -745,7 +836,17 @@ if ($AfterSwitch -and $switched) {
 
 # ---- ps3recomp: this version's base commit plus this version's patch -----------------------------------
 $newBase = Read-Base $baseFile
-if (-not (Test-Path (Join-Path $rc ".git"))) {
+$samePatch = (Test-Path $oldPatch) -and (Test-Path $patch) -and
+             ((Get-FileHash $oldPatch).Hash -eq (Get-FileHash $patch).Hash) -and ($oldBase -eq $newBase)
+# Its files without git's folder (a copy, as above).
+$rcLost = -not (Test-Path (Join-Path $rc ".git")) -and [bool](Get-ChildItem -LiteralPath $rc -Force -ErrorAction SilentlyContinue | Select-Object -First 1)
+$rcAsIs = $rcLost -and $Here -and $samePatch   # nothing to do to them now, so nothing to fetch
+if ($rcLost -and -not $rcAsIs) {
+    # The patch they carry is .gt5\applied.patch, taken out below as ever.
+    $why = Restore-GitData $rc "https://github.com/sp00nznet/ps3recomp.git" @($oldBase, $newBase)
+    if ($why) { if ($fetchDamaged) { Fail "ps3recomp: $damagedText" } else { Fail "couldn't reach GitHub for ps3recomp" } }
+}
+if (-not $rcAsIs -and -not (Test-Path (Join-Path $rc ".git"))) {
     # No line-ending conversion: the patch matches the files as stored upstream.
     # A Git whose own certificate file is damaged or missing ("error adding trust anchors from file", #46)
     # still reaches GitHub through Windows' certificate store. The installer then sets http.sslBackend in this
@@ -761,9 +862,7 @@ if (-not (Test-Path (Join-Path $rc ".git"))) {
     }
     if ($cc -ne 0) { if ($fetchDamaged) { Fail "ps3recomp: $damagedText" } else { Fail "couldn't clone ps3recomp" } }
 }
-$same = (Test-Path $oldPatch) -and (Test-Path $patch) -and
-        ((Get-FileHash $oldPatch).Hash -eq (Get-FileHash $patch).Hash) -and ($oldBase -eq $newBase) -and
-        ((git -C $rc rev-parse HEAD) -eq $newBase)
+$same = $samePatch -and ($rcAsIs -or ((git -C $rc rev-parse HEAD) -eq $newBase))
 if ($same) {
     Write-Host "ps3recomp: this version's patch is already in place"
 } else {
@@ -809,9 +908,19 @@ if ($same) {
         Warn "Your edits to ps3recomp are saved in backups\$(Split-Path $own -Leaf)."
     }
     # 2. The ps3recomp commit this version's patch was made against.
+    # All of it, not only the commit itself: a download that broke off can leave the commit without its files, and an
+    # update that found the commit then never fetched the rest. (allow-promisor: a clone made without its files on
+    # purpose, --filter, gets them all at once from the checkout below instead of one by one here.)
     git -C $rc cat-file -e "$newBase^{commit}" 2>$null
-    if ($LASTEXITCODE -ne 0) {
-        if ((Invoke-Fetch @("-C", $rc, "fetch", "--quiet", "origin", $newBase)) -ne 0 -and $fetchDamaged) { Fail "ps3recomp: $damagedText" }
+    $allThere = $LASTEXITCODE -eq 0
+    if ($allThere) {
+        git -C $rc rev-list --objects --quiet --missing=allow-promisor $newBase --not HEAD 2>$null
+        $allThere = $LASTEXITCODE -eq 0
+    }
+    if (-not $allThere) {
+        if ((Invoke-Fetch @("-C", $rc, "fetch", "--quiet", "origin", $newBase)) -ne 0) {
+            if ($fetchDamaged) { Fail "ps3recomp: $damagedText" } else { Fail "couldn't reach GitHub for ps3recomp $newBase" }
+        }
     }
     git -C $rc checkout --quiet --force $newBase
     if ($LASTEXITCODE -ne 0) { Fail "couldn't check out ps3recomp $newBase" }
@@ -838,6 +947,7 @@ if ($same) {
     Write-Host "ps3recomp: patched for $label"
 }
 Set-Content -Path (Join-Path $state "version.txt") -Value (Describe) -Encoding ascii
+Show-GitFolders
 if (Test-Path $py) {
     # The versions the tools are tested with, as setup.ps1 pins them (nothing is fetched when they are in place).
     $pins = @("capstone==5.0.9", "construct==2.10.70", "pycryptodome==4.2.0", "tabulate==0.10.0", "tqdm==4.70.1")
@@ -906,6 +1016,8 @@ if ($relift) {
     $keepTimes = Test-Path -LiteralPath "scripts\keep_times.py"
     if ($keepTimes) { & $py "scripts\keep_times.py" save }
     if ((Invoke-VersionChange "Keep") -ne 0) { Pop-Location; $null = Invoke-VersionChange "Back"; Fail "the game's files are in use (is the game running?)" }
+    # No record while it runs: one that is stopped half-way must not count as done, whichever version comes next.
+    Remove-Item -LiteralPath "analysis\lift_stamp.txt" -Force -ErrorAction SilentlyContinue
     & powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\relift.ps1"
     if ($LASTEXITCODE -ne 0) {
         # A step that stops inside Python itself: the processors are checked again with one of the lift's

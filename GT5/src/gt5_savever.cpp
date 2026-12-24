@@ -104,14 +104,11 @@ void check()
     if (has(db, len, "t_academy_event")) what += ", t_academy_event";
     fprintf(stderr, "[save] the save the game loads (savedata\\%s\\GT5.0) is from a later version of the game than this one, %s: "
                     "its database has tables 1.00 does not have (%s). 1.00 shows its progress, but GT Mode may stop taking "
-                    "input. Bring the game to the version the save is from (RPCS3's game list shows it): launcher, Help > "
-                    "Game version and DLC. The save is not changed by this check.\n",
+                    "input. Bring the game to the version the save is from (RPCS3's game list shows it): launcher, ? > "
+                    "Game version. The save is not changed by this check.\n",
             dir.c_str(), gt5_find_release_name(), what.c_str());
     gt5_menu_notice(kNoticeHud,
-                    "This save is from a later version of GT5 than 1.00, the version here: GT Mode may not respond. "
-                    "Update the game in the launcher: Help > Game version and DLC.",
-                    "此存档来自比 1.00 更新的 GT5 版本（这里是 1.00）：GT 模式可能无法操作。"
-                    "请在启动器中更新游戏：帮助 > 游戏版本和 DLC。",
+                    "This save needs a game update.", "此存档需要游戏更新。",
                     30000);
 }
 

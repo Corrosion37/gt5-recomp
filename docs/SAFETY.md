@@ -53,8 +53,8 @@ What is fetched when:
 - **At install**: the port's code, Git (only without one), Python and its packages, the compiler tools (only without
   Visual Studio; you accept Microsoft's licence first), FFmpeg, the Vulkan parts, AMD FSR, and NVIDIA DLSS on a PC
   with an NVIDIA RTX card (its licence is named by the **Install** button). Updates fetch only what changed.
-- **Only when you ask for it**: game updates (launcher > Help > **Game version**), the GT5 Master Mod (launcher >
-  Help > **GT5 Master Mod**), Real-ESRGAN (the HD pack maker), RPCS3's patch list (Mods page).
+- **Only when you ask for it**: game updates (launcher > ? > **Game version**), the GT5 Master Mod (launcher >
+  Mods > **Browse**), Real-ESRGAN (the HD pack maker), RPCS3's patches (Mods > **Browse**).
 
 <!-- downloads table: made by GT5/scripts/downloads_table.py --write; do not edit by hand -->
 
@@ -99,16 +99,16 @@ Not pinned by a checksum, because they change by design:
 
 ## What the launcher and the game contact
 
-- **GitHub** (`api.github.com`, `raw.githubusercontent.com`): the list of releases for the **Updates** page, the
+- **GitHub** (`api.github.com`, `raw.githubusercontent.com`): the list of releases, the
   update channels and the list of mods. Nothing about you is sent beyond what any web request carries.
 - **Only when you use them**: online parties (a small lobby run for this project on Cloudflare), shared ghost laps
   and car codes (the same), posting a lap to the Workshop Discord, Discord Rich Presence (your own Discord app on
-  your own PC). What each of these sends is in [LAN play, online parties and ghost laps](LAN.md); none of them sends
-  your name, files or anything about your PC.
+  your own PC). What each of these sends is in [LAN play, online parties and ghost laps](LAN.md): the player name you chose,
+  for one. None of them sends your Windows user name, your files or anything about your PC.
 - **The game itself** is told it has no internet connection, as a PS3 without one, so it takes its offline path and
   doesn't look for Sony's or Polyphony's servers (they are shut down anyway). LAN play and online parties talk only
   to the PCs in your race.
-- **Log reports**: launcher > Help > **Save report** makes a `.zip` on your desktop. Your Windows user
+- **Log reports**: launcher > ? > **Save report** makes a `.zip` on your desktop. Your Windows user
   name, PC name and folders are taken out of it first. It is never sent by itself: you choose where to post it.
 
 <a id="antivirus"></a>
@@ -122,7 +122,7 @@ Not pinned by a checksum, because they change by design:
   to a scanner, like what harmful scripts do. One player's antivirus has flagged it. The file is the same plain
   text you can read in this repository.
 - **An antivirus may stop the build or the game**, because `gt5.exe` is built on your PC: no other PC has that exact
-  file, so the antivirus has never seen it. The installer then says that the antivirus took a file away. Allow the
+  file, so the antivirus has never seen it. The installer then says that the antivirus blocked a file. Allow the
   install folder in your antivirus (not the whole drive), then press **Try again**. Don't turn your antivirus off.
 - **Windows' ransomware protection** (Controlled folder access) blocks unknown programs from Documents, Pictures,
   Desktop and the like, so the installer asks for a folder outside those, such as `C:\Games\GT5-PC`.

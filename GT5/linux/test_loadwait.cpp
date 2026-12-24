@@ -28,6 +28,7 @@
 #include "gt5_find.h"
 #include "ppu_context.h"
 
+void gt5_busy_load(void) {}
 typedef void (*Fn)(ppu_context*);
 struct Entry { uint64_t addr; Fn func; const char* name; };
 
@@ -62,6 +63,7 @@ long long gt5_race_view_age_ms(void) { return s_view; }
 int gt5_loadwait_test_find(uint32_t*, uint32_t*, uint32_t*, int*);
 int gt5_loadwait_test_known(uint32_t*, uint32_t*, uint32_t*, int*);
 void gt5_loadwait_pass(int held);
+int gt5_logos_found(void);
 }
 
 static uint32_t be(const unsigned char* p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
@@ -395,6 +397,24 @@ static void pages(const uint32_t* nat, bool long_one)
 
     on("GT5_PAGE_SPEED", 1); r = change(N1, T1, AOUT, AIN, 5);
     WANT("GT5_PAGE_SPEED=1: nothing of it", about(r.out, 30) && about(r.in, 24) && !r.fast_out && !r.fast_gap && !r.fast_in && calm());
+    // The fade-out before a race: 2 s of its own. Half a second as ever (15 frames), the rest four times as fast again.
+    actor(AOUT, L->vt_fade, 2.0f);
+    r = change(N1, T1, AOUT, AIN, 5);
+    WANT("... nor of a long fade-out", about(r.out, 120) && calm());
+    defaults(); r = change(N1, T1, AOUT, AIN, 5);
+    printf("  a fade-out of 120 frames: %d\n", r.out);
+    WANT("a long fade-out: the rest of it faster", about(r.out, 27) && about(r.in, 12) && calm() && s_anim[AOUT].saw_max < 8.1f / 60.0f);
+    r = change(N1, T1, AOUT, AIN, 5);
+    WANT("... each time anew", about(r.out, 27) && calm());
+    s_view = 16; r = change(N1, T1, AOUT, AIN, 5);
+    WANT("... with a race on the screen: its own pace, and the line says so", about(r.out, 120) && count("its own pace: a race on the screen") >= 1);
+    defaults();
+    lines = count("the longest sleep 0.30 s");
+    r = change(N1, T1, AOUT, AIN, 5, [](int i) { if (i == 2) g_sys_usleep_len(300000); });
+    WANT("a sleep between the pages is in the line", count("the longest sleep 0.30 s") == lines + 1);
+    r = change(N1, T1, AOUT, AIN, 5);
+    WANT("... only there", count("the longest sleep 0.30 s") == lines + 1);
+    actor(AOUT, L->vt_fade, 0.5f);
     defaults(); on("GT5_PAGE_SPEED", 3); r = change(N1, T1, AOUT, AIN, 5);
     WANT("GT5_PAGE_SPEED=3", about(r.out, 10) && about(r.in, 8) && calm());
     defaults(); on("GT5_FAST_LOAD", 1); r = change(N1, T1, AOUT, AIN, 5);
@@ -588,6 +608,7 @@ static void logic(const uint32_t* nat, const uint32_t* logo)
         WANT("the logos end", mode == 5 ? t > 7.0f : t <= ready + 0.35f);
         WANT("no jump in brightness", jump < 0.2f);
     }
+    WANT("the menu shows the row for them (GT5_LOGOS)", gt5_logos_found() == 1);
     s_set.clear(); g_gt5_settings_gen = g_gt5_settings_gen + 1;
 }
 
@@ -637,7 +658,8 @@ static void waits(const uint32_t* nat)
     WANT("... and one that is: the wait is meant", page(TRACK, 0.5f, 0) == 30);
     WANT("a view: a tenth of a second more", page(VIEW, 1.0f, 10) == 16 && page(VIEW, 1.0f, 58) == 60 && page(VIEW, 1.0f, -1) == 60);
     WANT("the car's picture for the garage: as it is", page(VIEW, 0.3f, 2) == 18);
-    WANT("the licence test's stage: as it is", page(STAGE, 3.0f, 100) == 180 && page(STAGE, 3.0f, 0) == 180);
+    const bool old = gt5_find_release() == GT5_REL_EU100 || gt5_find_release() == GT5_REL_AS100;     // its script is known
+    WANT("the licence test's stage", page(STAGE, 3.0f, 100) == (old ? 6 : 180) && page(STAGE, 3.0f, 0) == 180);
     WANT("a page's other waits", page(-1, 0.5f, 0) == 30 && page(CARS, 0.5f, 100) == 30 && page(SESSION, 2.0f, 100) == 120 && page(EXIT, 1.0f, 0) == 60);
     const std::string t = said();
     WANT("a line says what was saved", count("fixed wait of 1.0 s after checkIn took 0.02 s") == 1);

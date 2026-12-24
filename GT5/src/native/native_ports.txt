@@ -13,7 +13,8 @@
 #   loop <file>                               its hook is inside a loop: the image is lifted so that nothing goes around it
 #   like <file> <other file>                  a source for an image of its own, which natives.txt does not name: used where
 #                                             the other one is (its functions must be there by the same rules)
-#   job wws <SHA-1 of the image, places left out> <load address> <entry>   generated as a whole by wgen_gen.py
+#   job wws <SHA-1 of the image, places left out> <load address> <entry> [sgen]   generated as a whole by wgen_gen.py
+#                                             (sgen: by sgen_gen.py)
 #
 # The sound mixer (2.11, 2.17: jCB9BD024)
 source native_mixer.c jD58063CD fast-float
@@ -99,3 +100,6 @@ like native_trees_2xx.c native_trees.c
 # Whole jobs as generated code. w017A5980 is 2.01's, 2.11's and 2.17's w0163C080, w01770680 their w01606C00.
 job wws 082fe833cee091ffff61a0cc0aa65918efbb3c5d 4000 4030
 job wws 42e49abbeb44b8ed895e030e5177765ac43f0d63 4000 4030
+# The model drawing job (1.00's w01695680): 2.01's w0180E400, 2.11's and 2.17's w01599C80.
+job wws 440a0571e43a99c9fc4df4542a05a1671fc510cd 4000 4030 sgen
+job wws 43929f6125f02297d44f2d8da9874da54bfb05c3 4000 4030 sgen

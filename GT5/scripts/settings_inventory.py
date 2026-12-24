@@ -5,13 +5,13 @@ where the code reads it and where a player can see it.
 Reads only. Standard library only. For every switch it records:
   - where it is read (file:line, the call, how the value is parsed, the default in code: a guess from the
     call and the lines after it, marked "heuristic"), and where it is written (setenv, the settings registry);
-  - the launcher (share_docs/launcher/GT5Launcher.cs): page, row kind, values, the default the launcher writes,
+  - the launcher (its rows are config/settings.toml's, its code share_docs/launcher/app/*.cs): page, row kind, values, the default the launcher writes,
     whether it is in Settings.Defaults (the keys it writes to settings.bat), greyed on Vulkan, hidden while idle;
   - the in-game F1 menu: the runtime's registry (runtime/settings/gt5_settings_table.h) and the rows the menu
     adds itself (GT5/src/menu/gt5_menu_ui.cpp): page, live or next start, shown as a row or not, the renderer
     calls that enable or hide it;
   - README (share_docs/README.md and its pages, share_docs/docs/*.md): table rows and other mentions;
-  - play.bat (C:/Games/GT5/play.bat is the one players get; GT5/play.bat in this tree is an old copy) and play.sh;
+  - play.bat (share_docs/GT5/play.bat is the one players get; GT5/play.bat is an old copy) and play.sh;
   - which renderer reads it (by the file it is read in: DirectX 12 files, Vulkan files, or code both use);
   - for every launcher and menu text of it: the five translations (GT5/lang/<code>.txt) and Chinese.
 
@@ -38,7 +38,7 @@ NOT_SWITCHES = {"LD_LIBRARY_PATH", "LD_PRELOAD", "PS3_GAME", "PS3_UPDATE", "GIT_
                 "GCM_INTERACTIVE"}
 # F1 rows that act at once and are never saved: a row's key, not a switch.
 ACTION_ROWS = {"GT5_FREECAM", "GT5_HUD_HIDDEN"}
-LANGS = ["es", "pt-br", "fr", "it", "de"]
+LANGS = ["es", "pt-br", "fr", "it", "de", "ru"]
 
 # Functions whose first argument is a switch's name and that read it.
 READERS = {
@@ -241,14 +241,12 @@ CODE_EXT = (".c", ".cc", ".cpp", ".h", ".hpp", ".inc")
 # rsx_texpack.c (texture dumps and packs) is both renderers' since the mods overhaul: "common".
 DX12_FILES = {"rsx_live_draw.c", "rsx_live_draw_config.c", "rsx_d3d12_backend.c", "rsx_upscale.c",
               "rsx_framegen.c", "rsx_smaa_none.c", "rsx_vertex_compact.c", "rsx_standin.c", "rsx_shader_prep.inc",
-              "rsx_shader_found.inc", "rsx_standin_d3d12.inc", "gt5_smaa.cpp"}
+              "rsx_shader_found.inc", "rsx_standin_d3d12.inc", "rsx_draw_keep.inc", "rsx_draw_scene.inc", "gt5_smaa.cpp"}
 VK_FILES = {"rsx_vulkan_backend.c", "rsx_vulkan_win32.c", "rsx_draw_engine.c", "rsx_shader_spirv.cpp", "gt5_menu_vk.cpp",
             "gt5_menu_vk_stub.c"}
 OTHER_BACKEND = {"rsx_metal_backend.m", "rsx_shader_msl.cpp"}
 # Switches a file both renderers use reads, but whose effect only one renderer draws (said in the code next to them).
 RENDERER_FACTS = {
-    "GT5_LOOK": "dx12 only", "GT5_LOOK_COLOUR": "dx12 only", "GT5_LOOK_CONTRAST": "dx12 only",
-    "GT5_LOOK_BRIGHT": "dx12 only", "GT5_LOOK_WARM": "dx12 only", "GT5_LOOK_PIXELS": "dx12 only",
     # Vulkan reads it only as "frame generation on" (2 or more); the 3x and 4x are DirectX 12's
     "LD_FRAMEGEN_MULT": "dx12 only",
 }
@@ -367,179 +365,30 @@ def new_key():
 
 # ---- the launcher -----------------------------------------------------------------------------------------------
 
-def launcher_texts(toks):
-    """class T's table: key -> (English, Chinese)."""
-    out = {}
-    a = next(i for i, t in enumerate(toks) if t.k == "W" and t.v == "Dictionary" and toks[i - 1].v == "readonly")
-    i = a
-    while i < len(toks) - 4:
-        t = toks[i]
-        if t.k == "W" and t.v == "Get" and toks[i - 1].v == "string" and toks[i - 2].v == "static":
-            break
-        if t == ("P", "{") and toks[i + 1].k == "S" and toks[i + 2] == ("P", ",") and toks[i + 3] == ("W", "new"):
-            j = i + 4
-            while toks[j] != ("P", "{"):
-                j += 1
-            elems, nxt = group(toks, j)
-            vals = [strval(e) for e in elems]
-            out[toks[i + 1].v] = (vals[0] or "", vals[1] if len(vals) > 1 and vals[1] else "", toks[i + 1].line)
-            i = nxt
+def scan_launcher(folder, keys, tag_root):
+    """The rows are the ones in settings.toml (settings_gen.py writes the launcher's table from it); the code is read for
+    every other use of a switch and for the launcher's own environment."""
+    import settings_gen as gen
+    reg = gen.load()
+    for s in gen.rows(reg, False):
+        row = {"page": s["place"], "kind": s["kind"], "label": s["name"]}
+        for key in {s["key"]} if s["key"] else {x.split("=")[0] for v in s["values"] for x in v["sets"]}:
+            k = keys.setdefault(key, new_key())
+            k["launcher"].setdefault("rows", []).append(row)
+            if "!vulkan" in s["when"].split() or "dx12" in s["when"].split():
+                k["launcher"]["greyed_on_vulkan"] = True        # (it isn't shown there)
+    for f in sorted(os.listdir(folder)):
+        if not f.endswith(".cs") or f in ("SettingsTable.cs", "Texts.cs", "Old.Text.cs"):
             continue
-        i += 1
-    return out
-
-
-def launcher_defaults(toks):
-    out = {}
-    i = next(i for i, t in enumerate(toks) if t.k == "W" and t.v == "Defaults" and toks[i + 1] == ("P", "="))
-    depth = 0
-    while i < len(toks):
-        t = toks[i]
-        if t == ("P", "{"):
-            depth += 1
-        elif t == ("P", "}"):
-            depth -= 1
-            if depth == 0:
-                break
-        if t == ("W", "new") and toks[i + 1] == ("P", "[") and toks[i + 3] == ("P", "{") and toks[i + 4].k == "S":
-            out[toks[i + 4].v] = (toks[i + 6].v if toks[i + 6].k == "S" else "", toks[i + 4].line)
-        i += 1
-    return out
-
-
-METHOD = re.compile(r"^        (?:(?:public|static|internal|private|override|protected)\s+)*[\w<>\[\],]+\s+(\w+)\s*\([^;{}]*\)\s*$")
-
-
-def launcher_methods(src):
-    """(start line, method name) of LauncherForm's members (8-space indent)."""
-    out = []
-    for n, line in enumerate(src.split("\n"), 1):
-        m = METHOD.match(line)
-        if m and m.group(1) not in ("if", "while", "for", "foreach", "switch", "using", "catch", "lock"):
-            out.append((n, m.group(1)))
-    return out
-
-
-def method_at(methods, line):
-    name = None
-    for n, m in methods:
-        if n > line:
-            break
-        name = m
-    return name
-
-
-def choices_in(toks, texts, a, b):
-    """Every new Choice(value, label) between token a and b: (value, label text, label key or None)."""
-    out = []
-    i = a
-    while i < b:
-        if toks[i] == ("W", "new") and toks[i + 1] == ("W", "Choice") and toks[i + 2] == ("P", "("):
-            elems, nxt = group(toks, i + 2)
-            v = strval(elems[0]) if elems else None
-            lab_e = elems[1] if len(elems) > 1 else []
-            lk, lab, zh = None, strval(lab_e), None
-            if len(lab_e) >= 4 and lab_e[0].v == "T.Get" and lab_e[2].k == "S":
-                lk = lab_e[2].v
-                lab, zh = texts.get(lk, (lk, "", 0))[:2]
-                if len(lab_e) > 4:
-                    lab = lab + " " + " ".join(t.v for t in lab_e[4:])
-            c = {"value": v if v is not None else "", "label": lab, "label_key": lk}
-            if lk:
-                c["label_zh"] = zh
-            out.append(c)
-            i = nxt
-            continue
-        i += 1
-    return out
-
-
-def launcher_rows(src, toks, texts):
-    methods = launcher_methods(src)
-    starts = {}
-    for i, t in enumerate(toks):
-        if t.k == "W" and i + 1 < len(toks) and toks[i + 1] == ("P", "(") and i > 0 and toks[i - 1].k == "W":
-            starts.setdefault(t.v, []).append(i)
-    # page of a method: Build<X>Page, or the page whose builder calls it
-    page_of = {}
-    for n, m in methods:
-        mm = re.match(r"Build(\w+)Page$", m)
-        if mm:
-            page_of[m] = mm.group(1)
-    for n, m in methods:
-        if m in page_of:
-            continue
-        for caller_line in [t.line for t in toks if t.k == "W" and t.v == m]:
-            c = method_at(methods, caller_line)
-            if c in page_of and c != m:
-                page_of[m] = page_of[c]; break
-    rows = []
-    for i, t in enumerate(toks):
-        if t.k != "W" or t.v not in ("AddCombo", "AddCheck", "AddNumber", "AddText", "AddComboRow"):
-            continue
-        if toks[i + 1] != ("P", "(") or toks[i + 2] != ("W", "p") or toks[i - 1].k == "W":
-            continue
-        elems, nxt = group(toks, i + 1)
-        if len(elems) < 5:
-            continue
-        key = strval(elems[3])
-        if not key or not KEY_RE.match(key):
-            continue
-        meth = method_at(methods, t.line)
-        lab_k, help_k = strval(elems[1]), strval(elems[2])
-        row = {"line": t.line, "kind": {"AddCombo": "list", "AddComboRow": "list", "AddCheck": "tick box", "AddNumber": "number", "AddText": "text"}[t.v],
-               "page": page_of.get(meth, meth), "method": meth, "label_key": lab_k, "help_key": help_k,
-               "label": texts.get(lab_k, (lab_k, "", 0))[0] if lab_k else None,
-               "label_zh": texts.get(lab_k, ("", "", 0))[1] if lab_k else None,
-               "help": texts.get(help_k, (help_k, "", 0))[0] if help_k else None,
-               "help_zh": texts.get(help_k, ("", "", 0))[1] if help_k else None}
-        if t.v in ("AddCombo", "AddComboRow"):
-            ce = elems[4]
-            cs = choices_in(toks, texts, i, nxt)
-            if not cs:
-                # a list made elsewhere: a method Choice[] X(), or a local list or lambda X in the page's method
-                name = ce[0].v.split(".")[0] if ce else ""
-                row["choices_from"] = " ".join(x.v for x in ce)
-                row["computed"] = True
-                lines = src.split("\n")
-                span = None
-                for n0, m in methods:
-                    if m == name:
-                        nxt_m = next((n1 for n1, _ in methods if n1 > n0), len(lines))
-                        span = set(range(n0, nxt_m))
-                if span is None and name and meth:
-                    m_start = max(n0 for n0, m in methods if m == meth and n0 <= t.line)
-                    span, open_ = set(), False
-                    for ln in range(m_start, t.line):
-                        L = lines[ln - 1]
-                        if re.search(r"\b%s\b" % re.escape(name), L) and ("Choice" in L or "delegate" in L):
-                            span.add(ln); open_ = "delegate" in L or L.rstrip().endswith("{")
-                        elif open_:
-                            span.add(ln)
-                            if L.strip().startswith("}"):
-                                open_ = False
-                if span:
-                    j = 0
-                    while j < len(toks):
-                        x = toks[j]
-                        if x.line in span and x == ("W", "new") and toks[j + 1] == ("W", "Choice") and toks[j + 2] == ("P", "("):
-                            _, e = group(toks, j + 2)
-                            cs.extend(choices_in(toks, texts, j, e))
-                            j = e
-                            continue
-                        j += 1
-            row["choices"] = cs
-        elif t.v == "AddCheck":
-            row["on_value"] = strval(elems[4])
-        elif t.v == "AddNumber":
-            row.update({"min": num(elems[4]), "max": num(elems[5]), "step": num(elems[6]), "default": num(elems[7]),
-                        "decimals": num(elems[8]), "unit": strval(elems[9])})
-        elif t.v == "AddText":
-            row["max_chars"] = num(elems[4])
-            if len(elems) > 6 and strval(elems[6]):
-                row["row_key"] = strval(elems[6])
-        rows.append((key, row))
-    return rows
+        path = os.path.join(folder, f)
+        for n, line in enumerate(strip_comments(read(path)).split("\n"), 1):
+            for m in re.finditer(r'\b(S\.Get|S\.Set|IsOn\(S\.Get|Environment\.GetEnvironmentVariable)\(\s*"([A-Z][A-Z0-9_]*[A-Z0-9])"', line):
+                k = keys.setdefault(m.group(2), new_key())
+                if m.group(1).startswith("Environment"):
+                    k["reads"].append({"at": "%s:%d" % (rel(path, tag_root, "dev"), n), "call": "Environment.GetEnvironmentVariable",
+                                       "parse": "text", "renderer": "launcher", "role": "consumer"})
+                else:
+                    k["launcher"].setdefault("uses", []).append("%s:%d %s" % (f, n, m.group(1)))
 
 
 def string_array(src, name):
@@ -547,49 +396,10 @@ def string_array(src, name):
     return re.findall(r'"([^"]*)"', m.group(1)) if m else []
 
 
-def method_cases(src, name):
-    m = re.search(r"\b%s\(string key\)\s*\{(.*?)\n        \}" % re.escape(name), src, re.S)
-    return set(re.findall(r'case "([A-Z][A-Z0-9_]*)"', m.group(1))) if m else set()
-
-
-def scan_launcher(path, keys, tag_root):
-    src = read(path)
-    toks = tokens(src, False)
-    texts = launcher_texts(toks)
-    defaults = launcher_defaults(toks)
-    rows = launcher_rows(src, toks, texts)
-    vk_lacks = set(string_array(src, "VulkanLacks"))
-    idle = method_cases(src, "RowIdle")
-    for key, (d, line) in defaults.items():
-        k = keys.setdefault(key, new_key())
-        k["launcher"]["in_key_list"] = True
-        k["launcher"]["default"] = d
-        k["launcher"]["key_list_line"] = line
-    for key, row in rows:
-        k = keys.setdefault(key, new_key())
-        k["launcher"].setdefault("rows", []).append(row)
-    for key in vk_lacks:
-        keys.setdefault(key, new_key())["launcher"]["greyed_on_vulkan"] = True
-    for key in idle:
-        if KEY_RE.match(key):
-            keys.setdefault(key, new_key())["launcher"]["hidden_while_idle"] = True
-    # every other use: S.Get / S.Set / S.V..., and the launcher's own environment reads
-    lines = strip_comments(src).split("\n")
-    for n, line in enumerate(lines, 1):
-        for m in re.finditer(r'\b(S\.Get|S\.Set|S\.V\.Remove|S\.V\.ContainsKey|SetChoice|Environment\.GetEnvironmentVariable|IsOn\(S\.Get)\(\s*"([A-Z][A-Z0-9_]*[A-Z0-9])"', line):
-            k = keys.setdefault(m.group(2), new_key())
-            if m.group(1).startswith("Environment"):
-                k["reads"].append({"at": "%s:%d" % (rel(path, tag_root, "dev"), n), "call": "Environment.GetEnvironmentVariable",
-                                   "parse": "text", "renderer": "launcher", "role": "consumer"})
-            else:
-                k["launcher"].setdefault("uses", []).append("%d %s" % (n, m.group(1)))
-    return texts, defaults, rows, vk_lacks
-
-
 # ---- the in-game menu -----------------------------------------------------------------------------------------
 
-FIELDS = ["key", "type", "apply", "page", "flags", "def", "label_en", "label_zh", "help_en", "help_zh", "on_value",
-          "off_value", "num_min", "num_max", "num_step", "num_def", "unit", "choices", "n_choices"]
+FIELDS = ["key", "type", "apply", "flags", "def", "on_value", "off_value", "num_min", "num_max", "num_step", "num_def",
+          "choices", "n_choices"]
 MACROS = {"LIVE": "GT5_APPLY_LIVE", "NEXT": "GT5_APPLY_RESTART", "L": "GT5_SF_LAUNCHER"}
 
 
@@ -605,8 +415,7 @@ def menu_choice_arrays(toks):
             for e in elems:
                 if e and e[0] == ("P", "{"):
                     sub, _ = group(e, 0)
-                    cs.append({"value": strval(sub[0]) or "", "label": strval(sub[1]), "label_zh": strval(sub[2]),
-                               "unavailable": "GT5_CF_UNAVAILABLE" in " ".join(x.v for x in sub[3]) if len(sub) > 3 else False})
+                    cs.append({"value": strval(sub[0]) or "", "unavailable": "GT5_CF_UNAVAILABLE" in " ".join(x.v for x in sub[1])})
             out[toks[i + 1].v] = cs
     return out
 
@@ -620,22 +429,16 @@ def menu_defs(path, root, tag):
         if toks[i].k == "S" and toks[i + 1] == ("P", ",") and toks[i + 2].k == "W" and toks[i + 2].v.startswith("GT5_SET_") \
                 and toks[i - 1] == ("P", "{"):
             elems, _ = group(toks, i - 1)
-            if len(elems) < 19:
+            if len(elems) < len(FIELDS):
                 continue
             d = {}
             for f, e in zip(FIELDS, elems):
                 if f in ("num_min", "num_max", "num_step", "num_def"):
                     d[f] = num(e)
-                elif f in ("type", "apply", "page", "flags", "choices", "n_choices"):
+                elif f in ("type", "apply", "flags", "choices", "n_choices"):
                     d[f] = " ".join(MACROS.get(x.v, x.v) for x in e)
                 else:
                     d[f] = strval(e)
-            # the variable the row is in (k_world_rows ...): to find where the menu shows it
-            j = i - 1
-            while j > 0 and not (toks[j] == ("P", "=") and toks[j - 1].k in ("W", "P")):
-                j -= 1
-            var = toks[j - 1].v if toks[j - 1].k == "W" else toks[j - 3].v
-            d["var"] = var if var != "k_defs" else "k_defs"
             d["at"] = "%s:%d" % (rel(path, root, tag), toks[i].line)
             d["choice_list"] = arrays.get(d["choices"], []) if d["choices"] not in ("NULL", "") else []
             out.append(d)
@@ -643,48 +446,30 @@ def menu_defs(path, root, tag):
 
 
 def scan_menu(rt_root, dev_root, keys):
+    """The registry's table (made from GT5/config/settings.toml, whose names and places the rows get)."""
+    import settings_gen as gen
     table = os.path.join(rt_root, "runtime", "settings", "gt5_settings_table.h")
-    ui = os.path.join(dev_root, "GT5", "src", "menu", "gt5_menu_ui.cpp")
-    defs = []
-    if os.path.exists(table):
-        defs += [dict(d, source="registry") for d in menu_defs(table, rt_root, "runtime")]
-    if os.path.exists(ui):
-        defs += [dict(d, source="menu") for d in menu_defs(ui, dev_root, "dev")]
-    ui_src = read(ui) if os.path.exists(ui) else ""
-    page_src = strip_comments(ui_src[ui_src.find("void settings_page"):])
-    page_lines = page_src.split("\n")
-
-    def shown_when(var):
-        """The condition on the settings_page line that draws a hand-written array (the line itself, or an if on
-        the line before it)."""
-        for i, line in enumerate(page_lines):
-            if re.search(r"\b%s\b" % re.escape(var), line):
-                cond = line.strip()
-                if not cond.startswith("if") and i and page_lines[i - 1].strip().startswith("if"):
-                    cond = page_lines[i - 1].strip() + " " + cond
-                return re.sub(r"\s+", " ", cond)[:200]
-        return ""
+    defs = menu_defs(table, rt_root, "runtime") if os.path.exists(table) else []
+    listed = {}
+    for r in gen.load()["setting"]:
+        for key in [r.get("key", "")] + [x.split("=")[0] for v in r.get("values", []) for x in v["sets"]]:
+            if key and (key not in listed or listed[key].get("place") == "none"):
+                listed[key] = r
     for d in defs:
         k = keys.setdefault(d["key"], new_key())
-        page = d["page"].replace("GT5_PAGE_", "").capitalize()
-        flags = d["flags"]
-        shown = page != "None" and "GT5_SF_NO_ROW" not in flags
-        if d["source"] == "menu" and d["var"] and not re.search(r"\b%s\b" % re.escape(d["var"]), ui_src[ui_src.find("void settings_page"):]):
-            shown = "elsewhere (" + d["var"] + ")"
-        row = {"at": d["at"], "source": d["source"], "page": page, "type": d["type"].replace("GT5_SET_", "").lower(),
-               "apply": "live" if "LIVE" in d["apply"] else "next start", "flags": flags, "default": d["def"],
-               "label": d["label_en"], "label_zh": d["label_zh"], "help": d["help_en"], "help_zh": d["help_zh"],
-               "row": shown, "var": d["var"]}
+        r = listed.get(d["key"], {})
+        place = r.get("place", "none")
+        row = {"at": d["at"], "source": "registry", "page": place.capitalize(), "type": d["type"].replace("GT5_SET_", "").lower(),
+               "apply": "live" if "LIVE" in d["apply"] else "next start", "flags": d["flags"], "default": d["def"],
+               "label": r.get("name", ""), "row": place != "none", "var": "k_defs"}
         if d["type"] == "GT5_SET_BOOL":
             row["on_value"] = d["on_value"]
         if d["type"] in ("GT5_SET_INT", "GT5_SET_FLOAT"):
-            row.update({"min": d["num_min"], "max": d["num_max"], "step": d["num_step"], "num_default": d["num_def"], "unit": d["unit"]})
+            row.update({"min": d["num_min"], "max": d["num_max"], "step": d["num_step"], "num_default": d["num_def"], "unit": r.get("unit", "")})
         if d["choice_list"]:
             row["choices"] = d["choice_list"]
-        if d["source"] == "menu" and d["var"]:
-            row["shown_when"] = shown_when(d["var"])
-            if "core_look_ok" in row["shown_when"]:
-                k["menu"]["hidden_on_vulkan"] = True      # the look pass exists on DirectX 12 only
+        if "dx12" in r.get("when", "").split():
+            k["menu"]["hidden_on_vulkan"] = True
         k["menu"].setdefault("rows", []).append(row)
     # renderers' calls about rows: hidden on Vulkan, enabled by DirectX 12 / Vulkan
     vk = os.path.join(rt_root, "libs", "video", "rsx_vulkan_backend.c")
@@ -814,12 +599,6 @@ def needs_translation(text):
 def check_translations(keys, langs):
     for key, k in keys.items():
         texts = []
-        for row in k["launcher"].get("rows", []):
-            texts += [("launcher", row.get("label"), row.get("label_zh")), ("launcher", row.get("help"), row.get("help_zh"))]
-            for c in row.get("choices", []):
-                # a literal label (not T.Get) is shown as it is in every language: nothing to translate
-                if c.get("label_key"):
-                    texts.append(("launcher", c.get("label"), c.get("label_zh")))
         for row in k["menu"].get("rows", []):
             if row["row"] is False:
                 continue
@@ -908,9 +687,8 @@ def write_md(keys, out, meta):
     w("- **renderers**: by the file that reads it: `dx12 only` (rsx_live_draw.c and the files only it uses), `vulkan only`")
     w("  (rsx_vulkan_backend.c, rsx_draw_engine.c), `both` (read in code both use, or in both), `none` (not read).")
     w("- **F1**: page, live / next start, `no row` (kept and saved but not shown), `vk-hidden` (the Vulkan menu hides it).")
-    w("- **launcher**: page and row kind, `grey-vk` (greyed while Vulkan is chosen), `K` = in Settings.Defaults (written")
-    w("  to settings.bat), the default it writes.")
-    w("- **tr**: launcher/F1 texts of the switch, and how many lack a translation (es, pt-br, fr, it, de / Chinese).")
+    w("- **launcher**: page and row kind, `grey-vk` (not shown while Vulkan is chosen).")
+    w("- **tr**: launcher/F1 texts of the switch, and how many lack a translation (es, pt-br, fr, it, de, ru / Chinese).")
     w("")
     w("## Player-facing switches (launcher or F1 menu)")
     w("")
@@ -930,8 +708,6 @@ def write_md(keys, out, meta):
         lt = "; ".join("%s %s" % (r["page"], r["kind"]) for r in lrows)
         if la.get("greyed_on_vulkan"):
             lt += " grey-vk"
-        if la.get("in_key_list"):
-            lt += " K" + ("=" + la["default"] if la.get("default") else "")
         mr = k["menu"].get("rows", [])
         mt = "; ".join("%s %s%s" % (r["page"], r["apply"], "" if r["row"] is True else (" no row" if r["row"] is False else " " + str(r["row"]))) for r in mr)
         if k["menu"].get("hidden_on_vulkan"):
@@ -1008,7 +784,8 @@ def main():
 def collect(runtime=None, playbat=None):
     """Every switch: {key: facts}, the README's wildcard rows, and where the facts came from."""
     rt = find_runtime(runtime)
-    playbat = playbat or (r"C:\Games\GT5\play.bat" if os.path.exists(r"C:\Games\GT5\play.bat") else os.path.join(DEV, "GT5", "play.bat"))
+    shipped = os.path.join(DEV, "share_docs", "GT5", "play.bat")
+    playbat = playbat or (shipped if os.path.exists(shipped) else os.path.join(DEV, "GT5", "play.bat"))
     keys = {}
     scan_code(code_files(rt, ["libs", "runtime", "include"]), rt, "runtime", keys)
     # the files GT5's build takes from the runtime's test folders (the game's main: runtime/ppu/tests/boot_main.cpp)
@@ -1024,7 +801,7 @@ def collect(runtime=None, playbat=None):
                     extra.append(cand)
     scan_code([os.path.join(rt, f) for f in extra if os.path.exists(os.path.join(rt, f))], rt, "runtime", keys)
     scan_code(code_files(DEV, [os.path.join("GT5", "src"), os.path.join("GT5", "linux")]), DEV, "dev", keys)
-    launcher = os.path.join(DEV, "share_docs", "launcher", "GT5Launcher.cs")
+    launcher = os.path.join(DEV, "share_docs", "launcher", "app")
     scan_launcher(launcher, keys, DEV)
     link = os.path.join(DEV, "share_docs", "launcher", "GT5Link.cs")
     if os.path.exists(link):

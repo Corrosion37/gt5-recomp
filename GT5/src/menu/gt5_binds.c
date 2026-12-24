@@ -1,7 +1,7 @@
 /*
  * gt5_binds.c - PS3_KEYS, PS3_WHEEL_BUTTONS and PS3_WHEEL_PEDALS as text (see gt5_binds.h).
  *
- * The keyboard half follows the launcher's KeyBinds class (GT5Launcher.cs) and the names
+ * The keyboard half follows the launcher's KeyBinds class (app/KeyBinds.cs) and the names
  * cellPad.c's kb_vk takes; the wheel half follows wheel_host_win.c's build_map. UTF-8.
  */
 #include <ctype.h>

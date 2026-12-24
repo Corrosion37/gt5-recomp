@@ -13,6 +13,7 @@
 //                    the curve is what drives: 24 points of u16 kgfm x 100 from +34 (byte +87 says how many are
 //                    used), at rpm / 100 in the bytes from +88 (power = torque x rpm / 716.2, which is what +28
 //                    holds). Some race cars have 0 at +28: their figure is taken from the curve and +28 stays 0.
+//                    A curve too strong for those 16 bits: see [bigcurve]. At most 65,535 PS, +28's own limit.
 //   torque  kgfm     ENGINE: +30 (x 100) the figure; scales the same curve (0 in some race cars, as above)
 //   rev_limit  rpm   ENGINE: +84 (/ 100), kept at or under +85 (the curve's last rpm); +112 (a second rpm, most
 //                    likely the shift point, the same as +84 in most cars) follows it down, and up where it was equal
@@ -68,6 +69,15 @@
 // added after the mods' (a mod that changes the same compound comes first), and applied only while gt5_grip_now()
 // says so (the race last entered is not a time or drift trial).
 //
+// [bigcurve] A point of the curve is 16 bits: at most 655.34 kgfm, about 5,900 PS at 6,500 rpm (65535 is the game's
+// "no value": the engine's set-up reads it as -0.01 kgfm, so a curve clamped there gave 0 PS and a car that doesn't
+// move). The set-up (Europe 1.00 0x0055EA40, 2.11 0x004BE604) is the only reader of the curve in the car's data
+// (24 points at +0xD8), and works in floats from there: point x 0.01 x the car's power ratio (+0x108, permille) x its
+// tuning parts x 9.8. So a stronger curve is written divided by one factor, which keeps its shape, and the set-up's
+// wrap (wrap:engine_setup) puts that factor on the power ratio while the set-up runs: the car drives with, and the
+// tuning screens show, the full numbers. The car's data is known by its curve's 24 points, wherever the game copied it.
+// Without the wrap in the build the curve is held to 655.34 kgfm at its strongest point, its shape kept.
+//
 // GT5_CARSTATS_LOG=1: every row the game reads, once ("[carstats] row CHASSIS len 68 id 0xB38: ..."), to work out
 // columns. Windows only for now (the database is read by gt5_volread.cpp).
 // GT5_CAR_LIST=1 [carlist]: the database is read with no mod on, only to write mods\car_codes.txt (each car's label
@@ -112,7 +122,7 @@ extern "C" int gt5_grip_now(void);
 // not matter.
 namespace {
 struct HookNote { const char* name; unsigned addr; int how; };
-HookNote g_hook_notes[64];
+HookNote g_hook_notes[256];
 int g_hook_n;
 }  // namespace
 
@@ -1013,6 +1023,117 @@ double one(const Change& c, uint32_t out, uint32_t off, Type t, double* was_out)
     return one_as(c, out, off, t, [&](double cur) { return apply_op(c, cur); }, was_out);
 }
 
+// ---- [bigcurve] engines stronger than the curve's 16 bits (the header says how) ---------------------------------------
+const double kPointMax = 65534;    // a point of the curve; 65535 is the game's "no value"
+const double kOverMax = 25;        // the car's own power ratio is at most 2,550 permille: both stay in +0x108's 16 bits
+struct EngineRow {                 // one engine row while the changes are applied to it
+    int over = 1000;               // the curve's points are the real ones divided by over / 1000
+    double torque = 0;             // the figure of +30 where it doesn't fit there, else 0
+};
+struct BigCurve { uint8_t points[48]; int over; };
+std::vector<BigCurve> g_big;                     // the curves written divided
+std::mutex g_big_mu;
+std::atomic<bool> g_big_any{false};
+std::mutex g_setup_mu;                           // held while a set-up runs with the raised power ratio
+struct Raised { uint32_t car = 0; int was = 0, now = 0; };
+thread_local Raised t_raised;
+
+bool setup_wrapped()
+{
+    static const bool in = gt5_ppu_hook_in_build("engine_setup", nullptr, nullptr) != 0;
+    return in;
+}
+
+int curve_points(uint32_t out) { const int n = vm_base[out + 87]; return n < 1 || n > 24 ? 24 : n; }
+
+// The curve times f, every point; where the strongest is too much for its 16 bits, all are written divided.
+void scale_curve(uint32_t out, double f, EngineRow* e)
+{
+    const int n = curve_points(out);
+    const double real = e->over / 1000.0;
+    double top = 0;
+    for (int i = 0; i < n; i++) {
+        const double v = get(out + 34 + 2 * i, U16);
+        if (v <= kPointMax) top = std::max(top, v * real * f);
+    }
+    const int over = top < kPointMax + 0.5 ? 1000 : (int)ceil(top / kPointMax * 1000.0);
+    for (int i = 0; i < 24; i++) {
+        const double v = get(out + 34 + 2 * i, U16);
+        if (v > kPointMax) continue;   // "no value" stays that
+        put(out + 34 + 2 * i, U16, std::min(kPointMax, v * real * f * 1000.0 / over));
+    }
+    e->over = over;
+}
+
+// The most f can be for this row: its strongest point, and the PS figure (+28) where the row has one.
+double most_f(uint32_t out, const EngineRow& e)
+{
+    double top = 0;
+    for (int i = 0, n = curve_points(out); i < n; i++) {
+        const double v = get(out + 34 + 2 * i, U16);
+        if (v <= kPointMax) top = std::max(top, v * e.over / 1000.0);
+    }
+    double f = top > 0 ? kPointMax * (setup_wrapped() ? kOverMax : 1.0) / top : 1e9;
+    const double ps = get(out + 28, U16);
+    if (ps > 0) f = std::min(f, 65535.0 / ps);
+    return f;
+}
+
+// The divided curve is remembered with its factor. Two engines whose points came out alike but not their factors: this
+// one is divided a little more, until its points are its own.
+void remember_curve(uint32_t out, EngineRow* e)
+{
+    std::lock_guard<std::mutex> lk(g_big_mu);
+    for (int tries = 0; tries < 200; tries++) {
+        const BigCurve* same = nullptr;
+        for (const BigCurve& b : g_big) if (memcmp(b.points, vm_base + out + 34, 48) == 0) { same = &b; break; }
+        if (same && same->over == e->over) return;
+        if (!same) {
+            BigCurve b;
+            memcpy(b.points, vm_base + out + 34, 48);
+            b.over = e->over;
+            g_big.push_back(b);
+            g_big_any.store(true, std::memory_order_release);
+            return;
+        }
+        const int over = e->over + 1 + e->over / 1000;
+        for (int i = 0; i < 24; i++) {
+            const double v = get(out + 34 + 2 * i, U16);
+            if (v <= kPointMax) put(out + 34 + 2 * i, U16, v * e->over / over);
+        }
+        e->over = over;
+    }
+}
+
+// The factor of a car's data (its curve at +0xD8, how many points at +0xBF): 0 when it is none of ours. The set-up
+// itself fills a last point that is 0 with the one before it, in the car's data.
+int curve_over(uint32_t car)
+{
+    const uint8_t* p = vm_base + car + 0xD8;
+    const int last = vm_base[car + 0xBF] - 1;
+    std::lock_guard<std::mutex> lk(g_big_mu);
+    for (const BigCurve& b : g_big) {
+        bool same = true;
+        for (int i = 0; i < 24 && same; i++) {
+            same = memcmp(b.points + 2 * i, p + 2 * i, 2) == 0;
+            if (!same && i == last && i > 0) same = !b.points[2 * i] && !b.points[2 * i + 1] && memcmp(p + 2 * i, p + 2 * i - 2, 2) == 0;
+        }
+        if (same) return b.over;
+    }
+    return 0;
+}
+
+// What the game was last given in a buffer, for the engine rows: the second hook of one look-up finds the row as the
+// first left it, and changes nothing again.
+struct Given { uint32_t id; std::vector<uint8_t> row; };
+std::unordered_map<uint32_t, Given> g_given;     // under g_wm
+bool given_already(uint32_t out, uint32_t len, uint32_t id)
+{
+    std::lock_guard<std::mutex> lk(g_wm);
+    auto g = g_given.find(out);
+    return g != g_given.end() && g->second.id == id && g->second.row.size() == len && memcmp(g->second.row.data(), vm_base + out, len) == 0;
+}
+
 // The engine's figure from its torque curve: the most torque (kgfm), or the most torque x rpm / 716.2 (PS).
 double curve_figure(uint32_t out, bool power)
 {
@@ -1027,13 +1148,22 @@ double curve_figure(uint32_t out, bool power)
     return best;
 }
 
-void apply(const Change& c, uint32_t out, uint32_t len)
+// e: the engine row this is part of (ENGINE rows of the layout the named fields know), else nullptr.
+void apply(const Change& c, uint32_t out, uint32_t len, EngineRow* e)
 {
     double was = 0, now = 0;
+    bool held = false;        // [bigcurve] stopped at the most an engine can have
     switch (c.kind) {
     case Raw:
         if (c.off + type_size(c.type) > len) return;
+        if (e && c.type == U16 && c.off >= 34 && c.off < 82) {   // a point of the curve, perhaps written divided
+            const double real = e->over / 1000.0;
+            now = one_as(c, out, c.off, U16, [&](double cur) { return std::min(kPointMax, apply_op(c, cur * real) / real); }, &was) * real;
+            was *= real;
+            break;
+        }
         now = one(c, out, c.off, c.type, &was);
+        if (e && c.off == 30) e->torque = 0;
         break;
     case Weight: {
         now = one(c, out, 6, U16, &was);
@@ -1045,28 +1175,24 @@ void apply(const Change& c, uint32_t out, uint32_t len)
     case Torque: {
         // The game drives by the curve alone (it copies all 24 points and their rpm bytes); +28 and +30 are what it
         // shows. A figure that is 0 (some race cars) is taken from the curve instead, and stays 0.
-        const uint32_t anchor = c.kind == Power ? 28 : 30;
-        const double scale = c.kind == Power ? 1.0 : 100.0;
-        const bool shown = get(out + anchor, U16) != 0;
-        const double cur = shown ? get(out + anchor, U16) / scale : curve_figure(out, c.kind == Power);
+        if (!e) return;
+        const bool power = c.kind == Power;
+        const double ps = get(out + 28, U16), kgfm100 = e->torque > 0 ? e->torque : get(out + 30, U16);
+        const bool shown = (power ? ps : kgfm100) != 0;
+        const double cur = !shown ? curve_figure(out, power) * e->over / 1000.0 : power ? ps : kgfm100 / 100.0;
         if (cur <= 0) return;
-        std::lock_guard<std::mutex> lk(g_wm);
-        auto& w = g_wrote[{&c, out, anchor}];
-        if (w.first != w.second && cur == w.second) { was = w.first; now = cur; break; }   // already written
         double target = apply_op(c, cur);
         if (target < 0) target = 0;
-        const double f = target / cur;
-        for (uint32_t i = 0; i < 24; i++) put(out + 34 + 2 * i, U16, get(out + 34 + 2 * i, U16) * f);
-        if (c.kind == Power) {
-            put(out + 30, U16, get(out + 30, U16) * f);
-            if (shown) put(out + 28, U16, target);
-        } else {
-            put(out + 28, U16, get(out + 28, U16) * f);
-            if (shown) put(out + 30, U16, target * 100.0);
-        }
+        double f = target / cur;
+        const double most = most_f(out, *e);
+        if (f > most) { f = most; target = cur * f; held = true; }
+        scale_curve(out, f, e);
+        const double t2 = !power && shown ? target * 100.0 : kgfm100 * f;
+        put(out + 28, U16, power && shown ? target : ps * f);
+        put(out + 30, U16, t2);
+        e->torque = t2 > 65535 ? t2 : 0;
         was = cur;
-        now = shown ? get(out + anchor, U16) / scale : curve_figure(out, c.kind == Power);
-        w = {was, now};
+        now = !shown ? curve_figure(out, power) * e->over / 1000.0 : power ? get(out + 28, U16) : t2 > 65535 ? t2 / 100.0 : get(out + 30, U16) / 100.0;
         break;
     }
     case RevLimit: {
@@ -1187,7 +1313,9 @@ void apply(const Change& c, uint32_t out, uint32_t len)
         told[&c] = true;
     }
     if (first && c.kind != Engine)   // an engine swap said more above
-        fprintf(stderr, "[carstats] %s: %s %s %g -> %g\n", c.mod.c_str(), c.car.c_str(), c.field.c_str(), was, now);
+        fprintf(stderr, "[carstats] %s: %s %s %g -> %g%s\n", c.mod.c_str(), c.car.c_str(), c.field.c_str(), was, now,
+                !held ? "" : setup_wrapped() ? " (the most an engine can have in the game)" :
+                " (the most this build can give it: the hook for stronger engines is not in it)");
 }
 
 void row_hook(ppu_context* ctx, uint32_t table, uint32_t key, uint32_t out, bool by_index)
@@ -1234,11 +1362,18 @@ void row_hook(ppu_context* ctx, uint32_t table, uint32_t key, uint32_t out, bool
     std::shared_lock<std::shared_mutex> lk(g_mu);
     auto it = g_rows.find(name + ":" + std::to_string(id));
     if (it == g_rows.end()) return;
+    const bool engine = name == "ENGINE" && len == 116;
+    if (engine && given_already(out, len, id)) return;
+    EngineRow e;
     for (const Change* c : it->second) {
         if (c->need_len && c->need_len != len) continue;
         if (is_grip(*c) && !gt5_grip_now()) continue;   // [grip] a time or drift trial, or no race entered yet
-        apply(*c, out, len);
+        apply(*c, out, len, engine ? &e : nullptr);
     }
+    if (!engine) return;
+    if (e.over != 1000) remember_curve(out, &e);
+    std::lock_guard<std::mutex> wl(g_wm);
+    g_given[out] = {id, std::vector<uint8_t>(vm_base + out, vm_base + out + len)};
 }
 
 // In LAN play (and online parties, which play over it) a player whose cars have changed stats shows it: the PS3 user
@@ -1277,7 +1412,8 @@ void hooks_said()
     const bool ix = gt5_ppu_hook_in_build("specdb_row_index", &a_ix, &how_ix) != 0;
     if (id && ix)
         fprintf(stderr, "[carstats] the car database hooks are in this build (rows by ID 0x%08X, by index 0x%08X; "
-                        "pinned by %s)\n", a_id, a_ix, how_id || how_ix ? "the game's code" : "the lifted text");
+                        "pinned by %s), the one for engines above 655 kgfm %s\n", a_id, a_ix,
+                how_id || how_ix ? "the game's code" : "the lifted text", setup_wrapped() ? "too" : "is not");
     else
         fprintf(stderr, "[carstats] the car database hooks are %s in this build for this copy of the game: car-stats "
                         "mods change nothing and mods\\car_labels.txt is not written (the build log's \"[ppu-native]\" "
@@ -1397,6 +1533,35 @@ extern "C" void gt5_hook_specdb_row_id(ppu_context* ctx, uint64_t r3, uint64_t r
 extern "C" void gt5_hook_specdb_row_index(ppu_context* ctx, uint64_t r3, uint64_t r4, uint64_t r5, uint64_t)
 {
     row_hook(ctx, (uint32_t)r3, (uint32_t)r4, (uint32_t)r5, true);
+}
+
+// [bigcurve] The engine's set-up (r3 the engine it fills, r4 the car's data): a car whose curve was written divided has
+// the factor on its power ratio (+0x108, permille, 0 = 1000) while the set-up runs, and not after.
+extern "C" int gt5_pre_engine_setup(ppu_context* ctx)
+{
+    if (!g_big_any.load(std::memory_order_acquire)) return 0;
+    const uint32_t car = (uint32_t)ctx->gpr[4];
+    if (!vm_base || car < 0x10000) return 0;
+    const int over = curve_over(car);
+    if (!over) return 0;
+    g_setup_mu.lock();   // until the hook below: two set-ups of one car's data at a time would raise it twice
+    const int was = (int)get(car + 0x108, U16);
+    put(car + 0x108, U16, (was ? was : 1000) * (double)over / 1000.0);
+    t_raised = {car, was, (int)get(car + 0x108, U16)};
+    return 0;
+}
+
+extern "C" void gt5_hook_engine_setup(ppu_context*, uint64_t r3, uint64_t, uint64_t, uint64_t)
+{
+    const Raised r = t_raised;
+    if (!r.car) return;
+    t_raised = Raised();
+    put(r.car + 0x108, U16, r.was);
+    // 2.01 and later keep the ratio in the engine too (+0x108, a float, 1 without one), for how the gearbox behaves in a
+    // car whose power an event has changed: that stays the car's own.
+    const uint32_t at = (uint32_t)r3 + 0x108;
+    if ((float)get(at, F32) == (float)r.now * 0.001f) put(at, F32, r.was ? (float)r.was * 0.001f : 1.0f);
+    g_setup_mu.unlock();
 }
 
 // [lapfile] For gt5_telemetry.cpp's lap file: 1 when a mod that is on changes the cars beyond a price or an engine's

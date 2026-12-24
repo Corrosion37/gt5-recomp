@@ -79,6 +79,7 @@ struct Item {
     ID3D12Fence* fence = nullptr;                        // AddRef'd: the thread waits for it
     UINT64 value = 0;
     unsigned tick = 0;                                   // the tick of the frame rate it is for (1 = first)
+    Memory mem = {};                                     // px set: another renderer's picture, none of the above but tick
 };
 
 // What one recording's thread is given at the start (its own copy: a new recording may start while it finishes).
@@ -762,6 +763,28 @@ void worker_main(Job job)
             it = r.q.front();
             r.q.pop_front();
         }
+        if (it.mem.px) {                                 // another renderer's: its own memory
+            int there = 0;
+            for (const ULONGLONG t0 = GetTickCount64(); (there = it.mem.ready(it.mem.user)) == 0 && GetTickCount64() - t0 < 60000;) Sleep(1);
+            if (there > 0) {
+                D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp = {};
+                fp.Footprint.Width = it.mem.w;
+                fp.Footprint.Height = it.mem.h;
+                fp.Footprint.Depth = 1;
+                fp.Footprint.RowPitch = it.mem.pitch;
+                try {
+                    o.take(it.mem.px, fp, it.mem.bgra, it.tick);
+                } catch (...) {
+                    fail_say();
+                }
+                r.written.store(o.handed);
+            } else {
+                fprintf(stderr, "[rec] a picture's GPU work never finished: it is left out\n");
+                fail_say();
+            }
+            it.mem.give_back(it.mem.user);
+            continue;
+        }
         bool got = false;
         HANDLE ev = CreateEventW(nullptr, FALSE, FALSE, nullptr);
         if (ev && it.fence && SUCCEEDED(it.fence->SetEventOnCompletion(it.value, ev)) &&
@@ -1013,16 +1036,15 @@ void shutdown()
     r.folder.clear();
 }
 
-bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_RESOURCE_STATES state,
-            unsigned part_w, unsigned part_h)
+unsigned due()
 {
-    if (!r.running.load() || !dev || !l || !back_buffer) return false;
+    if (!r.running.load()) return 0;
     // the frame rate's tick, by the clock's count from the start: one picture a tick at most
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
     const unsigned long long el = (unsigned long long)now.QuadPart - r.start_qpc;
     const unsigned tick = tick_of((double)el / r.tick_qpc, r.last_tick);
-    if (!tick) return false;
+    if (!tick) return 0;
     // the disk: below a gigabyte free no picture is taken until there is room, so a recording never fills the
     // player's disk up (the pictures way takes a few megabytes a picture)
     const ULONGLONG now_ms = GetTickCount64();
@@ -1041,7 +1063,30 @@ bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* bac
             }
         }
     }
-    if (r.free_said) return false;
+    return r.free_said ? 0 : tick;
+}
+
+void hand_over(unsigned tick, const Memory& m)
+{
+    r.last_tick = tick;
+    r.width = m.w;
+    r.height = m.h;
+    Item it;
+    it.tick = tick;
+    it.mem = m;
+    {
+        std::lock_guard<std::mutex> lk(r.m);
+        r.q.push_back(it);
+    }
+    r.cv.notify_one();
+}
+
+bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_RESOURCE_STATES state,
+            unsigned part_w, unsigned part_h)
+{
+    if (!dev || !l || !back_buffer) return false;
+    const unsigned tick = due();
+    if (!tick) return false;
     // the pool: for this picture's size and format; kept between recordings when it is
     D3D12_RESOURCE_DESC bb = back_buffer->GetDesc();
     if (part_w && part_w < bb.Width) bb.Width = part_w;

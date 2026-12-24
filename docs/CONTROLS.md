@@ -8,12 +8,13 @@ DualSense, DualShock 4 (USB or Bluetooth), Xbox and other XInput pads and the ke
 or alone. Steering wheels and [mouse steering](#mouse-steering) work too.
 
 **Pad:** the buttons are GT5's own, as on a PS3 pad (Cross / A accelerates, Square / X brakes, R2 / L2
-shift); change them in the game's options. The in-game menu's Controls page has:
+shift); change them in the game's options, or under **Settings** > **All settings** > **Controller** > **Controller buttons**.
+**Settings** > **Controls**, in the launcher and the F1 menu, has:
 
 - **Triggers:** *Throttle and brake* makes the right and left triggers analog throttle and brake while
   driving, with the bumpers shifting. It follows your button assignment in the game. Menus and replays
   keep the PS3 layout.
-- **Button symbols:** PlayStation (the game's own), Xbox, Keyboard (your bound keys) or Automatic.
+- **Button symbols:** PlayStation (the game's own), Xbox or Keyboard (your bound keys).
 
 **Keyboard defaults:** Z = Cross, X = Circle, A = Square, S = Triangle, Q / W = L1 / R1, 1 / 2 = L2 / R2,
 arrow keys = d-pad, Enter = Start, Tab = Select. Esc quits after asking (`PS3_ESC_CONFIRM=0` quits at once).
@@ -53,8 +54,7 @@ If Steam Input or DS4Windows also shows your PlayStation controller as an Xbox p
 
 ## Your own keys
 
-Launcher > **Controls** > **Keyboard keys**: click a row and press a key (Esc cancels), right-click to add
-a second key, **×** to clear, **Reset** to start over. Or in `GT5\settings.bat`:
+**Settings** > **Controls** > **Keyboard keys**: choose a row and press a key. Or in `GT5\settings.bat`:
 
 ```bat
 set "PS3_KEYS=cross:W,square:Space,l2:Q,r2:E,circle:LAlt"
@@ -63,7 +63,7 @@ set "PS3_KEYS=cross:W,square:Space,l2:Q,r2:E,circle:LAlt"
 `button:key` pairs separated by commas; `cross:W/Up` gives two keys, `l1:none` none. A key you bind stops
 doing its old job. On Linux, put `export PS3_KEYS="..."` in `GT5/settings.sh`.
 
-**Other keys**, under them, has the port's own: the settings in the game (F1), the free camera (F6), hiding the
+The port's own keys are there too: the settings in the game (F1), the free camera (F6), hiding the
 HUD (F7), a screenshot (F8), the next (F5) and previous song (Shift+F5) of your own music, and the autopilot (no
 key unless you choose one).
 
@@ -73,9 +73,9 @@ key unless you choose one).
 - **A wheel's buttons:** `wheel_plus` `wheel_minus` `wheel_dial_right` `wheel_dial_left` `wheel_enter`, the
   +, -, dial and Enter of a Driving Force GT. In a race GT5 uses them for the car's settings (traction control,
   ABS, stability management, brake balance and the like). They reach the game only while it sees a Driving
-  Force GT: launcher > **Controls** > **Wheel model** > **Driving Force GT** (`PS3_WHEEL_MODEL=dfgt`),
+  Force GT (`PS3_WHEEL_MODEL=dfgt`, the row **Wheel type** with a wheel),
   with a wheel, or with [stick](#stick-steering), [tilt](#tilt-steering) or [mouse steering](#mouse-steering)
-  on. No key by default; Windows only.
+  on. No key by default.
 - **Keys:** `A`-`Z`, `0`-`9`, `F1`-`F24`, `Num0`-`Num9`, `Space` `Enter` `Tab` `Backspace` `CapsLock`
   `LShift` `RShift` `LCtrl` `RCtrl` `LAlt` `RAlt` `Up` `Down` `Left` `Right` `Insert` `Delete` `Home` `End`
   `PageUp` `PageDown` `NumPlus` `NumMinus` `NumMultiply` `NumDivide` `NumDecimal` `Comma` `Period` `Slash`
@@ -87,7 +87,7 @@ key unless you choose one).
 
 ## Mouse steering
 
-Off by default. Turn on *Mouse steering* on the launcher's Controls page (or `PS3_MOUSE_STEER=1`).
+**Settings** > **Controls** > **Mouse steering** (`PS3_MOUSE_STEER=1`).
 In races, move the mouse to steer: **left button throttle, right button brake, middle button straightens
 the wheel**. The cursor is hidden and kept in the window while you steer; Alt+Tab frees it. At the menus
 the mouse clicks OK (left) and Back (right) and the wheel scrolls (`PS3_MOUSE_MENU=0` turns that off). The
@@ -97,15 +97,15 @@ the same time.
 | Setting | Default | What it does |
 |---|---|---|
 | Mouse sensitivity, `PS3_MOUSE_STEER_SENS` | 100 | Percent (1-1000). At 100, about a 1080p screen's width of movement goes from straight to full lock. Windows' pointer speed doesn't affect it. |
-| Mouse auto-centre, `PS3_MOUSE_STEER_CENTER` | off | When the mouse stops, the wheel returns to centre at this percent of full lock per second (the launcher's Slow / Medium / Fast = 50 / 100 / 200). |
+| Mouse returns to centre, `PS3_MOUSE_STEER_CENTER` | off | When the mouse stops, the wheel returns to centre at this percent of full lock per second (Slow, Medium, Fast = 50, 100, 200). |
 
 <a id="stick-steering"></a>
 
 ## Stick steering without delay
 
 GT5 eases a controller's steering in: from straight to full lock takes it a second or more, however fast
-the stick moves. A steering wheel it follows at once. Turn on *Direct stick steering* on the
-launcher's Controls page (or `PS3_PAD_STEER=1`) and in races the first controller's left stick turns an
+the stick moves. A steering wheel it follows at once. Turn on **Direct stick steering** (**Settings** > **All settings** >
+**Controller**, `PS3_PAD_STEER=1`) and in races the first controller's left stick turns an
 emulated wheel instead, so the car steers as fast as the stick moves. The stick's dead zone and range
 (`PAD_STICK_DEADZONE`, `PAD_STICK_RANGE`) still apply, and throttle, brake and the buttons work as before
 (`PAD_TRIGGERS=drive` puts analog throttle and brake on the triggers). At the menus and on the pause screen
@@ -125,8 +125,8 @@ settings too. A player's settings for that wheel, for karts, road cars and race 
 
 ## Steering by tilting a DualSense or DualShock 4
 
-Off by default, Windows only. Turn on *Tilt steering* on the launcher's Controls page (or
-`PS3_TILT_STEER=1`) and in races the first controller steers like a wheel: turn it to the right, and the car
+**Settings** > **Controls** > **Tilt steering** (`PS3_TILT_STEER=1`; the row is there while such a controller is connected).
+In races the first controller steers like a wheel: turn it to the right, and the car
 goes right. It turns the same emulated wheel as [stick steering](#stick-steering), so the car follows at once
 and *Stick steering lock* applies too. The left stick still steers, added to the tilt. USB and Bluetooth both
 work. It also works with Steam Input or DS4Windows, as long as the port can still see the controller itself
@@ -141,7 +141,7 @@ work. It also works with Steam Input or DS4Windows, as long as the port can stil
 
 ## Vibration strength
 
-*Vibration strength* on the launcher's Controls page (also F1 > Controls, or `PAD_RUMBLE_STRENGTH`) makes the
+**Settings** > **Controls** > **Vibration** (`PAD_RUMBLE_STRENGTH`) makes the
 vibration weaker or stronger on any controller. 100 % is what the game asks for, 0 turns it off, and up to
 200 % makes the weak parts stronger; what is already at full strength stays there. It changes at once, so you
 can try it while you drive.
@@ -151,17 +151,17 @@ can try it while you drive.
 ## Vibration on both sides
 
 GT5 only uses the large motor of a controller, the one on the left. On a controller with one motor in each
-side, such as the Xbox 360 Wireless Speed Wheel, the right side therefore stays still. Turn on *Vibration on
-both sides* on the launcher's Controls page (or `PAD_RUMBLE_BOTH=1`) and the right motor vibrates as strongly as the
-left one. Most controllers have a smaller motor on the right, which feels more like a buzz. Off by default.
+side, such as the Xbox 360 Wireless Speed Wheel, the right side therefore stays still. With
+`set "PAD_RUMBLE_BOTH=1"` in `settings.bat` the right motor vibrates as strongly as the
+left one. Most controllers have a smaller motor on the right, which feels more like a buzz.
 
 <a id="dualsense-haptics"></a>
 
 ## DualSense haptics
 
-Off by default, Windows only, a DualSense over Bluetooth only. GT5 asks a controller for one vibration level, which a
-DualSense turns into a steady buzz. With *DualSense haptics (Bluetooth)* on the launcher's Controls page (or
-`PAD_DS_HAPTICS=1`) the controller plays what the car does instead:
+A DualSense over Bluetooth, on Windows. GT5 asks a controller for one vibration level, which a
+DualSense turns into a steady buzz. With **Settings** > **All settings** > **Controller** > **DualSense haptics**
+(`PAD_DS_HAPTICS=1`) the controller plays what the car does instead:
 
 - **Each wheel has its own voice.** The left wheels are felt on the left, the right ones on the right. The front
   wheels are a high buzz, the rear ones a low rumble.
@@ -171,15 +171,14 @@ DualSense turns into a steady buzz. With *DualSense haptics (Bluetooth)* on the 
 - **Grass, sand and kerbs** are rough under the wheels that are on them.
 - **Gear changes** are a knock, **hits** a thud on the side they come from.
 
-A car that rolls quietly is silent. *Vibration strength* makes it weaker or stronger. It is still in menus, while the
+A car that rolls quietly is silent. **Vibration** makes it weaker or stronger. It is still in menus, while the
 race is paused, in replays and while the autopilot drives. Over USB the controller vibrates as before.
 
 <a id="dualsense-triggers"></a>
 
 ## DualSense trigger resistance
 
-Off by default, Windows only. *DualSense trigger resistance* on the launcher's Controls page (or
-`PAD_DS_TRIGGERS=light` / `strong`) uses the adaptive triggers while you drive. The brake gets harder the
+**Settings** > **All settings** > **Controller** > **Trigger resistance** (`PAD_DS_TRIGGERS=light` or `strong`, Windows) uses the adaptive triggers while you drive. The brake gets harder the
 further you press, and the throttle has a little weight. The brake pulses when a tyre locks or ABS works, and
 the throttle when the driven wheels spin. It needs throttle and brake on the triggers: *Triggers: Throttle and
 brake*, or the same set in the game's own controller settings. The triggers move freely in menus, while the
@@ -190,11 +189,8 @@ race is paused and in replays.
 ## Profiles for a wheel or controller
 
 A profile changes one device: which of its buttons gives each PS3 button, which axis steers and which is
-each pedal, and how its sticks, pedals or rim respond. Make one on the launcher's Controls page under
-**Device profiles**: pick the device, click a row and press the button, tick a row under
-*Response* to give it a curve of its own (*Least* and *Most* are `start` and `max` below), then **Save profile**. Nothing changes until you save. The game
-reads profiles when it starts; the F1 menu's wheel page shows the one in use. Without a profile everything
-works as before.
+each pedal, and how its sticks, pedals or rim respond. The launcher makes one: **Settings** > **Controls** > **Wheel** for a
+wheel, **All settings** > **Controller** > **Controller buttons** for a controller.
 
 Profiles are small text files in `GT5\controls` that you can share. A wheel's:
 
@@ -218,19 +214,17 @@ watch = reopen
   rim gives once it moves), `max` (the most it gives).
 - `watch = reopen`: a wheel whose reading stops changing for 20 seconds in a race is closed and opened again.
 - `ffb = 60` (0-100), `ffb invert = yes` and `range = 900` (90-3600 degrees): this wheel's force feedback
-  strength and direction and its rotation, in place of the launcher's rows for every wheel (`PS3_WHEEL_FFB`,
+  strength and direction and its rotation, in place of the rows for every wheel (`PS3_WHEEL_FFB`,
   `PS3_WHEEL_FFB_INVERT`, `PS3_WHEEL_RANGE`). `rumble = 150` (0-200): a controller's vibration strength in
-  place of `PAD_RUMBLE_STRENGTH`. The launcher's profile page has them under **Force feedback and vibration**.
+  place of `PAD_RUMBLE_STRENGTH`.
   Changing the strength in the F1 menu while you play still works: from then on the F1 value is used.
 - The keyboard and `PS3_WHEEL_PEDALS`, `PS3_WHEEL_BUTTONS`, `PS3_WHEEL_STEER` and the F1 wheel page keep
   working; the switches and the F1 rows win over a profile. A line that can't be read is skipped with an
   `[input]` line in `logs\play.err`.
 
-**Sharing a profile:** **Export...** on the profile page saves the profile and copies it to a file of your
-choice; **Import...** takes such a file in for the device it names (`device = wheel 046d:c24f`: the model,
-never a serial number) and keeps the one you had as a `.bak` file. A wheel's page also has rows for a Driving
-Force GT's +, -, dial, Enter and PS buttons; they reach the game only with **Wheel model** set to
-**Driving Force GT**.
+**Sharing a profile:** **Export** in the wheel's or the controller's window writes it to a file of your
+choice; **Import** takes such a file in for the device it names (`device = wheel 046d:c24f`: the model,
+never a serial number) and keeps the one you had as a `.bak` file.
 
 **A wheel the game doesn't know:** add `set "PS3_INPUT_LEARN=1"` to `GT5\settings.bat`, start the game and
 do what the first `[input-learn]` line in `logs\play.err` asks (each button once, each pedal once). After 30
@@ -241,68 +235,60 @@ seconds the log has draft profile lines to copy into a file in `GT5\controls`.
 ## Steering wheels and force feedback
 
 Your PC wheel appears to the game as a Logitech G27 (900°, three pedals, paddles, H-shifter), and the
-game's force feedback is played on it through DirectInput. Plug the wheel in before starting the game; it
+game's force feedback is played on it through DirectInput ([on Linux](LINUX.md#linux-wheels) through the system's own
+drivers). Plug the wheel in before starting the game; it
 is found automatically. Players have used a Logitech G923, a Logitech Driving Force Pro, a Thrustmaster
 T-GT and a Genius Speed Wheel 3 ([which wheels and pads players have reported](COMPATIBILITY.md#wheels-and-pads)). Buttons and pedals are preset for Logitech G29 / G923 / G920;
 Thrustmaster wheels get Thrustmaster's pedal layout. A wheel without a d-pad moves through the menus with
 the rim (left / right) and pedals (down / up).
 
-<a id="wheel-window"></a>**Wheel and pedals** (the launcher's Controls page, with the game closed) sets up a
-wheel in one place. It lists every game controller Windows sees, with each axis and button moving live.
-Press **Set** on a row (steering, throttle, brake, clutch, shifter, handbrake button) and move that part: the
-wheel, pedals and shifter may each be on their own USB. **What the game reads** shows each part as the
-game will get it, **Test force feedback** gives the wheel a gentle push each way, **Save as profile** keeps
-it all in `GT5\controls` to share, and **Undo all** undoes everything done since the window
-opened. A profile's rotation or force feedback line counts over the Controls page's rows for that wheel, so
-**Save as profile** writes those two only when you picked them in the window (or the profile had them); the
-line it shows after saving says what the profile holds. It writes the same settings as the table further down. The first time a wheel is connected and
-nothing was set up, the Play page says so once, with a button to this window.
+<a id="wheel-window"></a>**Settings** > **Controls** > **Wheel** sets up a wheel in one place, in the launcher with the game closed or
+in the F1 menu. Press **Set** on a row and move that part: the wheel, pedals and shifter may each be on their own USB.
+**Test** in the launcher gives the wheel a gentle push each way.
 
 <a id="wheel-models"></a>**Wheels players have used.** None of these was tried by the author; this is what
 players reported.
 
 | Wheel | What players reported | Settings that helped |
 |---|---|---|
-| Logitech G29, G923, G920 | Works | For +, -, the red dial and Enter: **Wheel model** = **Driving Force GT** |
+| Logitech G29, G923, G920 | Works | For +, -, the red dial and Enter: **Wheel type** = **Driving Force GT** |
 | Logitech G923 (PlayStation, G HUB) | Works; the clutch is found on a slider | None |
-| Logitech G27 | Works; a brake stopped working because of a `PS3_WHEEL_PEDALS` line typed by hand | Remove the line (or **Reset** in Wheel and pedals) |
+| Logitech G27 | Works; a brake stopped working because of a `PS3_WHEEL_PEDALS` line typed by hand | Remove the line (or **Reset** in the Wheel window) |
 | Logitech Driving Force Pro | Works; hard braking used to drop into neutral | None (no clutch pedal is read on it) |
-| Thrustmaster T-GT | Works; force feedback once felt too heavy, and pedals read a little pressed at rest | **Pedal dead zone** 5-10; **Force feedback** |
-| Thrustmaster T300 with a TH8A shifter | The shifter didn't work; no report back | The shifter on its own USB: **Shifter** in Wheel and pedals |
+| Thrustmaster T-GT | Works; force feedback once felt too heavy, and pedals read a little pressed at rest | **Pedal dead zone** 5-10; **Wheel force** |
+| Thrustmaster T300 with a TH8A shifter | The shifter didn't work; no report back | The shifter on its own USB: **Shifter** in the Wheel window |
 | MOZA R5, R16 | Works, with force feedback | None |
-| Simagic base with Simagic pedals and shifter | Full throttle dropped to neutral when the clutch wasn't set (the clutch read the throttle's axis) | Each pedal and the shifter set in Wheel and pedals |
-| PD HM base with SIMSONN pedals | Works with the pedals on their own USB | Each pedal set in Wheel and pedals (or F1) |
-| PXN VD4 with an ODDOR shifter | Works | **Shifter** in Wheel and pedals (or F1) |
-| DimSim paddles on their own USB | Works as paddles | **Shifter** in Wheel and pedals: a device with 3 buttons or fewer is paddles |
+| Simagic base with Simagic pedals and shifter | Full throttle dropped to neutral when the clutch wasn't set (the clutch read the throttle's axis) | Each pedal and the shifter set in the Wheel window |
+| PD HM base with SIMSONN pedals | Works with the pedals on their own USB | Each pedal set in the Wheel window |
+| PXN VD4 with an ODDOR shifter | Works | **Shifter** in the Wheel window |
+| DimSim paddles on their own USB | Works as paddles | **Shifter** in the Wheel window: a device with 3 buttons or fewer is paddles |
 | Genius Speed Wheel 3 Vibration | Works; throttle and brake share one axis, split by the game | None |
 | Xbox 360 Wireless Speed Wheel | Windows sees it as a controller, not a wheel | [Stick steering without delay](#stick-steering), `PAD_STICK_DEADZONE`, `PAD_STICK_RANGE`, [Vibration on both sides](#vibration-both-sides) |
 
 GT5 reads the +, - and Enter buttons, the red dial and the PS button only from a Logitech Driving Force
 GT, and the clutch and H-shifter only from a G27. With the wheel shown as a G27 (the default), the + / -
 buttons and the dial of a G29 or G923 reach the game only as four extra G27 buttons, not as + / - and a
-dial, and Enter and PS not at all. To use them, set **F1** > **Controls** > **Wheel model** (also on
-the launcher's Controls page) to **Driving Force GT** (or `set "PS3_WHEEL_MODEL=dfgt"`) and restart the game; the clutch and the H-shifter
+dial, and Enter and PS not at all. To use them, set **Settings** > **All settings** > **Wheel** > **Wheel type** to
+**Driving Force GT** (`PS3_WHEEL_MODEL=dfgt`); the clutch and the H-shifter
 then do nothing, as on a real Driving Force GT. Each click of the dial is one step.
 
-The game's menu has the same: **F1** > **Controls** > **Wheel buttons and pedals** (pedals and buttons
-on separate USB devices, per-pedal devices, a shifter on its own USB, a reverse button). For a gear, pick its
-row and put the shifter in that gear. Otherwise add a line to `GT5\settings.bat`:
+Everything can also be set by a line in `GT5\settings.bat`:
 
 | Problem | Fix |
 |---|---|
 | Wheel not found | `set "PS3_WHEEL=<part of its name>"` or its VID:PID (`play.err` lists every controller in `[wheel] found` lines) |
-| Forces push the wrong way | `set "PS3_WHEEL_FFB_INVERT=1"` |
+| Forces push the wrong way | `set "PS3_WHEEL_FFB_INVERT=1"`. While the car stands, a steering force that drives the rim the wrong way is noticed and turned round until you quit; the log says so. `set "PS3_WHEEL_GUARD=0"` turns that off |
 | Forces too strong or weak | `set "PS3_WHEEL_FFB=60"` (percent, 0 = off) |
-| A pedal reads a little pressed with your foot off | `set "PS3_WHEEL_PEDAL_DEADZONE=5"` (percent of each pedal's travel read as released, 0-30, default 2; also F1 > Controls > Pedal dead zone) |
+| A pedal reads a little pressed with your foot off | `set "PS3_WHEEL_PEDAL_DEADZONE=5"` (percent of each pedal's travel read as released, 0-30, default 2) |
 | Steering too quick or slow | Set the wheel to 900° in its software, or `set "PS3_WHEEL_RANGE=1080"` |
 | Pedals or buttons on their own USB device | `set "PS3_WHEEL_PEDAL_DEVICE=<name>"`, `set "PS3_WHEEL_BUTTON_DEVICE=<name>"`; per pedal: `PS3_WHEEL_THROTTLE_DEVICE`, `PS3_WHEEL_BRAKE_DEVICE`, `PS3_WHEEL_CLUTCH_DEVICE` |
 | H-shifter on its own USB device | `set "PS3_WHEEL_SHIFTER_DEVICE=<name>"` (gears 1-6 are its buttons 1-6, reverse its button 7; change them with `PS3_WHEEL_BUTTONS=gear1=..,gearr=..` and the shifter's own numbers) |
-| Paddles or a sequential shifter on their own USB device | The same `PS3_WHEEL_SHIFTER_DEVICE=<name>`. A device with 3 buttons or fewer is read as paddles: its button 1 shifts up, its button 2 down. Swap them in F1 (the R1 and L1 rows take a press on it) or with `PS3_WHEEL_BUTTONS=r1=s2,l1=s1` (`s` = a button of that device). `PS3_WHEEL_SHIFTER_PADDLES=1` or `0` sets paddles or H-shifter by hand |
+| Paddles or a sequential shifter on their own USB device | The same `PS3_WHEEL_SHIFTER_DEVICE=<name>`. A device with 3 buttons or fewer is read as paddles: its button 1 shifts up, its button 2 down. Swap them in the Wheel window or with `PS3_WHEEL_BUTTONS=r1=s2,l1=s1` (`s` = a button of that device). `PS3_WHEEL_SHIFTER_PADDLES=1` or `0` sets paddles or H-shifter by hand |
 | A pedal does nothing or the wrong thing | `set "PS3_WHEEL_TRACE=1"`, see which axis moves in `play.err`, then e.g. `set "PS3_WHEEL_PEDALS=throttle=Y,brake=RZ,clutch=Z"` (`inv` reverses one: `brake=RZinv`) |
 | No clutch pedal | `set "PS3_WHEEL_PEDALS=throttle=Y,brake=RZ,clutch=none"` (usually detected automatically) |
 | Throttle and brake on one axis, swapped | `set "PS3_WHEEL_PEDALS=throttle=Yinv"` |
 | Buttons wrong or missing | `set "PS3_WHEEL_BUTTONS=cross=1,circle=3,start=10"` with the numbers Windows' `joy.cpl` shows. Names: cross square circle triangle r1 l1 r2 l2 select start r3 l3 gear1..gear6 gearr plus minus dialcw dialccw enter ps up down left right, throttle / brake / clutch to use a button as a pedal, and songnext / songprev for the next and previous song of your own music (enter, ps, and plus, minus and the dial as such, only with `PS3_WHEEL_MODEL=dfgt`) |
-| +, -, the red dial or Enter do nothing | `set "PS3_WHEEL_MODEL=dfgt"` (F1 > Controls > Wheel model): the game is shown a Driving Force GT, which has them (no clutch or H-shifter then) |
+| +, -, the red dial or Enter do nothing | `set "PS3_WHEEL_MODEL=dfgt"`: the game is shown a Driving Force GT, which has them (no clutch or H-shifter then) |
 | No H-shifter, need reverse | `set "PS3_WHEEL_BUTTONS=gearr=6"` (manual gearbox: hold it with a little throttle) |
 | Don't use the wheel | `set "PS3_WHEEL=off"` |
 

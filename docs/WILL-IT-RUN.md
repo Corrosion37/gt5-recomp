@@ -36,7 +36,7 @@ others. Frames a second, as the game's log or a counter showed them.
 | 6 cores, 12 threads (Ryzen 5 5600 class) | GeForce RTX 2070 Super to RTX 3070 | not said | not reported | 30 to 45; dips to about 15 at the start | 60 in time trials | not said |
 | 8 cores, 3D cache (Ryzen 7 5700X3D, 5800X3D) | GeForce RTX 4070 class | not said | not reported | 30 at the start, 45 to 50 later; 60 once in the lead | 60 | not said |
 | 6 cores, 3D cache (Ryzen 5 7600X3D) | Radeon RX 9060 XT | 1440p | "very responsive" | 20 to 60 at first; later "solid 60"; IC-10 at Rome 35, later 50 | 45 to 60 in GT mode races; 60 in time trials | Car detail |
-| Intel 14th generation (Core i5-14600KF, i9-14900KF) | GeForce RTX 4070 Ti Super, RTX 5070 Ti | 1440p to 4K | 60 | 45 to 60 | 60; 120 on screen with frame generation | Original detail. The i9-14900KF is the development PC. |
+| Intel 14th generation (Core i5-14600KF, i9-14900KF) | GeForce RTX 4070 Ti Super, RTX 5070 Ti | 1440p to 4K | 60 | 45 to 60 before v1.0.0 | 100 to 165 with 12 cars at 1440p (v1.1.0, 165 Hz screen) | Original detail. The i9-14900KF is the development PC. |
 | Steam Deck (Zen 2, 4 cores) | Steam Deck (built in) | 800p | the car list at about 60 | 59.5 on a full starting grid, about 59 while driving | not reported | Linux build with the [Steam Deck settings](LINUX.md#steam-deck); 33.5 on the grid without them. |
 
 Not in the table, because nobody has sent a log yet: Intel Arc and AMD's built-in Radeon graphics in races,
@@ -60,31 +60,26 @@ any processor with only 2 cores, and Windows on ARM (the game is built for x64 p
 
 ## Where to start with the settings
 
-The launcher's **Performance** page has the settings that take work off the processor, and a **Detail preset** row that sets
-them in one step: Original, Lighter, Light, Very light and 1999. The F1 menu in the game has the same rows. What
-each one does: [It's slow on my PC](FAQ.md#slow-pc).
+Resolution, quality and anti-aliasing are chosen for your graphics card at the first start. With a processor of the first
+three rows, detail also goes down while the PC can't keep up, and comes back when it can. If races are still slow, these help most
+(all under Settings > **All settings**, and in the game's F1 menu):
 
-| Your processor | Start with |
+| Your processor | Change |
 |---|---|
-| 4 cores, or a laptop | **Very light** (720p and the game's own 30 frames a second), Cars in a race 8 |
-| 6 cores without extra threads (such as i5-9400F, i5-8400) | **Light**, or Car detail at 50 % and No car shadows |
-| 6 cores with 12 threads, older (Ryzen 5 3600, Intel 10th and 11th generation) | **Lighter**, Car detail at 50 % |
-| Recent 6 or 8 cores (Ryzen 5000 and later, Intel 12th generation and later) | **Original**; Car detail at 50 % if full grids dip |
+| 4 cores, or a laptop | **Cars in a race** 8, **Car detail** 50 %, and **Frame rate** 30 (Graphics) |
+| 6 cores without extra threads (such as i5-9400F, i5-8400) | **Car detail** 50 %, **Car shadows** Off |
+| 6 cores with 12 threads, older (Ryzen 5 3600, Intel 10th and 11th generation) | **Car detail** 50 % |
+| Recent 6 or 8 cores (Ryzen 5000 and later, Intel 12th generation and later) | Nothing; **Car detail** 50 % if full grids dip |
 
-**Automatic detail** (Performance page) lowers the least visible detail only while the PC can't keep up, and gives
-it back when it can. **Frame rate: 30 fps** runs the game at its own half rate at full speed: a steady 30
-instead of a rate that swings between 30 and 60.
-
-The launcher's **Suggest settings** button (Performance page, since v0.1.248) suggests a step from your
-processor, graphics card and screen, and later from the numbers of your last drive. It is new and has been
-tried on few PCs: check what it suggests before you press **Apply**.
+**Frame rate** 30 runs the game at full speed with half the pictures: a steady 30
+instead of a rate that swings between 30 and 60. The other settings: [It's slow on my PC](FAQ.md#slow-pc).
 
 <a id="check-my-pc"></a>
 
 ## Check my PC
 
 `check-my-pc.ps1` reads your processor, graphics card and its driver date, memory, free disk space and Windows
-version, and says in plain words what to expect and where to start with the settings. It installs nothing,
+version, and says in plain words what to expect. It installs nothing,
 changes nothing, needs no administrator rights and does not use the internet.
 
 1. Download [check-my-pc.ps1](https://github.com/MormonFTP-hub/gt5-recomp/raw/main/check-my-pc.ps1) (it is
@@ -95,7 +90,7 @@ changes nothing, needs no administrator rights and does not use the internet.
 powershell -ExecutionPolicy Bypass -File check-my-pc.ps1
 ```
 
-It compares your PC with the table above, using the same rules as the launcher's **Suggest settings**. A
+It compares your PC with the players' reports above. A
 processor it doesn't know is judged by its clock speed, which is only a rough guess.
 
 This is not the same as `pc-check.ps1`, which tests whether a processor calculates correctly under load
@@ -123,6 +118,6 @@ This is not the same as `pc-check.ps1`, which tests whether a processor calculat
 
 The table grows from players' reports. To add your PC: set `GT5_BENCH=1` ([how](SETTINGS.md)), drive a race,
 and post the `[benchmark]` line from `GT5\logs\play.err` with your processor, graphics card, resolution, the
-number of cars and your detail preset, on the [Discord](https://discord.gg/9cVPS7r5Ha) or with the
+number of cars and your quality setting, on the [Discord](https://discord.gg/9cVPS7r5Ha) or with the
 [tried-it form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=1-tried-it.yml). Leave out
 anything personal; the line itself holds only frame counts and times.

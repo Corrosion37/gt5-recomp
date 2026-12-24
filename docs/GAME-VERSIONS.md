@@ -32,15 +32,15 @@ An update brings a new executable and data (in `PDIPFS`); the port needs both, m
 
 <a id="game-version"></a>
 
-**Easiest:** launcher > **Help** > **Game version and DLC**. Pick 1.00, any update up to 2.17, or 2.11 for the
-[Master Mod](#game-mods). The launcher downloads Sony's official packages, checks them against Sony's list
+**Easiest:** launcher > **?** > **Game version**: 1.00, 2.01, 2.11 (for the [Master Mod](#game-mods)) or 2.17. The
+launcher downloads Sony's official packages, checks them against Sony's list
 (`GT5\scripts\gt5_updates.txt`), installs them and rebuilds the game (about 20 minutes after the download;
-1.05 to 2.17 is about 4.6 GB). If anything fails, the build after it included, the game is put back as it was. Packages are kept in
-`downloads\game-updates`. Remove a game mod before changing versions. Without the launcher:
+1.00 to 2.17 is about 4.6 GB). If anything fails, the build after it included, the game is put back as it was. Packages are kept in
+`downloads\game-updates`. Remove a game mod before changing versions. Without the launcher, and for the versions in between:
 `powershell -ExecutionPolicy Bypass -File GT5\scripts\game_version.ps1 -To 2.11`. On Linux: `bash setup.sh --game-version 2.11`
 ([more](LINUX.md#linux-game-version)).
 
-**From your own `.pkg` files:** launcher > **Help** > **Install update or DLC (.pkg)**. Pick every
+**From your own `.pkg` files:** launcher > **Mods** > **Installed** > **Add file**. Pick every
 update from 1.05 up to the one you want (they install in order). Without the launcher:
 `GT5\scripts\install_pkg.ps1 <folder with the .pkg files>`, then `Update.bat`.
 
@@ -53,11 +53,10 @@ disc's executable, the game stops on a black screen before the main menu.
 
 ### Game mods (the GT5 Master Mod)
 
-Launcher > **Mods** (or **Help**) > **GT5 Master Mod** > **Install**. It brings the game to 2.11 if needed, downloads
+Launcher > **Mods** > **Browse** > **GT5 Master Mod** > **Install**. It brings the game to 2.11 if needed, downloads
 the newest [Master Mod](https://gt5mm.gt-mod.site/) (by Nenkai and ddm) for your release from the mod's site
-(about 400 MB), checks that it fits your game, installs it and rebuilds. When a new version comes out the
-button reads **Update to x.y.z**; **Remove** restores the game's own files. **From a zip...** installs
-another `PDIPFS` mod or a zip you downloaded.
+(about 400 MB), checks that it fits your game, installs it and rebuilds. A newer version has an **Update** button there; **Installed** > **⋯** > **Remove** restores the
+game's own files, and **Add file** installs another `PDIPFS` mod or a zip you downloaded.
 
 Replaced files are kept in `USRDIR\PDIPFS_before_mod`, and nothing in the zip is run. The first start
 afterwards takes longer. A save made with the mod may not load without it, so the save is
@@ -65,9 +64,9 @@ afterwards takes longer. A save made with the mod may not load without it, so th
 `GT5\scripts\master_mod.ps1 -Get` (game at 2.11) or `-Remove`. On Linux: `bash setup.sh --master-mod` or `--remove-mod`.
 
 **Debug Cam add-on.** The Master Mod's zip also has an optional add-on: in Photo Mode during a replay, a
-free debug camera takes the place of the walking camera. With the Master Mod installed, the **Mods** page
-shows a **Debug Cam add-on** tick (off until you tick it). Ticking it puts the add-on's files over the
-mod and keeps the mod's own in `USRDIR\PDIPFS_before_addon`; unticking puts them back. Removing or
+free debug camera takes the place of the walking camera. With the Master Mod installed, **Mods** > **Installed**
+has a **Debug camera** switch. It puts the add-on's files over the
+mod and keeps the mod's own in `USRDIR\PDIPFS_before_addon`; switched off, they come back. Removing or
 updating the Master Mod takes the add-on off first. Without the launcher:
 `GT5\scripts\install_mod.ps1 -Addon Debug_Cam_Addon` (add `-Off` to take it off).
 
@@ -78,21 +77,21 @@ goes on top of the Master Mod: new engine sounds for most cars, and other music 
 
 1. Install the Master Mod as above.
 2. Download the Sound mod's zip (3.1 GB) from its GTPlanet page with your browser, and leave it packed.
-3. Launcher > **Mods** > **Add its zip...** and choose it. The zip holds a copy for each release of
+3. Launcher > **Mods** > **Installed** > **Add file** and choose it. The zip holds a copy for each release of
    the game; the launcher takes yours.
 
-The page then has a **GT5 Sound mod** tick to turn it off and on. It keeps a 0.4 GB copy for that, so you can delete the
+The page then has a **GT5 Sound Mod** switch. It keeps a 0.4 GB copy for that, so you can delete the
 download. The Sound mod and the Debug Cam add-on each bring their own list of the game's files, so only one of them can
 be on. A Sound mod fits one version of the Master Mod (2.0 goes with Master Mod 2.0.1): the launcher checks this, and
 updating or removing the Master Mod takes the Sound mod out. Without the launcher:
 `GT5\scripts\install_mod.ps1 "<the zip>"`, then `-Addon GT5_Sound_mod -Off` and `-Addon GT5_Sound_mod`.
 
-**Original sound for some cars.** Under the Sound mod's tick, **Original sounds...** lists the cars with their engine
-sound numbers: tick the cars that should keep the game's own engine sound, save, then untick the Sound mod, start the
-game once until its menu shows, close it and tick the Sound mod again. That start keeps a copy of those cars' own
+**Original sound for some cars.** With the Sound mod, **Mods** > **Create** > **Original engine sounds** lists the cars:
+choose those that should keep the game's own engine sound, then switch the Sound mod off, start the
+game once until its menu shows, close it and switch the Sound mod on again. That start keeps a copy of those cars' own
 sounds in `GT5\sounds_original`, and from then on they are used for those cars while the Sound mod is on. Cars that
 share an engine sound number change together; only engine sounds change, the Sound mod's other sounds stay. This has
-not been tried in a game yet: if a car sounds wrong, untick it there. (The Sound mod replaces one file of the game's
+not been tried in a game yet: if a car sounds wrong, take it off the list. (The Sound mod replaces one file of the game's
 data, the head of its file index, so the game's own sound files are still on disk but can only be read at a start
 with the Sound mod off.) The setting is `GT5_SOUND_ORIGINAL=<numbers>` (see [settings](SETTINGS.md)).
 
@@ -103,7 +102,7 @@ with the Sound mod off.) The setting is `GT5_SOUND_ORIGINAL=<numbers>` (see [set
 DLC you bought works with update 2.17: the car packs, the Course Pack, Speed Test, Twin Ring Motegi and the
 gift cars.
 
-1. **Vouchers:** pick the DLC `.pkg` files in launcher > **Help** > **Install update or DLC (.pkg)**,
+1. **Vouchers:** launcher > **?** > **Game version** > **DLC** > **Install** takes the DLC `.pkg` files,
    or copy `dev_hdd0\game\<title ID>\USRDIR\vou` from your PS3 to `GT5\hdd0\game\<title ID>\USRDIR\vou`.
 2. **Licence keys:** each voucher needs the 16-byte key of your licence, saved as
    `GT5\hdd0\home\00000001\exdata\<content ID>.rifkey` (the content ID is the `.rap` file's name). This

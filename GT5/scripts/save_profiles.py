@@ -572,7 +572,7 @@ def zip_profile(gt5, pid, name):
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
             for nm, p in parts:
                 if p.is_file():
-                    z.write(p, nm)
+                    sb.zip_add(z, p, nm)
                     files += 1
                     continue
                 z.writestr(nm + "/", "")
@@ -581,7 +581,7 @@ def zip_profile(gt5, pid, name):
                     if f.is_dir():
                         z.writestr(r + "/", "")
                     else:
-                        z.write(f, r)
+                        sb.zip_add(z, f, r)
                         files += 1
             z.writestr(sb.NOTE, json.dumps({"made": stamp, "reason": "save profile %s, before it was deleted" % name,
                                             "auto": False, "files": files, "parts": [nm for nm, _ in parts],

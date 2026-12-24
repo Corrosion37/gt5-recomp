@@ -2422,8 +2422,11 @@ static __attribute__((noinline)) __m128i nv_out_any(const uint8_t* src, uint8_t*
 #undef NV_OUT_CASE
     return _mm_set1_epi32(-1);                                            /* not reached: nv_out has the others */
 }
+/* where a batch's attributes go while its vertex block is kept (native_carmorph.h) */
+static SPU_THREAD_LOCAL struct { int on; uint32_t n; struct { uint32_t dst, kind, comps; } a[16]; } t_nv_note;
 static int nv_out(spu_context* ctx, const int kind)
 {
+    if (NC_UNLIKELY(t_nv_note.on) && t_nv_note.n < 16u) { t_nv_note.a[t_nv_note.n].dst = ctx->gpr[4]._u32[0]; t_nv_note.a[t_nv_note.n].kind = (uint32_t)kind; t_nv_note.a[t_nv_note.n++].comps = ctx->gpr[6]._u32[0]; }
     if (NC_UNLIKELY(!nv_guard(ctx))) return 0;
     uint8_t* const ls = ctx->ls;
     const uint32_t src = ctx->gpr[3]._u32[0], dst = ctx->gpr[4]._u32[0], stride = ctx->gpr[5]._u32[0], map = ctx->gpr[7]._u32[0], count = ctx->gpr[8]._u32[0];

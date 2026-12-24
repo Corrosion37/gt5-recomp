@@ -24,7 +24,9 @@
 //    until hasEntryDone. After ORG.requestLoadingCourse (1 s): 0.1 s, what the race's own load takes.
 //  - after canEnterCourse said no, or a 3D view's isUnderSetup said yes (the next race of a championship 0.5 s; a view gets a
 //    tenth of a second more when it is ready).
-//  isReadyRaceStage (a licence test's result 3 s, a tour's stages 1 s) keeps its wait: its loops may count their tries.
+//  - after isReadyRaceStage said no (a licence test's result, 3 s): 0.1 s, then the page asks again. On the 1.00 releases only:
+//    their one loop with it is "while not ready: wait 3 s" (LicenseResultRoot.onInitialize, line 81), nothing counts the tries;
+//    the updates' script hasn't been read.
 //  Every other wait stays: fades, texts to read, sounds, and the 0.3 s steps around the car's picture for the garage, which
 //  is kept in a file. Not online. GT5_FAST_LOAD=1 or 0: none of it.
 //
@@ -33,12 +35,14 @@
 //
 // [pages] A page change's fade-out and fade-in run GT5_PAGE_SPEED times as fast (2): the root transition's own two
 // animations get a larger time step, everything else on the page keeps its pace. Not with a race on the screen and not
-// online; 1 = nothing of it, the faster beat between two pages neither.
+// online; 1 = nothing of it, the faster beat between two pages neither. A long fade-out (the one before a race: 1 s at twice
+// the pace) hid the disc: what is left of it after half a second of its own time runs four times as fast again.
 //
 // Lines in the log, one per load, start and page change:
 //   [load] race: 3.4 s = entry 0.3 + cars 0.9 + ... ; processor time ; what was read ; beats, frames the game made, pace
 //   [load] start: the game's files were ready after 1.6 s, the logos ended at 1.8 s (7.9 s left out)
-//   [load] page change: fade out 0.12 s, then 0.31 s until the next page    a race in between: before, during, after its load
+//   [load] page change: fade out 0.12 s, then 0.31 s until the next page    a race in between: before, during, after its load;
+//                       what the scripts waited in between (their own seconds) and the longest sleep of a thread, from 0.1 s on
 //   [load] page change: 5 seen and no fade ran faster (why; the class names of the animations)    only if so, once
 //   [load] a page's fixed wait of 1.0 s after checkIn took 0.02 s (1.4 s saved so far, 2 waits)
 //
@@ -56,6 +60,7 @@
 #include <sys/resource.h>
 #endif
 
+#include "gt5_busy.h"
 #include "gt5_find.h"
 #include "ppu_context.h"
 
@@ -247,6 +252,7 @@ thread_local bool t_checkin;
 // something else. And the object it asked (a function gets the address of a reference to it, on the script's stack).
 thread_local int t_ask = -1;
 thread_local uint32_t t_whom;
+bool s_stage;                           // the licence result's loop is known not to count its tries
 thread_local double t_ask_at;           // an answer counts for a tenth of a second: a wait much later is about something else
 
 void load_begin()
@@ -268,6 +274,7 @@ void load_begin()
     s_behind = false;
     s_session = false;
     s_loading = true;
+    gt5_busy_load();
 }
 
 double s_load_over;                     // when the last load ended
@@ -322,9 +329,15 @@ void poll_said(int k, bool ready)
     if (k == READY) load_end();
 }
 
+// While no page is there (the old one gone, the next one not begun): what was waited for by a fixed time. For the log.
+std::atomic<bool> s_gap{false};
+std::atomic<unsigned> s_gap_beats{0}, s_gap_sleep{0};
+
 // A guest thread is about to sleep for usec (a millisecond or more): how long it shall be.
 uint64_t sleep_len(uint64_t usec)
 {
+    if (usec >= 100000 && s_gap.load(std::memory_order_relaxed) && usec < 10000000 && usec > s_gap_sleep.load(std::memory_order_relaxed))
+        s_gap_sleep.store((unsigned)usec, std::memory_order_relaxed);
     t_ask = -1;
     if (t_poll >= 0) {
         const int k = t_poll;
@@ -362,7 +375,7 @@ template <int K> void native(ppu_context* ctx)
         const bool yes = object(obj) && vm_base[obj + 0x14] != 0;  // hBool; nil = given up: not a wait
         if (K < kPolls && object(obj)) poll_said(K, yes);
         else t_poll = -1;
-        t_ask = object(obj) && yes == (K == VIEW) && (K == TRACK || K == VIEW) ? K : -1;
+        t_ask = object(obj) && yes == (K == VIEW) && (K == TRACK || K == VIEW || (K == STAGE && s_stage)) ? K : -1;
         t_whom = whom;
         t_ask_at = now_s();
         return;
@@ -431,10 +444,11 @@ void ask_game(int k, ppu_context* ctx, uint32_t sp, uint32_t out, uint32_t self)
 
 template <int K> void wait_native(ppu_context* ctx)
 {
-    const int asked = t_ask >= 0 && now_s() - t_ask_at < 0.1 ? t_ask : -1, most = asked < 0 ? 0 : wait_beats(ctx);
+    const int all = wait_beats(ctx), asked = t_ask >= 0 && now_s() - t_ask_at < 0.1 ? t_ask : -1, most = asked < 0 ? 0 : all;
+    if (s_gap.load(std::memory_order_relaxed)) s_gap_beats.fetch_add((unsigned)all, std::memory_order_relaxed);
     const uint32_t whom = t_whom;
     t_ask = t_poll = -1;
-    const int question = asked == CHECKIN ? ENTRY : asked == COURSE ? -1 : asked;
+    const int question = asked == CHECKIN ? ENTRY : asked == COURSE || asked == STAGE ? -1 : asked;
     const int until = question < 0 ? 6 : most, least = question < 0 ? 6 : question == VIEW ? 29 : 1;
     if (most <= least || fast_now() <= 1 || (question >= 0 && !object(whom))) {
         s_fn[K](ctx);
@@ -616,6 +630,7 @@ const int kLogoStep = 10, kLogoWait = 24;                   // slots of Advertis
 const uint32_t kLogoAt = 0x340, kLogoAlpha = 0x348, kLogoTime = 0x34C;
 uint32_t s_logo_opd[2];
 void (*s_logo_fn[2])(ppu_context*);
+bool s_logos;                                               // both found and wrapped: the switch has something to act on
 std::atomic<uint32_t> s_logo_ready{0};                      // the logos' object once the game waits for their end
 double s_logo_ready_s;
 
@@ -711,6 +726,10 @@ std::atomic<uint32_t> s_state{kOver};    // its transition's state at the last l
 std::atomic<unsigned> s_fast_steps{0};   // steps of a page change's animations that were made faster
 std::atomic<const char*> s_why{nullptr}; // why the last one wasn't
 std::atomic<double> s_out_end{0.0};      // when a fade-out said that it is over
+const float kLongFade = 0.5f, kLongBy = 4.0f, kMostBy = 8.0f;
+std::atomic<float> s_out_gone{0.0f};     // how far the fade-out is, in its own seconds
+std::atomic<int> s_out_step{-1};         // the step it is counted by: the newer releases take two a picture
+std::atomic<const char*> s_out_why{nullptr};   // why it kept its own pace
 std::atomic<bool> s_held{false};         // the last pass: menus or a transition
 std::atomic<bool> s_looking{false};
 
@@ -776,11 +795,17 @@ void change_turns(Change& c, uint32_t tr, uint32_t state)
     const uint32_t was = c.state;
     c.state = state;
     s_state.store(state, std::memory_order_relaxed);
+    s_gap.store(state == kGone, std::memory_order_relaxed);
     if (state == kGoing || (state == kGone && was != kGoing)) {     // the second: a page without a fade-out
         if (c.out > 0.0) change_over(c);
         c.out = t;
         c.gone = 0.0;
         c.fast = s_fast_steps.load(std::memory_order_relaxed);
+        s_out_gone.store(0.0f, std::memory_order_relaxed);
+        s_out_step.store(-1, std::memory_order_relaxed);
+        s_out_why.store(nullptr, std::memory_order_relaxed);
+        s_gap_beats.store(0, std::memory_order_relaxed);
+        s_gap_sleep.store(0, std::memory_order_relaxed);
         c.told = false;
         c.pace = nullptr;
     }
@@ -801,8 +826,13 @@ void change_turns(Change& c, uint32_t tr, uint32_t state)
         if (s_load_over > s_load.t0 && s_load.t0 >= c.gone && s_load_over <= t)
             snprintf(race, sizeof race, " = %.2f before the race's load, %.2f of it, %.2f after it", s_load.t0 - c.gone,
                      s_load_over - s_load.t0, t - s_load_over);
-        fprintf(stderr, "[load] page change: fade out %.2f s, then %.2f s until the next page%s (%s)\n", c.gone - c.out,
-                t - c.gone, race, c.pace ? c.pace : "at once");
+        char more[96] = "";
+        const unsigned waited = s_gap_beats.load(std::memory_order_relaxed), slept = s_gap_sleep.load(std::memory_order_relaxed);
+        if (waited >= 6 || slept >= 100000)
+            snprintf(more, sizeof more, "; scripts waited %.1f s of beats, the longest sleep %.2f s", waited / 60.0, slept / 1e6);
+        const char* const why = s_out_why.load(std::memory_order_relaxed);
+        fprintf(stderr, "[load] page change: fade out %.2f s%s%s%s, then %.2f s until the next page%s (%s%s)\n", c.gone - c.out,
+                why ? " (its own pace: " : "", why ? why : "", why ? ")" : "", t - c.gone, race, c.pace ? c.pace : "at once", more);
     }
     c.told = true;
     if (state == kOver) change_over(c);
@@ -889,9 +919,18 @@ void actor_step(int i, ppu_context* ctx)
     const float dt = object(time) ? rdf(time + s_page->dt) : 0.0f;
     const bool faster = !why && dt > 0.0f && dt < 0.25f;
     s_why.store(why ? why : faster ? nullptr : "no time step", std::memory_order_relaxed);
+    if (out && why) s_out_why.store(why, std::memory_order_relaxed);
     if (faster) {
         s_fast_steps.fetch_add(1, std::memory_order_relaxed);
-        wrf(time + s_page->dt, dt * switches().page);
+        float by = switches().page;
+        if (out) {
+            const float gone = s_out_gone.load(std::memory_order_relaxed);
+            if (gone >= kLongFade - 1e-3f) by = by * kLongBy < kMostBy ? by * kLongBy : kMostBy;
+            int none = -1;
+            if (s_out_step.compare_exchange_strong(none, i, std::memory_order_relaxed) || none == i)
+                s_out_gone.store(gone + dt * by, std::memory_order_relaxed);
+        }
+        wrf(time + s_page->dt, dt * by);
     }
     s_step_fn[i](ctx);
     drain(ctx);
@@ -1030,6 +1069,7 @@ bool take_known()
 
 void loaded()
 {
+    s_stage = gt5_find_release() == GT5_REL_EU100 || gt5_find_release() == GT5_REL_AS100;
     const bool k = take_known();
     const bool a = (k || find_natives()) && lifted(s_opd, s_fn, kNatives);
     if (a) {
@@ -1041,6 +1081,7 @@ void loaded()
         for (int k = kNatives; k < kAll; k++) wrap(s_opd[k], kNative[k]);
     const bool b = (k || find_logos()) && lifted(s_logo_opd, s_logo_fn, 2);
     if (b) {
+        s_logos = true;
         wrap(s_logo_opd[0], logo_step);
         wrap(s_logo_opd[1], logo_wait);
     }
@@ -1061,6 +1102,9 @@ void loaded()
 const int s_registered = (ps3_on_loaded(loaded), 0);
 
 }  // namespace
+
+// Can the start-up logos be cut here (the F1 menu shows their row then)?
+extern "C" int gt5_logos_found(void) { return s_logos ? 1 : 0; }
 
 // One vblank pass of the Organizer (gt5_ticks.cpp); held = menus or a transition: no race is stepped in it.
 extern "C" void gt5_loadwait_pass(int held)

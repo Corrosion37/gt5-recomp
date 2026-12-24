@@ -42,6 +42,7 @@
 extern "C" uint8_t* vm_base;
 extern "C" uint64_t ppu_guest_call(uint32_t opd, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7);
 extern "C" uint32_t gcm_io_offset_to_ea(uint32_t io);      // libs/video/cellGcmSys.c: 0 = nothing there
+extern "C" int gt5_raceroom_gfx_short(void);               // gt5_raceroom.cpp: no graphics memory for a second track beside the one that is there
 
 namespace {
 
@@ -110,7 +111,7 @@ uint32_t others(uint32_t lo, uint32_t hi)
         if (p.mem < lo || p.mem >= hi) continue;      // (an empty one too)
         const Look l = look(p, lo, hi);
         if (!l.used) p.mem = 0;
-        else if (l.free < p.size + 0x100000u) return p.size;
+        else if (l.free < p.size + 0x100000u || gt5_raceroom_gfx_short()) return p.size;
     }
     return 0;
 }

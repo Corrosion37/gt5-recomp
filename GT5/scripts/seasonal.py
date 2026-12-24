@@ -442,7 +442,7 @@ def install(gt5, pid, places_wanted=None, title=None, force=False):
             chosen = plan_places(len(d["races"]), plist, level, taken)
             if not chosen:
                 raise Fail("No free A-Spec places at your level add up to %d races: pick them with --places, or "
-                           "remove another race first" % len(d["races"]))
+                           "remove another race first" % len(d["races"]), "places")
         remove(gt5, p["id"], force, keep_results=True)
         rows = place_results(gt5, title or tid) or {}
         k = 0

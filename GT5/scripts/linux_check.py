@@ -20,6 +20,8 @@ see in the sources. This one reads the dev tree and the runtime (ps3recomp with 
              Linux build compiles or by a header one of them includes.
   5. settings The Linux settings program's table (GT5/linux/settings_pages.json) is what linux_settings_gen.py makes
              from today's launcher and menu tables (skipped when either file is missing).
+  6. menu    A row the in-game menu shows on Linux for a setting that does nothing there, or hides although it works
+             (rsx_vulkan_backend.c, k_vk_menu_hidden).
 
   python GT5/scripts/linux_check.py [--runtime DIR] [--only table,winonly,...] [--verbose]
 
@@ -46,7 +48,7 @@ GT5 = os.path.dirname(HERE)
 DEV = os.path.dirname(GT5)
 sys.path.insert(0, HERE)
 
-CHECKS = ("table", "winonly", "lists", "headers", "settings", "lift")
+CHECKS = ("table", "winonly", "lists", "headers", "settings", "lift", "menu")
 PLAT_WIN, PLAT_LIN = 0, 1
 
 # ---- reading --------------------------------------------------------------------------------------------------------
@@ -80,6 +82,7 @@ def blank_comments(src):
 # branches of an #if that can go either way are followed, and a macro then has every value either branch gives it).
 # Three-valued: 1, 0, or None (can't tell); a line is compiled unless it is certainly left out.
 KNOWN = {
+    "WHEEL_EVDEV": (0, 1), "PAD_DESKTOP": (1, 1),      # dinput_evdev.h; cellPad.c
     "_WIN32": (1, 0), "_WIN64": (1, 0), "_MSC_VER": (1, 0), "WIN32": (1, 0), "_M_X64": (1, 0), "_M_AMD64": (1, 0),
     "__MINGW32__": (0, 0), "__MINGW64__": (0, 0), "__CYGWIN__": (0, 0),
     "__linux__": (0, 1), "__linux": (0, 1), "linux": (0, 1), "__unix__": (0, 1), "__unix": (0, 1), "__gnu_linux__": (0, 1),
@@ -856,12 +859,12 @@ def check_settings(rt, say):
         say("settings: no linux_settings_gen.py / GT5/linux/settings_pages.json here: skipped")
         return []
     import linux_settings_gen as lsg  # noqa: E402
-    if not os.path.exists(lsg.LAUNCHER):
-        say("settings: no launcher source here (a clone of the share repository): skipped")
+    if not os.path.exists(os.path.join(GT5, "config", "settings.toml")):
+        say("settings: no GT5/config/settings.toml here: skipped")
         return []
     stale = lsg.check(rt)
     say("settings: GT5/linux/settings_pages.json %s" % ("is out of date" if stale else "is current"))
-    return ["GT5/linux/settings_pages.json is not what today's launcher and menu tables make (%s): run python "
+    return ["GT5/linux/settings_pages.json is not what today's list of settings makes (%s): run python "
             "GT5/scripts/linux_settings_gen.py and commit it" % stale] if stale else []
 
 
@@ -897,6 +900,42 @@ def check_lift(rt, say):
 # ---- main -----------------------------------------------------------------------------------------------------------
 
 
+# ---- 6. the in-game menu's rows ---------------------------------------------------------------------------------------
+
+def check_menu(rt, say):
+    """The rows the in-game menu hides on Linux (rsx_vulkan_backend.c, k_vk_menu_hidden) against what the Linux build does
+    with each setting (linux_settings_gen's verdicts): a row that does nothing must be hidden, a working one must not."""
+    sys.path.insert(0, HERE)
+    import settings_inventory as inv
+    import renderer_parity as rp
+    import linux_settings_gen as gen
+    backend = read(os.path.join(rt, "libs", "video", "rsx_vulkan_backend.c"))
+    m = re.search(r"k_vk_menu_hidden\[\] = \{(.*?)\n\};", backend, re.S)
+    if not m:
+        return []                      # a runtime without the menu on Linux, or a test's made-up one
+    found = []
+    body = blank_comments(m.group(1))
+    both, _, linux = body.partition("#ifndef _WIN32")
+    names = lambda t: set(re.findall(r'"([A-Z][A-Z0-9_]+)"', t))
+    hidden, extra = names(body), names(linux)
+    keys, _, _ = inv.collect(rt, os.path.join(GT5, "play.bat"))
+    lists, wraps = rp.build_lists(rt), rp.wrap_files()
+    if not os.path.exists(os.path.join(GT5, "config", "settings.toml")):
+        return []
+    import settings_gen
+    for key in {s["key"] for s in settings_gen.rows(settings_gen.load(), True) if gen.here(s["when"]) is not None}:
+        if key not in keys:
+            continue
+        lin = gen.verdict(key, rp.verdicts(key, keys[key], lists, rt, wraps))[0]
+        if lin == "no" and key not in hidden:
+            found.append("the in-game menu shows %s on Linux, where it does nothing: add it to k_vk_menu_hidden "
+                         "(rsx_vulkan_backend.c), under #ifndef _WIN32" % key)
+        elif lin != "no" and key in extra:
+            found.append("the in-game menu hides %s on Linux, where it works: take it out of k_vk_menu_hidden" % key)
+    say("menu: %d settings hidden on Linux" % len(hidden))
+    return found
+
+
 def run(rt, only=CHECKS, verbose=False, out=print, dev=None):
     """The findings, as lines. dev: another dev tree than this script's (the tests' made-up trees)."""
     global DEV, GT5
@@ -927,6 +966,8 @@ def run(rt, only=CHECKS, verbose=False, out=print, dev=None):
             got = check_headers(files, rt, say)
         elif c == "settings":
             got = check_settings(rt, say)
+        elif c == "menu":
+            got = check_menu(rt, say)
         elif c == "lift":
             got = check_lift(rt, say)
         else:

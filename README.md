@@ -25,7 +25,7 @@
 
 # GT5 Recomp
 
-[Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-br.md) · [Français](docs/README.fr.md) · [Italiano](docs/README.it.md) · [Deutsch](docs/README.de.md) · [中文（简体）](docs/README.zh.md)
+[Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-br.md) · [Français](docs/README.fr.md) · [Italiano](docs/README.it.md) · [Deutsch](docs/README.de.md) · [Русский](docs/README.ru.md) · [中文（简体）](docs/README.zh.md)
 
 An unofficial PC port of **Gran Turismo 5** (PS3), built on your PC from your own copy of the game. It runs on
 Windows 10 and 11, and a native [Linux build](docs/LINUX.md) is available. Not to be confused with
@@ -120,7 +120,7 @@ to be converted again.
    If Windows warns about a downloaded file, choose **More info**, then **Run anyway**
    ([why it warns](docs/SAFETY.md#antivirus)).
 2. Pick your GT5 game (the folder of your disc dump with `PS3_GAME` in it, or an `.iso`) and a folder to
-   install to, read the licence line next to **Install**, and press **Install**.
+   install to, and press **Install**. The licences it names there are accepted with it.
 3. When it is done, double-click **Gran Turismo 5 (PC)** on the desktop and press **Play**.
 
 The game is also listed on [RecompLauncher](https://recomplauncher.com/game/gt5-recomp), which starts the same
@@ -135,7 +135,7 @@ installer. This repository and RecompLauncher are the only official places to ge
 - **Ask:** the [Workshop Discord](https://discord.gg/9cVPS7r5Ha) (#gt5-help) or the
   [discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions).
 - **Report a problem:** the [problem form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
-  with the `.zip` from launcher > **Help** > **Save report** (your user name and folders are taken
+  with the `.zip` from the launcher's **?** > **Save report** (your user name and folders are taken
   out of it).
 
 ## Contents
@@ -155,8 +155,7 @@ PC has none), Python and the compiler tools (about 1.5 GB). Nothing is installed
 Studio is not installed or changed. It unlocks your game's executable with the port's own tool (no RPCS3,
 no PS3 system software file), builds the game (about an hour the first time), adds AMD FSR and, on an
 NVIDIA RTX card, NVIDIA DLSS, and puts **Gran Turismo 5 (PC)** on your desktop. Nothing from the game is
-uploaded. The line next to **Install** names the third-party licences that apply (Microsoft's C++
-libraries, NVIDIA DLSS); pressing Install accepts them.
+uploaded. If it stops, start it again: it goes on where it was.
 
 To do it by hand, see [Setup](docs/SETUP.md#setup). For Linux, see [Linux](docs/LINUX.md).
 
@@ -165,40 +164,38 @@ To do it by hand, see [Setup](docs/SETUP.md#setup). For Linux, see [Linux](docs/
 ## The launcher
 
 <p align="center">
-  <img src="docs/launcher.png" alt="The GT5 launcher: Display settings, with a big Play button" width="80%">
+  <img src="docs/launcher.png" alt="The GT5 launcher" width="80%">
 </p>
 
-To play, double-click **Gran Turismo 5 (PC)** on the desktop (or `GT5Launcher.exe` in the install folder):
-the launcher opens with every setting in one window, then press **Play**. The same settings are in the game's
-own menu: **F1**, or hold **Select + Start** on a controller. The launcher and the F1 menu are in English,
-Spanish, Portuguese (Brazil), French, Italian, German and Chinese. What each page has:
-[The launcher](docs/LAUNCHER.md).
+**Gran Turismo 5 (PC)** on the desktop (or `GT5Launcher.exe` in the install folder) opens the launcher. Its pages:
+**Play**, **Settings**, **Mods**, **Save** and **Online** ([The launcher](docs/LAUNCHER.md)).
 
-<a id="launcher-sofa"></a>**Search, controller and big screen:** the launcher can be used with a
-controller or the keyboard alone, and has a big-screen layout for a TV
-([more](docs/LAUNCHER.md#launcher-sofa)).
+In the game, **F1**, or **Select + Start** held on a controller, opens the same settings. What isn't set follows
+the PC: its screen, its graphics card, its wheel or controller.
+
+<a id="launcher-sofa"></a>Both work with the mouse, the keyboard or a controller, in English, Spanish, Portuguese
+(Brazil), French, Italian, German, Russian and Chinese.
 
 <a id="updating"></a><a id="-updating"></a>
 
 ## Updating
 
 Releases are numbered (v0.1.0, v0.1.1, ...) and listed on the
-[Releases page](https://github.com/MormonFTP-hub/gt5-recomp/releases). The launcher's **Updates** page shows a
-new version when there is one: **Update now** installs it and opens the launcher again (or double-click
-`Update.bat`). Saves, game update data, game files, shader cache and settings are kept. The commands, and what
-to do with an install older than v0.1.0: [Updating](docs/UPDATING.md).
+[Releases page](https://github.com/MormonFTP-hub/gt5-recomp/releases). The launcher's **Play** page shows a
+new version when there is one, with a button that installs it (or double-click `Update.bat`). Saves, game files
+and settings stay. The commands, and what to do with an install older than v0.1.0: [Updating](docs/UPDATING.md).
 
 <a id="update-channels"></a>
 
 ### Update channels
 
-Newest, Weekly or Stable, chosen on the **Updates** page: [Update channels](docs/UPDATING.md#update-channels).
+Newest, Weekly or Stable: [Update channels](docs/UPDATING.md#update-channels).
 
 <a id="going-back"></a>
 
 ### Going back
 
-**Back to vX** on the **Updates** page returns to the version you had before: [Going back](docs/UPDATING.md#going-back).
+The launcher's **?** > **Back to** returns to the version you had before: [Going back](docs/UPDATING.md#going-back).
 
 <a id="test-builds"></a>
 
@@ -218,23 +215,23 @@ Screen ([Two players](docs/CONTROLS.md#two-players)). Every key and setting: [Co
 
 ### Your own keys
 
-Launcher > **Controls** > **Keyboard keys**, or `PS3_KEYS`: [Your own keys](docs/CONTROLS.md#keyboard-keys).
+**Settings** > **Controls** > **Keyboard keys**, or `PS3_KEYS`: [Your own keys](docs/CONTROLS.md#keyboard-keys).
 
 <a id="mouse-steering"></a>
 
 ### Mouse steering
 
-*Mouse steering* on the launcher's Controls page: [Mouse steering](docs/CONTROLS.md#mouse-steering).
+**Settings** > **Controls** > **Mouse steering**: [Mouse steering](docs/CONTROLS.md#mouse-steering).
 
 <a id="stick-steering"></a>
 
 ### Stick steering without delay
 
-*Direct stick steering* on the launcher's Controls page: [Stick steering](docs/CONTROLS.md#stick-steering).
+**Settings** > **All settings** > **Direct stick steering**: [Stick steering](docs/CONTROLS.md#stick-steering).
 
 ### DualSense: tilt steering and trigger resistance
 
-Both are on the launcher's Controls page, off by default: [tilt steering](docs/CONTROLS.md#tilt-steering) (a DualShock 4
+Off by default: [tilt steering](docs/CONTROLS.md#tilt-steering) (a DualShock 4
 too) and [trigger resistance](docs/CONTROLS.md#dualsense-triggers).
 
 <a id="input-profiles"></a>
@@ -262,7 +259,7 @@ Send a car from your garage to a friend the same way: [Cars for friends](docs/LA
 ## Current state
 
 <p align="center">
-  <img src="docs/status.png" alt="Playable: 45 to 58 fps in races on an i9-14900KF and RTX 4070 Ti SUPER" width="100%">
+  <img src="docs/status.png" alt="Playable: 100 to 165 fps in a race with 12 cars at 1440p on an i9-14900KF and RTX 4070 Ti SUPER, v1.1.0" width="100%">
 </p>
 
 **Playable.** Most of the game's modes work. The picture above is the development PC; what players got on
@@ -285,7 +282,7 @@ Every report helps, good or bad, especially from laptops, integrated graphics an
 | Share results or ask for help | [Discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions/1) |
 | Chat | [The Workshop Discord](https://discord.gg/9cVPS7r5Ha): #gt5-help, #gt5-test-reports, #gt5-chat (**mormonftp** there) |
 
-To attach your logs, use launcher > **Help** > **Save report**: it makes a `.zip` on the desktop
+To attach your logs, use launcher > **?** > **Save report**: it makes a `.zip` on the desktop
 that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 
 <a id="faq"></a>
@@ -301,23 +298,23 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | Where do I get the game? | From your own disc. Downloads with the game in them are not from this project ([more](docs/FAQ.md#get-the-game)). |
 | Steering wheels and force feedback? | Yes. Several wheels run ([which ones](docs/COMPATIBILITY.md#wheels-and-pads)). |
 | Ultrawide (21:9, 32:9)? | Yes: a wider 3D view, HUD kept 16:9 in the middle ([more](docs/FAQ.md#widescreen)). |
-| Resolution above 1080p? | Yes: up to 5K (launcher, Display, Resolution). |
-| Cockpit field of view, seat position, level horizon? | Yes: launcher, Game, Camera ([more](docs/FAQ.md#cockpit-view)). |
+| Resolution above 1080p? | Yes: up to 5K (Settings, Graphics, Resolution). |
+| Cockpit field of view, seat position, level horizon? | Yes: Settings, All settings, Camera ([more](docs/FAQ.md#cockpit-view)). |
 | Free camera? | Yes: **F6** in a race or replay ([more](docs/FAQ.md#free-camera)). |
-| Can the AI drive my car? | Yes: **F1**, Game, Autopilot ([more](docs/FAQ.md#autopilot)). |
+| Can the AI drive my car? | Yes: **F1**, All, Race, Autopilot ([more](docs/FAQ.md#autopilot)). |
 | Hide the HUD? | Yes: **F7** ([more](docs/FAQ.md#hide-hud)). |
 | Screenshots? | Yes: **F8** saves the picture as a PNG ([more](docs/FAQ.md#screenshots)). |
-| Change my credits, level or licences? | Yes: launcher, Mods, Credits and levels ([more](docs/MODS-AND-SAVES.md#save-edit)) and Licences ([more](docs/MODS-AND-SAVES.md#licence-edit)). |
-| Rename my B-Spec drivers? | Yes: launcher, Mods, B-Spec drivers ([more](docs/MODS-AND-SAVES.md#driver-names)). |
-| Real-world car prices? | Yes, as a mod you tick: launcher, Mods, Real-world car prices ([more](docs/MODS-AND-SAVES.md#real-prices)). |
-| Several saves side by side (one to play, one to test)? | Yes: launcher, Mods, Save profiles ([more](docs/MODS-AND-SAVES.md#save-profiles)). |
-| A profile picture of my own? | Yes: launcher, Mods, Profile pictures ([more](docs/MODS-AND-SAVES.md#profile-pictures)). |
-| My own races? | Yes, in place of an A-Spec event you choose, or in My Game with the Master Mod: launcher, Mods, Race maker ([more](docs/MODS-AND-SAVES.md#own-races)). Not tried in the game yet. |
-| The Seasonal Events offline? | Their rules and prize money, one pack a week: launcher, Mods, Seasonal Events ([more](docs/MODS-AND-SAVES.md#seasonal-events)). Not tried in the game yet. |
+| Change my credits, level or licences? | Yes: launcher, Save, Edit save ([more](docs/MODS-AND-SAVES.md#save-edit)). |
+| Rename my B-Spec drivers? | Yes: launcher, Save, Edit save, Drivers ([more](docs/MODS-AND-SAVES.md#driver-names)). |
+| Real-world car prices? | Yes, as a mod you switch on: launcher, Mods ([more](docs/MODS-AND-SAVES.md#real-prices)). |
+| Several saves side by side (one to play, one to test)? | Yes: launcher, Save, Profiles ([more](docs/MODS-AND-SAVES.md#save-profiles)). |
+| A profile picture of my own? | Yes: launcher, Save, Edit save, Pictures ([more](docs/MODS-AND-SAVES.md#profile-pictures)). |
+| My own races? | Yes, in place of an A-Spec event you choose, or in My Game with the Master Mod: launcher, Mods, Create, Races ([more](docs/MODS-AND-SAVES.md#own-races)). Not tried in the game yet. |
+| The Seasonal Events offline? | Their rules and prize money, one pack a week: launcher, Mods, Create, Seasonal Events ([more](docs/MODS-AND-SAVES.md#seasonal-events)). Not tried in the game yet. |
 | Show the game on my Discord profile? | Yes, as an option, with an application ID of your own ([more](docs/FAQ.md#discord)). |
 | SimHub dashboards, rev lights, bass shakers? | Yes, as an option: car data over UDP ([more](docs/FAQ.md#car-data)). |
 | Pedal display, lap time difference, radar? | Yes, as options ([more](docs/FAQ.md#race-displays)). |
-| Colour presets (vivid, warm, black and white)? | Yes, as an option with DirectX 12 ([more](docs/FAQ.md#colour-look)). |
+| Colour presets (vivid, warm, black and white)? | Yes, as an option ([more](docs/FAQ.md#colour-look)). |
 | My own music in races and menus? | Yes, as an option: a folder of your files ([more](docs/FAQ.md#own-music)). |
 | Photo Mode export? | Yes: the picture is saved as a file ([more](docs/FAQ.md#photo-export)). |
 | Trophies? | Yes: kept on this PC and listed in the launcher ([more](docs/FAQ.md#trophies)). |
@@ -333,7 +330,7 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 
 Every answer in full: [Questions and answers](docs/FAQ.md). Where the longer answers are:
 
-- <a id="wheels"></a>**Steering wheels:** found automatically; set up a wheel, pedals and shifter in the launcher's **Controls** > **Wheel and pedals**, or in **F1** > **Controls** ([more](docs/CONTROLS.md#wheels)).
+- <a id="wheels"></a>**Steering wheels:** found automatically; a wheel's buttons, pedals and shifter are under **Settings** > **Controls** > **Wheel** ([more](docs/CONTROLS.md#wheels)).
 - <a id="cockpit-view"></a>**Cockpit view:** field of view, seat, height, level horizon, chase camera ([more](docs/FAQ.md#cockpit-view)).
 - <a id="head-tracking"></a>**Head tracking:** OpenTrack, TrackIR, a webcam or a phone, in the cockpit view ([more](docs/FAQ.md#head-tracking)).
 - <a id="free-camera"></a>**Free camera:** **F6** in a race or replay ([more](docs/FAQ.md#free-camera)).
@@ -346,13 +343,13 @@ Every answer in full: [Questions and answers](docs/FAQ.md). Where the longer ans
 - <a id="race-displays"></a>**Race displays:** pedals and steering, lap time difference, radar ([more](docs/FAQ.md#race-displays)).
 - <a id="colour-look"></a>**Colour look:** Vivid, Warm, Cool, Soft, Black and white, Old-console picture ([more](docs/FAQ.md#colour-look)).
 - <a id="own-music"></a>**Your own music:** a folder of your files in races and menus ([more](docs/FAQ.md#own-music)).
-- <a id="surround"></a>**5.1 and 7.1 sound:** launcher > **Game** > **Speakers** ([more](docs/FAQ.md#surround)).
+- <a id="surround"></a>**5.1 and 7.1 sound:** **All settings** > **Sound** > **Speakers** ([more](docs/FAQ.md#surround)).
 - <a id="sound-gaps"></a>**Sound gaps on a busy processor** are bridged by the port ([more](docs/FAQ.md#sound-gaps)).
 - <a id="photo-export"></a>**Photo Mode pictures:** saved in the `photos` folder ([more](docs/FAQ.md#photo-export)).
-- <a id="slow-pc"></a>**A slow PC or laptop:** the launcher's **Performance** page ([more](docs/FAQ.md#slow-pc)).
-- <a id="move"></a>**Moving the game to another drive:** move the whole folder, start the launcher once ([more](docs/FAQ.md#move)).
-- <a id="shaders"></a>**Preparing shaders and asynchronous shader loading** ([more](docs/FAQ.md#shaders)).
-- <a id="player-name"></a>**Player name:** launcher > **Game** > **Player name** ([more](docs/FAQ.md#player-name)).
+- <a id="slow-pc"></a>**A slow PC or laptop:** what takes work off the processor ([more](docs/FAQ.md#slow-pc)).
+- <a id="move"></a>**Moving the game to another drive:** launcher > **?** > **Folders** > **Move the game** ([more](docs/FAQ.md#move)).
+- <a id="shaders"></a>**Shaders:** made ready before the first race, or as they come ([more](docs/FAQ.md#shaders)).
+- <a id="player-name"></a>**Player name:** launcher > **Online** > **Player** ([more](docs/FAQ.md#player-name)).
 - <a id="trophies"></a>**Trophies:** kept on this PC ([more](docs/FAQ.md#trophies)).
 - <a id="saves"></a>**Saves, and saves from RPCS3** ([more](docs/FAQ.md#saves)).
 - <a id="processor-check"></a>**"Some processors gave wrong answers":** the PC calculates wrongly on them and the port keeps off them ([more](docs/FAQ.md#processor-check)).
@@ -410,14 +407,14 @@ hashes: [Which copy of GT5](docs/GAME-VERSIONS.md#which-copy-of-gt5). What each 
 
 ### Game updates (2.xx)
 
-<a id="game-version"></a>Launcher > **Help** > **Game version and DLC** brings the game to 1.00 or any update
+<a id="game-version"></a>Launcher > **?** > **Game version** brings the game to 1.00 or any update
 up to 2.17: [Game updates](docs/GAME-VERSIONS.md#game-updates).
 
 <a id="game-mods"></a>
 
 ### Game mods (the GT5 Master Mod)
 
-Launcher > **Mods** > **GT5 Master Mod** > **Install**: [Game mods](docs/GAME-VERSIONS.md#game-mods).
+Launcher > **Mods** > **Browse** > **GT5 Master Mod** > **Install**: [Game mods](docs/GAME-VERSIONS.md#game-mods).
 
 <a id="dlc"></a>
 
@@ -429,7 +426,7 @@ DLC you bought works with update 2.17; each voucher needs its licence key: [DLC]
 
 ## Mods and saves
 
-The launcher's **Mods** page: [Mods and saves](docs/MODS-AND-SAVES.md).
+The launcher's **Mods** and **Save** pages: [Mods and saves](docs/MODS-AND-SAVES.md).
 
 <a id="sharing-mods"></a>
 
@@ -457,9 +454,9 @@ Several saves side by side, one in the game at a time: [Save profiles](docs/MODS
 
 <a id="save-edit"></a>
 
-### Credits and levels
+### Money and levels
 
-Change the credits and the A-Spec and B-Spec levels in your save: [Credits and levels](docs/MODS-AND-SAVES.md#save-edit).
+Change the credits and the A-Spec and B-Spec levels in your save: [Edit save](docs/MODS-AND-SAVES.md#save-edit).
 
 <a id="licence-edit"></a>
 
@@ -469,28 +466,28 @@ Change the medals of your licence tests: [Licences](docs/MODS-AND-SAVES.md#licen
 
 <a id="garage-edit"></a>
 
-### Garage and gifts
+### Cars and gifts
 
-Add a car as a gift, take one out, more paint items: [Garage and gifts](docs/MODS-AND-SAVES.md#garage-edit).
+Add a car or a horn as a gift, take one out, paint that stays after use: [Cars and gifts](docs/MODS-AND-SAVES.md#garage-edit).
 
 <a id="career"></a>
 
 ### Career
 
-Which cars the used car lot has today and on the next days, paint items that are not used up, any of the game's horns on any car, New Game+
+New Game+
 (a new career that keeps your garage), a shuffled career: [Career](docs/MODS-AND-SAVES.md#career).
 
 <a id="car-collection"></a>
 
-### Car collection
+### All cars and used cars
 
-Every car of the game against your garage, and where to get each one (dealer, used car lot and when, which prize): [Car collection](docs/MODS-AND-SAVES.md#car-collection).
+Every car of the game against your garage, and where to get each one (dealer, used cars and when, which prize): [All cars](docs/MODS-AND-SAVES.md#car-collection).
 
 <a id="progress"></a>
 
-### Progress and trophies
+### Trophies and medals
 
-Your medals in every licence, special event and series, and each trophy with what the save says is left for it: [Progress and trophies](docs/MODS-AND-SAVES.md#progress).
+Your medals in every licence, special event and series, and each trophy with what the save says is left for it: [Trophies and medals](docs/MODS-AND-SAVES.md#progress).
 
 <a id="profile-pictures"></a>
 
@@ -508,7 +505,7 @@ RPCS3's community patches for your copy of the game: [RPCS3 patches](docs/MODS-A
 
 ### Course Maker tracks
 
-Export and import the tracks you made in the game's Course Maker: [Course Maker tracks](docs/MODS-AND-SAVES.md#course-maker-tracks).
+Share the tracks you made in the game's Course Maker: [Course Maker tracks](docs/MODS-AND-SAVES.md#course-maker-tracks).
 
 <a id="own-races"></a>
 
@@ -525,10 +522,10 @@ everything is there: [Setup](docs/SETUP.md#setup).
 
 <a id="switches"></a>
 
-## Switches
+## Settings
 
-Your own `set "NAME=value"` lines go in `GT5\settings.bat` (on Linux, `export` lines in `GT5/settings.sh`);
-updates keep them. Every switch: [Switches](docs/SETTINGS.md).
+The launcher and the F1 menu write `GT5\settings.bat` (on Linux `GT5/settings.sh`). Your own `set "NAME=value"`
+lines can stand there too; updates keep them. All of them: [Settings](docs/SETTINGS.md).
 
 <a id="repo-contents"></a>
 

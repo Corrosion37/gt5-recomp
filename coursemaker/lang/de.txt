@@ -361,3 +361,5 @@ wx.0	Nicht festgelegt
 wx.1	Sonnig
 wx.2	Nass
 wx.3	Schnee
+unit.km	km
+unit.m	m

@@ -16,7 +16,7 @@
 // smoothing it over a few frames changed nothing measurable, so it is left as the game has it.
 // PS3_HEADTRACK       head tracking (gt5_headtrack.cpp): the player's own head, from OpenTrack's UDP output,
 //                     turns and moves the eye after everything above
-// All are unset by default (play.bat, the launcher's Camera page, the in-game menu), and then nothing here
+// All are unset by default (play.bat, the launcher's and the F1 menu's All settings > Camera), and then nothing here
 // touches the game: the wrapper is only put in the camera's way once one of them is set. They follow
 // the settings registry, so the menu changes them while a race runs.
 // GT5_COCKPIT_PROBE=1 wraps from the start and logs, every 300 frames of the cockpit view, how much the

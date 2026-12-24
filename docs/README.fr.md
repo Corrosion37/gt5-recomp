@@ -75,7 +75,7 @@ recompilent que ce qui a changé : souvent quelques minutes.
    Windows avertit à propos d'un fichier téléchargé, choisissez **Informations complémentaires**, puis
    **Exécuter quand même**.
 2. Choisissez votre jeu (le dossier de votre dump contenant `PS3_GAME`, ou un `.iso`) et un dossier
-   d'installation, lisez la ligne des licences à côté de **Install** et cliquez sur **Install**.
+   d'installation, lisez la ligne des licences au-dessus de **Install** et cliquez sur **Install**.
 3. À la fin, double-cliquez sur **Gran Turismo 5 (PC)** sur le bureau et cliquez sur **Jouer**.
 
 Ce dépôt et [RecompLauncher](https://recomplauncher.com/game/gt5-recomp) sont les seuls endroits officiels.
@@ -125,5 +125,5 @@ demandé.
 - D'abord : [questions et réponses](FAQ.md) et les [problèmes connus](../STATUS.md#known-problems).
 - Demander : le [Discord du Workshop](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
 - Signaler un problème : le [formulaire](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
-  avec le `.zip` de lanceur > **Aide** > **Enregistrer les journaux** (votre nom d'utilisateur et vos dossiers en
+  avec le `.zip` de lanceur > **?** > **Enregistrer un rapport** (votre nom d'utilisateur et vos dossiers en
   sont retirés).

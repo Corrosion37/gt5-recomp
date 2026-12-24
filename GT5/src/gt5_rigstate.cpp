@@ -297,7 +297,7 @@ bool committed(uint32_t ea)
 bool readable(uint32_t ea, uint32_t n)
 {
     if (ea < 0x10000 || ea + n < ea || ea + n > 0xF0000000u) return false;
-    if (ea >= 0xC0000000u && ea < 0xD0000000u) return false;   // the RSX's local memory window: not objects
+    if (ea >= 0xC0000000u && ea < 0xE0000000u) return false;   // the RSX's local memory window: not objects
     return committed(ea) && committed(ea + n - 1);
 }
 // A pointer worth following: aligned, and 0x140 bytes there readable (the most the search reads of one object).

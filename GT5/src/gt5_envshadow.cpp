@@ -111,6 +111,14 @@
 // [layers] GT5_SHADOW_PROBE=1: once a second during runs with layers, per layer the time from its getter call to the
 //   next one (its clear, matrices and casters), the cars' shadow calls in it and their time (gt5_carlod.cpp), and the
 //   rest of the pass (its fits before the loop, its end after it): the scenery's share = layer time - cars' time.
+// [grid] PS3_SHADOW_STEADY (on; 0 = the game's fit): the layers of the shadow map stay on a grid fixed to the world instead of turning
+//   and moving with the camera, so that the edges of standing shadows no longer crawl. gt5_shadowgrid.h has the why, the price and the
+//   arithmetic. The game fits all layers in one call (obj r3; 1.00 0x009669F8, Asia 2.01 0x00ADCCA0, 2.11 0x008E540C, 2.17 0x008E7550)
+//   and right behind it works out the sizes and places between them from the receivers' matrices (1.00 0x00966580, 2.11 0x008E1AF8), so
+//   the layers are changed at the end of that call (ppu_natives.txt hook:shadow_fit). A layer's block: +0x10 the casters' projection, +0x50
+//   the receivers' matrix, +0x90 the light's view, +0xEC / +0xF0 its texels. The camera's view is the matrix stack's stored copy ([space] G +
+//   0xC00). Whether the matrices start from the world or from the camera isn't known for 2.xx: the header finds out while the camera turns.
+//   Only with High and Ultra shadows. Price: a layer's square is larger than the game's rectangle, so more casters lie in it.
 //   Tests: PS3_AB_PERIOD=<s> PS3_AB_WHAT=farrate alternates the far rate (the setting, or 2) and every layer each run
 //   inside one race ("[ab] on|off" lines).
 //
@@ -129,6 +137,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "gt5_shadowgrid.h"
 #include "ppu_context.h"
 
 extern "C" unsigned char* vm_base;
@@ -137,6 +146,9 @@ extern "C" void ppu_register_function(uint64_t addr, void (*fn)(ppu_context*));
 extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 extern "C" PPU_THREAD_LOCAL ppu_context* g_active_ctx;
 extern "C" double gt5_setting_float(const char* key, double if_unset);
+extern "C" size_t gt5_setting_str(const char* key, char* out, size_t n);
+extern "C" int rsx_auto_shadows(void);              // libs/video/rsx_frame_rate.h: 0 Standard, 1 High, 2 Ultra
+extern "C" unsigned rsx_auto_quality_serial(void);
 extern "C" volatile unsigned g_gt5_settings_gen;   // counts every change of a setting (one load to test)
 extern "C" void gt5_settings_on_change(const char* key,
                                        void (*fn)(const char* key, const char* old_value, const char* new_value, void* user),
@@ -650,6 +662,11 @@ void probe_skip_line(const ShadowRun* r, uint32_t impl, uint32_t obj_before, int
             r->tex);
 }
 
+// ---- [grid] -----------------------------------------------------------------------------------------------------
+unsigned s_fit_addr;                   // the fit's hook is in this build, 0 = not
+int s_fit_how;
+volatile bool s_steady;                // PS3_SHADOW_STEADY, and everything it needs is known here
+
 // ---- [far] / [layers]: one run's layers -------------------------------------------------------------------------
 // Found at load: the layer loop's viewport getter in PassShadowBase slot 2, and whether src/native/ppu_natives.txt's
 // wrap:shadow_layer is built in at that address (then gt5_pre_shadow_layer runs at the start of each layer).
@@ -1043,8 +1060,9 @@ void find_space_bits(uint32_t bcode, uint32_t btoc)
         }
     }
     if (s_gl && !data_ptr(s_gl)) s_gl = 0;
-    fprintf(stderr, "[envshadow-probe] light view space: shadow object data at +0x%X, matrix stack 0x%08X\n",
-            s_obj_data_off, s_gl);
+    if (s_probe)
+        fprintf(stderr, "[envshadow-probe] light view space: shadow object data at +0x%X, matrix stack 0x%08X\n",
+                s_obj_data_off, s_gl);
 }
 
 // [far] [layers] The layer loop's viewport getter: a call in PassShadowBase slot 2 (bcode) to
@@ -1126,7 +1144,7 @@ bool find_shadow_pass()
     find_shadow_tex(bcode, btoc);   // [steady] [off]
     find_layer_getter(bcode);       // [far] [layers]
     find_lv_pass(bopd_found, bcode);   // [track]
-    if (s_probe) find_space_bits(bcode, btoc);
+    if (s_probe || gt5_ppu_hook_in_build("shadow_fit", &s_fit_addr, &s_fit_how)) find_space_bits(bcode, btoc);   // [grid]
     s_shadow_opd = opd;
     s_shadow_code = code;
     s_shadow_fn = fn;
@@ -1195,9 +1213,12 @@ void envshadow_refresh()
         }
     }
     s_track = track;
+    // [grid]
+    const bool steady = gt5_setting_float("PS3_SHADOW_STEADY", 1.0) > 0.5 && s_fit_addr && s_obj_data_off != ~0u && s_gl && s_shadow_opd;
+    s_steady = steady;
     s_gov_set = gt5_setting_float("GT5_AUTO_DETAIL", 0.0) > 0.5 || gt5_setting_float("GT5_HEAVY_TRACKS", 0.0) >= 0.5;
     const bool want = rate != 1 || off || s_skip_test || s_probe || far_n != 1 || s_layer_probe ||
-                      (s_far_ab && s_layer_hook) || track;
+                      (s_far_ab && s_layer_hook) || track || steady;
     if (want && !s_shadow_opd) {
         static bool said;
         if (!said) { said = true; fprintf(stderr, "[envshadow] the shadow pass isn't found here: PS3_SHADOW_RATE ignored\n"); }
@@ -1247,6 +1268,7 @@ void race_envshadow_loaded()
     gt5_settings_on_change("PS3_SHADOW_RATE", envshadow_setting_changed, nullptr);
     gt5_settings_on_change("PS3_ENVMAP_RATE", envshadow_setting_changed, nullptr);
     gt5_settings_on_change("PS3_SHADOW_FAR_RATE", envshadow_setting_changed, nullptr);   // [far]
+    gt5_settings_on_change("PS3_SHADOW_STEADY", envshadow_setting_changed, nullptr);     // [grid]
     gt5_settings_on_change("PS3_TRACK_SHADOWS", envshadow_setting_changed, nullptr);   // [track]
 }
 
@@ -1321,6 +1343,66 @@ extern "C" int gt5_pre_shadow_layer(ppu_context* ctx)
     return 0;
 }
 extern "C" void gt5_hook_shadow_layer(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t) {}
+
+// [grid] The shadows are finer than the PS3's: a wider square around a layer costs nothing one can see.
+static bool grid_fine()
+{
+    static unsigned seen;
+    static bool fine;
+    const unsigned now = g_gt5_settings_gen + rsx_auto_quality_serial() + 1u;
+    if (seen != now) {
+        seen = now;
+        char v[24] = "";
+        gt5_setting_str("LD_SHADOWS", v, sizeof v);
+        for (char* c = v; *c; c++) *c |= 32;
+        fine = !strcmp(v, "standard") || !strcmp(v, "ps3") || !strcmp(v, "off") || !strcmp(v, "0") || !strcmp(v, "1") ? false
+             : !v[0] || !strcmp(v, "auto") ? rsx_auto_shadows() > 0 : true;
+    }
+    return fine;
+}
+static void grid_read(uint32_t ea, double* m) { for (int i = 0; i < 16; i++) { const uint32_t w = rd32(ea + 4 * i); float f; memcpy(&f, &w, 4); m[i] = f; } }
+static void grid_write(uint32_t ea, const double* m) { for (int i = 0; i < 16; i++) { const float f = (float)m[i]; uint32_t w; memcpy(&w, &f, 4); wr32(ea + 4 * i, w); } }
+// src/native/ppu_natives.txt (hook:shadow_fit): the game has fitted the layers of the shadow object r3.
+extern "C" void gt5_hook_shadow_fit(ppu_context*, uint64_t r3, uint64_t, uint64_t, uint64_t)
+{
+    if (!s_steady || !s_run_this || !grid_fine()) return;        // s_run_this: inside a run of the sun's pass
+    const uint32_t obj = (uint32_t)r3;
+    const int count = s_run_impl ? (int)rd32(s_run_impl + 0x28) : 0;
+    const uint32_t data = heap_ptr(obj) ? rd32(obj + s_obj_data_off) : 0;
+    if (count < 2 || count > kLayers || !heap_ptr(data) || !heap_ptr(data + (uint32_t)count * kBlock)) return;
+    static struct { uint32_t obj; gt5_shadow_grid g; } of[4];    // one for each shadow object: a second view has its own
+    int at = 0;
+    while (at < 4 && of[at].obj && of[at].obj != obj) at++;
+    if (at == 4) { at = 0; of[0].g = gt5_shadow_grid(); }
+    of[at].obj = obj;
+    gt5_shadow_grid& g = of[at].g;
+    double view[16], p[kLayers][16], r[kLayers][16], light[16];
+    grid_read(s_gl + 0xC00, view);
+    int done = 0;
+    for (; done < count; done++) {                               // all of them or none: the game reckons between them
+        const uint32_t blk = data + (uint32_t)done * kBlock;
+        grid_read(blk + 0x10, p[done]);
+        grid_read(blk + 0x50, r[done]);
+        grid_read(blk + 0x90, light);
+        if (!done) g.look(p[0], light, view);
+        if (!g.put(done, p[done], light, r[done], view, (int)rd32(blk + 0xEC), (int)rd32(blk + 0xF0))) break;
+    }
+    static int said;
+    if (done == count) {
+        for (int k = 0; k < count; k++) {
+            grid_write(data + (uint32_t)k * kBlock + 0x10, p[k]);
+            grid_write(data + (uint32_t)k * kBlock + 0x50, r[k]);
+        }
+        if (!(said & 1)) {
+            said |= 1;
+            fprintf(stderr, "[envshadow] steady shadows: %d layers on a grid of their own, matrices from %s, half a side %.1f %.1f %.1f m\n", count,
+                    g.space ? "the camera" : "the world", g.l[0].size, g.l[1].size, count > 2 ? g.l[2].size : 0.0);
+        }
+    } else if (g.space >= 0 && !(said & 2)) {
+        said |= 2;
+        fprintf(stderr, "[envshadow] steady shadows: layer %d of %d left as the game fits it: %s\n", done, count, g.why);
+    }
+}
 
 // [env] src/native/ppu_natives.txt (wrap:env_render) puts these around the lifted DynamicEnvMapRender slot 0, so the
 // per-view render's direct call comes here first. Non-zero = left out: the function returns nothing, and its own

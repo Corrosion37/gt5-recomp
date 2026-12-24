@@ -26,6 +26,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -87,6 +88,23 @@ def save_parts(gt5):
     return parts, left
 
 
+def zip_add(z, f, name):
+    """The file f in the zip z as name. A zip only knows the years 1980 to 2107: another date (a save copied from a PS3 or
+    RPCS3 can have 1970) goes in as the nearest it has. ZipFile.write stops at such a file, and on Windows at one from
+    before 1970 even when it is told not to be strict."""
+    st = f.stat()
+    try:
+        when = time.localtime(st.st_mtime)[:6]
+    except (OSError, OverflowError, ValueError):
+        when = (1980, 1, 1, 0, 0, 0)
+    zi = zipfile.ZipInfo(name, min(max(when, (1980, 1, 1, 0, 0, 0)), (2107, 12, 31, 23, 59, 58)))
+    zi.compress_type = z.compression
+    zi.external_attr = (st.st_mode & 0xFFFF) << 16
+    zi.file_size = st.st_size
+    with open(f, "rb") as src, z.open(zi, "w") as dst:
+        shutil.copyfileobj(src, dst, 1 << 20)
+
+
 def backup_dir(gt5):
     return Path(gt5) / "save_backups"
 
@@ -109,7 +127,7 @@ def backup(gt5, reason="", auto=False, keep=None):
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
             for name, p in parts:
                 if p.is_file():
-                    z.write(p, name)
+                    zip_add(z, p, name)
                     files += 1
                     continue
                 z.writestr(name + "/", "")            # an empty folder is still part of the save
@@ -118,7 +136,7 @@ def backup(gt5, reason="", auto=False, keep=None):
                     if f.is_dir():
                         z.writestr(rel + "/", "")
                     elif not skip_child(f.name):
-                        z.write(f, rel)
+                        zip_add(z, f, rel)
                         files += 1
             z.writestr(NOTE, json.dumps({"made": stamp, "reason": reason, "auto": auto, "files": files,
                                          "parts": [n for n, _ in parts], "left_out": left}, indent=1))

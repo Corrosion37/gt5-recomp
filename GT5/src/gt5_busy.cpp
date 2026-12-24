@@ -45,6 +45,7 @@
 #include <ucontext.h>
 #include <unistd.h>
 #endif
+#include <atomic>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -832,7 +833,54 @@ void look(const char* what, const unsigned long* tid, int n, double used, const 
     fprintf(stderr, "%s\n", line);
 }
 
+std::atomic<bool> s_at_it{false};       // one look at a time: its tables are shared
+
+#ifdef _WIN32
+// While a race loads one thread of the game does most of the work (reading, unpacking, putting the data in place) and
+// nothing else is at its limit, so gt5_busy_period doesn't look. This finds that thread and does.
+DWORD WINAPI load_look(LPVOID)
+{
+    static unsigned long long before[PPU_THREAD_MAX];
+    memset(before, 0, sizeof before);
+    const auto used = [](int i) {
+        const DWORD tid = g_ppu_threads[i].state != PPU_THREAD_STATE_FREE ? g_ppu_threads[i].host_tid : 0;
+        const HANDLE h = tid ? OpenThread(THREAD_QUERY_LIMITED_INFORMATION, FALSE, tid) : NULL;
+        FILETIME a, b, k = {}, u = {};
+        if (h) { GetThreadTimes(h, &a, &b, &k, &u); CloseHandle(h); }
+        return ((unsigned long long)k.dwHighDateTime << 32 | k.dwLowDateTime) + ((unsigned long long)u.dwHighDateTime << 32 | u.dwLowDateTime);
+    };
+    for (int i = 0; i < PPU_THREAD_MAX; i++) before[i] = used(i);
+    const double t0 = now_s();
+    Sleep(300);                         // its threads are being made
+    int top = -1;
+    unsigned long long most = 0;
+    for (int i = 0; i < PPU_THREAD_MAX; i++) { const unsigned long long n = used(i); if (n > before[i] && n - before[i] > most) { most = n - before[i]; top = i; } }
+    const double share = (double)most * 1e-5 / (now_s() - t0);     // 100 ns -> % of a core
+    if (top >= 0 && share >= 20.0) {
+        char what[80];
+        snprintf(what, sizeof what, "ppu %.63s", top ? g_ppu_threads[top].name : "main");
+        const unsigned long tid = g_ppu_threads[top].host_tid;
+        fprintf(stderr, "[busy] a race loads; the thread that works most:\n");
+        look(what, &tid, 1, share, &g_ppu_threads[top]);
+    }
+    s_at_it = false;
+    return 0;
+}
+#endif
+
 }  // namespace
+
+void gt5_busy_load(void)
+{
+#ifdef _WIN32
+    static int left = -1;
+    if (left < 0) { const char* e = getenv("PS3_BUSY"); left = e && *e && atoi(e) <= 0 ? 0 : 3; }
+    if (!left || !vm_base || s_at_it.exchange(true)) return;
+    left--;
+    const HANDLE h = CreateThread(NULL, 0, load_look, NULL, 0, NULL);
+    if (h) CloseHandle(h); else s_at_it = false;
+#endif
+}
 
 void gt5_busy_period(const gt5_busy_thread* th, int n, double whole, unsigned long cores, double up_s)
 {
@@ -856,7 +904,8 @@ void gt5_busy_period(const gt5_busy_thread* th, int n, double whole, unsigned lo
     const double used = top < 0 ? 0.0 : th[top].used;
     const bool full = used >= 85.0 || (used >= 50.0 && whole >= 0.75 * all) || (fps >= 3.0 && fps < 57.0 && whole >= 0.45 * all);
     if (!full) { row = 0; return; }
-    if (++row < 2 || up_s < next) return;
+    if (++row < 2 || up_s < next || s_at_it.exchange(true)) return;
+    struct Over { ~Over() { s_at_it = false; } } over;
     next = up_s + 25.0;
     left--;
     for (int tries = 0; tries < 4; tries++) {   // one kind each time; one that does little is passed over
@@ -892,4 +941,5 @@ void gt5_busy_period(const gt5_busy_thread* th, int n, double whole, unsigned lo
 #else
 #include "gt5_busy.h"
 void gt5_busy_period(const gt5_busy_thread*, int, double, unsigned long, double) {}
+void gt5_busy_load(void) {}
 #endif

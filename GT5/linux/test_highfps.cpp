@@ -50,7 +50,6 @@ static std::map<uint32_t, void (*)(ppu_context*)> s_reg;
 static void (*s_loaded_fn)(void);
 static void (*s_changed)(const char*, const char*, const char*, void*);
 static int s_want, s_ready_calls;
-static int s_want_menu = -2;                   // -2: the same as a race
 static unsigned s_rate_us;
 static uint32_t s_app_ea;
 static long long s_view_age = 0;
@@ -80,7 +79,6 @@ int ps3_host_sleep_on(void*, unsigned us)
     return 0;
 }
 int rsx_high_rate_want(void) { return s_want; }
-int rsx_high_rate_want_menu(void) { return s_want_menu == -2 ? s_want : s_want_menu; }
 void gt5_telemetry_org_seen(uint32_t) {}
 int rsx_high_rate_asked(void) { return s_want != 0; }
 void rsx_high_rate_set(unsigned us) { s_rate_us = us; }
@@ -89,6 +87,16 @@ uint32_t gt5_framerate_app(void) { return s_app_ea; }
 long long gt5_race_view_age_ms(void) { return s_view_age; }
 int cellGcm_fast_beat_on(void) { return s_fast_beat; }
 int gt5_menuclock_ready(const char** why) { *why = s_menus == 2 ? "" : "the test's reason"; return s_menus; }
+#ifndef GT5_TEST_BLEND                          // test_stepblend.cpp has the real one (gt5_stepblend.cpp)
+void gt5_stepblend_start(void) {}
+#endif
+#ifndef GT5_TEST_MOVES                          // test_moves.cpp has the real ones (gt5_moves.cpp)
+int gt5_moves_on(void) { return 0; }
+void gt5_moves_step(uint32_t, uint32_t, double, double) {}
+void gt5_moves_car(uint32_t, uint32_t, uint32_t, uint32_t) {}
+void gt5_moves_camera(uint32_t, uint32_t, uint32_t) {}
+void gt5_moves_end(uint32_t, uint32_t) {}
+#endif
 
 int gt5_highfps_find(gt5_highfps_places* out, const char** missing);
 int gt5_highfps_screens(uint32_t out[3]);
@@ -100,7 +108,6 @@ int gt5_highfps_late(void);
 void gt5_highfps_hold(int at60);
 void gt5_highfps_screen(void);
 void gt5_highfps_menu_begin(void);
-void gt5_highfps_work_read(unsigned long long* us, unsigned* pictures, unsigned* steps, unsigned* menu_pictures);
 void gt5_highfps_menu_end(int may);
 int gt5_highfps_picture(double* start, double* before);
 }
@@ -334,8 +341,8 @@ static void fake_car(ppu_context* c)
 static int s_drawn_screens;
 static void fake_screen(ppu_context*) { s_drawn_screens++; }
 
-extern "C" gt5_func_entry function_table[7];
-gt5_func_entry function_table[7];
+extern "C" gt5_func_entry function_table[16];
+gt5_func_entry function_table[16];
 extern "C" uint64_t function_table_count;
 uint64_t function_table_count = 7;
 
@@ -552,25 +559,8 @@ static void made_up_race()
     s_changed("GT5_SPEED", "", "144", nullptr);
     for (int i = 0; i < 7; i++) CHECK(rd(opds[i]) == (wrapped(i) ? opds[i] : code[i]), "place %d %s wrapped", i, wrapped(i) ? "isn't" : "is");
 
-    {   // what Automatic measures (gt5_autorate.cpp): the drawing thread's own time, the pictures, the race's steps
-        unsigned long long us[3];
-        unsigned pics[3], steps[3], menu[3];
-        gt5_highfps_work_read(&us[0], &pics[0], &steps[0], &menu[0]);
-        one_rate("144, drawing 2.5-5 ms", 144000, 143.5, 144.5, 2500, 5000, 0.012);
-        CHECK(s_rate_us == 6944, "the runtime's rate %u", s_rate_us);
-        gt5_highfps_work_read(&us[1], &pics[1], &steps[1], &menu[1]);
-        const double ms = (us[1] - us[0]) / 1000.0 / (pics[1] - pics[0]), per = (double)(pics[1] - pics[0]) / (steps[1] - steps[0]);
-        CHECK(ms > 2.5 && ms < 5.0, "measured at 144: %.2f ms a picture", ms);
-        CHECK(per > 2.3 && per < 2.45 && menu[1] == menu[0], "measured at 144: %.2f pictures a step", per);
-        reset_game();
-        s_want = 0;
-        { World w; race(w, 300, [](int) { return rnd(2500, 5000); }, [](int) { return 300.0; }); }
-        s_want = 144000;
-        gt5_highfps_work_read(&us[2], &pics[2], &steps[2], &menu[2]);
-        const double ms60 = (us[2] - us[1]) / 1000.0 / (pics[2] - pics[1]), per60 = (double)(pics[2] - pics[1]) / (steps[2] - steps[1]);
-        CHECK(ms60 > 2.5 && ms60 < 5.0, "measured at 60: %.2f ms a picture", ms60);
-        CHECK(per60 > 0.97 && per60 < 1.03, "measured at 60: %.2f pictures a step", per60);
-    }
+    one_rate("144, drawing 2.5-5 ms", 144000, 143.5, 144.5, 2500, 5000, 0.012);
+    CHECK(s_rate_us == 6944, "the runtime's rate %u", s_rate_us);
     one_rate("100, drawing 4-7 ms", 100000, 99.7, 100.3, 4000, 7000, 0.012);
     {   // the race falls behind while 100 are drawn: 60 from then on, until the next race
         CHECK(!gt5_highfps_late() && gt5_highfps_serial(), "100 are drawn, and the race keeps time");
@@ -653,6 +643,9 @@ static void made_up_race()
     auto fresh = [&] { reset_game(); vm_base[APP + 0x19] = 1; s_want = 144000; };
     fresh(); sixty("no race view", [](int i) { s_view_age = i < 300 ? 0 : 5000; });
     fresh(); sixty("race view not known", [](int) { s_view_age = -1; });
+    s_view_age = 0;
+    fresh(); sixty("a load on faster beats", [](int i) { s_fast_beat = i >= 300; });
+    s_fast_beat = 0;
     fresh(); sixty("a menu step holds the race", [](int i) { wr(ORG + s_p.held, i < 300 ? 0 : 0x02000100); });
     s_drawn_screens = 0;
     fresh(); sixty("a showroom over it", [&](int i) { if (i >= 300 && i % 5 == 0) a_screen(0); });
@@ -783,14 +776,7 @@ static void made_up_race()
         menu60("a load's beats", [] { s_fast_beat = 1; });
         menu60("counters not right", [] {}, 0);
         menu60("60 chosen", [] { s_want = 0; });
-        // Automatic: a race and the menus each have their own
-        s_want = 0; s_want_menu = 120000;
-        for (int i = 0; i < 100; i++) { s_now += 6000; gt5_highfps_menu_begin(); gt5_highfps_menu_end(1); }
-        CHECK(s_rate_us == 8333 && gt5_highfps_serial(), "menus at 120, races at 60: %u us", s_rate_us);
-        s_want = 144000; s_want_menu = 0;
-        for (int i = 0; i < 3; i++) { gt5_highfps_menu_begin(); gt5_highfps_menu_end(1); }
-        CHECK(!s_rate_us && !gt5_highfps_serial(), "menus at 60, races at 144: %u us", s_rate_us);
-        s_want_menu = -2;
+        s_want = 144000;
         for (int i = 0; i < 100; i++) { s_now += 6000; gt5_highfps_menu_begin(); gt5_highfps_menu_end(1); }
         s_want = -1;
         for (int i = 0; i < 50; i++) { gt5_highfps_menu_begin(); gt5_highfps_menu_end(1); }

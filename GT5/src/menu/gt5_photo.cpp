@@ -215,73 +215,6 @@ void lens_off()
     p.lens_set = false;
 }
 
-const gt5_choice k_ch_aperture[] = {
-    { "",    "Off", "关", 0 },
-    { "16",  "f/16", "f/16", 0 },
-    { "11",  "f/11", "f/11", 0 },
-    { "8",   "f/8", "f/8", 0 },
-    { "5.6", "f/5.6", "f/5.6", 0 },
-    { "4",   "f/4", "f/4", 0 },
-    { "2.8", "f/2.8", "f/2.8", 0 },
-    { "2",   "f/2", "f/2", 0 },
-    { "1.4", "f/1.4", "f/1.4", 0 },
-    { "1",   "f/1", "f/1", 0 },
-    { "0.7", "f/0.7", "f/0.7", 0 },
-    { "0.5", "f/0.5", "f/0.5", 0 },
-};
-const gt5_choice k_ch_samples[] = {
-    { "16",  "16", "16", 0 },
-    { "32",  "32", "32", 0 },
-    { "",    "64", "64", 0 },
-    { "128", "128", "128", 0 },
-    { "256", "256", "256", 0 },
-};
-const gt5_choice k_ch_crop[] = {             /* (launcher) pcrop */
-    { "",     "None", "无", 0 },
-    { "4:5",  "4:5", "4:5", 0 },
-    { "1:1",  "1:1", "1:1", 0 },
-    { "3:2",  "3:2", "3:2", 0 },
-    { "16:9", "16:9", "16:9", 0 },
-    { "21:9", "21:9", "21:9", 0 },
-    { "9:16", "9:16", "9:16", 0 },
-};
-const gt5_choice k_ch_border[] = {           /* (launcher) pborder */
-    { "",        "None", "无", 0 },
-    { "white",   "White", "白色", 0 },
-    { "black",   "Black", "黑色", 0 },
-    { "gallery", "Wide white", "宽白边", 0 },
-};
-const gt5_choice k_ch_caption[] = {          /* (launcher) pcaption */
-    { "",     "None", "无", 0 },
-    { "date", "Date and time", "日期和时间", 0 },
-};
-const gt5_setting_def k_photo_rows[] = {
-    { "GT5_PHOTO_APERTURE", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
-      "Photo aperture", "照片光圈",
-      "Photo Mode: P in the free camera.",
-      "照片模式：自由视角中按 P。",
-      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_aperture, (int)(sizeof k_ch_aperture / sizeof k_ch_aperture[0]) },
-    { "GT5_PHOTO_SAMPLES", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
-      "Photo samples", "照片采样数",
-      "More: smoother blur, slower.",
-      "越多：虚化越平滑，越慢。",
-      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_samples, (int)(sizeof k_ch_samples / sizeof k_ch_samples[0]) },
-    { "GT5_PHOTO_CROP", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
-      "Photo crop", "照片裁剪",
-      "Saved as a second file.",
-      "另存为第二个文件。",
-      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_crop, (int)(sizeof k_ch_crop / sizeof k_ch_crop[0]) },
-    { "GT5_PHOTO_BORDER", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
-      "Photo border", "照片边框",
-      NULL, NULL,
-      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_border, (int)(sizeof k_ch_border / sizeof k_ch_border[0]) },
-    { "GT5_PHOTO_CAPTION", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_CAMERA, 0, "",
-      "Photo caption", "照片文字",
-      "Your own text: in the launcher.",
-      "自定义文字：在启动器中设置。",
-      NULL, NULL, 0, 0, 0, 0, NULL, k_ch_caption, (int)(sizeof k_ch_caption / sizeof k_ch_caption[0]) },
-};
-
 }  // namespace
 
 // ---- the keys and the controller ---------------------------------------------------------------------------
@@ -343,12 +276,6 @@ bool photo_panel_shown()
     aperture_keep();
     if (p.panel.load() && !camera_on()) close_panel();   // the free camera went off (or the race ended)
     return p.panel.load();
-}
-
-const gt5_setting_def* photo_rows(int* n)
-{
-    if (n) *n = (int)(sizeof k_photo_rows / sizeof k_photo_rows[0]);
-    return k_photo_rows;
 }
 
 // ---- the renderer's side ------------------------------------------------------------------------------------
@@ -469,13 +396,10 @@ void photo_written(const float* rgba, unsigned w, unsigned h, size_t pitch)
         fprintf(stderr, "[photo] %s (%ux%u, 16 bits a colour, %u pictures, %s%.1f, focus %.1f m)%s%s\n",
                 gt5photofile::utf8(file.wstring()).c_str(), w, h, n, fnum > 0.0 ? "f/" : "no blur", fnum > 0.0 ? fnum : 0.0, focus,
                 framed.empty() ? "" : "; framed copy ", framed.empty() ? "" : gt5photofile::utf8(framed.filename().wstring()).c_str());
-        char en[240], zh[240];
-        snprintf(en, sizeof en, "Photo saved\n%.180s", name.c_str());
-        snprintf(zh, sizeof zh, "照片已保存\n%.180s", name.c_str());
-        gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Photo saved", "照片已保存", 4000);
     } else {
         fprintf(stderr, "[photo] the photo could not be written to %s\n", gt5photofile::utf8(folder).c_str());
-        gt5_menu_notice(GT5_NOTICE_HUD, "Photo not saved. See the log.", "照片未保存。请查看日志。", 5000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Photo not saved", "照片未保存", 5000);
     }
     AcquireSRWLockExclusive(&p.lk);
     p.last_ok = ok;

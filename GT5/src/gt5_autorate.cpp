@@ -6,7 +6,7 @@
 //   60                  Run cooler is on; the computer runs on its battery; a LAN room or an online party, where every player's
 //                       game waits for the slowest
 //   a whole multiple    of the video's rate while the recorder runs, so that the video is even
-// What holds every rate down (30 fps, watch mode, frame generation) is in the runtime's rsx_frame_rate.c.
+// What holds every rate down (30 fps, watch mode), and frame generation's share of the screen's rate, is in the runtime's rsx_frame_rate.c.
 // Nothing here touches the race's 60 steps a second. But they need a processor beside the drawing: a race that falls behind real time
 // is drawn at 60 until its end, whatever rate is set (gt5hf::Behind finds it, keep_time() below remembers it).
 #include <stdint.h>
@@ -35,8 +35,8 @@ extern "C" unsigned gt5_highfps_serial(void);               // gt5_highfps.cpp, 
 extern "C" int gt5_highfps_late(void);
 extern "C" void gt5_highfps_hold(int at60);
 extern "C" int rsx_high_rate_auto(void);                    // rsx_frame_rate.h, all of these
-extern "C" void rsx_high_rate_auto_set(int race_mhz, int menu_mhz);
-extern "C" void rsx_high_rate_screen_read(int* mhz, int* sync, int* follows);
+extern "C" void rsx_high_rate_auto_set(int mhz);
+extern "C" void rsx_high_rate_screen_read(int* mhz, int* sync);
 extern "C" int rsx_frame_rate_net_talks(void);
 extern "C" int (*g_gt5_rec_fps)(void);
 int (*g_gt5_rec_fps)(void) = nullptr;                        // gt5_menu.cpp, where there is a recorder: its rate while it runs, else 0
@@ -146,8 +146,6 @@ void keep_time(bool automatic)
 
 }  // namespace
 
-bool gt5_autorate_on_battery(void) { return on_battery(); }
-
 // At every vblank beat.
 void gt5_autorate_beat(void)
 {
@@ -156,8 +154,8 @@ void gt5_autorate_beat(void)
     keep_time(rsx_high_rate_auto() != 0);
     if (!rsx_high_rate_auto()) { was = -1; return; }
     if (was >= 0 && ++beats % 15) return;                    // four looks a second
-    int mhz, sync, follows;
-    rsx_high_rate_screen_read(&mhz, &sync, &follows);
+    int mhz, sync;
+    rsx_high_rate_screen_read(&mhz, &sync);
     if (mhz <= 0) return;                                    // no picture was shown yet
     int rate = sync > 1 ? mhz / sync : mhz;                  // thousandths of a picture a second
     const char* why = rate < 63000 ? "the screen shows no more" : "the screen's own rate";
@@ -169,7 +167,7 @@ void gt5_autorate_beat(void)
     if (rate < 63000) rate = 0;                              // the game's own 60
     if (rate == was) return;
     was = rate;
-    rsx_high_rate_auto_set(rate, rate);
+    rsx_high_rate_auto_set(rate);
     static int said;
     if (++said <= 40)
         fprintf(stderr, "[frame-rate] Automatic: up to %.4g pictures a second (screen %.2f Hz%s): %s\n", rate ? rate / 1000.0 : 60.0, mhz / 1000.0,

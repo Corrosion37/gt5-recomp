@@ -725,6 +725,30 @@ def cars(gt5):
     return [], ""
 
 
+def car_names(gt5, title=None):
+    """{label: (the game's own name, its maker)} from db\\system.db, tied to the labels by mods\\car_codes.txt.
+    {} when one of the two isn't there: a list without names is still a list."""
+    try:
+        import save_tracker as st
+        codes = st.car_codes(gt5)
+        if not codes:
+            return {}
+        db = st.system_db(gt5, title or None)
+        try:
+            by = {r["car_code"]: r for r in db.rows("SELECT * FROM t_car_data")}
+        finally:
+            db.close()
+    except Exception:       # whatever is wrong with that file, the cars can be picked by their labels
+        return {}
+    out = {}
+    for label, code in codes.items():
+        r = by.get(code)
+        name = r and (r.get("name_EN") or r.get("name_JP"))
+        if name:
+            out[label] = (name, st.maker_name(r.get("tuner_label")))
+    return out
+
+
 def cars_by_rule(car_list, max_power=0, drive="", min_power=0, max_weight=0, limit=MAX_CARS):
     """Opponents that fit: the strongest first under the power limit (the cars nearest the limit make a race)."""
     pick = [c for c in car_list if c["power"] and (not max_power or c["power"] <= max_power)
@@ -1060,6 +1084,10 @@ def cmd_cars(a):
     cl, src = cars(gt5_dir(a))
     if not cl:
         raise Fail("The game hasn't written its car list yet (GT5\\mods\\car_labels.txt): start the game once", "cars")
+    names = car_names(gt5_dir(a), a.title_id or game_info(gt5_dir(a))[0])
+    for c in cl:
+        if c["label"] in names:
+            c["name"], c["maker"] = names[c["label"]]
     return {"cars": cl, "from": src}, "%d cars (%s)\n%s" % (len(cl), src, "\n".join("  " + c["label"] for c in cl))
 
 

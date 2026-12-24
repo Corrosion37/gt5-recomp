@@ -68,6 +68,7 @@ extern "C" int gt5_telemetry_found(void);
 extern "C" int gt5_hud_found(void);
 extern "C" int gt5_units_found(void);
 extern "C" int gt5_radar_found(void);
+extern "C" int gt5_passcard_found(void);
 extern "C" int gt5_mirror_found(void);
 extern "C" int gt5_interior_found(void);
 #if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)   // on Linux with the Detail settings only (GT5_LINUX_DETAIL)
@@ -130,7 +131,7 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_hud_found() & 1, w); }},
     {"hud_wide", "Race display on a wide screen", "player", "GT5_HUD_WIDE",
      [](const char** w) { return pull_found((gt5_hud_found() & 2) ? 1 : 0, w); }},
-    {"units", "Units for power and torque", "player", "GT5_UNIT_POWER,GT5_UNIT_TORQUE",
+    {"units", "Units for speed, power and torque", "player", "GT5_UNIT_SPEED,GT5_UNIT_POWER,GT5_UNIT_TORQUE",
      [](const char** w) { return pull_found(gt5_units_found(), w); }},
     {"car_hud", "Car display: pedals and time difference", "player", "GT5_HUD_INPUTS,GT5_HUD_DELTA",
      [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
@@ -142,6 +143,8 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
     {"spotter", "Spotter: car left, car right", "player", "GT5_SPOTTER",
      [](const char** w) { return pull_found(gt5_radar_found(), w); }},
+    {"overtake_card", "Overtaken cars named", "player", "GT5_HUD_OVERTAKE",
+     [](const char** w) { return pull_found(gt5_passcard_found(), w); }},
     {"telemetry", "Car data for other programs", "player", "GT5_TELEMETRY",
      [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
 #if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)
@@ -194,6 +197,10 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_hook(gt5_interior_found() && hooks({"race_enter"}), w); }},
     {"race_size", "Fewer cars in a race", "player", "PS3_RACE_CARS",
      [](const char** w) { return pull_hook(hooks({"race_course_max", "modfile_load"}), w); }},
+    {"race_laps", "Laps in A-Spec and B-Spec", "player", "GT5_RACE_LAPS",
+     [](const char** w) { return pull_hook(hooks({"modfile_load"}), w); }},
+    {"endurance", "Shorter endurance races", "player", "GT5_ENDURANCE",
+     [](const char** w) { return pull_hook(hooks({"modfile_load"}), w); }},
     {"mod_files", "Mods: game files and event changes", "always", "",
      [](const char** w) { return pull_hook(hooks({"modfile_load", "modfile_stat"}), w); }},
     {"mod_car_stats", "Mods: car stats", "always", "",

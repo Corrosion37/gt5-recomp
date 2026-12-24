@@ -874,8 +874,8 @@ namespace Gt5CourseMaker
                 var c = Circuit;
                 double wl = 99, wh = 0;
                 foreach (var v in c.W) { wl = Math.Min(wl, v); wh = Math.Max(wh, v); }
-                string width = Math.Round(wh - wl) < 1 ? string.Format(CultureInfo.InvariantCulture, "{0:0} m", wl)
-                                                       : string.Format(CultureInfo.InvariantCulture, "{0:0}-{1:0} m", wl, wh);
+                string width = Math.Round(wh - wl) < 1 ? string.Format(CultureInfo.InvariantCulture, "{0:0} {1}", wl, S.Get("unit.m"))
+                                                       : string.Format(CultureInfo.InvariantCulture, "{0:0}-{1:0} {2}", wl, wh, S.Get("unit.m"));
                 info.Text = string.Format(S.Get("rc.info"), c.Title, c.Place != "" ? c.Place + ", " + c.Country : c.Country,
                                           Units.Km(c.Length), c.Corners, Math.Round(c.HeightDiff), Math.Round(c.LongestStraight),
                                           string.Join(", ", c.InGt), width)

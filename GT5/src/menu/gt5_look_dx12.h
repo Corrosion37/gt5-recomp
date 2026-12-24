@@ -2,7 +2,10 @@
 // in-game menu is laid over it. Off unless the player asks for a look (GT5_LOOK and the GT5_LOOK_* settings,
 // read by gt5_look_files.cpp for gt5_menu.cpp). Used by gt5_menu_dx12.cpp only; nothing here knows the menu.
 #pragma once
+#if defined(_WIN32) && !defined(GT5_MENU_SDL)
 #include <d3d12.h>
+#endif
+#include <vector>
 
 namespace gt5look {
 
@@ -21,6 +24,7 @@ struct Params {
     float lut_mix;     // the player's own .cube colour table: 0 = not used, 1 = all of it (needs lut_set)
 };
 
+#if defined(_WIN32) && !defined(GT5_MENU_SDL)
 bool init(ID3D12Device* dev);    // false: no look in this run
 void shutdown();                 // the caller has let the GPU finish
 
@@ -30,6 +34,7 @@ void shutdown();                 // the caller has let the GPU finish
 // was recorded and back_buffer is still in the PRESENT state.
 bool record(ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv,
             DXGI_FORMAT view_format, const Params& p);
+#endif
 
 // The player's settings as the shader's numbers: GT5_LOOK ("", vivid, warm, cool, soft, mono, and since [looks2]
 // film, dramatic, faded, vintage, bleach), then on top of it Colour (percent, 100 = as it is, 0..200), Contrast
@@ -58,6 +63,8 @@ void block_colour(unsigned block, unsigned x, unsigned y, const float c[3], floa
 // taken; the next record() sends it to the card. rgb = nullptr or n = 0: no table. Any thread.
 void lut_set(const float* rgb, unsigned n);
 unsigned lut_size();             // the table in use or on its way (0 = none)
+// For a renderer: the table when it is another one than `have` (a lut_take's *gen, 0 at the start). False: nothing new.
+bool lut_take(unsigned have, std::vector<float>* rgb, unsigned* n, unsigned* gen);
 
 // The test's references, in the shader's order: sharpen (the pixel c and its four neighbours up, down, left,
 // right) before the colour; then after model() the table (lut: n^3 colours as lut_set takes them, nullptr = none),

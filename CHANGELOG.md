@@ -9,6 +9,71 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 24 Dec 2026
 
+🏷️ Released as **v1.1.0**
+
+🖥️ **A new launcher**
+- Five pages with few rows: Play, Settings, Mods, Save and Online. The rest is under **All settings**, with a search, and behind **?**. [What is where](docs/LAUNCHER.md)
+- The mouse, the keyboard or a controller alone is enough. Updates run in the launcher itself, with a bar.
+- Your settings stay. Those that have no row any more still work in `GT5\settings.bat`: [all of them](docs/SETTINGS.md).
+
+🎛️ **A new F1 menu and one frame rate number**
+- The same rows and names as in the launcher. Almost everything counts at once; a small clock marks what waits for the next start.
+- **Quality** is Low, Medium, High or Ultra, in place of the detail presets. Until you choose, it goes by your graphics card.
+- **FPS counter** shows one number: the pictures that reach your screen. It and all messages are at the screen's edge, off the game's own display.
+
+⚡ **Frame rate and speed**
+- One race at 1440p on a GeForce RTX 4070 Ti SUPER and a 165 Hz screen ran at 100 to 165 fps, its whole replay at 78 to 165. 3 of 99,836 pictures came late.
+- The track and its scenery take the processor about a third of the time they did (24 recorded pieces of work of one race, on one core). The sound's echo takes a quarter (compared over twelve minutes of sound).
+- The game has nearly twice the memory of a PS3. A track's textures and models should all stay loaded, and it should no longer freeze or crash because its memory is full.
+
+⏳ **Shorter waits**
+- The second race of an evening should load as fast as the first: loading is no longer held to the screen's frame rate. The fade to black before a race takes less than half a second instead of a whole one.
+- One track's packed files take 0.22 seconds instead of 4.9 on one slow core. Races should load faster for it, most of all on weak processors.
+- In a new car or on a new track, fewer parts should be missing at first: the road, your car and what is near you are drawn before the rest. The frame rate can dip for a moment instead. After this update the shaders are prepared once more.
+
+💾 **Safer saves**
+- A new save takes the old one's place only when it is complete. After a crash or a power cut you still have the old one. Trophies are saved the same way.
+- When a virus scanner or a cloud drive holds the save, the game waits for it, and it never starts a new career over a save it couldn't read. If a save can't be written, a message says so.
+
+🎨 **Picture**
+- Frame generation should fill your screen's rate: with 2x on 240 Hz the game draws 120 pictures, no longer 60. 3x and 4x should now work with NVIDIA's too, on RTX 50 cards.
+- Above 60 fps, cones and boards that were hit and the needles of the race display should move with every picture.
+- Shadow edges should no longer crawl as you drive past (High and Ultra), smoke should have no blocky outline around cars, and leaves and fences should have soft edges.
+- Anti-aliasing is SMAA unless you chose something else or have a weak graphics card. **Off** is in All settings > Picture > **Anti-aliasing**.
+- If you never chose a **Resolution**, it is your screen's, or less when the graphics card is too slow for it. An earlier 1080p counts as never chosen: pick it once more to keep it.
+- A graphics card with time to spare then draws races with up to twice the screen's lines and scales them down. Not with DLSS or FSR.
+- Ultrawide: the race display, menus and text use all columns of the screen, instead of three quarters of them on 21:9 and half on 32:9.
+- Vulkan has the colour looks and F8 screenshots now, on Windows the video recorder too.
+
+🛞 **Wheels** (Windows)
+- The steering force comes up over a second when it begins, so the wheel shouldn't jerk at the start. The wheel's settings count at once in the F1 menu.
+- While the car stands, a force that turns the wheel the wrong way is noticed and turned round. `set "PS3_WHEEL_GUARD=0"` in `GT5\settings.bat` switches that off.
+
+🐧 **Linux and Steam Deck**
+- The F1 menu is there too: F1, or hold Select and Start (View and Menu). So are the radar, lap time difference and sector times, the free camera (F6) and screenshots (F8).
+- Wheels work, with force feedback, and so does steering by tilting the controller. The first time, some twitch a little for up to four seconds: leave the wheel alone until then. [Setting one up](docs/LINUX.md#linux-wheels)
+- The game opens full screen in your screen's shape; F11 changes to a window of any size. SMAA and the colour looks work. The Steam Deck settings stay as they were.
+
+🧩 **Mods and backups**
+- A mod or another game version goes in only after your save was backed up. Saves with files dated before 1980, as some from a PS3 are, no longer stop the backup.
+- Every car has half as much memory again, for mods with more parts or finer models. Mods > Create > **Own pictures** puts a picture of yours in place of one of the game's.
+
+💡 **Players' wishes**
+- Save > **Import** brings your save over from RPCS3 and keeps the one you have as a profile (LeffetheProgrammer, [#47](https://github.com/MormonFTP-hub/gt5-recomp/discussions/47)). [How it works](docs/FAQ.md#saves)
+- All settings > Race > **Laps in a race**: 1, 3, 5, half or double, in A-Spec and B-Spec. **Endurance length**: at most 30 minutes, 1, 2 or 4 hours (slon-nik, [#203](https://github.com/MormonFTP-hub/gt5-recomp/discussions/203)).
+- All settings > HUD > **Names of overtaken cars** shows the car you have just passed for 4 seconds, but not in the Asian 2.01 game. **FPS counter** > **Details** has a graph of the frame times (Giovana 575).
+- **?** > Folders > **Move the game** copies the whole install to another drive and compares every file (SlimN0ir, [#204](https://github.com/MormonFTP-hub/gt5-recomp/discussions/204)). [How it works](docs/FAQ.md#move)
+- `set "GT5_LOGOS=1"` in `GT5\settings.bat` shows the logos at the start in full again (Keroppi).
+- Cars with more than 12,000 HP from **Car stats** should drive again, with up to 65,535 PS (6.2Destroyer).
+- The launcher, the F1 menu and the Course Maker are in Russian too (LeshaSche, [#1](https://github.com/MormonFTP-hub/gt5-recomp/discussions/1)). They follow Settings > Game > **Language**, else Windows.
+
+🔧 **Small things**
+- When an earlier GT5 still hangs in the background, PLAY asks whether to end it. Before, nothing happened.
+- Messages of the PS3 itself, such as a full drive, are shown and you answer them. Before, the port pressed Yes for you.
+- When a race was too much for your PC, the automatic picture settings come back within a few races instead of 30.
+- An install folder you copy or move by hand works in its new place: saves can be exported and updates run there (JohnnyGusta).
+- Tried so far on one Windows PC with an NVIDIA card. Not tried on real hardware yet: Linux and the Steam Deck, weak graphics cards, ultrawide screens, 3x and 4x on RTX 50 cards, and steering wheels.
+
 🏷️ Released as **v1.0.3**
 
 🏎️ **Your screen's frame rate from the first race on**

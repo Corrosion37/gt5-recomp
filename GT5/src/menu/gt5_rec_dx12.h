@@ -42,6 +42,21 @@ void submitted(ID3D12Fence* fence, UINT64 value);
 // The record() could not be sent after all: its buffer is given back to the pool.
 void cancel();
 
+// For another renderer (gt5_rec_vk.cpp), which copies the picture into memory of its own:
+// due(): the tick of the frame rate a picture is wanted for now, 0 = none (not time yet, no recording, the disk nearly full).
+// hand_over(): that picture. ready() is asked from the recorder's thread, 1 = the memory can be read, 0 = not yet, below 0 =
+// never; give_back() when the picture has been read, or given up.
+struct Memory {
+    const unsigned char* px;
+    unsigned w, h, pitch;
+    bool bgra;
+    int (*ready)(void* user);
+    void (*give_back)(void* user);
+    void* user;
+};
+unsigned due();
+void hand_over(unsigned tick, const Memory& m);
+
 Stats stats();                                  // what has been handed on so far; 0s before any
 const wchar_t* folder();                        // the recording's folder ("" when none was made)
 

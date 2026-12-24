@@ -5,7 +5,7 @@
 # Reads the processor, the graphics card and its driver date, the memory, the free space on each drive, the Windows
 # version and the screen, and says in plain words what to expect in races and where to start with the settings. The
 # expectations come from players' reports (docs\WILL-IT-RUN.md); the processor and graphics card are judged by the
-# same rules as the launcher's "Find my best settings" (launcher\GT5Launcher.cs, TuneRules), and the install time by
+# same rules as the launcher's first start (launcher\app\FirstStart.cs, TuneRules), and the install time by
 # the installer's own estimate (GT5-Installer.bat, Get-InstallMinutes). All of it is a rough guess.
 #
 # It installs nothing, changes nothing, needs no administrator rights and uses no network. Windows PowerShell 5.1.
@@ -23,7 +23,7 @@ function Get-Re([string]$s, [string]$re) { return [regex]::Match("$s", $re, $Opt
 function Say([string]$s = "", [string]$c = "Gray") { Write-Host $s -ForegroundColor $c }
 function Get-Digit([string]$s) { return [int]([string]$s[0]) }
 
-# ---- the launcher's rules (GT5Launcher.cs, TuneRules), line for line ------------------------------------------------
+# ---- the launcher's rules (FirstStart.cs, TuneRules), line for line --------------------------------------------------
 
 # How fast one core of this processor runs the game, an i5-9400F = 100, from its name; the clock only for a name it
 # doesn't know.
@@ -343,7 +343,7 @@ if ($stops.Count) {
 
 # In races: the players' reports for this kind of processor (docs\WILL-IT-RUN.md).
 Say "In races (the processor sets the pace there):" White
-# The settings step follows the launcher's tiers; the words follow the reports, which split by cores first.
+# The words follow the reports, which split by cores first.
 $say = if ($ct -le 1 -and $cores -gt 0 -and $cores -le 4) { 0 } else { $ct }
 switch ($say) {
     0 { Say "  A processor with 4 cores or fewer, or a slow one for the game. Players with 4-core desktops and laptops"
@@ -382,20 +382,10 @@ else {
 }
 Say ""
 
-# Where to start: the launcher's own first guess (TuneRules.Guess) from the processor and the graphics card.
-$step = if ($ct -eq 0) { 3 } elseif ($ct -eq 1) { 2 } elseif ($ct -eq 2) { 1 } else { 0 }
-if ($gt -eq 0 -and $step -lt 3) { $step = 3 } elseif ($gt -eq 1 -and $step -lt 1) { $step = 1 }
-$stepName = @("Original", "Lighter", "Light", "Very light")[$step]
-$h = if ($screen.Count) { $screen[0].H } else { 1080 }
-if ($step -ge 3) { $res = "720p" }
-elseif ($h -ge 2000) { $res = if ($gt -ge 4) { "4K" } elseif ($gt -eq 3) { "1440p (4K with DLSS or FSR)" } elseif ($gt -eq 2) { "1440p" } else { "1080p" } }
-elseif ($h -ge 1400) { $res = if ($gt -ge 2) { "1440p" } else { "1080p" } }
-else { $res = "1080p" }
-Say "Where to start (launcher > Performance and Display pages):" White
-Say ("  Detail preset: {0}. Resolution: {1}. Automatic detail: on." -f $stepName, $res)
-if ($step -ge 3) { Say "  Very light also runs the game at its own 30 frames a second: steady, instead of swinging below 60." }
-if ($ct -le 2) { Say "  In full races, Car detail at 50 % does the most. Cars in a race 8 helps a lot where the game allows it." }
-Say "  The launcher's Suggest settings button makes the same guess, and a better one after your first drive."
+Say "Settings:" White
+Say "  Resolution, quality and anti-aliasing are chosen for this graphics card at the first start."
+if ($ct -le 2) { Say "  If full races are slow: Car detail at 50 % does the most, and Cars in a race 8 helps a lot (Settings > All settings)." }
+if ($ct -eq 0) { Say "  Frame rate 30 (Settings > Graphics) is steady where 60 can't be held." }
 Say ""
 
 Say "Install:" White

@@ -1,6 +1,6 @@
 // GT5 Course Maker: every text the program shows, in one table, keyed for translation.
 //
-// Other languages: coursemaker\lang\<code>.txt (es, pt-br, fr, it, de, zh), built into the exe, one "key<TAB>text"
+// Other languages: coursemaker\lang\<code>.txt (es, pt-br, fr, it, de, ru, zh), built into the exe, one "key<TAB>text"
 // per line, \n for a new line inside a text. Keys a file leaves out stay in English. The language is the launcher's
 // (GT5_LAUNCHER_LANG in GT5\settings.bat), else Windows' display language; GT5_COURSEMAKER_LANG overrides both.
 using System;
@@ -279,6 +279,7 @@ namespace Gt5CourseMaker
             { "sec.list.tip", "C curviness, S sharpness, W width, B banking. Drag to move." },
             { "st.checks.tip", "Click to show each check on the map" },
             { "sec.kept", "kept with the road" },
+            { "unit.km", "km" }, { "unit.m", "m" },
             { "pf.tip", "Drag up or down to change the height" },
         };
 
@@ -293,7 +294,7 @@ namespace Gt5CourseMaker
 
         public static string Lang = "en";
 
-        // The launcher's language (its setting, else Windows'), as the launcher picks it; GT5_COURSEMAKER_LANG first.
+        // The launcher's language, as the launcher picks it: its own setting, the game's (PS3_LANG), else Windows'; GT5_COURSEMAKER_LANG first.
         public static void LoadLanguage(string gt5Dir)
         {
             local = null; Lang = "en";
@@ -304,19 +305,19 @@ namespace Gt5CourseMaker
                 {
                     string bat = Path.Combine(gt5Dir, "settings.bat");
                     if (File.Exists(bat))
-                        foreach (var line in File.ReadAllLines(bat))
-                        {
-                            var m = System.Text.RegularExpressions.Regex.Match(line, "^\\s*@?set\\s+(?:\"GT5_LAUNCHER_LANG=([^\"]*)\"|GT5_LAUNCHER_LANG=(.*))$",
-                                                                               System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                            if (m.Success) code = (m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value).Trim();
-                        }
+                    {
+                        string[] lines = File.ReadAllLines(bat);
+                        code = Setting(lines, "GT5_LAUNCHER_LANG");
+                        if (code == "") code = Setting(lines, "PS3_LANG");
+                    }
                 }
                 if (string.IsNullOrEmpty(code))
                 {
                     code = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-                    if (code == "pt") code = "pt-br";
                 }
                 code = code.Trim().ToLowerInvariant();
+                if (code.StartsWith("zh")) code = "zh";      // the game has two, zh-t and zh-s
+                if (code.StartsWith("pt")) code = "pt-br";
                 if (code == "" || code == "en" || code == "en-gb") return;
                 using (var st = typeof(S).Assembly.GetManifestResourceStream("cm." + code + ".txt"))
                 {
@@ -337,6 +338,19 @@ namespace Gt5CourseMaker
                 }
             }
             catch { local = null; Lang = "en"; }
+        }
+
+        // A setting in settings.bat's lines: the last one, "" when it isn't there.
+        static string Setting(string[] lines, string key)
+        {
+            string v = "";
+            foreach (var line in lines)
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(line, "^\\s*@?set\\s+(?:\"" + key + "=([^\"]*)\"|" + key + "=(.*))$",
+                                                                   System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (m.Success) v = (m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value).Trim();
+            }
+            return v;
         }
 
         static string Unesc(string s)

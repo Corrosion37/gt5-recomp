@@ -546,7 +546,9 @@ def http(args, method, path, body=None):
             msg = json.loads(e.read(4096).decode("utf-8")).get("error")
         except (ValueError, AttributeError, OSError):
             msg = None
-        raise Fail(msg or "The ghost code service answered %d." % e.code)
+        if e.code in (404, 410) and method == "GET":
+            raise Fail("No ghost has this code.")
+        raise Fail("The ghost code service answered %d%s" % (e.code, ": " + msg if msg else "."))
     except (urllib.error.URLError, OSError) as e:
         raise Fail("Could not reach the ghost code service (%s). Check the internet connection and try again."
                    % getattr(e, "reason", e))

@@ -77,6 +77,7 @@ extern "C" int gt5_setting_is(const char* key, const char* value);
 extern "C" void gt5_settings_on_change(const char* key,
                                        void (*fn)(const char* key, const char* old_value, const char* new_value, void* user),
                                        void* user);
+extern "C" void gt5_stepblend_hud(uint32_t state);     // gt5_stepblend.cpp: the needles between two steps, above 60
 extern "C" void gt5_hudlay_listen(void (*fn)(void));   // gt5_hud_layout.cpp: called after what is in force changed
 
 // The lifted function table (generated/ppu_recomp_table.cpp): guest address -> lifted function.
@@ -380,6 +381,7 @@ uint32_t s_impl_at;                      // mRaceDisplayFace: its implementation
 uint32_t s_ui_toc;                       // the widget code's TOC
 uint32_t s_x_at;                         // in a widget: its x, y, width, height; 0 = not known yet
 bool s_face_wrapped;
+bool s_each_picture;                     // gt5_hud_each_picture was here
 bool s_active;                           // some widget holds a value put there: it may have to go back
 int s_sentinel = -1;                     // a moved target, to tell whether the display is still there
 uint32_t s_page_opd, s_page_flags;       // a page's drawing, and its flags in the widget
@@ -629,6 +631,8 @@ void place_pieces(ppu_context* ctx, uint32_t self)
 void face_update(ppu_context* ctx)
 {
     const uint32_t self = (uint32_t)ctx->gpr[3];
+    const uint32_t impl = ptr_ok(self) ? rd32(self + s_impl_at) : 0, shared = ptr_ok(impl) ? rd32(impl + kImplDisplay) : 0;
+    if (ptr_ok(shared)) gt5_stepblend_hud(rd32(shared));
     run(ctx, s_face_update);
     if (!s_wide.load(std::memory_order_relaxed) && !s_lay_any.load(std::memory_order_relaxed) && !s_active) return;
     const uint64_t r2 = ctx->gpr[2], r3 = ctx->gpr[3], lr = ctx->lr;
@@ -773,6 +777,7 @@ bool find_places()
 const char* find_wide()
 {
     if (!find_update()) return "the race display's update";
+    ppu_register_function(s_face_opd, face_update);
     if (!find_places()) return "the race display's widgets";
     if (!find_page_draw()) return "the drawing of a page";
     make_targets();
@@ -786,7 +791,6 @@ const char* find_wide()
     s_reach = 0;
     for (int i = 0; i < s_nt; i++)
         if (s_t[i].piece >= 0 && s_t[i].piece < 32 && (!s_t[i].child || s_t[i].name_ea)) s_reach |= 1u << s_t[i].piece;
-    ppu_register_function(s_face_opd, face_update);
     ppu_register_function(s_page_opd, page_draw);
     return nullptr;
 }
@@ -840,6 +844,14 @@ void wide_changed(const char*, const char*, const char*, void*) { wide_refresh()
 
 }  // namespace
 
+// Pictures above 60: the race display's update goes through face_update from now on (gt5_stepblend.cpp).
+// Before or after gt5_hud_start, whichever file starts first.
+extern "C" void gt5_hud_each_picture(void)
+{
+    s_each_picture = true;
+    if (s_face_opd && s_face_update && s_ui_toc) wr32(s_face_opd, s_face_opd);
+}
+
 // What was found (gt5_features.cpp, the F1 menu): bit 0 = the speedometer, bit 1 = the pieces at the edges, bit 2 =
 // [hudlay] the pieces can be moved, bit 3 = ... and sized, faded and hidden.
 extern "C" int gt5_hud_found(void)
@@ -862,6 +874,7 @@ extern "C" void gt5_hud_start(void)
     gt5_hudlay_start();
     find_meter();
     s_wide_missing = find_wide();
+    if (s_each_picture) gt5_hud_each_picture();
     if (!s_wide_missing) find_fields();
     meter_refresh();
     wide_refresh();

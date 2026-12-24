@@ -18,8 +18,18 @@
 #include <vulkan/vulkan.h>
 #include <stdio.h>
 #include <string.h>
+#include <mutex>
 
 #include "gt5_menu_vk.h"
+#include "gt5_shot_vk.h"   // [shot]
+#include "gt5_look_vk.h"   // [look]
+#if defined(_WIN32) && !defined(GT5_MENU_SDL)
+#define MENU_VK_REC 1      // [rec] the video recorder: Windows only, its files write there
+#include "gt5_rec_key.h"
+#include "gt5_rec_vk.h"
+#else
+#define MENU_VK_REC 0
+#endif
 #include "imgui_impl_vulkan.h"
 
 namespace gt5m {
@@ -138,6 +148,8 @@ struct Vk {
     // the composite pass over a swap chain image
     VkFormat sc_fmt = VK_FORMAT_UNDEFINED;
     uint32_t sc_w = 0, sc_h = 0, sc_n = 0;
+    VkImageUsageFlags sc_usage = 0;       // [shot] what the renderer made them with
+    bool can_shoot = false, can_rec = false;
     VkImage sc_img[MAX_IMAGES] = {};
     VkImageView sc_view[MAX_IMAGES] = {};
     VkFramebuffer sc_fb[MAX_IMAGES] = {};
@@ -432,7 +444,17 @@ void objects_destroy()
 
 using namespace gt5m;
 
+// [keep] The overlay holds what core_build_frame made last, and the part of it that isn't empty (the window's thread, t_window).
+static bool g_held;
+static int g_box[4];
+static thread_local bool t_window;
+
 // ---- the API (gt5_menu_vk.h) ------------------------------------------------------------------------------
+
+// [look] The look to draw with, as the settings were at the last frame: the window's thread writes it, whoever presents reads it.
+static std::mutex g_look_mx;
+static bool g_look_on;
+static gt5look::Params g_look;
 
 extern "C" int gt5_menu_vk_init(const gt5_menu_vk_init_info* info)
 {
@@ -494,6 +516,11 @@ extern "C" int gt5_menu_vk_init(const gt5_menu_vk_init_info* info)
         return 0;
     }
     s.inited = true;
+    s.can_shoot = gt5shotvk::init(s.inst, s.phys, s.dev, s.gipa);   // [shot]
+    core_look_available(gt5lookvk::init(s.inst, s.phys, s.dev, s.gipa));   // [look]
+#if MENU_VK_REC
+    s.can_rec = gt5recvk::init(s.inst, s.phys, s.dev, s.gipa);      // [rec]
+#endif
     core_finish(vk_new_frame, "Vulkan");
     return 1;
 }
@@ -506,6 +533,12 @@ extern "C" void gt5_menu_vk_shutdown(void)
     InterlockedExchange(&s.visible, 0);
     core_shutdown_begin();
     wait_own();
+#if MENU_VK_REC
+    gt5rec::shutdown();                       // [rec] the last video is finished, then its buffers go
+    gt5recvk::shutdown();
+#endif
+    gt5lookvk::shutdown();                    // [look]
+    gt5shotvk::shutdown();                    // [shot] a picture being written is finished first: its last words go to the menu's core
     ImGui_ImplVulkan_Shutdown();
     core_shutdown_end();
     objects_destroy();
@@ -520,9 +553,11 @@ extern "C" void gt5_menu_vk_swapchain(VkFormat format, uint32_t width, uint32_t 
     wait_own();
     swapchain_release();
     if (!count || !images || !width || !height) {
+        gt5lookvk::swapchain(format, 0, 0, 0, nullptr, 0);
         ReleaseSRWLockExclusive(&s.lock);
         return;
     }
+    core_look_available(gt5lookvk::swapchain(format, width, height, count, images, s.sc_usage));   // [look]
     if (count > MAX_IMAGES) count = MAX_IMAGES;
     bool ok = true;
     if (format != s.sc_fmt) {
@@ -548,6 +583,7 @@ extern "C" void gt5_menu_vk_swapchain(VkFormat format, uint32_t width, uint32_t 
     }
     if (ok && (width != s.ow || height != s.oh)) {
         InterlockedExchange(&s.visible, 0);  // the new overlay holds nothing until it is drawn
+        g_held = false;
         overlay_destroy();
         ok = overlay_create(width, height);
     }
@@ -571,7 +607,18 @@ extern "C" int gt5_menu_vk_frame(void)
     // The layout is in the window's pixels and drawn at the overlay's: tell the shared part when the
     // overlay's size changed (a new swap chain, made on whichever thread presented).
     if (s.ow != s.laid_w || s.oh != s.laid_h) { core_set_size(s.ow, s.oh); s.laid_w = s.ow; s.laid_h = s.oh; }
-    if (!core_build_frame()) { ReleaseSRWLockShared(&s.lock); InterlockedExchange(&s.visible, 0); return 0; }
+    t_window = true;
+    const int built = core_build_frame(g_held && s.visible);
+    {   // [look] after the settings were read
+        gt5look::Params p = {};
+        const bool on = core_look(&p);
+        std::lock_guard<std::mutex> lk(g_look_mx);
+        g_look_on = on;
+        g_look = p;
+    }
+    if (built == FRAME_NONE) { ReleaseSRWLockShared(&s.lock); InterlockedExchange(&s.visible, 0); return 0; }
+    if (built == FRAME_SAME) { ReleaseSRWLockShared(&s.lock); return 1; }
+    g_held = false;
     ImDrawData* dd = ImGui::GetDrawData();
 
     const unsigned k = s.ring++ % RING;
@@ -614,25 +661,89 @@ extern "C" int gt5_menu_vk_frame(void)
         ok = r == VK_SUCCESS;
         if (ok) s.busy[k] = true; else fail("the menu's submission", r);
     }
+    g_held = ok;
+    core_box(s.ow, s.oh, g_box);
     ReleaseSRWLockShared(&s.lock);
     InterlockedExchange(&s.visible, ok ? 1 : 0);
     return ok ? 1 : 0;
 }
 
-extern "C" int gt5_menu_vk_composite(VkCommandBuffer cb, uint32_t image_index)
+// [shot] GT5_SHOT_DIR as this system names folders: Windows' wide letters, Linux' bytes as they are.
+static std::filesystem::path shot_folder()
 {
-    if (!cb || !s.visible) return 0;
+#ifndef GT5_MENU_IS_SDL
+    wchar_t dir[520];
+    core_shot_folder(dir, 520);
+#else
+    char dir[520];
+    core_shot_folder_utf8(dir, sizeof dir);
+#endif
+    return std::filesystem::path(dir);
+}
+
+// [look] The colour look over the finished picture, first of all: the screenshot, the recording and the menu's glass have it.
+static void look_if_on(VkCommandBuffer cb, uint32_t i)
+{
+    gt5look::Params p;
+    {
+        std::lock_guard<std::mutex> lk(g_look_mx);
+        if (!g_look_on) return;
+        p = g_look;
+    }
+    gt5lookvk::record(cb, i, p);
+}
+
+// [shot] The picture as it is now, before the menu and the notices are laid over it. Called from the renderer's C code: nothing
+// may be thrown past here.
+static void shot_if_wanted(VkCommandBuffer cb, uint32_t i)
+{
+    gt5shotvk::presented();
+    if (!core_shot_wanted() || i >= s.sc_n || !s.sc_img[i]) return;
+    core_shot_taken();
+    if (!s.can_shoot || !(s.sc_usage & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) || !gt5shotvk::knows(s.sc_fmt)) { core_shot_no_driver(); return; }
+    if (gt5shotvk::busy()) return;                  // the last one is still being written, or a moment ago
+    bool ok = false;
+    try { ok = gt5shotvk::record(cb, s.sc_img[i], s.sc_fmt, s.sc_w, s.sc_h, shot_folder(), core_shot_done); } catch (...) {}
+    if (!ok) core_shot_done(nullptr);
+}
+
+// [rec] The recording's picture, taken where the screenshot is. A wish nobody can grant is left standing: core_build_frame says so.
+static void rec_if_running(VkCommandBuffer cb, uint32_t i)
+{
+#if MENU_VK_REC
+    gt5recvk::presented();
+    if (!s.can_rec || !(s.sc_usage & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) || i >= s.sc_n || !s.sc_img[i]) return;
+    if (rec_key()) gt5recvk::record(cb, s.sc_img[i], s.sc_fmt, s.sc_w, s.sc_h);
+#else
+    (void)cb; (void)i;
+#endif
+}
+
+extern "C" void gt5_menu_vk_swapchain_usage(VkImageUsageFlags usage) { s.sc_usage = usage; }
+
+extern "C" int gt5_menu_vk_composite(VkCommandBuffer cb, uint32_t image_index, int made)
+{
+    if (!cb || !s.inited) return 0;
     AcquireSRWLockShared(&s.lock);
+    if (s.inited) {
+        look_if_on(cb, image_index);                            // on the made pictures too, or they would flicker between the others
+        if (!made) { shot_if_wanted(cb, image_index); rec_if_running(cb, image_index); }   // as with Direct3D 12: the pictures the game drew
+    }
+    if (!s.visible) { ReleaseSRWLockShared(&s.lock); return 0; }
     const bool can = s.inited && s.visible && s.pipe_comp && image_index < s.sc_n && s.sc_fb[image_index] &&
                      s.ow == s.sc_w && s.oh == s.sc_h;
     if (can) {
         VkRenderPassBeginInfo rb = {}; rb.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
         rb.renderPass = s.rp_comp;
         rb.framebuffer = s.sc_fb[image_index];
-        rb.renderArea.extent = { s.sc_w, s.sc_h };
+        // Only the part with something in it. Frame generation's thread takes the whole picture: a new overlay may come between its
+        // recording this and the card's doing it.
+        VkRect2D sc = { { 0, 0 }, { s.sc_w, s.sc_h } };
+        if (t_window && core_keep()) sc = { { g_box[0], g_box[1] }, { (uint32_t)(g_box[2] - g_box[0]), (uint32_t)(g_box[3] - g_box[1]) } };
+        if (!sc.extent.width || !sc.extent.height) { ReleaseSRWLockShared(&s.lock); return 0; }
+        rb.renderArea = sc;
         VKF.vkCmdBeginRenderPass(cb, &rb, VK_SUBPASS_CONTENTS_INLINE);
         const VkViewport vp = { 0.0f, 0.0f, (float)s.sc_w, (float)s.sc_h, 0.0f, 1.0f };
-        const VkRect2D sc = { { 0, 0 }, { s.sc_w, s.sc_h } };
         VKF.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, s.pipe_comp);
         VKF.vkCmdSetViewport(cb, 0, 1, &vp);
         VKF.vkCmdSetScissor(cb, 0, 1, &sc);

@@ -74,7 +74,7 @@ actualizaciones solo recompilan lo que cambió: a menudo unos minutos.
    de la [página de versiones](https://github.com/MormonFTP-hub/gt5-recomp/releases) y haz doble clic en él. Si
    Windows avisa de un archivo descargado, elige **Más información** y después **Ejecutar de todas formas**.
 2. Elige tu juego (la carpeta de tu volcado con `PS3_GAME` dentro, o un `.iso`) y una carpeta de instalación, lee
-   la línea de licencias junto a **Install** y pulsa **Install**.
+   la línea de licencias encima de **Install** y pulsa **Install**.
 3. Al terminar, haz doble clic en **Gran Turismo 5 (PC)** en el escritorio y pulsa **Jugar**.
 
 Este repositorio y [RecompLauncher](https://recomplauncher.com/game/gt5-recomp) son los únicos sitios oficiales.
@@ -121,5 +121,5 @@ a una carpeta que eliges tú. No instala nada en Windows y no pide permisos de a
 - Primero: [preguntas y respuestas](FAQ.md) y los [problemas conocidos](../STATUS.md#known-problems).
 - Preguntar: el [Discord del Workshop](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
 - Informar de un problema: el [formulario](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
-  con el `.zip` de launcher > **Ayuda** > **Guardar registros para un informe** (tu nombre de usuario y tus carpetas
+  con el `.zip` de launcher > **?** > **Guardar informe** (tu nombre de usuario y tus carpetas
   se quitan del archivo).

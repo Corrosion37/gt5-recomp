@@ -1,14 +1,16 @@
-"""gen_lang.py: the launcher's and the in-game menu's translations.
+"""gen_lang.py: the in-game menu's translations.
 
 GT5/lang/<code>.txt holds one language: lines "English<TAB>translation" (UTF-8, '#' starts a comment line,
-\\n is a new line inside a text). The English side is the text exactly as the launcher and the menu have it,
-so a text that changes in English simply shows in English until its translation is updated.
-The launcher embeds the .txt files (build-launcher.ps1); the game reads src/menu/gt5_lang_data.h, which this
-script writes from them. Chinese stays where it is (the zh columns in the sources).
+\\n is a new line inside a text). The English side is the text exactly as the menu has it, so a text that changes in English simply shows in English until its translation is updated.
+The game reads src/menu/gt5_lang_data.h, which this script writes from them. Chinese stays where it is (the zh
+columns in the sources).
+Not here: the names and values of the settings (GT5/config/settings_text.txt, scripts/settings_gen.py) and the
+launcher's texts (share_docs/launcher/app/Texts.cs, every language beside the other).
 
-  python gen_lang.py extract   writes strings_en.txt: every English text of the launcher and the menu
+  python gen_lang.py extract   writes strings_en.txt: every English text of the menu
   python gen_lang.py header    writes ../src/menu/gt5_lang_data.h from the <code>.txt files
   python gen_lang.py check     per language: missing and stale lines, placeholders that differ
+  python gen_lang.py prune     takes the stale lines out of the <code>.txt files
 """
 import os, re, sys
 
@@ -19,9 +21,6 @@ def first(*paths):
     return next((p for p in paths if os.path.exists(p)), paths[0])
 
 
-# the development tree (share_docs/launcher) or a clone of the public repository (launcher/); ps3recomp next to GT5
-# or in GT5/deps
-LAUNCHER = first(os.path.join(BASE, "share_docs", "launcher", "GT5Launcher.cs"), os.path.join(BASE, "launcher", "GT5Launcher.cs"))
 # The settings table comes from the CURRENT runtime: the fork repository (dev tree: BASE/runtime; a worktree pair:
 # the runtime worktree beside this one), then a player's GT5/deps copy. BASE/ps3recomp is the old upstream checkout
 # of the dev tree (stale since November: reading it dropped newer F1 rows from the translations) and comes last.
@@ -30,11 +29,11 @@ SETTINGS = first(os.path.join(os.environ.get("GT5_LINUX_RUNTIME") or BASE, "runt
                  os.path.join(BASE, "runtime", "runtime", "settings"),
                  os.path.join(GT5, "deps", "ps3recomp", "runtime", "settings"),
                  os.path.join(BASE, "ps3recomp", "runtime", "settings"))
-MENU = [os.path.join(GT5, "src", "menu", n) for n in ("gt5_menu_ui.cpp", "gt5_menu.cpp", "gt5_binds.c", "gt5_hud_edit_ui.h", "gt5_photo.cpp", "gt5_camera_path.cpp", "gt5_menu_wlook.cpp", "gt5_drift_ui.cpp")] + \
+MENU = [os.path.join(GT5, "src", "menu", n) for n in ("gt5_menu_ui.cpp", "gt5_menu.cpp", "gt5_binds.c", "gt5_hud_edit_ui.h", "gt5_photo.cpp", "gt5_camera_path.cpp", "gt5_drift_ui.cpp")] + \
        [os.path.join(SETTINGS, n) for n in ("gt5_settings_table.h", "gt5_settings.c")]
 HEADER = os.path.join(GT5, "src", "menu", "gt5_lang_data.h")
-# code, name in its own language: the order the launcher and the menu list them in
-LANGS = [("es", "Español"), ("pt-br", "Português (Brasil)"), ("fr", "Français"), ("it", "Italiano"), ("de", "Deutsch")]
+# code, name in its own language: the order the menu lists them in
+LANGS = [("es", "Español"), ("pt-br", "Português (Brasil)"), ("fr", "Français"), ("it", "Italiano"), ("de", "Deutsch"), ("ru", "Русский")]
 CJK = re.compile(r"[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]")
 ESC = {"n": "\n", "r": "\r", "t": "\t", '"': '"', "'": "'", "\\": "\\", "0": "\0", "a": "\a", "b": "\b", "f": "\f", "v": "\v", "?": "?"}
 
@@ -94,36 +93,6 @@ def tokens(src, csharp):
     return out
 
 
-def launcher_strings():
-    """(key, English, Chinese) of class T's table: { "key", new[] { EN, ZH } }, a text possibly "a" + "b"."""
-    src = open(LAUNCHER, encoding="utf-8-sig").read()
-    a = src.index("static readonly Dictionary<string, string[]> S")
-    b = src.index("public static string Get(", a)
-    t = tokens(src[a:b], True)
-    out, i = [], 0
-    while i < len(t) - 6:
-        if t[i] == ("P", "{") and t[i + 1][0] == "S" and t[i + 2] == ("P", ",") and t[i + 3] == ("W", "new"):
-            key = t[i + 1][1]
-            j = i + 4
-            while t[j] != ("P", "{"):
-                j += 1
-            j += 1
-            vals, cur = [], None
-            while True:
-                k, v = t[j]
-                if k == "S":
-                    cur = (cur or "") + v
-                elif t[j] in (("P", ","), ("P", "}")):
-                    vals.append(cur); cur = None
-                    if t[j] == ("P", "}"):
-                        break
-                j += 1
-            out.append((key, vals[0] or "", vals[1] if len(vals) > 1 else ""))
-            i = j
-        i += 1
-    return out
-
-
 def menu_strings():
     """English texts of the menu: a literal followed by its Chinese one ("en", "zh"), in every menu source."""
     out = []
@@ -154,10 +123,6 @@ def unesc(s):
 
 def all_english():
     seen, rows = {}, []
-    for key, en, zh in launcher_strings():
-        e = en.replace("\r\n", "\n")
-        if e.strip() and e not in seen:
-            seen[e] = len(rows); rows.append((e, "launcher " + key))
     for f, en, zh in menu_strings():
         e = en.replace("\r\n", "\n")
         if e.strip() and e not in seen:
@@ -189,14 +154,12 @@ PH = re.compile(r"(?<![0-9] )%[-+ #0]*\d*(?:\.\d+)?(?:ll|l|h|z)?[sdiuxXfgcp%]|\{
 def cmd_extract():
     rows = all_english()
     with open(os.path.join(HERE, "strings_en.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("# Every English text of the launcher and the in-game menu (gen_lang.py extract): \"number<TAB>text\",\n"
+        f.write("# Every English text of the in-game menu (gen_lang.py extract): \"number<TAB>text\",\n"
                 "# each after a comment naming where it is used. A translation is written as \"number<TAB>translation\"\n"
                 "# lines in <code>.todo, then \"gen_lang.py merge <code>\" turns them into <code>.txt.\n")
         for n, (e, ctx) in enumerate(rows, 1):
             f.write("# %s\n%d\t%s\n" % (ctx, n, esc(e)))
-    print("%d texts (%d launcher, %d menu-only), %d characters" % (
-        len(rows), sum(1 for r in rows if r[1].startswith("launcher")), sum(1 for r in rows if r[1].startswith("menu")),
-        sum(len(r[0]) for r in rows)))
+    print("%d texts, %d characters" % (len(rows), sum(len(r[0]) for r in rows)))
 
 
 def cmd_check():
@@ -230,8 +193,18 @@ def c_lit(s):
     return '"' + "".join(out) + '"'
 
 
-def cmd_header():
+def cmd_prune():
     eng = set(e for e, _ in all_english())
+    for code, _ in LANGS:
+        path = os.path.join(HERE, code + ".txt")
+        old = open(path, encoding="utf-8-sig").read().split("\n")
+        new = [x for x in old if not x.strip() or x.startswith("#") or unesc(x.split("\t", 1)[0]) in eng]
+        open(path, "w", encoding="utf-8", newline="\n").write("\n".join(new))
+        print("%s: %d lines out" % (code, len(old) - len(new)))
+
+
+def cmd_header():
+    eng = set(e.replace("\r\n", "\n") for _, e, _ in menu_strings())
     lines = ["/* gt5_lang_data.h: the in-game menu's translations, written by GT5/lang/gen_lang.py from GT5/lang/<code>.txt.",
              " * Don't edit: change the .txt and run \"python gen_lang.py header\". UTF-8. */",
              "#pragma once", "typedef struct gt5_lang_pair { const char* en; const char* tr; } gt5_lang_pair;", ""]
@@ -277,7 +250,7 @@ def cmd_merge(code):
             pairs[e] = lead + unesc(tr.strip()) + trail; added += 1
     name = dict(LANGS).get(code, code)
     with open(os.path.join(HERE, code + ".txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("# %s (%s): the launcher's and the in-game menu's texts. \"English<TAB>translation\"; see gen_lang.py.\n" % (name, code))
+        f.write("# %s (%s): the in-game menu's texts. \"English<TAB>translation\"; see gen_lang.py.\n" % (name, code))
         order = [e for e, _ in all_english()]
         rank = {e: i for i, e in enumerate(order)}
         for e in sorted(pairs, key=lambda x: rank.get(x, 1 << 30)):
@@ -290,4 +263,4 @@ if __name__ == "__main__":
     if cmd == "merge":
         cmd_merge(sys.argv[2])
     else:
-        {"extract": cmd_extract, "check": cmd_check, "header": cmd_header}[cmd]()
+        {"extract": cmd_extract, "check": cmd_check, "header": cmd_header, "prune": cmd_prune}[cmd]()

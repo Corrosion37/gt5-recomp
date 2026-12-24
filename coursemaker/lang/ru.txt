@@ -1,0 +1,365 @@
+# GT5 Course Maker: Русский (ru). key<TAB>text, \n is a new line.
+app.name	GT5 Course Maker
+app.untitled	Трасса без названия
+btn.ok	ОК
+btn.cancel	Отмена
+btn.close	Закрыть
+btn.save	Сохранить
+btn.dontsave	Не сохранять
+ask.save	Сохранить изменения в трассе «{0}»?
+m.file	&Файл
+m.edit	&Правка
+m.view	&Вид
+m.help	&Справка
+m.new	Со&здать
+m.open	&Открыть...
+m.recent	&Недавние
+m.recent.none	(трасс пока нет)
+m.recent.clear	Очистить список
+m.save	&Сохранить
+m.saveas	Сохранить &как...
+m.opengame	Открыть из &игры...
+m.savegame	Сохранить в и&гру...
+m.export	&Экспорт
+m.exportzip	Трасса для других игроков (ZIP)...
+m.exportpic	Картинка карты (PNG)...
+m.exportthumbs	Картинки трассы из игры (PNG)...
+m.exit	В&ыход
+m.undo	&Отменить
+m.redo	&Повторить
+m.undo.what	&Отменить: {0}
+m.redo.what	&Повторить: {0}
+m.addsec	&Добавить участок
+m.dupsec	Д&ублировать участок
+m.removesec	Уд&алить участок
+m.upsec	Участок &выше
+m.downsec	Участок &ниже
+m.seed	Новый ва&риант
+m.makeroad	Править доро&гу
+m.droproad	Вернуться &к эскизу
+m.pull	Дорога: &тянуть
+m.smooth	Дорога: &сгладить
+key.del	Del
+m.zoomin	&Увеличить
+m.zoomout	У&меньшить
+m.fit	&Вся трасса
+m.grid	&Сетка
+m.corners	&Номера поворотов
+m.seclabels	На&звания участков
+m.arrows	С&трелки направления
+m.checks	&Проверки на карте
+m.profile	Про&филь высот
+m.helpitem	&Как это работает
+m.about	&О программе GT5 Course Maker
+tb.new	Создать
+tb.new.tip	Новая трасса (Ctrl+N)
+tb.open	Открыть
+tb.open.tip	Открыть трассу (Ctrl+O)
+tb.save	Сохранить
+tb.save.tip	Сохранить (Ctrl+S)
+tb.undo	Отменить
+tb.undo.tip	Отменить (Ctrl+Z)
+tb.redo	Повторить
+tb.redo.tip	Повторить (Ctrl+Y)
+tb.add	Добавить
+tb.add.tip	Добавить участок после выбранного (Insert)
+tb.seed	Новый вариант
+tb.seed.tip	Новый вариант (Ctrl+R)
+tb.zoomin.tip	Увеличить (Ctrl++)
+tb.zoomout.tip	Уменьшить (Ctrl+-)
+tb.fit	Вся трасса
+tb.fit.tip	Вся трасса (Ctrl+0)
+tb.opengame	Открыть из игры
+tb.opengame.tip	Открыть трассу из игры (Ctrl+Shift+O)
+tb.savegame	Сохранить в игру
+tb.savegame.tip	Сохранить в игру (Ctrl+Shift+G)
+st.ready	Готово.
+st.new	Новая трасса.
+st.opened	Открыто: {0}.
+st.saved	Сохранено: {0}.
+st.exported	Картинка сохранена: {0}.
+st.thumbs	Картинки трассы сохранены.
+st.openedgame	Открыто из игры: {0}.
+st.savedgame	Сохранено в игру: {0}.
+st.undone	Отменено: {0}.
+st.redone	Повторено: {0}.
+st.zoom	{0} %
+st.cursor	x {0} м, y {1} м
+st.mode	Эскиз · {0} · {1}
+st.mode.road	Дорога · {0} · {1}
+st.maderoad	Дорогу можно править: тянуть на карте или в профиле высот.
+st.droproad	Снова эскиз.
+st.reshaped	Дорога изменена.
+st.locked	Заштрихованная зона старта и боксов не меняется.
+st.issue	Проверка {0} из {1}: {2}
+set.course	Трасса
+set.title	Название
+set.author	Автор
+set.scenery	Местность и тип
+set.theme	Местность
+set.layout	Тип
+set.theme.tip	Новая трасса получает местность EIFEL CIRCUIT или TOSCANA TARMAC.
+set.theme.road	Высоты взяты из трассы.
+set.circuit	Кольцевая
+set.p2p	Линейная
+set.p2p.exp	Линейная (эксперимент)
+set.p2p.note	Эксперимент.
+set.p2p.tip	Игра показывает на ней круги.
+set.layout.tip	Кольцевая: замкнутый круг. Линейная: от старта до финиша.
+set.lentype	Диапазон
+set.lentype.item	Диапазон {0}
+set.lentype.tip	Один из четырёх диапазонов длины в игре
+set.length	Длина
+set.length.tip	Место в диапазоне, от 0 до 100 %
+set.length.road	{0}
+set.length.preview	Примерно {0} км
+set.generation	Построение
+set.seed	Номер
+set.seed.tip	Тот же номер и те же настройки дают ту же трассу
+set.dice.tip	Новый вариант (Ctrl+R)
+set.random	Каждый раз новый вариант
+set.random.tip	Трасса меняется при каждом посещении
+set.conditions	Условия
+set.weather	Погода
+set.time	Время суток
+set.weather.tip	Обычно: солнечно
+set.width	Ширина
+set.width.note	Для всех участков.
+set.mixed	разная
+theme.eifel	Айфель
+theme.eifel.info	Лес, холмы
+theme.eifel_flat	Айфель, равнина
+theme.eifel_flat.info	Лес, ровно
+theme.andalusia	Андалусия
+theme.andalusia.info	Сухо, пологие холмы
+theme.toscana	Тоскана
+theme.toscana.info	Поля, пологие склоны
+theme.death_valley	Долина Смерти
+theme.death_valley.info	Пустыня, длинные дуги
+sec.heading	Участки
+sec.count	{0} из {1}
+sec.name	Участок {0}
+sec.corner1	Поворотов: {0}
+sec.c	И
+sec.s	Р
+sec.w	Ш
+sec.b	Н
+sec.add.tip	Добавить участок после этого (Insert)
+sec.dup.tip	Дублировать участок (Ctrl+D)
+sec.remove.tip	Удалить участок (Del)
+sec.up.tip	Выше (Alt+Up)
+sec.down.tip	Ниже (Alt+Down)
+sec.curvy	Извилистость
+sec.curvy.lo	прямо
+sec.curvy.hi	извилисто
+sec.curvy.tip	Число поворотов
+sec.sharp	Резкость
+sec.sharp.lo	плавно
+sec.sharp.hi	резко
+sec.sharp.tip	Насколько круты повороты
+sec.width	Ширина
+sec.width.lo	узко
+sec.width.hi	широко
+sec.width.tip	Ширина дороги на этом участке
+sec.bank	Наклон
+sec.bank.lo	ровно
+sec.bank.hi	круто
+sec.bank.tip	Наклон дороги в поворотах
+sec.info	Длина {0}, начало {1}. Поворотов: {2}, самый крутой: {3}.
+cv.badge	ЭСКИЗ
+cv.badgetext.road	Дорогу можно тянуть. Правка в Course Maker игры строит её заново.
+cv.start	СТАРТ
+cv.finish	ФИНИШ
+cv.startfinish	СТАРТ / ФИНИШ
+cv.hover	Участок {0}  ·  {1}  ·  высота {2} м
+cv.radius	Радиус {0} м
+cv.fast	быстрый
+cv.medium	средний
+cv.tight	крутой
+pf.title	ПРОФИЛЬ ВЫСОТ
+pf.hover	{0}  ·  {1} м  ·  {2} %
+pf.summary	Перепад {0} м, самый крутой уклон {1} %
+st.length	Длина
+st.corners	Повороты
+st.straight	Длинная прямая
+st.height	Перепад высот
+st.checks	Проверки
+st.ok	В норме
+st.warn1	проверить
+st.note1	к сведению
+chk.cross	Здесь дорога пересекает сама себя
+chk.touch	Здесь две части дороги касаются друг друга
+chk.open	Круг не замкнут
+chk.tight	Поворот {0} очень крутой ({1} м)
+chk.steep	Самый крутой подъём {0} %
+chk.ends	Старт и финиш слишком близко друг к другу
+undo.title	название
+undo.author	автор
+undo.theme	местность
+undo.layout	тип трассы
+undo.length	длина
+undo.seed	номер варианта
+undo.random	каждый раз новый вариант
+undo.weather	погода
+undo.time	время суток
+undo.width	ширина дороги
+undo.curvy	извилистость
+undo.sharp	резкость
+undo.secwidth	ширина участка
+undo.bank	наклон
+undo.add	добавление участка
+undo.dup	дублирование участка
+undo.remove	удаление участка
+undo.move	перемещение участка
+undo.pull	форма дороги
+undo.smooth	сглаживание дороги
+undo.lift	высота дороги
+undo.makeroad	переход к правке дороги
+undo.droproad	возврат к эскизу
+ob.road	ДОРОГА
+ob.pull	Тянуть
+ob.smooth	Сгладить
+ob.tool.tip	Тянуть: менять форму дороги. Сгладить: провести по ней. (Ctrl+1, Ctrl+2)
+ob.reach	Охват
+ob.reach.tip	Как далеко вдоль дороги действует правка
+ob.make	Править дорогу
+ob.make.tip	Ctrl+E
+ob.drop	К эскизу
+ob.drop.tip	Сбрасывает дорогу
+ob.preview	Эскиз по настройкам и номеру варианта.
+ask.drop.title	Вернуться к эскизу
+ask.drop.game	Сбросить сохранённую дорогу? Отмена вернёт её.
+ask.drop.edited	Сбросить изменённую дорогу? Отмена вернёт её.
+ask.drop.yes	К эскизу
+dlg.filter	Трассы GT5 Course Maker (*.gt5track)|*.gt5track|Все файлы (*.*)|*.*
+dlg.openfilter	Трассы (*.gt5track, *.pwy, *.zip)|*.gt5track;*.pwy;*.zip|Трассы GT5 Course Maker (*.gt5track)|*.gt5track|Файлы трасс игры (*.pwy)|*.pwy|Трассы других игроков (*.zip)|*.zip|Все файлы (*.*)|*.*
+dlg.zip	Трасса для других игроков (*.zip)|*.zip
+dlg.png	Картинка PNG (*.png)|*.png
+dlg.open	Открыть трассу
+dlg.save	Сохранить трассу
+dlg.thumbs	Папка для двух картинок (L и M):
+err.missing	Файла {0} больше нет.
+err.open	Не удалось открыть {0}.\n\n{1}
+err.save	Не удалось сохранить {0}.\n\n{1}
+err.opengame	Не удалось открыть {0}.\n\n{1}
+err.savegame	Не удалось сохранить {0} в игру.\n\n{1}
+err.notproject	Это не трасса GT5 Course Maker, или файл повреждён.
+err.denied	Windows не разрешает: файл только для чтения или защищённая папка.
+err.notpwy	Это не файл трассы GT5, или он повреждён.
+err.pwykey	Неизвестная версия игры. Расшифрованный EBOOT.elf этой игры нужно положить в GT5\\input.
+err.notzip	В этом архиве нет трассы: не хватает файла course.pwy.
+err.helper	Список трасс игры не принял трассу:\n\n{0}
+err.helperslow	Это длилось слишком долго и остановлено. Больше ничего не изменилось.
+err.savebusy	Это сохранение сейчас меняет другое окно. Можно повторить позже.
+app.already	GT5 Course Maker уже открыт. Там есть Файл > Открыть.
+err.general	Не получилось:\n\n{0}\n\nТрасса ещё открыта. Её можно сохранить под новым именем.
+region.eu	Европа
+region.us	Северная Америка
+region.asia	Азия
+region.jp	Япония
+region.other	Игра
+og.title	Открыть из игры
+og.heading	Трассы, сохранённые в игре
+og.open	Открыть
+og.nopic	нет картинки
+og.empty	В игре пока нет трасс.
+og.nogame	Игра не найдена.
+og.nogame.long	Игра не найдена. GT5 Course Maker нужно открывать из лаунчера.
+og.nosave	В игре ещё нет сохранений.
+og.nosave.long	Сохранений ещё нет. Сначала нужно один раз сыграть.
+sg.title	Сохранить в игру
+sg.heading	Сохранить в игру
+sg.save	Сохранить
+sg.summary	{0}, {1}.\n{2}
+sg.what.preview	Дорога: по эскизу.
+sg.what.made	Дорога: по эскизу.
+sg.what.edited	Дорога: изменена здесь.
+sg.what.game	Дорога: без изменений.
+sg.what.circuit	Дорога: реальная трасса (© участники OpenStreetMap).
+m.circuit	По &реальной трассе...
+rc.title	Новая по реальной трассе
+rc.heading	Реальные трассы
+rc.intro	Строится на одной из своих трасс: от неё местность, старт и боксы.
+rc.base	Основа
+rc.base.none	Своей кольцевой трассы ещё нет. Сначала её нужно построить в Course Maker игры.
+rc.base.note	Своя трасса не изменится.
+rc.build	Построить
+rc.none	Трассы не найдены.
+rc.credit	Данные карт © участники OpenStreetMap (Open Database License).
+rc.info	{0}\n{1}\n{2}, поворотов: {3}, самая длинная прямая {5} м\nПерепад высот {4} м, ширина дороги {7}\nЕсть в {6}
+rc.data	Дорога из OpenStreetMap, высоты: {0}.
+rc.data.flat	Дорога из OpenStreetMap, без высот (данных нет).
+rc.done	{0}: построено на {1}.
+rc.err	Не удалось построить {0}: {1}
+rc.err.file	Не удаётся прочитать файл этой трассы.
+rc.err.base	Не удаётся прочитать дорогу этой трассы.
+rc.err.p2p	Для основы нужна кольцевая трасса.
+rc.start	Старт на самой длинной прямой, {0} м от настоящей линии.
+rc.err.start	Нужна трасса, построенная в Course Maker игры.
+rc.err.fit	нет прямой, где хватит места для старта и боксов.
+sg.game	Игра
+sg.as	Сохранить как
+sg.new	Новая трасса
+sg.replace	Заменить трассу
+sg.nothing	В игре нет трасс для замены.
+sg.full	Список трасс игры заполнен.
+sg.target.new	В игре ничего не заменяется.
+sg.target.replace	Заменит {0}. Копия останется в coursemaker_backups.
+sg.ask	Заменить «{0}» ({1})? Копия останется в GT5\\coursemaker_backups.
+sg.replace.yes	Заменить
+sg.keepnote	Правка в Course Maker игры сбросит эту форму.
+sg.nohelper	Для новых трасс нужен GT5\\scripts\\course_tracks.py: сначала обновить порт или заменить другую трассу.
+sg.nohelper.short	Новые трассы будут после обновления. Пока можно заменить другую.
+sg.running	Сначала нужно закрыть игру.
+sg.done	«{0}» в игре: {1}.
+sg.listold	Список в игре может ещё показывать старое название и числа.
+sg.notlisted	Нет в списке трасс игры, может быть не видна. Можно сохранить как новую трассу.
+sg.backup	Старая трасса лежит в GT5\\coursemaker_backups.
+about.title	О программе GT5 Course Maker
+about.version	Версия {0}
+about.text	Редактор трасс для ПК-версии Gran Turismo 5, собранной рекомпиляцией.\n\nСделано фанатами. Не связано с Sony Interactive Entertainment и Polyphony Digital.
+help.title	Как это работает
+help.heading	Построить трассу
+help.text	1. Открыть трассу из игры или начать с эскиза.\n2. Тянуть дорогу на карте; высоту менять в профиле высот.\n3. Сохранить в игру.\n\nПравка в Course Maker игры строит дорогу заново по настройкам.
+help.keys	Клавиши
+help.keylist	Ctrl+N / O / S|Создать, открыть, сохранить\nCtrl+Z / Ctrl+Y|Отменить, повторить\nCtrl+R|Новый вариант\nCtrl+E|Править дорогу\nCtrl+1 / Ctrl+2|Дорога: тянуть, сгладить\nInsert / Ctrl+D / Del|Добавить, дублировать, удалить участок\nAlt+Up / Alt+Down|Переместить участок\nPage Up / Page Down|Предыдущий или следующий участок\nCtrl++ / Ctrl+- / Ctrl+0|Увеличить, уменьшить, вся трасса\nСтрелки (на карте)|Сдвинуть карту\nCtrl+Shift+O / G|Открыть из игры, сохранить в игру
+sec.cornerN	Поворотов: {0}
+st.warnN	проверить
+st.noteN	к сведению
+chk.tightN	Очень крутых поворотов: {0} (до {1} м)
+set.theme.code	Местность {0}
+set.locked	Не меняется, когда дорога готова.
+cv.pitnote	Заштрихованная зона старта и боксов не меняется.
+cv.locked	Старт и боксы: без изменений
+sg.mapnote	Карта и числа в игре обновятся.
+err.rules	Дорога пока не подходит под правила игры: {0}
+rule.rows	у дороги слишком мало рядов.
+rule.line	точки ряда {0} не лежат на одной линии поперёк дороги.
+rule.square	ряд {0} не перпендикулярен дороге.
+rule.loop	круг не замкнут (последний ряд должен совпадать с первым).
+rule.segments	части дороги не покрывают все ряды.
+rule.length	записанная длина ({0} м) не равна длине дороги ({1} м).
+rule.start	старт или финиш лежит вне дороги.
+rule.zones	зоны дороги не идут от начала до конца.
+rule.bounds	границы участков идут не по порядку или лежат вне дороги.
+rule.p2p	на линейной трассе от начала до старта нужно не меньше {0} м, от финиша до конца не меньше {1} м.
+rule.locked	Зона старта и боксов сдвинута. Изменения там нужно отменить.
+help.mouse	Мышь
+help.mouselist	Колесо|Увеличить или уменьшить у курсора\nТянуть фон|Сдвинуть карту\nДвойной щелчок по фону|Вся трасса\nТянуть дорогу|Изменить форму или сгладить\nТянуть профиль высот|Поднять или опустить дорогу\nПравый щелчок по участку|Добавить, дублировать, удалить или переместить\nПеретащить файл в окно|Открыть его
+start.title	Начало
+start.game	Открыть трассу из игры
+start.circuit	Новая по реальной трассе
+start.circuit.sub	На одной из своих трасс
+start.preview	Начать с этого эскиза
+start.recent	Недавние
+sec.list.tip	И: извилистость, Р: резкость, Ш: ширина, Н: наклон. Участки можно перетаскивать.
+st.checks.tip	Щелчок показывает каждую проверку на карте
+sec.kept	задано дорогой
+pf.tip	Тянуть вверх или вниз: высота
+set.lentype.first	Диапазон {0} (обычный)
+wx.0	Не задана
+wx.1	Солнечно
+wx.2	Мокро
+wx.3	Снег
+unit.km	км
+unit.m	м

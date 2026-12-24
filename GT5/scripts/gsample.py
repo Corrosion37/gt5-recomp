@@ -73,7 +73,7 @@ while a < 0x7FFFFFFFFFFF:
             if struct.unpack_from("<Q", d, o + 16)[0] not in TOCS:
                 continue
             r1, r13 = struct.unpack_from("<Q", d, o + 8)[0], struct.unpack_from("<Q", d, o + 13 * 8)[0]
-            if ((0xD0000000 <= r1 < 0xD0800000 and 0x10F00000 <= r13 < 0x10F80000) or (0x0FE00000 <= r1 < 0x0FF00000 and r13 == 0x0E007000)) and r1 % 16 == 0:
+            if ((0x90000000 <= r1 < 0x90800000 and 0x10F00000 <= r13 < 0x10F80000) or (0x0FE00000 <= r1 < 0x0FF00000 and r13 == 0x0E007000)) and r1 % 16 == 0:
                 (ctxs.__setitem__((r13 - 0x10F07000) >> 12, b0 + o) if r13 != 0x0E007000 else main_ctx.append(b0 + o))
 # The main thread's context has stale copies: take the one whose stack pointer moves.
 if main_ctx:
@@ -102,7 +102,7 @@ for _ in range(n):
             if not f:
                 break
             nxt = struct.unpack(">Q", f)[0]
-            if not (0xD0000000 <= nxt < 0xD0800000 or 0x0FE00000 <= nxt < 0x0FF00000) or nxt <= sp:
+            if not (0x90000000 <= nxt < 0x90800000 or 0x0FE00000 <= nxt < 0x0FF00000) or nxt <= sp:
                 break
             l = read(base + nxt + 0x10, 8)
             chain.append("%X" % struct.unpack(">Q", l)[0] if l else "?")

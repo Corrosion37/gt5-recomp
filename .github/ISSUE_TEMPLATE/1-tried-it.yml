@@ -27,7 +27,7 @@ body:
     id: game_version
     attributes:
       label: Which game version?
-      description: The launcher's Help > Game version and DLC shows it.
+      description: The launcher's ? > Game version shows it.
       options:
         - 1.00 (the disc)
         - 2.11 with the GT5 Master Mod
@@ -39,7 +39,7 @@ body:
     id: version
     attributes:
       label: Which version of the port?
-      description: The launcher's Updates page shows it.
+      description: The launcher's Play page shows it.
       placeholder: e.g. v0.1.251
   - type: dropdown
     id: how_far
@@ -105,7 +105,7 @@ body:
     id: settings
     attributes:
       label: Resolution and settings
-      description: The launcher's Detail step, Resolution, anti-aliasing (DLSS, FSR ...), DirectX 12 or Vulkan.
+      description: Quality, Resolution, anti-aliasing or upscaling (SMAA, DLSS, FSR ...), DirectX 12 or Vulkan.
       placeholder: e.g. 1440p, Lighter, DLSS Quality, DirectX 12
   - type: input
     id: system
@@ -125,7 +125,7 @@ body:
     id: problems
     attributes:
       label: Anything wrong?
-      description: Graphics, sound, controls, speed, freezes. Where it happened (mode, track and its time or weather, car) helps a lot. Screenshots are welcome, and so is the `.zip` from the launcher's Help > Save logs for a report (your user name and folders are taken out of it).
+      description: Graphics, sound, controls, speed, freezes. Where it happened (mode, track and its time or weather, car) helps a lot. Screenshots are welcome, and so is the `.zip` from the launcher's ? > Save report (your user name and folders are taken out of it).
   - type: textarea
     id: change
     attributes:

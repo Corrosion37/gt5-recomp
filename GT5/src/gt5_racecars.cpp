@@ -67,6 +67,7 @@
 extern "C" unsigned char* vm_base;
 extern "C" void ps3_on_loaded(void (*fn)(void));
 extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);   // gt5_carstats.cpp
+extern "C" void gt5_passcard_race_enter(ppu_context* ctx, uint32_t organizer);   // [passcard] gt5_passcard.cpp: the names of a race's cars
 extern "C" void gt5_grip_race_enter(ppu_context* ctx);   // [grip] gt5_grip.cpp: the race's type, at each car's entry
 extern "C" double gt5_setting_float(const char* key, double if_unset);
 extern "C" void gt5_settings_on_change(const char* key,
@@ -438,6 +439,7 @@ extern "C" void gt5_hook_race_enter(ppu_context* ctx, uint64_t r3, uint64_t r4, 
         if (g_probe) fprintf(stderr, "[race-probe] slot %d entered with the no-interior bit\n", (int)(int32_t)r4);
         t_int_addr = 0;
     }
+    gt5_passcard_race_enter(ctx, (uint32_t)r3);   // [passcard]
     if (!g_probe) return;
     const uint32_t impl = (uint32_t)r3;
     if (!guest_ok(impl)) return;

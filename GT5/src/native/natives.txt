@@ -22,6 +22,10 @@ jEB79FDFC 00003D80 - native_jEB79FDFC.c hooked
 jEB79FDFC 00004008 - native_jEB79FDFC.c hooked
 jEB79FDFC 00004158 - native_jEB79FDFC.c hooked
 jEB79FDFC 000043C0 - native_jEB79FDFC.c hooked
+# The echo (socedly, j5DA19516, the same in every version of the game): its two filters, down to half the sampling rate and up
+# again, whole loops at once. GT5_NATIVE_SND=0/1 (2 leaves these two lifted).
+j5DA19516 000022D0 - native_j5DA19516.c hooked
+j5DA19516 00005AD8 - native_j5DA19516.c hooked
 # The geometry jobs: w01606C00 0x8038 (the grid pass, whole function), its fill loop 0x5BA8 and the pack
 # pass 0x7DC8; w0163C080 0x66A8 and 0x6418. GT5_NATIVE_GEO=0/1/2. 0x8038 runs the statements its fast path leaves out as the
 # lifted code itself, cut from this copy's own lift at build time (generate).
@@ -115,15 +119,16 @@ w018CAD00 0000A3C0 - native_w018CAD00.c hooked
 jD58063CD lift-sha1 f0ac19ba3adbcde465340abe99842c50a2d626d5
 jFE031AF6 lift-sha1 c014e1140fe057d2f348db0367c20101df5007b9
 jEB79FDFC lift-sha1 cd58e0fe94573792191b805ba1149e810d959531
-# The model drawing job w01695680 as generated native code (wgen_gen.py writes it at build time from this copy's own
-# game files; native_wgen.h: GT5_WGEN_W01695680 / GT5_WGEN = 0 lifted, 1 native (default), 2 compared). OFF since
-# n_static's re-lift: the lift no longer falls to the interpreter in this job, and it is now faster than the native
-# code (n_mdl round 4: 578 -> 643 us a job on 24 real captures, all reproduced). To turn it on, take the '#' off.
-#w01695680 generate wgen_gen.py
-#w01695680 00004030 - wgen_w01695680.c hooked
-# The same generator reproduces every capture of w01603480, w01642000, w018C3A80 too, but with n_static's lift it is
+j5DA19516 lift-sha1 d85918af542069f8a3469920c16a37fdce43e417
+# The model drawing job w01695680 (what is seen of every model of the track and scenery, and its drawing commands) as
+# ordinary C, which sgen_gen.py writes at build time from this copy's own game files; the program follows pointers field by
+# field, and there each field is a word and no quadword. GT5_SGEN_W01695680 / GT5_SGEN = 0 lifted, 1 native (default);
+# "[sgen] ..." every 10 s says what a job takes, and what the lifted one would (native_sgen.h).
+w01695680 generate sgen_gen.py
+w01695680 4030 - sgen_w01695680.c hooked
+# wgen_gen.py, an earlier generator, reproduces every capture of w01603480, w01642000, w018C3A80 too, but with n_static's lift it is
 # not faster there (n_mdl notes). Each is a `generate` line, a hooked line and a wgen_<image>.c (a copy of
-# wgen_w01695680.c with the name changed) away.
+# wgen_w0163C080.c with the name changed) away.
 # The geometry jobs w0163C080 and w01606C00 as generated native code: faster than their lift with the hand-written
 # natives above (n_mdl round 4: -35 % and -6 % a job on 24 real captures each), which they call where those hook.
 # GT5_WGEN_W0163C080 / GT5_WGEN_W01606C00 / GT5_WGEN = 0 lifted (the natives above still on), 1 native, 2 compared.
@@ -154,3 +159,9 @@ w01606C00 4030 - wgen_w01606C00.c hooked
 #jEB79FDFC 00000000 - wgen_jEB79FDFC.c hooked
 #j75BFE68A generate wgen_gen.py
 #j75BFE68A 00000A00 - wgen_j75BFE68A.c hooked
+# The program that makes the car jobs, w018C3A80: a part GT5_CAR_KEEP holds gets its finished draw at 0x8750 and an
+# entry without a job in its slot of the queue (0x4030); one that was drawn so before is done in front of the function for one part, 0x41A0. Without the switch each is a test and the lifted
+# function. No lift-sha1 line: any lift of this image has these entries.
+w018C3A80 000041A0 - native_w018C3A80.c hooked
+w018C3A80 00008750 - native_w018C3A80.c hooked
+w018C3A80 00004030 - native_w018C3A80.c hooked

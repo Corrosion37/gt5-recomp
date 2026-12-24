@@ -12,3 +12,5 @@ struct gt5_busy_thread {
     double used;          // 100 = one core
 };
 void gt5_busy_period(const gt5_busy_thread* threads, int n, double whole, unsigned long cores, double up_s);
+// A race starts to load (gt5_loadwait.cpp): the first three of a session, the game's thread that works most. Returns at once.
+void gt5_busy_load(void);

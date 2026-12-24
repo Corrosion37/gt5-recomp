@@ -4,8 +4,7 @@
 #   bash GT5/play.sh
 #   bash GT5/play.sh deck        the Steam Deck settings (below; or GT5_PRESET=deck, which bash setup.sh --deck
 #                                puts in GT5/settings.sh)
-#   bash GT5/play.sh settings    the settings, page by page as in the Windows launcher (GT5/linux/settings_menu.py;
-#                                it writes GT5/settings.sh)
+#   bash GT5/play.sh settings    the settings (GT5/linux/settings_menu.py; it writes GT5/settings.sh)
 # Keyboard while no controller is connected:
 #   Z = Cross (OK)   X = Circle   A = Square   S = Triangle   Q/W = L1/R1   1/2 = L2/R2
 #   arrows = D-pad   Enter = Start   Tab = Select   Esc = quit
@@ -62,15 +61,15 @@ export PS3RECOMP_VK_ASYNC_SHADERS=1
 # The game sets its brightness from a small sample of the picture. It is read without waiting for the graphics card, as
 # on Windows: about 14 % more frames a second on a Steam Deck with the same brightness (AlexWooz, GitHub #44). 0 waits.
 export VK_RB_ASYNC=1
-# Full screen: remove the # from the next line.
-# export PS3RECOMP_VK_FULLSCREEN=1
-# Resolution: the TV mode the game is told it's on, as on a PS3. 720 = its 720p mode (races drawn at
-# 1152x648). 1080 = its 1080p mode (races at 1728x972, sharper menus), for a strong graphics card.
-# (Windows starts in 1080; Linux has started in 720 since its first play.sh, for the Steam Deck and weaker PCs.)
-export PS3_VIDEO_MODE=720
-# A screen wider than 16:9: remove the # and the race is drawn for its shape, with the menus in the middle.
-# (On by itself in the Windows build; here not yet, as no player has shown it on Linux.)
-# export PS3_ASPECT=auto
+# The window: borderless (full screen), windowed or max (maximised). F11 or Alt+Enter changes it in the game too.
+export GT5_LAUNCH_WINDOW=borderless
+# The TV mode the game is told it's on, as on a PS3: 1080 or 720. 1080 has the sharper menus. How many lines a race is
+# drawn with is LD_RES_TARGET's: not set, the window's, or fewer where the graphics card needs it.
+export PS3_VIDEO_MODE=1080
+# Anti-aliasing: SMAA. off: none ("[smaa] a picture takes" in the log says what it costs).
+# export LD_AA=off
+# The race in the screen's own shape where that is wider than 16:9, with the menus in the middle. 16:9: as on a PS3.
+export PS3_ASPECT=auto
 # The opening movie: once = it plays one time, at the first start after one that went well (any button skips it);
 # 1 = never; empty = at every start. GT TV plays it any time.
 export PS3_SKIP_INTRO=once
@@ -93,22 +92,30 @@ notes=""
 # Num0-Num9, Space, Enter, Tab, LShift, LCtrl, LAlt, Up, Down, Left, Right, Comma, Mouse4 ... A bound
 # button takes only its new keys; GT5 accelerates with Cross, brakes with Square, shifts with R2/L2.
 # export PS3_KEYS="cross:W,square:Space,l2:Q,r2:E,circle:LAlt"
+# The in-game menu: F1, or Select + Start (View + Menu on a Steam Deck) held for half a second. What is changed there
+# goes to settings.sh, next to this file. Another key or other buttons: GT5_MENU_KEY=F2, GT5_MENU_PAD=l3r3, or off.
+export GT5_SETTINGS_FILE="$HERE/settings.sh"
 # Your own settings, one "export NAME=value" per line, win over the lines above.
 [ -f "$HERE/settings.sh" ] && . "$HERE/settings.sh"
 # Steam Deck (bash GT5/play.sh deck, or GT5_PRESET=deck in settings.sh, which setup.sh writes on a Deck): settings
 # that fit its processor, each only where settings.sh (read just above) hasn't set it, so a line of yours still wins.
-# The window at the Deck's screen size (in Game Mode Steam shows it full screen); the Detail step "Very light" of the
-# Windows launcher, at its own 60 frames a second (30 until 22 Dec 2026: a Deck drew 15 to 20 then, AlexWooz read 51 to
-# 57 in races with test build 48, #44; export GT5_SPEED=30 in settings.sh: 30 at normal speed, a third less work)
-# (GT5/config/settings.toml [preset.detail], column vlight). Its car, track and shadow rows are in every build since
-# 21 Dec 2026, unless GT5_LINUX_FULL=0 left them out (the log has [carlod] lines). Controls: the game's own; Steam Input's
-# gamepad layout passes the Deck's buttons and sticks through as a controller (gyro and trackpads: LINUX.md).
-if [ "${1:-}" = deck ] || [ "${GT5_PRESET:-}" = deck ]; then
+# The window at the Deck's screen size (in Game Mode Steam shows it full screen) and less to draw than Quality at Low, at
+# 60 frames a second (AlexWooz read 51 to 57 in races, #44; export GT5_SPEED=30 in settings.sh: a third less work). A build
+# with GT5_LINUX_FULL=0 leaves out its car, track and shadow parts (the log has [carlod] lines). Controls: the game's own;
+# Steam Input's gamepad layout passes the Deck's buttons and sticks through as a controller (gyro and trackpads: LINUX.md).
+if { [ "${1:-}" = deck ] && [ "${GT5_PRESET:-}" != off ]; } || [ "${GT5_PRESET:-}" = deck ]; then
+    export GT5_PRESET=deck    # (for "play.sh deck" too: the in-game menu writes its changes to settings.sh by it)
     deck() { [ -n "${!1+x}" ] || export "$1=$2"; }
+    # The same for a name this file sets above for every PC: settings.sh itself says whether the player has.
+    deck_too() { grep -qsE "^[[:space:]]*(export[[:space:]]+)?$1=" "$HERE/settings.sh" || export "$1=$2"; }
+    deck_too GT5_LAUNCH_WINDOW windowed;  deck_too PS3_VIDEO_MODE 720
     deck PS3_WINDOW_SIZE 1280x800;  deck LD_RES_FILL 0
     deck PS3_CAR_DETAIL 35;  deck PS3_WORLD_DETAIL 35;  deck PS3_SHADOW_DIST 50;  deck PS3_SHADOW_CASCADES 2
     deck PS3_LIGHT_SHADOWS 1;  deck PS3_NO_CROWD 1;  deck PS3_NO_WINDOW_FX 1;  deck PS3_ENVMAP_RATE 4
+    deck LD_AA off
     deck LD_SHADOWS standard;  deck LD_REFLECTIONS 1;  deck PS3_CAR_NO_REFLECT 1;  deck PS3_CAR_NO_SHADOW 1;  deck LD_TEX_DETAIL half
+    # The game's sound has 5.3 ms for each block and needs nearly all of it here: ahead of the other busy threads (nice -8).
+    deck AUDIO_CHAIN_PRIO 2
     # The graphics clock at 1100 MHz while the game runs, instead of Auto (linux/deck_gpu.sh, near the end of this file).
     deck GT5_DECK_GPU_CLOCK 1100
     # The log shows it took: "[RSX vulkan] window 1280x800 (PS3_WINDOW_SIZE)".
@@ -120,8 +127,8 @@ fi
 # Settings that are set but that this Linux build doesn't use, named once at the start so that a line copied from
 # Windows' settings.bat doesn't seem to work. (The full list: GT5/scripts/renderer_parity.py, "No effect on Linux".)
 unused="" needfull=""
-for n in PS3_MONITOR PS3_WHEEL PS3_WHEEL_FFB PS3_WHEEL_BUTTONS PS3_WHEEL_PEDALS PS3_MOUSE_STEER PS3_PAD_STEER \
-         PS3_TEX_DUMP PS3_TEX_REPLACE GT5_OSD GT5_HUD_RADAR GT5_HUD_DELTA GT5_HUD_INPUTS GT5_LOOK \
+for n in PS3_MONITOR PS3_MOUSE_STEER \
+         PS3_TEX_DUMP PS3_TEX_REPLACE \
          LD_SHADERS LD_FRAMEGEN_MULT LD_FG_METHOD; do
     [ -n "${!n:-}" ] && unused="$unused $n"
 done
@@ -130,7 +137,7 @@ cache="$HERE/build-linux/CMakeCache.txt"
 if ! grep -qs '^GT5_LINUX_DETAIL:[A-Z]*=ON' "$cache"; then
     for n in PS3_CAR_DETAIL PS3_WORLD_DETAIL PS3_SHADOW_DIST PS3_SHADOW_CASCADES PS3_LIGHT_SHADOWS PS3_NO_CROWD \
              PS3_NO_WINDOW_FX PS3_CAR_NO_REFLECT PS3_CAR_NO_SHADOW PS3_WORLD_ROUGHEST PS3_DRAW_DIST \
-             GT5_AUTO_DETAIL GT5_BSPEC_LIGHT; do
+             GT5_AUTO_DETAIL GT5_BSPEC_LIGHT GT5_OSD GT5_HUD_RADAR GT5_HUD_DELTA GT5_HUD_INPUTS; do
         [ -n "${!n:-}" ] && needfull="$needfull $n"
     done
 fi
@@ -143,14 +150,23 @@ nl='
 '
 [ -n "$unused" ] && notes="${notes:+$notes$nl}Not used on Linux (Windows only):$unused"
 [ -n "$needfull" ] && notes="${notes:+$notes$nl}Not in this build:$needfull (they come with: GT5_LINUX_FULL=1 bash setup.sh)"
-# LAN play: GT5_LAN=1 and this PC's address in GT5_LAN_IP (export both in settings.sh). The game's network then
-# opens on that address only, the game starts in its LAN mode (Online Race > LAN Battle), signed in with the
+# LAN play: GT5_LAN=1 (export it in settings.sh; with several networks, this PC's address in GT5_LAN_IP). The game's
+# network then opens on that address only, the game starts in its LAN mode (Online Race > LAN Battle), signed in with the
 # local profile so that players see each other's names, and the other PCs' addresses in GT5_LAN_PEERS (commas
 # between them) also get the search for rooms. The name: GT5_LAN_ID, else PS3_USER_NAME's letters, digits, - and
 # _ plus "-" and the address's last number. Nothing goes to the internet.
 # A room hosted on Linux is found by the PCs that have its address in GT5_LAN_PEERS.
 # GT5_LAN_PASSWORD (optional; letters, digits, spaces, - and _): what the game sends is encrypted with it, and
 # only PCs with the same password see each other's rooms. Every PC needs the same one.
+if [ "${GT5_LAN:-}" = "1" ]; then
+    # This PC's address: the one chosen, or the one it has now when that is gone or none was.
+    now=" $(ip -4 -o addr show scope global 2> /dev/null | sed -n 's/.* inet \([0-9.]*\).*/\1/p' | tr '\n' ' ')"
+    case "$now" in
+        *" ${GT5_LAN_IP:-none} "*) ;;
+        *) one="$(ip -4 route get 192.0.2.1 2> /dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n1)"
+           [ -z "$one" ] || export GT5_LAN_IP="$one" ;;
+    esac
+fi
 if [ "${GT5_LAN:-}" = "1" ] && [ -n "${GT5_LAN_IP:-}" ]; then
     export PS3_NET_ONLINE=1 PS3_NET_BIND_IP="$GT5_LAN_IP" PS3_NET_PEERS="${GT5_LAN_PEERS:-}" PS3_NP_SIGNED_IN=1
     export PS3_NET_PASSWORD="${GT5_LAN_PASSWORD:-}"
@@ -171,6 +187,27 @@ cd "$HERE" || exit 1
 if [ -f "$HERE/save_profiles/switch.json" ]; then
     py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
     "$py" "$HERE/scripts/save_profiles.py" repair || { echo "The save profile switch above isn't finished." >&2; exit 1; }
+fi
+# One game per install: a second one would wait behind a black window for files the first one has (src/gt5_onegame.c holds
+# hdd1/gt5.lock while a game runs; its first number is the process). A game that was just closed gets 12 s to finish.
+# GT5_MANY=1: start it anyway.
+lock="$HERE/hdd1/gt5.lock"
+if [ "${GT5_MANY:-0}" = 0 ] && [ -f "$lock" ] && command -v flock > /dev/null 2>&1 && ! flock -w 12 "$lock" true; then
+    old="$(head -n1 "$lock" | cut -d' ' -f1 | tr -cd 0-9)"
+    echo "GT5 is already running (process $old)." >&2
+    yes=""
+    if [ -t 0 ]; then
+        printf 'End it and start again? [y/N] '
+        read -r yes
+    elif [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then     # started from an icon: a window asks, where there is a program for one
+        q="GT5 is already running. End it and start again?"
+        if command -v kdialog > /dev/null 2>&1; then kdialog --title "Gran Turismo 5" --yesno "$q" > /dev/null 2>&1 && yes=y
+        elif command -v zenity > /dev/null 2>&1; then zenity --question --title "Gran Turismo 5" --text "$q" > /dev/null 2>&1 && yes=y; fi
+    fi
+    case "$yes" in [yY]*) ;; *) exit 23;; esac
+    # The game itself does it: only if that process's program and start time are the ones in the file (a number alone may
+    # be another program's by now). Never a kill from here.
+    PS3_HDD1_ROOT="$HERE/hdd1" "$GAME" --end-other || { echo "The old GT5 can't be ended. Restart the PC." >&2; exit 23; }
 fi
 # Keep the last run's log as play.prev.err, so a problem report can still include it after a restart.
 [ -f "$HERE/logs/play.err" ] && cp -f "$HERE/logs/play.err" "$HERE/logs/play.prev.err"

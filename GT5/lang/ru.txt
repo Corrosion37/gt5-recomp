@@ -1,0 +1,192 @@
+# Русский (ru): the in-game menu's texts. "English<TAB>translation"; see gen_lang.py.
+On	Вкл.
+Reset	Сбросить
+Press a key...	Нажать клавишу...
+Pedals from	Устройство педалей
+Buttons from	Устройство кнопок
+Shifter from	Устройство КПП
+Wheel	Руль
+Pedals	Педали
+Default	По умолчанию
+None	Нет
+Axis	Ось
+, reversed	, инверсия
+Press the pedal...	Нажать педаль...
+Buttons	Кнопки
+Shifter button %d	Кнопка КПП %d
+Button %d	Кнопка %d
+Shift into the gear...	Включить передачу...
+Press a button...	Нажать кнопку...
+Keyboard keys	Назначение клавиш
+Tab	Вкладка
+Change	Изменить
+Close	Закрыть
+Quit game	Выйти из игры
+Add	Добавить
+Reverse direction	Инверсия
+Clear	Очистить
+Cancel	Отмена
+Back	Назад
+Saved %d min ago	Сохранено %d мин назад
+Quit	Выйти
+Quit game?	Выйти из игры?
+An error has occurred.	Произошла ошибка.
+Not enough free space on the drive. %u MB more are needed.	Недостаточно места на диске. Нужно ещё %u МБ.
+Not enough free space on the drive.	Недостаточно места на диске.
+The game's data on the drive is damaged.	Данные игры на диске повреждены.
+The game could not be saved.	Не удалось сохранить игру.
+Yes	Да
+No	Нет
+Settings	Настройки
+Overtaken, now P%d	Обогнали: теперь %d-е место
+Trophy earned	Получен трофей
+HUD hidden	HUD скрыт
+Autopilot on	Автопилот включён
+Screenshot saved	Скриншот сохранён
+Screenshot failed	Не удалось сделать скриншот
+Screenshots: not with this graphics driver	Скриншоты: недоступны с этим драйвером видеокарты
+Recording	Идёт запись
+Recording saved	Запись сохранена
+Video saved	Видео сохранено
+Recording failed	Не удалось записать
+The last video is still being saved	Прошлое видео ещё сохраняется
+Disk almost full: recording paused	Диск почти заполнен: запись на паузе
+Video: not with this graphics driver	Видео: недоступно с этим драйвером видеокарты
+Video: Windows only	Видео: только в Windows
+Wheel not found	Руль не найден
+Wheel not responding	Руль не отвечает
+Force feedback is off: it pushed the wrong way	Обратная связь отключена: усилие шло не в ту сторону
+Turn the wheel a little	Нужно немного повернуть руль
+Pedals not found	Педали не найдены
+Wheel buttons not found	Кнопки руля не найдены
+Shifter not found	КПП не найдена
+This save needs a game update.	Этому сохранению нужно обновление игры.
+Autopilot: not in LAN play	Автопилот: недоступен в игре по LAN
+Autopilot off	Автопилот выключен
+Free camera: only in races and replays	Свободная камера: только в заездах и повторах
+Accelerate, OK	Газ, ОК
+Brake	Тормоз
+Shift up	Передача выше
+Shift down	Передача ниже
+Handbrake, Back	Ручной тормоз, назад
+Reverse	Задний ход
+Look back	Взгляд назад
+Headlights	Фары
+Horn	Гудок
+Wipers	Дворники
+Change view	Смена вида
+Pause	Пауза
+Ghost, menu up	Призрак, меню вверх
+D-pad up	Крестовина вверх
+Menu down	Меню вниз
+D-pad down	Крестовина вниз
+Steer left, menu left	Руль влево, меню влево
+D-pad left	Крестовина влево
+Steer right, menu right	Руль вправо, меню вправо
+D-pad right	Крестовина вправо
+(none)	(нет)
+Left stick up	Левый стик вверх
+Left stick down	Левый стик вниз
+Steer left	Руль влево
+Left stick left	Левый стик влево
+Steer right	Руль вправо
+Left stick right	Левый стик вправо
+Accelerate	Газ
+Right stick up	Правый стик вверх
+Right stick down	Правый стик вниз
+Right stick left	Правый стик влево
+Right stick right	Правый стик вправо
+Race car settings +	Настройки машины +
+Wheel +	+ на руле
+Race car settings -	Настройки машины -
+Wheel -	- на руле
+Race car settings: dial right	Настройки машины: регулятор вправо
+Wheel dial right	Регулятор на руле вправо
+Race car settings: dial left	Настройки машины: регулятор влево
+Wheel dial left	Регулятор на руле влево
+Race car settings: Enter	Настройки машины: Enter
+Wheel Enter	Enter на руле
+R1 (right paddle)	R1 (правый лепесток)
+L1 (left paddle)	L1 (левый лепесток)
+1st gear	1-я передача
+2nd gear	2-я передача
+3rd gear	3-я передача
+4th gear	4-я передача
+5th gear	5-я передача
+6th gear	6-я передача
+Reverse gear	Задний ход
++ button	Кнопка +
+- button	Кнопка -
+Dial right	Регулятор вправо
+Dial left	Регулятор влево
+Dial Enter	Регулятор: Enter
+PS button	Кнопка PS
+Throttle button	Кнопка газа
+Brake button	Кнопка тормоза
+Clutch button	Кнопка сцепления
+Next song	Следующая песня
+Previous song	Предыдущая песня
+Throttle	Газ
+Clutch	Сцепление
+Fuel %.0f %%	Топливо %.0f %%
+%.1f %% a lap	%.1f %% за круг
+about %d laps	кругов: ~%d
+Position and lap	Позиция и круг
+Race and lap times	Время заезда и круга
+Driver list	Список гонщиков
+Centre lap time	Время круга в центре
+Track map	Карта трассы
+Round dials	Круглые приборы
+Digital row	Цифровая строка
+Tyres	Шины
+Fuel	Топливо
+Digital pedals	Цифровые педали
+Speed	Скорость
+Gear and warnings	Передача и индикаторы
+Digital rev counter	Цифровой тахометр
+Boost	Наддув
+G bar	Перегрузка
+Wrong-way sign	Знак «Неверное направление»
+Radar	Радар
+Pedals and steering	Педали и руль
+Lap time difference	Разница времени круга
+Sector times	Время по секторам
+Fuel per lap	Расход топлива на круг
+ (hidden)	 (скрыто)
+Piece	Элемент
+Position	Положение
+Size	Размер
+Opacity	Непрозрачность
+Shown	Показывать
+Off	Выкл.
+Reset all	Сбросить всё
+Move	Двигать
+Done	Готово
+Photo saved	Фото сохранено
+Photo not saved	Фото не сохранено
+Photo Mode	Фоторежим
+Focus	Фокус
+no blur	без размытия
+Needs DirectX 12, no frame generation.	Нужен DirectX 12, без генерации кадров.
+Saving...	Сохранение...
+Saved	Сохранено
+Photo not saved. See the log.	Фото не сохранено. Подробности в журнале.
+Saving when complete	Сохранится, когда будет готово
+Pause the race first	Сначала нужно поставить заезд на паузу
+Ready. Enter, F8 or Cross: save	Готово. Enter, F8 или крестик: сохранить
+Hold the camera still	Камера должна быть неподвижна
+1 2 focus   3 4 blur   Z C tilt   Enter save   P close	1 2 фокус   3 4 размытие   Z C наклон   Enter сохранить   P закрыть
+Square Circle focus   Select blur   Left Right tilt   Cross save   Triangle close	Квадрат Кружок фокус   Select размытие   Влево Вправо наклон   Крестик сохранить   Треугольник закрыть
+Camera path: point added	Путь камеры: точка добавлена
+Camera path: cut added	Путь камеры: склейка добавлена
+Camera path: point removed	Путь камеры: точка удалена
+Camera path: new path	Путь камеры: новый путь
+Camera path: playing	Путь камеры: воспроизведение
+Camera path: playing and recording	Путь камеры: воспроизведение и запись
+Camera path: stopped	Путь камеры: остановлен
+Camera path: finished	Путь камеры: завершён
+Camera path: add two points with K	Путь камеры: нужны две точки, клавиша K
+Camera path: loaded	Путь камеры: загружен
+Camera path: can't write the file	Путь камеры: не удалось записать файл
+Best	Рекорд
+Spun	Разворот

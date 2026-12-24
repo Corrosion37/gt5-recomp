@@ -29,6 +29,7 @@ Exit codes: 0 done (or nothing to do), 2 not done.
 import argparse
 import hashlib
 import html
+import json
 import os
 import re
 import shutil
@@ -362,15 +363,21 @@ def cmd_to(g, to):
 
 
 # ---- The Master Mod (or another mod that is a zip of PDIPFS files) -----------------------------------------------
-def keep_save(g, why):
-    """The save as it is now, as a zip in GT5/save_backups. A failure here stops nothing."""
+def keep_save(g, why, anyway=False):
+    """The save as it is now, as a zip in GT5/save_backups. When it can't be made, nothing is changed either (install_mod.ps1 too)."""
+    said = {}
     try:
-        r = subprocess.run([sys.executable, os.path.join(HERE, "save_backup.py"), "backup", "--auto", "--reason", why, "--gt5", g.gt5],
-                           capture_output=True, text=True, timeout=600)
-        if r.returncode == 0 and r.stdout.strip():
-            say("  " + r.stdout.strip().splitlines()[-1])
-    except (OSError, subprocess.SubprocessError):
+        r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(HERE, "save_backup.py"), "backup", "--auto", "--json", "--reason", why, "--gt5", g.gt5],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+        said = json.loads(r.stdout.strip().splitlines()[-1])
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
         pass
+    if said.get("ok"):
+        say("  Saved: %s (%s files) in GT5/save_backups" % (said.get("name"), said.get("files")))
+    elif said.get("why") != "nosave" and anyway:           # half a mod comes out all the same: the game doesn't start with it
+        say("  The save couldn't be backed up first (%s)." % (said.get("text") or "the backup tool stopped"))
+    elif said.get("why") != "nosave":
+        raise Stop("The save couldn't be backed up first (%s). Nothing was changed." % (said.get("text") or "the backup tool stopped"))
 
 
 # Stopped at any moment, the game still starts: PDIPFS/K/4D is the game's list of its files, so it goes in last, once
@@ -443,7 +450,7 @@ def cmd_remove_mod(g):
     name = g.mod()
     if not name:
         return say("No mod is installed here.")
-    keep_save(g, "before removing " + name)
+    keep_save(g, "before removing " + name, g.mod_cut_short())
     n = remove_mod(g)
     say("Removed the mod %s (%d files; the game's own files are back)." % (name, n))
 

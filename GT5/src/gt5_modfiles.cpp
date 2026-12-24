@@ -84,8 +84,12 @@ struct gt5_func_entry {
 };
 extern "C" int gt5_modevents_apply(const char* key, unsigned char* buf, uint64_t size);   // gt5_modevents.cpp
 extern "C" int gt5_modevents_count(void);
+extern "C" int gt5_modevents_wanted(void);
 extern "C" int race_cars_events_apply(const char* key, unsigned char* buf, uint64_t size);   // gt5_racecars.cpp
 extern "C" int race_cars_wanted(void);
+extern "C" uint64_t gt5_endurance_events(const char* key, const unsigned char* buf, uint64_t size);   // gt5_endurance.cpp
+extern "C" int gt5_endurance_apply(const char* key, unsigned char* buf, uint64_t size, uint64_t events);
+extern "C" int gt5_endurance_wanted(void);
 extern "C" int gt5_music_path_watch(void);                  // gt5_music.cpp [shops2]
 extern "C" void gt5_music_path_seen(const char* path);
 extern "C" int gt5_music_library_wanted(void);              // [shops3]
@@ -925,16 +929,16 @@ extern "C" void gt5_hook_modfile_load(ppu_context* ctx, uint64_t r3, uint64_t r4
     (void)ctx;
     t_own = nullptr;   // the game's own load of a path the whole-file path left to it is done
     std::call_once(g_once, collect);
-    static int events = -1;
-    if (events < 0) events = gt5_modevents_count() > 0;
+    const bool events = gt5_modevents_wanted() != 0;                    // a mod's, or GT5_RACE_LAPS (the menu can change it)
     const bool cars = race_cars_wanted() != 0;                          // PS3_RACE_CARS (the menu can change it)
+    const bool shorter = gt5_endurance_wanted() != 0;                   // GT5_ENDURANCE (the menu can change it)
     if (g_dump && g_rel && !g_fetched.exchange(true)) fetch_all(ctx);   // its own loads come back here: the flag is set
     if (!g_snd_keep.empty() && !g_snd_kept.exchange(true)) {   // [sndorig]
         if (g_rel) keep_originals(ctx);
         else fprintf(stderr, "[sound-original] keeping the game's own sounds: not on this release of the game\n");
     }
     const bool songs = gt5_music_library_wanted() != 0;                 // [shops3] until the list of songs was read
-    if ((!g_dump && !g_list && !events && !cars && !songs) || r5 != 0) return;
+    if ((!g_dump && !g_list && !events && !cars && !shorter && !songs) || r5 != 0) return;
     const uint32_t result = (uint32_t)r3;
     if (result < kLo || result >= kHi) return;
     const uint32_t buf = rd32(result + 0x20);
@@ -945,8 +949,10 @@ extern "C" void gt5_hook_modfile_load(ppu_context* ctx, uint64_t r3, uint64_t r4
     if (g_list) list_note(key, r4, kWhole);
     if (songs && key == kSongList) gt5_music_library_seen(vm_base + buf, size);
     if (g_dump) dump(key, r4, buf, size);              // the game's own bytes, before a mod's numbers go in
+    const uint64_t endurance = shorter ? gt5_endurance_events(key.c_str(), vm_base + buf, size) : 0;   // by the game's own lengths
     if (events) gt5_modevents_apply(key.c_str(), vm_base + buf, size);
     if (cars) race_cars_events_apply(key.c_str(), vm_base + buf, size);   // after a mod's own numbers
+    if (endurance) gt5_endurance_apply(key.c_str(), vm_base + buf, size, endurance);
 }
 
 // After the game's path lookup (r3 the path, r4 a buffer of r5 bytes; it answers the buffer when one of the game's

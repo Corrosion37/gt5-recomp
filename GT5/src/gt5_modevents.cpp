@@ -42,6 +42,13 @@
 // Two mods with the same field for the same file (or both for "*"): the one that comes first in the mods' order
 // (gt5_modjson.h, the launcher's Mods page) keeps it; a file's own entry still comes before "*" of any mod.
 //
+// [laps] GT5_RACE_LAPS: the laps of every race of the career, A-Spec and B-Spec, as a value like the ones above ("1",
+// "x0.5", "+2"): All settings > Race > Laps in a race in the launcher and the F1 menu, and the Laps box of the launcher's Events
+// window (until 23 Dec 2026 that box was "laps" in "*" of the mod event-changes; the launcher moves an old value here).
+// Read each time the game opens an event, so it counts from the next one. It stands where that entry stood: after a
+// mod's own number for an event or its folder, before any mod's "*". Special events and licences keep their laps: a
+// driving school's two laps or a rally stage are part of the task.
+//
 // GT5_EVENTS_LOG=1: one line per event file changed ("[events] aspec_race/r101: 48 number(s) changed").
 #include <stdint.h>
 #include <stdio.h>
@@ -56,7 +63,10 @@
 #include <unordered_set>
 #include <vector>
 
+#include "gt5_eventtext.h"
 #include "gt5_modjson.h"
+
+extern "C" size_t gt5_setting_str(const char* key, char* buf, size_t cap);
 
 namespace {
 
@@ -122,6 +132,18 @@ bool parse_op(const JVal& v, Op* op)
     if (end == s || *end || !(d >= 0) || d > 2147483647.0) return false;
     *op = kind == '-' ? Op{'+', -d, {}} : Op{kind, d, {}};
     return true;
+}
+
+// [laps] What GT5_RACE_LAPS asks for; false: nothing (not set, or no such value).
+bool setting_laps(Op* op)
+{
+    char v[24];
+    gt5_setting_str("GT5_RACE_LAPS", v, sizeof v);
+    if (!v[0]) return false;
+    JVal j;
+    j.kind = JVal::Str;
+    j.s = v;
+    return parse_op(j, op);
 }
 
 bool tag_name_ok(const std::string& s)
@@ -261,38 +283,15 @@ long long apply(const std::string& tag, const Op& op, long long old)
     return r;
 }
 
-bool space(char c) { return c == ' ' || c == '\t'; }
-
-// Back to the size the game knows (n): spaces come out of (or go into) the indentation of the lines. False when there
-// is no room (said once for the file).
+// Back to the size the game knows (gt5_eventtext.h). False when there is no room (said once for the file).
 bool fit(std::string& out, size_t n, const std::string& id)
 {
-    if (out.size() > n) {
-        size_t excess = out.size() - n;
-        std::string fit;
-        fit.reserve(out.size());
-        bool line_start = false;
-        for (size_t k = 0; k < out.size(); k++) {
-            const char c = out[k];
-            if (line_start && excess && space(c)) { excess--; continue; }
-            if (!space(c)) line_start = c == '\n';
-            fit += c;
-        }
-        if (excess) {
-            std::lock_guard<std::mutex> lk(g_said_mu);
-            if (g_said.insert(id).second)
-                fprintf(stderr, "[events] %s: no room for the longer numbers (%zu byte(s) short): left as it is\n",
-                        id.c_str(), excess);
-            return false;
-        }
-        out.swap(fit);
-    } else if (out.size() < n) {
-        const size_t pad = n - out.size();
-        const size_t nl = out.find('\n');
-        if (nl == std::string::npos) out.append(pad, ' ');
-        else out.insert(nl + 1, pad, ' ');
-    }
-    return out.size() == n;
+    const size_t excess = gt5event::fit(out, n);
+    if (!excess) return true;
+    std::lock_guard<std::mutex> lk(g_said_mu);
+    if (g_said.insert(id).second)
+        fprintf(stderr, "[events] %s: no room for the longer numbers (%zu byte(s) short): left as it is\n", id.c_str(), excess);
+    return false;
 }
 
 // [shuffle] The list of a folder's events (textdata/gt5/<aspec_race|bspec_race>/gamelist.xml), one line per place in
@@ -379,7 +378,7 @@ int shuffle_list(const std::string& id, unsigned char* buf, size_t n, uint64_t s
 extern "C" int gt5_modevents_apply(const char* key, unsigned char* buf, uint64_t size)
 {
     std::call_once(g_once, collect);
-    if (g_files.empty() || !key || !buf || size < 32 || size > (8u << 20)) return 0;
+    if (!key || !buf || size < 32 || size > (8u << 20)) return 0;
     const size_t kl = strlen(key);
     if (kl < 18 || strncmp(key, "textdata/gt5/", 13) != 0 || strcmp(key + kl - 4, ".xml") != 0) return 0;
     const std::string id(key + 13, kl - 13 - 4);
@@ -395,11 +394,19 @@ extern "C" int gt5_modevents_apply(const char* key, unsigned char* buf, uint64_t
     }
     it = g_files.find("*");
     if (it != g_files.end()) all = &it->second;
-    if (!own && !dir && !all) return 0;
+    const bool career = id.compare(0, 11, "aspec_race/") == 0 || id.compare(0, 11, "bspec_race/") == 0;
+    Op laps{};
+    const bool laps_set = career && setting_laps(&laps);   // [laps]
+    if (!own && !dir && !all && !laps_set) return 0;
     auto find_op = [&](const std::string& tag) -> const Op* {
-        for (const Fields* f : {own, dir, all})
-            if (f) { auto o = f->find(tag); if (o != f->end()) return &o->second; }
-        return nullptr;
+        auto in = [&](const Fields* f) -> const Op* {
+            if (!f) return nullptr;
+            auto o = f->find(tag);
+            return o != f->end() ? &o->second : nullptr;
+        };
+        if (const Op* o = in(own)) return o;
+        if (const Op* o = in(dir)) return o;
+        return laps_set && tag == "race_limit_laps" ? &laps : in(all);
     };
     const char* p = (const char*)buf;
     const size_t n = (size_t)size;
@@ -418,7 +425,6 @@ extern "C" int gt5_modevents_apply(const char* key, unsigned char* buf, uint64_t
     // of 40 laps or more), whose start stays as it is.
     struct Ev { size_t from, to; bool endurance; };
     std::vector<Ev> evs;
-    const bool career = id.compare(0, 11, "aspec_race/") == 0 || id.compare(0, 11, "bspec_race/") == 0;
     if (career && find_op("start_type")) {
         const std::string_view sv(p, n);
         size_t at = 0;
@@ -495,11 +501,24 @@ extern "C" int gt5_modevents_apply(const char* key, unsigned char* buf, uint64_t
     }
     if (!changed || !fit(out, n, id)) return 0;
     memcpy(buf, out.data(), n);
+    if (laps_set && find_op("race_limit_laps") == &laps) {
+        char v[24];
+        gt5_setting_str("GT5_RACE_LAPS", v, sizeof v);
+        fprintf(stderr, "[events] %s: laps %s (GT5_RACE_LAPS)\n", id.c_str(), v);
+    }
     if (g_log) {
         std::lock_guard<std::mutex> lk(g_said_mu);
         if (g_said.insert(id).second) fprintf(stderr, "[events] %s: %d number(s) changed\n", id.c_str(), changed);
     }
     return changed;
+}
+
+// Is there anything to change in an event file: a mod's events part, or [laps] the setting (a menu can change it).
+extern "C" int gt5_modevents_wanted(void)
+{
+    std::call_once(g_once, collect);
+    Op op{};
+    return g_count > 0 || setting_laps(&op) ? 1 : 0;
 }
 
 // How many event changes the mods that are on bring (0: none).

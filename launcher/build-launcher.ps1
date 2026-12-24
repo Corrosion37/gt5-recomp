@@ -7,9 +7,9 @@
 param([switch]$Shortcut)
 $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot -Parent
-$src = Join-Path $PSScriptRoot "GT5Launcher.cs"
-# Windows of their own files (GT5Launcher.<name>.cs, parts of the same classes) are built into the same exe.
-$srcs = @($src) + @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter "GT5Launcher.*.cs" -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+# The launcher is what is in app\. GT5Launcher.cs and GT5Launcher.<name>.cs beside it are an older version's, left over
+# where a newer one was copied over it: not built.
+$src = Join-Path $PSScriptRoot "app\*.cs"
 $exe = Join-Path $root "GT5Launcher.exe"
 $csc = @("$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe", "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe") |
        Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -81,17 +81,12 @@ Get-ChildItem -LiteralPath $root -Filter "GT5Launcher.new-*.exe" -File -ErrorAct
 # 8.3 name (NAME~1), and Windows PowerShell's -LiteralPath commands can refuse it ("An object at the specified
 # path ...\NAME~1 does not exist"), so the new exe never took its place and the install stopped.
 $tmp = Join-Path $root ("GT5Launcher.new-" + [guid]::NewGuid().ToString("N") + ".exe")
-$cscArgs = @("/nologo", "/target:winexe", "/optimize+", "/codepage:65001", "/out:$tmp",
-             "/r:System.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Web.Extensions.dll")
+$fw = Split-Path $csc -Parent
+$cscArgs = @("/nologo", "/target:winexe", "/optimize+", "/codepage:65001", "/nowarn:0649,0169,0414", "/out:$tmp",
+             "/r:System.dll", "/r:System.Core.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Web.Extensions.dll", "/r:System.Xaml.dll")
+foreach ($n in @("WindowsBase", "PresentationCore", "PresentationFramework", "UIAutomationProvider", "UIAutomationTypes")) { $cscArgs += "/r:$fw\WPF\$n.dll" }
 if (Test-Path $icon) { $cscArgs += "/win32icon:$icon" }
-# The launcher's translations (GT5\lang\<code>.txt, shared with the in-game menu), built into the exe.
-foreach ($langDir in @((Join-Path $root "GT5\lang"), (Join-Path (Split-Path $root -Parent) "GT5\lang"))) {
-    if (-not (Test-Path -LiteralPath $langDir)) { continue }
-    Get-ChildItem -LiteralPath $langDir -Filter "*.txt" -File | Where-Object { $_.Name -ne "strings_en.txt" } |
-        ForEach-Object { $cscArgs += ("/resource:" + $_.FullName + ",lang." + $_.Name.ToLowerInvariant()) }
-    break
-}
-$out = & $csc @cscArgs $srcs 2>&1
+$out = & $csc @cscArgs $src 2>&1
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tmp)) {
     Write-Host "launcher: building it failed (GT5\play.bat still works):" -ForegroundColor Yellow
     $out | ForEach-Object { Write-Host "  $_" }
@@ -120,7 +115,7 @@ try {
 
 # The desktop shortcut.
 try {
-    $desk = [Environment]::GetFolderPath("Desktop")
+    $desk = if ($env:GT5_INSTALL_LNKDIR) { $env:GT5_INSTALL_LNKDIR } else { [Environment]::GetFolderPath("Desktop") }   # (tests: another folder)
     $lnkPath = Join-Path $desk "Gran Turismo 5 (PC).lnk"
     $ws = New-Object -ComObject WScript.Shell
     $make = $Shortcut

@@ -1,0 +1,219 @@
+# The names and values of GT5/config/settings.toml in the other languages, one text a line.
+# Column 1 is the English text exactly as settings.toml has it. An empty column: the same as in English.
+# Short: a name has to fit in half a 1280 x 720 picture beside its value. No sentences, no full stops.
+# en | zh | es | pt-br | fr | it | de | ru
+Graphics | 画面 | Gráficos | Gráficos | Graphismes | Grafica | Grafik | Графика
+Controls | 控制 | Controles | Controles | Commandes | Comandi | Steuerung | Управление
+Game | 游戏 | Juego | Jogo | Jeu | Gioco | Spiel | Игра
+All | 全部 | Todo | Tudo | Tout | Tutto | Alle | Все
+Picture | 图像 | Imagen | Imagem | Image | Immagine | Bild | Изображение
+Shadows | 阴影 | Sombras | Sombras | Ombres | Ombre | Schatten | Тени
+Cars | 车辆 | Coches | Carros | Voitures | Auto | Autos | Машины
+Track | 赛道 | Circuito | Pista | Circuit | Pista | Strecke | Трасса
+HUD | | | | | | |
+Camera | 视角 | Cámara | Câmera | Caméra | Visuale | Kamera | Камера
+Sound | 声音 | Sonido | Som | Son | Audio | Ton | Звук
+Wheel | 方向盘 | Volante | Volante | Volant | Volante | Lenkrad | Руль
+Controller | 手柄 | Mando | Controle | Manette | Controller | Controller | Геймпад
+PC | 电脑 | | | | | | ПК
+Quality | 画质 | Calidad | Qualidade | Qualité | Qualità | Qualität | Качество
+Low | 低 | Baja | Baixa | Basse | Bassa | Niedrig | Низкое
+Medium | 中 | Media | Média | Moyenne | Media | Mittel | Среднее
+High | 高 | Alta | Alta | Haute | Alta | Hoch | Высокое
+Ultra | 极高 | | | | | | Ультра
+Very low | 很低 | Muy baja | Muito baixa | Très basse | Molto bassa | Sehr niedrig | Очень низкое
+Custom | 自定义 | Personalizada | Personalizada | Personnalisée | Personalizzata | Eigene | Своё
+Resolution | 分辨率 | Resolución | Resolução | Résolution | Risoluzione | Auflösung | Разрешение
+Upscaling | 超分辨率 | Reescalado | Upscaling | Mise à l'échelle | Upscaling | Hochskalierung | Апскейлинг
+On | 开 | Sí | Ligado | Oui | Sì | Ein | Вкл.
+Off | 关 | No | Desligado | Non | No | Aus | Выкл.
+DLSS Quality | DLSS 质量 | DLSS Calidad | DLSS Qualidade | DLSS Qualité | DLSS Qualità | DLSS Qualität | DLSS Качество
+DLSS Balanced | DLSS 平衡 | DLSS Equilibrado | DLSS Equilibrado | DLSS Équilibré | DLSS Bilanciato | DLSS Ausgewogen | DLSS Баланс
+DLSS Performance | DLSS 性能 | DLSS Rendimiento | DLSS Desempenho | DLSS Performance | DLSS Prestazioni | DLSS Leistung | DLSS Производительность
+DLSS Ultra Performance | DLSS 超级性能 | DLSS Ultrarrendimiento | DLSS Ultradesempenho | DLSS Ultra-performance | DLSS Ultra prestazioni | DLSS Ultra-Leistung | DLSS Ультрапроизводительность
+FSR Native | FSR 原生 | FSR Nativo | FSR Nativo | FSR Natif | FSR Nativo | FSR Nativ | FSR Нативное
+FSR Quality | FSR 质量 | FSR Calidad | FSR Qualidade | FSR Qualité | FSR Qualità | FSR Qualität | FSR Качество
+FSR Balanced | FSR 平衡 | FSR Equilibrado | FSR Equilibrado | FSR Équilibré | FSR Bilanciato | FSR Ausgewogen | FSR Баланс
+FSR Performance | FSR 性能 | FSR Rendimiento | FSR Desempenho | FSR Performance | FSR Prestazioni | FSR Leistung | FSR Производительность
+Frame rate | 帧率 | Imágenes por segundo | Taxa de quadros | Images par seconde | Frequenza fotogrammi | Bildrate | Частота кадров
+{0} (screen) | {0}（屏幕） | {0} (pantalla) | {0} (tela) | {0} (écran) | {0} (schermo) | {0} (Bildschirm) | {0} (экран)
+No limit | 不限 | Sin límite | Sem limite | Sans limite | Senza limite | Unbegrenzt | Без ограничений
+Frame generation | 帧生成 | Generación de imágenes | Geração de quadros | Génération d'images | Generazione fotogrammi | Bilderzeugung | Генерация кадров
+Replays | 回放 | Repeticiones | Replays | Replays | Replay | Wiederholungen | Повторы
+V-sync | 垂直同步 | Sincronización vertical | Sincronização vertical | Synchro verticale | Sincronia verticale | V-Sync | Вертикальная синхронизация
+Window | 窗口 | Ventana | Janela | Fenêtre | Finestra | Fenster | Окно
+Fullscreen | 全屏 | Pantalla completa | Tela cheia | Plein écran | Schermo intero | Vollbild | Полный экран
+Maximised | 最大化 | Maximizada | Maximizada | Agrandie | Ingrandita | Maximiert | Развёрнутое
+Monitor | 显示器 | Monitor | Monitor | Écran | Monitor | Monitor | Монитор
+FPS counter | 帧率显示 | Contador de FPS | Contador de FPS | Compteur de FPS | Contatore FPS | FPS-Anzeige | Счётчик FPS
+FPS | | | | | | |
+Details | 详细 | Detalles | Detalhes | Détails | Dettagli | Details | Подробно
+Triggers | 扳机键 | Gatillos | Gatilhos | Gâchettes | Grilletti | Trigger | Триггеры
+Original | 原版 | Original | Original | D'origine | Originale | Original | Оригинал
+Gears | 换挡 | Marchas | Marchas | Vitesses | Marce | Gänge | Передачи
+Throttle and brake | 油门和刹车 | Acelerador y freno | Acelerador e freio | Accélérateur et frein | Acceleratore e freno | Gas und Bremse | Газ и тормоз
+Button symbols | 按键图标 | Símbolos de botones | Símbolos dos botões | Symboles des boutons | Simboli dei tasti | Tastensymbole | Значки кнопок
+Keyboard | 键盘 | Teclado | Teclado | Clavier | Tastiera | Tastatur | Клавиатура
+Vibration | 振动 | Vibración | Vibração | Vibration | Vibrazione | Vibration | Вибрация
+Wheel force | 方向盘力度 | Fuerza del volante | Força do volante | Force du volant | Forza del volante | Lenkradkraft | Усилие на руле
+Keyboard keys | 键盘按键 | Teclas | Teclas | Touches du clavier | Tasti | Tastenbelegung | Назначение клавиш
+Controller buttons | 手柄按键 | Botones del mando | Botões do controle | Boutons de la manette | Tasti del controller | Controllertasten | Кнопки геймпада
+Mouse steering | 鼠标转向 | Dirección con ratón | Direção com mouse | Direction à la souris | Sterzo con mouse | Lenken mit der Maus | Руление мышью
+Tilt steering | 体感转向 | Dirección por inclinación | Direção por inclinação | Direction par inclinaison | Sterzo inclinando | Lenken durch Neigen | Руление наклоном
+Language | 语言 | Idioma | Idioma | Langue | Lingua | Sprache | Язык
+Units | 单位 | Unidades | Unidades | Unités | Unità | Einheiten | Единицы измерения
+km/h, PS | | | | km/h, ch | km/h, CV | | км/ч, л. с.
+km/h, kW | | | | | | | км/ч, кВт
+mph, hp | | | | | | | миль/ч, hp
+Volume | 音量 | Volumen | Volume | Volume | Volume | Lautstärke | Громкость
+Music from a folder | 文件夹中的音乐 | Música de una carpeta | Música de uma pasta | Musique d'un dossier | Musica da una cartella | Musik aus einem Ordner | Музыка из папки
+Music folders | 音乐文件夹 | Carpetas de música | Pastas de música | Dossiers de musique | Cartelle musicali | Musikordner | Папки с музыкой
+Field of view | 视野 | Campo de visión | Campo de visão | Champ de vision | Campo visivo | Sichtfeld | Угол обзора
+Chase camera distance | 追尾视角距离 | Distancia de cámara trasera | Distância da câmera traseira | Distance caméra arrière | Distanza visuale esterna | Abstand der Verfolgerkamera | Дальность камеры сзади
+Opening movie | 开场影片 | Vídeo de introducción | Vídeo de abertura | Vidéo d'introduction | Filmato iniziale | Vorspannfilm | Вступительный ролик
+Once | 一次 | Una vez | Uma vez | Une fois | Una volta | Einmal | Один раз
+Always | 始终 | Siempre | Sempre | Toujours | Sempre | Immer | Всегда
+Never | 从不 | Nunca | Nunca | Jamais | Mai | Nie | Никогда
+Full | 完整 | Completo | Completo | Complet | Completo | Vollständig | Полный
+No driver list | 无车手列表 | Sin lista de pilotos | Sem lista de pilotos | Sans liste des pilotes | Senza elenco piloti | Ohne Fahrerliste | Без списка гонщиков
+Corner meter | 仪表在角落 | Velocímetro en la esquina | Velocímetro no canto | Compteur dans le coin | Tachimetro nell'angolo | Tacho in der Ecke | Спидометр в углу
+Centred | 居中 | Centrado | Centralizado | Centré | Centrato | Mittig | По центру
+Anti-aliasing | 抗锯齿 | Antialiasing | Antisserrilhado | Anticrénelage | Antialiasing | Kantenglättung | Сглаживание
+SMAA | | | | | | |
+Anisotropic filtering | 各向异性过滤 | Filtro anisotrópico | Filtro anisotrópico | Filtrage anisotrope | Filtro anisotropico | Anisotrope Filterung | Анизотропная фильтрация
+Textures | 贴图 | Texturas | Texturas | Textures | Texture | Texturen | Качество текстур
+HDR | | | | | | |
+HDR brightness | HDR 亮度 | Brillo HDR | Brilho do HDR | Luminosité HDR | Luminosità HDR | HDR-Helligkeit | Яркость HDR
+Look | 色彩风格 | Estilo | Estilo | Style | Stile | Farbstil | Цветовой стиль
+Vivid | 鲜艳 | Vivo | Vivo | Vif | Vivido | Kräftig | Сочный
+Warm | 暖色 | Cálido | Quente | Chaud | Caldo | Warm | Тёплый
+Cool | 冷色 | Frío | Frio | Froid | Freddo | Kühl | Холодный
+Soft | 柔和 | Suave | Suave | Doux | Morbido | Weich | Мягкий
+Black and white | 黑白 | Blanco y negro | Preto e branco | Noir et blanc | Bianco e nero | Schwarzweiß | Чёрно-белый
+Film | 胶片 | Cine | Filme | Film | Pellicola | Film | Плёнка
+Dramatic | 浓烈 | Dramático | Dramático | Dramatique | Drammatico | Dramatisch | Драматичный
+Faded | 褪色 | Desvaído | Desbotado | Délavé | Sbiadito | Verblasst | Выцветший
+Vintage | 复古 | Vintage | Vintage | Vintage | Vintage | Vintage | Винтаж
+Bleach bypass | 漂白效果 | Bleach bypass | Bleach bypass | Sans blanchiment | Bleach bypass | Bleach Bypass |
+Brightness | 亮度 | Brillo | Brilho | Luminosité | Luminosità | Helligkeit | Яркость
+Contrast | 对比度 | Contraste | Contraste | Contraste | Contrasto | Kontrast | Контраст
+Saturation | 饱和度 | Saturación | Saturação | Saturation | Saturazione | Sättigung | Насыщенность
+Warmth | 色温 | Calidez | Temperatura de cor | Chaleur | Calore | Farbwärme | Теплота цвета
+Sharpness | 锐度 | Nitidez | Nitidez | Netteté | Nitidezza | Schärfe | Резкость
+Sun glare | 阳光眩光 | Deslumbramiento del sol | Brilho do sol | Éblouissement du soleil | Bagliore del sole | Sonnenblendung | Блики солнца
+Car shadows | 车辆阴影 | Sombras de coches | Sombras dos carros | Ombres des voitures | Ombre delle auto | Autoschatten | Тени машин
+Scenery shadows | 场景阴影 | Sombras del entorno | Sombras do cenário | Ombres du décor | Ombre dello scenario | Umgebungsschatten | Тени окружения
+Headlight shadows | 车灯阴影 | Sombras de los faros | Sombras dos faróis | Ombres des phares | Ombre dei fari | Scheinwerferschatten | Тени от фар
+Car detail | 车辆细节 | Detalle de coches | Detalhe dos carros | Détail des voitures | Dettaglio auto | Autodetails | Детализация машин
+Car reflections | 车身反射 | Reflejos en coches | Reflexos nos carros | Reflets des voitures | Riflessi sulle auto | Autospiegelungen | Качество отражений
+Mirror | 后视镜 | Retrovisor | Retrovisor | Rétroviseur | Specchietto | Rückspiegel | Зеркало заднего вида
+Rain and dirt on glass | 车窗雨滴和污渍 | Lluvia y suciedad en el cristal | Chuva e sujeira no vidro | Pluie et saleté sur la vitre | Pioggia e sporco sul vetro | Regen und Schmutz auf Glas | Дождь и грязь на стекле
+Cars in a race | 比赛车辆数 | Coches por carrera | Carros por corrida | Voitures par course | Auto in gara | Autos im Rennen | Машин в заезде
+Standard car cockpits | 标准车驾驶舱 | Interiores de coches estándar | Cockpits dos carros padrão | Cockpits des voitures standard | Abitacoli delle auto standard | Cockpits der Standardautos | Кокпиты стандартных машин
+Autopilot | 自动驾驶 | Piloto automático | Piloto automático | Pilote automatique | Pilota automatico | Autopilot | Автопилот
+Track detail | 赛道细节 | Detalle del circuito | Detalhe da pista | Détail du circuit | Dettaglio pista | Streckendetails | Детализация трассы
+View distance | 可视距离 | Distancia de visión | Distância de visão | Distance de vue | Distanza visiva | Sichtweite | Дальность прорисовки
+Spectators | 观众 | Espectadores | Espectadores | Spectateurs | Spettatori | Zuschauer | Зрители
+Laps in a race | 比赛圈数 | Vueltas por carrera | Voltas por corrida | Tours par course | Giri per gara | Runden im Rennen | Кругов в заезде
+Race | 比赛 | Carrera | Corrida | Course | Gara | Rennen | Заезд
+Endurance length | 耐力赛时长 | Duración de resistencia | Duração das de resistência | Durée des courses d'endurance | Durata gare endurance | Dauer der Langstrecken | Гонки на выносливость
+30 min | | | | | | | 30 мин
+1 h | | | | | | | 1 ч
+2 h | | | | | | | 2 ч
+4 h | | | | | | | 4 ч
+Tyre grip | 轮胎抓地力 | Agarre de neumáticos | Aderência dos pneus | Adhérence des pneus | Aderenza gomme | Reifenhaftung | Сцепление шин
+Half | 一半 | Mitad | Metade | Moitié | Metà | Halb | Вдвое меньше
+Double | 两倍 | Doble | Dobro | Double | Doppio | Doppelt | Вдвое больше
+Speedometer | 车速表 | Velocímetro | Velocímetro | Compteur de vitesse | Tachimetro | Tacho | Спидометр
+Round | 圆形 | Redondo | Redondo | Rond | Rotondo | Rund | Круглый
+Digital | 数字 | Digital | Digital | Numérique | Digitale | Digital | Цифровой
+HUD width | HUD 宽度 | Ancho del HUD | Largura do HUD | Largeur du HUD | Larghezza HUD | HUD-Breite | Ширина HUD
+Between | 折中 | Intermedio | Intermediário | Intermédiaire | Intermedia | Dazwischen | Средняя
+Screen | 屏幕 | Pantalla | Tela | Écran | Schermo | Bildschirm | По экрану
+Move HUD parts | 移动 HUD 部件 | Mover partes del HUD | Mover partes do HUD | Déplacer le HUD | Sposta parti HUD | HUD anordnen | Расположение HUD
+Pedals and steering | 踏板和转向 | Pedales y dirección | Pedais e direção | Pédales et direction | Pedali e sterzo | Pedale und Lenkung | Педали и руль
+Lap time difference | 单圈时间差 | Diferencia por vuelta | Diferença por volta | Écart au tour | Distacco sul giro | Rundenzeitdifferenz | Разница времени круга
+Sector times | 分段时间 | Tiempos por sector | Tempos por setor | Temps par secteur | Tempi per settore | Sektorzeiten | Время по секторам
+Fuel per lap | 每圈油耗 | Combustible por vuelta | Combustível por volta | Carburant par tour | Carburante per giro | Verbrauch pro Runde | Расход топлива на круг
+Names of overtaken cars | 被超车辆的名称 | Nombre de coches adelantados | Nomes dos carros ultrapassados | Noms des voitures doublées | Nomi delle auto superate | Namen überholter Autos | Названия обогнанных машин
+Drift score | 漂移得分 | Puntos de derrape | Pontos de drift | Score de drift | Punteggio drift | Driftpunkte | Очки дрифта
+Radar | 雷达 | | | | | | Радар
+Near cars | 靠近车辆时 | Cerca de coches | Perto de carros | Près des voitures | Vicino alle auto | Nahe Autos | Машины рядом
+Radar position | 雷达位置 | Posición del radar | Posição do radar | Position du radar | Posizione radar | Radarposition | Положение радара
+Left | 左侧 | Izquierda | Esquerda | Gauche | Sinistra | Links | Слева
+Right | 右侧 | Derecha | Direita | Droite | Destra | Rechts | Справа
+Bottom | 下方 | Abajo | Embaixo | Bas | In basso | Unten | Внизу
+Top | 上方 | Arriba | Em cima | Haut | In alto | Oben | Вверху
+Radar size | 雷达大小 | Tamaño del radar | Tamanho do radar | Taille du radar | Dimensione radar | Radargröße | Размер радара
+Cockpit field of view | 车内视野 | Campo de visión interior | Campo de visão interno | Champ de vision cockpit | Campo visivo abitacolo | Sichtfeld im Cockpit | Угол обзора в кокпите
+Seat position | 座椅前后 | Posición del asiento | Posição do banco | Position du siège | Posizione sedile | Sitzposition | Положение сиденья
+-30 cm | | | | | | | -30 см
+-20 cm | | | | | | | -20 см
+-10 cm | | | | | | | -10 см
+-5 cm | | | | | | | -5 см
++5 cm | | | | | | | +5 см
++10 cm | | | | | | | +10 см
++20 cm | | | | | | | +20 см
++30 cm | | | | | | | +30 см
+Seat height | 座椅高度 | Altura del asiento | Altura do banco | Hauteur du siège | Altezza sedile | Sitzhöhe | Высота сиденья
+Head movement | 头部晃动 | Movimiento de cabeza | Movimento da cabeça | Mouvement de la tête | Movimento della testa | Kopfbewegung | Движение головы
+Level horizon | 保持地平线水平 | Horizonte nivelado | Horizonte nivelado | Horizon stable | Orizzonte livellato | Gerader Horizont | Ровный горизонт
+Look into turns | 看向弯道 | Mirar hacia la curva | Olhar para a curva | Regard dans les virages | Sguardo in curva | Blick in die Kurve | Взгляд в поворот
+Chase camera height | 追尾视角高度 | Altura de cámara trasera | Altura da câmera traseira | Hauteur caméra arrière | Altezza visuale esterna | Höhe der Verfolgerkamera | Высота камеры сзади
+Right stick looks around | 右摇杆环顾 | Mirar con stick derecho | Olhar com direcional direito | Regarder au stick droit | Guarda con levetta destra | Umsehen mit rechtem Stick | Обзор правым стиком
+Head tracking | 头部追踪 | Seguimiento de cabeza | Rastreio de cabeça | Suivi de la tête | Tracciamento testa | Kopfverfolgung | Отслеживание головы
+This PC | 本机 | Este PC | Este PC | Ce PC | Questo PC | Dieser PC | Этот ПК
+Network | 网络 | Red | Rede | Réseau | Rete | Netzwerk | Сеть
+Free camera | 自由视角 | Cámara libre | Câmera livre | Caméra libre | Visuale libera | Freie Kamera | Свободная камера
+Photo aperture | 照片光圈 | Apertura de foto | Abertura da foto | Ouverture photo | Apertura foto | Fotoblende | Диафрагма фото
+Photo shape | 照片比例 | Formato de foto | Formato da foto | Format photo | Formato foto | Fotoformat | Формат фото
+Photo border | 照片边框 | Borde de foto | Borda da foto | Bordure photo | Bordo foto | Fotorahmen | Рамка фото
+White | 白色 | Blanco | Branca | Blanche | Bianco | Weiß | Белая
+Black | 黑色 | Negro | Preta | Noire | Nero | Schwarz | Чёрная
+Wide | 宽 | Ancho | Larga | Large | Largo | Breit | Широкая
+Speakers | 扬声器 | Altavoces | Alto-falantes | Haut-parleurs | Altoparlanti | Lautsprecher | Колонки
+Stereo | 立体声 | Estéreo | Estéreo | Stéréo | Stereo | Stereo | Стерео
+Sound in the background | 后台声音 | Sonido en segundo plano | Som em segundo plano | Son en arrière-plan | Audio in background | Ton im Hintergrund | Звук в фоне
+Shuffle music | 随机播放音乐 | Música aleatoria | Música aleatória | Musique aléatoire | Musica casuale | Zufällige Musik | Перемешивать музыку
+Spotter | 语音提示 | Observador | Observador | Spotter | Spotter | Spotter | Споттер
+Voice | 语音 | Voz | Voz | Voix | Voce | Stimme | Голос
+Beeps | 提示音 | Pitidos | Bipes | Bips | Bip | Pieptöne | Сигналы
+Spotter volume | 语音提示音量 | Volumen del observador | Volume do observador | Volume du spotter | Volume spotter | Spotter-Lautstärke | Громкость споттера
+Wheel rotation | 方向盘转角 | Giro del volante | Giro do volante | Rotation du volant | Rotazione volante | Lenkradwinkel | Угол поворота руля
+Reverse wheel force | 反转方向盘力 | Invertir fuerza del volante | Inverter força do volante | Inverser la force du volant | Inverti forza volante | Lenkradkraft umkehren | Инверсия усилия на руле
+Pedal dead zone | 踏板死区 | Zona muerta de pedales | Zona morta dos pedais | Zone morte des pédales | Zona morta pedali | Pedal-Totzone | Мёртвая зона педалей
+Wheel type | 方向盘型号 | Tipo de volante | Tipo de volante | Type de volant | Tipo di volante | Lenkradtyp | Тип руля
+Direct stick steering | 摇杆直接转向 | Dirección directa del stick | Direção direta no analógico | Direction directe au stick | Sterzo diretto levetta | Direkte Stick-Lenkung | Прямое руление стиком
+Stick steering lock | 摇杆转向幅度 | Giro máximo del stick | Giro máximo do analógico | Braquage max du stick | Sterzata massima levetta | Lenkeinschlag am Stick | Предел руления стиком
+Trigger resistance | 扳机阻力 | Resistencia de gatillos | Resistência dos gatilhos | Résistance des gâchettes | Resistenza grilletti | Triggerwiderstand | Сопротивление триггеров
+Light | 轻 | Ligera | Leve | Légère | Leggera | Leicht | Слабое
+Strong | 强 | Fuerte | Forte | Forte | Forte | Stark | Сильное
+DualSense haptics | DualSense 触觉反馈 | Vibración háptica DualSense | Resposta tátil DualSense | Retour haptique DualSense | Feedback aptico DualSense | DualSense-Haptik | Тактильная отдача DualSense
+Tilt for full lock | 满舵倾斜角度 | Inclinación máxima | Inclinação máxima | Inclinaison maximale | Inclinazione massima | Neigung für Vollausschlag | Наклон для полного поворота
+Mouse sensitivity | 鼠标灵敏度 | Sensibilidad del ratón | Sensibilidade do mouse | Sensibilité de la souris | Sensibilità mouse | Mausempfindlichkeit | Чувствительность мыши
+Mouse returns to centre | 鼠标自动回正 | Centrado del ratón | Mouse volta ao centro | Retour de la souris au centre | Ritorno al centro del mouse | Maus kehrt zur Mitte zurück | Возвращение мыши в центр
+Slow | 慢 | Lento | Lento | Lent | Lento | Langsam | Медленное
+Fast | 快 | Rápido | Rápido | Rapide | Veloce | Schnell | Быстрое
+Keep mouse in window | 鼠标限制在窗口内 | Ratón dentro de la ventana | Mouse preso na janela | Souris dans la fenêtre | Mouse nella finestra | Maus im Fenster halten | Удерживать мышь в окне
+Controller in the background | 后台使用手柄 | Mando en segundo plano | Controle em segundo plano | Manette en arrière-plan | Controller in background | Controller im Hintergrund | Геймпад в фоне
+Menu buttons | 菜单按键 | Botones del menú | Botões do menu | Boutons du menu | Tasti del menu | Menütasten | Кнопки меню
+PS or Xbox button | PS 键或 Xbox 键 | Botón PS o Xbox | Botão PS ou Xbox | Bouton PS ou Xbox | Tasto PS o Xbox | PS- oder Xbox-Taste | Кнопка PS или Xbox
+Renderer | 渲染器 | Renderizador | Renderizador | Moteur de rendu | Renderer | Renderer | Рендерер
+Telemetry | 遥测 | Telemetría | Telemetria | Télémétrie | Telemetria | Telemetrie | Телеметрия
+Check for updates | 检查更新 | Buscar actualizaciones | Procurar atualizações | Chercher les mises à jour | Cerca aggiornamenti | Nach Updates suchen | Проверять обновления
+Screenshot | 截图 | Captura de pantalla | Captura de tela | Capture d'écran | Cattura schermo | Bildschirmfoto | Скриншот
+Record video | 录制视频 | Grabar vídeo | Gravar vídeo | Enregistrer une vidéo | Registra video | Video aufnehmen | Запись видео
+DLAA | | | | | | |
+DLSS | | | | | | |
+PlayStation | | | | | | |
+Xbox | | | | | | |
+Logitech G27 | | | | | | |
+Driving Force GT | | | | | | |
+Select + Start | | | | | | |
+DirectX 12 | | | | | | |
+Vulkan | | | | | | |
+DiRT Rally | | | | | | |
+OutGauge | | | | | | |
+Gran Turismo 7 | | | | | | |
+L3 + R3 | | | | | | |
+Automatic | 自动 | Automático | Automático | Automatique | Automatico | Automatisch | Автоматически

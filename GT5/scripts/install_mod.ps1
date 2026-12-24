@@ -96,15 +96,28 @@ function Check-ModFits($g, [string]$usr, [string]$modLine) {
           "Remove it), set the game back to $need (Help > Game version and DLC), then install the mod again. Nothing was changed.")
 }
 # The save as it is now, kept as a zip in GT5\save_backups before a mod goes on or comes off (a save made with a mod
-# may not load without it). save_backup.py does it and keeps the newest 10 of these; a failure here stops nothing.
-function Keep-Save([string]$why) {
-    try {
-        $tool = Join-Path $PSScriptRoot "save_backup.py"
-        $py = Join-Path (Split-Path $Gt5 -Parent) "venv\Scripts\python.exe"
-        if (-not (Test-Path -LiteralPath $tool) -or -not (Test-Path -LiteralPath $py)) { return }
-        $out = & $py $tool backup --auto --reason $why --gt5 $Gt5 2>$null
-        if ($LASTEXITCODE -eq 0 -and $out) { Say "  $(@($out)[-1])" }
-    } catch { }
+# may not load without it). save_backup.py does it and keeps the newest 10 of these. When it can't, the mod isn't touched
+# either: before, that was left unsaid and the mod went on with no way back. (version_change.ps1 has the same.)
+function Backup-Save([string]$why) {
+    # no save yet: nothing to keep
+    $sd = Join-Path $Gt5 "gamedata\dev_hdd0\home\00000001\savedata"
+    if (-not (Test-Path -LiteralPath $sd) -or -not (Get-ChildItem -LiteralPath $sd -Directory -Force -ErrorAction SilentlyContinue)) { return @{ ok = $true; text = "" } }
+    $tool = Join-Path $PSScriptRoot "save_backup.py"
+    $py = Join-Path (Split-Path $Gt5 -Parent) "venv\Scripts\python.exe"
+    if (-not (Test-Path -LiteralPath $tool) -or -not (Test-Path -LiteralPath $py)) { return @{ ok = $false; text = "a part of the port is missing: run an update" } }
+    $ErrorActionPreference = "Continue"                 # (a line the tool writes to stderr is no failure)
+    $said = $null
+    try { $said = (@(& $py -X utf8 $tool backup --auto --json --reason $why --gt5 $Gt5 2>$null)[-1]) | ConvertFrom-Json } catch { }
+    if ($said -and $said.ok) { return @{ ok = $true; text = "Saved: $($said.name) ($($said.files) files) in GT5\save_backups" } }
+    if ($said -and $said.why -eq "nosave") { return @{ ok = $true; text = "" } }
+    return @{ ok = $false; text = $(if ($said -and $said.text) { "$($said.text)" } else { "the backup tool stopped" }) }
+}
+# $anyway: a mod that was cut short comes out all the same, as the game doesn't start with half a mod.
+function Keep-Save([string]$why, [bool]$anyway = $false) {
+    $r = Backup-Save $why
+    if (-not $r.ok -and $anyway) { Say "  The save couldn't be backed up first ($($r.text))." Yellow; return }
+    if (-not $r.ok) { Fail "The save couldn't be backed up first ($($r.text)), so the mod wasn't touched. Nothing was changed." }
+    if ($r.text) { Say "  $($r.text)" }
 }
 
 # ---- The game folders in GT5\hdd0(one per release that was installed or updated here) ----------------------
@@ -316,8 +329,9 @@ if ($Remove) {
     foreach ($g in $games) {
         $usr = Join-Path $g.FullName "USRDIR"
         if (-not (Test-Path -LiteralPath (Join-Path $usr "mod_installed.txt"))) { continue }
-        $name = ([IO.File]::ReadAllLines((Join-Path $usr "mod_installed.txt")) | Where-Object { $_ -like "mod: *" } | Select-Object -First 1) -replace '^mod: ', ''
-        if (-not $done) { Keep-Save "before removing $name" }
+        $list = [IO.File]::ReadAllLines((Join-Path $usr "mod_installed.txt"))
+        $name = ($list | Where-Object { $_ -like "mod: *" } | Select-Object -First 1) -replace '^mod: ', ''
+        if (-not $done) { Keep-Save "before removing $name" (@($list | Where-Object { $_ -like "unfinished: *" }).Count -gt 0) }
         $n = Remove-Mod $usr
         Say "Removed the mod from $($g.Name): $name ($n files; the game's own files are back)." Green
         $done++

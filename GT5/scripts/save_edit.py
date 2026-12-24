@@ -286,6 +286,9 @@ def save_folders(gt5, title_id=None):
     tid, game = found[0]
     if any(re.fullmatch(r"GT5\.[1-9]\d*", f.name) for f in game.iterdir()):
         raise Fail("layout", "The save is in more than one file, which this tool does not know; nothing was changed")
+    # a save the game was stopped in the middle of: it puts these files in their place at its next start, over any change
+    if any((sd / (tid + x) / ".new" / "save-is-whole.txt").is_file() for x in ("-GAME", "-BKUP")):
+        raise Fail("unfinished", "The game was stopped while it saved. Start it once so it can finish, then try again")
     bkup = sd / (tid + "-BKUP") / "GT5.0"
     return tid, game / "GT5.0", bkup if bkup.is_file() else None
 

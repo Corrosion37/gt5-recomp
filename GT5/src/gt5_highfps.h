@@ -130,6 +130,28 @@ inline double fraction(const Track::Pass& p, double at, double period)
 
 struct Pose { float q[4], p[3]; };
 
+// Where a thing is between two states: a line, and the shorter way round. t: 0 = a, 1 = b, a little below 0 = before a.
+inline Pose between(const Pose& a, const Pose& b, double t)
+{
+    Pose r;
+    double dot = 0.0, n = 0.0;
+    for (int i = 0; i < 4; i++) dot += (double)a.q[i] * b.q[i];
+    const double sign = dot < 0.0 ? -1.0 : 1.0;
+    dot = fabs(dot);
+    double x = 1.0 - t, y = t;
+    if (dot < 0.9999) {
+        const double th = acos(dot), s = sin(th);
+        x = sin((1.0 - t) * th) / s;
+        y = sin(t * th) / s;
+    }
+    double q[4];
+    for (int i = 0; i < 4; i++) { q[i] = x * a.q[i] + sign * y * b.q[i]; n += q[i] * q[i]; }
+    n = n > 0.0 ? 1.0 / sqrt(n) : 0.0;
+    for (int i = 0; i < 4; i++) r.q[i] = (float)(q[i] * n);
+    for (int i = 0; i < 3; i++) r.p[i] = (float)((1.0 - t) * a.p[i] + t * b.p[i]);
+    return r;
+}
+
 class Jumps {
 public:
     // The two states a moving thing is about to be drawn between. true: they are not one movement, draw the newer.
@@ -181,7 +203,7 @@ private:
         bool cut = false;
         uint64_t used = 0;
     };
-    E e_[48];                      // 16 cars, ghosts, the cameras of two players
+    E e_[80];                      // 16 cars and their drivers, ghosts, the cameras of two players
     uint64_t clock_ = 0;
 };
 

@@ -6,6 +6,7 @@
 #include "gt5_look_dx12.h"
 #include "gt5_shot_dx12.h"
 #include "gt5_rec_dx12.h"
+#include "gt5_rec_key.h"
 #include "gt5_photo.h"   // [photo]
 
 #include <d3dcompiler.h>
@@ -42,12 +43,15 @@ struct Dx12 {
     unsigned ring = 0, ring_k = 0;
     SRWLOCK overlay_lock = SRWLOCK_INIT;      // composite (shared) against a change of size (exclusive)
     volatile LONG overlay_visible = 0;
+    bool held = false;                        // [keep] the overlay holds what core_build_frame made last
+    int box[4] = {};                          //        the part of it that isn't empty (the window's thread)
     bool look_ok = false;                     // [look] the colour look's objects exist
     volatile LONG look_on = 0;                //        a look is chosen: the back buffer is redrawn with it
     gt5look::Params look_p = {};
     bool photo_ok = false;                    // [photo] Photo Mode's objects exist
 };
 Dx12 s;
+thread_local bool t_window;                   // this is the thread that draws the overlay
 
 // ---- Direct3D 12 -------------------------------------------------------------------------------------
 
@@ -207,7 +211,11 @@ bool composite_create()
 void composite_record(ID3D12GraphicsCommandList* l, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
 {
     const D3D12_VIEWPORT vp = { 0.0f, 0.0f, (float)s.w, (float)s.h, 0.0f, 1.0f };
-    const D3D12_RECT sc = { 0, 0, (LONG)s.w, (LONG)s.h };
+    // Only the part with something in it. Frame generation's thread takes the whole picture: a new overlay may come between its
+    // recording this and the card's doing it.
+    D3D12_RECT sc = { 0, 0, (LONG)s.w, (LONG)s.h };
+    if (t_window && core_keep()) sc = { s.box[0], s.box[1], s.box[2], s.box[3] };
+    if (sc.left >= sc.right || sc.top >= sc.bottom) return;
     l->SetDescriptorHeaps(1, &s.srv_heap);
     l->SetGraphicsRootSignature(s.rs);
     l->SetPipelineState(s.pso);
@@ -320,6 +328,7 @@ extern "C" void gt5_menu_set_frame_size(unsigned w, unsigned h)
     // new swap chain needs that anyway), and whatever is on the queue is run to the end here.
     AcquireSRWLockExclusive(&s.overlay_lock);
     InterlockedExchange(&s.overlay_visible, 0);
+    s.held = false;
     wait_gpu();
     if (s.overlay) { s.overlay->Release(); s.overlay = nullptr; }
     s.w = w; s.h = h;
@@ -331,9 +340,12 @@ extern "C" void gt5_menu_set_frame_size(unsigned w, unsigned h)
 extern "C" int gt5_menu_frame(void)
 {
     if (!s.inited || s.no_overlay || !s.overlay) return 0;
-    const bool built = core_build_frame();
+    t_window = true;
+    const int built = core_build_frame(s.held && s.overlay_visible);
     InterlockedExchange(&s.look_on, s.look_ok && core_look(&s.look_p) ? 1 : 0);   // [look] after the settings were read
-    if (!built) { InterlockedExchange(&s.overlay_visible, 0); return 0; }
+    if (built == FRAME_NONE) { InterlockedExchange(&s.overlay_visible, 0); return 0; }
+    if (built == FRAME_SAME) return 1;
+    s.held = false;
     ID3D12GraphicsCommandList* l = list_begin();
     if (!l) return 0;
     const D3D12_CPU_DESCRIPTOR_HANDLE rtv = s.rtv_heap->GetCPUDescriptorHandleForHeapStart();
@@ -344,7 +356,8 @@ extern "C" int gt5_menu_frame(void)
     l->SetDescriptorHeaps(1, &s.srv_heap);
     ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), l);
     barrier(l, s.overlay, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    list_end();
+    s.held = list_end();
+    core_box(s.w, s.h, s.box);
     InterlockedExchange(&s.overlay_visible, 1);
     return 1;
 }
@@ -362,6 +375,14 @@ extern "C" int gt5_menu_overlay_visible(void)
            (s.photo_ok && photo_wanted());   // [photo] Photo Mode is open: gt5_menu_overlay_blit adds up its pictures
 }
 
+extern "C" int gt5_menu_overlay_plain(void)
+{
+    if (!core_keep() || !t_window || !s.inited || s.no_overlay || !s.overlay_visible || !s.overlay || !s.pso || s.look_on ||
+        core_shot_wanted() || core_rec_wanted() || gt5rec::running() || (s.photo_ok && photo_wanted())) return 0;
+    if (s.photo_ok) gt5photogpu::idle();      // as gt5_menu_overlay_blit does
+    return 1;
+}
+
 extern "C" void gt5_menu_overlay_composite(ID3D12GraphicsCommandList* list, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
 {
     if (!list || !s.overlay_visible) return;
@@ -370,39 +391,8 @@ extern "C" void gt5_menu_overlay_composite(ID3D12GraphicsCommandList* list, D3D1
     ReleaseSRWLockShared(&s.overlay_lock);
 }
 
-// [rec] The recording's start and stop are taken up where its pictures are taken, before anything is recorded: the start makes
-// the folder, the stop leaves the last pictures to the recorder's thread. Returns whether one runs now.
-static bool rec_now()
-{
-    if (!s.inited || s.no_overlay || !(core_rec_wanted() || gt5rec::running())) return false;
-    if (core_rec_wanted()) {
-        core_rec_taken();
-        if (!gt5rec::running()) {
-            wchar_t root[520];
-            core_rec_folder(root, 520);
-            const unsigned fps = (unsigned)core_rec_fps();
-            if (gt5rec::start(root, fps)) {
-                core_rec_set_on(true);
-                core_rec_started(gt5rec::folder(), fps, gt5rec::stats().video);
-            } else if (gt5rec::saving()) {
-                gt5_menu_notice(GT5_NOTICE_HUD, "The last video is still being saved", "上一段视频仍在保存", 4000);
-            } else {
-                core_rec_failed_folder();
-            }
-        } else {
-            gt5rec::stop();
-            const gt5rec::Stats st = gt5rec::stats();
-            core_rec_set_on(false);
-            core_rec_stopped(gt5rec::folder(), st.frames, st.dropped, st.failed, st.seconds, st.video);
-        }
-    }
-    static bool full;                      // said once each time it fills up
-    if (gt5rec::disk_full() != full) {
-        full = !full;
-        if (full) gt5_menu_notice(GT5_NOTICE_HUD, "Disk almost full: recording paused", "磁盘将满：录像已暂停", 8000);
-    }
-    return gt5rec::running();
-}
+// [rec] gt5_rec_key.h: whether a recording runs, after its key's wish was taken up.
+static bool rec_now() { return s.inited && !s.no_overlay && rec_key(); }
 
 static bool s_cap_shot, s_cap_rec;     // what gt5_menu_capture recorded, for gt5_menu_capture_sent
 
@@ -457,8 +447,10 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
     D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_PRESENT;
     if (look && gt5look::record(l, back_buffer, rtv, s.fmt, s.look_p)) state = D3D12_RESOURCE_STATE_RENDER_TARGET;
     // [shot] The picture as it is now: with the look, without the menu and the notices.
+    // GT5_SHOT_MENU=1, for tests: with the menu.
+    static const bool shot_menu = [] { const char* e = getenv("GT5_SHOT_MENU"); return e && atoi(e) > 0; }();
     bool copied = false;
-    if (shot) {
+    if (shot && !(shot_menu && menu)) {
         core_shot_taken();
         copied = gt5shot::record(s.dev, l, back_buffer, state);
         if (!copied) core_shot_done(nullptr);
@@ -479,6 +471,11 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
         if (state != D3D12_RESOURCE_STATE_RENDER_TARGET) barrier(l, back_buffer, state, D3D12_RESOURCE_STATE_RENDER_TARGET);
         state = D3D12_RESOURCE_STATE_RENDER_TARGET;
         composite_record(l, rtv);
+        if (shot && shot_menu) {
+            core_shot_taken();
+            copied = gt5shot::record(s.dev, l, back_buffer, state);
+            if (!copied) core_shot_done(nullptr);
+        }
     }
     if (state != D3D12_RESOURCE_STATE_PRESENT) barrier(l, back_buffer, state, D3D12_RESOURCE_STATE_PRESENT);
     const bool sent = list_end();
@@ -505,7 +502,7 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
 extern "C" int gt5_menu_frame_direct(ID3D12GraphicsCommandList* list, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
 {
     if (!s.inited || !list) return 0;
-    if (!core_build_frame()) return 0;
+    if (core_build_frame(false) == FRAME_NONE) return 0;
     list->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
     list->SetDescriptorHeaps(1, &s.srv_heap);
     ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), list);

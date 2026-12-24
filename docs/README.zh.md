@@ -64,7 +64,7 @@ Windows 10 和 11，另有原生 [Linux 版](LINUX.md)。请不要与另一个 G
 1. 从[发布页面](https://github.com/MormonFTP-hub/gt5-recomp/releases)下载
    **[GT5-Installer.bat](https://github.com/MormonFTP-hub/gt5-recomp/releases/latest/download/GT5-Installer.bat)**
    并双击运行。如果 Windows 对下载的文件发出警告，选择 **更多信息**，然后选择 **仍要运行**。
-2. 选择你的游戏（转储中包含 `PS3_GAME` 的文件夹，或 `.iso`）和安装文件夹，阅读 **Install** 旁边的许可说明，然后点击
+2. 选择你的游戏（转储中包含 `PS3_GAME` 的文件夹，或 `.iso`）和安装文件夹，阅读 **Install** 上方的许可说明，然后点击
    **Install**。
 3. 完成后，双击桌面上的 **Gran Turismo 5 (PC)**，然后点击 **开始游戏**。
 
@@ -106,4 +106,4 @@ Windows 10 和 11，另有原生 [Linux 版](LINUX.md)。请不要与另一个 G
 - 先看：[问答](FAQ.md) 和 [已知问题](../STATUS.md#known-problems)。
 - 提问：[Workshop Discord](https://discord.gg/9cVPS7r5Ha)（#gt5-help）。
 - 报告问题：[问题表单](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml)，附上启动器 >
-  **帮助** > **保存日志用于报告** 生成的 `.zip`（文件中会去掉你的用户名和文件夹路径）。
+  **?** > **保存报告** 生成的 `.zip`（文件中会去掉你的用户名和文件夹路径）。

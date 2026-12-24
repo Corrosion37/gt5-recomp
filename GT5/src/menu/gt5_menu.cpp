@@ -14,16 +14,25 @@
 // Dear ImGui's Win32 platform backend isn't used: it reads XInput itself, while here the controller
 // comes from the port's own pad code (which also reads DualSense and DualShock 4). The few messages it
 // needs are handled below. Both renderers' windows have an HWND on Windows (the Vulkan one is SDL's,
-// its window procedure subclassed by the runtime, rsx_vulkan_win32.c), so this code serves both; a
-// platform without Win32 messages would feed the same handlers from its own events.
+// its window procedure subclassed by the runtime, rsx_vulkan_win32.c), so this code serves both. On Linux
+// gt5_menu_sdl.cpp feeds the same handlers from SDL's events, and gt5_menu_win.h has the few window calls.
 #include "gt5_menu_internal.h"
+#include "gt5_menu_rows.h"
+#include "../gt5_auto.h"          // the card's class
+#include "../gt5_hud_layout.h"
+#include "../gt5_passcard.h"
 #include "../gt5_telemetry.h"
 #include "gt5_look_dx12.h"
+#include "gt5_cover.h"
 #include "gt5_photo.h"   // [photo] [campath]
 #include "gt5_look_files.h"   // [looks2]
 
+#if defined(_WIN32) && !defined(GT5_MENU_SDL)
 #include <shellapi.h>
+#endif
 #include <math.h>
+#include <atomic>
+#include <thread>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,7 +43,8 @@
 
 volatile long g_gt5_menu_captured;   // gt5_menu.h; `long` there so that plain C on any platform can read it
 volatile long g_gt5_menu_pause_want; // gt5_menu.h: the menu or the quit question is open ([win] GT5_MENU_PAUSE)
-volatile long g_gt5_hud_hidden;      // gt5_menu.h: [hudoff] the HUD switched off (its key, or the Game page's row); never saved
+volatile long g_gt5_menu_times;      // gt5_menu.h: [ftimes] the renderers say when they show a picture
+volatile long g_gt5_hud_hidden;      // gt5_menu.h: [hudoff] the HUD switched off (its key); never saved
 
 // [freecam] The free camera (GT5/src/gt5_freecam.cpp): its key, the keys, mouse and controller that fly it
 // come from here. While it is on, the game has no input, as while the menu is open.
@@ -58,7 +68,25 @@ extern "C" int  gt5_music_on(void);
 extern "C" void gt5_music_next_song(void);
 extern "C" void gt5_music_prev_song(void);
 
+// What the rows ask about this PC (gt5_menu_rows.h RowFacts)
+extern "C" int  gt5_auto_in_use(const char* key, char* out, size_t n);                             // gt5_auto.cpp
+extern "C" int  gt5_units_own(int* speed, int* power);                                             // gt5_units.cpp
+extern "C" int  cellPad_name(char* buf, int cap);                                                  // libs/input/cellPad.h
+extern "C" int  rsx_card_known(char* name, size_t n, unsigned* own_mb, int* shared);               // libs/video/rsx_frame_rate.h
+extern "C" int  rsx_fg_most(void);                                                                 // libs/video/rsx_framegen.h
+extern "C" void ps3_host_language(char* out, size_t n);                                            // libs/system/cellSysutil.c
+
 namespace gt5m {
+
+// The pointer over the picture: the arrow, or none.
+static void cursor_set(bool arrow)
+{
+#ifdef GT5_MENU_IS_SDL
+    gt5mw::show_cursor(arrow);
+#else
+    SetCursor(arrow ? LoadCursorW(nullptr, (LPCWSTR)IDC_ARROW) : nullptr);
+#endif
+}
 
 Ui ui;
 
@@ -66,19 +94,19 @@ namespace {
 
 // ---- state -----------------------------------------------------------------------------------------
 
-struct FontFile { HANDLE file = INVALID_HANDLE_VALUE; HANDLE map = nullptr; void* data = nullptr; size_t size = 0; };
+struct FontFile { HANDLE file = INVALID_HANDLE_VALUE; HANDLE map = nullptr; void* data = nullptr; size_t size = 0; int face = 0; };
 
 struct State {
     bool inited = false;
     HWND hwnd = nullptr;
-    char version[96] = "";
-    char title[160] = "";
+    bool vulkan = false;                  // which renderer draws
     // the renderer: the size of the picture the menu is drawn into, and its backend's NewFrame
     unsigned w = 0, h = 0;
     void (*new_frame)() = nullptr;
     // fonts
     ImFont* font = nullptr;
-    FontFile font_main, font_sym, font_cjk, font_kr;
+    ImFont* strong = nullptr;             // the same family, heavier; null = there is none
+    FontFile font_main, font_strong, font_sym, font_cjk, font_kr;
     bool fallback_fonts = false;
     // input
     SRWLOCK feed_lock = SRWLOCK_INIT;
@@ -98,24 +126,30 @@ struct State {
     int menu_vk = VK_F1;
     unsigned short chord_mask = 0;
     bool guide_mode = false, guide_prev = false;   // [guide] GT5_MENU_PAD=guide: the Xbox / PS button
-    bool osd = false;
+    int  osd = 0;                         // GT5_OSD, the FPS counter: 1 the number, 2 with the details [ftimes]
     unsigned cursor_idle_ms = 3000;   // [curhide] #185 GT5_CURSOR_HIDE: still this long over the picture, no pointer; 0 = never
     POINT cur_pt = {}; ULONGLONG cur_move_ms = 0; bool cur_have = false;      // [curhide] the window thread's (WM_SETCURSOR)
     POINT curf_pt = {}; ULONGLONG curf_move_ms = 0; bool curf_have = false, curf_sent = false;   // [curhide] the frame's
+    ULONGLONG curf_next = 0; volatile LONG cur_moved = 0;                     //           its next look; the window thread saw a move
+    // [keep] All that the counter and the notices hang on, when nothing else was laid out last (still false: something was).
+    struct Still { bool still = false; int osd = 0; unsigned long long notes = 0; unsigned gen = 0, w = 0, h = 0; int cw = 0, ch = 0; float px = 0.0f;
+                   bool operator==(const Still&) const = default; } laid;
     bool hud_inputs = false, hud_delta = false;   // [carhud] GT5_HUD_INPUTS, GT5_HUD_DELTA: the pedals, the lap time difference
     bool hud_sectors = false, hud_fuel = false;   // [hudlay] GT5_HUD_SECTORS, GT5_HUD_FUEL: sector times, fuel per lap
+    bool hud_off = false;                         // HUD: Off
     bool hud_radar = false;                       // [radar] GT5_HUD_RADAR: 1 = while driving, near = with a car in range
     RadarLook radar;                              // [radar] its range, place, size and style (gt5_menu_internal.h)
     bool look_can = false, look_on = false;       // [look] the renderer can draw a colour look; one is chosen
     gt5look::Params look = {};                    //        GT5_LOOK and the four GT5_LOOK_* numbers as the shader's
-    float user_scale = 1.0f;
     // window mode
-    volatile LONG apply_mode = 0, apply_size = 0;
+    volatile LONG apply_mode = 0, apply_size = 0, apply_monitor = 0;
     const char* window_by = nullptr;          // [win-why] set while F11 / Alt+Enter changes the window mode (the log line)
     volatile LONG64 save_due = 0;             // GetTickCount64 at which the changes are written, 0 = none waiting
+#ifndef GT5_MENU_IS_SDL
     WINDOWPLACEMENT windowed_place = {};
     bool have_windowed_place = false;
-    // readout
+#endif
+    // the renderer's numbers
     SRWLOCK stats_lock = SRWLOCK_INIT;
     gt5_menu_stats stats = {};
     bool have_stats = false;
@@ -128,6 +162,10 @@ struct State {
     LARGE_INTEGER qpf = {}, last = {};
     float applied_scale = 0.0f;
     // what the player sees: the window's client area in its own pixels, and the monitor's scaling
+    struct Ready { int w = 0, h = 0, zh = 0; float size = 0.0f; const void* lang = nullptr;     // the window and the language the menu was made ready for
+                   bool operator==(const Ready&) const = default; } ready, ready_next;
+    double ready_at = 0;
+    bool was_open = false;
     int client_w = 0, client_h = 0;
     UINT dpi = 96;
     bool have_frame = false;              // a frame has been laid out (for the tests)
@@ -170,6 +208,20 @@ struct State {
 };
 State s;
 
+// [ftimes] When the last pictures went to the screen (gt5_menu_shown, called by whichever thread presents), kept only
+// while the FPS counter is on.
+enum { TIMES = 1024 };                    // a power of two: half a second at 2,000 pictures a second
+struct {
+    double last;                          // seconds, 0 = none yet
+    float ms[TIMES];
+    volatile LONG n;                      // written so far; the next goes to n % TIMES
+} s_times;
+void times_on(bool on)
+{
+    if (on && !g_gt5_menu_times) { s_times.last = 0.0; InterlockedExchange(&s_times.n, 0); }
+    InterlockedExchange(&g_gt5_menu_times, on ? 1 : 0);
+}
+
 // [freecam] The game gets its input back once the free camera is off and what flew it is let go (as when
 // the menu closes): a key or button held then must not reach the game.
 volatile LONG s_fc_was_on;
@@ -183,7 +235,8 @@ void update_captured()
     }
     InterlockedExchange(&g_gt5_menu_captured, (ui.open || ui.quit || s.chord_hold || s.release_wait || fc) ? 1 : 0);
     // [win] the game holds still while the menu or the quit question is open (cellPad.c, GT5_MENU_PAUSE)
-    InterlockedExchange(&g_gt5_menu_pause_want, (ui.open || ui.quit) ? 1 : 0);
+    // (a message of the PS3's system stops nothing: the game itself waits for its answer, or takes it back)
+    InterlockedExchange(&g_gt5_menu_pause_want, (ui.open || (ui.quit && !ui.ask)) ? 1 : 0);
 }
 
 // ---- settings the menu itself goes by ------------------------------------------------------------------
@@ -240,7 +293,7 @@ void refresh_settings()
         snprintf(s.freecam_key, sizeof s.freecam_key, "%s", fk ? b : "F6");
         if (s.freecam_vk == s.menu_vk || s.freecam_vk == VK_F11 || s.freecam_vk == VK_ESCAPE) { s.freecam_vk = 0; s.freecam_key[0] = 0; }
     }
-    // [hudoff] GT5_HUD_KEY: F7 unless set; "none" = no key (the Game page's row still switches it). Never the
+    // [hudoff] GT5_HUD_KEY: F7 unless set; "none" = no key. Never the
     // menu's own key, the free camera's, F11 or Esc, and never a key the player drives with (PS3_KEYS).
     gt5_setting_str("GT5_HUD_KEY", b, sizeof b);
     if (!_stricmp(b, "none")) { s.hud_vk = 0; s.hud_key[0] = 0; }
@@ -255,7 +308,7 @@ void refresh_settings()
             if (strcmp(s_said, s.hud_key)) {
                 snprintf(s_said, sizeof s_said, "%s", s.hud_key);
                 fprintf(stderr, "[menu] the Hide the HUD key (%s) is taken (%s): it has no key now; GT5_HUD_KEY picks"
-                                " another, and the menu's Game page still hides the HUD\n", s.hud_key,
+                                " another\n", s.hud_key,
                         key_in_game_map(s.hud_key) ? "one of the keyboard keys you drive with, PS3_KEYS"
                                                    : "the menu's key, the free camera's, F11 or Esc");
             }
@@ -343,7 +396,9 @@ void refresh_settings()
     s.guide_mode = !_stricmp(b, "guide");
     s.chord_mask = !_stricmp(b, "off") || s.guide_mode ? 0 : !_stricmp(b, "l3r3") ? (unsigned short)((1 << 1) | (1 << 2))
                                                                                 : (unsigned short)((1 << 0) | (1 << 3));
-    s.osd = gt5_setting_bool("GT5_OSD", 0) != 0;
+    gt5_setting_str("GT5_OSD", b, sizeof b);
+    s.osd = !strcmp(b, "2") ? 2 : gt5_setting_bool("GT5_OSD", 0) != 0;
+    times_on(s.osd != 0);
     {   // [curhide] #185
         const int sec = gt5_setting_int("GT5_CURSOR_HIDE", 3);
         s.cursor_idle_ms = sec <= 0 ? 0u : sec > 600 ? 600000u : (unsigned)sec * 1000u;
@@ -354,6 +409,7 @@ void refresh_settings()
     s.hud_fuel = gt5_setting_bool("GT5_HUD_FUEL", 0) != 0;
     {   // [radar] the radar: on, how far it looks, where, how big, which look
         gt5_setting_str("GT5_HUD_RADAR", b, sizeof b);
+        s.hud_off = gt5_setting_is("GT5_HUD_THEME", "photo") != 0;
         s.hud_radar = gt5_setting_bool("GT5_HUD_RADAR", 0) != 0;
         s.radar.near_only = !_stricmp(b, "near");
         const double r = gt5_setting_float("GT5_HUD_RADAR_RANGE", 30.0);
@@ -380,26 +436,26 @@ void refresh_settings()
         look_not_here();
     }
     s.notices_allowed = gt5_setting_bool("GT5_NOTICES", 1) != 0;
-    // Menu size: Normal is no value at all. The first menu had an "Automatic" (no value) next to a
-    // "Normal" of 100: that 100 is Normal now, and is written as such.
-    gt5_setting_stored("GT5_MENU_SCALE", b, sizeof b);
-    if (!strcmp(b, "100")) gt5_setting_set("GT5_MENU_SCALE", "");
     const int sc = gt5_setting_int("GT5_MENU_SCALE", 100);
-    s.user_scale = (sc >= 50 && sc <= 300) ? (float)sc / 100.0f : 1.0f;
+    ui.size = (sc >= 50 && sc <= 300) ? (float)sc / 100.0f : 1.0f;
+    s.applied_scale = 0.0f;
+    // The menu speaks the game's language. Older versions had one of its own for the menu, and one for the launcher.
     gt5_setting_str("GT5_MENU_LANG", b, sizeof b);
     if (!b[0]) gt5_setting_str("GT5_LAUNCHER_LANG", b, sizeof b);
+    if (!b[0]) gt5_setting_str("PS3_LANG", b, sizeof b);
     ui_set_lang(b);
 }
 
 // ---- fonts -------------------------------------------------------------------------------------------
 // Dear ImGui's own font is a 13-pixel bitmap: unreadable from a sofa and no Chinese. The menu uses
-// Segoe UI from Windows' Fonts folder, and further fonts for what it lacks (symbols, Chinese and
+// Segoe UI (names) and its semibold (values) from Windows' Fonts folder, and further fonts for what it lacks (symbols, Chinese and
 // Japanese, Korean) only once such text is about to be drawn. The files are mapped, not read: Windows
 // pages in the parts the rasteriser touches, so a 20 MB font collection costs what its used glyphs cost.
 // Glyphs are rasterised as they are first drawn (Dear ImGui 1.92's dynamic atlas), at whatever size
 // the menu has and at the frame's pixels per window pixel (the framebuffer scale set in build_frame),
 // so no glyph ranges are set and a change of size, window or frame needs no rebuild here.
 
+#ifndef GT5_MENU_IS_SDL
 bool map_font(const wchar_t* name, FontFile* f)
 {
     wchar_t path[MAX_PATH];
@@ -434,32 +490,55 @@ bool map_first(FontFile* f, const wchar_t* const* names, int n, int* which)
     for (int i = 0; i < n; i++) if (map_font(names[i], f)) { if (which) *which = i; return true; }
     return false;
 }
+#else   // Linux: the system's own fonts, as fontconfig picks them (gt5_menu_sdl.cpp)
+void unmap_font(FontFile* f) { if (f->data) gt5mw::font_close(f->data, f->size); *f = FontFile(); }
+#endif
 ImFont* add_font(const FontFile& f, const char* name, ImFont* merge_into)
 {
     ImFontConfig cfg;
     cfg.FontDataOwnedByAtlas = false;      // the mapping is ours, and stays for as long as the font
     cfg.MergeMode = merge_into != nullptr;
     cfg.DstFont = merge_into;
+    cfg.FontNo = f.face;
     snprintf(cfg.Name, sizeof cfg.Name, "%s", name);
     return ImGui::GetIO().Fonts->AddFontFromMemoryTTF(f.data, (int)f.size, 22.0f, &cfg);
 }
 void fonts_init()
 {
+#ifdef GT5_MENU_IS_SDL
+    if (gt5mw::font_open(0, &s.font_main.data, &s.font_main.size, &s.font_main.face)) s.font = add_font(s.font_main, "main", nullptr);
+    if (s.font && gt5mw::font_open(4, &s.font_strong.data, &s.font_strong.size, &s.font_strong.face)) s.strong = add_font(s.font_strong, "strong", nullptr);
+#else
     static const wchar_t* const mains[] = { L"segoeui.ttf", L"tahoma.ttf", L"arial.ttf" };
+    static const wchar_t* const strongs[] = { L"seguisb.ttf", L"tahomabd.ttf", L"arialbd.ttf" };
     if (map_first(&s.font_main, mains, 3, nullptr)) s.font = add_font(s.font_main, "main", nullptr);
-    if (!s.font) s.font = ImGui::GetIO().Fonts->AddFontDefaultVector();   // no Windows font at all: Dear ImGui's own
+    if (s.font && map_first(&s.font_strong, strongs, 3, nullptr)) s.strong = add_font(s.font_strong, "strong", nullptr);
+#endif
+    if (!s.font) s.font = ImGui::GetIO().Fonts->AddFontDefaultVector();   // no font at all: Dear ImGui's own
     ImGui::GetIO().FontDefault = s.font;
+}
+void add_to_both(const FontFile& f, const char* name)
+{
+    add_font(f, name, s.font);
+    if (s.strong) add_font(f, name, s.strong);
 }
 void fonts_fallback()
 {
     if (s.fallback_fonts || !s.font) return;
     s.fallback_fonts = true;
+#ifdef GT5_MENU_IS_SDL
+    FontFile* const more[3] = { &s.font_sym, &s.font_cjk, &s.font_kr };
+    static const char* const names[3] = { "symbols", "cjk", "korean" };
+    for (int i = 0; i < 3; i++)
+        if (gt5mw::font_open(i + 1, &more[i]->data, &more[i]->size, &more[i]->face)) add_to_both(*more[i], names[i]);
+#else
     static const wchar_t* const syms[] = { L"seguisym.ttf" };
     static const wchar_t* const cjks[] = { L"msyh.ttc", L"msyh.ttf", L"simsun.ttc", L"meiryo.ttc" };
     static const wchar_t* const krs[] = { L"malgun.ttf", L"gulim.ttc" };
-    if (map_first(&s.font_sym, syms, 1, nullptr)) add_font(s.font_sym, "symbols", s.font);
-    if (map_first(&s.font_cjk, cjks, 4, nullptr)) add_font(s.font_cjk, "cjk", s.font);
-    if (map_first(&s.font_kr, krs, 2, nullptr)) add_font(s.font_kr, "korean", s.font);
+    if (map_first(&s.font_sym, syms, 1, nullptr)) add_to_both(s.font_sym, "symbols");
+    if (map_first(&s.font_cjk, cjks, 4, nullptr)) add_to_both(s.font_cjk, "cjk");
+    if (map_first(&s.font_kr, krs, 2, nullptr)) add_to_both(s.font_kr, "korean");
+#endif
 }
 
 // ---- the window ---------------------------------------------------------------------------------------
@@ -508,8 +587,10 @@ void mods_event(ImGuiIO& io)
 // The menu is laid out in the window's pixels: the mouse's position is the menu's.
 void mouse_pos_event(ImGuiIO& io, LPARAM lp)
 {
-    io.AddMousePosEvent((float)(short)LOWORD(lp), (float)(short)HIWORD(lp));
-    ui.keyboard_last = false;
+    const ImVec2 to((float)(short)LOWORD(lp), (float)(short)HIWORD(lp));
+    if (to.x == io.MousePos.x && to.y == io.MousePos.y) { io.AddMousePosEvent(to.x, to.y); return; }   // Windows says so again when a window changes: no hand on it
+    io.AddMousePosEvent(to.x, to.y);
+    ui.keyboard_last = ui.pad_last = false;
 }
 
 // [win] No key and no mouse button held: the game reads the keyboard by polling (cellPad.c), so a key
@@ -537,27 +618,27 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
 // looks a notice's first line up among them.
 [[maybe_unused]] const char* const kRuntimeNotices[][2] = {
     { "Trophy earned", "获得奖杯" },
-    { "HUD hidden. Same key shows it.", "HUD 已隐藏。同一键恢复。" },
-    { "HUD hidden. Menu, Game: show it.", "HUD 已隐藏。在菜单“游戏”页恢复。" },
-    { "Autopilot on. Same key ends it.", "自动驾驶已开启。同一键关闭。" },
-    { "Autopilot on. Menu, Game: end it.", "自动驾驶已开启。在菜单“游戏”页关闭。" },
+    { "HUD hidden", "HUD 已隐藏" },
+    { "Autopilot on", "自动驾驶已开启" },
     { "Screenshot saved", "截图已保存" },
-    { "Screenshot failed: can't write to its folder", "截图失败：无法写入文件夹" },
-    { "Screenshots need DirectX 12", "截图需要 DirectX 12" },
-    { "Recording. Same key stops.", "录像中。同一键停止。" },
+    { "Screenshot failed", "截图失败" },
+    { "Screenshots: not with this graphics driver", "截图：此显卡驱动不支持" },
     { "Recording", "录像中" },
-    { "Recorded. scripts\\encode_replays.ps1 makes the video.", "已录制。用 scripts\\encode_replays.ps1 生成视频。" },
+    { "Recording saved", "录像已保存" },
     { "Video saved", "视频已保存" },
-    { "Recording failed: can't write to its folder", "录像失败：无法写入文件夹" },
+    { "Recording failed", "录像失败" },
     { "The last video is still being saved", "上一段视频仍在保存" },
     { "Disk almost full: recording paused", "磁盘将满：录像已暂停" },
-    { "Video needs DirectX 12", "录像需要 DirectX 12" },
+    { "Video: not with this graphics driver", "录像：此显卡驱动不支持" },
+    { "Video: Windows only", "录像：仅限 Windows" },
     { "Wheel not found", "未找到方向盘" },
     { "Wheel not responding", "方向盘无响应" },
+    { "Force feedback is off: it pushed the wrong way", "力反馈已关闭：方向相反" },
     { "Turn the wheel a little", "请稍微转动方向盘" },
     { "Pedals not found", "未找到踏板" },
     { "Wheel buttons not found", "未找到方向盘按钮" },
     { "Shifter not found", "未找到排挡杆" },
+    { "This save needs a game update.", "此存档需要游戏更新。" },
 };
 
 unsigned fc_key_bit(WPARAM vk)
@@ -625,13 +706,15 @@ void fc_mouse_move(LPARAM lp)
 
 // ---- [shot] the screenshot key ---------------------------------------------------------------------------
 // The key only asks: the renderer's file takes the picture with the next one it sends to the window
-// (gt5_menu_dx12.cpp: core_shot_wanted, core_shot_taken) and says how it went (core_shot_done). A renderer
-// that takes none leaves the wish standing, and core_build_frame says so after a moment.
+// (gt5_menu_dx12.cpp, gt5_menu_vk.cpp: core_shot_wanted, core_shot_taken) and says how it went (core_shot_done,
+// core_shot_no_driver). While no picture is sent to the window the wish is dropped after a moment (core_build_frame).
+}  // namespace
 void shot_ask()
 {
     s.shot_tick = GetTickCount64();
     InterlockedExchange(&s.shot_want, 1);
 }
+namespace {
 
 // ---- [rec] the video recorder's key -----------------------------------------------------------------------
 // The key only asks too, as the screenshot's does: the renderer's file takes it up with the next picture it
@@ -656,8 +739,8 @@ void fc_switch()
     s.fc_mouse_fresh = true;
     if (on && r > 0) {
         char en[96], zh[96];
-        snprintf(en, sizeof en, s.freecam_key[0] ? "Free camera  ·  %s to leave" : "Free camera", s.freecam_key);
-        snprintf(zh, sizeof zh, s.freecam_key[0] ? "自由视角  ·  按 %s 退出" : "自由视角", s.freecam_key);
+        snprintf(en, sizeof en, s.freecam_key[0] ? "Free camera\n%s" : "Free camera", s.freecam_key);
+        snprintf(zh, sizeof zh, s.freecam_key[0] ? "自由视角\n%s" : "自由视角", s.freecam_key);
         gt5_menu_notice(kNoticeFreecam, en, zh, 4000);
         s.fc_shown = 1;
     } else {
@@ -669,19 +752,14 @@ void fc_switch()
 
 // ---- [hudoff] the HUD off and on, for videos and screenshots ---------------------------------------------
 // The renderer reads g_gt5_hud_hidden at the start of each frame and then draws nothing over the 3D picture.
-// A few words say how to get it back, in the corner for three seconds (a recording waits them out).
+// The key that gets it back is said in the corner for three seconds (a recording waits them out).
 void hud_switch(bool hidden)
 {
     InterlockedExchange(&g_gt5_hud_hidden, hidden ? 1 : 0);
     if (hidden) {
         char en[128], zh[128];
-        if (s.hud_key[0]) {
-            snprintf(en, sizeof en, "HUD hidden. Same key shows it.\n%s", s.hud_key);
-            snprintf(zh, sizeof zh, "HUD 已隐藏。同一键恢复。\n%s", s.hud_key);
-        } else {
-            snprintf(en, sizeof en, "HUD hidden. Menu, Game: show it.");
-            snprintf(zh, sizeof zh, "HUD 已隐藏。在菜单“游戏”页恢复。");
-        }
+        snprintf(en, sizeof en, s.hud_key[0] ? "HUD hidden\n%s" : "HUD hidden", s.hud_key);
+        snprintf(zh, sizeof zh, s.hud_key[0] ? "HUD 已隐藏\n%s" : "HUD 已隐藏", s.hud_key);
         gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 3000);
     } else {
         gt5_menu_notice(GT5_NOTICE_HUD, nullptr, nullptr, 0);
@@ -698,13 +776,11 @@ void ap_switch(bool on)
         gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot: not in LAN play", "自动驾驶：局域网联机时不可用", 4000);
     } else if (r > 0) {
         char en[128], zh[128];
-        snprintf(en, sizeof en, s.ap_key[0] ? "Autopilot on. Same key ends it.\n%s"
-                                            : "Autopilot on. Menu, Game: end it.", s.ap_key);
-        snprintf(zh, sizeof zh, s.ap_key[0] ? "自动驾驶已开启。同一键关闭。\n%s"
-                                            : "自动驾驶已开启。在菜单“游戏”页关闭。", s.ap_key);
+        snprintf(en, sizeof en, s.ap_key[0] ? "Autopilot on\n%s" : "Autopilot on", s.ap_key);
+        snprintf(zh, sizeof zh, s.ap_key[0] ? "自动驾驶已开启\n%s" : "自动驾驶已开启", s.ap_key);
         gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 5000);
     } else {
-        gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot off: you drive", "自动驾驶已关闭：由你驾驶", 3000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot off", "自动驾驶已关闭", 3000);
     }
 }
 
@@ -735,6 +811,7 @@ void set_open(bool open)
 {
     if (!s.inited || ui.open == open) return;
     ImGuiIO& io = ImGui::GetIO();
+    if (!open) ui_closing();
     ui.open = open;
     if (open) {
         s.fc_keys = 0;                          // [freecam] the keys go to the menu now
@@ -744,7 +821,7 @@ void set_open(bool open)
         s.last.QuadPart = 0;
     } else {
         bind_cancel();
-        if (gt5_settings_dirty()) { ui.save_failed = !gt5_settings_save(); InterlockedExchange64(&s.save_due, 0); }
+        if (gt5_settings_dirty()) InterlockedExchange64(&s.save_due, (LONG64)GetTickCount64());
         // The press that closed the menu must not reach the game: it stays shut out until the
         // controller's buttons are up again.
         s.release_until = GetTickCount64() + 150;
@@ -762,6 +839,17 @@ void set_open(bool open)
 
 // ---- window mode and size, applied from here (the launcher does the same from outside at start) ------
 
+#ifdef GT5_MENU_IS_SDL
+void window_apply(bool mode_changed, bool)
+{
+    char mode[32], size[32];
+    unsigned w = 0, h = 0;
+    gt5_setting_stored("GT5_LAUNCH_WINDOW", mode, sizeof mode);
+    gt5_setting_stored("PS3_WINDOW_SIZE", size, sizeof size);
+    if (sscanf(size, "%ux%u", &w, &h) != 2 || w < 64 || h < 64) w = h = 0;
+    gt5mw::window_mode(s.hwnd, mode, w, h, mode_changed);
+}
+#else
 // [win] The frame round a window at its monitor's scaling (the process is per-monitor DPI aware).
 void adjust_rect_dpi(RECT* r, DWORD style, DWORD ex, UINT dpi)
 {
@@ -770,8 +858,50 @@ void adjust_rect_dpi(RECT* r, DWORD style, DWORD ex, UINT dpi)
     if (f) f(r, style, FALSE, ex, dpi); else AdjustWindowRectEx(r, style, FALSE, ex);
 }
 
-void window_apply(bool mode_changed)
+// [mon] The monitor PS3_MONITOR names (n: \\.\DISPLAY<n>), the main one when it names none that is there.
+HMONITOR chosen_monitor()
 {
+    struct Find { int want; HMONITOR found; } f = { gt5_setting_int("PS3_MONITOR", 0), nullptr };
+    if (f.want > 0) EnumDisplayMonitors(nullptr, nullptr, [](HMONITOR m, HDC, LPRECT, LPARAM lp) -> BOOL {
+        Find* const f = (Find*)lp;
+        MONITORINFOEXW mi = {};
+        mi.cbSize = sizeof mi;
+        const wchar_t* const d = GetMonitorInfoW(m, (MONITORINFO*)&mi) ? wcsstr(mi.szDevice, L"DISPLAY") : nullptr;
+        if (!d || _wtoi(d + 7) != f->want) return TRUE;
+        f->found = m;
+        return FALSE;
+    }, (LPARAM)&f);
+    const POINT origin = { 0, 0 };
+    return f.found ? f.found : MonitorFromPoint(origin, MONITOR_DEFAULTTOPRIMARY);
+}
+// The window goes to another monitor as it is: full screen there, or with its size in the middle.
+void window_to_monitor()
+{
+    const HMONITOR to = chosen_monitor();
+    if (to == MonitorFromWindow(s.hwnd, MONITOR_DEFAULTTONEAREST)) return;
+    MONITORINFO mi = {};
+    mi.cbSize = sizeof mi;
+    if (!GetMonitorInfoW(to, &mi)) return;
+    const LONG_PTR style = GetWindowLongPtrW(s.hwnd, GWL_STYLE);
+    RECT r = mi.rcMonitor;
+    const bool zoomed = IsZoomed(s.hwnd) && IsWindowVisible(s.hwnd);
+    if (zoomed) ShowWindow(s.hwnd, SW_RESTORE);
+    if ((style & WS_POPUP) == 0 || (style & WS_CAPTION) != 0) {
+        RECT w;
+        GetWindowRect(s.hwnd, &w);
+        const int aw = mi.rcWork.right - mi.rcWork.left, ah = mi.rcWork.bottom - mi.rcWork.top;
+        const int ww = w.right - w.left < aw ? w.right - w.left : aw, wh = w.bottom - w.top < ah ? w.bottom - w.top : ah;
+        r.left = mi.rcWork.left + (aw - ww) / 2; r.top = mi.rcWork.top + (ah - wh) / 2;
+        r.right = r.left + ww; r.bottom = r.top + wh;
+    }
+    SetWindowPos(s.hwnd, nullptr, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
+    if (zoomed) ShowWindow(s.hwnd, SW_MAXIMIZE);
+    fprintf(stderr, "[win] the window goes to the monitor at %ld,%ld\n", mi.rcMonitor.left, mi.rcMonitor.top);
+}
+
+void window_apply(bool mode_changed, bool monitor_changed)
+{
+    if (monitor_changed) { window_to_monitor(); return; }
     char mode[32], size[32];
     gt5_setting_stored("GT5_LAUNCH_WINDOW", mode, sizeof mode);
     gt5_setting_stored("PS3_WINDOW_SIZE", size, sizeof size);
@@ -844,6 +974,7 @@ void window_apply(bool mode_changed)
     if (y < mi.rcWork.top) y = mi.rcWork.top;
     SetWindowPos(s.hwnd, nullptr, x, y, ww, wh, SWP_NOZORDER | SWP_FRAMECHANGED | SWP_NOACTIVATE);
 }
+#endif
 
 void on_window_setting(const char* key, const char* old_v, const char* new_v, void*)
 {
@@ -855,6 +986,7 @@ void on_window_setting(const char* key, const char* old_v, const char* new_v, vo
                 s.window_by ? s.window_by : "the F1 menu, or settings.bat changed while the game ran");
         InterlockedExchange(&s.apply_mode, 1);
     }
+    else if (!_stricmp(key, "PS3_MONITOR")) InterlockedExchange(&s.apply_monitor, 1);
     else InterlockedExchange(&s.apply_size, 1);
 }
 
@@ -864,21 +996,38 @@ void on_any_setting(const char*, const char*, const char*, void*)
 {
     InterlockedExchange64(&s.save_due, (LONG64)GetTickCount64() + 500);
 }
+// The settings file is written by a thread of its own: on a hard disk it takes several pictures' time.
+struct { char* text = nullptr; std::atomic<int> state{ 0 }; } g_save;      // 0 idle, 1 writing, 2 written, 3 failed
+void save_start()
+{
+    if (g_save.state) { InterlockedExchange64(&s.save_due, (LONG64)GetTickCount64()); return; }
+    g_save.text = gt5_settings_save_text();
+    if (!g_save.text) return;
+    g_save.state = 1;
+    std::thread([] { g_save.state = gt5_settings_save_write(g_save.text) ? 2 : 3; }).detach();
+}
 void save_if_due()
 {
+    if (const int was = g_save.state; was >= 2) {
+        const bool again = was == 2 && !gt5_settings_save_taken(g_save.text);
+        free(g_save.text);
+        g_save.text = nullptr;
+        g_save.state = 0;
+        if (again) InterlockedExchange64(&s.save_due, (LONG64)GetTickCount64());
+    }
     const LONG64 due = s.save_due;
     if (!due || (LONG64)GetTickCount64() < due) return;
-    if (ui.open && ImGui::IsAnyItemActive()) return;      // not while a slider is being dragged
     InterlockedCompareExchange64(&s.save_due, 0, due);
-    if (!gt5_settings_dirty()) return;
-    ui.save_failed = !gt5_settings_save();
-    if (!ui.save_failed) ui.saved_at = now_s();
+    if (gt5_settings_dirty()) save_start();
 }
 
 // ---- a frame -----------------------------------------------------------------------------------------
 
 // The monitor's scaling, as Windows tells the window (96 = 100 %). A window that isn't per-monitor DPI
 // aware is told 96 and Windows enlarges it as a picture instead: the menu's size comes out the same.
+#ifdef GT5_MENU_IS_SDL
+UINT window_dpi() { return gt5mw::window_dpi(s.hwnd); }
+#else
 UINT window_dpi()
 {
     typedef UINT (WINAPI* get_dpi_fn)(HWND);
@@ -886,6 +1035,7 @@ UINT window_dpi()
     const UINT dpi = get_dpi ? get_dpi(s.hwnd) : 96;
     return dpi >= 48 ? dpi : 96;
 }
+#endif
 // The client area, when nothing has said yet (start-up) or a message was missed.
 void client_refresh()
 {
@@ -893,14 +1043,11 @@ void client_refresh()
     if (GetClientRect(s.hwnd, &rc) && rc.right > 0 && rc.bottom > 0) { s.client_w = rc.right; s.client_h = rc.bottom; }
 }
 
-// The body text's size in the window's pixels, which is what the player sees: 22 (Segoe UI with
-// capitals about 11.5 px tall, like 16.5 px text on a web page) at 100 % scaling and the Normal menu
-// size, times the monitor's scaling and the player's Menu size. Only a window too small to hold the
-// menu at that size makes it smaller: it keeps room for 24 lines of text in its height (the page list,
-// three rows, the help and the keys) and 28 widths of a line across. 960x540 holds 22.
+// The size of what lies over a race (the menu's own sizes follow the picture's height: gt5_menu_ui.cpp M()): 22 at 100 % scaling,
+// times the monitor's scaling and GT5_MENU_SCALE, less in a window too small for it.
 float text_px()
 {
-    float px = 22.0f * (float)s.dpi / 96.0f * s.user_scale;
+    float px = 22.0f * (float)s.dpi / 96.0f * ui.size;
     if (s.client_w > 0 && s.client_h > 0) {
         float most = (float)s.client_h / 24.0f;
         if (most > (float)s.client_w / 28.0f) most = (float)s.client_w / 28.0f;
@@ -940,21 +1087,22 @@ void pad_to_imgui(ImGuiIO& io, PadEdges* edges)
     io.AddKeyEvent(ImGuiKey_GamepadFaceRight, (b & (1 << 13)) != 0);   // Circle: back
     io.AddKeyEvent(ImGuiKey_GamepadL1, (b & (1 << 10)) != 0);
     io.AddKeyEvent(ImGuiKey_GamepadR1, (b & (1 << 11)) != 0);
-    // Square, Triangle and Start are the menu's own (Dear ImGui would open its window-moving mode on Square).
     const unsigned short pressed = (unsigned short)(b & ~s.pad_prev);
     edges->square = (pressed & (1 << 15)) != 0;
     edges->triangle = (pressed & (1 << 12)) != 0;
     edges->start = (pressed & (1 << 3)) != 0;
+    edges->l2 = (pressed & (1 << 8)) != 0;
+    edges->r2 = (pressed & (1 << 9)) != 0;
     edges->fast = p.l2 > 64 || p.r2 > 64;
     const int ry = (int)p.ry - 128;
     edges->ry = ry > 40 || ry < -40 ? (float)ry / 128.0f : 0.0f;
     const int rx = (int)p.rx - 128;   // [hudlay]
     edges->rx = rx > 40 || rx < -40 ? (float)rx / 128.0f : 0.0f;
-    if (pressed || up || down || left || right) ui.keyboard_last = true;
+    if (pressed || up || down || left || right || edges->rx != 0.0f || edges->ry != 0.0f) ui.keyboard_last = ui.pad_last = true;
     s.pad_prev = b;
 }
 
-// [win] GT5_MENU_HINT: the first start of an install shows "F1: settings" in a corner for eight seconds,
+// [win] GT5_MENU_HINT: the first start of an install shows which key opens the menu in a corner for three seconds,
 // from three seconds after the first frame (past the boot screens' first black), and never again
 // ("shown" is written to settings.bat when it appears). "0" = never; "1" = at every start (tests).
 // Opening the menu ends it. Returns how opaque it is now (it fades in and out), 0 = not showing.
@@ -977,7 +1125,7 @@ float hint_alpha()
         return 0.0f;
     }
     if (ui.quit) return 0.0f;
-    const double a = t - s.hint_first - 3.0, len = 8.0;
+    const double a = t - s.hint_first - 3.0, len = 3.0;
     if (a < 0.0) return 0.0f;
     if (ui.hint_until == 0.0) {
         ui.hint_until = t + len - (a > 0.0 ? a : 0.0);
@@ -999,10 +1147,14 @@ float hint_alpha()
 // (wnd_proc), and the next move brings it back.
 static void cursor_frame()
 {
-    if (!s.cursor_idle_ms || ui.open || ui.quit || !s.hwnd) { s.curf_sent = false; return; }
+    if (!s.cursor_idle_ms || ui.open || ui.quit || !s.hwnd) { s.curf_sent = false; s.curf_next = 0; return; }
+    // Ten looks a second: it is about whole seconds, and each is a call into Windows, which can keep it waiting.
+    const ULONGLONG now = GetTickCount64();
+    if (now < s.curf_next) return;
+    s.curf_next = now + 100;
+    if (InterlockedExchange(&s.cur_moved, 0)) { s.curf_move_ms = now; s.curf_sent = false; }     // there and back between two looks
     POINT pt;
     if (!GetCursorPos(&pt)) return;
-    const ULONGLONG now = GetTickCount64();
     if (!s.curf_have || pt.x != s.curf_pt.x || pt.y != s.curf_pt.y) {
         s.curf_pt = pt; s.curf_move_ms = now; s.curf_have = true; s.curf_sent = false;
         return;
@@ -1012,14 +1164,65 @@ static void cursor_frame()
     if (WindowFromPoint(pt) == s.hwnd) PostMessageW(s.hwnd, WM_SETCURSOR, (WPARAM)s.hwnd, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
 }
 
-// Builds the frame's draw data. false: nothing to show.
-bool build_frame()
+// [ask] A message of the PS3's own system (ps3_ask.h), which that drew over the game: asked where the quit question is, with the
+// same keys. A question of ours that is open is answered first.
+static void ask_look()
 {
-    if (!s.inited) return false;
+    ps3_ask q;
+    unsigned id = 0;
+    const bool there = ps3_ask_look(&q, &id) != 0;
+    if (ui.ask && (!there || id != ui.ask)) { ui.ask = 0; quit_close(); }    // the game took it back
+    if (!there || ui.quit) return;
+    ui.ask = id;
+    ui.ask_q = q;
+    ui.ask_at = GetTickCount64();
+    quit_ask();
+}
+
+// Builds the frame's draw data. false: nothing to show.
+double ms_since(const LARGE_INTEGER& from)
+{
+    LARGE_INTEGER t;
+    QueryPerformanceCounter(&t);
+    return s.qpf.QuadPart ? (double)(t.QuadPart - from.QuadPart) * 1000.0 / (double)s.qpf.QuadPart : 0.0;
+}
+
+// What the menu writes with is made while the game starts: its fonts, the renderer's pipeline, each letter at its size. So the first
+// F1 over a race costs what every other does. Again when the window's size or the language has changed, never while driving.
+bool ready_due(bool driving)
+{
+    if (!s.font || !s.qpf.QuadPart) return false;
+    if (s.client_w <= 0 || s.client_h <= 0) client_refresh();
+    State::Ready is;
+    is.w = s.client_w; is.h = s.client_h; is.zh = ui.zh; is.size = ui.size; is.lang = ui.lang;
+    if (s.client_w <= 0 || is == s.ready) return false;
+    const double t = now_s();
+    if (!(is == s.ready_next)) { s.ready_next = is; s.ready_at = t; }
+    if (s.ready.w && (driving || t - s.ready_at < 1.0)) return false;      // (the window's edge is still being pulled)
+    s.ready = is;
+    return true;
+}
+
+// What the notices say now, as one number (their time runs out in there too).
+unsigned long long notices_now()
+{
+    char lines[GT5_NOTICE_COUNT][192];
+    const int n = notices_get(lines, GT5_NOTICE_COUNT);
+    unsigned long long h = 14695981039346656037ull;
+    for (int i = 0; i < n; i++) for (const char* c = lines[i]; ; c++) { h = (h ^ (unsigned char)*c) * 1099511628211ull; if (!*c) break; }
+    return h;
+}
+
+int build_frame(bool held)
+{
+    if (!s.inited) return FRAME_NONE;
     refresh_settings();
+    ask_look();                                      // [ask] a message of the PS3's system
     if (InterlockedExchange(&s.toggle_req, 0) && !ui.quit) set_open(!ui.open);   // [win] not while the quit question asks
-    if (InterlockedExchange(&s.apply_mode, 0)) window_apply(true);
-    if (InterlockedExchange(&s.apply_size, 0)) window_apply(false);
+    if (ui.shot_after && !ui.open) { ui.shot_after = false; if (!photo_take_key()) shot_ask(); }   // this picture is the first without the menu
+    if (InterlockedExchange(&s.apply_monitor, 0)) window_apply(false, true);
+    if (InterlockedExchange(&s.apply_mode, 0)) window_apply(true, false);
+    if (InterlockedExchange(&s.apply_size, 0)) window_apply(false, false);
     if (s.release_wait && GetTickCount64() >= s.release_until) {
         AcquireSRWLockShared(&s.feed_lock);
         const bool idle = !s.pad.connected || s.pad.buttons == 0 || GetTickCount64() - s.pad_at > 500;
@@ -1034,6 +1237,7 @@ bool build_frame()
     const bool notes = !ui.open && !ui.quit && s.notices_allowed && s.notices_on;   // [merge] not over the quit question
     // [carhud] The pedals and the lap time difference show while the player drives (gt5_telemetry.cpp has fresh
     // data), not with the HUD hidden. Which way the controller steers goes there too: it tells left from right.
+    gt5_telemetry_frame();                                       // [guard]
     const bool driving = gt5_car_state_fresh() != 0;
     if (driving) {
         AcquireSRWLockShared(&s.feed_lock);
@@ -1049,21 +1253,36 @@ bool build_frame()
     const bool car = driving && !ui.open && !ui.quit && (s.hud_inputs || s.hud_delta) && !g_gt5_hud_hidden;
     const bool laps = driving && !ui.open && !ui.quit && (s.hud_sectors || s.hud_fuel) && !g_gt5_hud_hidden;   // [hudlay]
     const bool radar = driving && !ui.open && !ui.quit && s.hud_radar && !g_gt5_hud_hidden;   // [radar] as the pedals
+    Gt5PassCard pass_now;
+    const bool pass = driving && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && gt5_passcard_read(&pass_now);   // [passcard]
     const bool photo_up = photo_panel_shown();                     // [photo] Photo Mode's panel (over the game only)
     const bool photo = photo_up && !ui.open && !ui.quit;
-    const bool drift = driving && !ui.open && !ui.quit && !g_gt5_hud_hidden && drift_hud_on();   // [drift] gt5_drift_ui.cpp
-    if (!ui.open && !ui.quit && !s.osd && !notes && !car && !laps && !radar && !drift && !photo && hint <= 0.0f) return false;   // [radar] + !radar, [hudlay] + !laps, [drift] + !drift
+    cover_frame(!ui.open && !ui.quit && !gt5_freecam_on(), photo);   // [cover]
+    const bool drift = driving && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && drift_hud_on();   // [drift] gt5_drift_ui.cpp
+    const bool nothing = !ui.open && !ui.quit && !s.osd && !notes && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f;
+    if (nothing && gt5_passcard_beyond_latin()) fonts_fallback();   // [passcard] while the race loads, not at the first card
+    const bool warm = !ui.open && !ui.quit && ready_due(driving);
+    if (nothing && !warm) return FRAME_NONE;
+    // [keep] The counter and the notices, nothing else, and as they stand in the renderer's overlay already: laying them out and drawing
+    // them anew was a fifth of all that follows a picture's last draw. GT5_OVERLAY_KEEP=0: anew with every picture, as before.
+    State::Still now;
+    if (!warm && !ui.open && !ui.quit && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f)
+        now = { true, s.osd, notes ? notices_now() : 0ull, s.gen, s.w, s.h, s.client_w, s.client_h, text_px() };
+    const bool as_before = now.still && now == s.laid;
+    if (as_before && held && core_keep() && (!s.osd || ui_osd_same(s.osd == 2))) return FRAME_SAME;
+    s.laid = now;
+    LARGE_INTEGER began;
+    QueryPerformanceCounter(&began);
 
     ImGuiIO& io = ImGui::GetIO();
-    // Text beyond Latin is on its way: the menu in Chinese, or the Game page's list of languages.
-    if (ui.zh || (ui.open && ui.page == GT5_PAGE_GAME)) fonts_fallback();
+    // Text beyond Latin is on its way: the menu in Chinese, the languages' own names, a message in the game's language.
+    if (ui.zh || ui.ask || ui.open || warm || gt5_passcard_beyond_latin()) fonts_fallback();
     if (s.client_w <= 0 || s.client_h <= 0) client_refresh();
     const float px = text_px();
     if (px != s.applied_scale) {
         s.applied_scale = px;
         ui.scale = px / 22.0f;
         ui_apply_style(ui.scale);
-        ui.scrolled_to[0] = 0;               // the focused row moved: bring it into view again
     }
     // Laid out in the window's pixels, drawn in the frame's: after the stretch to the window, one to one.
     const float cw = s.client_w > 0 ? (float)s.client_w : (float)s.w, ch = s.client_h > 0 ? (float)s.client_h : (float)s.h;
@@ -1082,21 +1301,37 @@ bool build_frame()
 
     if (s.new_frame) s.new_frame();          // the renderer's backend (ImGui_ImplDX12_NewFrame, ImGui_ImplVulkan_NewFrame)
     ImGui::NewFrame();
-    if (ui.quit) ui_build_quit();                    // [win] the question alone, the menu (if open) waits behind it
+    if (warm) {                              // one picture with nothing in it: only the letters' texture goes to the card
+        ui_ready();
+        ImGui::Render();
+        ImDrawData* const dd = ImGui::GetDrawData();
+        dd->CmdLists.resize(0);
+        dd->TotalVtxCount = dd->TotalIdxCount = 0;
+        fprintf(stderr, "[menu] made ready in %.1f ms\n", ms_since(began));
+        return FRAME_NEW;
+    }
+    if (ui.ask) ui_build_ask(edges);                 // [ask] the PS3's system asks
+    else if (ui.quit) ui_build_quit(edges);          // [win] the question alone, the menu (if open) waits behind it
     else if (ui.open) ui_build(edges);
-    else {
-        if (s.osd) ui_build_osd();                   // top left
-        if (notes) ui_build_notices();               // top right
+    if (s.osd && !ui.quit) ui_build_osd(s.osd == 2);     // top right, over the menu too: a change shows at once
+    if (!ui.open && !ui.quit) {
+        if (notes) ui_build_notices();               // the top line, in the middle
         if (car) ui_build_car(s.hud_inputs, s.hud_delta);   // [carhud] bottom right, top centre
         if (laps) ui_build_laps(s.hud_sectors, s.hud_fuel);   // [hudlay] top left, bottom left
         if (radar) ui_build_radar(s.radar);          // [radar] left, right, bottom or top middle, or the player's own place
+        if (pass) ui_build_passcard();               // [passcard] right, above the middle
         if (drift) ui_build_drift();                 // [drift] top centre, under the lap time difference
         if (hint > 0.0f) ui_build_hint(hint);        // bottom right
         if (photo) ui_build_photo();                 // [photo] bottom middle
     }
     ImGui::Render();
-
-    return true;
+    if (ui.open != s.was_open) {
+        s.was_open = ui.open;
+        bool letters = false;
+        for (const ImTextureData* t : ImGui::GetPlatformIO().Textures) letters = letters || t->Status != ImTextureStatus_OK;
+        if (ui.open) fprintf(stderr, "[menu] its first picture took %.1f ms%s\n", ms_since(began), letters ? ", with new letters" : "");
+    }
+    return FRAME_NEW;
 }
 
 }  // namespace
@@ -1109,12 +1344,7 @@ double now_s()
     QueryPerformanceCounter(&t);
     return s.qpf.QuadPart ? (double)t.QuadPart / (double)s.qpf.QuadPart : 0.0;
 }
-const char* version_text() { return s.version; }
-const char* title_text() { return s.title; }
-unsigned frame_w() { return s.w; }
-unsigned frame_h() { return s.h; }
-void need_fallback_fonts() { /* picked up before the next frame: build_frame() looks at the page and the language */ }
-void note_changed() { /* every change is noticed through the registry: on_any_setting() */ }
+ImFont* strong_font() { return s.strong; }
 void request_close() { InterlockedExchange(&s.toggle_req, ui.open ? 1 : 0); }
 
 // [win] "Quit the game?": asked over the game or the menu; Yes posts GT5_MENU_QUIT_MSG to the window
@@ -1124,7 +1354,7 @@ void quit_ask()
     if (!s.inited || ui.quit) return;
     ImGuiIO& io = ImGui::GetIO();
     ui.quit = true;
-    ui.quit_focus = true;
+    ui.quit_focus = 1;                         // on No
     io.ClearInputKeys();
     io.ClearInputMouse();
     ClipCursor(nullptr);
@@ -1132,26 +1362,36 @@ void quit_ask()
     s.buttons_down = 0;
     update_captured();
     PostMessageW(s.hwnd, WM_SETCURSOR, (WPARAM)s.hwnd, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
-    fprintf(stderr, "[menu] quit? asked\n");
+    if (!ui.ask) fprintf(stderr, "[menu] quit? asked\n");
 }
 void quit_answer(bool yes)
 {
     if (!ui.quit) return;
+    if (ui.ask) { ask_answer(yes ? PS3_ASK_YES : PS3_ASK_NO); return; }
+    fprintf(stderr, "[menu] quit? %s\n", yes ? "yes" : "no");
+    if (yes) PostMessageW(s.hwnd, GT5_MENU_QUIT_MSG, 0, 0);
+    quit_close();
+}
+void ask_answer(int button)
+{
+    const unsigned id = ui.ask;
+    if (!id) return;
+    ui.ask = 0;
+    quit_close();
+    ps3_ask_reply(id, button);
+}
+void quit_close()
+{
     ImGuiIO& io = ImGui::GetIO();
     ui.quit = false;
-    io.ClearInputKeys();
+    if (!ui.open) io.ClearInputKeys();         // (the menu under it knows that the key or button of the answer is still down)
     io.ClearInputMouse();
     if (GetCapture() == s.hwnd) ReleaseCapture();
     s.buttons_down = 0;
-    fprintf(stderr, "[menu] quit? %s\n", yes ? "yes" : "no");
-    if (yes) { PostMessageW(s.hwnd, GT5_MENU_QUIT_MSG, 0, 0); return; }
     if (!ui.open) {
         // back to the game: the key or button that said No must be up before the game reads input again
         s.release_until = GetTickCount64() + 150;
         InterlockedExchange(&s.release_wait, 1);
-    } else {
-        ui.in_content = false;                 // back in the menu: the focus on its page list
-        ui.focus_nav = true;
     }
     update_captured();
 }
@@ -1162,9 +1402,6 @@ bool pad_connected()
     ReleaseSRWLockShared(&s.feed_lock);
     return c;
 }
-
-void hud_set_hidden(bool hidden) { hud_switch(hidden); }   // [hudoff] the Game page's row
-void autopilot_switch(bool on) { ap_switch(on); }          // [autopilot] the Game page's row
 
 int notices_get(char out[][192], int max)
 {
@@ -1182,6 +1419,25 @@ int notices_get(char out[][192], int max)
     }
     InterlockedExchange(&s.notices_on, any ? 1 : 0);
     ReleaseSRWLockExclusive(&s.notice_lock);
+    return n;
+}
+
+extern "C" void gt5_menu_shown(unsigned)
+{
+    const double t = now_s(), d = t - s_times.last;
+    const bool first = s_times.last <= 0.0;
+    s_times.last = t;
+    if (first || d <= 0.0 || d > 1.0) return;         // a load, a pause, a minimized window: no picture's time
+    const LONG n = s_times.n;
+    s_times.ms[(unsigned)n % TIMES] = (float)(d * 1000.0);
+    InterlockedExchange(&s_times.n, n + 1);
+}
+int times_get(float* ms, int max)
+{
+    // The writer goes on meanwhile: at worst the oldest one read is a newer one's.
+    const unsigned end = (unsigned)InterlockedCompareExchange(&s_times.n, 0, 0), have = end < TIMES ? end : TIMES;
+    const int n = (int)have < max ? (int)have : max;
+    for (int i = 0; i < n; i++) ms[i] = s_times.ms[(end - (unsigned)n + (unsigned)i) % TIMES];
     return n;
 }
 
@@ -1210,25 +1466,142 @@ void bind_begin(int kind, int row, bool add)
 }
 void bind_cancel() { ui.bind = BIND_NONE; }
 
-void open_url(const char* url)
+// ---- what the rows and the counter ask about this PC ------------------------------------------------------
+
+int pc_busy()
 {
-    wchar_t w[512];
-    if (MultiByteToWideChar(CP_UTF8, 0, url, -1, w, 512)) ShellExecuteW(nullptr, L"open", w, nullptr, nullptr, SW_SHOWNORMAL);
+    static unsigned long long was_all, was_idle;
+    unsigned long long all = 0, idle = 0;
+#ifdef _WIN32
+    FILETIME fi, fk, fu;
+    if (!GetSystemTimes(&fi, &fk, &fu)) return -1;
+    const auto t = [](const FILETIME& f) { return (unsigned long long)f.dwHighDateTime << 32 | f.dwLowDateTime; };
+    idle = t(fi);
+    all = t(fk) + t(fu);                          // Windows counts the idle time as the kernel's
+#else
+    FILE* const f = fopen("/proc/stat", "r");
+    if (!f) return -1;
+    unsigned long long v[8] = {};
+    const int n = fscanf(f, "cpu %llu %llu %llu %llu %llu %llu %llu %llu", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7]);
+    fclose(f);
+    if (n < 5) return -1;
+    for (const unsigned long long x : v) all += x;
+    idle = v[3] + v[4];
+#endif
+    const unsigned long long d = all - was_all, i = idle - was_idle;
+    const bool first = !was_all;
+    was_all = all;
+    was_idle = idle;
+    return first || !d || i > d ? -1 : (int)((d - i) * 100 / d);
 }
-void open_logs_folder()
+
+const char* system_language()
 {
-    // GT5\logs, next to settings.bat (play.bat makes it).
-    char path[1100];
-    snprintf(path, sizeof path, "%s", gt5_settings_path());
-    char* cut = strrchr(path, '\\');
-    if (!cut) cut = strrchr(path, '/');
-    if (cut) snprintf(cut + 1, sizeof path - (size_t)(cut + 1 - path), "logs"); else snprintf(path, sizeof path, "logs");
-    wchar_t w[1100];
-    if (MultiByteToWideChar(CP_UTF8, 0, path, -1, w, 1100)) ShellExecuteW(nullptr, L"open", w, nullptr, nullptr, SW_SHOWNORMAL);
+    static char code[8];
+    if (!code[0]) { ps3_host_language(code, sizeof code); if (!code[0]) snprintf(code, sizeof code, "en"); }
+    return code;
+}
+
+static std::vector<std::string> s_looks, s_tables, s_huds;
+void row_facts_files()
+{
+    static char names[64][64];
+    s_looks.clear(); s_tables.clear(); s_huds.clear();
+    for (int i = 0, n = gt5look::list_files(".txt", names, 64); i < n; i++) s_looks.push_back(names[i]);
+    for (int i = 0, n = gt5look::list_files(".cube", names, 64); i < n; i++) s_tables.push_back(names[i]);
+    for (int i = 0, n = gt5_hudlay_theme_count(); i < n; i++)       // a file's name is its id; the built-in ones have names of their own
+        if (!strcmp(gt5_hudlay_theme_id(i), gt5_hudlay_theme_name(i))) s_huds.push_back(gt5_hudlay_theme_id(i));
+}
+
+static void screens_look(RowFacts* f)
+{
+    f->screens.clear();
+#ifdef GT5_MENU_IS_SDL
+    RowFacts::Screen one;
+    one.n = 1;
+    one.main = true;
+    if (gt5mw::screen_mode(s.hwnd, &one.w, &one.h, &one.hz)) f->screens.push_back(one);
+    f->here = one;
+#else
+    EnumDisplayMonitors(nullptr, nullptr, [](HMONITOR m, HDC, LPRECT, LPARAM lp) -> BOOL {
+        RowFacts* const f = (RowFacts*)lp;
+        MONITORINFOEXW mi = {};
+        mi.cbSize = sizeof mi;
+        DEVMODEW dm = {};
+        dm.dmSize = sizeof dm;
+        if (!GetMonitorInfoW(m, (MONITORINFO*)&mi) || !EnumDisplaySettingsW(mi.szDevice, ENUM_CURRENT_SETTINGS, &dm)) return TRUE;
+        const wchar_t* const d = wcsstr(mi.szDevice, L"DISPLAY");
+        RowFacts::Screen one;
+        one.n = d ? _wtoi(d + 7) : 0;
+        one.w = (int)dm.dmPelsWidth;
+        one.h = (int)dm.dmPelsHeight;
+        one.hz = (int)dm.dmDisplayFrequency;
+        one.main = (mi.dwFlags & MONITORINFOF_PRIMARY) != 0;
+        f->screens.push_back(one);
+        if (m == MonitorFromWindow(s.hwnd, MONITOR_DEFAULTTONEAREST)) f->here = one;
+        return TRUE;
+    }, (LPARAM)f);
+#endif
+}
+
+void (*g_row_facts_also)(RowFacts* f);             // GT5/linux/test_menu_pages.cpp: another PC than this one
+void row_facts(RowFacts* f)
+{
+    static RowFacts at_screens;                    // asking Windows for the screens takes a moment: every two seconds
+    static double at = -10.0;
+    const double t = now_s();
+    if (t - at > 2.0 || t < at) { at = t; screens_look(&at_screens); }
+    f->screens = at_screens.screens;
+    f->here = at_screens.here;
+    f->vulkan = s.vulkan;
+#ifdef GT5_MENU_IS_SDL
+    f->windows = false;
+    f->made = 1;
+#else
+    f->windows = true;
+#ifdef _WIN32
+    f->made = s.vulkan ? 1 : rsx_fg_most();
+#else
+    f->made = 1;                       // Vulkan: one picture between two
+#endif
+#endif
+    gt5_menu_wheel w;
+    f->wheel = wheel_get(&w) ? (w.name[0] ? w.name : "Wheel") : "";
+    char name[96] = "";
+    f->sony = cellPad_name(name, (int)sizeof name) != 0;
+    f->pad = name;
+    unsigned mb = 0;
+    int shared = 1;
+    f->card = rsx_card_known(nullptr, 0, &mb, &shared) ? gt5_auto_rule::class_of(mb, shared != 0) : 2;
+    f->in_use.clear();
+    for (const char* key : { "LD_RES_TARGET", "LD_SHADOWS", "LD_REFLECTIONS", "LD_ANISO", "PS3_DETAIL_DIST" })
+        if (gt5_auto_in_use(key, name, sizeof name)) f->in_use.emplace_back(key, name);
+    int mph = 0, power = 0;
+    f->units.clear();
+    if (gt5_units_own(&mph, &power)) {
+        char lang[16];
+        gt5_setting_stored("PS3_LANG", lang, sizeof lang);
+        const char* const l = lang[0] ? lang : system_language();
+        const bool ru = !strcmp(l, "ru");                  // its names as settings_text.txt has them
+        const char* const ps = !strcmp(l, "fr") ? "ch" : !strcmp(l, "es") || !strcmp(l, "it") || !strncmp(l, "pt", 2) ? "CV" : ru ? "л. с." : "PS";
+        f->units = std::string(mph ? (ru ? "миль/ч, " : "mph, ") : ru ? "км/ч, " : "km/h, ") + (power == 1 ? "hp" : power == 2 ? (ru ? "кВт" : "kW") : ps);
+    }
+    f->freecam = gt5_freecam_on() != 0;
+    f->autopilot = gt5_autopilot_on() != 0;
+    f->language = system_language();
+    f->looks = s_looks;
+    f->tables = s_tables;
+    f->huds = s_huds;
+    if (g_row_facts_also) g_row_facts_also(f);
+}
+void row_session(const char* key, bool on)
+{
+    if (!strcmp(key, "GT5_FREECAM")) { if (on != (gt5_freecam_on() != 0)) fc_switch(); }
+    else if (on != (gt5_autopilot_on() != 0)) ap_switch(on);
 }
 
 // ---- shared with the renderers' files (gt5_menu_dx12.cpp, gt5_menu_vk.cpp) ----------------------------
-// A renderer starts the menu in this order: core_begin (the window, the picture's size, the texts),
+// A renderer starts the menu in this order: core_begin (the window, the picture's size),
 // its own objects, core_context (Dear ImGui's context and the first font), its Dear ImGui backend
 // (core_context_abort if that fails), core_finish. Each frame core_build_frame, then it draws Dear
 // ImGui's draw data. Stopping: core_shutdown_begin, its GPU idle and its backend shut down,
@@ -1242,10 +1615,7 @@ void core_begin(HWND hwnd, unsigned w, unsigned h, const char* version, const ch
     client_refresh();                         // then WM_SIZE and WM_DPICHANGED keep these
     s.dpi = window_dpi();
     QueryPerformanceFrequency(&s.qpf);
-    const char* v = version && *version ? version : getenv("GT5_VER");
-    snprintf(s.version, sizeof s.version, "%s", v && *v && _stricmp(v, "none") ? v : "");
-    const char* t = title && *title ? title : getenv("PS3_TITLE");
-    snprintf(s.title, sizeof s.title, "%s", t && *t ? t : "Gran Turismo 5");
+    (void)version; (void)title;
 }
 
 void core_context()
@@ -1255,25 +1625,26 @@ void core_context()
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;                 // nothing of the menu's is written to disk but settings.bat
     io.LogFilename = nullptr;
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad | ImGuiConfigFlags_NoMouseCursorChange;
-    io.ConfigNavEscapeClearFocusItem = false;
-    io.ConfigNavCursorVisibleAuto = true;
+    io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
     io.BackendPlatformName = "gt5_menu";
+    io.Fonts->TexMinWidth = io.Fonts->TexMinHeight = 1024;     // room for every letter at once: growing throws letters out
     fonts_init();
 }
 
 void core_context_abort()
 {
     ImGui::DestroyContext();
-    unmap_font(&s.font_main);
+    unmap_font(&s.font_main); unmap_font(&s.font_strong);
     s = State();
 }
 
 void core_finish(void (*renderer_new_frame)(), const char* what)
 {
     s.new_frame = renderer_new_frame;
+    s.vulkan = !strcmp(what, "Vulkan");
     gt5_settings_on_change("GT5_LAUNCH_WINDOW", on_window_setting, nullptr);
     gt5_settings_on_change("PS3_WINDOW_SIZE", on_window_setting, nullptr);
+    gt5_settings_on_change("PS3_MONITOR", on_window_setting, nullptr);
     gt5_settings_on_change(nullptr, on_any_setting, nullptr);
     gt5_menu_stats_clear(&s.stats);
     s.inited = true;
@@ -1299,36 +1670,43 @@ bool core_look(gt5look::Params* out)
 // [shot]
 bool core_shot_wanted() { return s.shot_want != 0; }
 void core_shot_taken() { InterlockedExchange(&s.shot_want, 0); }
+void core_shot_folder_utf8(char* out, size_t n)
+{
+    gt5_setting_str("GT5_SHOT_DIR", out, n);
+    if (!out[0]) snprintf(out, n, "screenshots");
+}
+#ifndef GT5_MENU_IS_SDL
 void core_shot_folder(wchar_t* out, size_t n)
 {
     char b[520];
-    gt5_setting_str("GT5_SHOT_DIR", b, sizeof b);
-    if (!b[0]) snprintf(b, sizeof b, "screenshots");
+    core_shot_folder_utf8(b, sizeof b);
     if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, b, -1, out, (int)n) &&
         !MultiByteToWideChar(CP_ACP, 0, b, -1, out, (int)n))
         swprintf(out, n, L"screenshots");
 }
+#endif
+void core_shot_no_driver()              // Vulkan: the window's pictures can't be copied
+{
+    gt5_menu_notice(GT5_NOTICE_HUD, "Screenshots: not with this graphics driver", "截图：此显卡驱动不支持", 4000);
+    fprintf(stderr, "[shot] no screenshot: this driver doesn't let the window's pictures be copied\n");
+}
 void core_shot_done(const char* name)   // any thread
 {
-    if (name) {
-        char en[192], zh[192];
-        snprintf(en, sizeof en, "Screenshot saved\n%.150s", name);
-        snprintf(zh, sizeof zh, "截图已保存\n%.150s", name);
-        gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 3000);
-    } else {
-        gt5_menu_notice(GT5_NOTICE_HUD, "Screenshot failed: can't write to its folder", "截图失败：无法写入文件夹", 4000);
-    }
+    if (name) gt5_menu_notice(GT5_NOTICE_HUD, "Screenshot saved", "截图已保存", 3000);
+    else gt5_menu_notice(GT5_NOTICE_HUD, "Screenshot failed", "截图失败", 4000);
 }
 
 // [rec] The video recorder (gt5_rec_dx12.cpp): the renderer's file asks whether a recording is wanted or
 // under way, takes the wish up, and says what happened. The words below are the one-time log lines that
 // prove a recording started and stopped, and the corner notice with them.
+#ifndef GT5_MENU_IS_SDL
 static void rec_wide_to_utf8(const wchar_t* w, char* out, size_t n)
 {
     if (!w || !w[0]) { if (n) out[0] = 0; return; }
     const int k = WideCharToMultiByte(CP_UTF8, 0, w, -1, out, (int)n, nullptr, nullptr);
     if (k <= 0 && n) out[0] = 0;
 }
+#endif
 bool core_rec_wanted() { return s.rec_want != 0; }
 void core_rec_taken() { InterlockedExchange(&s.rec_want, 0); }
 void core_rec_set_on(bool on)
@@ -1340,6 +1718,7 @@ void core_rec_set_on(bool on)
 // it is that already or a wish is still waiting.
 void rec_switch(bool on) { if ((s.rec_on != 0) != on && !s.rec_want) rec_toggle(false); }
 bool rec_is_on() { return s.rec_on != 0; }
+#ifndef GT5_MENU_IS_SDL
 #ifdef _WIN32
 // [autorate] gt5_autorate.cpp: the video's rate while the recorder runs, 0 = it doesn't.
 static const int s_rec_told = (g_gt5_rec_fps = [] { return s.rec_on ? core_rec_fps() : 0; }, 0);
@@ -1353,11 +1732,13 @@ void core_rec_folder(wchar_t* out, size_t n)
         !MultiByteToWideChar(CP_ACP, 0, b, -1, out, (int)n))
         swprintf(out, n, L"screenshots\\replays");
 }
+#endif
 int core_rec_fps()
 {
     const int f = gt5_setting_int("GT5_REC_FPS", 60);
     return f >= 5 && f <= 60 ? f : 60;
 }
+#ifndef GT5_MENU_IS_SDL
 void core_rec_started(const wchar_t* folder, unsigned fps, bool video)
 {
     char f[600];
@@ -1367,12 +1748,11 @@ void core_rec_started(const wchar_t* folder, unsigned fps, bool video)
     fprintf(stderr, "[rec] recording started: %s (%u pictures a second; %s; %s)\n", f, fps, most,
             video ? "FFmpeg writes the video as it runs"
                   : "PNG pictures, made into a video by GT5\\scripts\\encode_replays.ps1");
-    // Fixed words, so the other languages find them in kRuntimeNotices (a notice's first line is looked up);
-    // the key's name and the picture count are in the log line above and the stop line below.
-    if (s.rec_key[0])
-        gt5_menu_notice(GT5_NOTICE_HUD, "Recording. Same key stops.", "录像中。同一键停止。", 4000);
-    else
-        gt5_menu_notice(GT5_NOTICE_HUD, "Recording", "录像中", 4000);
+    // A fixed first line, so the other languages find it in kRuntimeNotices; under it the key that stops it.
+    char en[96], zh[96];
+    snprintf(en, sizeof en, s.rec_key[0] ? "Recording\n%s" : "Recording", s.rec_key);
+    snprintf(zh, sizeof zh, s.rec_key[0] ? "录像中\n%s" : "录像中", s.rec_key);
+    gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 4000);
 }
 void core_rec_stopped(const wchar_t* folder, unsigned frames, unsigned dropped, unsigned failed, double seconds,
                       bool video)
@@ -1385,24 +1765,52 @@ void core_rec_stopped(const wchar_t* folder, unsigned frames, unsigned dropped, 
     // its "[rec] the recording is finished" line has the final ones.
     fprintf(stderr, "[rec] recording stopped%s: %s - %u pictures in %.1f s so far (%u repeats, %u not written)\n",
             by_limit ? " by the time limit" : "", f, frames, seconds, dropped, failed);
-    if (video)
-        gt5_menu_notice(GT5_NOTICE_HUD, "Video saved", "视频已保存", 6000);
-    else
-        gt5_menu_notice(GT5_NOTICE_HUD, "Recorded. scripts\\encode_replays.ps1 makes the video.",
-                        "已录制。用 scripts\\encode_replays.ps1 生成视频。", 6000);
+    gt5_menu_notice(GT5_NOTICE_HUD, video ? "Video saved" : "Recording saved", video ? "视频已保存" : "录像已保存", 6000);
 }
+#endif
 void core_rec_failed_folder()
 {
     fprintf(stderr, "[rec] the recording could not start: its folder can't be made\n");
-    gt5_menu_notice(GT5_NOTICE_HUD, "Recording failed: can't write to its folder", "录像失败：无法写入文件夹", 4000);
+    gt5_menu_notice(GT5_NOTICE_HUD, "Recording failed", "录像失败", 4000);
 }
 
-bool core_build_frame()
+static volatile LONG s_keep = -1;
+bool core_keep()
+{
+    if (s_keep < 0) { const char* e = getenv("GT5_OVERLAY_KEEP"); s_keep = !(e && *e == '0'); }
+    return s_keep != 0;
+}
+
+void core_box(unsigned w, unsigned h, int box[4])
+{
+    const ImDrawData* const dd = ImGui::GetDrawData();
+    box[0] = box[1] = 0; box[2] = (int)w; box[3] = (int)h;
+    if (!dd || dd->TotalVtxCount > 4000) return;             // the menu itself: all of it, and not worth the walk
+    float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+    for (const ImDrawList* const l : dd->CmdLists)
+        for (const ImDrawVert& v : l->VtxBuffer) {
+            if (v.pos.x < x0) x0 = v.pos.x;
+            if (v.pos.x > x1) x1 = v.pos.x;
+            if (v.pos.y < y0) y0 = v.pos.y;
+            if (v.pos.y > y1) y1 = v.pos.y;
+        }
+    if (!(x1 >= x0 && y1 >= y0)) { box[2] = box[3] = 0; return; }
+    // Whole steps of 32, so it stays where it is while the digits change.
+    const float sx = dd->FramebufferScale.x / 32.0f, sy = dd->FramebufferScale.y / 32.0f, most = 1000.0f;
+    const auto at = [&](float v, float up) { return (int)floorf(v < 0.0f ? 0.0f : v > most ? most : v) * 32 + (int)up; };
+    box[0] = at((x0 - dd->DisplayPos.x - 1.0f) * sx, 0.0f); box[1] = at((y0 - dd->DisplayPos.y - 1.0f) * sy, 0.0f);
+    box[2] = at((x1 - dd->DisplayPos.x + 1.0f) * sx, 32.0f); box[3] = at((y1 - dd->DisplayPos.y + 1.0f) * sy, 32.0f);
+    if (box[2] > (int)w) box[2] = (int)w;
+    if (box[3] > (int)h) box[3] = (int)h;
+    if (box[0] >= box[2] || box[1] >= box[3]) box[0] = box[1] = box[2] = box[3] = 0;
+}
+
+int core_build_frame(bool held)
 {
     // [win] The picture is still coming (gt5_menu_ask_quit). Each renderer calls this only when it has
     // something to draw the menu into (D3D12: its overlay texture; Vulkan: its overlay image).
     s.last_frame_tick = GetTickCount64();
-    // [shot] The test switch's one picture, and a wish no renderer took: this one has no screenshot (Vulkan).
+    // [shot] The test switch's one picture, and a wish no renderer took: no picture went to the window meanwhile.
     if (!s.shot_test_at) {
         const char* t = getenv("GT5_SHOT_TEST_MS");
         s.shot_test_at = t && atoi(t) > 0 ? s.last_frame_tick + (ULONGLONG)atoi(t) : ~0ULL;
@@ -1412,20 +1820,23 @@ bool core_build_frame()
     }
     if (s.shot_want && s.last_frame_tick - s.shot_tick > 1500) {
         InterlockedExchange(&s.shot_want, 0);
-        gt5_menu_notice(GT5_NOTICE_HUD, "Screenshots need DirectX 12", "截图需要 DirectX 12", 4000);
-        fprintf(stderr, "[shot] no screenshot: this renderer takes none (Vulkan)\n");
+        fprintf(stderr, "[shot] no screenshot: no picture went to the window\n");
     }
-    // [rec] A switch no renderer took: this one has no recorder (Vulkan). And the time limit, when there is one: a
+    // [rec] A switch no renderer took: Linux has no recorder, or Vulkan's driver doesn't let the window's pictures be copied. And the time limit, when there is one: a
     // recording that runs past GT5_REC_MAX_MIN stops by itself (its next picture takes the stop up).
     if (s.rec_want && !s.rec_on && s.last_frame_tick - s.rec_tick > 1500) {
         InterlockedExchange(&s.rec_want, 0);
-        gt5_menu_notice(GT5_NOTICE_HUD, "Video needs DirectX 12", "录像需要 DirectX 12", 4000);
-        fprintf(stderr, "[rec] no video: this renderer takes none (Vulkan)\n");
+#ifdef GT5_MENU_IS_SDL
+        gt5_menu_notice(GT5_NOTICE_HUD, "Video: Windows only", "录像：仅限 Windows", 4000);
+#else
+        gt5_menu_notice(GT5_NOTICE_HUD, "Video: not with this graphics driver", "录像：此显卡驱动不支持", 4000);
+#endif
+        fprintf(stderr, "[rec] no video: the window's pictures can't be had here\n");
     }
     if (s.rec_on && s.rec_max_min > 0 && s.rec_start_tick &&
         GetTickCount64() - s.rec_start_tick > (ULONGLONG)s.rec_max_min * 60000ull)
         rec_toggle(true);
-    return build_frame();
+    return build_frame(held);
 }
 
 void core_set_size(unsigned w, unsigned h)
@@ -1445,7 +1856,7 @@ void core_shutdown_begin()
 void core_shutdown_end()
 {
     ImGui::DestroyContext();
-    unmap_font(&s.font_main); unmap_font(&s.font_sym); unmap_font(&s.font_cjk); unmap_font(&s.font_kr);
+    unmap_font(&s.font_main); unmap_font(&s.font_strong); unmap_font(&s.font_sym); unmap_font(&s.font_cjk); unmap_font(&s.font_kr);
     s = State();
     ui = Ui();
 }
@@ -1491,7 +1902,7 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
         // closed (not while a key is being chosen for a row, and not when F11 is the menu's own key).
         const bool full_key = (msg == WM_KEYDOWN && wp == VK_F11 && s.menu_vk != VK_F11) ||
                               (msg == WM_SYSKEYDOWN && wp == VK_RETURN && (lp & (1L << 29)));
-        if (full_key && ui.bind != BIND_KEY_ROW && ui.bind != BIND_MENU_KEY && ui.bind != BIND_FREECAM_KEY) {
+        if (full_key && ui.bind != BIND_KEY_ROW) {
             if (!repeat) {
                 static char back[32] = "windowed";      // what to return to: a window, or a maximised one
                 char mode[32];
@@ -1507,6 +1918,9 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             }
             return 1;
         }
+        // GT5_SHOT_MENU=1, for tests: the screenshot key with the menu open, the menu in the picture (gt5_menu_dx12.cpp).
+        static const bool shot_menu = [] { const char* e = getenv("GT5_SHOT_MENU"); return e && atoi(e) > 0; }();
+        if (shot_menu && (ui.open || ui.quit) && msg == WM_KEYDOWN && (int)wp == VK_F8) { shot_ask(); s.swallow_up_vk = (int)wp; return 1; }
         if (!ui.open && !ui.quit) {
             refresh_settings();
             if ((int)wp == s.menu_vk && !repeat) { set_open(true); s.swallow_up_vk = (int)wp; return 1; }
@@ -1570,6 +1984,7 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             return 0;
         }
         ui.keyboard_last = true;
+        ui.pad_last = false;
         if (ui.quit) {                         // [win] the quit question has the keys (Esc is its No)
             if (msg == WM_SYSKEYDOWN && wp == VK_F4) return 0;        // Alt+F4 again: the window's (it quits)
             if ((int)wp == s.menu_vk) return 1;
@@ -1578,13 +1993,13 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             if (k != ImGuiKey_None) io.AddKeyEvent(k, true);
             return 1;
         }
-        if (ui.bind == BIND_KEY_ROW || ui.bind == BIND_MENU_KEY || ui.bind == BIND_FREECAM_KEY || ui.bind == BIND_AUTOPILOT_KEY) {
+        if (ui.bind == BIND_KEY_ROW) {
             // The next key is the one being chosen: it never reaches the menu's own navigation.
             if (!repeat) {
                 s.swallow_up_vk = (int)wp;
                 if (wp == VK_ESCAPE) ui_key_taken(nullptr);
-                // The menu's own key and F11 (full screen) are never a game button's key, nor the free camera's.
-                else if (!((ui.bind == BIND_KEY_ROW || ui.bind == BIND_FREECAM_KEY || ui.bind == BIND_AUTOPILOT_KEY) && ((int)wp == s.menu_vk || wp == VK_F11))) {
+                // The menu's own key and F11 (full screen) are never a game button's key.
+                else if ((int)wp != s.menu_vk && wp != VK_F11) {
                     const char* name = gt5_kb_key_from_vk((int)wp, (long long)lp); if (name) ui_key_taken(name);
                 }
             }
@@ -1674,20 +2089,20 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             return 0;
         }
         io.AddMouseWheelEvent(0.0f, (float)GET_WHEEL_DELTA_WPARAM(wp) / (float)WHEEL_DELTA);
-        ui.keyboard_last = false;
+        ui.keyboard_last = ui.pad_last = false;
         return 1;
     case WM_SETCURSOR:
         // The arrow over the picture while the menu is open, whatever hid it for the game.
-        if ((ui.open || ui.quit) && LOWORD(lp) == HTCLIENT) { SetCursor(LoadCursorW(nullptr, (LPCWSTR)IDC_ARROW)); if (result) *result = TRUE; return 1; }
+        if ((ui.open || ui.quit) && LOWORD(lp) == HTCLIENT) { cursor_set(true); if (result) *result = TRUE; return 1; }
         // [freecam] no cursor over the picture while the mouse looks
-        if (!ui.open && !ui.quit && LOWORD(lp) == HTCLIENT && gt5_freecam_on() && fc_in_front()) { SetCursor(nullptr); if (result) *result = TRUE; return 1; }
+        if (!ui.open && !ui.quit && LOWORD(lp) == HTCLIENT && gt5_freecam_on() && fc_in_front()) { cursor_set(false); if (result) *result = TRUE; return 1; }
         // [curhide] #185: none either once it has stood still for GT5_CURSOR_HIDE seconds (cursor_frame sends the
         // message that says so); a move brings it back at once, a click alone doesn't.
         if (!ui.open && !ui.quit && LOWORD(lp) == HTCLIENT && s.cursor_idle_ms) {
             POINT pt;
             const ULONGLONG now = GetTickCount64();
-            if (GetCursorPos(&pt) && (!s.cur_have || pt.x != s.cur_pt.x || pt.y != s.cur_pt.y)) { s.cur_pt = pt; s.cur_move_ms = now; s.cur_have = true; }
-            if (s.cur_have && now - s.cur_move_ms >= s.cursor_idle_ms) { SetCursor(nullptr); if (result) *result = TRUE; return 1; }
+            if (GetCursorPos(&pt) && (!s.cur_have || pt.x != s.cur_pt.x || pt.y != s.cur_pt.y)) { s.cur_pt = pt; s.cur_move_ms = now; s.cur_have = true; InterlockedExchange(&s.cur_moved, 1); }
+            if (s.cur_have && now - s.cur_move_ms >= s.cursor_idle_ms) { cursor_set(false); if (result) *result = TRUE; return 1; }
         }
         return 0;
     case WM_KILLFOCUS:
@@ -1787,21 +2202,10 @@ extern "C" void gt5_menu_set_stats(const gt5_menu_stats* st)
     ReleaseSRWLockExclusive(&s.stats_lock);
 }
 
+extern "C" void gt5_menu_test_keep(int on) { s_keep = on; }
 extern "C" void gt5_menu_test_goto(int page, int sub)
 {
-    if (page >= 0 && page < GT5_MENU_PAGES) ui.page = page;
-    ui.sub = sub;
-    ui.bind = BIND_NONE;
-    ui.in_content = true;
-    ui.focus_content = true;
-    ui.focus_nav = false;
-    if (sub == SUB_KEYS) { char b[1200]; gt5_setting_stored("PS3_KEYS", b, sizeof b); gt5_kb_parse(b, &ui.keys); }
-    if (sub == SUB_WHEEL) {
-        char b[600], p[200];
-        gt5_setting_stored("PS3_WHEEL_BUTTONS", b, sizeof b);
-        gt5_setting_stored("PS3_WHEEL_PEDALS", p, sizeof p);
-        gt5_wheel_parse(b, p, &ui.wheel);
-    }
+    if (page >= 0 && page < GT5_MENU_PAGES) ui_goto(page, sub);
 }
 extern "C" int gt5_menu_test_bind_row(int row)
 {
@@ -1810,14 +2214,12 @@ extern "C" int gt5_menu_test_bind_row(int row)
     return 0;
 }
 extern "C" int gt5_menu_test_page(void) { return ui.page; }
-extern "C" int gt5_menu_test_focus(const char* key)
+extern "C" int gt5_menu_test_focus(const char* id)
 {
-    const gt5_setting_def* d = gt5_settings_find(key);
-    if (!d || d->page < 0) return 0;
-    ui.page = page_of(d);
-    ui.sub = SUB_NONE;
-    ui.in_content = true;
-    snprintf(ui.focus_key, sizeof ui.focus_key, "%s", d->key);
+    const ListRow* const r = row_by_id(id);
+    if (!r) return 0;
+    ui_goto(r->place, SUB_NONE);
+    snprintf(ui.focus_key, sizeof ui.focus_key, "%s", id);
     return 1;
 }
 extern "C" int gt5_menu_test_info_get(gt5_menu_test_info* out)
@@ -1825,17 +2227,15 @@ extern "C" int gt5_menu_test_info_get(gt5_menu_test_info* out)
     if (!out || !s.inited || !s.have_frame) return 0;
     memset(out, 0, sizeof *out);
     out->client_w = s.client_w; out->client_h = s.client_h; out->dpi = (int)s.dpi;
-    out->text_px = s.applied_scale;
-    out->cap_px = ui.tv.cap_px;
-    out->small_px = ui.tv.small_px;
-    out->density = ui.tv.density;
+    const float across = (float)s.client_w * 9.0f / 16.0f;
+    out->text_px = 27.0f * (across < (float)s.client_h ? across : (float)s.client_h) / 1080.0f * ui.size;
+    out->density = ImGui::GetIO().DisplayFramebufferScale.y;
     memcpy(out->panel, ui.tv.panel, sizeof out->panel);
     memcpy(out->page, ui.tv.page, sizeof out->page);
     memcpy(out->focus, ui.tv.focus, sizeof out->focus);
-    memcpy(out->nav, ui.tv.nav, sizeof out->nav);   // the runtime's pages; the Camera page is the menu's own, after them
-    out->stacked = ui.tv.stacked ? 1 : 0;
-    out->help_cut = ui.tv.help_cut ? 1 : 0;
-    out->help_inline = ui.tv.help_inline ? 1 : 0;
+    memcpy(out->nav, ui.tv.nav, sizeof out->nav);
+    out->cuts = ui.tv.cuts;
+    snprintf(out->cut_text, sizeof out->cut_text, "%s", ui.tv.cut_text);
     snprintf(out->focus_key, sizeof out->focus_key, "%s", ui.tv.focus_key);
     return 1;
 }

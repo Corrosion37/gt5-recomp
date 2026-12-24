@@ -3,11 +3,7 @@
 //   - the port's own pieces (pedals, lap time difference, radar, sector times, fuel per lap) where the layout puts them,
 //     at its size and opacity, or left out (port_place, PortFade);
 //   - sector times and fuel per lap (ui_build_laps), worked out from gt5_telemetry.cpp's lap distance, lap times and fuel;
-//   - the Game page's two rows (the theme, "your own places") and the "Race display" screen (SUB_HUD): a small panel at
-//     one side, an outline over the picture for every piece, the picked one in red. Pick a piece (the list, L1/R1, or
-//     a click on its outline), move it (the Move button then the arrows or the d-pad, the right stick, or dragging it
-//     with the mouse), size it (the row, or the mouse wheel over it), fade it, hide it, put it back; pick a theme or
-//     save what is on screen as a theme of your own (GT5\hud\My theme N.txt).
+//   - "Move HUD parts" (SUB_HUD): an outline over the picture for every piece, the picked one in red, and a small list beside it.
 // GT5's own pieces are moved by gt5_hud.cpp when the race display updates; the outlines are where they will be (read off
 // a 16:9 picture, so about): GT5's pause screen, which the menu opens in a race, may hide the display itself meanwhile.
 
@@ -270,69 +266,7 @@ void ui_build_laps(bool sectors, bool fuel)
 
 namespace {
 
-// ---- the theme list ---------------------------------------------------------------------------------------------
-
-// The folder is read again at most every two seconds (the Game page asks every frame).
-int themes_now(bool again = false)
-{
-    static double at = -10.0;
-    static int n = 0;
-    const double t = now_s();
-    if (again || t - at > 2.0) { n = gt5_hudlay_theme_count(); at = t; }
-    return n;
-}
-// The built-in themes' names in the menu's language; a file's is its name.
-const char* theme_label(int i, void*)
-{
-    const char* id = gt5_hudlay_theme_id(i);
-    if (!strcmp(id, "gt5")) return "GT5";
-    if (!strcmp(id, "clean")) return T("Clean", "简洁");
-    if (!strcmp(id, "corner")) return T("Corner meter", "仪表在角落");
-    if (!strcmp(id, "photo")) return T("Photo", "拍照");
-    if (!strcmp(id, "widecentre")) return T("Wide centre", "宽屏居中");
-    return gt5_hudlay_theme_name(i);
-}
-bool theme_ok(int, void*) { return true; }
-
-int theme_box(float width, bool* focused, bool* hovered)
-{
-    const int n = themes_now(), cur = gt5_hudlay_theme_current();
-    char stored[64];
-    gt5_setting_str("GT5_HUD_THEME", stored, sizeof stored);
-    const char* preview = cur >= 0 ? theme_label(cur, nullptr) : stored;   // a file that is gone: its name
-    const int pick = choice_box(preview, n, cur, theme_label, theme_ok, nullptr, focused, hovered, width);
-    if (pick >= 0 && pick != cur) {
-        const char* id = gt5_hudlay_theme_id(pick);
-        gt5_setting_set("GT5_HUD_THEME", !strcmp(id, "gt5") ? "" : id);
-        changed();
-    }
-    return pick;
-}
-
-// The Game page's two rows (setting_row calls them for their keys).
-bool hudlay_theme_row(float width, bool* focused, bool* hovered)
-{
-    theme_box(width, focused, hovered);
-    return true;
-}
-bool hudlay_layout_row(float width, bool* focused, bool* hovered)
-{
-    int own = 0;
-    for (int i = 0; i < gt5_hudlay_count(); i++) own += gt5_hudlay_own(i) ? 1 : 0;
-    char text[96];
-    if (own) snprintf(text, sizeof text, T("Change...   (%d changed)", "更改...   （已改 %d 项）"), own);
-    else snprintf(text, sizeof text, "%s", T("Change...", "更改..."));
-    if (value_button(text, width)) {
-        ui.sub = SUB_HUD;
-        ui.focus_content = true;
-        themes_now(true);
-    }
-    *focused = ImGui::IsItemFocused();
-    *hovered = ImGui::IsItemHovered();
-    return true;
-}
-
-// ---- the Race display screen ------------------------------------------------------------------------------------
+// ---- Move HUD parts -------------------------------------------------------------------------------------------
 
 struct HudEditor {
     int sel = 0;
@@ -342,13 +276,13 @@ struct HudEditor {
     bool dragging = false;
     ImVec2 drag_from;
     int drag_dx = 0, drag_dy = 0;
-    char said[200] = "";
-    double said_until = 0.0;
+    bool left = false;           // the list is at the left
+    ListView view;
 };
 HudEditor g_he;
 
 // The pieces' names in the menu's language (gt5_hud_layout.cpp has them in English, for the logs and the files).
-const char* piece_label(int i, void*)
+const char* piece_label(int i)
 {
     struct N { const char* key; const char* en; const char* zh; };
     static const N k[] = {
@@ -381,7 +315,7 @@ const char* piece_label(int i, void*)
 }
 
 // Can this piece change here? GT5's own: when gt5_hud.cpp found the race display; the port's own: always.
-bool piece_ok(int i, void*)
+bool piece_ok(int i)
 {
     const Gt5HudPieceInfo* in = gt5_hudlay_info(i);
     return in && (in->kind == GT5_HUDP_PORT || ((gt5_hud_found() & 4) && i < 32 && ((gt5_hud_pieces_reach() >> i) & 1)));
@@ -471,16 +405,9 @@ bool piece_box(int i, ImRect* out)
     return true;
 }
 
-void hud_say(const char* text)
-{
-    snprintf(g_he.said, sizeof g_he.said, "%s", text);
-    g_he.said_until = now_s() + 5.0;
-}
-
 void edit_put(int i, Gt5HudEdit e)
 {
     gt5_hudlay_edit(i, &e);
-    changed();
 }
 
 // The outlines over the picture: every piece with a known box, the picked one in red and named.
@@ -492,7 +419,7 @@ void hud_outlines()
         for (int i = 0; i < gt5_hudlay_count(); i++) {
             if ((i == g_he.sel) != (pass == 1)) continue;
             ImRect r;
-            if (!piece_ok(i, nullptr) || !piece_box(i, &r)) continue;
+            if (!piece_ok(i) || !piece_box(i, &r)) continue;
             Gt5HudEdit e;
             gt5_hudlay_get(i, &e);
             const bool sel = i == g_he.sel;
@@ -501,21 +428,22 @@ void hud_outlines()
             dl->AddRect(r.Min, r.Max, col, S(4), sel ? t2 : t1);
             if (!sel && !e.hidden) continue;
             char name[96];
-            snprintf(name, sizeof name, "%s%s", piece_label(i, nullptr), e.hidden ? T(" (hidden)", "（已隐藏）") : "");
-            ImGui::PushFont(nullptr, small_px());
+            snprintf(name, sizeof name, "%s%s", piece_label(i), e.hidden ? T(" (hidden)", "（已隐藏）") : "");
+            ImGui::PushFont(nullptr, M(27));
             const ImVec2 ts = ImGui::CalcTextSize(name);
-            ImVec2 at(r.Min.x, r.Min.y - ts.y - S(6));
-            if (at.y < S(2)) at.y = r.Max.y + S(4);
-            dl->AddRectFilled(ImVec2(at.x - S(4), at.y - S(2)), ImVec2(at.x + ts.x + S(4), at.y + ts.y + S(2)), IM_COL32(8, 10, 14, 200), S(3));
+            const float in = M(12), up = M(6);
+            ImVec2 at(fmaxf(r.Min.x, 0.0f) + in, r.Min.y - ts.y - up * 2.0f);
+            if (at.y < up * 2.0f) at.y = r.Max.y + up * 2.0f;
+            dl->AddRectFilled(ImVec2(at.x - in, at.y - up), ImVec2(at.x + ts.x + in, at.y + ts.y + up), IM_COL32(10, 11, 15, 230), M(6));
             dl->AddText(at, sel ? ImGui::GetColorU32(kText) : IM_COL32(255, 255, 255, 160), name);
             ImGui::PopFont();
         }
 }
 
-// The arrows (after Move), the d-pad (after Move), the right stick (always): the picked piece moves; L2/R2 or Shift faster.
+// The arrows and the d-pad (after Enter on Position), the right stick (always): the picked piece moves; L2/R2 or Shift faster.
 void hud_keys_move(const PadEdges& pad)
 {
-    if (!piece_ok(g_he.sel, nullptr)) return;
+    if (!piece_ok(g_he.sel)) return;
     const ImGuiIO& io = ImGui::GetIO();
     const bool fast = pad.fast || io.KeyShift;
     int tap_x = 0, tap_y = 0;
@@ -524,15 +452,10 @@ void hud_keys_move(const PadEdges& pad)
         struct K { ImGuiKey a, b; int dx, dy; } keys[] = {
             { ImGuiKey_LeftArrow, ImGuiKey_GamepadDpadLeft, -1, 0 }, { ImGuiKey_RightArrow, ImGuiKey_GamepadDpadRight, 1, 0 },
             { ImGuiKey_UpArrow, ImGuiKey_GamepadDpadUp, 0, -1 }, { ImGuiKey_DownArrow, ImGuiKey_GamepadDpadDown, 0, 1 } };
-        bool any_down = false;
         for (const K& k : keys) {
             if (ImGui::IsKeyPressed(k.a, false) || ImGui::IsKeyPressed(k.b, false)) { tap_x += k.dx; tap_y += k.dy; g_he.held_since = now_s(); }
-            if (ImGui::IsKeyDown(k.a) || ImGui::IsKeyDown(k.b)) {
-                any_down = true;
-                if (now_s() - g_he.held_since > 0.3) { vx += (float)k.dx; vy += (float)k.dy; }
-            }
+            if ((ImGui::IsKeyDown(k.a) || ImGui::IsKeyDown(k.b)) && now_s() - g_he.held_since > 0.3) { vx += (float)k.dx; vy += (float)k.dy; }
         }
-        if (any_down || tap_x || tap_y) ImGui::NavMoveRequestCancel();
     }
     vx += pad.rx;
     vy += pad.ry;
@@ -552,7 +475,7 @@ void hud_keys_move(const PadEdges& pad)
 }
 
 // The mouse over the picture (not over the panel): a click picks the piece under it and drags it; the wheel sizes it.
-void hud_mouse()
+void hud_mouse(const ImRect& panel)
 {
     const ImGuiIO& io = ImGui::GetIO();
     if (g_he.dragging) {
@@ -565,14 +488,13 @@ void hud_mouse()
         if (dx != e.dx || dy != e.dy) { e.dx = dx; e.dy = dy; edit_put(g_he.sel, e); }
         return;
     }
-    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_AnyWindow) || ImGui::IsAnyItemActive() || ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup))
-        return;
+    if (ui.keyboard_last || panel.Contains(io.MousePos)) return;
     // the piece under the pointer: the picked one first, else the smallest box
     int under = -1;
     float area = 1e30f;
     for (int i = 0; i < gt5_hudlay_count(); i++) {
         ImRect r;
-        if (!piece_ok(i, nullptr) || !piece_box(i, &r) || !r.Contains(io.MousePos)) continue;
+        if (!piece_ok(i) || !piece_box(i, &r) || !r.Contains(io.MousePos)) continue;
         const float a = r.GetWidth() * r.GetHeight() * (i == g_he.sel ? 0.0f : 1.0f);
         if (a < area) { area = a; under = i; }
     }
@@ -596,179 +518,81 @@ void hud_mouse()
     }
 }
 
-// A label on the left, the widget beside it.
-void edit_label(const char* text, float lw)
-{
-    ImGui::AlignTextToFramePadding();
-    ImGui::TextColored(kText, "%s", text);
-    ImGui::SameLine(lw);
-}
-
-// A number row: a slider, Left/Right step it (L2/R2 or Shift: five steps).
-bool edit_number(const char* id, int* v, int lo, int hi, int step, const char* fmt, float w, const PadEdges& pad)
-{
-    ImGui::PushID(id);
-    ImGui::SetNextItemWidth(w);
-    float f = (float)*v;
-    bool edited = ImGui::SliderFloat("##n", &f, (float)lo, (float)hi, fmt, ImGuiSliderFlags_AlwaysClamp);
-    if (ImGui::IsItemFocused() && !ImGui::IsItemActive()) {
-        const int dir = step_keys();
-        if (dir) { f += (float)(dir * step * (pad.fast || ImGui::GetIO().KeyShift ? 5 : 1)); edited = true; }
-    }
-    ImGui::PopID();
-    if (!edited) return false;
-    int n = (int)floorf(f / (float)step + 0.5f) * step;
-    n = n < lo ? lo : n > hi ? hi : n;
-    if (n == *v) return false;
-    *v = n;
-    return true;
-}
-
-// "My theme 1", "My theme 2", ...: the first name no theme has yet.
-void next_theme_name(char* out, size_t cap)
-{
-    const int n = themes_now(true);
-    for (int k = 1; k < 1000; k++) {
-        snprintf(out, cap, "My theme %d", k);
-        bool taken = false;
-        for (int i = 0; i < n && !taken; i++) taken = !_stricmp(gt5_hudlay_theme_id(i), out);
-        if (!taken) return;
-    }
-}
-
-}  // namespace
-
-// The screen itself (ui_build calls it instead of the panel while ui.sub == SUB_HUD). back: Esc or Circle this frame.
-void hud_edit_screen(const PadEdges& pad, bool back)
+// The screen itself (ui_build draws it in the menu's place while ui.sub == SUB_HUD): a small list at the side away from the picked
+// piece. A piece is picked in its first line, with L1/R1 or by clicking it; it moves with the right stick, with the mouse, or with
+// the arrows after Enter on Position; the mouse wheel over it changes its size.
+void hud_edit_screen(const PadEdges& pad, const Keys& k)
 {
     ImGuiIO& io = ImGui::GetIO();
     const float W = io.DisplaySize.x, H = io.DisplaySize.y;
     const int n = gt5_hudlay_count();
     if (g_he.sel < 0 || g_he.sel >= n) g_he.sel = 0;
-    if (back) {
-        if (g_he.moving) g_he.moving = false;
-        else {
-            ui.sub = SUB_NONE;
-            snprintf(ui.focus_key, sizeof ui.focus_key, "GT5_HUD_LAYOUT");
-            g_he.dragging = false;
-            return;
-        }
-    }
-    // L1 / R1 (Page Up / Down): the piece before or after (ones that can't change here are skipped)
-    int turn = 0;
-    if (!ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup)) {
-        if (ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false) || ImGui::IsKeyPressed(ImGuiKey_PageUp, false)) turn = -1;
-        if (ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false) || ImGui::IsKeyPressed(ImGuiKey_PageDown, false)) turn = 1;
-    }
-    for (int k = 0; turn && k < n; k++) {
-        g_he.sel = (g_he.sel + turn + n) % n;
-        if (piece_ok(g_he.sel, nullptr)) break;
-    }
-    hud_outlines();
-    hud_keys_move(pad);
-    hud_mouse();
+    const auto turn = [&](int dir) { for (int j = 0; j < n; j++) { g_he.sel = (g_he.sel + dir + n) % n; if (piece_ok(g_he.sel)) break; } };
+    if (!piece_ok(g_he.sel)) turn(1);
+    const bool was_moving = g_he.moving;
+    if (was_moving && (k.enter || k.back)) g_he.moving = false;
+    else if (k.back) { ui.sub = SUB_NONE; g_he.dragging = false; return; }
+    if (k.tab) { g_he.moving = false; turn(k.tab); }
 
-    // the panel: on the side away from the picked piece, in the middle of the height
-    const float b = base_px();
-    ImRect sel_box;
-    const bool has_box = piece_box(g_he.sel, &sel_box);
-    const float pw = floorf(fminf(b * 23.0f, W * 0.46f));
-    const bool on_left = has_box && sel_box.GetCenter().x > W * 0.5f;
-    ImGui::SetNextWindowPos(ImVec2(on_left ? S(24) : W - S(24), floorf(H * 0.5f)), ImGuiCond_Always, ImVec2(on_left ? 0.0f : 1.0f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(pw, 0.0f), ImGuiCond_Always);   // as tall as what is in it
-    ImGui::SetNextWindowBgAlpha(0.9f);
-    ImGui::Begin("##hudedit", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
-                                       ImGuiWindowFlags_NoScrollWithMouse);
-    ImGui::PushFont(nullptr, b * 1.18f);
-    ImGui::TextUnformatted(T("Edit HUD", "编辑 HUD"));
-    ImGui::PopFont();
-    ImGui::PushFont(nullptr, small_px());
-    ImGui::PushTextWrapPos(0.0f);
-    if (!(gt5_hud_found() & 4))
-        ImGui::TextColored(kDim, "%s", T("This game version: added pieces only.", "此游戏版本：仅限新增部件。"));
-    else if (!(gt5_hud_found() & 8))
-        ImGui::TextColored(kDim, "%s", T("This game version: GT5's pieces only move.", "此游戏版本：GT5 部件只能移动。"));
-    ImGui::TextColored(kDim, "%s", T("GT5's pieces change when the race resumes.", "GT5 部件在比赛继续后改变。"));
-    ImGui::PopTextWrapPos();
-    ImGui::PopFont();
-    ImGui::Dummy(ImVec2(0, S(4)));
-
-    const float lw = floorf(b * 7.5f), ww = pw - lw - ImGui::GetStyle().WindowPadding.x * 2.0f;
-    bool focused = false, hovered = false;
-    // theme
-    edit_label(T("Theme", "主题"), lw);
-    ImGui::PushID("theme");
-    theme_box(ww, &focused, &hovered);
-    ImGui::PopID();
-    // piece
-    edit_label(T("Piece", "部件"), lw);
-    ImGui::PushID("piece");
-    if (ui.focus_content) { ImGui::SetKeyboardFocusHere(); ui.focus_content = false; }
-    const int pick = choice_box(piece_label(g_he.sel, nullptr), n, g_he.sel, piece_label, piece_ok, nullptr, &focused, &hovered, ww);
-    if (pick >= 0) g_he.sel = pick;
-    ImGui::PopID();
+    enum { L_PIECE, L_PLACE, L_SIZE, L_OPACITY, L_SHOWN, L_RESET, L_RESET_ALL };
     const int i = g_he.sel;
-    const bool can = piece_ok(i, nullptr), sizes = piece_sizes(i);
     Gt5HudEdit e;
     gt5_hudlay_get(i, &e);
-    ImGui::BeginDisabled(!can);
-    // place
-    edit_label(T("Position", "位置"), lw);
-    {
-        char v[96];
-        if (g_he.moving) snprintf(v, sizeof v, "%s", T("Arrows or d-pad. Enter: done", "方向键移动，Enter 完成"));
-        else snprintf(v, sizeof v, T("Move...   (%d, %d)", "移动...   (%d, %d)"), e.dx, e.dy);
-        if (g_he.moving) ImGui::PushStyleColor(ImGuiCol_Button, kAccent);
-        ImGui::PushID("move");
-        if (value_button(v, ww)) g_he.moving = !g_he.moving;
-        ImGui::PopID();
-        if (g_he.moving) ImGui::PopStyleColor();
-        if (g_he.moving && !ImGui::IsItemFocused()) g_he.moving = false;   // the focus went elsewhere (the mouse)
+    std::vector<Line> lines;
+    const auto line = [&](int id, const char* name, const std::string& value, bool arrows, bool opens) {
+        Line l;
+        l.id = id; l.name = name; l.value = value; l.arrows = arrows; l.opens = opens;
+        lines.push_back(l);
+    };
+    char b[64];
+    line(L_PIECE, T("Piece", "部件"), piece_label(i), true, false);
+    snprintf(b, sizeof b, "%d, %d", e.dx, e.dy);
+    line(L_PLACE, T("Position", "位置"), b, false, true);
+    lines.back().waiting = g_he.moving;
+    if (piece_sizes(i)) {
+        snprintf(b, sizeof b, "%d %%", e.size);
+        line(L_SIZE, T("Size", "大小"), b, true, false);
+        snprintf(b, sizeof b, "%d %%", e.opacity);
+        line(L_OPACITY, T("Opacity", "不透明度"), b, true, false);
+        line(L_SHOWN, T("Shown", "显示"), e.hidden ? T("Off", "关") : T("On", "开"), true, false);
     }
-    ImGui::BeginDisabled(!sizes);
-    edit_label(T("Size", "大小"), lw);
-    if (edit_number("size", &e.size, 25, 300, 5, "%.0f %%", ww, pad)) edit_put(i, e);
-    edit_label(T("Opacity", "不透明度"), lw);
-    if (edit_number("opacity", &e.opacity, 0, 100, 5, "%.0f %%", ww, pad)) edit_put(i, e);
-    edit_label(T("Shown", "显示"), lw);
-    {
-        bool shown = !e.hidden;
-        ImGui::PushID("shown");
-        if (toggle(&shown, &focused, &hovered)) { e.hidden = shown ? 0 : 1; edit_put(i, e); }
-        ImGui::PopID();
+    line(L_RESET, T("Reset", "重置"), "", false, true);
+    line(L_RESET_ALL, T("Reset all", "全部重置"), "", false, true);
+
+    ImRect sel_box;
+    const bool on_left = !piece_box(i, &sel_box) || sel_box.GetCenter().x > W * 0.5f;
+    if (!g_he.dragging) g_he.left = on_left;
+    g_he.view.row = M(64);
+    const float w = floorf(fminf(M(820), W * 0.6f)), h = floorf(M(24) + M(64) * (float)lines.size() + M(84)), m = M(32);
+    const float x0 = floorf(g_he.left ? m : W - m - w), y0 = floorf((H - h) * 0.5f);
+    const ImRect panel(ImVec2(x0, y0), ImVec2(x0 + w, y0 + h));
+    hud_outlines();
+    hud_keys_move(pad);
+    hud_mouse(panel);
+
+    ImDrawList* const dl = sheet("##hudedit", panel);
+    dl->AddRectFilled(panel.Min, panel.Max, kPanel, M(8));
+    rect_out(ui.tv.panel, panel.Min, panel.Max);
+    const ImRect box(ImVec2(x0, y0 + M(24)), ImVec2(x0 + w, y0 + h - M(84)));
+    rect_out(ui.tv.page, box.Min, box.Max);
+    const Press p = lead(dl, box, lines, &g_he.view, k, was_moving || g_he.dragging);
+    if (p.line >= 0) {
+        const int id = lines[(size_t)p.line].id, by = p.dir * (pad.fast || io.KeyShift || k.held > 1.6f ? 20 : 5);
+        gt5_hudlay_get(i, &e);
+        if (id == L_PIECE && p.dir) turn(p.dir);
+        else if (id == L_PLACE && p.enter) g_he.moving = true;
+        else if (id == L_SIZE && p.dir) { e.size = (int)clampf((float)(e.size + by), 25.0f, 300.0f); edit_put(i, e); }
+        else if (id == L_OPACITY && p.dir) { e.opacity = (int)clampf((float)(e.opacity + by), 0.0f, 100.0f); edit_put(i, e); }
+        else if (id == L_SHOWN && p.dir) { e.hidden = !e.hidden; edit_put(i, e); }
+        else if (id == L_RESET && p.enter) gt5_hudlay_reset(i);
+        else if (id == L_RESET_ALL && p.enter) gt5_hudlay_reset(-1);
     }
-    ImGui::EndDisabled();
-    ImGui::EndDisabled();
-    ImGui::Dummy(ImVec2(0, S(4)));
-    // put back, save
-    const float bw = floorf((pw - ImGui::GetStyle().WindowPadding.x * 2.0f - S(8)) * 0.5f);
-    ImGui::PushID("back1");
-    if (value_button(T("Reset piece", "重置部件"), bw, nullptr, true)) { gt5_hudlay_reset(i); changed(); }
-    ImGui::PopID();
-    ImGui::SameLine(0.0f, S(8));
-    ImGui::PushID("backall");
-    if (value_button(T("Reset all", "全部重置"), bw, nullptr, true)) { gt5_hudlay_reset(-1); changed(); hud_say(T("Positions reset.", "位置已重置。")); }
-    ImGui::PopID();
-    ImGui::PushID("save");
-    const bool save = value_button(T("Save as theme", "另存为主题"), pw - ImGui::GetStyle().WindowPadding.x * 2.0f, nullptr, true);
-    ImGui::PopID();
-    if (save) {
-        char name[48], line[200];
-        next_theme_name(name, sizeof name);
-        const char* why = gt5_hudlay_save_theme(name);
-        themes_now(true);
-        changed();
-        if (why) snprintf(line, sizeof line, "%s: %s", T("Not saved", "未保存"), why);
-        else snprintf(line, sizeof line, T("Saved: GT5\\hud\\%s.txt", "已保存：GT5\\hud\\%s.txt"), name);
-        hud_say(line);
-    }
-    // what happened, and the keys
-    ImGui::PushFont(nullptr, small_px());
-    ImGui::PushTextWrapPos(0.0f);
-    if (g_he.said[0] && now_s() < g_he.said_until) ImGui::TextColored(kLive, "%s", g_he.said);
-    ImGui::TextColored(kDim, "%s", T("L1/R1: next. Right stick: move. Mouse: drag, wheel resizes. Esc: back.",
-                                     "L1/R1：下一个。右摇杆：移动。鼠标：拖动，滚轮缩放。Esc：返回。"));
-    ImGui::PopTextWrapPos();
-    ImGui::PopFont();
+    const Hint hint[] = { { CAP_TAB_L, CAP_TAB_R, T("Piece", "部件") }, { CAP_STICK, CAP_NONE, T("Move", "移动") },
+                          { CAP_BACK, CAP_NONE, g_he.moving ? T("Done", "完成") : T("Back", "返回") } };
+    const Cap c = hints_draw(dl, hint, 3, x0 + M(kLeft), x0 + w - M(24), y0 + h - M(46));
+    if (c == CAP_TAB_L || c == CAP_TAB_R) turn(c == CAP_TAB_R ? 1 : -1);
+    if (c == CAP_BACK) { if (g_he.moving) g_he.moving = false; else ui.sub = SUB_NONE; }
     ImGui::End();
 }
+
+}  // namespace

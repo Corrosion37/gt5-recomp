@@ -37,14 +37,13 @@ each release says what it changed in the [changelog](../CHANGELOG.md). What work
    in online rooms.
 9. **Help in your language**: translations checked by people who speak them, and Traditional Chinese and Japanese.
 10. **Tools for content**, made by players: HD texture packs, liveries, cockpits for standard cars. The tools exist
-    since v0.1.248 and are untried; nobody has made a pack to share yet.
+    and are untried; nobody has made a pack to share yet.
 
 <a id="one-point-oh"></a>
 
 ## v1.0.0, and what it doesn't reach yet
 
-Until v0.1.272 this page listed five conditions for a 1.0. v1.0.0 came before all of them were met, because it is the
-largest change so far: the game's own code, its helper programs and the drawing were reworked. Where the five stand:
+v1.0.0 came before all five conditions for a 1.0 were met. Where they stand:
 
 | Condition | Today |
 |---|---|
@@ -70,8 +69,9 @@ These come up often. They are not being worked on, and here is why:
   parties take their place.
 - **Ray tracing or new lighting.** The port draws what the game draws; it adds upscaling, anti-aliasing and
   picture options, not a new renderer.
-- **Save states** (stop in the middle of an endurance race and carry on later). The autopilot can drive for you
-  instead.
+- **Save states** (stop in the middle of a race and carry on later). Endurance races can be made shorter (All settings >
+  Race > **Endurance length**), the autopilot can drive for you, and the game's updates from 2.00 on can
+  [save an endurance race in the pits](FAQ.md#endurance-save).
 - **A ready-made download.** A built game contains Sony's code, so it is never shared ([why](FAQ.md#download)).
 - **The Spec 2.0 opening movie on every version**: it is not on the disc.
 - **Builds for other systems** (macOS, Android, consoles): none exists for players.

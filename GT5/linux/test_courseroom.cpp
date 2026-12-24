@@ -4,6 +4,7 @@
 // there), or where there is room beside it; with no memory it gets no pieces, and a good answer is left as it is. And in front of all
 // that: a renderer gets no course as long as one of its three places still holds the track before.
 // Build: clang++ -std=c++17 -I../src -I<ps3recomp>/runtime/ppu test_courseroom.cpp ../src/gt5_courseroom.cpp. Exit 0 = all right.
+#include <atomic>
 #include <chrono>
 #include <stdint.h>
 #include <stdio.h>
@@ -23,6 +24,8 @@ static int s_calls;
 extern "C" uint64_t ppu_guest_call(uint32_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) { s_calls++; return 1; }
 
 // What there is of the game's memory: anything else asked for here would be a read the game's process does not survive.
+static std::atomic<int> s_gfx_short{0};
+extern "C" int gt5_raceroom_gfx_short(void) { return s_gfx_short; }          // gt5_raceroom.cpp: too little graphics memory beside the old track
 extern "C" uint32_t gcm_io_offset_to_ea(uint32_t io) { return io < 0x06000000u ? io + 0x60000000u : 0u; }
 
 namespace {
@@ -170,6 +173,13 @@ int main()
     memory(M, lo, hi, {{0x100000u, true}, {small + 0x10u, true}, {0, false}});
     pieces(at2, small, at2, small, "a smaller one");
     check(build(course) < 0.02, "room beside the old one: no wait");
+    s_gfx_short = 1;
+    {
+        std::thread t([] { std::this_thread::sleep_for(std::chrono::milliseconds(300)); s_gfx_short = 0; });
+        const double s = build(course);
+        t.join();
+        check(s > 0.25 && s < 0.6, "room in main memory, none in graphics memory: waits until there is");
+    }
 
     wr(kCourse, 0x60000300u); for (uint32_t k = 0; k < 0x90u; k += 4u) wr(0x60000300u + k, 0x60000400u);
     renderer();

@@ -29,7 +29,7 @@ __attribute__((noinline)) int ns_mode_init(void)
     if (m < 0 || m > 2) m = 1;
     if (!__atomic_exchange_n(&said, 1, __ATOMIC_ACQ_REL)) {
         fprintf(stderr, "[native-snd] GT5_NATIVE_SND=%d (%s)\n", m,
-                m == 1 ? "native reverb and EQ loops" : m == 2 ? "run both and compare, keep the lifted result" : "lifted only");
+                m == 1 ? "native reverb, EQ and echo loops" : m == 2 ? "run both and compare, keep the lifted result" : "lifted only");
         fflush(stderr);
     }
     g_native_snd = m;

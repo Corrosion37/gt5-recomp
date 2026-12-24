@@ -2,13 +2,11 @@
 //
 // The copy is one CopyTextureRegion of the back buffer into a read-back buffer made for this picture, on the
 // list the menu's file sends anyway. Everything slow happens on a thread of its own: it waits for the GPU,
-// reads the buffer, and has Windows' own picture codecs (WIC) write the PNG. The game's frame pays for the
-// copy only.
+// reads the buffer, and writes the file (gt5_shot_file.cpp). The game's frame pays for the copy only.
 #include "gt5_shot_dx12.h"
-#include "gt5_photo.h"   // [photo] the framed copy
+#include "gt5_shot_file.h"
 
 #include <windows.h>
-#include <wincodec.h>
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
@@ -17,9 +15,6 @@
 #include <string>
 #include <thread>
 #include <vector>
-
-#pragma comment(lib, "windowscodecs.lib")
-#pragma comment(lib, "ole32.lib")
 
 namespace gt5shot {
 
@@ -44,71 +39,6 @@ void trans(ID3D12GraphicsCommandList* l, ID3D12Resource* r, D3D12_RESOURCE_STATE
     b.Transition.StateBefore = from;
     b.Transition.StateAfter = to;
     l->ResourceBarrier(1, &b);
-}
-
-// <folder>\GT5_2026-12-04_18-30-05.png, then ..._2.png and so on: nothing is overwritten.
-bool free_name(const std::filesystem::path& folder, std::filesystem::path* out)
-{
-    std::error_code ec;
-    std::filesystem::create_directories(folder, ec);
-    if (!std::filesystem::is_directory(folder, ec)) return false;
-    SYSTEMTIME t;
-    GetLocalTime(&t);
-    for (int n = 1; n < 1000; n++) {
-        wchar_t name[80];
-        if (n == 1)
-            swprintf(name, 80, L"GT5_%04u-%02u-%02u_%02u-%02u-%02u.png", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
-        else
-            swprintf(name, 80, L"GT5_%04u-%02u-%02u_%02u-%02u-%02u_%d.png", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, n);
-        const auto p = folder / name;
-        if (!std::filesystem::exists(p, ec)) { *out = p; return true; }
-    }
-    return false;
-}
-
-// Rows of blue, green, red bytes (no alpha: what the back buffer has there means nothing) as a PNG.
-bool write_png(const std::filesystem::path& file, const uint8_t* bgr, unsigned w, unsigned h)
-{
-    const HRESULT co = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-    IWICImagingFactory* fac = nullptr;
-    IWICStream* stream = nullptr;
-    IWICBitmapEncoder* enc = nullptr;
-    IWICBitmapFrameEncode* frame = nullptr;
-    IPropertyBag2* props = nullptr;
-    WICPixelFormatGUID fmt = GUID_WICPixelFormat24bppBGR;
-    bool ok = SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&fac))) &&
-              SUCCEEDED(fac->CreateStream(&stream)) &&
-              SUCCEEDED(stream->InitializeFromFilename(file.c_str(), GENERIC_WRITE)) &&
-              SUCCEEDED(fac->CreateEncoder(GUID_ContainerFormatPng, nullptr, &enc)) &&
-              SUCCEEDED(enc->Initialize(stream, WICBitmapEncoderNoCache)) &&
-              SUCCEEDED(enc->CreateNewFrame(&frame, &props)) &&
-              SUCCEEDED(frame->Initialize(props)) &&
-              SUCCEEDED(frame->SetSize(w, h)) &&
-              SUCCEEDED(frame->SetPixelFormat(&fmt)) &&
-              IsEqualGUID(fmt, GUID_WICPixelFormat24bppBGR) &&
-              SUCCEEDED(frame->WritePixels(h, w * 3, w * 3 * h, const_cast<BYTE*>(bgr))) &&
-              SUCCEEDED(frame->Commit()) &&
-              SUCCEEDED(enc->Commit());
-    if (props) props->Release();
-    if (frame) frame->Release();
-    if (enc) enc->Release();
-    if (stream) stream->Release();
-    if (fac) fac->Release();
-    if (SUCCEEDED(co)) CoUninitialize();
-    if (!ok) {
-        std::error_code ec;
-        std::filesystem::remove(file, ec);   // no half-written picture
-    }
-    return ok;
-}
-
-std::string utf8(const std::wstring& w)
-{
-    if (w.empty()) return std::string();
-    const int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), nullptr, 0, nullptr, nullptr);
-    std::string out((size_t)(n > 0 ? n : 0), '\0');
-    if (n > 0) WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), out.data(), n, nullptr, nullptr);
-    return out;
 }
 
 void run(ID3D12Resource* buf, D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp, UINT64 total, bool bgra, ID3D12Fence* fence,
@@ -140,15 +70,7 @@ void run(ID3D12Resource* buf, D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp, UINT64 tota
     buf->Release();
     if (fence) fence->Release();
 
-    std::filesystem::path file;
-    ok = ok && free_name(std::filesystem::path(folder), &file) && write_png(file, bgr.data(), w, h);
-    if (ok) fprintf(stderr, "[shot] %s (%ux%u)\n", utf8(file.wstring()).c_str(), w, h);
-    if (ok) gt5m::photo_shot_framed(file, bgr.data(), w, h);   // [photo] a crop, border or caption chosen: a copy with it
-    else fprintf(stderr, "[shot] the picture could not be written to %s\n", utf8(folder).c_str());
-    if (done) {
-        const std::string name = ok ? utf8(file.filename().wstring()) : std::string();
-        done(ok ? name.c_str() : nullptr);
-    }
+    finish(ok ? bgr.data() : nullptr, w, h, std::filesystem::path(folder), done);
     s.busy.store(false);
 }
 

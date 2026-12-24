@@ -76,7 +76,7 @@ bauen nur neu, was sich geändert hat: oft ein paar Minuten.
    Wenn Windows vor einer heruntergeladenen Datei warnt, wähle **Weitere Informationen** und dann
    **Trotzdem ausführen**.
 2. Wähle dein Spiel (den Ordner deines Dumps mit `PS3_GAME` darin, oder eine `.iso`) und einen Zielordner, lies die
-   Lizenzzeile neben **Install** und klicke auf **Install**.
+   Lizenzzeile über **Install** und klicke auf **Install**.
 3. Wenn es fertig ist, doppelklicke auf dem Desktop auf **Gran Turismo 5 (PC)** und klicke auf **Spielen**.
 
 Dieses Repository und [RecompLauncher](https://recomplauncher.com/game/gt5-recomp) sind die einzigen offiziellen
@@ -127,5 +127,5 @@ wählst. Es installiert nichts in Windows und verlangt keine Administratorrechte
 - Zuerst: [Fragen und Antworten](FAQ.md) und die [bekannten Probleme](../STATUS.md#known-problems).
 - Fragen: der [Workshop-Discord](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
 - Ein Problem melden: das [Formular](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
-  mit der `.zip` aus Launcher > **Hilfe** > **Logs für Bericht speichern** (dein Benutzername und deine Ordner
+  mit der `.zip` aus Launcher > **?** > **Bericht speichern** (dein Benutzername und deine Ordner
   werden daraus entfernt).

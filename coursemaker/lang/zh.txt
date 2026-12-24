@@ -361,3 +361,5 @@ wx.0	未指定
 wx.1	晴天
 wx.2	雨天
 wx.3	雪天
+unit.km	km
+unit.m	m

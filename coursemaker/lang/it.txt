@@ -361,3 +361,5 @@ wx.0	Non specificato
 wx.1	Soleggiato
 wx.2	Bagnato
 wx.3	Neve
+unit.km	km
+unit.m	m

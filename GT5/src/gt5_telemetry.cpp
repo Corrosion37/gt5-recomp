@@ -86,6 +86,7 @@ typedef int tm_socket;
 #endif
 
 #include "ppu_context.h"
+#include "gt5_passcard.h"   // [passcard]
 #include "gt5_telemetry.h"
 #include "gt5_gt7.h"   // [gt7]
 #ifndef _WIN32
@@ -121,8 +122,12 @@ extern "C" int gt5_autopilot_state(void);
 extern "C" int gt5_discord_wanted(void);
 // gt5_music.cpp: 1 when your own music has a folder for the race finish, which wants the lap record's finished flag.
 extern "C" int gt5_music_wanted(void);
+extern "C" void wheel_host_car_speed(float metres_a_second);          // [guard] libs/hardware/wheel.h
+extern "C" int  wheel_host_car_wanted(void);
+extern "C" void (*volatile g_wheel_car_asked)(void);
 // gt5_spotter.cpp: 1 while the spotter is on, which wants the radar's data; its start (after the radar was looked for). [spotter]
 extern "C" int gt5_spotter_wanted(void);
+extern "C" void gt5_passcard_start(void);   // [passcard] gt5_passcard.cpp: its start, after the race's order was looked for
 extern "C" void gt5_spotter_start(void);
 // gt5_ticks.cpp: keep the Organizer's per-vblank update wrapped (it then calls gt5_telemetry_org_seen). [radar-org]
 extern "C" void gt5_ticks_wrap_for_telemetry(void);
@@ -389,6 +394,7 @@ std::atomic<bool> s_trig_want{false};   // [dstrig] PAD_DS_TRIGGERS is on: the w
 std::atomic<bool> s_hap_want{false};    // [dshaptics] PAD_DS_HAPTICS is on: every update of the car goes to cellPad.c
 std::atomic<bool> s_wheels_want{false}; // [wheels] the DiRT output is on: the wheels' speeds go in its packet
 const float kSlipPulse = 0.11f;         // [dstrig] from here on a trigger pulses (read_wheels)
+std::atomic<bool> s_wheel_asked{false}; // [guard] the wheel's side wants to know whether the car stands, or no longer
 std::atomic<bool> s_want{false};    // something asks for the data (an output or one of the menu's displays)
 std::atomic<uint32_t> s_lr_now{0};  // [finish5] the player's lap record as last found by read_race (0 = none)
 std::atomic<bool> s_lapf_want{false};   // [lapfile] GT5_LAP_POST is on (and the race data can be read)
@@ -1194,6 +1200,47 @@ void radar_take(uint32_t vehicle, double now, float speed)
 }
 // ---- [/radar] ---------------------------------------------------------------------------------------------------
 
+// ---- [passcard] the race's order, cars and distances for the card of an overtaken car (gt5_passcard.cpp) ----------------------------
+
+// A race car's number in the car database: its own parameter (+8), whose data has it at +0x88. 0: not one.
+uint64_t car_number(uint32_t car)
+{
+    if (!plausible(car) || !in_image(rd32(car))) return 0;
+    const uint32_t d = rd32(car + 8);
+    if (!plausible(d)) return 0;
+    const uint64_t v = (uint64_t)rd32(d + 0x88) << 32 | rd32(d + 0x8C);
+    return v == ~0ull ? 0 : v;
+}
+
+// Under s_mx, after a good update of the player's car in which read_race found the order (GT5T_POSITION).
+void pass_take(uint32_t vehicle, double now, const Gt5CarState& st)
+{
+    const uint32_t r = rd32(s_org.load(std::memory_order_relaxed) + kOrgRace);
+    const int n = st.cars;
+    if (!plausible(r) || n < 2 || n > 64 || st.finished || only_ghosts(r, n)) return;
+    const uint32_t arr = rd32(r + s_arr);
+    uint32_t list = r + s_L->order.disp;                       // as read_race
+    if (s_L->order_flag && rd32(r + s_L->order_flag)) list = r + s_L->order_alt;
+    int order[64];
+    float away[64];
+    uint64_t car[64];
+    Pose me, o;
+    const uint32_t pp = s_radar_ok ? radar_phys(vehicle) : 0;
+    const bool here = pp && radar_pose(pp, &me);
+    for (int i = 0; i < n; i++) {
+        order[i] = rd16(list + 2 * (uint32_t)i);
+        const uint32_t c = rd32(arr + (uint32_t)i * s_stride + kEntryVehicle);
+        car[i] = car_number(c);
+        const uint32_t p = here && car[i] ? radar_phys(c) : 0;
+        away[i] = -1.0f;
+        if (p && radar_pose(p, &o)) {
+            const float x = o.pos[0] - me.pos[0], y = o.pos[1] - me.pos[1], z = o.pos[2] - me.pos[2];
+            away[i] = sqrtf(x * x + y * y + z * z);
+        }
+    }
+    gt5_passcard_update(now, order, n, st.entry_index, away, car);
+}
+
 void snapshot(uint32_t driver)
 {
     if (rd32(driver) != s_vp_driver) return;   // another class reaching this getter
@@ -1210,6 +1257,7 @@ void snapshot(uint32_t driver)
         return;
     }
     read_race(vehicle, &st);
+    if (wheel_host_car_wanted()) wheel_host_car_speed(st.speed_ms);
     const bool trig = s_trig_want.load(std::memory_order_relaxed);
     const bool hap = s_hap_want.load(std::memory_order_relaxed);
     if (trig || hap || s_wheels_want.load(std::memory_order_relaxed)) {   // [dstrig] [wheels] [dshaptics]
@@ -1238,6 +1286,7 @@ void snapshot(uint32_t driver)
     s_have_pub = true;
     s_pub_ms.store(now_ms(), std::memory_order_relaxed);
     if (s_radar_want.load(std::memory_order_relaxed)) radar_take(vehicle, now, st.speed_ms);   // [radar]
+    if (gt5_passcard_wanted() && (st.valid & (GT5T_POSITION | GT5T_LAP)) == (GT5T_POSITION | GT5T_LAP)) pass_take(vehicle, now, st);   // [passcard]
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1805,8 +1854,9 @@ void refresh()
     s_hap_want.store(hap);
     s_wheels_want.store(fmt == FMT_DIRT);   // [wheels]
     const bool want = trig || hap || fmt != FMT_OFF || hud || ((radar || spot || drift) && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] [spotter] [drift]
-                      gt5_music_wanted() != 0
+                      gt5_music_wanted() != 0 || wheel_host_car_wanted() != 0   // [guard] does the car stand
                       || (lapf && s_race_ok)          // [lapfile]
+                      || gt5_passcard_wanted() != 0   // [passcard]
 #if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)
                       || gt5_governor_wanted() != 0   // [gov]
                       || gt5_bspeclight_wanted() != 0   // [bspec-light]
@@ -1870,6 +1920,7 @@ extern "C" int gt5_race_cars(void)
 extern "C" void gt5_telemetry_start(void)
 {
     find_all();
+    g_wheel_car_asked = [] { s_wheel_asked.store(true); };               // [guard] (gt5_telemetry_frame does it)
     refresh();
     gt5_settings_on_change("GT5_TELEMETRY", setting_changed, nullptr);
     gt5_settings_on_change("PAD_DS_HAPTICS", setting_changed, nullptr);   // [dshaptics] (refresh asks only on Windows)
@@ -1886,10 +1937,32 @@ extern "C" void gt5_telemetry_start(void)
     gt5_settings_on_change("GT5_BSPEC_LIGHT", setting_changed, nullptr); // [bspec-light] (the same)
     gt5_settings_on_change("GT5_HEAVY_TRACKS", setting_changed, nullptr); // [heavy] (the same: from F1 in a race)
     gt5_spotter_start();                                                  // [spotter] (its changes call refresh)
+    gt5_passcard_start();                                                 // [passcard] (the same)
+}
+
+// [passcard] whether the race's order can be read in this executable, and the numbers of the cars that are in the race so far.
+extern "C" int gt5_telemetry_race_found(void) { return s_L && s_race_ok ? 1 : 0; }
+extern "C" int gt5_telemetry_race_cars(uint32_t organizer, uint64_t* car, int max)
+{
+    if (!s_L || !s_race_ok || !plausible(organizer)) return 0;
+    const uint32_t r = rd32(organizer + kOrgRace);
+    if (!plausible(r)) return 0;
+    const int n = (int32_t)rd32(r + s_L->count.disp);
+    const uint32_t arr = rd32(r + s_arr);
+    if (n < 1 || n > 64 || !plausible(arr)) return 0;
+    for (int i = 0; i < n && i < max; i++) car[i] = car_number(rd32(arr + (uint32_t)i * s_stride + kEntryVehicle));
+    return n < max ? n : max;
 }
 
 // [spotter] gt5_spotter.cpp switched: whether the radar's data is read follows.
 extern "C" void gt5_telemetry_refresh_wants(void) { refresh(); }
+
+// [guard] Once a picture on the window's thread, where the menu's changes of a setting call refresh() too: a wheel's thread
+// asked whether the car stands. refresh() may point the game's descriptors at the wrappers, which isn't that thread's to do.
+extern "C" void gt5_telemetry_frame(void)
+{
+    if (s_wheel_asked.load(std::memory_order_relaxed) && s_wheel_asked.exchange(false)) refresh();
+}
 
 extern "C" int gt5_telemetry_found(void) { return s_L ? 1 : 0; }
 

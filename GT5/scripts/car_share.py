@@ -566,7 +566,9 @@ def http(a, method, path, body=None, ctype="application/octet-stream"):
             msg = json.loads(e.read(4096).decode("utf-8")).get("error")
         except (ValueError, AttributeError, OSError):
             msg = None
-        raise Fail("server", msg or "The car code service answered %d" % e.code)
+        if e.code in (404, 410) and method == "GET":
+            raise Fail("code", "No car has this code")
+        raise Fail("refused", msg or "The car code service answered %d" % e.code)
     except (urllib.error.URLError, OSError) as e:
         raise Fail("server", "Couldn't reach the car code service (%s). Check the internet connection and try again"
                    % getattr(e, "reason", e))

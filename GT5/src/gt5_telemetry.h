@@ -81,6 +81,7 @@ extern "C" {
 #endif
 void gt5_telemetry_start(void);                  // once, when the game is loaded (gt5_cockpit.cpp's start-up hook)
 int gt5_telemetry_found(void);                   // 1: the car's data can be read in this executable
+void gt5_telemetry_frame(void);                  // once a picture, on the window's thread
 int gt5_car_state_fresh(void);                   // 1: the player is driving right now (cheap; any thread)
 int gt5_car_state_read(Gt5CarState* out);        // 0: not driving, or nothing asked for the data
 void gt5_telemetry_steer_hint(float right);      // the controller's steering right now, -1 left .. +1 right

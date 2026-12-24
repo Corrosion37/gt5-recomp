@@ -25,7 +25,7 @@ Options:
   --gt5 DIR        The GT5 folder (default: the one this script is in).
   --title-id ID    Which save, when there is more than one release's (e.g. BCES00569).
   --lang CODE      The language of the game's own names that come in several (the gift lists): en, zh, es,
-                   pt-br, fr, it, de (default en).
+                   pt-br, fr, it, de, ru (default en).
   --json           One line of JSON instead of sentences (the launcher's windows).
 
 Where it all comes from, at run time, from this install's own files (nothing of the game is in this script):
@@ -66,7 +66,7 @@ CODES = ("mods", "car_codes.txt")
 LOT_DAYS = 30
 # The game's own names come in these columns of t_gameitem (item_name_<col>); English is GB's, or US's for a
 # North American save.
-LANG_COLS = {"en": "GB", "zh": "TW", "es": "ES", "pt-br": "PT", "fr": "FR", "it": "IT", "de": "DE", "ja": "JP"}
+LANG_COLS = {"en": "GB", "zh": "TW", "es": "ES", "pt-br": "PT", "fr": "FR", "it": "IT", "de": "DE", "ru": "RU", "ja": "JP"}
 CATEGORIES = ("Beginner", "Amateur", "Professional", "Expert", "Extreme", "Endurance")   # event_id // 10000 - 1
 LICENCES = se.LICENCES                                                                   # B, A, IC, IB, IA, S
 MEDALS = {0: "gold", 1: "silver", 2: "bronze"}

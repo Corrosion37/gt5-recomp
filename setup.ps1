@@ -147,9 +147,12 @@ function Test-VenvIsOwn {
     $h = (Get-Content -LiteralPath $cfg -Encoding UTF8 | Where-Object { $_ -match '^\s*home\s*=' } | Select-Object -First 1) -replace '^\s*home\s*=\s*', ''
     return ("$h".Trim().TrimEnd('\') -ieq (Split-Path $ownPy -Parent))
 }
-# This folder was moved or copied (to an SSD, another drive): an environment that names a Python that isn't there
+# This folder was moved or copied (to an SSD, another drive): what names the old place is put right, and that is all when
+# tools\python went along. Else an environment that names a Python that isn't there
 # any more, or another copy's own, doesn't start (or would use that copy's): it is made again below.
 # (Python writes pyvenv.cfg in UTF-8; read in the PC's code page, a folder name outside plain ASCII never matched.)
+$ownFolder = Join-Path $base "GT5\scripts\own_folder.ps1"
+if (Test-Path -LiteralPath $ownFolder) { . $ownFolder; $null = Repair-OwnFolder $base }
 $vcfg = Join-Path $venv "pyvenv.cfg"
 if (Test-Path -LiteralPath $vcfg) {
     $vh = ((Get-Content -LiteralPath $vcfg -Encoding UTF8 | Where-Object { $_ -match '^\s*home\s*=' } | Select-Object -First 1) -replace '^\s*home\s*=\s*', '').Trim().TrimEnd('\')
@@ -206,7 +209,7 @@ if (-not $vsOk) {
     }
 }
 # The same tools without Visual Studio, where build.cmd looks: the folder get-toolchain.ps1 recorded, else
-# "toolchain" next to this folder.
+# tools\toolchain, else "toolchain" next to this folder.
 function Find-Toolchain {
     $rec = Join-Path $base ".gt5\toolchain-path.txt"
     $cands = @($env:GT5_TOOLCHAIN)
@@ -216,6 +219,7 @@ function Find-Toolchain {
         try { $cands += (New-Object Text.UTF8Encoding($false, $true)).GetString($b).Trim() }
         catch { $cands += [Console]::OutputEncoding.GetString($b).Trim() }
     }
+    $cands += Join-Path $base "tools\toolchain"
     $cands += Join-Path (Split-Path $base -Parent) "toolchain"
     foreach ($c in $cands) { if ($c -and (Test-Path -LiteralPath (Join-Path $c "gt5-toolchain.txt"))) { return $c } }
 }
@@ -426,6 +430,8 @@ if ($needLift) {
     if ($keepTimes) { & $py "scripts\keep_times.py" save }
     # The code and the game built for the version before, aside until this version's build is done.
     if ((Invoke-VersionChange "Keep") -ne 0) { Pop-Location; Stop-Setup "the game's files are in use (is the game running?)." }
+    # No record while it runs: one that is stopped half-way must not count as done, whichever version comes next.
+    Remove-Item -LiteralPath "analysis\lift_stamp.txt" -Force -ErrorAction SilentlyContinue
     & powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\relift.ps1"
     if ($LASTEXITCODE -ne 0) {
         # Seen on a player's PC: a step stopped with an error from inside Python itself that no line of the

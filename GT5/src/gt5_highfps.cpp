@@ -24,7 +24,7 @@
 // With no limit chosen the menus are drawn 240 times a second: more shows nothing there.
 //
 // At 60 all the same: while a menu step holds a race that is drawn (pit work, Photo Travel, GT Auto), a load on faster beats,
-// at Frame rate 30, with frame generation and in watch mode (rsx_frame_rate.c decides those). Below the chosen rate the
+// at Frame rate 30 and in watch mode (rsx_frame_rate.c decides those). Below the chosen rate the
 // pictures come as they are ready, not in steps of whole refreshes, and the same clock places them.
 //
 // Found by class names and by what the code looks like, so every release works the same way (Europe 1.00, 2.11 and 2.17,
@@ -39,6 +39,7 @@
 
 #include "gt5_find.h"
 #include "gt5_highfps.h"
+#include "gt5_moves.h"
 #include "ppu_context.h"
 
 #if defined(__x86_64__) || defined(_M_X64)
@@ -60,8 +61,7 @@ extern "C" unsigned long long cellGcm_beat_time_us(void);   // ... when the late
 extern "C" unsigned cellGcm_refresh_us(void);               // ... their distance
 extern "C" int cellGcm_fast_beat_on(void);                  // ... a load runs on faster beats
 extern "C" int ps3_host_sleep_on(void* ev, unsigned us);    // sys_ppu_thread.c
-extern "C" int rsx_high_rate_want(void);                    // rsx_frame_rate.h: for a race
-extern "C" int rsx_high_rate_want_menu(void);
+extern "C" int rsx_high_rate_want(void);                    // rsx_frame_rate.h
 extern "C" int rsx_high_rate_asked(void);
 extern "C" void rsx_high_rate_set(unsigned interval_us);
 extern "C" void rsx_high_rate_ready(void);
@@ -69,6 +69,7 @@ extern "C" void rsx_high_rate_ready(void);
 extern "C" uint32_t gt5_framerate_app(void);                // gt5_framerate.cpp: the application object, 0 = none
 extern "C" void gt5_telemetry_org_seen(uint32_t org);       // gt5_telemetry.cpp: whose race data it reads
 extern "C" long long gt5_race_view_age_ms(void);            // gt5_freecam.cpp: since a race view was drawn
+extern "C" void gt5_stepblend_start(void);                  // gt5_stepblend.cpp: cones, boards and the race display's needles
 extern "C" int gt5_menuclock_ready(const char** why);       // gt5_menuclock.cpp: 2 = the menus can be drawn at any rate, 1 =
                                                             // not, but their screens report, 0 = nothing of it is in
 
@@ -100,7 +101,7 @@ namespace {
 
 // The exchange object ("meter") the Organizer has two of: +0xA8 (steps that moved the race) and +0x188 (every pass).
 const uint32_t kMeter[2] = {0xA8, 0x188};
-const uint32_t kTaken = 0x34;      // the newer of the two states the drawing took
+const uint32_t kTaken = 0x34;      // the newer of the two states the drawing took; the older behind it
 const uint32_t kHanded = 0x3C;     // the latest state handed over
 const uint32_t kFraction = 0x90;   // 0 older .. 1 newer
 const uint32_t kPassed = 0x94;     // vertical blanks since the last picture
@@ -178,10 +179,6 @@ std::atomic<int> s_late{0};                // the race fell behind real time wit
 std::atomic<bool> s_hold{false};           // races are drawn at 60 (gt5_autorate.cpp)
 std::atomic<bool> s_on{false};             // this picture is one of the evenly spaced ones, and a race's
 gt5hf::Track s_track[2];                   // written between two moves of s_turn, by the race's thread only
-// For measurements, whatever the rate: the time the drawing thread worked at pictures of the race, from the taking of the
-// state to the picture's end; how many those were; the race's steps; and the menus' pictures.
-std::atomic<uint64_t> s_work_us{0}, s_took_at{0};
-std::atomic<unsigned> s_worked{0}, s_steps{0}, s_menu_pictures{0};
 uint32_t s_before[2];                      // that thread's, during a hand-over
 
 }  // namespace
@@ -199,7 +196,6 @@ extern "C" void gt5_highfps_step_end(uint32_t org)
 {
     if (!(s_turn.load(std::memory_order_relaxed) & 1u)) return;
     const double t = (double)cellGcm_beat_time_us();
-    s_steps.fetch_add(1, std::memory_order_relaxed);
     for (int i = 0; i < 2; i++) {
         const uint32_t now = rd32(org + kMeter[i] + kHanded);
         if (now != s_before[i]) s_track[i].add(now, t);
@@ -207,6 +203,7 @@ extern "C" void gt5_highfps_step_end(uint32_t org)
     s_turn.fetch_add(1, std::memory_order_release);
     if (s_behind.step((double)cellGcm_clock_us(), (double)cellGcm_refresh_us(), s_on.load(std::memory_order_relaxed)))
         s_late.store((int)(s_behind.speed * 100.0), std::memory_order_relaxed);
+    if (gt5_moves_on()) gt5_moves_step(rd32(org + kMeter[0] + kHanded), rd32(org + kMeter[1] + kHanded), t, (double)cellGcm_refresh_us());
 }
 
 namespace {
@@ -310,7 +307,6 @@ void say(double now, double interval)
 void org_take(ppu_context* ctx)
 {
     app_close();
-    s_took_at.store(cellGcm_clock_us(), std::memory_order_relaxed);
     const uint32_t org = (uint32_t)ctx->gpr[3];
     if (!s_on.load(std::memory_order_relaxed) || org != s_org.load(std::memory_order_relaxed)) {
         run(s_take, ctx);
@@ -393,10 +389,7 @@ void org_end(ppu_context* ctx)
     run(s_end, ctx);
     const unsigned long long now = cellGcm_clock_us();
     if (!guest_ok(org, 4) || rd32(org) != s_at.org_vt) return;
-    if (const uint64_t took = s_took_at.exchange(0, std::memory_order_relaxed)) {
-        s_work_us.fetch_add(now - took, std::memory_order_relaxed);
-        s_worked.fetch_add(1, std::memory_order_relaxed);
-    }
+    if (gt5_moves_on()) gt5_moves_end(rd32(org + kMeter[1] + kTaken + 4), rd32(org + kMeter[1] + kTaken));
     if (org != s_org.load(std::memory_order_relaxed)) {
         // Another Organizer (there is one at a time as a rule): it takes over once the one before is gone.
         if (s_org.load(std::memory_order_relaxed) && now - s_org_t.load(std::memory_order_relaxed) < 500000) return;
@@ -413,8 +406,10 @@ void org_end(ppu_context* ctx)
     if (s_menu.load(std::memory_order_relaxed) && s_app.load(std::memory_order_relaxed)) { s_gate = gt5hf::Gate(); return; }   // the menus' picture
     const uint32_t app = gt5_framerate_app();
     const long long age = gt5_race_view_age_ms();
+    // Nor while a load runs on faster beats: it takes a step a picture, and nobody sees the ones behind its screen. At 80 a second
+    // the second race of a session took 4.2 s to its first picture, the first one (not above 60 yet) 0.6 s.
     const bool can = app && rd32(app + kInterval) <= 1u && rd32(org + s_at.held) == 0 && age >= 0 && age < 250 &&
-                     now - s_screen_t.load(std::memory_order_relaxed) > 500000;
+                     now - s_screen_t.load(std::memory_order_relaxed) > 500000 && !cellGcm_fast_beat_on();
     if (!s_gate.step((double)now, can)) { off(); return; }
     const double interval = want < 0 ? 1.0 : 1e9 / want;
     rsx_high_rate_set(want < 0 ? 1u : (unsigned)(interval + 0.5));
@@ -474,8 +469,10 @@ void car(ppu_context* ctx)
 {
     const uint32_t self = (uint32_t)ctx->gpr[3];
     run(s_car, ctx);
-    if (!s_on.load(std::memory_order_relaxed)) return;
     const uint32_t st = self + s_at.car_status;
+    if (gt5_moves_on())
+        if (const uint32_t org = s_org.load(std::memory_order_relaxed)) gt5_moves_car(self, st, rd32(org + kMeter[0] + kTaken + 4), rd32(org + kMeter[0] + kTaken));
+    if (!s_on.load(std::memory_order_relaxed)) return;
     if (!guest_ok(st, 0x100) || !jumps(self, rd32(st + 16), rd32(st + 20))) return;
     same_state(st + 16, st + 20);
     for (uint32_t i = 0; i < 4; i++) {
@@ -489,10 +486,11 @@ void car(ppu_context* ctx)
 
 void put_in()
 {
-    if (!s_ready || !rsx_high_rate_asked() || s_in.exchange(true)) return;
+    if (!s_ready || !(rsx_high_rate_asked() || gt5_moves_on()) || s_in.exchange(true)) return;
     // The descriptor's own address stands in for the function: the vtable call lands in the wrapper. One aligned word each.
     const uint32_t opd[] = {s_at.step, s_at.take, s_at.end, s_at.car, s_screen_at[0], s_screen_at[1], s_screen_at[2]};
     for (const uint32_t o : opd) if (o) wr32(o, o);
+    gt5_stepblend_start();
     if (s_menus == 2) fprintf(stderr, "[frame-rate] above 60: races and menus\n");
     else fprintf(stderr, "[frame-rate] above 60: races only, the menus stay at 60 (%s)\n", s_menus_why);
     if (!s_menus && !(s_screen_at[0] && s_screen_at[1] && s_screen_at[2]))
@@ -583,10 +581,20 @@ bool own(uint32_t opd)
 // state's address at +4, the newer's at +8.
 extern "C" void gt5_highfps_camera(uint32_t status)
 {
+    if (gt5_moves_on() && guest_ok(status, 20) && rd32(status) == s_at.camera_vt)
+        if (const uint32_t org = s_org.load(std::memory_order_relaxed)) gt5_moves_camera(status, rd32(org + kMeter[1] + kTaken + 4), rd32(org + kMeter[1] + kTaken));
     if (!s_on.load(std::memory_order_relaxed) || !guest_ok(status, 20) || rd32(status) != s_at.camera_vt) return;
     if (!jumps(status, rd32(status + 4), rd32(status + 8))) return;
     same_state(status + 4, status + 8);
     s_n_jump.fetch_add(1, std::memory_order_relaxed);
+}
+
+// A driver's pose is about to be made from this blended status (gt5_drivers.cpp, before the game's own function): the older
+// state's address at +4, the newer's at +8. Put back on the track with its car, it isn't drawn half way either.
+extern "C" void gt5_highfps_driver(uint32_t status)
+{
+    if (!s_on.load(std::memory_order_relaxed) || !guest_ok(status, 20)) return;
+    if (jumps(status, rd32(status + 4), rd32(status + 8))) same_state(status + 4, status + 8);
 }
 
 // ---- the menus (gt5_menuclock.cpp; the drawing thread) -------------------------------------------------------------------
@@ -599,14 +607,12 @@ extern "C" void gt5_highfps_menu_begin(void) { app_close(); }
 extern "C" void gt5_highfps_menu_end(int may)
 {
     if (!s_ready) return;
-    const int want = rsx_high_rate_want_menu();
+    const int want = rsx_high_rate_want();
     const long long age = gt5_race_view_age_ms();       // below 0: not known, so neither a race nor a menu
     if (age < 0 || age >= 250) off();                    // the race is over, whether its object still says so or not
     const uint32_t app = gt5_framerate_app();
     const double now = (double)cellGcm_clock_us();
-    const bool right = may && age >= 250 && app && rd32(app + kInterval) <= 1u && !cellGcm_fast_beat_on();
-    if (right) s_menu_pictures.fetch_add(1, std::memory_order_relaxed);
-    const bool can = want && right;
+    const bool can = want && may && age >= 250 && app && rd32(app + kInterval) <= 1u && !cellGcm_fast_beat_on();
     if (!s_menu_gate.step(now, can)) { off(s_menu); return; }
     const double interval = want < 0 ? 1e6 / 240 : 1e9 / want;
     rsx_high_rate_set((unsigned)(interval + 0.5));
@@ -663,12 +669,13 @@ extern "C" void gt5_highfps_interval(int before)
     wr32(app + kInterval, 0);
 }
 
-extern "C" void gt5_highfps_work_read(unsigned long long* us, unsigned* pictures, unsigned* steps, unsigned* menu_pictures)
+// For gt5_stepblend.cpp: the race's Organizer (any thread), and the exchange object whose two states, with its fraction, this
+// picture of the race is drawn between (the drawing thread); 0 at 60 pictures a second and while a menu step has the race.
+extern "C" uint32_t gt5_highfps_race(void) { return s_org.load(std::memory_order_relaxed); }
+extern "C" uint32_t gt5_highfps_pair(void)
 {
-    *us = s_work_us.load(std::memory_order_relaxed);
-    *pictures = s_worked.load(std::memory_order_relaxed);
-    *steps = s_steps.load(std::memory_order_relaxed);
-    *menu_pictures = s_menu_pictures.load(std::memory_order_relaxed);
+    const uint32_t org = s_on.load(std::memory_order_relaxed) ? s_org.load(std::memory_order_relaxed) : 0;
+    return org && rd32(org + s_at.held) == 0 ? org + kMeter[0] : 0;
 }
 // The number of this picture while more than 60 are drawn, else 0.
 extern "C" unsigned gt5_highfps_serial(void)
@@ -682,6 +689,7 @@ extern "C" unsigned gt5_highfps_serial(void)
 // after it would run without any pace.
 extern "C" void gt5_highfps_beat(void)
 {
+    if (!s_in.load(std::memory_order_relaxed) && gt5_moves_on()) put_in();    // the renderer wants the steps (gt5_moves.cpp)
     if (!s_app.load(std::memory_order_relaxed)) return;
     if ((int64_t)(cellGcm_clock_us() - s_app_t.load(std::memory_order_relaxed)) < 500000) return;   // (signed: opened just now)
     gone();

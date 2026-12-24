@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""GT5 Recomp settings on Linux and the Steam Deck: the Windows launcher's setting pages, in a terminal.
+"""The settings of GT5 Recomp on Linux and the Steam Deck, in a terminal: the launcher's and the F1 menu's rows.
 
     bash GT5/play.sh settings              (or: python3 GT5/linux/settings_menu.py)
-    python3 GT5/linux/settings_menu.py --list                 every setting, its value and where it comes from
-    python3 GT5/linux/settings_menu.py --get PS3_VIDEO_MODE
-    python3 GT5/linux/settings_menu.py --set GT5_SPEED=30     (--set NAME= : back to play.sh's / the game's own)
+    python3 GT5/linux/settings_menu.py --list                 every row, its value and its name in settings.sh
+    python3 GT5/linux/settings_menu.py --get GT5_SPEED
+    python3 GT5/linux/settings_menu.py --set GT5_SPEED=60     (--set NAME= : as it comes)
     python3 GT5/linux/settings_menu.py --deck on|off          the Steam Deck settings (GT5_PRESET=deck)
-    python3 GT5/linux/settings_menu.py --first                a new install (setup.sh): Resolution for this screen and card
+    python3 GT5/linux/settings_menu.py --first [new]          setup.sh: the resolution this graphics card starts with
     python3 GT5/linux/settings_menu.py --plain                numbered menus instead of the full-screen one
 
-What it writes: GT5/settings.sh, the file play.sh reads after its own lines ("export NAME=value", one a line). Each
-change is written at once, as the launcher does; lines of your own in that file stay where they are. The pages, rows,
-choices and texts come from settings_pages.json beside this file, which linux_settings_gen.py makes from the Windows
-launcher's own pages. As there, a page shows what most people change; the rest is under its More (which pages have it
-open is remembered: GT5_LAUNCHER_MORE). Rows the Linux build doesn't use are last there, greyed with the reason.
+It writes GT5/settings.sh, the file play.sh reads after its own lines ("export NAME=value", one a line), at each change;
+lines of your own in that file stay where they are. The rows come from settings_pages.json beside this file, which
+linux_settings_gen.py makes from the one list of the settings. Nothing written is what the game does by itself, and a row
+shows what that comes to on this PC.
 
-Keys: arrows, Enter, Esc (or Backspace), Q. A controller works too where Linux lets this program read it
-(/dev/input/js*): D-pad or left stick, A, B, Start. Needs only Python 3 (curses for the full-screen menu; without it,
+Keys: arrows, Enter, Esc (or Backspace), Del (as it comes), Q. A controller works too where Linux lets this program read
+it (/dev/input/js*): D-pad or left stick, A, B, Start. Needs only Python 3 (curses for the full-screen menu; without it,
 or with --plain, numbered menus).
 """
 import glob
@@ -33,67 +32,50 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TABLE = os.path.join(HERE, "settings_pages.json")
 DECK_PRODUCTS = ("Jupiter", "Galileo")      # the Steam Deck LCD and OLED (DMI product name), as setup.sh checks
 
+# The game's languages in their own words (the launcher's and the F1 menu's list, Rows.cs and gt5_menu_rows.cpp).
+TONGUES = [("en", "English (US)"), ("en-gb", "English (UK)"), ("fr", "Français"), ("es", "Español"), ("de", "Deutsch"),
+           ("it", "Italiano"), ("nl", "Nederlands"), ("pt", "Português"), ("pt-br", "Português (Brasil)"), ("ru", "Русский"),
+           ("pl", "Polski"), ("tr", "Türkçe"), ("fi", "Suomi"), ("sv", "Svenska"), ("da", "Dansk"), ("no", "Norsk"),
+           ("ja", "日本語"), ("ko", "한국어"), ("zh-t", "中文（繁體）"), ("zh-s", "中文（简体）")]
+
 
 # ---- texts ------------------------------------------------------------------------------------------------------
 
-def read_lang(path):
-    """GT5/lang/<code>.txt: "English<TAB>translation" lines; \\n and \\t inside a text (gen_lang.py's format)."""
-    out = {}
-    try:
-        with open(path, encoding="utf-8-sig") as f:
-            text = f.read()
-    except OSError:
-        return out
-
-    def unesc(s):
-        return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t", "\\": "\\"}.get(m.group(1), "\\" + m.group(1)), s)
-    for line in text.split("\n"):
-        line = line.rstrip("\r")
-        if line and not line.startswith("#") and "\t" in line:
-            en, tr = line.split("\t", 1)
-            out[unesc(en)] = unesc(tr)
-    return out
-
-
-def system_lang(env=None):
+def system_language(env=None):
+    """The system's language as a value of PS3_LANG: what the game takes with none chosen (cellSysutil.c,
+    sysutil_locale_code)."""
     env = os.environ if env is None else env
-    for k in ("LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"):
-        v = (env.get(k) or "").lower()
-        if not v or v in ("c", "posix") or v.startswith("c."):
+    for k in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        m = re.match(r"([A-Za-z]{2,3})(?:[_-]([A-Za-z]+))?", env.get(k) or "")
+        ll, cc = (m.group(1).lower(), (m.group(2) or "").lower()) if m else ("", "")
+        if not m or env[k].startswith(("C.", "POSIX")) or env[k] == "C":
             continue
-        if v.startswith("zh"):
-            return "zh"
-        if v.startswith("pt"):
+        if ll == "zh":
+            return "zh-t" if cc in ("tw", "hk", "mo", "hant") else "zh-s"
+        if ll in ("nb", "nn"):
+            return "no"
+        if ll == "pt" and cc == "br":
             return "pt-br"
-        for code in ("es", "fr", "it", "de", "en"):
-            if v.startswith(code):
-                return code
-        return "en"
+        if ll == "en" and cc in ("gb", "au", "nz", "ie", "za", "in"):
+            return "en-gb"
+        return ll if ll in [c for c, _ in TONGUES] else "en"
     return "en"
 
 
 class Texts:
-    def __init__(self, table, lang, lang_dir):
-        self.ui = table["ui"]
-        self.lang = lang if lang in [c for c, _ in table["langs"]] else "en"
-        self.tr = read_lang(os.path.join(lang_dir, self.lang + ".txt")) if self.lang not in ("en", "zh") else {}
+    """The table's words in one language: a name there is a list, one word for each language, English where it has none."""
 
-    def t(self, d, *args):
-        """A text of the table ({"en", "zh"} or {"ui": key}) in the chosen language; {0} filled in."""
-        if not d:
-            return ""
-        if "ui" in d:
-            u = self.ui.get(d["ui"], {})
-            s = u.get(self.lang) or u.get("en", d["ui"])
-        else:
-            en = d.get("en", "")
-            s = (d.get("zh") or en) if self.lang == "zh" else en if self.lang == "en" else (self.tr.get(en) or en)
-        if args:
-            s = s.replace("{0}", str(args[0]))
-        return s
+    def __init__(self, table, lang):
+        lang = (lang or "").lower()
+        lang = "zh" if lang.startswith("zh") else "pt-br" if lang.startswith("pt") else lang.split("-")[0]
+        self.words = table["words"]
+        self.at = table["langs"].index(lang) if lang in table["langs"] else 0
 
-    def u(self, key, *args):
-        return self.t({"ui": key}, *args)
+    def of(self, name):
+        return (name[self.at] if self.at < len(name) else "") or name[0]
+
+    def word(self, english):
+        return self.of(self.words[english])
 
 
 # ---- GT5/settings.sh --------------------------------------------------------------------------------------------
@@ -155,6 +137,23 @@ def shell_quote(v):
     return v if SAFE.match(v) else "'" + v.replace("'", "'\\''") + "'"
 
 
+def shell_depth(line):
+    """How many blocks (if, for, while, until, case, { ... }) a line opens, less those it closes."""
+    d, start = 0, True
+    for w in re.findall(r"#.*|'[^']*'|\"[^\"]*\"|[;&|]+|[^\s;&|]+", line):
+        if w[0] == "#":
+            break
+        if w[0] in ";&|":
+            start = True
+            continue
+        if start:
+            d += (w in ("if", "for", "while", "until", "case", "select", "{")) - (w in ("fi", "done", "esac", "}"))
+        elif w == "{" and line.split("{")[0].rstrip().endswith("()"):
+            d += 1                                       # name() {
+        start = start and w in ("then", "do", "else", "elif", "!", "{")
+    return d
+
+
 class SettingsFile:
     """GT5/settings.sh: read, changed one setting at a time, written back with the other lines as they were."""
 
@@ -200,22 +199,26 @@ class SettingsFile:
         return state, value
 
     def put(self, key, line):
-        """Replace the key's lines with this one (None: remove them), at the first one's place, else at the end."""
-        at, keep = None, []
+        """Every line of the key becomes this one, in its place; without one it goes to the end. None: they are removed.
+        Never only some of them: with one in each half of a player's own if ... else ... fi, a half left empty is an
+        error at which the shell stops reading the file."""
+        found, keep, depth = False, [], 0
         for l in self.lines:
             p = self._parse(l)
             if p and p[1] == key:
-                if at is None:
-                    at = len(keep)
+                found = True
+                indent = l[:len(l) - len(l.lstrip())]
+                if line is not None:
+                    keep.append(indent + line)
+                elif depth > 0:
+                    keep.append(indent + ":")          # the shell's "nothing": the block stays whole
                 continue
+            depth += shell_depth(l)
             keep.append(l)
-        if line is not None:
-            if at is None:
-                if not keep:
-                    keep.append(HEADER)
-                keep.append(line)
-            else:
-                keep.insert(at, line)
+        if line is not None and not found:
+            if not keep:
+                keep.append(HEADER)
+            keep.append(line)
         self.lines = keep
 
     def save(self):
@@ -240,7 +243,7 @@ class SettingsFile:
         os.replace(tmp, path)
 
 
-# ---- the model --------------------------------------------------------------------------------------------------
+# ---- this PC ----------------------------------------------------------------------------------------------------
 
 def read_text(path):
     try:
@@ -261,12 +264,7 @@ PLAY_DECK_NOTE = "[play.sh] Steam Deck settings: on (play.sh deck)."
 def started_with_deck(gt5_dir):
     """The last start was bash GT5/play.sh deck, which turns the Steam Deck settings on whatever settings.sh says
     (and each start made the same way does again): play.sh's note at the top of logs/play.err says so."""
-    try:
-        with open(os.path.join(gt5_dir, "logs", "play.err"), encoding="utf-8", errors="replace") as f:
-            head = f.read(4096)
-    except OSError:
-        return False
-    return PLAY_DECK_NOTE in (line.strip() for line in head.splitlines())
+    return PLAY_DECK_NOTE in (line.strip() for line in read_text(os.path.join(gt5_dir, "logs", "play.err"))[:4096].splitlines())
 
 
 def build_options(gt5_dir):
@@ -277,12 +275,7 @@ def build_options(gt5_dir):
 
 
 def lan_addresses():
-    addrs = []
-    try:
-        out = subprocess.run(["hostname", "-I"], capture_output=True, text=True, timeout=3).stdout
-        addrs = [a for a in out.split() if re.match(r"^\d+\.\d+\.\d+\.\d+$", a) and not a.startswith(("127.", "169.254."))]
-    except (OSError, subprocess.SubprocessError):
-        pass
+    addrs = [a for a in run_text("hostname", "-I").split() if re.match(r"^\d+\.\d+\.\d+\.\d+$", a) and not a.startswith(("127.", "169.254."))]
     if not addrs:
         try:      # the address the PC would send from; a UDP "connect" sends nothing
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -296,8 +289,77 @@ def lan_addresses():
     return addrs
 
 
+def controllers(text=None):
+    """(the wheel's name, a pad's name, a PlayStation controller is there) from /proc/bus/input/devices; "" for none. What
+    is a wheel goes by the game's own rule (wheel_host_win.c, score): its name, or force feedback that isn't a pad's."""
+    text = read_text("/proc/bus/input/devices") if text is None else text
+    wheel = pad = ""
+    sony = False
+    for part in text.split("\n\n"):
+        m = re.search(r'^N: Name="(.*)"', part, re.M)
+        if not m or not re.search(r"^H: Handlers=.*\bjs\d", part, re.M):
+            continue
+        name = m.group(1).strip()
+        ff = re.search(r"^B: FF=([0-9a-f ]+)", part, re.M)
+        bits = [int(x, 16) for x in reversed(ff.group(1).split())] if ff else []
+        force = any(n // 64 < len(bits) and bits[n // 64] >> (n % 64) & 1 for n in (0x52, 0x53))     # FF_CONSTANT, FF_SPRING
+        is_wheel = re.search(r"wheel|driving|racing|\bbase\b", name, re.I)
+        is_pad = re.search(r"pad|joystick|controller|vibration|rumble|stick", name, re.I)
+        if re.search(r"wheel|driving force", name, re.I) or force and (is_wheel or not is_pad):
+            wheel = wheel or name
+        else:
+            pad = pad or name
+            sony = sony or bool(re.search(r"\bVendor=054c\b", part, re.I))
+    return wheel, pad, sony
+
+
+def files(folder, end):
+    try:
+        return sorted((n for n in os.listdir(folder) if n.lower().endswith(end) and not n.startswith(".")), key=str.lower)
+    except OSError:
+        return []
+
+
+class Pc:
+    """What the rows ask about this PC; each looked up once, when a row first needs it. The tests fill it in."""
+    LOOK = {"screen": lambda: this_screen(), "hz": lambda: this_rate(), "card": lambda: this_card(), "addresses": lan_addresses,
+            "devices": controllers, "language": system_language, "deck": is_steam_deck}
+
+    def __init__(self, **known):
+        self.__dict__.update(known)
+
+    def __getattr__(self, name):
+        if name not in Pc.LOOK:
+            raise AttributeError(name)
+        self.__dict__[name] = Pc.LOOK[name]()
+        return self.__dict__[name]
+
+
+# ---- the rows and their values ----------------------------------------------------------------------------------
+
+def one_of(v, listed):
+    """v is one of "a|b|c"."""
+    return v.strip().lower() in [x.strip().lower() for x in listed.split("|")]
+
+
+def unset(v):
+    return v.strip().lower() in ("", "auto")
+
+
+class Pick:
+    """A value of a row: its name, the switches it writes, and the sets of switches that mean it."""
+
+    def __init__(self, name, sets, means=None):
+        self.name, self.sets = name, sets
+        self.means = means if means is not None else [[list(x) for x in sets]]
+
+
+# What the game measures and decides for itself (GT5/src/gt5_auto.cpp), in the order of scratch/measured_pc.txt.
+OWN = ("LD_RES_TARGET", "LD_SHADOWS", "LD_REFLECTIONS", "PS3_DETAIL_DIST", "LD_ANISO")
+
+
 class Model:
-    def __init__(self, gt5_dir, table=None, deck=None, options=None, addresses=None, deck_arg=None):
+    def __init__(self, gt5_dir, table=None, options=None, pc=None, deck_arg=None):
         self.gt5_dir = gt5_dir
         # the last start was play.sh deck (started_with_deck): the rows show what it used
         self.deck_arg = started_with_deck(gt5_dir) if deck_arg is None else deck_arg
@@ -306,89 +368,50 @@ class Model:
                 table = json.load(f)
         self.table = table
         self.file = SettingsFile(os.path.join(gt5_dir, "settings.sh"))
-        self.is_deck = is_steam_deck() if deck is None else deck
         self.options = build_options(gt5_dir) if options is None else options
-        self._addresses = addresses
-        self.rows = {}
-        for p in table["pages"]:
-            for it in p["items"]:
-                if "key" in it:
-                    self.rows.setdefault(it["key"], it)
-        lad = table.get("detail_ladder") or {}
-        self.ladder = lad if lad.get("steps") else None
+        self.pc = pc or Pc()
+        self.rows = {r["id"]: r for p in table["pages"] for r in p["rows"]}
+        self.texts = Texts(table, self.language())
 
-    # values
+    def language(self):
+        return self.value("PS3_LANG")[0] or self.pc.language
+
+    # what is set
     def deck_file(self):
         return self.file.get("GT5_PRESET")[1] == "deck"
 
     def deck_on(self):
-        """The Steam Deck block fills the rows: GT5_PRESET=deck in settings.sh, or the last start was play.sh deck."""
-        return self.deck_file() or self.deck_arg
-
-    def deck_by_arg_only(self):
-        """On only because the last start was play.sh deck: said at the top and under the Steam Deck row."""
-        return self.deck_arg and not self.deck_file()
+        """The Steam Deck block counts: GT5_PRESET=deck in settings.sh, or the last start was play.sh deck ("off" there
+        wins over that)."""
+        return self.deck_file() or self.deck_arg and self.file.get("GT5_PRESET")[1] != "off"
 
     def base(self, key):
-        """(value, source) without a line of the file: the Steam Deck block's, play.sh's, or the game's own."""
-        if key != "GT5_PRESET" and self.deck_on() and key in self.table.get("deck", {}):
+        """(value, source) without a line of the file: the Steam Deck block's, play.sh's, or nothing (the game's own)."""
+        if key != "GT5_PRESET" and self.deck_on() and key in self.table["deck"]:
             return self.table["deck"][key], "deck"
-        if key in self.table.get("play_sh", {}):
+        if key in self.table["play_sh"]:
             return self.table["play_sh"][key], "play.sh"
-        return (self.own_lines() if key == "LD_RES_TARGET" else ""), "game"
-
-    def own_lines(self):
-        """The resolution with nothing chosen: the video mode's own lines (play.sh starts in 720)."""
-        v = self.value("PS3_VIDEO_MODE")[0]
-        return v if v.isdigit() else "1080"
+        return "", "game"
 
     def value(self, key):
         """(value, source): source is "file", "deck", "play.sh" or "game"."""
         state, v = self.file.get(key)
         if state == "set":
             return v, "file"
-        if state == "unset":
-            b, src = self.base(key)
-            return (b, src) if src == "deck" else ("", "file")
+        if state == "unset" and self.base(key)[1] != "deck":
+            return "", "file"
         return self.base(key)
 
-    # which pages have their More open: their names with commas, as the launcher keeps it ("detail": the Performance
-    # page's name before 22 Dec 2026)
-    def more_ids(self):
-        return ["performance" if x == "detail" else x for x in self.file.get("GT5_LAUNCHER_MORE")[1].split(",") if x]
+    def now(self, key):
+        """The value as the rows know it: what older versions wrote is what it is called now."""
+        if key == "GT5_PRESET":
+            return "deck" if self.deck_on() else ""
+        v = self.value(key)[0].strip()
+        return next((b for k, a, b in self.table["old"] if k == key and a == v), v)
 
-    def more_open(self, page):
-        return page["id"] in self.more_ids()
-
-    def more_turn(self, page):
-        self.file.reload()
-        ids = self.more_ids()
-        ids = [x for x in ids if x != page["id"]] if page["id"] in ids else ids + [page["id"]]
-        self.file.put("GT5_LAUNCHER_MORE", "export GT5_LAUNCHER_MORE=" + ",".join(ids) if ids else None)
-        self.file.save()
-
-    def page_items(self, page):
-        """The page's lines now: the main rows, then {"turn": True} (More), then the rest when it is open."""
-        main = [it for it in page["items"] if not it.get("more")]
-        rest = [it for it in page["items"] if it.get("more")]
-        if not rest:
-            return main
-        return main + [{"turn": True}] + (rest if self.more_open(page) else [])
-
-    def usable(self, item):
-        lin = item.get("linux", "yes")
-        return lin == "yes" or (lin in ("detail", "native") and self.options.get(lin))
-
-    def set(self, key, value, save=True, sync=True):
-        """Write one setting: the play.sh / game value back = its line goes; "" over a play.sh value = unset."""
+    def put(self, key, value):
+        """One line of the file: the value there is without one takes the line out; nothing over play.sh's = unset."""
         value = value.strip()
-        item = self.rows.get(key, {})
-        if item.get("kind") == "number" and value != "" and "default" in item:
-            try:
-                if float(value) == float(item["default"]):
-                    value = ""
-            except ValueError:
-                pass
         b, src = self.base(key)
         if value == b and (src != "deck" or self.deck_file()):
             # (the Deck's value while only play.sh deck turns the block on is written: a plain start has it too)
@@ -400,141 +423,220 @@ class Model:
         else:
             line = "export %s=%s" % (key, shell_quote(value))
         self.file.put(key, line)
-        if sync and self.ladder and key != self.ladder["key"]:
-            self.detail_sync()
-        if save:
-            self.file.save()
 
-    # the Detail ladder (the launcher's DetailHolds / DetailApply / DetailSync)
-    def _ladder_rows(self):
-        for row in self.ladder["table"]:
-            item = self.rows.get(row[0])
-            if item is not None and item.get("linux") == "no":     # nothing on Linux: left alone
-                continue
-            yield row
+    def write(self, sets):
+        """The file is read again first, so that a line changed meanwhile (an editor, setup.sh --deck) stays."""
+        self.file.reload()
+        for k, v in sets:
+            self.put(k, v)
+        self.file.save()
 
-    def _stored(self, key, v=None):
-        v = (self.value(key)[0] if v is None else v).strip()
-        if key == "LD_RES_TARGET" and v == self.own_lines():
-            return ""
-        return "" if (key, v) in (("PS3_DETAIL_DIST", "100"), ("LD_REFLECTIONS", "auto")) else v
+    # which rows there are
+    def holds(self, word):
+        k, eq, v = word.partition("=")
+        if not eq:
+            return {"deck": lambda: self.pc.deck or self.deck_on(), "wheel": lambda: self.pc.devices[0] != "",
+                    "sony": lambda: self.pc.devices[2], "wide": lambda: max(self.size()) * 9 > min(self.size()) * 16 + min(self.size()) / 4}[k]()
+        return one_of(self.language() if k == "lang" else self.now(k), v)
 
-    def detail_holds(self, step):
-        for row in self._ladder_rows():
-            row = [row[0]] + [x if x == "^" else self._stored(row[0], x) for x in row[1:]]
-            cur, want = self._stored(row[0]), row[1 + step]
-            if want == "^":
-                if any(x not in ("", "^") and x == cur for x in row[1:]):
-                    return False
-            elif cur != want:
-                return False
+    def there(self, when):
+        return all(self.holds(w.lstrip("!")) != w.startswith("!") for w in when.split())
+
+    def shown_rows(self, page):
+        return [r for r in page["rows"] if self.options.get(r.get("needs"), True) and self.there(r["when"]) and
+                (r["kind"] != "choice" or len(self.picks(r)) > 1)]
+
+    # a choice's values
+    def size(self):
+        w, h = self.pc.screen
+        return (w, h) if w > 0 and h > 0 else (1920, 1080)
+
+    def picks(self, row):
+        make = {"resolutions": self.resolutions, "rates": self.rates, "languages": self.languages, "controllers": self.controllers,
+                "addresses": lambda key: [Pick(a, [(key, a)]) for a in self.pc.addresses]}.get(row.get("source"))
+        if make:
+            return make(row["key"])
+        name = self.texts.of
+        every = [(Pick(name(v["name"]), v["sets"], v["is"]), not v.get("hidden") and self.there(v.get("when", ""))) for v in row["values"]]
+        offered = any(self.in_force(p) for p, on in every if on)
+        out = [p for p, on in every if on or not offered and self.in_force(p) and any(self.now(k) for k, _ in p.means[0])]
+        if row.get("source") == "quality":
+            out[self.own_step()].sets = [(k, "") for k, _ in out[self.own_step()].sets]     # by itself: nothing set
+        if row.get("source") == "looks":
+            files_ = ("GT5_LOOK_FILE", "GT5_LOOK_LUT")
+            for p in out:
+                p.sets = list(p.sets) + [(k, "") for k in files_]
+                p.means = [list(m) + [(k, "") for k in files_] for m in p.means]
+            for n in files(os.path.join(self.gt5_dir, "looks"), ".txt"):
+                out.append(Pick(n[:-4], [("GT5_LOOK_FILE", n[:-4]), ("GT5_LOOK_LUT", "")], [[("GT5_LOOK_FILE", n[:-4])]]))
+            for n in files(os.path.join(self.gt5_dir, "looks"), ".cube"):
+                out.append(Pick(n[:-5], [("GT5_LOOK_LUT", n), ("GT5_LOOK_FILE", "")], [[("GT5_LOOK_LUT", n)]]))
+        if row.get("source") == "hud":
+            own = [x for v in row["values"] for m in v["is"] for _, x in m]
+            out += [Pick(n[:-4], [(row["key"], n[:-4])]) for n in files(os.path.join(self.gt5_dir, "hud"), ".txt")
+                    if re.match(r"^[A-Za-z0-9 _-][A-Za-z0-9 _.-]{0,39}$", n[:-4]) and not any(one_of(n[:-4], x) for x in own)]
+        return out
+
+    def resolutions(self, key):
+        w, h = max(self.size()), min(self.size())
+        own = self.by_itself(key)
+        own = h if own * 100 >= h * 99 else own
+        cur = self.now(key)
+        steps = {2880, 2160, 1440, 1080, 900, 720, 540, h, own} | ({int(cur)} if cur.isdigit() and 240 <= int(cur) <= 4320 else set())
+        return [Pick("%d x %d" % (int(n * w / h / 2 + 0.5) * 2, n), [(key, "" if n == own else str(n))],
+                     [[(key, ("|auto|" if n == own else "") + str(n))]]) for n in sorted(steps, reverse=True)]
+
+    def rates(self, key):
+        hz, cur = self.pc.hz, self.now(key)
+        name = self.texts.word("{0} (screen)")
+        if not hz:                                        # not known: the word alone
+            name = re.sub(r"[{0}()（）\s]", "", name)
+            name = name[:1].upper() + name[1:]
+        above = cur.isdigit() and 0 < hz and int(cur) >= hz - 1
+        out = [Pick(name.replace("{0}", str(hz)), [(key, "")], [[(key, "|display|0|auto" + ("|" + cur if above else ""))]])]
+        steps = {240, 165, 144, 120, 90, 60, 30} | ({int(cur)} if cur.isdigit() and int(cur) > 0 and not above else set())
+        out += [Pick(str(n), [(key, str(n))]) for n in sorted(steps, reverse=True) if not hz or n < hz - 1]
+        return out + [Pick(self.texts.word("No limit"), [(key, "max")])]
+
+    def languages(self, key):
+        own = dict(TONGUES)[self.pc.language]
+        # Nothing written goes on following the system. Older versions had a language of its own for this program.
+        one = lambda name, code, means: Pick(name, [(key, code), ("GT5_LAUNCHER_LANG", ""), ("GT5_MENU_LANG", "")], [[(key, means)]])
+        return [one(own, "", "|" + self.pc.language)] + [one(n, c, c) for c, n in TONGUES if n != own]
+
+    def controllers(self, key):
+        wheel, pad, _ = self.pc.devices
+        if not wheel:
+            return []
+        was = self.now(key)                                # one picked by its number stays picked
+        named = was if was and not one_of(was, "on|1|off|0|no|virtual") else ""
+        return [Pick(wheel, [(key, named)], [[(key, "|on|1" + ("|" + named if named else ""))]]),
+                Pick(pad or self.texts.word("Keyboard"), [(key, "off")], [[(key, "off|0|no|virtual")]])]
+
+    # what stands for a switch that isn't set
+    def own_step(self):
+        """Quality's step of this graphics card when nothing is chosen, by its own memory (gt5_auto.cpp has the rule)."""
+        name, mb = self.pc.card
+        if mb <= 0:
+            return {-1: 2, 0: 1, 1: 2, 2: 2}.get(gpu_tier(name), 3)
+        return 1 if mb < 3 * 1024 else 2 if mb < 9728 else 3
+
+    def of_quality(self, key):
+        """What the card's own step gives a switch; None: Quality has nothing to do with it."""
+        for k, v in self.rows["quality"]["values"][self.own_step()]["sets"]:
+            if k == key:
+                return v
+        return None
+
+    def measured(self):
+        """The numbers of the last races, in OWN's order; None: no race yet."""
+        t = read_text(os.path.join(self.gt5_dir, "scratch", "measured_pc.txt"))
+        m, v = re.search(r"\nplan (\d+) (\d+) (\d+) (\d+) ", t), re.search(r"\nview (\d+) ", t)
+        if not t.startswith("gt5 measured on this PC, ") or not m:
+            return None
+        n = [int(x) for x in m.groups()]
+        return [min(n[0], 4320), min(n[1], 2), min(n[2], 2), min(n[3], 3), min(int(v.group(1)), 2) if v else 2]
+
+    def by_itself(self, key):
+        """What a switch that isn't set comes to: what the races showed, before the first one what the card starts with (for
+        the resolution a number), for the others Quality's."""
+        if key not in OWN:
+            return self.of_quality(key)
+        p, step = self.measured(), self.own_step()
+        i = OWN.index(key)
+        if i == 0:
+            first = self.now("LD_RES_FIRST")
+            return p[0] if p else int(first) if first.isdigit() and int(first) >= 240 else 9999
+        n = p[i] if p else (0, (0, 1, 1, 2)[step], int(step >= 2), 0, 2)[i]
+        return (("standard", "high", "ultra"), ("1", "2", "4"), ("100", "130", "160", "200"), ("4", "8", "16"))[i - 1][n]
+
+    # the one in force
+    def in_force(self, pick):
+        return any(m and all(one_of(self.now(k), v) for k, v in m) for m in pick.means)
+
+    def at(self, row, picks):
+        """The place of the value in force; -1: none of them."""
+        if row.get("source") == "quality":
+            keys = [k for k, _ in picks[0].means[0]]
+            if all(unset(self.now(k)) for k in keys):
+                return min(self.own_step(), len(picks) - 1)
+            for i, p in enumerate(picks):                  # a switch that isn't set is what the card's own step makes of it
+                if all(one_of((self.of_quality(k) or "") if unset(self.now(k)) else self.now(k), v) for k, v in p.means[0]):
+                    return i
+            return -1
+        q = self.by_itself(row["key"]) if row.get("key") and unset(self.now(row["key"])) else None
+        own = next((i for i, p in enumerate(picks) if q is not None and one_of(str(q), p.means[0][0][1])), -1)
+        if own >= 0 and row["key"] in OWN:                 # nobody chose it: what the game decided
+            return own
+        return next((i for i, p in enumerate(picks) if self.in_force(p)), own)
+
+    def is_on(self, row):
+        v = self.now(row["key"])
+        return True if one_of(v, row["on"]) else False if one_of(v, row["off"]) else not one_of(v, "|0|off|no|false")
+
+    def number(self, row):
+        try:
+            return float(self.now(row["key"]).replace(",", ".") or row["shown"])
+        except ValueError:
+            return float(row["shown"])
+
+    def shown(self, row):
+        """The value as the row says it."""
+        t = self.texts
+        if row["kind"] == "toggle":
+            return t.word("On" if self.is_on(row) else "Off")
+        if row["kind"] == "number":
+            return "%g%s" % (self.number(row), row.get("unit", ""))
+        if row["kind"] == "text":
+            return self.now(row["key"]) or row.get("shown", "")
+        picks = self.picks(row)
+        i = self.at(row, picks)
+        if i >= 0:
+            return picks[i].name
+        v = self.now(row["key"]) if row.get("key") else ""
+        return v + row.get("unit", "") if v else t.word("Custom")
+
+    # a change
+    def choose(self, row, pick):
+        sets = [list(s) for s in pick.sets]
+        if len(sets) == 1 and row.get("source") != "resolutions" and sets[0][1] == self.by_itself(row.get("key", "")):
+            sets[0][1] = ""                                # what the game has there by itself isn't written
+        self.write(sets)
+        if row["id"] == "language":
+            self.texts = Texts(self.table, self.language())
+
+    def turn(self, row, on):
+        v = (row["on"] if on else row["off"]).split("|")[0]
+        self.write([(row["key"], "off" if row["id"] == "deck" and not on and self.deck_arg else v)])
+
+    def write_number(self, row, x):
+        x = min(float(row["max"]), max(float(row["min"]), x))
+        self.write([(row["key"], "" if abs(x - row["shown"]) < row["step"] / 100 else "%g" % x)])
+
+    def step(self, row, d):
+        """Left or right on a row. False: nothing to change."""
+        if row["kind"] == "toggle":
+            self.turn(row, not self.is_on(row))
+        elif row["kind"] == "number":
+            self.write_number(row, self.number(row) + d * row["step"])
+        elif row["kind"] == "choice":
+            picks = self.picks(row)
+            i = self.at(row, picks)
+            self.choose(row, picks[(i + d) % len(picks) if i >= 0 else 0 if d > 0 else -1])
+        else:
+            return False
         return True
 
-    def detail_apply(self, step):
-        for row in self._ladder_rows():
-            row = [row[0]] + [x if x == "^" else self._stored(row[0], x) for x in row[1:]]
-            cur, want = self._stored(row[0]), row[1 + step]
-            if want == "^":
-                if any(x not in ("", "^") and x == cur for x in row[1:]):
-                    self.set(row[0], "", save=False, sync=False)
-            elif cur != want:
-                self.set(row[0], want, save=False, sync=False)
-
-    def detail_sync(self):
-        """A step the player picked whose settings no longer all hold becomes Custom. Only a step in the file: with
-        none (Original), play.sh's and the Steam Deck block's values would make it Custom for no reason."""
-        key = self.ladder["key"]
-        cur, src = self.value(key)
-        if src == "file" and cur in self.ladder["steps"] and not self.detail_holds(self.ladder["steps"].index(cur)):
-            self.set(key, "custom", save=False, sync=False)
-
-    def choose(self, key, value):
-        """A change from the menu: a Detail step also writes its settings. The file is read again first, so that a
-        line changed meanwhile (an editor, setup.sh --deck) is not written back as it was when the menu opened."""
+    def undo(self, row):
+        """As it comes: no line of the player's for any switch the row writes."""
+        keys = [row["key"]] if row.get("key") else []
+        if row["kind"] == "choice":
+            keys += [k for p in self.picks(row) for k, _ in p.sets if k not in keys]
         self.file.reload()
-        if self.ladder and key == self.ladder["key"] and value in self.ladder["steps"]:
-            self.set(key, value, save=False, sync=False)
-            self.detail_apply(self.ladder["steps"].index(value))
-            self.file.save()
-        else:
-            self.set(key, value)
-
-    def choices(self, item, texts):
-        """[(value, label)] of a list row."""
-        src = item.get("choices_from")
-        if src == "ui_langs":
-            return [("", texts.u("lang_system"))] + [(c, n) for c, n in self.table["langs"]]
-        if src == "lan_addresses":
-            if self._addresses is None:     # once: the rows are drawn again up to 10 times a second
-                self._addresses = lan_addresses()
-            return [(a, a) for a in self._addresses] or [("", texts.u("no_address"))]
-        out = []
-        for c in item.get("choices", []):
-            lab = texts.t(c["label"], c["arg"]) if "arg" in c else texts.t(c["label"])
-            out.append((c["value"], lab))
-        return out
-
-    def shown(self, item, texts, v=None):
-        """The value as the row shows it (v: that value instead of the current one)."""
-        if v is None:
-            v = self.value(item["key"])[0]
-            if item.get("deck") and self.deck_by_arg_only():
-                return texts.u("deck_by_arg")       # on at the last start, by play.sh deck, whatever the row's line
-        if item["key"] == "LD_RES_TARGET" and v == "":
-            v = self.own_lines()
-        kind = item["kind"]
-        if kind == "tick":
-            return texts.u("on") if v == item.get("on", "1") else texts.u("off")
-        if kind == "list":
-            ch = self.choices(item, texts)
-            if v not in [cv for cv, _ in ch]:
-                v = self._stored(item["key"], v)     # another way to write one of them
-            for cv, lab in ch:
-                if cv == v:
-                    return lab
-            if v == "" and ch and not item.get("choices_from"):      # not set, and no choice for that: the first one
-                return ch[0][1]
-            if self.ladder and item["key"] == self.ladder["key"] and v == "custom":
-                return texts.u("custom")
-            return v if v else texts.u("not_set")
-        if kind == "number":
-            if v == "":
-                d = item.get("default")
-                v = ("%g" % d) if isinstance(d, (int, float)) else ""
-            return (v + " " + item.get("unit", "")).strip()
-        return v
-
-    def note(self, item, texts):
-        """The lines under a row: why it is greyed, where its value comes from."""
-        out = []
-        lin = item.get("linux", "yes")
-        if lin == "no":
-            out.append(texts.u("why_" + (item.get("why") or "windows")))
-        elif lin in ("detail", "native") and not self.options.get(lin):
-            out.append(texts.u("needs_full"))
-        if item.get("deck") and self.deck_by_arg_only():
-            out.append(texts.u("deck_arg"))
-        v, src = self.value(item["key"])
-        if src == "deck":
-            out.append(texts.u("deck_value", self.shown(item, texts)))
-        elif src == "play.sh" and v:
-            out.append(texts.u("playsh_value", self.shown(item, texts)))
-        return out
-
-    def deck_note(self, item, texts):
-        """Under the Steam Deck row: what it sets."""
-        return [texts.u("deck_sets") + " " + self.deck_list(texts)] if item.get("deck") else []
-
-    def deck_list(self, texts):
-        """What the Steam Deck settings set (play.sh's deck block), as the rows name it."""
-        parts = []
-        for key, v in self.table.get("deck", {}).items():
-            row = self.rows.get(key)
-            if row is None:
-                parts.append("%s=%s" % (key, v))
-            else:
-                parts.append("%s: %s" % (texts.t(row["label"]), self.shown(row, texts, v)))
-        return "; ".join(parts)
+        for k in keys:
+            self.file.put(k, None)
+        self.file.save()
+        self.texts = Texts(self.table, self.language())
 
 
 # ---- a controller, read from /dev/input/js* -----------------------------------------------------------------------
@@ -639,105 +741,57 @@ def clip(s, w):
     return "".join(out)
 
 
-def wrap(s, w):
-    lines = []
-    for para in s.split("\n"):
-        cur = ""
-        for word in para.split(" "):
-            cand = (cur + " " + word) if cur else word
-            if width(cand) <= w:
-                cur = cand
-                continue
-            if cur:
-                lines.append(cur)
-            while width(word) > w:
-                lines.append(clip(word, w))
-                word = word[len(clip(word, w)):]
-            cur = word
-        lines.append(cur)
-    return lines
+class Page:
+    """One page's rows as they are now (a change can bring or take others), and the one chosen."""
 
+    def __init__(self, model, page):
+        self.model, self.page, self.sel = model, page, 0
+        self.again()
 
-class Rows:
-    """One page as lines: headings, settings and the More switch; the last two can be selected."""
+    def again(self):
+        id = self.row()["id"] if getattr(self, "rows", None) else ""
+        self.rows = self.model.shown_rows(self.page)
+        self.sel = next((i for i, r in enumerate(self.rows) if r["id"] == id), max(0, min(self.sel, len(self.rows) - 1)))
 
-    def __init__(self, model, texts, page):
-        self.model, self.texts, self.page = model, texts, page
-        self.items = model.page_items(page)
-        self.sel = next((i for i, it in enumerate(self.items) if "heading" not in it), 0)
-
-    def turn(self):
-        self.model.more_turn(self.page)
-        self.items = self.model.page_items(self.page)
+    def row(self):
+        return self.rows[self.sel] if self.rows else None
 
     def move(self, d):
-        i = self.sel
-        while 0 <= i + d < len(self.items):
-            i += d
-            if "heading" not in self.items[i]:
-                self.sel = i
-                return
+        self.sel = max(0, min(len(self.rows) - 1, self.sel + d))
+
+    def lines(self):
+        """[(group, None) or (None, row's place)]: the rows with their groups' names between them."""
+        out, group = [], None
+        for i, r in enumerate(self.rows):
+            if r.get("group") and r["group"] != group:
+                group = r["group"]
+                out.append((group, None))
+            out.append((None, i))
+        return out
 
 
-def step_choice(model, texts, item, d):
-    """Left / right on a row: the next choice, a tick turned, a number stepped. False when it can't change."""
-    if not model.usable(item):
-        return False
-    key, kind = item["key"], item["kind"]
-    if kind == "tick":
-        v = model.value(key)[0]
-        model.choose(key, "" if v == item.get("on", "1") else item.get("on", "1"))
-    elif kind == "list":
-        ch = [v for v, _ in model.choices(item, texts)]
-        if not ch:
-            return False
-        cur = model.value(key)[0]
-        if cur not in ch:
-            cur = model._stored(key)
-        i = ch.index(cur) if cur in ch else (-1 if d > 0 else 0)
-        model.choose(key, ch[(i + d) % len(ch)])
-    elif kind == "number":
-        v = model.value(key)[0]
-        try:
-            cur = float(v) if v != "" else float(item.get("default", 0))
-        except ValueError:
-            cur = float(item.get("default", 0))
-        nv = min(float(item.get("max", cur + 1e9)), max(float(item.get("min", cur - 1e9)), cur + d * float(item.get("step", 1))))
-        dec = int(item.get("decimals", 0) or 0)
-        model.choose(key, ("%." + str(dec) + "f") % nv if dec else str(int(round(nv))))
-    else:
-        return False
-    return True
-
-
-def number_text(item, typed):
-    """A typed number as the row stores it (kept within its min and max, with its decimals, as the launcher's box
-    does); "" stays "" (not set). None: not a number."""
-    typed = typed.strip().replace(",", ".")
-    if typed == "":
-        return ""
+def typed_number(row, typed):
+    """A typed number; None: it isn't one."""
     try:
-        x = float(typed)
+        x = float(typed.strip().rstrip("%").replace(",", "."))
     except ValueError:
         return None
-    if x != x or x in (float("inf"), float("-inf")):
-        return None
-    x = min(float(item.get("max", x)), max(float(item.get("min", x)), x))
-    dec = int(item.get("decimals", 0) or 0)
-    return ("%." + str(dec) + "f") % x if dec else str(int(round(x)))
+    return None if x != x or x in (float("inf"), float("-inf")) else x
 
 
-def clean_text(item, v):
+def typed_text(row, v):
     v = "".join(c for c in v if c != '"' and unicodedata.category(c) != "Cc")
-    if item.get("plain"):
+    if row.get("plain"):
         v = "".join(c for c in v if c.isascii() and (c.isalnum() or c in " -_"))
-    return v.strip()[: int(item.get("max", 240))]
+    return v.strip()[: row.get("max", 240)]
+
+
+ASCII = str.maketrans({"↑": "^", "↓": "v", "←": "<", "→": ">", "é": "e", "è": "e", "à": "a", "ä": "a", "ö": "o", "ü": "u", "ß": "ss"})
 
 
 class CursesMenu:
-    def __init__(self, model, texts, curses_mod, pad=None):
-        self.m, self.t, self.c = model, texts, curses_mod
-        self.pad = pad
+    def __init__(self, model, curses_mod, pad=None):
+        self.m, self.c, self.pad = model, curses_mod, pad
         self.pages = model.table["pages"]
         self.page_sel = 0
 
@@ -750,59 +804,34 @@ class CursesMenu:
         scr.keypad(True)
         self.wait_ms = 100 if self.pad and self.pad.fds else -1     # with a controller: look at it 10 times a second
         scr.timeout(self.wait_ms)
-        rows = None
+        page = None
         while True:
-            if rows is None:
+            if page is None:
                 self.draw_pages(scr)
             else:
-                self.draw_rows(scr, rows)
+                self.draw_page(scr, page)
             a = self.key(scr)
             if a is None:
                 continue
-            if a == "quit":
+            if a == "quit" or a == "back" and page is None:
                 return
-            if rows is None:
-                if a == "up":
-                    self.page_sel = max(0, self.page_sel - 1)
-                elif a == "down":
-                    self.page_sel = min(len(self.pages) - 1, self.page_sel + 1)
+            if page is None:
+                if a in ("up", "down"):
+                    self.page_sel = max(0, min(len(self.pages) - 1, self.page_sel + (1 if a == "down" else -1)))
                 elif a in ("enter", "right"):
-                    rows = Rows(self.m, self.t, self.pages[self.page_sel])
-                elif a == "back":
-                    return
-            else:
-                it = rows.items[rows.sel] if rows.items else None
-                if a == "up":
-                    rows.move(-1)
-                elif a == "down":
-                    rows.move(1)
-                elif a == "pgup":
-                    for _ in range(10):
-                        rows.move(-1)
-                elif a == "pgdn":
-                    for _ in range(10):
-                        rows.move(1)
-                elif a == "back":
-                    rows = None
-                elif it is not None and "turn" in it:
-                    if a == "enter" or a in ("left", "right") and (a == "right") != self.m.more_open(rows.page):
-                        rows.turn()
-                elif it is not None and "key" in it:
-                    if a in ("left", "right"):
-                        if not step_choice(self.m, self.t, it, -1 if a == "left" else 1):
-                            c.beep()
-                    elif a == "enter":
-                        self.change(scr, it)
-                    if it["key"] == "GT5_LAUNCHER_LANG":
-                        self.relang()
-                        rows = Rows(self.m, self.t, self.pages[self.page_sel])
-
-    def relang(self):
-        lang = self.m.value("GT5_LAUNCHER_LANG")[0] or system_lang()
-        self.t = Texts(self.m.table, lang, self.t_dir())
-
-    def t_dir(self):
-        return os.path.join(self.m.gt5_dir, "lang")
+                    page = Page(self.m, self.pages[self.page_sel])
+            elif a == "back":
+                page = None
+            elif a in ("up", "down", "pgup", "pgdn"):
+                page.move({"up": -1, "down": 1, "pgup": -10, "pgdn": 10}[a])
+            elif page.row():
+                if a in ("left", "right"):
+                    self.m.step(page.row(), -1 if a == "left" else 1)
+                elif a == "undo":
+                    self.m.undo(page.row())
+                elif a == "enter":
+                    self.change(scr, page.row())
+                page.again()
 
     def key(self, scr):
         if self.pad and self.pad.fds:
@@ -815,7 +844,7 @@ class CursesMenu:
             return None
         return {c.KEY_UP: "up", c.KEY_DOWN: "down", c.KEY_LEFT: "left", c.KEY_RIGHT: "right", c.KEY_ENTER: "enter",
                 10: "enter", 13: "enter", 32: "enter", 27: "back", c.KEY_BACKSPACE: "back", 127: "back", 8: "back",
-                ord("q"): "quit", ord("Q"): "quit", c.KEY_PPAGE: "pgup", c.KEY_NPAGE: "pgdn",
+                ord("q"): "quit", ord("Q"): "quit", c.KEY_PPAGE: "pgup", c.KEY_NPAGE: "pgdn", c.KEY_DC: "undo",
                 ord("k"): "up", ord("j"): "down", ord("h"): "left", ord("l"): "right"}.get(ch)
 
     def put(self, scr, y, x, s, attr=0):
@@ -827,132 +856,78 @@ class CursesMenu:
             except UnicodeError:
                 # a terminal whose language setting can't show these letters (LC_ALL=C ...): ? in their place
                 try:
-                    scr.addstr(y, x, s.encode("ascii", "replace").decode("ascii"), attr)
+                    scr.addstr(y, x, s.translate(ASCII).encode("ascii", "replace").decode("ascii")[: w - 1 - x], attr)
                 except (UnicodeError, self.c.error):
                     pass
             except self.c.error:
                 pass
 
-    def frame(self, scr, title):
+    def frame(self, scr, *title):
         scr.erase()
         h, w = scr.getmaxyx()
-        self.put(scr, 0, 0, self.t.u("title") + "  -  " + title, self.c.A_BOLD)
-        foot = [self.t.u("keys")]
-        if self.pad and self.pad.fds:
-            foot.append(self.t.u("pad_keys"))
-        for i, line in enumerate(foot):
-            self.put(scr, h - len(foot) + i, 0, line, self.c.A_DIM)
-        return h, w, len(foot)
+        self.put(scr, 0, 1, "  ".join((self.m.texts.word("Settings"),) + title), self.c.A_BOLD)
+        self.put(scr, h - 1, 1, "↑↓  ←→  Enter  Del  Esc" if title else "↑↓  Enter  Esc", self.c.A_DIM)
+        return h, w
 
     def draw_pages(self, scr):
-        h, w, nf = self.frame(scr, "")
-        y = 2
-        for line in wrap(self.t.u("saved_note"), w - 2):
-            self.put(scr, y, 0, line)
-            y += 1
-        if not (self.m.options.get("detail") and self.m.options.get("native")):
-            self.put(scr, y, 0, self.t.u("build_std"), self.c.A_DIM)
-            y += 1
-        if self.m.is_deck and not self.m.deck_on():
-            for line in wrap(self.t.u("deck_suggest"), w - 2):
-                self.put(scr, y, 0, line, self.c.A_BOLD)
-                y += 1
-        if self.m.deck_by_arg_only():
-            for line in wrap(self.t.u("deck_arg"), w - 2):
-                self.put(scr, y, 0, line, self.c.A_BOLD)
-                y += 1
-        y += 1
+        self.frame(scr)
         for i, p in enumerate(self.pages):
-            self.put(scr, y + i, 2, self.t.t(p["title"]), self.c.A_REVERSE if i == self.page_sel else 0)
+            self.put(scr, 2 + i, 1, " " + self.m.texts.of(p["name"]) + " ", self.c.A_REVERSE if i == self.page_sel else 0)
         scr.refresh()
 
-    def row_text(self, it, lw, w):
-        star = "*" if it.get("linux") in ("detail", "native") and not self.m.options.get(it["linux"]) else " "
-        label = clip(self.t.t(it["label"]), lw - 3)
-        pad = " " * max(1, lw - width(label) - 1)
-        val = self.m.shown(it, self.t)
-        if it.get("linux") == "no":
-            val = self.t.u("not_linux")
-        return star + " " + label + pad + clip(val, max(1, w - lw - 3))
-
-    def draw_rows(self, scr, rows):
-        h, w, nf = self.frame(scr, self.t.t(rows.page["title"]))
-        it = rows.items[rows.sel] if rows.items else None
-        notes = []
-        if it is not None and "key" in it:
-            notes = [x for line in self.m.note(it, self.t) for x in wrap(line, w - 2)]
-            notes += [x for x in wrap(self.t.t(it.get("help")), w - 2) if x][: max(0, 6 - len(notes))]
-            notes += [x for line in self.m.deck_note(it, self.t) for x in wrap(line, w - 2)]
-            notes = notes[: max(1, h - nf - 6)]      # a few rows stay on a small screen
-        top, bottom = 2, h - nf - len(notes) - 2
-        n = max(1, bottom - top)
-        first = max(0, min(rows.sel - n // 2, len(rows.items) - n))
-        lw = min(48, max(24, w // 2))
-        for i, row in enumerate(rows.items[first:first + n]):
-            idx = first + i
-            if "heading" in row:
-                self.put(scr, top + i, 0, self.t.t(row["heading"]), self.c.A_BOLD | self.c.A_UNDERLINE)
+    def draw_page(self, scr, page):
+        t = self.m.texts
+        h, w = self.frame(scr, t.of(page.page["name"]))
+        lines = page.lines()
+        n = max(1, h - 4)
+        at = next((i for i, l in enumerate(lines) if l[1] == page.sel), 0)
+        first = max(0, min(at - n // 2, len(lines) - n))
+        lw = min(44, max(22, w // 2))
+        for y, (group, i) in enumerate(lines[first:first + n], 2):
+            if i is None:
+                self.put(scr, y, 1, t.of(group), self.c.A_DIM)
                 continue
-            attr = self.c.A_REVERSE if idx == rows.sel else 0
-            if "turn" in row:
-                self.put(scr, top + i, 0, ("- " if self.m.more_open(rows.page) else "+ ") + self.t.u("more"), attr)
-                continue
-            if not self.m.usable(row):
-                attr |= self.c.A_DIM
-            self.put(scr, top + i, 0, self.row_text(row, lw, w), attr)
-        for i, line in enumerate(notes):
-            self.put(scr, bottom + 1 + i, 0, line, self.c.A_DIM if i else 0)
+            r = page.rows[i]
+            name = clip(t.of(r["name"]), lw - 3)
+            line = " " + name + " " * (lw - 1 - width(name)) + clip(self.m.shown(r), max(1, w - lw - 5)) + " "
+            self.put(scr, y, 1, line, self.c.A_REVERSE if i == page.sel else 0)
         scr.refresh()
 
-    def change(self, scr, it):
-        if not self.m.usable(it):
-            self.c.beep()
-            return
-        kind = it["kind"]
-        if kind == "tick":
-            step_choice(self.m, self.t, it, 1)
-            return
-        if kind == "list":
-            ch = self.m.choices(it, self.t) + [("\0other", self.t.u("other"))]
-            cur = self.m.value(it["key"])[0]
-            sel = next((i for i, (v, _) in enumerate(ch) if v == cur), 0)
+    def change(self, scr, row):
+        if row["kind"] == "toggle":
+            self.m.step(row, 1)
+        elif row["kind"] == "choice":
+            picks = self.m.picks(row)
+            now = self.m.at(row, picks)
+            sel = max(0, now)
             while True:
-                h, w, nf = self.frame(scr, self.t.t(it["label"]))
-                n = max(1, h - nf - 3)
-                first = max(0, min(sel - n // 2, len(ch) - n))
-                for i, (v, lab) in enumerate(ch[first:first + n]):
-                    mark = "*" if v == cur else " "
-                    self.put(scr, 2 + i, 0, mark + " " + lab, self.c.A_REVERSE if first + i == sel else 0)
+                h, w = self.frame(scr, self.m.texts.of(row["name"]))
+                n = max(1, h - 4)
+                first = max(0, min(sel - n // 2, len(picks) - n))
+                for i, p in enumerate(picks[first:first + n], first):
+                    self.put(scr, 2 + i - first, 1, (" * " if i == now else "   ") + p.name + " ", self.c.A_REVERSE if i == sel else 0)
                 scr.refresh()
                 a = self.key(scr)
-                if a == "up":
-                    sel = max(0, sel - 1)
-                elif a == "down":
-                    sel = min(len(ch) - 1, sel + 1)
-                elif a in ("back", "quit"):
+                if a in ("up", "down"):
+                    sel = max(0, min(len(picks) - 1, sel + (1 if a == "down" else -1)))
+                elif a in ("back", "left", "quit"):
                     return
                 elif a in ("enter", "right"):
-                    v = ch[sel][0]
-                    if v == "\0other":
-                        typed = self.ask(scr, it, cur)
-                        if typed is not None:
-                            self.m.choose(it["key"], typed)
-                    else:
-                        self.m.choose(it["key"], v)
+                    self.m.choose(row, picks[sel])
                     return
-        typed = self.ask(scr, it, self.m.value(it["key"])[0])
-        if typed is None:
-            return
-        if kind == "number":
-            typed = number_text(it, typed)
-            if typed is None:
-                self.c.beep()
-                return
-            self.m.choose(it["key"], typed)
         else:
-            self.m.choose(it["key"], clean_text(it, typed))
+            number = row["kind"] == "number"
+            typed = self.ask(scr, row, "%g" % self.m.number(row) if number else self.m.now(row["key"]))
+            if typed is None:
+                return
+            if not number:
+                self.m.write([(row["key"], typed_text(row, typed))])
+            elif not typed.strip():
+                self.m.undo(row)
+            elif typed_number(row, typed) is not None:
+                self.m.write_number(row, typed_number(row, typed))
 
-    def ask(self, scr, it, cur):
+    def ask(self, scr, row, cur):
         """A line typed in; None on Esc."""
         c = self.c
         buf = list(cur)
@@ -965,13 +940,11 @@ class CursesMenu:
         scr.timeout(-1)
         try:
             while True:
-                h, w, nf = self.frame(scr, self.t.t(it["label"]))
-                for i, line in enumerate(wrap(self.t.u("type_value"), w - 2)):
-                    self.put(scr, 2 + i, 0, line)
+                h, w = self.frame(scr, self.m.texts.of(row["name"]))
                 s = "".join(buf)
-                self.put(scr, 5, 0, "> " + s[-(w - 4):])
+                self.put(scr, 2, 1, "> " + s[-(w - 6):])
                 try:
-                    scr.move(5, min(w - 2, 2 + width(s[-(w - 4):])))
+                    scr.move(2, min(w - 2, 3 + width(s[-(w - 6):])))
                 except c.error:          # a terminal too small for the line
                     pass
                 scr.refresh()
@@ -1001,111 +974,62 @@ class CursesMenu:
 class PlainMenu:
     """Numbered menus on plain lines: for a terminal curses can't drive, and for the tests."""
 
-    def __init__(self, model, texts, inp=input, out=print):
-        self.m, self.t, self.inp, self.out = model, texts, inp, out
+    def __init__(self, model, inp=input, out=print):
+        self.m, self.inp, self.out = model, inp, out
 
-    def ask(self, prompt):
-        try:
-            return self.inp(prompt).strip()
-        except EOFError:
-            return "q"
-
-    def ask_value(self, prompt):
-        """A value typed in; None (keep the setting as it is) on Esc or the end of the input, where ask's "q" would
-        be written as the value."""
+    def ask(self, prompt="> "):
+        """A line typed in; None: Esc or the end of the input."""
         try:
             v = self.inp(prompt)
         except EOFError:
             return None
         return None if "\x1b" in v else v.strip()
 
+    def pick(self, title, lines, prompt="> "):
+        """The place of the line chosen; None: back."""
+        self.out("")
+        self.out(title)
+        for i, line in enumerate(lines, 1):
+            self.out("%3d  %s" % (i, line))
+        a = self.ask(prompt)
+        if a and a.isdigit() and 1 <= int(a) <= len(lines):
+            return int(a) - 1
+        return None
+
     def run(self):
+        t = lambda: self.m.texts
         pages = self.m.table["pages"]
         while True:
-            self.out("")
-            self.out(self.t.u("title"))
-            self.out(self.t.u("saved_note"))
-            if self.m.is_deck and not self.m.deck_on():
-                self.out(self.t.u("deck_suggest"))
-            if self.m.deck_by_arg_only():
-                self.out(self.t.u("deck_arg"))
-            for i, p in enumerate(pages, 1):
-                self.out("%3d  %s" % (i, self.t.t(p["title"])))
-            a = self.ask("> ")
-            if a.lower() in ("q", ""):
+            i = self.pick(t().word("Settings"), [t().of(p["name"]) for p in pages])
+            if i is None:
                 return
-            if a.isdigit() and 1 <= int(a) <= len(pages):
-                if self.page(pages[int(a) - 1]) == "quit":
-                    return
+            while True:
+                rows = self.m.shown_rows(pages[i])
+                n = self.pick(t().of(pages[i]["name"]), ["%s: %s" % (t().of(r["name"]), self.m.shown(r)) for r in rows])
+                if n is None:
+                    break
+                self.change(rows[n])
 
-    def page(self, page):
-        while True:
-            self.out("")
-            self.out("== " + self.t.t(page["title"]))
-            num = []
-            for it in self.m.page_items(page):
-                if "heading" in it:
-                    self.out("     -- " + self.t.t(it["heading"]))
-                    continue
-                num.append(it)
-                if "turn" in it:
-                    self.out("%3d  %s %s" % (len(num), "-" if self.m.more_open(page) else "+", self.t.u("more")))
-                    continue
-                val = self.t.u("not_linux") if it.get("linux") == "no" else self.m.shown(it, self.t)
-                star = "*" if it.get("linux") in ("detail", "native") and not self.m.options.get(it["linux"]) else " "
-                self.out("%3d%s %s: %s" % (len(num), star, self.t.t(it["label"]), val))
-            a = self.ask("> ")
-            if a.lower() == "q":
-                return "quit"
-            if a == "":
-                return None
-            if a.isdigit() and 1 <= int(a) <= len(num):
-                if "turn" in num[int(a) - 1]:
-                    self.m.more_turn(page)
-                else:
-                    self.change(num[int(a) - 1])
-
-    def change(self, it):
-        for line in self.m.note(it, self.t):
-            self.out("    " + line)
-        if it.get("help"):
-            self.out("    " + self.t.t(it["help"]))
-        for line in self.m.deck_note(it, self.t):
-            self.out("    " + line)
-        if not self.m.usable(it):
-            return
-        kind = it["kind"]
-        if kind == "tick":
-            step_choice(self.m, self.t, it, 1)
-            return
-        if kind == "list":
-            ch = self.m.choices(it, self.t)
-            for i, (v, lab) in enumerate(ch, 1):
-                self.out("    %3d  %s" % (i, lab))
-            self.out("    %3d  %s" % (len(ch) + 1, self.t.u("other")))
-            a = self.ask("    > ")
-            if a.isdigit() and 1 <= int(a) <= len(ch):
-                self.m.choose(it["key"], ch[int(a) - 1][0])
-            elif a.isdigit() and int(a) == len(ch) + 1:
-                self.out("    " + self.t.u("type_value"))
-                v = self.ask_value("    > ")
-                if v is not None:
-                    self.m.choose(it["key"], clean_text(it, v))
-            return
-        self.out("    " + self.t.u("type_value"))
-        v = self.ask_value("    > ")
-        if v is None:
-            return
-        if kind == "number":
-            v = number_text(it, v)
+    def change(self, row):
+        if row["kind"] == "toggle":
+            self.m.step(row, 1)
+        elif row["kind"] == "choice":
+            picks = self.m.picks(row)
+            now = self.m.at(row, picks)
+            i = self.pick(self.m.texts.of(row["name"]), [("* " if k == now else "  ") + p.name for k, p in enumerate(picks)])
+            if i is not None:
+                self.m.choose(row, picks[i])
+        else:
+            v = self.ask("%s: " % self.m.texts.of(row["name"]))
             if v is None:
                 return
-            self.m.choose(it["key"], v)
-        else:
-            self.m.choose(it["key"], clean_text(it, v))
+            if row["kind"] == "text":
+                self.m.write([(row["key"], typed_text(row, v))])
+            elif typed_number(row, v) is not None:
+                self.m.write_number(row, typed_number(row, v))
 
 
-# ---- a new install: the resolution for this screen and card ------------------------------------------------------
+# ---- this PC's graphics card and screen ------------------------------------------------------------------------
 
 def gpu_tier(name, mb=0):
     """0 built into the processor or very old ... 4 high end, from the card's name: the launcher's TuneRules.GpuTier
@@ -1175,17 +1099,110 @@ def gpu_tier(name, mb=0):
     return t
 
 
-def first_lines(tier, w, h):
-    """The launcher's TuneRules.FirstLines: the screen's own height when the card is surely strong enough. A card built
-    into the processor (or one nothing is known about) stays at the 720 lines play.sh starts with: ""."""
+# The launcher's TuneRules.WeakCards: how fast the weaker cards draw, a GTX 1650 = 100, the first that fits
+# (test_linux_settings.py holds the two together).
+WEAK_CARDS = [
+    (r"Custom GPU (0405|0932)|Van ?Gogh|Sephiroth", 55),
+    (r"\bArc.*\bA3\d\d", 85),
+    (r"\bArc\b", 55),
+    (r"Iris.*Xe", 38),
+    (r"Iris.*(Plus|Pro)", 18),
+    (r"UHD Graphics 7[357]0", 18),
+    (r"Intel", 10),
+    (r"Radeon\s+8[89]0M", 62),
+    (r"Radeon\s+8\d0M", 42),
+    (r"Radeon\s+780M", 58),
+    (r"Radeon\s+760M", 45),
+    (r"Radeon\s+7\d0M", 28),
+    (r"Radeon\s+680M", 50),
+    (r"Radeon\s+660M", 30),
+    (r"Radeon\s+6\d0M", 8),
+    (r"Vega\s+1[01]", 34),
+    (r"Vega\s+[89]", 28),
+    (r"Vega\s+\d\b", 20),
+    (r"RX\s*6[45]\d0", 95),
+    (r"RX\s*5[35]\d0", 95),
+    (r"RX\s*[45][78]0", 105),
+    (r"RX\s*[45]60", 55),
+    (r"RX\s*(540|550|640)", 30),
+    (r"R9\s+([23]9\d|Fury)", 115),
+    (r"R9\s+[23]8\d", 75),
+    (r"R9\s+[23]7\d", 52),
+    (r"R7\s+[23]6\d", 40),
+    (r"R7\s+[23][45]\d", 16),
+    (r"R9\s+[23]\d\d", 60),
+    (r"R7\s+[23]\d\d", 22),
+    (r"HD\s+79\d\d", 72),
+    (r"HD\s+78\d\d", 48),
+    (r"HD\s+77\d\d", 26),
+    (r"\b(R[579]|HD)\s+\d", 8),
+    (r"Radeon", 26),
+    (r"GTX\s*1650", 100),
+    (r"GTX\s*1630", 50),
+    (r"GTX\s*1060", 130),
+    (r"GTX\s*1050\s*Ti", 72),
+    (r"GTX\s*1050", 60),
+    (r"GTX\s*980M", 95),
+    (r"GTX\s*970M", 75),
+    (r"GTX\s*965M", 55),
+    (r"GTX\s*8[78]0M", 52),
+    (r"GTX\s*[89]\d0M", 38),
+    (r"GTX\s*9[78]0", 130),
+    (r"GTX\s*960", 75),
+    (r"GTX\s*950", 60),
+    (r"GTX\s*780", 100),
+    (r"GTX\s*770", 78),
+    (r"GTX\s*760", 64),
+    (r"GTX\s*750\s*Ti", 45),
+    (r"GTX\s*750", 38),
+    (r"GTX\s*6[78]0", 72),
+    (r"GTX\s*660", 55),
+    (r"GTX\s*650\s*Ti", 40),
+    (r"GTX\s*\d+", 30),
+    (r"MX\s*(350|4[35]0|5\d0)", 48),
+    (r"MX\s*(150|250|330)", 28),
+    (r"MX\s*\d+", 18),
+    (r"GT\s*1030", 28),
+    (r"\bGT\s*\d", 8),
+    (r"\b\d{3}MX?\b", 18),
+]
+
+
+def card_index(name, mb=0):
+    """TuneRules.CardIndex: the card's place in that list, or by its class; 0: nothing known."""
+    t = gpu_tier(name, mb)
+    if t >= 2:
+        return (160, 260, 450)[t - 2]
+    if not (name or "").strip() and mb <= 0:
+        return 0
+    for pattern, index in WEAK_CARDS:
+        if re.search(pattern, name or "", re.I):
+            return index
+    return 90 if t == 1 else 25
+
+
+def first_lines(card, w, h):
+    """The launcher's TuneRules.FirstLines for (name, MB): the lines the card surely has time for, no more than the screen
+    has a use for. The start of Resolution on Automatic."""
+    tier, index = gpu_tier(*card), card_index(*card)
     w, h = max(w, h), min(w, h)
-    if tier < 1 or h < 1:
-        return ""
-    if w > h * 2:
+    wide = h > 0 and w > h * 2
+    if tier < 2:
+        index = index * 3 // 4 if wide else index
+        return "1080" if index == 0 or index >= 60 else "900" if index >= 45 else "720" if index >= 30 else "540"
+    if wide:
         tier -= 1
     if h >= 2000:
         return "2160" if tier >= 4 else "1440" if tier >= 2 else "1080"
-    return "1440" if h >= 1400 and tier >= 2 else "1080" if h >= 1000 else ""
+    return "1440" if h >= 1400 and tier >= 2 else "1080"
+
+
+def slow_processor(root="/"):
+    """Four cores or fewer, or six or fewer threads: Automatic detail is on from the start (a rough TuneRules.CpuTier)."""
+    text = read_text(os.path.join(root, "proc/cpuinfo"))
+    threads = len(re.findall(r"^processor\s*:", text, re.M))
+    cores = set(zip(re.findall(r"^physical id\s*:\s*(\d+)", text, re.M), re.findall(r"^core id\s*:\s*(\d+)", text, re.M)))
+    return 0 < threads and (threads <= 6 or 0 < len(cores) <= 4)
 
 
 def run_text(*cmd):
@@ -1231,19 +1248,34 @@ def this_screen(root="/"):
     return min(on.values(), key=lambda s: min(s)) if on else (0, 0)
 
 
-def first_start(model, card=None, screen=None):
-    """setup.sh after the first build: Resolution at the screen's own height when the card is strong enough. Only where
-    nothing about it was chosen yet, and never over the Steam Deck settings. The line it wrote, "" for none."""
-    if model.is_deck or model.deck_file() or any(model.file.get(k)[0] for k in ("LD_RES_TARGET", "LD_RES_SCALE", "PS3_VIDEO_MODE", "GT5_DETAIL")):
+def this_rate(root="/"):
+    """The pictures a second of the main screen by xrandr, 0: not known."""
+    best = 0
+    for part in re.split(r"^(?=\S+ connected)", run_text("xrandr", "--query"), flags=re.M)[1:]:
+        m = re.search(r"\s(\d+(?:\.\d+)?)\*", part)
+        if m and (not best or " primary" in part.split("\n")[0]):
+            best = int(float(m.group(1)) + 0.5)
+    return best
+
+
+def first_start(model, new, slow=None):
+    """setup.sh after a build: how many lines this graphics card starts with (the launcher's Care.First); on a new install
+    with weak graphics also fewer things to draw and no anti-aliasing. Nothing over a choice of the player's or the Steam
+    Deck settings. What it says; "" for nothing done."""
+    if model.pc.deck or model.deck_file() or any(model.file.get(k)[0] for k in ("LD_RES_TARGET", "LD_RES_SCALE", "LD_RES_FIRST", "GT5_DETAIL")):
         return ""
-    card = this_card() if card is None else card
-    screen = this_screen() if screen is None else screen
-    lines = first_lines(gpu_tier(*card), *screen)
-    if not lines:
-        return ""
-    model.set("LD_RES_TARGET", lines)
-    return "Resolution: %s (%dx%d, %s). Another one: bash GT5/play.sh settings" % (
-        "4K" if lines == "2160" else lines + "p", screen[0], screen[1], card[0])
+    card = model.pc.card
+    lines, index = first_lines(card, *model.pc.screen), card_index(*card)
+    want = [("LD_RES_FIRST", lines)]
+    if new:
+        if 0 < index < 25:
+            want += model.rows["quality"]["values"][0]["sets"]
+        if 0 < index < 45:
+            want += [("LD_AA", "off"), ("LD_ANISO", "4")]
+        if slow_processor() if slow is None else slow:
+            want.append(("GT5_AUTO_DETAIL", "1"))
+    model.write([(k, v) for k, v in want if not model.file.get(k)[0]])
+    return "%s: %sp" % (card[0] or "?", lines)
 
 
 # ---- start ------------------------------------------------------------------------------------------------------
@@ -1252,13 +1284,13 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--gt5", default=os.path.dirname(HERE), help="the GT5 folder (default: the one this file is in)")
-    ap.add_argument("--lang", help="en zh es pt-br fr it de (default: the Language setting, else the system's)")
+    ap.add_argument("--lang", help="en zh es pt-br fr it de ru (default: the game's language)")
     ap.add_argument("--plain", action="store_true", help="numbered menus instead of the full-screen one")
-    ap.add_argument("--list", action="store_true", help="every setting, its value and where it comes from")
+    ap.add_argument("--list", action="store_true", help="every row, its value and its name in settings.sh")
     ap.add_argument("--get", metavar="NAME")
     ap.add_argument("--set", metavar="NAME=VALUE", action="append")
     ap.add_argument("--deck", choices=("on", "off"), help="the Steam Deck settings on or off")
-    ap.add_argument("--first", action="store_true", help="a new install: Resolution for this screen and graphics card")
+    ap.add_argument("--first", nargs="?", const="old", choices=("old", "new"), help="setup.sh: what suits this graphics card")
     a = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         try:      # a terminal that can't show a letter gets an escape for it, not a crash
@@ -1266,43 +1298,37 @@ def main(argv=None):
         except (AttributeError, ValueError):
             pass
     model = Model(a.gt5)
+    if a.lang:
+        model.texts = Texts(model.table, a.lang)
     if a.first:
-        said = first_start(model)
+        said = first_start(model, a.first == "new")
         if said:
             print(said)
         return 0
-    lang = a.lang or model.value("GT5_LAUNCHER_LANG")[0] or system_lang()
-    texts = Texts(model.table, lang, os.path.join(a.gt5, "lang"))
     if a.get:
-        v, src = model.value(a.get)
-        print("%s=%s (%s)" % (a.get, v, src))
+        print("%s=%s (%s)" % ((a.get,) + model.value(a.get)))
         return 0
     if a.set or a.deck:
-        for s in (a.set or []) + (["GT5_PRESET=" + ("deck" if a.deck == "on" else "")] if a.deck else []):
-            if "=" not in s:
-                print("--set wants NAME=VALUE: " + s)
-                return 2
-            k, v = s.split("=", 1)
-            if not NAME.match(k) or any(unicodedata.category(c) == "Cc" for c in v):
+        for s in a.set or []:
+            k, eq, v = s.partition("=")
+            if not eq or not NAME.match(k) or any(unicodedata.category(c) == "Cc" for c in v):
                 # a name bash can't export (the line would fail each start) or a line break in the value
                 print("--set wants NAME=VALUE (letters, digits and _ in the name, the value on one line): " + s)
                 return 2
-            item = model.rows.get(k)
-            if item is not None and item.get("linux") == "no":
-                print("%s: %s. %s" % (k, texts.u("not_linux"), texts.u("why_" + (item.get("why") or "windows"))))
-            model.choose(k, v)
-            print("%s=%s (%s)" % (k, model.value(k)[0], model.value(k)[1]))
+            model.write([(k, v)])
+            print("%s=%s (%s)" % ((k,) + model.value(k)))
+        if a.deck:
+            model.turn(model.rows["deck"], a.deck == "on")
+            print("Steam Deck: %s" % a.deck)
         return 0
     if a.list:
-        if model.deck_by_arg_only():
-            print(texts.u("deck_arg"))
+        t = model.texts
         for p in model.table["pages"]:
-            print("== " + texts.t(p["title"]))
-            for it in p["items"]:
-                if "key" in it:
-                    v, src = model.value(it["key"])
-                    use = "" if model.usable(it) else "  [" + (texts.u("not_linux") if it.get("linux") == "no" else "*") + "]"
-                    print("  %-28s %-24s %s%s" % (it["key"], v, src, use))
+            print(t.of(p["name"]))
+            for r in model.shown_rows(p):
+                keys = [r["key"]] if r.get("key") else [k for k, _ in model.picks(r)[0].sets if not k.startswith("GT5_LOOK_")][:9]
+                name, shown = t.of(r["name"]), model.shown(r)
+                print("  %s%s%s%s%s" % (name, " " * max(1, 32 - width(name)), shown, " " * max(1, 24 - width(shown)), " ".join(keys)))
         return 0
     curses_mod = None
     if not a.plain and sys.stdin.isatty() and sys.stdout.isatty():
@@ -1312,7 +1338,7 @@ def main(argv=None):
             curses_mod = None
     if curses_mod is None:
         try:
-            PlainMenu(model, texts).run()
+            PlainMenu(model).run()
         except KeyboardInterrupt:      # Ctrl-C: every change is saved already
             print()
         return 0
@@ -1329,7 +1355,7 @@ def main(argv=None):
     os.environ.setdefault("ESCDELAY", "25")
     pad = Pad()
     try:
-        curses_mod.wrapper(CursesMenu(model, texts, curses_mod, pad).run)
+        curses_mod.wrapper(CursesMenu(model, curses_mod, pad).run)
     except KeyboardInterrupt:          # Ctrl-C: every change is saved already; curses has put the terminal back
         pass
     except curses_mod.error as e:
@@ -1337,7 +1363,7 @@ def main(argv=None):
         # ssh: "setupterm: could not find terminal"): the numbered menus instead. Changes made so far are saved.
         print("curses: %s" % e)
         try:
-            PlainMenu(model, texts).run()
+            PlainMenu(model).run()
         except KeyboardInterrupt:
             print()
     finally:

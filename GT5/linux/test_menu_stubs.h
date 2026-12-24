@@ -1,0 +1,70 @@
+// test_menu_stubs.h - the parts of the game the in-game menu's pages ask, for test_menu_sdl.cpp: everything is found, so
+// every row shows; nobody drives.
+#include "gt5_telemetry.h"
+#include "gt5_passcard.h"
+static int s_driving;              // [passcard] the test says when
+static Gt5PassCard s_card;
+static int s_pad_kind = 3;         // what was pressed last: 1 keys, 2 an Xbox controller, 3 a PlayStation one
+static int s_card_busy;            // the graphics card, percent; 0 = it doesn't say
+YES(gt5_autopilot_found) NO(gt5_autopilot_lan) NO(gt5_autopilot_on) YES(gt5_bspeclight_found) YES(gt5_car_detail_found)
+YES(gt5_car_shadow_rough_found) YES(gt5_carshadow_found) YES(gt5_chasecam_found) YES(gt5_cockpit_steady_found)
+YES(gt5_freecam_found) NO(gt5_freecam_on) NO(gt5_freecam_state) YES(gt5_governor_found) YES(gt5_idlerate_menu_found)
+YES(gt5_interior_found) YES(gt5_mirror_found) NO(gt5_music_on) YES(gt5_orbit_found) YES(gt5_outside_fov_found)
+NO(rsx_auto_res_now) YES(gt5_sunglare_found) YES(gt5_logos_found) YES(gt5_endurance_found) YES(gt5_units_found) YES(gt5_world_detail_found) NO(ps3_display_wide)
+extern "C" {
+int gt5_car_passes_found(void) { return 3; }
+int gt5_envshadow_found(void) { return 31; }
+int gt5_hud_found(void) { return 7; }
+int gt5_skip_found(void) { return 3; }
+int gt5_world_shadow_found(void) { return 7; }
+uint32_t gt5_hud_pieces_reach(void) { return ~0u; }
+int gt5_autopilot_set(int) { return 0; }
+int gt5_freecam_set(int) { return 0; }
+void gt5_freecam_keys(unsigned) {}
+void gt5_freecam_mouse(int, int) {}
+void gt5_freecam_wheel(int) {}
+void gt5_freecam_reset(void) {}
+void gt5_freecam_pad(int, unsigned, int, int, int, int, int, int) {}
+void gt5_music_next_song(void) {}
+void gt5_music_prev_song(void) {}
+void gt5_spotter_try(int) {}
+int gt5_telemetry_found(void) { return 1; }
+int gt5_car_state_fresh(void) { return s_driving; }
+int gt5_car_state_read(Gt5CarState*) { return 0; }
+void gt5_telemetry_steer_hint(float) {}
+void gt5_telemetry_frame(void) {}
+int gt5_radar_found(void) { return 1; }
+int gt5_passcard_found(void) { return 1; }
+int gt5_passcard_beyond_latin(void) { return s_card.name[0] && passcard::beyond_latin(s_card.name); }
+int gt5_passcard_read(Gt5PassCard* out) { if (s_card.alpha <= 0.0f) return 0; *out = s_card; return 1; }
+int gt5_radar_read(Gt5Radar*, float) { return 0; }
+int gt5_radar_world(Gt5RadarWorld*) { return 0; }
+const char* inl_profile_in_use(int) { return ""; }
+float ps3_display_aspect(void) { return 16.0f / 9.0f; }
+int rsx_auto_res_own(void) { return 1080; }
+long long ps3_savedata_since_ms(void) { return -1; }
+int cellPad_race_pause_state(void) { return -1; }
+int rsx_replay_on(void) { return 0; }
+long long gt5_race_view_age_ms(void) { return -1; }
+volatile long g_rsx_cover;                                               // rsx_cover.h
+void (*g_rsx_cover_take)(const unsigned char*, unsigned, unsigned, unsigned, unsigned, unsigned);
+double ps3_display_picture_shape(unsigned w, unsigned h) { return (double)w / h; }
+int gt5_auto_in_use(const char*, char*, size_t) { return 0; }
+int gt5_units_own(int*, int*) { return 0; }
+int cellPad_name(char* buf, int cap) { snprintf(buf, (size_t)cap, "DualSense"); return 1; }
+int cellPad_symbol_device(void) { return s_pad_kind; }
+int rsx_card_known(char*, size_t, unsigned* own_mb, int* shared) { *own_mb = 16000; *shared = 0; return 1; }
+void rsx_card_time_read(unsigned long long* us, unsigned* pictures)     // as busy as the test says
+{
+    static unsigned long long at;
+    static unsigned n;
+    static Uint32 was = SDL_GetTicks();
+    const Uint32 t = SDL_GetTicks();
+    at += (unsigned long long)(t - was) * 10u * (unsigned)s_card_busy;
+    was = t;
+    n += s_card_busy != 0;
+    *us = at;
+    *pictures = n;
+}
+void ps3_host_language(char* out, size_t n) { snprintf(out, n, "en"); }
+}

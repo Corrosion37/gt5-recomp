@@ -17,7 +17,7 @@
 //   long    "Longer" (x1.5) and longer2 "Much longer" (x2): the far distance and every layer's end but the first's
 //           times 1.5 / 2 (with one layer: that layer too). The layer around the camera keeps its size, so the
 //           shadows near the car are as sharp as before; the farther layers stretch (coarser), and shadows reach that
-//           much further before they end. Works best with Performance > Shadow quality: Ultra. More is drawn into the far layers.
+//           much further before they end. Works best with Shadows 4096. More is drawn into the far layers.
 // Longer is left out while the sun shadow distance is shortened (PS3_SHADOW_DIST on the Performance page, or automatic detail,
 // gt5_governor.cpp, for a while): the shorter one wins. Sharper works with it.
 // Every renderer; the releases where gt5_carlod.cpp finds the track's per-view call (all five, tools\static_check.py).

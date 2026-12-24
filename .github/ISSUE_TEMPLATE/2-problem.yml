@@ -25,7 +25,7 @@ body:
     id: game_version
     attributes:
       label: Which game version?
-      description: The launcher's Help > Game version and DLC shows it.
+      description: The launcher's ? > Game version shows it.
       options:
         - 1.00 (the disc)
         - 2.11 with the GT5 Master Mod
@@ -53,7 +53,7 @@ body:
     id: version
     attributes:
       label: Which version of the port?
-      description: "The launcher's Updates page shows it (or `update.ps1 -List`), or the release you downloaded the installer from."
+      description: "The launcher's Play page shows it (or `update.ps1 -List`), or the release you downloaded the installer from."
       placeholder: e.g. v0.1.251
   - type: textarea
     id: what
@@ -77,7 +77,7 @@ body:
       label: Log file
       description: |
         Drag the file into this box. Game: the launcher's report file, `GT5-report-<date>.zip` on your desktop
-        (**Make a report** or **Save a report** after a crash or a freeze, or **Help** > **Save logs for a report**). Installer:
+        (**Report** after a crash or a freeze, or **?** > **Save report**). Installer:
         `GT5-Installer.log` (next to the installer). By hand: `GT5\logs\play.err`, renamed to `play.err.txt` first
         because GitHub refuses `.err` files (or zip it).
         After a restart, the earlier run's log is `play.prev.err`.

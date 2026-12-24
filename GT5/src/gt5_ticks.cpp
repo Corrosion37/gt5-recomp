@@ -104,6 +104,7 @@ extern "C" void gt5_highfps_step_begin(uint32_t org);   // gt5_highfps.cpp: arou
 extern "C" void gt5_highfps_step_end(uint32_t org);
 extern "C" unsigned gt5_highfps_serial(void);           // gt5_highfps.cpp: 0 = no more than 60 pictures a second now
 extern "C" long long gt5_race_view_age_ms(void);        // gt5_freecam.cpp: since a race view was drawn, -1 = never
+extern "C" void ps3_fs_race_thread(int drawn);          // ppu_fs.cpp: in a race this thread never waits for a held file
 
 struct gt5_func_entry {
     uint64_t addr;
@@ -428,6 +429,7 @@ void org_update(ppu_context* ctx)
     const uint32_t self = (uint32_t)ctx->gpr[3];
     const double dt = ctx->fpr[1];
     gt5_telemetry_org_seen(self);   // [radar-org] the race data reads this Organizer's race status
+    ps3_fs_race_thread(0);
     if (t_inside) {                 // one of our own extra passes: just the game's update
         s_update(ctx);
         drain(ctx);

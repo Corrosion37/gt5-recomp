@@ -361,3 +361,5 @@ wx.0	Sin especificar
 wx.1	Soleado
 wx.2	Mojado
 wx.3	Nieve
+unit.km	km
+unit.m	m

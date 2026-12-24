@@ -2,7 +2,7 @@
 //   the rule (gt5_extradetail.h) on made-up PCs;
 //   gt5_carlod.cpp itself on real executables given as arguments: is everything found that the distance needs, and what
 //   do the level words hold for the track, the cars and the reflection pass while the distance is raised;
-//   the driver (gt5_extradetail.cpp) with a clock of the test's own. What gt5_autoquality.cpp chooses is a stand-in here.
+//   the driver (gt5_extradetail.cpp) with a clock of the test's own. What gt5_auto.cpp chooses is a stand-in here.
 // Build: clang++ -std=c++17 -I../src -I<runtime>/runtime/ppu test_extradetail.cpp ../src/gt5_extradetail.cpp
 // ../src/gt5_shadowreach.cpp test_function_table.o (test_function_table.c, as C); run: test_extradetail [EBOOT.elf...], one process for each file. Exit 0 = all right.
 #include "../src/gt5_carlod.cpp"
@@ -65,10 +65,10 @@ void (*g_gt5_busiest)(double);
 }
 static int s_raced;
 static float s_busy_seen, s_far_wanted = 1.0f;
-static float s_of60;
-void gt5_autoquality_second(bool race, float shown, float, float busy, float) { s_raced += race; s_busy_seen = busy; s_of60 = shown; }
-int gt5_autoquality_beat(void) { return 0; }
-float gt5_autoquality_distance(void) { return s_far_wanted; }
+void gt5_auto_second(bool race, float, float, float, float busy, float) { s_raced += race; s_busy_seen = busy; }   // gt5_auto.cpp, test_auto.cpp
+int gt5_auto_beat(void) { return 0; }
+void gt5_autorate_beat(void) {}
+float gt5_auto_distance(void) { return s_far_wanted; }
 void gt5_cmdpool_beat() {}
 float gt5_cmdpool_share() { return -1.0f; }
 

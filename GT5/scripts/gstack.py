@@ -76,7 +76,7 @@ for b, size in regions():
             if r2 not in TOCS:
                 continue
             r1, r13 = struct.unpack_from("<Q", d, o + 8)[0], struct.unpack_from("<Q", d, o + 13 * 8)[0]
-            if ((0xD0000000 <= r1 < 0xD0800000 and 0x10F00000 <= r13 < 0x10F80000) or (0x0FE00000 <= r1 < 0x0FF00000 and r13 == 0x0E007000)) and r1 % 16 == 0:
+            if ((0x90000000 <= r1 < 0x90800000 and 0x10F00000 <= r13 < 0x10F80000) or (0x0FE00000 <= r1 < 0x0FF00000 and r13 == 0x0E007000)) and r1 % 16 == 0:
                 ctxs.append((b + o, r1, r13, d[o:o + 256]))
 if base is None:
     sys.exit("guest base not found")
@@ -97,7 +97,7 @@ for ctx, r1, r13, raw in sorted(ctxs, key=lambda c: c[2]):
     chain = []
     for _ in range(depth):
         nxt = g64(sp)
-        if not nxt or not (0xD0000000 <= nxt < 0xD0800000 or 0x0FE00000 <= nxt < 0x0FF00000) or nxt <= sp:
+        if not nxt or not (0x90000000 <= nxt < 0x90800000 or 0x0FE00000 <= nxt < 0x0FF00000) or nxt <= sp:
             break
         lr = g64(nxt + 0x10)
         if lr:

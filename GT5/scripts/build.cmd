@@ -90,11 +90,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build_run.ps1" -Jobs %
 exit /b %ERRORLEVEL%
 
 :no_vs
-REM No Visual Studio: get-toolchain.ps1's tools, in the folder it recorded, else "toolchain" next to the
-REM gt5-recomp folder.
+REM No Visual Studio: get-toolchain.ps1's tools, in the folder it recorded, else tools\toolchain, else "toolchain"
+REM next to the gt5-recomp folder.
 set "TC="
 if exist "%~dp0..\..\.gt5\toolchain-path.txt" set /p TC=<"%~dp0..\..\.gt5\toolchain-path.txt"
 if defined TC if exist "%TC%\gt5-toolchain.txt" goto portable
+set "TC=%~dp0..\..\tools\toolchain"
+if exist "%TC%\gt5-toolchain.txt" goto portable
 set "TC=%~dp0..\..\..\toolchain"
 if exist "%TC%\gt5-toolchain.txt" goto portable
 echo Visual Studio with "Desktop development with C++" and "C++ Clang tools for Windows" was not found,
@@ -114,6 +116,8 @@ REM get-toolchain.ps1's tools bring their own Windows SDK: use them when they're
 set "TC="
 if exist "%~dp0..\..\.gt5\toolchain-path.txt" set /p TC=<"%~dp0..\..\.gt5\toolchain-path.txt"
 if defined TC if exist "%TC%\gt5-toolchain.txt" goto portable
+set "TC=%~dp0..\..\tools\toolchain"
+if exist "%TC%\gt5-toolchain.txt" goto portable
 set "TC=%~dp0..\..\..\toolchain"
 if exist "%TC%\gt5-toolchain.txt" goto portable
 echo The Visual Studio in "%VS%" has no Windows SDK: kernel32.lib and the other Windows libraries

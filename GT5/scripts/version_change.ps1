@@ -329,15 +329,20 @@ if ($note -and (Test-OtherAtIt $note)) { Say "The game's version is being change
 
 # The save as it is now, a zip in GT5\save_backups, before the version changes (as install_mod.ps1 makes one before a mod):
 # going to an older version starts from scratch, and an older game may not read what the newer one wrote. The newest 10 of
-# these stay. A failure here stops nothing.
-function Keep-Save {
-    try {
-        $tool = Join-Path $PSScriptRoot "save_backup.py"
-        $py = Join-Path (Split-Path $Gt5 -Parent) "venv\Scripts\python.exe"
-        if (-not (Test-Path -LiteralPath $tool) -or -not (Test-Path -LiteralPath $py)) { return }
-        $out = & $py $tool backup --auto --reason "before changing the game's version" --gt5 $Gt5 2>$null
-        if ($LASTEXITCODE -eq 0 -and $out) { Say "  $(@($out)[-1])" }
-    } catch { }
+# these stay. When it can't be made, the version isn't changed either. (install_mod.ps1 has the same.)
+function Backup-Save([string]$why) {
+    # no save yet: nothing to keep
+    $sd = Join-Path $Gt5 "gamedata\dev_hdd0\home\00000001\savedata"
+    if (-not (Test-Path -LiteralPath $sd) -or -not (Get-ChildItem -LiteralPath $sd -Directory -Force -ErrorAction SilentlyContinue)) { return @{ ok = $true; text = "" } }
+    $tool = Join-Path $PSScriptRoot "save_backup.py"
+    $py = Join-Path (Split-Path $Gt5 -Parent) "venv\Scripts\python.exe"
+    if (-not (Test-Path -LiteralPath $tool) -or -not (Test-Path -LiteralPath $py)) { return @{ ok = $false; text = "a part of the port is missing: run an update" } }
+    $ErrorActionPreference = "Continue"                 # (a line the tool writes to stderr is no failure)
+    $said = $null
+    try { $said = (@(& $py -X utf8 $tool backup --auto --json --reason $why --gt5 $Gt5 2>$null)[-1]) | ConvertFrom-Json } catch { }
+    if ($said -and $said.ok) { return @{ ok = $true; text = "Saved: $($said.name) ($($said.files) files) in GT5\save_backups" } }
+    if ($said -and $said.why -eq "nosave") { return @{ ok = $true; text = "" } }
+    return @{ ok = $false; text = $(if ($said -and $said.text) { "$($said.text)" } else { "the backup tool stopped" }) }
 }
 
 if ($Begin) {
@@ -349,6 +354,9 @@ if ($Begin) {
     }
     if ($note) { if ($note.stage -eq "done") { Invoke-Commit $note } else { Invoke-Back $note } }
     if (-not (Remove-Tree $data) -or -not (Remove-Tree $code)) { Say "A file in GT5\hdd0\version-change or .gt5\version-change is in use: nothing was changed." Yellow; exit 2 }
+    $kept = Backup-Save "before changing the game's version"
+    if (-not $kept.ok) { Say "The save couldn't be backed up first ($($kept.text)): nothing was changed." Yellow; exit 2 }
+    if ($kept.text) { Say "  $($kept.text)" }
     $id = if ($Title) { $Title } else { Get-Title }
     $h = @{ stage = "install"; title = $id; from = (Get-GameVersion $id); mod = [int](@(Get-Mods).Count -gt 0)
             elf = [int][IO.File]::Exists($elf); exe = [int][IO.File]::Exists((Join-Path $build "gt5.exe")); owner = (Get-OwnerText $Owner) }
@@ -359,7 +367,6 @@ if ($Begin) {
             [IO.File]::Move((Join-Path $code "EBOOT.part"), (Join-Path $code "EBOOT.elf"))
         }
         Write-Note $h
-        Keep-Save
     } catch { Say "The game's version can't be kept for going back ($($_.Exception.Message)): nothing was changed." Yellow; exit 2 }
     exit 0
 }

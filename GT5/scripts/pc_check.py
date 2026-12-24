@@ -254,6 +254,7 @@ def find_clang():
             cands.append(Path(rec.read_bytes().decode("utf-8", "replace").strip().strip("\ufeff")))
         except Exception:
             pass
+    cands.append(BASE / "tools" / "toolchain")
     cands.append(BASE.parent / "toolchain")
     for c in cands:
         exe = c / "llvm" / "bin" / "clang-cl.exe"

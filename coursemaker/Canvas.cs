@@ -555,7 +555,7 @@ namespace Gt5CourseMaker
                 g.DrawLine(pen, x, y - t5, x, y + t1); g.DrawLine(pen, x + px, y - t5, x + px, y + t1);
                 g.DrawLine(pen, x + px / 2, y - Dpi.S(3f), x + px / 2, y);
             }
-            string t = m >= 1000 ? (m / 1000).ToString("0.#") + " km" : m.ToString("0") + " m";
+            string t = m >= 1000 ? (m / 1000).ToString("0.#") + " " + S.Get("unit.km") : m.ToString("0") + " " + S.Get("unit.m");
             Look.Draw(g, t, Look.F(8.5f), new Rectangle((int)x, (int)y - Dpi.S(22), Dpi.S(120), Dpi.S(16)), Look.Text, TextFormatFlags.Left | TextFormatFlags.Bottom);
         }
 
@@ -695,7 +695,7 @@ namespace Gt5CourseMaker
 
     static class Units
     {
-        public static string Km(double m) { return (m / 1000).ToString("0.00") + " km"; }
-        public static string Metres(double m) { return Math.Round(m).ToString("#,0") + " m"; }
+        public static string Km(double m) { return (m / 1000).ToString("0.00") + " " + S.Get("unit.km"); }
+        public static string Metres(double m) { return Math.Round(m).ToString("#,0") + " " + S.Get("unit.m"); }
     }
 }

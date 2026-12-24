@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Tests for the Linux settings program (GT5/linux/settings_menu.py) and its table's generator
-(linux_settings_gen.py): GT5/settings.sh read and written as bash reads it, play.sh's and the Steam Deck block's
-values, the Detail ladder, setup.sh --deck's line, the numbered and the full-screen menus (with a stand-in for
-curses, so they run where Python has no curses), controller events. Runs in a scratch folder; reads the real
-settings_pages.json and GT5/lang.
+(linux_settings_gen.py): GT5/settings.sh read and written as bash reads it, the rows and their values, play.sh's and the
+Steam Deck block's values, setup.sh's lines, the numbered and the full-screen menus (with a stand-in for curses, so they
+run where Python has no curses), controller events. Runs in a scratch folder; reads the real settings_pages.json.
 
     python GT5/scripts/test_linux_settings.py
 """
@@ -27,29 +26,53 @@ import linux_settings_gen as gen  # noqa: E402
 with open(os.path.join(GT5, "linux", "settings_pages.json"), encoding="utf-8") as _f:
     TABLE = json.load(_f)
 BASH = shutil.which("bash")
+WHEEL, PAD = "Logitech G29 Driving Force Racing Wheel", "DualSense Wireless Controller"
+
+
+def a_pc(**kw):
+    return sm.Pc(**dict(dict(screen=(2560, 1440), hz=144, card=("AMD Radeon RX 6800 XT", 16368), addresses=["192.0.2.7"],
+                             devices=("", PAD, True), language="en", deck=False), **kw))
 
 
 class Scratch(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = self.tmp.name
-        self.m = sm.Model(self.dir, TABLE, deck=False, options={"detail": False, "native": False}, addresses=["192.0.2.7"])
-        self.t = sm.Texts(TABLE, "en", os.path.join(GT5, "lang"))
+        self.m = self.reload()
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def file(self):
-        with open(os.path.join(self.dir, "settings.sh"), encoding="utf-8") as f:
-            return f.read()
+        try:
+            with open(os.path.join(self.dir, "settings.sh"), encoding="utf-8") as f:
+                return f.read()
+        except OSError:
+            return ""
 
-    def reload(self, **kw):
-        return sm.Model(self.dir, TABLE, deck=kw.get("deck", False), options={"detail": False, "native": False},
-                        addresses=["192.0.2.7"])
+    def reload(self, build=True, **kw):
+        return sm.Model(self.dir, TABLE, options={"detail": build, "native": build}, pc=a_pc(**kw))
+
+    def pick(self, id, name, m=None):
+        """The value of that name chosen in a row."""
+        m = m or self.m
+        m.choose(m.rows[id], next(p for p in m.picks(m.rows[id]) if p.name == name))
+
+    def says(self, id, m=None):
+        m = m or self.m
+        return m.shown(m.rows[id])
+
+    def names(self, id, m=None):
+        m = m or self.m
+        return [p.name for p in m.picks(m.rows[id])]
+
+    def ids(self, page, m=None):
+        m = m or self.m
+        return [r["id"] for r in m.shown_rows(next(p for p in TABLE["pages"] if p["id"] == page))]
 
 
 class FirstTest(Scratch):
-    """A new install's resolution, and the two copies of the launcher's rules."""
+    """What a new install starts with, and the two copies of the launcher's rules."""
 
     def test_cards_as_the_launcher_sees_them(self):
         for name, mb, tier in (("NVIDIA GeForce GTX 1650", 4096, 1), ("NVIDIA GeForce GTX 1650 SUPER", 4096, 2), ("NVIDIA GeForce GTX 1660", 6144, 2),
@@ -61,21 +84,64 @@ class FirstTest(Scratch):
                                ("Intel(R) Arc(tm) A770 Graphics (DG2)", 16000, 3), ("AMD Radeon Graphics (RADV RENOIR)", 512, 0), ("", 0, -1)):
             self.assertEqual(sm.gpu_tier(name, mb), tier, name)
 
+    def test_weak_cards_as_in_the_launcher(self):
+        path = os.path.join(GT5, "..", "share_docs", "launcher", "app", "FirstStart.cs")
+        if not os.path.exists(path):
+            path = os.path.join(GT5, "..", "launcher", "app", "FirstStart.cs")
+        if not os.path.exists(path):
+            self.skipTest("no launcher source here")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        at = text.index("string[] WeakCards =")
+        cs = re.findall(r'@"([^"]*)=(\d+)"', text[at:text.index("};", at)])
+        self.assertGreater(len(cs), 50)
+        self.assertEqual([(p, int(n)) for p, n in cs], sm.WEAK_CARDS)
+
     def test_lines(self):
-        for tier, w, h, want in ((1, 1920, 1080, "1080"), (0, 1920, 1080, ""), (-1, 3840, 2160, ""), (2, 2560, 1440, "1440"), (2, 3440, 1440, "1080"), (3, 3440, 1440, "1440"),
-                                 (3, 3840, 2160, "1440"), (4, 3840, 2160, "2160"), (4, 1440, 2560, "1440"), (4, 1280, 720, ""), (4, 0, 0, "")):
-            self.assertEqual(sm.first_lines(tier, w, h), want, (tier, w, h))
+        a, b, c, d = "NVIDIA GeForce GTX 1650", "NVIDIA GeForce GTX 1660", "NVIDIA GeForce RTX 3060", "NVIDIA GeForce RTX 4070"
+        for name, w, h, want in ((a, 1920, 1080, "1080"), (b, 2560, 1440, "1440"), (b, 3440, 1440, "1080"), (c, 3440, 1440, "1440"), (c, 3840, 2160, "1440"),
+                                 (d, 3840, 2160, "2160"), (d, 1440, 2560, "1440"), (d, 1280, 720, "1080"), (d, 0, 0, "1080"), ("", 1920, 1080, "1080"),
+                                 ("NVIDIA GeForce GTX 1050", 1920, 1080, "1080"), ("NVIDIA GeForce GTX 1050", 2560, 1080, "900"), ("NVIDIA GeForce GTX 750 Ti", 1920, 1080, "900"),
+                                 ("Intel(R) Iris(R) Xe Graphics (TGL GT2)", 1920, 1080, "720"), ("Intel(R) UHD Graphics 630 (CFL GT2)", 1920, 1080, "540"),
+                                 ("AMD Radeon 780M (RADV PHOENIX)", 1920, 1200, "900"), ("AMD Radeon Graphics (RADV RENOIR)", 1920, 1080, "540")):
+            self.assertEqual(sm.first_lines((name, 0), w, h), want, (name, w, h))
 
-    def test_first_start(self):
-        self.assertIn("1440p", sm.first_start(self.m, ("NVIDIA GeForce RTX 3060", 0), (2560, 1440)))
-        self.assertIn("export LD_RES_TARGET=1440\n", self.file())
-        self.assertEqual(sm.first_start(self.reload(), ("NVIDIA GeForce RTX 4090", 0), (3840, 2160)), "", "chosen already: kept")
-        self.assertIn("export LD_RES_TARGET=1440\n", self.file())
+    def test_a_new_install(self):
+        self.assertEqual(sm.first_start(self.reload(card=("NVIDIA GeForce RTX 3060", 0)), True, False), "NVIDIA GeForce RTX 3060: 1440p")
+        self.assertEqual(self.file().splitlines()[1:], ["export LD_RES_FIRST=1440"])      # the rest goes by itself
+        before = self.file()
+        self.assertEqual(sm.first_start(self.reload(card=("NVIDIA GeForce RTX 4090", 0)), True, False), "", "once only")
+        self.assertEqual(before, self.file())
 
-    def test_first_start_leaves_a_deck_alone(self):
-        self.assertEqual(sm.first_start(self.reload(deck=True), ("NVIDIA GeForce RTX 4090", 0), (3840, 2160)), "")
-        self.m.set("GT5_PRESET", "deck")
-        self.assertEqual(sm.first_start(self.reload(), ("NVIDIA GeForce RTX 4090", 0), (3840, 2160)), "")
+    def test_a_new_install_on_a_weak_pc(self):
+        intel = ("Intel(R) UHD Graphics 630 (CFL GT2)", 0)
+        self.assertIn("540p", sm.first_start(self.reload(card=intel, screen=(1920, 1080)), True, True))
+        for line in ("LD_RES_FIRST=540", "GT5_AUTO_DETAIL=1", "PS3_WORLD_DETAIL=50", "LD_SHADOWS=standard", "LD_AA=off", "LD_ANISO=4"):
+            self.assertIn("export %s\n" % line, self.file())
+        m = self.reload(card=intel)
+        self.assertEqual((self.says("quality", m), self.says("antialiasing", m)), ("Low", "Off"))
+
+    def test_an_install_there_is(self):
+        # an update: only where the resolution starts; anti-aliasing is SMAA with nothing written
+        sm.first_start(self.reload(card=("Intel(R) UHD Graphics 630 (CFL GT2)", 0), screen=(1920, 1080)), False, True)
+        self.assertEqual(self.file().splitlines()[1:], ["export LD_RES_FIRST=540"])
+        os.remove(os.path.join(self.dir, "settings.sh"))
+        self.m.write([("LD_RES_TARGET", "1080")])
+        self.assertEqual(sm.first_start(self.reload(), False, True), "")
+
+    def test_the_processor(self):
+        os.makedirs(os.path.join(self.dir, "proc"))
+        for cores, threads, slow in ((4, 8, True), (6, 6, True), (6, 12, False), (8, 16, False), (2, 4, True)):
+            with open(os.path.join(self.dir, "proc", "cpuinfo"), "w") as f:
+                for i in range(threads):
+                    f.write("processor\t: %d\nphysical id\t: 0\ncore id\t\t: %d\n\n" % (i, i % cores))
+            self.assertEqual(sm.slow_processor(self.dir), slow, (cores, threads))
+        self.assertFalse(sm.slow_processor(os.path.join(self.dir, "nowhere")))
+
+    def test_a_deck_is_left_alone(self):
+        self.assertEqual(sm.first_start(self.reload(deck=True), True, False), "")
+        self.m.write([("GT5_PRESET", "deck")])
+        self.assertEqual(sm.first_start(self.reload(), True, False), "")
 
     def test_the_screen(self):
         d = os.path.join(self.dir, "sys/class/drm")
@@ -92,6 +158,17 @@ class FirstTest(Scratch):
         finally:
             sm.run_text = old
 
+    def test_the_rate(self):
+        old = sm.run_text
+        try:
+            sm.run_text = lambda *c: ("Screen 0: minimum 320 x 200\nHDMI-1 connected 1920x1080+0+0\n   1920x1080     60.00*+  50.00\n"
+                                      "DP-1 connected primary 2560x1440+1920+0\n   2560x1440     59.95    143.97*+\n   1920x1080     60.00\n")
+            self.assertEqual(sm.this_rate(), 144)
+            sm.run_text = lambda *c: ""
+            self.assertEqual(sm.this_rate(), 0)
+        finally:
+            sm.run_text = old
+
     def test_the_card(self):
         old, sm.run_text = sm.run_text, lambda *c: ("GPU0:\n\tdeviceType = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU\n\tdeviceName = AMD Radeon Graphics (RADV RENOIR)\n"
                                                     "GPU1:\n\tdeviceType = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\n\tdeviceName = AMD Radeon RX 6600 (RADV NAVI23)\n") if c[0] == "vulkaninfo" else ""
@@ -102,16 +179,165 @@ class FirstTest(Scratch):
         finally:
             sm.run_text = old
 
-    def test_the_row_says_what_is_drawn(self):
-        row = self.m.rows["LD_RES_TARGET"]
-        self.assertEqual(self.m.shown(row, self.t), "720p")          # play.sh's 720 mode
-        self.m.choose("LD_RES_TARGET", "1080")
+
+class RowsTest(Scratch):
+    """The rows: which there are, what they say, what a value writes."""
+
+    def test_pages(self):
+        self.assertEqual([p["id"] for p in TABLE["pages"]], ["graphics", "controls", "game", "all", "lan"])
+        self.assertEqual(self.ids("graphics"), ["quality", "resolution", "rate", "framegen", "vsync", "window", "fps"])
+        self.assertEqual(self.ids("controls"), ["triggers", "symbols", "vibration", "ps3_tilt_steer"])
+        for page in ("graphics", "controls", "game"):
+            self.assertLessEqual(len(self.ids(page)), 9)
+        for gone in ("monitor", "ps3_mouse_steer", "renderer", "ld_hdr", "pad_ds_triggers", "upscaling"):      # not on Linux
+            self.assertNotIn(gone, self.m.rows)
+
+    def test_a_build_without_the_detail_settings(self):
+        m = self.reload(build=False)
+        self.assertNotIn("fps", self.ids("graphics", m))
+        self.assertNotIn("ps3_car_detail", self.ids("all", m))
+        self.assertIn("quality", self.ids("graphics", m))
+
+    def test_rows_that_come_with_something(self):
+        self.assertNotIn("wheelforce", self.ids("controls"))
+        m = self.reload(devices=(WHEEL, "", False))
+        self.assertEqual(self.names("controller", m), [WHEEL, "Keyboard"])
+        self.assertIn("wheelforce", self.ids("controls", m))
+        self.pick("controller", "Keyboard", m)
+        self.assertIn("export PS3_WHEEL=off\n", self.file())
+        self.assertNotIn("wheelforce", self.ids("controls", m))
+        self.assertNotIn("musicfolder", self.ids("game"))
+        self.m.step(self.m.rows["music"], 1)
+        self.assertEqual(self.says("musicfolder"), "music")
+        self.assertNotIn("gt5_hud_wide", self.ids("all"))
+        self.assertIn("gt5_hud_wide", self.ids("all", self.reload(screen=(3440, 1440))))
+        self.assertEqual(self.ids("lan"), ["lan"])
+        self.m.step(self.m.rows["lan"], 1)
+        self.assertEqual(self.ids("lan"), ["lan", "lanname", "lanpeers", "lanpassword"])        # one address: nothing to choose
+        self.assertIn("lanip", self.ids("lan", self.reload(addresses=["192.0.2.7", "198.51.100.3"])))
+
+    def test_nothing_set(self):
+        for id, want in (("quality", "Ultra"), ("resolution", "2560 x 1440"), ("rate", "144 (screen)"), ("window", "Fullscreen"),
+                         ("antialiasing", "SMAA"), ("ld_shadows", "4096"), ("ld_aniso", "16x"), ("movie", "Once")):
+            self.assertEqual(self.says(id), want, id)
+        self.assertEqual(self.file(), "")
+        small = self.reload(card=("NVIDIA GeForce GTX 1650", 4096))
+        self.assertEqual((self.says("quality", small), self.says("ld_shadows", small)), ("High", "2048"))
+        self.assertEqual(self.says("quality", self.reload(card=("", 0))), "High")               # nothing known of the card
+
+    def test_the_resolution_says_what_is_drawn(self):
+        self.m.write([("LD_RES_FIRST", "1080")])
+        self.assertEqual(self.says("resolution"), "1920 x 1080")
+        os.makedirs(os.path.join(self.dir, "scratch"))
+        with open(os.path.join(self.dir, "scratch", "measured_pc.txt"), "w") as f:
+            f.write("gt5 measured on this PC, 3\ncard x\nplan 1440 1 2 0 0\nview 1 0\n")
+        self.assertEqual((self.says("resolution"), self.says("ld_shadows"), self.says("ld_aniso")), ("2560 x 1440", "2048", "8x"))
+        self.pick("resolution", "1920 x 1080")
         self.assertIn("export LD_RES_TARGET=1080\n", self.file())
-        self.assertEqual(self.reload().shown(row, self.t), "1080p")
-        self.m.choose("LD_RES_TARGET", "720")
+        self.assertEqual(self.says("resolution"), "1920 x 1080")
+        self.pick("resolution", "2560 x 1440")
         self.assertNotIn("LD_RES_TARGET", self.file())
-        self.m.choose("PS3_VIDEO_MODE", "1080")
-        self.assertEqual(self.m.shown(row, self.t), "1080p")
+        self.assertIn("3440 x 1440", self.names("resolution", self.reload(screen=(3440, 1440))))
+        self.assertIn("1920 x 1080", self.names("resolution", self.reload(screen=(0, 0))))
+
+    def test_quality(self):
+        self.pick("quality", "Medium")
+        self.assertIn("export LD_SHADOWS=standard\n", self.file())
+        self.assertEqual(self.says("quality"), "Medium")
+        self.m.write([("LD_SHADOWS", "ultra")])
+        self.assertEqual(self.says("quality"), "Custom")
+        self.pick("quality", "Ultra")                       # this card's own step: nothing written
+        self.assertEqual([l for l in self.file().splitlines() if not l.startswith("#")], [])
+        self.pick("quality", "Low")
+        self.assertIn("export PS3_NO_CROWD=1\n", self.file())
+        self.assertNotIn("GT5_DETAIL", self.file())
+
+    def test_one_part_of_it(self):
+        self.pick("ld_shadows", "1024")
+        self.assertIn("export LD_SHADOWS=standard\n", self.file())
+        self.pick("ld_shadows", "4096")                     # what this card has by itself
+        self.assertNotIn("LD_SHADOWS", self.file())
+
+    def test_frame_rate(self):
+        self.assertEqual(self.names("rate"), ["144 (screen)", "120", "90", "60", "30", "No limit"])
+        self.pick("rate", "60")
+        self.assertIn("export GT5_SPEED=60\n", self.file())
+        for old in ("auto", "0", "144", "240"):             # what older versions wrote, and more than the screen shows
+            self.m.write([("GT5_SPEED", old)])
+            self.assertEqual(self.says("rate"), "144 (screen)", old)
+        self.assertEqual(self.names("rate", self.reload(hz=0))[0], "Screen")
+
+    def test_a_value_of_the_players_own(self):
+        self.m.write([("GT5_SPEED", "75"), ("LD_ANISO", "3"), ("LD_FRAMEGEN", "1"), ("LD_FRAMEGEN_MULT", "4")])
+        self.assertEqual(self.says("rate"), "75")
+        self.assertIn("75", self.names("rate"))
+        self.assertEqual(self.says("ld_aniso"), "3x")
+        self.assertEqual(self.says("framegen"), "2x")
+        self.assertEqual(self.names("framegen"), ["Off", "2x"])
+        self.m.step(self.m.rows["ld_aniso"], 1)
+        self.assertEqual(self.says("ld_aniso"), "Off")
+
+    def test_language(self):
+        self.assertEqual(self.names("language")[0], "English (US)")
+        self.m.write([("GT5_LAUNCHER_LANG", "fr")])
+        self.pick("language", "Deutsch")
+        self.assertIn("export PS3_LANG=de\n", self.file())
+        self.assertNotIn("GT5_LAUNCHER_LANG", self.file())
+        self.assertEqual(self.m.texts.word("Settings"), "Einstellungen")
+        self.assertEqual(self.says("window"), "Vollbild")
+        self.assertEqual(self.says("units"), "km/h, kW")
+        self.m.undo(self.m.rows["language"])
+        self.assertEqual((self.says("units"), self.m.texts.word("Settings")), ("mph, hp", "Settings"))
+
+    def test_numbers_and_switches(self):
+        row = self.m.rows["vibration"]
+        self.assertEqual(self.m.shown(row), "100 %")
+        self.m.step(row, -1)
+        self.assertEqual((self.m.shown(row), "export PAD_RUMBLE_STRENGTH=90\n" in self.file()), ("90 %", True))
+        self.m.step(row, 1)
+        self.assertNotIn("PAD_RUMBLE", self.file())
+        self.m.write_number(row, 100000)
+        self.assertEqual(self.m.shown(row), "200 %")
+        self.m.undo(row)
+        self.assertEqual(self.m.shown(row), "100 %")
+        self.m.step(self.m.rows["vsync"], 1)
+        self.assertIn("export LD_PRESENT_SYNC=0\n", self.file())
+        self.m.step(self.m.rows["vsync"], 1)
+        self.assertNotIn("LD_PRESENT_SYNC", self.file())
+
+    def test_the_players_own_files(self):
+        for d, n in (("looks", "Evening.txt"), ("looks", "Film stock.cube"), ("hud", "Mine.txt"), ("hud", "clean.txt")):
+            os.makedirs(os.path.join(self.dir, d), exist_ok=True)
+            open(os.path.join(self.dir, d, n), "w").close()
+        self.assertEqual(self.names("look")[-2:], ["Evening", "Film stock"])
+        self.pick("look", "Film stock")
+        self.assertIn("export GT5_LOOK_LUT='Film stock.cube'\n", self.file())
+        self.assertEqual(self.says("look"), "Film stock")
+        self.pick("look", "Original")
+        self.assertNotIn("GT5_LOOK", self.file())
+        self.assertEqual(self.names("hud").count("Mine"), 1)
+        self.assertNotIn("clean", self.names("hud"))
+
+    def test_every_value_can_be_chosen(self):
+        for m in (self.reload(devices=(WHEEL, PAD, True), screen=(3440, 1440)), self.reload(deck=True)):
+            m.write([("GT5_MUSIC", "1"), ("GT5_HUD_RADAR", "1"), ("PS3_PAD_STEER", "1"), ("PS3_TILT_STEER", "1"), ("GT5_SPOTTER", "1")])
+            for r in [r for p in TABLE["pages"] for r in m.shown_rows(p)]:
+                for name in [p.name for p in m.picks(r)] if r["kind"] == "choice" else []:
+                    self.pick(r["id"], name, m)
+                    self.assertEqual(m.shown(r), {"English (UK)": "English (UK)"}.get(name, name), r["id"])
+                    self.pick("language", "English (US)", m)
+                m.undo(r)
+
+    def test_controllers(self):
+        text = ("I: Bus=0003 Vendor=046d Product=c24f Version=0111\nN: Name=\"%s\"\nH: Handlers=event5 js0\nB: FF=300040000 0\n\n"
+                "I: Bus=0005 Vendor=054c Product=0ce6 Version=8111\nN: Name=\"%s\"\nH: Handlers=event7 js1\nB: FF=107030000 0\n\n"
+                "I: Bus=0011 Vendor=0001 Product=0001\nN: Name=\"AT keyboard\"\nH: Handlers=kbd event3\n" % (WHEEL, PAD))
+        self.assertEqual(sm.controllers(text), (WHEEL, PAD, True))
+        base = "I: Bus=0003 Vendor=346e Product=0004\nN: Name=\"%s\"\nH: Handlers=event5 js0\nB: FF=%s\n"
+        self.assertEqual(sm.controllers(base % ("MOZA R5 Base", "40000 0"))[0], "MOZA R5 Base")        # FF_CONSTANT
+        self.assertEqual(sm.controllers(base % ("USB Vibration Gamepad", "40000 0"))[0], "")
+        self.assertEqual(sm.controllers(base % ("Microsoft X-Box 360 pad", "107030000 0"))[:2], ("", "Microsoft X-Box 360 pad"))
+        self.assertEqual(sm.controllers(""), ("", "", False))
 
 
 class FileTest(Scratch):
@@ -120,7 +346,7 @@ class FileTest(Scratch):
                 "GT5_TELEMETRY_ADDR": "127.0.0.1:20777", "GT5_PHOTO_DIR": "C:\\photos\\\"new\"", "PS3_LANG": "pt-br",
                 "GT5_LAN_PEERS": "192.168.1.2,192.168.1.3", "GT5_MUSIC_RACE_DIR": "música/赛车"}
         for k, v in vals.items():
-            self.m.set(k, v)
+            self.m.write([(k, v)])
         m2 = self.reload()
         for k, v in vals.items():
             self.assertEqual(m2.value(k), (v, "file"), k)
@@ -135,35 +361,53 @@ class FileTest(Scratch):
             f.write("# mine\nexport PS3_WHEEL_PEDALS=inverted\nexport GT5_SPEED=30\nalias x=y\nexport A=1 B=2\n")
         m = self.reload()
         self.assertEqual(m.value("GT5_SPEED"), ("30", "file"))
-        m.set("GT5_SPEED", "")
-        m.set("PS3_VIDEO_MODE", "1080")
+        m.write([("GT5_SPEED", "")])
+        m.write([("PS3_VIDEO_MODE", "720")])
         self.assertEqual(self.file(), "# mine\nexport PS3_WHEEL_PEDALS=inverted\nalias x=y\nexport A=1 B=2\n"
-                                      "export PS3_VIDEO_MODE=1080\n")
+                                      "export PS3_VIDEO_MODE=720\n")
 
-    def test_last_line_wins_and_one_line_left(self):
+    def test_a_players_own_if(self):
+        # both halves keep a line: an empty one is a syntax error at which the shell stops reading the file
+        text = "if [ -e /dev/dri/card1 ]; then\n    export LD_ANISO=16\nelse\n    export LD_ANISO=4\nfi\nexport GT5_SPEED=30\n"
+        for value, line in (("8", "export LD_ANISO=8"), ("", ":")):
+            with open(os.path.join(self.dir, "settings.sh"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+            self.reload().write([("LD_ANISO", value)])
+            self.assertEqual(self.file(), "if [ -e /dev/dri/card1 ]; then\n    %s\nelse\n    %s\nfi\nexport GT5_SPEED=30\n" % (line, line))
+            if BASH:
+                r = subprocess.run([BASH, "-c", '. ./settings.sh; printf "%s %s" "$LD_ANISO" "$GT5_SPEED"'], cwd=self.dir, capture_output=True)
+                self.assertEqual((r.stdout.decode(), r.stderr.decode()), (value + " 30", ""))
+        for line, d in (("if a; then b; fi", 0), ("if a; then", 1), ("  fi", -1), ("for x in 1 2; do", 1), ("done # if", -1), ("f() {", 1), ("}", -1),
+                        ("echo if fi", 0), ("case $x in", 1), ("a && { b; }", 0), ("else", 0), ("while :; do echo 'done'; done", 0)):
+            self.assertEqual(sm.shell_depth(line), d, line)
+
+    def test_last_line_wins_and_every_line_is_changed(self):
         with open(os.path.join(self.dir, "settings.sh"), "w", encoding="utf-8") as f:
             f.write("export LD_ANISO=8\nexport LD_ANISO=4\n")
         m = self.reload()
         self.assertEqual(m.value("LD_ANISO")[0], "4")
-        m.set("LD_ANISO", "2")
-        self.assertEqual(self.file(), "export LD_ANISO=2\n")
+        m.write([("LD_ANISO", "2")])
+        self.assertEqual(self.file(), "export LD_ANISO=2\nexport LD_ANISO=2\n")
 
     def test_play_sh_values(self):
-        # play.sh exports PS3_VIDEO_MODE=720 and PS3_SKIP_INTRO=once before it reads settings.sh
-        self.assertEqual(self.m.value("PS3_VIDEO_MODE"), ("720", "play.sh"))
-        self.m.set("PS3_VIDEO_MODE", "720")
-        self.assertFalse(os.path.exists(os.path.join(self.dir, "settings.sh")) and "PS3_VIDEO_MODE" in self.file())
-        self.m.set("PS3_SKIP_INTRO", "")
+        # play.sh exports PS3_SKIP_INTRO=once before it reads settings.sh
+        self.assertEqual(self.m.value("PS3_VIDEO_MODE"), ("1080", "play.sh"))
+        self.assertEqual(self.m.value("LD_AA"), ("", "game"))
+        self.m.write([("PS3_VIDEO_MODE", "1080")])
+        self.assertNotIn("PS3_VIDEO_MODE", self.file())
+        self.pick("movie", "Always")
         self.assertIn("unset PS3_SKIP_INTRO\n", self.file())
         self.assertEqual(self.reload().value("PS3_SKIP_INTRO"), ("", "file"))
-        self.m.set("PS3_SKIP_INTRO", "once")
+        self.assertEqual(self.says("movie"), "Always")
+        self.pick("movie", "Once")
         self.assertNotIn("PS3_SKIP_INTRO", self.file())
 
-    def test_number_default_is_no_line(self):
-        self.m.set("PAD_RUMBLE_STRENGTH", "100")
-        self.assertFalse(os.path.exists(os.path.join(self.dir, "settings.sh")) and "PAD_RUMBLE" in self.file())
-        self.m.set("PAD_RUMBLE_STRENGTH", "60")
-        self.assertIn("export PAD_RUMBLE_STRENGTH=60", self.file())
+    def test_what_play_sh_starts_with_is_the_lists(self):
+        import settings_gen
+        starts, _ = gen.play_sh()
+        for r in settings_gen.load()["setting"]:
+            if r["default"] and r["key"] in starts:
+                self.assertEqual(starts[r["key"]], r["default"], r["key"])
 
 
 class FileSafetyTest(Scratch):
@@ -182,84 +426,102 @@ class FileSafetyTest(Scratch):
         self.write_bytes(b"# mine\nexport PS3_USER_NAME=Jos\xe9\nexport GT5_SPEED=30\n")
         m = self.reload()
         self.assertEqual(m.value("GT5_SPEED"), ("30", "file"))
-        m.choose("PS3_VIDEO_MODE", "1080")
+        m.write([("PS3_VIDEO_MODE", "720")])
         self.assertEqual(self.read_bytes(), b"# mine\nexport PS3_USER_NAME=Jos\xe9\nexport GT5_SPEED=30\n"
-                                            b"export PS3_VIDEO_MODE=1080\n")
+                                            b"export PS3_VIDEO_MODE=720\n")
 
     def test_bom_and_crlf(self):
         self.write_bytes(b"\xef\xbb\xbfexport GT5_SPEED=30\r\nexport LD_ANISO=4\r\n")
         m = self.reload()
         self.assertEqual(m.value("GT5_SPEED"), ("30", "file"))
-        m.choose("LD_ANISO", "8")
+        m.write([("LD_ANISO", "8")])
         self.assertEqual(self.read_bytes(), b"export GT5_SPEED=30\nexport LD_ANISO=8\n")
 
     def test_tilde_path_reaches_the_home_folder(self):
         for typed, line in (("~/My Music", "export GT5_MUSIC_DIR=~/'My Music'"), ("~/Music", "export GT5_MUSIC_DIR=~/Music"),
                             ("~", "export GT5_MUSIC_DIR=~")):
-            self.m.choose("GT5_MUSIC_DIR", typed)
+            self.m.write([("GT5_MUSIC_DIR", typed)])
             self.assertIn(line + "\n", self.file())
             self.assertEqual(self.reload().value("GT5_MUSIC_DIR"), (typed, "file"))
             if BASH:
                 out = subprocess.run([BASH, "-c", '. ./settings.sh; printf "%s" "$GT5_MUSIC_DIR"'], cwd=self.dir,
                                      capture_output=True, env=dict(os.environ, HOME="/home/deck")).stdout.decode("utf-8")
                 self.assertEqual(out, "/home/deck" + typed[1:])
-        self.m.choose("GT5_MUSIC_DIR", "/a/~b")                # a ~ further on is the folder's own name
+        self.m.write([("GT5_MUSIC_DIR", "/a/~b")])                # a ~ further on is the folder's own name
         self.assertIn("export GT5_MUSIC_DIR='/a/~b'\n", self.file())
 
     def test_change_made_elsewhere_is_kept(self):
         m = self.reload()
-        m.choose("LD_ANISO", "4")
+        m.write([("LD_ANISO", "4")])
         with open(os.path.join(self.dir, "settings.sh"), "a", encoding="utf-8") as f:
             f.write("export GT5_PRESET=deck\n")                # setup.sh --deck while the menu is open
-        m.choose("LD_ANISO", "8")
+        m.write([("LD_ANISO", "8")])
         self.assertIn("export GT5_PRESET=deck\n", self.file())
 
-    def test_number_text(self):
-        row = {"min": 0, "max": 100, "decimals": 0}
-        self.assertEqual(sm.number_text(row, "150"), "100")
-        self.assertEqual(sm.number_text(row, " 42 "), "42")
-        self.assertEqual(sm.number_text(row, ""), "")
-        for bad in ("abc", "inf", "nan", "-inf"):
-            self.assertIsNone(sm.number_text(row, bad), bad)
-        self.assertEqual(sm.number_text({"min": 0, "max": 5, "decimals": 1}, "2,5"), "2.5")
+    def test_typed(self):
+        for typed, want in ((" 42 ", 42), ("2,5", 2.5), ("80 %", 80), ("", None), ("abc", None), ("inf", None), ("nan", None)):
+            self.assertEqual(sm.typed_number({}, typed), want, typed)
+        self.assertEqual(sm.typed_text({"max": 5}, ' a"b\tcdefg '), "abcde")
+        self.assertEqual(sm.typed_text({"plain": True}, "pä$s w-1_"), "ps w-1_")
 
 
 class DeckTest(Scratch):
-    def test_deck_block_values_and_own_wins(self):
-        self.m.choose("GT5_PRESET", "deck")
+    def turn(self, on, m=None):
+        (m or self.m).turn(self.m.rows["deck"], on)
+
+    def test_the_row(self):
+        self.assertNotIn("deck", self.ids("graphics"))
+        m = self.reload(deck=True)
+        self.assertEqual(self.ids("graphics", m)[0], "deck")
+        self.assertEqual(self.says("deck", m), "Off")
+        self.turn(True, m)
         self.assertEqual(self.file().splitlines()[-1], "export GT5_PRESET=deck")
+        self.assertIn("deck", self.ids("graphics", self.reload()))          # on elsewhere: there to be turned off
+
+    def test_block_values_and_own_wins(self):
+        self.turn(True)
         self.assertEqual(self.m.value("PS3_WINDOW_SIZE"), ("1280x800", "deck"))
-        self.assertEqual(self.m.value("GT5_SPEED"), ("", "game"))      # 60, the game's own (30 until 22 Dec 2026)
-        self.m.choose("PS3_WINDOW_SIZE", "1920x1080")
-        self.assertEqual(self.m.value("PS3_WINDOW_SIZE"), ("1920x1080", "file"))
-        # "Default" over the Deck block: an empty value (the block fills only names not set at all)
-        self.m.choose("PS3_WINDOW_SIZE", "")
-        self.assertIn("export PS3_WINDOW_SIZE=\n", self.file())
-        self.assertEqual(self.m.value("PS3_WINDOW_SIZE"), ("", "file"))
-        self.m.choose("PS3_WINDOW_SIZE", "1280x800")
-        self.assertNotIn("PS3_WINDOW_SIZE", self.file())
+        self.assertEqual(self.m.value("GT5_LAUNCH_WINDOW"), ("windowed", "deck"))
+        self.assertEqual((self.says("window"), self.says("antialiasing"), self.says("ld_shadows")), ("Window", "Off", "1024"))
+        self.pick("antialiasing", "SMAA")
+        self.assertIn("export LD_AA=\n", self.file())               # set to nothing: the block fills only names not set at all
+        self.assertEqual(self.says("antialiasing"), "SMAA")
+        self.pick("antialiasing", "Off")
+        self.assertNotIn("LD_AA", self.file())
+        self.pick("window", "Fullscreen")
+        self.assertIn("export GT5_LAUNCH_WINDOW=borderless\n", self.file())
+        self.assertEqual(self.says("window"), "Fullscreen")
 
-    def test_play_sh_deck_block_matches_table(self):
+    def test_the_block_in_bash(self):
+        """play.sh's own lines with a settings.sh: what the program shows is what the game gets."""
+        if not BASH:
+            self.skipTest("no bash here")
+        with open(os.path.join(GT5, "play.sh"), encoding="utf-8") as f:
+            play = f.read()
+        part = play[play.index("export PS3_VERBOSE=0"):play.index("# Settings that are set but that this Linux build")]
+        part = part.replace('HERE="$(cd', "#")
+        keys = ["GT5_LAUNCH_WINDOW", "PS3_VIDEO_MODE", "PS3_ASPECT", "LD_AA", "PS3_WINDOW_SIZE", "PS3_CAR_DETAIL", "LD_SHADOWS", "GT5_PRESET"]
+        for lines, arg in (("", ""), ("", "deck"), ("export GT5_PRESET=deck\n", ""), ("export GT5_PRESET=off\n", "deck"),
+                           ("export GT5_PRESET=deck\nexport LD_AA=\nexport GT5_LAUNCH_WINDOW=max\n", ""),
+                           ("export GT5_PRESET=deck\nunset PS3_VIDEO_MODE\nexport PS3_CAR_DETAIL=70\n", ""),
+                           ("unset PS3_ASPECT\nexport LD_SHADOWS=ultra\n", "")):
+            with open(os.path.join(self.dir, "settings.sh"), "w", newline="\n") as f:
+                f.write(lines)
+            script = 'HERE="$PWD"; PS3_HDD0_ROOT="$PWD/none"\n' + part + "\nprintf '%s\\n' " + " ".join('"${%s:-}"' % k for k in keys)
+            r = subprocess.run([BASH, "-c", script, "play.sh"] + ([arg] if arg else []), cwd=self.dir, capture_output=True, text=True,
+                               env={k: v for k, v in os.environ.items() if k not in keys})
+            m = self.reload()
+            m.deck_arg = arg == "deck"
+            want = [m.value(k)[0] for k in keys[:-1]]
+            self.assertEqual(r.stdout.split("\n")[:len(want)], want, (lines, arg, r.stderr))
+            self.assertEqual(r.stdout.split("\n")[len(want)] == "deck", m.deck_on(), (lines, arg))
+
+    def test_block_matches_the_table(self):
         starts, deck = gen.play_sh()
-        self.assertEqual(deck, TABLE["deck"])
+        self.assertEqual((starts, deck), (TABLE["play_sh"], TABLE["deck"]))
         self.assertNotIn("GT5_SPEED", deck)                  # 60: AlexWooz's Deck, 51 to 57 in races (#44)
-        self.assertEqual(deck.get("PS3_WINDOW_SIZE"), "1280x800")
-        self.assertEqual(starts.get("PS3_VIDEO_MODE"), "720")
+        self.assertEqual(deck.get("PS3_VIDEO_MODE"), "720")
         self.assertEqual(starts.get("VK_RB_ASYNC"), "1")    # AlexWooz's +14 % on a Deck (#44), on for every Linux PC
-        self.assertNotIn("VK_RB_ASYNC", deck)
-        self.assertNotIn("VK_IMAGE_POOL", deck)              # on for every Linux player by default
-
-    def test_deck_row_says_what_it_sets(self):
-        t = self.t
-        row = TABLE_ROWS["GT5_PRESET"]
-        notes = self.m.deck_note(row, t)
-        self.assertEqual(len(notes), 1)
-        self.assertIn("1280", notes[0])
-        self.assertEqual(self.m.deck_note(TABLE_ROWS["GT5_SPEED"], t), [])
-        self.m.choose("GT5_PRESET", "deck")
-        self.assertEqual(self.m.value("VK_RB_ASYNC")[0], "1")
-        self.m.choose("VK_RB_ASYNC", "0")
-        self.assertIn("export VK_RB_ASYNC=0\n", self.file())
 
     def test_setup_sh_deck_line(self):
         # setup.sh --deck writes "export GT5_PRESET=deck" and --deck off drops every line matching this pattern
@@ -268,47 +530,35 @@ class DeckTest(Scratch):
         self.assertIn("export GT5_PRESET=deck", setup)
         pat = re.compile(r"^[ \t]*export[ \t][ \t]*GT5_PRESET=")
         self.assertIn("^[[:space:]]*export[[:space:]][[:space:]]*GT5_PRESET=", setup)
-        self.m.choose("GT5_PRESET", "deck")
+        self.turn(True)
         lines = self.file().splitlines()
         self.assertTrue(any(pat.match(l) for l in lines))
         with open(os.path.join(self.dir, "settings.sh"), "w", encoding="utf-8") as f:
             f.write("\n".join(l for l in lines if not pat.match(l)) + "\n")
         self.assertEqual(self.reload().value("GT5_PRESET"), ("", "game"))
 
-    def test_play_sh_deck_shown(self):
-        # rev1: "bash GT5/play.sh deck" turned the Deck settings on and the program showed the rows without them
+    def test_play_sh_deck(self):
+        # "play.sh deck" in Steam's launch options: the rows show what such a start has, and Off wins over it
         with open(os.path.join(GT5, "play.sh"), encoding="utf-8") as f:
             play = f.read()
         self.assertIn('how="play.sh deck"', play)
         self.assertIn('notes="Steam Deck settings: on ($how)."', play)
         self.assertIn("sed 's/^/[play.sh] /'", play)
         self.assertEqual(sm.PLAY_DECK_NOTE, "[play.sh] " + "Steam Deck settings: on (%s)." % "play.sh deck")
-        logs = os.path.join(self.dir, "logs")
-        os.makedirs(logs)
-        err = os.path.join(logs, "play.err")
+        os.makedirs(os.path.join(self.dir, "logs"))
+        err = os.path.join(self.dir, "logs", "play.err")
         self.assertFalse(self.reload().deck_arg)                    # no log yet
         with open(err, "w", encoding="utf-8") as f:
-            f.write(sm.PLAY_DECK_NOTE + "\n[play.sh] Not used on Linux (Windows only): PS3_WHEEL\n[RSX vulkan] ...\n")
+            f.write(sm.PLAY_DECK_NOTE + "\n[play.sh] Not used on Linux (Windows only): PS3_MONITOR\n[RSX vulkan] ...\n")
         m = self.reload()
-        t = self.t
-        row = TABLE_ROWS["GT5_PRESET"]
-        self.assertTrue(m.deck_arg and m.deck_on() and m.deck_by_arg_only())
-        self.assertEqual(m.value("PS3_WINDOW_SIZE"), ("1280x800", "deck"))
-        self.assertEqual(m.shown(row, t), t.u("deck_by_arg"))
-        self.assertIn(t.u("deck_arg"), m.note(row, t))
-        ws = TABLE_ROWS["PS3_WINDOW_SIZE"]
-        self.assertIn(t.u("deck_value", m.shown(ws, t, "1280x800")), m.note(ws, t))
-        # the Deck's own value picked: written, so a start without "deck" has it too; "" over it: an empty value
-        m.choose("GT5_SPEED", "30")
-        self.assertIn("export GT5_SPEED=30\n", self.file())
-        m.choose("PS3_WINDOW_SIZE", "")
-        self.assertIn("export PS3_WINDOW_SIZE=\n", self.file())
-        # the row turned on as well: said by the row itself, no note about the start
-        m.choose("GT5_PRESET", "deck")
-        self.assertFalse(m.deck_by_arg_only())
-        self.assertEqual(m.shown(row, t), t.u("on"))
-        self.assertNotIn(t.u("deck_arg"), m.note(row, t))
-        # a start through GT5_PRESET=deck or without deck: nothing of play.sh deck
+        self.assertEqual((self.says("deck", m), m.value("PS3_WINDOW_SIZE")), ("On", ("1280x800", "deck")))
+        self.pick("window", "Window", m)                    # the block's own value, chosen: a start without it has it too
+        self.assertIn("export GT5_LAUNCH_WINDOW=windowed\n", self.file())
+        self.turn(False, m)
+        self.assertIn("export GT5_PRESET=off\n", self.file())
+        self.assertEqual((self.says("deck", m), m.value("PS3_WINDOW_SIZE")), ("Off", ("", "game")))
+        self.turn(True, m)
+        self.assertIn("export GT5_PRESET=deck\n", self.file())
         for first in ("[play.sh] Steam Deck settings: on (GT5_PRESET=deck).\n", "[play.sh] Not used on Linux: X\n", ""):
             with open(err, "w", encoding="utf-8") as f:
                 f.write(first + "Gran Turismo 5\n")
@@ -323,80 +573,39 @@ class DeckTest(Scratch):
             self.assertEqual(sm.is_steam_deck(d), want)
 
 
-class LadderTest(Scratch):
-    def test_step_writes_its_column_and_custom(self):
-        lad = TABLE["detail_ladder"]
-        self.assertEqual(lad["steps"][3], "vlight")
-        self.m.choose("GT5_DETAIL", "vlight")
-        col = {r[0]: r[4] for r in lad["table"]}
-        for k, want in col.items():
-            if want != "^" and TABLE_ROWS.get(k, {}).get("linux") != "no":
-                self.assertEqual(self.m.value(k)[0], want, k)
-        self.assertTrue(self.m.detail_holds(3))
-        self.m.choose("PS3_CAR_DETAIL", "70")
-        self.assertEqual(self.m.value("GT5_DETAIL")[0], "custom")
-        self.m.choose("GT5_DETAIL", "")
-        self.assertEqual(self.m.value("PS3_CAR_DETAIL"), ("", "game"))
-        self.assertEqual(self.m.value("GT5_SPEED"), ("", "game"))
-
-    def test_windows_only_keys_left_alone(self):
-        self.m.choose("GT5_DETAIL", "1999")
-        self.assertNotIn("GT5_LOOK_PIXELS", self.file())      # DirectX 12's look pass: nothing on Linux
-
-
-TABLE_ROWS = {it["key"]: it for p in TABLE["pages"] for it in p["items"] if "key" in it}
-
-
 class TableTest(unittest.TestCase):
-    def test_every_launcher_page_and_rows(self):
-        ids = [p["id"] for p in TABLE["pages"]]
-        self.assertEqual(ids[:6], ["linux", "display", "performance", "camera", "controls", "game"])
-        self.assertGreater(len(TABLE_ROWS), 140)
-        for k in ("LD_RES_TARGET", "GT5_SPEED", "PS3_VIDEO_MODE", "GT5_DETAIL", "PAD_TRIGGERS", "GT5_LAN"):
-            self.assertEqual(TABLE_ROWS[k]["linux"], "yes", k)
-        for k in ("LD_AA", "GT5_LOOK", "PS3_MONITOR", "GT5_RENDERER", "GT5_HUD_RADAR_POS"):
-            self.assertEqual(TABLE_ROWS[k]["linux"], "no", k)
-            self.assertIn("why", TABLE_ROWS[k])
-        self.assertEqual(TABLE_ROWS["PS3_CAR_DETAIL"]["linux"], "detail")
-        # automatic detail and 30 fps in B-Spec come with the Detail settings, city tracks and the shadow rates with the
-        # hooks (GT5_PPU_NATIVE), the menus' rate and the lighter background are in every build
-        for k in ("GT5_AUTO_DETAIL", "GT5_BSPEC_LIGHT"):
-            self.assertEqual(TABLE_ROWS[k]["linux"], "detail", k)
-        for k in ("GT5_HEAVY_TRACKS", "PS3_SHADOW_RATE", "PS3_SHADOW_FAR_RATE"):
-            self.assertEqual(TABLE_ROWS[k]["linux"], "native", k)
-        for k in ("GT5_MENU_FPS", "GT5_BACKGROUND"):
-            self.assertEqual(TABLE_ROWS[k]["linux"], "yes", k)
+    def test_words_in_every_language(self):
+        """Every name has as many words as languages at most, and no row or page is the English one where the list has another."""
+        names = [p["name"] for p in TABLE["pages"]] + list(TABLE["words"].values())
+        for p in TABLE["pages"]:
+            for r in p["rows"]:
+                names += [r["name"]] + [v["name"] for v in r.get("values", [])] + ([r["group"]] if "group" in r else [])
+        for n in names:
+            self.assertTrue(n[0] and len(n) <= len(TABLE["langs"]), n)
+        self.assertEqual(sm.Texts(TABLE, "pt").of(["a", "b", "c", "d"]), "d")
+        self.assertEqual(sm.Texts(TABLE, "ja").of(["a", "b"]), "a")
+        self.assertEqual(sm.Texts(TABLE, "zh-t").of(["a", "b"]), "b")
+        self.assertEqual(sm.Texts(TABLE, "es").of(["a", "b", ""]), "a")
 
-    def test_no_computed_junk_in_choices(self):
-        for k, it in TABLE_ROWS.items():
-            for c in it.get("choices", []):
-                self.assertNotRegex(c["value"], r"[\s\[\]()+]", k)
-                self.assertNotIn("ToString", json.dumps(c["label"]), k)
+    def test_rows_are_the_lists(self):
+        import settings_gen
+        reg = settings_gen.load()
+        for p in TABLE["pages"][:4]:
+            order = [s["id"] for s in settings_gen.rows(reg, False)]
+            ids = [r["id"] for r in p["rows"] if r["id"] not in ("deck", "musicfolder")]
+            self.assertEqual(ids, sorted(ids, key=order.index))
+        self.assertGreater(len(TABLE["pages"][3]["rows"]), 50)
 
-    def test_cockpit_choices_formatted(self):
-        it = TABLE_ROWS["PS3_COCKPIT_FOV"]
-        self.assertEqual([c["value"] for c in it["choices"]][:3], ["", "-10", "-5"])
-        t = sm.Texts(TABLE, "en", os.path.join(GT5, "lang"))
-        m = sm.Model(tempfile.gettempdir(), TABLE, deck=False, options={})
-        labels = dict(m.choices(it, t))
-        self.assertNotIn("{0}", labels["10"])
-        self.assertIn("10", labels["10"])
+    def test_system_language(self):
+        for env, want in (({"LANG": "pt_BR.UTF-8"}, "pt-br"), ({"LANG": "de_DE.UTF-8"}, "de"), ({"LC_ALL": "C", "LANG": "zh_CN.UTF-8"}, "zh-s"),
+                          ({"LANG": "zh_TW.UTF-8"}, "zh-t"), ({"LANG": "nb_NO"}, "no"), ({"LANG": "en_AU.UTF-8"}, "en-gb"), ({"LANG": "C.UTF-8"}, "en"),
+                          ({"LANG": "cs_CZ.UTF-8"}, "en"), ({}, "en")):
+            self.assertEqual(sm.system_language(env), want, env)
 
-    def test_texts_in_every_language(self):
-        for code, _ in TABLE["langs"]:
-            t = sm.Texts(TABLE, code, os.path.join(GT5, "lang"))
-            for key in TABLE["ui"]:
-                self.assertTrue(t.u(key), (code, key))
-        es = sm.Texts(TABLE, "es", os.path.join(GT5, "lang"))
-        self.assertNotEqual(es.t(TABLE_ROWS["GT5_SPEED"]["label"]), "Frame rate")
-        zh = sm.Texts(TABLE, "zh", os.path.join(GT5, "lang"))
-        self.assertEqual(zh.t(TABLE_ROWS["GT5_SPEED"]["label"]), TABLE_ROWS["GT5_SPEED"]["label"]["zh"])
-
-    def test_system_lang(self):
-        self.assertEqual(sm.system_lang({"LANG": "pt_BR.UTF-8"}), "pt-br")
-        self.assertEqual(sm.system_lang({"LANG": "de_DE.UTF-8"}), "de")
-        self.assertEqual(sm.system_lang({"LC_ALL": "C", "LANG": "zh_CN.UTF-8"}), "zh")
-        self.assertEqual(sm.system_lang({}), "en")
+    def test_what_is_left_out(self):
+        self.assertIsNone(gen.here("windows"))
+        self.assertIsNone(gen.here("!vulkan"))
+        self.assertEqual(gen.here("vulkan !dx12 wheel !PS3_WHEEL=off|0"), "wheel !PS3_WHEEL=off|0")
 
 
 class PadTest(unittest.TestCase):
@@ -439,73 +648,42 @@ class PadTest(unittest.TestCase):
 
 
 class PlainMenuTest(Scratch):
-    def test_pick_frame_rate(self):
-        pages = [p["id"] for p in TABLE["pages"]]
-        rows = [it["key"] for it in TABLE["pages"][pages.index("display")]["items"] if "key" in it]
-        speed = TABLE_ROWS["GT5_SPEED"]
-        n30 = [c["value"] for c in speed["choices"]].index("30") + 1
-        answers = iter([str(pages.index("display") + 1), str(rows.index("GT5_SPEED") + 1), str(n30), "", "q"])
-        out = []
-        sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=out.append).run()
-        self.assertIn("export GT5_SPEED=30", self.file())
-        self.assertFalse(any("Not on Linux" in line for line in out))      # only under More
-
-    def test_more_opens_and_is_remembered(self):
-        pages = [p["id"] for p in TABLE["pages"]]
-        page = TABLE["pages"][pages.index("display")]
-        main = [it for it in page["items"] if not it.get("more")]
-        answers = iter([str(pages.index("display") + 1), str(len(main) + 1), "", "q"])
-        out = []
-        sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=out.append).run()
-        self.assertIn("export GT5_LAUNCHER_MORE=display", self.file())
-        self.assertTrue(any("Not on Linux" in line for line in out))
-        self.assertEqual(len(self.m.page_items(page)), len(page["items"]) + 1)
-        self.m.more_turn(page)
-        self.assertEqual(len(self.m.page_items(page)), len(main) + 1)
-        self.assertNotIn("GT5_LAUNCHER_MORE", self.file())
-
-    def test_greyed_row_is_not_changed(self):
-        pages = [p["id"] for p in TABLE["pages"]]
-        page = TABLE["pages"][pages.index("display")]
-        self.m.more_turn(page)
-        rows = [it.get("key") for it in self.m.page_items(page) if "heading" not in it]
-        answers = iter([str(pages.index("display") + 1), str(rows.index("LD_AA") + 1), "2", "", "q"])
-        sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=lambda s: None).run()
-        self.assertNotIn("LD_AA", self.file())
-
-    def name_prompt(self, last):
-        """The Game page's Player name row, then `last` at its value prompt (a text, or an exception to raise)."""
-        self.m.choose("PS3_USER_NAME", "Kaz")
-        pages = [p["id"] for p in TABLE["pages"]]
-        rows = [it["key"] for it in TABLE["pages"][pages.index("game")]["items"] if "key" in it]
-        answers = [str(pages.index("game") + 1), str(rows.index("PS3_USER_NAME") + 1), last]
+    def run_with(self, *answers):
+        """The numbered menus with these lines typed (an exception is raised); what they showed."""
+        left, out = list(answers), []
 
         def inp(prompt):
-            a = answers.pop(0) if answers else "q"
+            a = left.pop(0) if left else ""
             if isinstance(a, type) and issubclass(a, BaseException):
                 raise a()
             return a
-        sm.PlainMenu(self.m, self.t, inp=inp, out=lambda s: None).run()
-        return self.reload().value("PS3_USER_NAME")[0]
+        sm.PlainMenu(self.m, inp=inp, out=out.append).run()
+        self.assertEqual(left, [])
+        return out
 
-    def test_value_prompt_end_of_input_keeps(self):
-        self.assertEqual(self.name_prompt(EOFError), "Kaz")      # Ctrl-D: was written as the name "q"
+    def number(self, page, id):
+        return [str([p["id"] for p in TABLE["pages"]].index(page) + 1), str(self.ids(page).index(id) + 1)]
 
-    def test_value_prompt_esc_keeps(self):
-        self.assertEqual(self.name_prompt("\x1b"), "Kaz")        # "Esc: keep it as it is": was an empty name
+    def test_pick(self):
+        out = self.run_with(*self.number("graphics", "rate"), str(self.names("rate").index("60") + 1), "", "")
+        self.assertIn("export GT5_SPEED=60", self.file())
+        self.assertTrue(any("Frame rate: 144 (screen)" in l for l in out) and any("Frame rate: 60" in l for l in out))
 
-    def test_value_prompt_number_clamped(self):
-        pages = [p["id"] for p in TABLE["pages"]]
-        ctl = [it for it in TABLE["pages"][pages.index("controls")]["items"] if "key" in it]
-        n = [it["key"] for it in ctl].index("PAD_RUMBLE_STRENGTH")
-        answers = iter([str(pages.index("controls") + 1), str(n + 1), "100000", "", "q"])
-        sm.PlainMenu(self.m, self.t, inp=lambda p: next(answers), out=lambda s: None).run()
-        self.assertEqual(self.m.value("PAD_RUMBLE_STRENGTH")[0], sm.number_text(ctl[n], "100000"))
-        self.assertNotIn("100000", self.file())
+    def test_turn_and_number(self):
+        self.run_with(*self.number("graphics", "vsync"), "", "")
+        self.assertIn("export LD_PRESENT_SYNC=0", self.file())
+        self.run_with(*self.number("controls", "vibration"), "100000", "", "")
+        self.assertIn("export PAD_RUMBLE_STRENGTH=200\n", self.file())
+
+    def test_end_of_input_and_esc_keep(self):
+        self.m.write([("GT5_LAN", "1"), ("PS3_USER_NAME", "Kaz")])
+        for last in (EOFError, "\x1b"):
+            self.run_with(*self.number("lan", "lanname"), last)
+            self.assertEqual(self.reload().value("PS3_USER_NAME")[0], "Kaz")
 
 
 class FakeCurses:
-    KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_BACKSPACE, KEY_PPAGE, KEY_NPAGE = range(259, 267)
+    KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_BACKSPACE, KEY_PPAGE, KEY_NPAGE, KEY_DC = range(259, 268)
     A_BOLD, A_DIM, A_REVERSE, A_UNDERLINE = 1, 2, 4, 8
     error = Exception
 
@@ -553,51 +731,63 @@ class FakeScreen:
 
 
 class CursesMenuTest(Scratch):
-    def run_keys(self, keys, lang="en", h=30, w=100):
-        c = FakeCurses()
-        scr = FakeScreen(keys, h, w)
-        menu = sm.CursesMenu(self.m, sm.Texts(TABLE, lang, os.path.join(GT5, "lang")), c)
-        menu.t_dir = lambda: os.path.join(GT5, "lang")
-        menu.run(scr)
+    def run_keys(self, keys, h=30, w=100, scr=None, pad=None):
+        scr = scr or FakeScreen(keys, h, w)
+        sm.CursesMenu(self.m, FakeCurses(), pad).run(scr)
         return scr
 
-    def test_deck_on_from_the_linux_page(self):
-        c = FakeCurses()
-        scr = self.run_keys([10, c.KEY_DOWN, c.KEY_RIGHT, 27, ord("q")])
-        self.assertIn("export GT5_PRESET=deck", self.file())
-        self.assertTrue(any("Steam Deck" in line for f in scr.frames for line in f))
+    def to(self, page, id):
+        c = FakeCurses
+        return [c.KEY_DOWN] * [p["id"] for p in TABLE["pages"]].index(page) + [10] + [c.KEY_DOWN] * self.ids(page).index(id)
 
-    def test_list_picker_and_typed_text(self):
-        c = FakeCurses()
-        pages = [p["id"] for p in TABLE["pages"]]
-        game = TABLE["pages"][pages.index("game")]["items"]
-        keyed = [i for i, it in enumerate(game) if "key" in it]
-        down_to_name = keyed.index(next(i for i in keyed if game[i]["key"] == "PS3_USER_NAME"))
-        keys = [c.KEY_DOWN] * pages.index("game") + [10] + [c.KEY_DOWN] * down_to_name + [10] + list("Kaz") + [10, 27, ord("q")]
-        self.run_keys(keys)
+    def test_change_and_undo(self):
+        c = FakeCurses
+        scr = self.run_keys(self.to("graphics", "rate") + [c.KEY_RIGHT, 27, ord("q")])
+        self.assertIn("export GT5_SPEED=120\n", self.file())
+        self.assertTrue(any(re.search(r"Frame rate +120", l) for l in scr.frames[-2] + scr.frames[-3]))
+        self.run_keys(self.to("graphics", "rate") + [c.KEY_DC, 27, ord("q")])
+        self.assertNotIn("GT5_SPEED", self.file())
+
+    def test_list_and_typed(self):
+        c = FakeCurses
+        self.run_keys(self.to("graphics", "rate") + [10, c.KEY_DOWN, c.KEY_DOWN, c.KEY_DOWN, 10, 27, ord("q")])
+        self.assertIn("export GT5_SPEED=60\n", self.file())
+        self.m.write([("GT5_LAN", "1")])
+        self.run_keys(self.to("lan", "lanname") + [10] + list("Kaz") + [10, 27, ord("q")])
         self.assertIn("export PS3_USER_NAME=Kaz", self.file())
+        self.run_keys(self.to("controls", "vibration") + [10, 127, 127, 127] + list("80") + [10, 27, ord("q")])
+        self.assertIn("export PAD_RUMBLE_STRENGTH=80", self.file())
 
-    def test_greyed_row_beeps_and_stays(self):
-        c = FakeCurses()
-        pages = [p["id"] for p in TABLE["pages"]]
-        page = TABLE["pages"][pages.index("display")]
-        main = len([it for it in page["items"] if not it.get("more")])
-        self.m.more_turn(page)
-        n = [it.get("key") for it in self.m.page_items(page) if "heading" not in it].index("LD_AA")
-        self.m.more_turn(page)
-        # down to More, right opens it, on to the row
-        scr = self.run_keys([c.KEY_DOWN, 10] + [c.KEY_DOWN] * main + [c.KEY_RIGHT] + [c.KEY_DOWN] * (n - main) + [c.KEY_RIGHT, 10, 27, ord("q")])
-        self.assertNotIn("LD_AA", self.file())
-        self.assertIn("export GT5_LAUNCHER_MORE=display", self.file())
-        self.assertTrue(any("Not on Linux" in line for f in scr.frames for line in f))
+    def test_the_row_stays_chosen_when_others_come(self):
+        self.run_keys(self.to("lan", "lan") + [10, 27, ord("q")])
+        self.assertIn("export GT5_LAN=1", self.file())
+        p = sm.Page(self.m, TABLE["pages"][2])
+        p.sel = [r["id"] for r in p.rows].index("fov")
+        self.m.step(self.m.rows["music"], 1)
+        p.again()
+        self.assertEqual(p.row()["id"], "fov")
 
-    def test_every_page_draws_in_every_language_small_screen(self):
-        c = FakeCurses()
-        for code, _ in TABLE["langs"]:
+    def test_every_page_in_every_language(self):
+        """Nothing is cut off at 80 columns; a small terminal draws without a crash."""
+        c = FakeCurses
+        self.m = self.reload(deck=True, devices=(WHEEL, PAD, True), screen=(3440, 1440))
+        self.m.write([("GT5_MUSIC", "1"), ("GT5_LAN", "1"), ("GT5_HUD_RADAR", "1"), ("GT5_SPOTTER", "1"), ("PS3_PAD_STEER", "1")])
+        for lang in ("en", "zh-s", "es", "pt-br", "fr", "it", "de", "ru"):
+            self.m.write([("PS3_LANG", lang)])
+            self.m.texts = sm.Texts(TABLE, lang)
+            for p in TABLE["pages"]:
+                for r in self.m.shown_rows(p):
+                    self.assertLessEqual(sm.width(self.m.texts.of(r["name"])), 40 - 3, (lang, r["id"]))
+                    if r["id"] == "controller":              # a wheel's own name may be longer
+                        continue
+                    for v in [self.m.shown(r)] + [x.name for x in self.m.picks(r)] if r["kind"] == "choice" else [self.m.shown(r)]:
+                        self.assertLessEqual(sm.width(v), 80 - 40 - 5, (lang, r["id"], v))
             keys = []
             for i in range(len(TABLE["pages"])):
-                keys += [10] + ([c.KEY_DOWN] * 80 + [c.KEY_RIGHT]) * 2 + [27, c.KEY_DOWN]
-            self.run_keys(keys + [ord("q")], lang=code, h=14, w=50)
+                keys += [10] + [c.KEY_DOWN] * 80 + [27, c.KEY_DOWN]
+            for h, w in ((24, 80), (14, 50), (5, 20)):
+                scr = self.run_keys(keys + [ord("q")], h, w)
+                self.assertTrue(any(self.m.texts.word("Settings")[:10] in f[0] for f in scr.frames))
 
     def test_typing_with_a_controller_connected(self):
         # With a controller the menus wait 100 ms for a key; curses' get_wch raises "no input" when that time runs out
@@ -618,62 +808,44 @@ class CursesMenuTest(Scratch):
 
             def poll(self):
                 return []
-        c = FakeCurses()
-        pages = [p["id"] for p in TABLE["pages"]]
-        game = TABLE["pages"][pages.index("game")]["items"]
-        keyed = [i for i, it in enumerate(game) if "key" in it]
-        down = keyed.index(next(i for i in keyed if game[i]["key"] == "PS3_USER_NAME"))
-        scr = TimedScreen([c.KEY_DOWN] * pages.index("game") + [10] + [c.KEY_DOWN] * down + [10] + list("Kaz") +
-                          [10, 27, ord("q")])
-        menu = sm.CursesMenu(self.m, self.t, c, OnePad())
-        menu.run(scr)
+        self.m.write([("GT5_LAN", "1")])
+        scr = TimedScreen(self.to("lan", "lanname") + [10] + list("Kaz") + [10, 27, ord("q")])
+        self.run_keys(None, scr=scr, pad=OnePad())
         self.assertIn("export PS3_USER_NAME=Kaz", self.file())
         self.assertEqual(scr.ms, 100)                             # the menus' own wait is back afterwards
 
     def test_terminal_that_cannot_show_the_letters(self):
-        # LC_ALL=C: curses encodes as ASCII, and addstr raises UnicodeEncodeError on "…", "°", Chinese ...
+        # LC_ALL=C: curses encodes as ASCII, and addstr raises UnicodeEncodeError on arrows, "°", Chinese ...
         class AsciiScreen(FakeScreen):
             def addstr(self, y, x, s, attr=0):
                 s.encode("ascii")
                 FakeScreen.addstr(self, y, x, s, attr)
-        c = FakeCurses()
-        for code in ("zh", "fr"):
-            keys = []
-            for i in range(len(TABLE["pages"])):
-                keys += [10] + ([c.KEY_DOWN] * 80 + [c.KEY_RIGHT]) * 2 + [27, c.KEY_DOWN]
-            scr = AsciiScreen(keys + [ord("q")])
-            sm.CursesMenu(self.m, sm.Texts(TABLE, code, os.path.join(GT5, "lang")), c).run(scr)
-            self.assertTrue(any("?" in line for f in scr.frames for line in f))
-
-    def test_language_row_redraws(self):
-        c = FakeCurses()
-        langs = [x for x, _ in TABLE["langs"]]
-        scr = self.run_keys([10] + [c.KEY_RIGHT] * (1 + langs.index("de")) + [27, ord("q")])
-        self.assertIn("export GT5_LAUNCHER_LANG=de", self.file())
-        self.assertTrue(any("Linux und Steam Deck" in line for f in scr.frames for line in f))
+        for lang in ("zh-s", "de"):
+            self.m.write([("PS3_LANG", lang)])
+            self.m.texts = sm.Texts(TABLE, lang)
+            scr = self.run_keys(None, scr=AsciiScreen([10, 27, ord("q")]))
+            self.assertTrue(any("^v" in line for f in scr.frames for line in f))
 
 
 class CommandLineTest(Scratch):
-    def run_cli(self, *args):
+    def run_cli(self, *args, **kw):
         return subprocess.run([sys.executable, os.path.join(GT5, "linux", "settings_menu.py"), "--gt5", self.dir] +
                               list(args), capture_output=True, text=True, encoding="utf-8",
-                              env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+                              env=dict({k: v for k, v in os.environ.items() if k not in ("LANG", "LC_ALL", "LC_MESSAGES")}, PYTHONIOENCODING="utf-8"), **kw)
 
     def test_set_get_list_deck(self):
-        os.makedirs(os.path.join(self.dir, "lang"))
         r = self.run_cli("--set", "GT5_SPEED=30", "--deck", "on")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("export GT5_PRESET=deck", self.file())
-        r = self.run_cli("--get", "PS3_WINDOW_SIZE")
-        self.assertEqual(r.stdout.strip(), "PS3_WINDOW_SIZE=1280x800 (deck)")
+        self.assertEqual(self.run_cli("--get", "PS3_WINDOW_SIZE").stdout.strip(), "PS3_WINDOW_SIZE=1280x800 (deck)")
         r = self.run_cli("--list")
-        self.assertIn("GT5_SPEED", r.stdout)
-        r = self.run_cli("--deck", "off")
+        self.assertRegex(r.stdout, r"Frame rate +30 +GT5_SPEED")
+        self.assertRegex(self.run_cli("--list", "--lang", "de").stdout, r"Bildrate +30 +GT5_SPEED")
+        self.run_cli("--deck", "off")
         self.assertNotIn("GT5_PRESET", self.file())
         before = self.file()
         for bad in ("BAD-NAME=1", "GT5 SPEED=1", "PS3_USER_NAME=a\nb"):
-            r = self.run_cli("--set", bad)
-            self.assertEqual(r.returncode, 2, bad)
+            self.assertEqual(self.run_cli("--set", bad).returncode, 2, bad)
         self.assertEqual(self.file(), before)
 
     def test_terminal_curses_cannot_drive(self):
@@ -697,29 +869,12 @@ class CommandLineTest(Scratch):
                 mock.patch.object(sys, "stdout", out), mock.patch.object(sm, "Pad", lambda: real_pad(paths=[])):
             self.assertEqual(sm.main(["--gt5", self.dir]), 0)
         self.assertIn("could not find terminal", out.getvalue())
-        self.assertIn("GT5 Recomp", out.getvalue())                    # the numbered menus came up
+        self.assertRegex(out.getvalue(), r"  1  \w+")                    # the numbered menus came up
 
     def test_plain_menu_without_a_terminal(self):
-        r = subprocess.run([sys.executable, os.path.join(GT5, "linux", "settings_menu.py"), "--gt5", self.dir],
-                           input="q\n", capture_output=True, text=True, encoding="utf-8",
-                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        r = self.run_cli(input="1\n\n\n")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("GT5 Recomp", r.stdout)
-
-
-class GeneratorTest(unittest.TestCase):
-    def test_cockpit_parse(self):
-        texts = {"cockpit.game": ("As in the game", "", 0), "cfov.wider": ("{0}° wider", "", 0),
-                 "cfov.narrower": ("{0}° narrower", "", 0)}
-        row = {"choices_from": "CockpitChoices ( new [ ] { - 10 , - 5 , 5 } , cfov.wider , cfov.narrower )"}
-        ch = gen.computed_choices("PS3_COCKPIT_FOV", row, "", texts)
-        self.assertEqual([(c["value"], c.get("arg")) for c in ch], [("", None), ("-10", 10), ("-5", 5), ("5", 5)])
-        self.assertEqual(ch[1]["label"]["en"], "{0}° narrower")
-
-    def test_literal_filter(self):
-        row = {"choices": [{"value": "", "label": "Default"}, {"value": "z [ 0 ] + x", "label": "z"},
-                           {"value": "720", "label": "720p"}, {"value": "720", "label": "again"}]}
-        self.assertEqual([c["value"] for c in gen.literal_choices(row)], ["", "720"])
+        self.assertIn("Frame rate", r.stdout)
 
 
 if __name__ == "__main__":

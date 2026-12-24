@@ -3,7 +3,7 @@ that ships with the port.
 
 A record names one pipeline by its two programs' keys (hashes of their own bytes) and every input of
 their translation; it holds no game code or data. A player's game writes them to
-GT5\\scratch\\shader_keys\\shader_keys.lst; the launcher's "Save logs for a report" writes the same records
+GT5\\scratch\\shader_keys\\shader_keys.lst; the old launcher's "Save logs for a report" wrote the same records
 as base64 text (gt5-shader-keys.txt), which this reads too.
 
   shaderkeys.py stats <list>...                    what is in them, by release and settings kind
@@ -24,8 +24,7 @@ rsx_shader_prep.inc), not of the generator: the HLSL may change freely and recor
 game translates them again and uses the result only when a draw makes the same text. When the sibling work
 on the cache key adds an input to the translation, LD_PREP_VERSION goes up; records of the old version are
 either converted (when the new input has a value meaning "as before"; add the conversion here and in
-ld_prep_add_list) or dropped (ship's --min-version). The game reads version-1 records (round 1's test
-lists) as "made under any settings".
+ld_keys_renew) or dropped (ship's --min-version). Only this tool still reads version-1 records.
 
 The game reads the shipped list from GT5\\shaders\\known_d3d12.lst and uses records of any release (their
 programs are matched by content, so another release's records cost nothing when their programs never
@@ -130,6 +129,8 @@ def fields(b):
     fp_head, vp_head = struct.unpack_from("<II", b, 104)
     title = b[488:500].split(b"\0", 1)[0].decode("ascii", "replace")
     eboot, = struct.unpack_from("<I", b, 500)
+    if eboot <= 1000000:      # since 24 Dec 2026: the day a draw last asked for it; before, the EBOOT's size
+        eboot = 0
     return dict(flags=flags, vp_key=vp_key, fp_key=fp_key, fp_size=fp_size, cfg=cfg, deps=(flags >> 8) & 0x1F,
                 fp_head=fp_head, vp_head=vp_head, title=title, eboot=eboot)
 
