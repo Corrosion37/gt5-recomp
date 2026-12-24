@@ -1,14 +1,9 @@
-// gt5_extradetail.h - when a race may have more detail than a PS3 drew: the rule of gt5_extradetail.cpp on its own,
-// for linux/test_extradetail.cpp.
+// gt5_extradetail.h - when a race may have more than a PS3 drew while it runs (trees in the mirrors, smoke): the rule of
+// gt5_extradetail.cpp on its own, for linux/test_extradetail.cpp.
 #pragma once
 
 struct gt5_extradetail_rule {
     static constexpr int kSteps = 3;
-    static float factor(int step)                  // the detail distance at each step
-    {
-        static const float f[kSteps + 1] = {1.0f, 1.3f, 1.6f, 2.0f};
-        return f[step < 0 ? 0 : step > kSteps ? kSteps : step];
-    }
     struct limits {
         // Room to go one step up: how much of the time the card may work, and how much of a processor the busiest
         // thread. What a step costs isn't known before, so a part of each stays free.
@@ -19,13 +14,13 @@ struct gt5_extradetail_rule {
         int wait;                                  // seconds without a step up after lost frames; doubles each time
         int floor;                                 // the least the race's highest step can fall to by that
     };
-    // The distance costs all the time, and the thread times come every 5 seconds.
-    static constexpr limits kDistance = {0.65f, 60.0f, 0.85f, 80.0f, 12, 45, 0};
+    // The trees cost all the time, and the thread times come every 5 seconds.
+    static constexpr limits kTrees = {0.65f, 60.0f, 0.85f, 80.0f, 12, 45, 0};
     // Smoke costs only while there is some, and nearly only the card; most cards also run at a lower clock while they
     // have time to spare, so 70 % is less than it looks (#199: 68 % on an RTX 2080 Super, a third of a processor).
     static constexpr limits kSmoke = {0.80f, 80.0f, 0.92f, 92.0f, 4, 15, 1};
 
-    limits lim = kDistance;
+    limits lim = kTrees;
     int step = 0;
     int top = kSteps;                              // the highest step this race may reach
     int good = 0;                                  // seconds with every frame shown and room for more
@@ -40,6 +35,7 @@ struct gt5_extradetail_rule {
         float shown;                               // frames shown for each refresh of 60 Hz: 1 = all
         float card;                                // the share of the second the card worked, below 0: not known
         float busy;                                // the busiest thread, 100 = one processor, below 0: not known
+        float pool = -1.0f;                        // how full the memory for drawing commands got, 1 = full, below 0: not known
     };
 
     // Once a second. Returns true when the step changed.
@@ -47,7 +43,7 @@ struct gt5_extradetail_rule {
     {
         const int was = step;
         if (!s.race || !s.allowed) {
-            // Every race starts at the game's own detail. What lost frames taught stays: the wait, not the top.
+            // Every race starts at the game's own. What lost frames taught stays: the wait, not the top.
             if (in_race) { in_race = false; top = kSteps; }
             step = 0; good = 0;
             why = s.race ? "a setting says so, or the game runs at 30" : "no race on the screen";
@@ -68,6 +64,13 @@ struct gt5_extradetail_rule {
             return step != was;
         }
         const bool known = s.card >= 0.0f && s.busy >= 0.0f;
+        if (step > 0 && s.pool > 0.8f) {           // more trees need more drawing commands: at once, full means a missing car
+            step--;
+            top = step > lim.floor ? step : lim.floor;
+            good = over = 0;
+            why = "the memory for drawing commands is nearly full";
+            return true;
+        }
         if (step > 0 && (!known || s.card > lim.card_most || s.busy > lim.busy_most)) {
             if (++over >= 3) {                     // three seconds in a row, not one moment
                 over = 0;
@@ -79,7 +82,7 @@ struct gt5_extradetail_rule {
             return step != was;
         }
         over = 0;
-        if (!known || s.card > lim.card_up || s.busy > lim.busy_up) { good = 0; return false; }
+        if (!known || s.card > lim.card_up || s.busy > lim.busy_up || s.pool > 0.55f) { good = 0; return false; }
         if (++good < lim.settle || wait > 0 || step >= top) return false;
         good = 0;
         step++;

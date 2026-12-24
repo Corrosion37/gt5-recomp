@@ -15,7 +15,7 @@ case "$1" in
 esac
 S
 chmod +x "$T/bin/steamosctl"
-export ST="$T" GT5_DECK_NOTE="$T/note" GT5_DECK_STEP=0.1 GT5_DECK_DMI="$T/dmi" GT5_DECK_HOST="$T/none"
+export ST="$T" GT5_DECK_NOTE="$T/note" GT5_DECK_STEP=0.1 GT5_DECK_AFTER=0.2 GT5_DECK_DMI="$T/dmi" GT5_DECK_HOST="$T/none"
 bad=0
 want() {   # want <what> <level and clock expected> <text the log must have>
     local now; now="$(cat "$T/level") $(cat "$T/clock")"
@@ -66,6 +66,18 @@ begin; sleep 60 & g=$!; bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_
 : > "$T/log"; sleep 60 & g=$!; bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_said "while the game runs"
 want "Steam's 1600 after a run that ended with its helper" "manual 1100" "still at 1600 MHz from the last run"
 kill -9 $g; wait $w; want "and back" "auto 1100" "back on Auto"
+begin; sleep 60 & g=$!; bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_said "while the game runs"; kill -9 $g; until_said "has ended"
+echo manual > "$T/level"; echo 1600 > "$T/clock"; until_said "again"; wait $w
+want "Steam's 1600 a moment after the end" "auto 1600" "Steam changed the graphics clock: back on Auto again"
+[ ! -e "$T/note" ] || { echo "  WRONG: a note is left"; bad=1; }
+begin; sleep 60 & g=$!; bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_said "while the game runs"; echo 1600 > "$T/clock"; until_said "during the game"; kill -9 $g; wait $w
+want "1600 chosen during the game stays" "manual 1600" "set to 1600 MHz during the game: left there"
+: > "$T/log"; sleep 60 & g=$!; bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_said "left alone"; kill -9 $g; wait $w
+want "and the next start leaves it alone" "manual 1600" "left alone"
+begin; sleep 60 & g=$!; bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_said "while the game runs"; kill -9 $g; until_said "has ended"
+sleep 60 & g=$!; bash "$D/deck_gpu.sh" 1100 $g 2>> "$T/log" & v=$!; for i in $(seq 40); do [ "$(cat "$T/level")" = manual ] && break; sleep 0.1; done; wait $w
+want "started again at once: the old helper doesn't touch the new game's clock" "manual 1100" "while the game runs"
+kill -9 $g; wait $v; want "and back after that one" "auto 1100" "back on Auto"
 begin auto 200 "Some PC"; go 1100 $$;   want "not a Deck" "auto 200" "not a Steam Deck"
 begin; go 0 $$;                         want "0 = off" "auto 200" ""
 begin; go fast $$;                      want "not a number" "auto 200" "not a number"
@@ -86,6 +98,9 @@ GT5_DECK_HOST="$T/h" bash "$D/deck_gpu.sh" back 2>> "$T/log"
 want "in a box: the closing game leaves it to the one on the Deck" "manual 1100" "while the game runs"
 kill -9 $g; wait $g 2> /dev/null; gone
 want "in a box: back when the game is gone" "auto 1100" "the game has ended: graphics clock back on Auto"
+begin; sleep 60 & g=$!; GT5_DECK_HOST="$T/h" bash "$D/deck_gpu.sh" 1100 $g 2>> "$T/log"; until_said "while the game runs"
+kill -9 $g; wait $g 2> /dev/null; echo 1600 > "$T/clock"; gone
+want "in a box: Steam's 1600 before the helper looks" "auto 1600" "the game has ended: graphics clock back on Auto"
 begin; touch "$T/nounit"; sleep 60 & g=$!; GT5_DECK_HOST="$T/h" bash "$D/deck_gpu.sh" 1100 $g 2> "$T/log" & w=$!; until_said "while the game runs"
 want "in a box without the user's systemd: as before" "manual 1100" "while the game runs"
 rm -f "$T/nounit"; kill -9 $g; wait $w

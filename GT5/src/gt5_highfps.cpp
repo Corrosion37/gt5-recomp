@@ -1,5 +1,6 @@
-// Frame rate above 60 (GT5_SPEED = 120, 144, 165, 240, "display", "max"): the race drawn more often than it is worked out.
-// Off unless chosen; then nothing below is in the game's way: the wrappers go in the first time the setting is above 60.
+// Frame rate above 60 (GT5_SPEED = 120, 144, 165, 240, "display", "max", or Automatic, the screen's own: gt5_autorate.cpp): the
+// race drawn more often than it is worked out, and the menus as well.
+// At 60 or 30 nothing below is in the game's way: the wrappers go in the first time the setting may be above 60.
 //
 // GT5's race doesn't run by its pictures. A thread of its own makes one step of 1/59.94 s at every vertical blank
 // (gt5_ticks.cpp) and hands the new state over through a ring of five; the drawing thread takes the two latest states and
@@ -16,15 +17,19 @@
 // Everything that counts by the step (the race's clock, sound, controller, force feedback, replays, ghosts, LAN) is not
 // touched: the beat stays at 59.94 a second.
 //
-// Only where it helps and is right: a race, a replay, their pause, the view before a race. GT5's menus count some things
-// in pictures (a film's time, the car on its turntable, held buttons), so they stay at 60; so does the game while a menu
-// step holds the race (pit work, Photo Travel, GT Auto), at Frame rate 30, with frame generation and in watch mode
-// (rsx_frame_rate.c decides those). Below the chosen rate the pictures come as they are ready, not in steps of whole
-// refreshes, and the same clock places them.
+// Menus: the same pacing, from the menus' own object (MENU::MenuGameObject) where no race view is drawn. They have no states
+// to blend; what they count in pictures gets each picture's own time from gt5_menuclock.cpp, and without that they stay at
+// 60: GT5_MENU_CLOCK=0, a version of the game it doesn't know, a mod that changed one of its places. Then the menu's
+// screens that count pictures are watched, so that one of them isn't drawn at a race's rate right after it or over it.
+// With no limit chosen the menus are drawn 240 times a second: more shows nothing there.
+//
+// At 60 all the same: while a menu step holds a race that is drawn (pit work, Photo Travel, GT Auto), a load on faster beats,
+// at Frame rate 30, with frame generation and in watch mode (rsx_frame_rate.c decides those). Below the chosen rate the
+// pictures come as they are ready, not in steps of whole refreshes, and the same clock places them.
 //
 // Found by class names and by what the code looks like, so every release works the same way (Europe 1.00, 2.11 and 2.17,
-// Asia 1.00 and 2.01 checked by GT5\linux\test_highfps.cpp). Where something isn't found there is no rate above 60, one
-// log line says so, and the menus' choices stay greyed out.
+// Asia 1.00 and 2.01 checked by GT5\linux\test_highfps.cpp). Where something of the race isn't found there is no rate above
+// 60 and the menus' choices stay greyed out. One log line says what is above 60: races and menus, races only, or nothing.
 // The evidence for all this: wip_v0102\deck1221\hf\NOTES.md.
 #include <atomic>
 #include <stdint.h>
@@ -53,14 +58,19 @@ extern "C" void gt5_settings_on_change(const char* key,
 extern "C" unsigned long long cellGcm_clock_us(void);       // cellGcmSys.c: the performance counter in microseconds
 extern "C" unsigned long long cellGcm_beat_time_us(void);   // ... when the latest vertical blank was due
 extern "C" unsigned cellGcm_refresh_us(void);               // ... their distance
+extern "C" int cellGcm_fast_beat_on(void);                  // ... a load runs on faster beats
 extern "C" int ps3_host_sleep_on(void* ev, unsigned us);    // sys_ppu_thread.c
-extern "C" int rsx_high_rate_want(void);                    // rsx_frame_rate.h
+extern "C" int rsx_high_rate_want(void);                    // rsx_frame_rate.h: for a race
+extern "C" int rsx_high_rate_want_menu(void);
 extern "C" int rsx_high_rate_asked(void);
 extern "C" void rsx_high_rate_set(unsigned interval_us);
 extern "C" void rsx_high_rate_ready(void);
 // GT5\src
 extern "C" uint32_t gt5_framerate_app(void);                // gt5_framerate.cpp: the application object, 0 = none
+extern "C" void gt5_telemetry_org_seen(uint32_t org);       // gt5_telemetry.cpp: whose race data it reads
 extern "C" long long gt5_race_view_age_ms(void);            // gt5_freecam.cpp: since a race view was drawn
+extern "C" int gt5_menuclock_ready(const char** why);       // gt5_menuclock.cpp: 2 = the menus can be drawn at any rate, 1 =
+                                                            // not, but their screens report, 0 = nothing of it is in
 
 struct gt5_func_entry {
     uint64_t addr;
@@ -80,9 +90,10 @@ struct gt5_highfps_places {
                                    // where in the car that status is
     uint32_t camera_vt;            // GTEngine::InterpolatedRaceCameraStatus: what an object of it starts with
     uint32_t org_vt;               // what an Organizer::Impl starts with
-    uint32_t screen[3];            // the menu's showroom, paint room and film: descriptors of what they do in every picture
 };
 int gt5_highfps_find(gt5_highfps_places* out, const char** missing);
+int gt5_highfps_screens(uint32_t out[3]);
+void gt5_highfps_screen(void);
 }
 
 namespace {
@@ -151,15 +162,26 @@ void (*s_step)(ppu_context*);
 void (*s_take)(ppu_context*);
 void (*s_end)(ppu_context*);
 void (*s_car)(ppu_context*);
+uint32_t s_screen_at[3];                   // without gt5_menuclock.cpp: the menu's showroom, paint room and film (gt5_highfps_screens)
 void (*s_screen[3])(ppu_context*);
 bool s_ready;                              // everything found and lifted
+int s_menus;                               // gt5_menuclock_ready's answer
+const char* s_menus_why = "";
 std::atomic<bool> s_in{false};             // the wrappers are in
 
 // ---- the race's thread: when each state was handed over -------------------------------------------------------------
 
 std::atomic<uint32_t> s_org{0};            // the Organizer that draws the race
 std::atomic<unsigned> s_turn{0};           // odd while a state is being handed over
+gt5hf::Behind s_behind;                    // the race's thread only
+std::atomic<int> s_late{0};                // the race fell behind real time with more than 60 pictures a second: its speed, 100 = real time
+std::atomic<bool> s_hold{false};           // races are drawn at 60 (gt5_autorate.cpp)
+std::atomic<bool> s_on{false};             // this picture is one of the evenly spaced ones, and a race's
 gt5hf::Track s_track[2];                   // written between two moves of s_turn, by the race's thread only
+// For measurements, whatever the rate: the time the drawing thread worked at pictures of the race, from the taking of the
+// state to the picture's end; how many those were; the race's steps; and the menus' pictures.
+std::atomic<uint64_t> s_work_us{0}, s_took_at{0};
+std::atomic<unsigned> s_worked{0}, s_steps{0}, s_menu_pictures{0};
 uint32_t s_before[2];                      // that thread's, during a hand-over
 
 }  // namespace
@@ -177,11 +199,14 @@ extern "C" void gt5_highfps_step_end(uint32_t org)
 {
     if (!(s_turn.load(std::memory_order_relaxed) & 1u)) return;
     const double t = (double)cellGcm_beat_time_us();
+    s_steps.fetch_add(1, std::memory_order_relaxed);
     for (int i = 0; i < 2; i++) {
         const uint32_t now = rd32(org + kMeter[i] + kHanded);
         if (now != s_before[i]) s_track[i].add(now, t);
     }
     s_turn.fetch_add(1, std::memory_order_release);
+    if (s_behind.step((double)cellGcm_clock_us(), (double)cellGcm_refresh_us(), s_on.load(std::memory_order_relaxed)))
+        s_late.store((int)(s_behind.speed * 100.0), std::memory_order_relaxed);
 }
 
 namespace {
@@ -200,12 +225,19 @@ std::atomic<uint32_t> s_app{0};            // set to "no wait" by app_open, 0 = 
 std::atomic<uint64_t> s_app_t{0};
 uint32_t s_app_interval;
 unsigned char s_app_always;
+// The game's script reads and sets the number too, on other threads (gt5_highfps_interval): all of it under this lock.
+std::atomic_flag s_app_lock = ATOMIC_FLAG_INIT;
+uint64_t s_script_t;                       // the script is at it since then, 0 = it isn't
+bool s_lent;                               // the number is the game's meanwhile
 
 // Back as it was. What the game itself wrote in between stays.
 void app_close()
 {
+    if (!s_app.load(std::memory_order_acquire)) return;
+    Lock lock(s_app_lock);
     const uint32_t app = s_app.exchange(0, std::memory_order_acq_rel);
     if (!app) return;
+    s_lent = false;
     if (rd32(app + kInterval) == 0) wr32(app + kInterval, s_app_interval);
     if (vm_base[app + kAlways] == 0) vm_base[app + kAlways] = s_app_always;
 }
@@ -213,21 +245,26 @@ void app_close()
 void app_open(uint32_t app)
 {
     app_close();               // two ends without a start between them: never keep our own 0 as the game's
+    const uint64_t now = cellGcm_clock_us();
+    Lock lock(s_app_lock);
     s_app_interval = rd32(app + kInterval);
     s_app_always = vm_base[app + kAlways];
-    s_app_t.store(cellGcm_clock_us(), std::memory_order_relaxed);
+    s_app_t.store(now, std::memory_order_relaxed);
     s_app.store(app, std::memory_order_release);
-    wr32(app + kInterval, 0);
+    // (Its thread can be held up; one that never came back doesn't count for long. Signed: it may have come after `now`.)
+    s_lent = s_script_t && (int64_t)(now - s_script_t) < 50000;
+    if (!s_lent) wr32(app + kInterval, 0);
     vm_base[app + kAlways] = 0;
 }
 
 // ---- the drawing thread ----------------------------------------------------------------------------------------------
 
 gt5hf::Slots s_slots;
+gt5hf::Even s_even;
 gt5hf::Gate s_gate;
-std::atomic<bool> s_on{false};             // this picture is one of the evenly spaced ones
+std::atomic<bool> s_menu{false};           // ... and the menus'
 std::atomic<unsigned> s_serial{0};         // its number, for what may happen once a picture (gt5_freecam.cpp)
-double s_start, s_start_before;            // when it started, and the one before it (0 = not one of ours)
+double s_start, s_start_before;            // the moment it shows, near its start, and the one before it (0 = not one of ours)
 std::atomic<uint64_t> s_screen_t{0};       // when one of the menu's per-picture screens was last drawn
 std::atomic<uint64_t> s_org_t{0};
 std::atomic_flag s_jump_lock = ATOMIC_FLAG_INIT;
@@ -236,6 +273,19 @@ gt5hf::Jumps s_jumps;
 struct Count { unsigned n, late, clamped, unknown, again; double t0, late_ms; } s_n;
 std::atomic<unsigned> s_n_jump{0};
 int s_said_rate = 0;
+
+void say_menu(double now, double interval)
+{
+    if (s_n.t0 <= 0.0) s_n.t0 = now;
+    if (now - s_n.t0 < 30e6) return;
+    static const char* const e = getenv("PS3_FRAME_LOG");
+    static const bool quiet = e && *e == '0';
+    if (!quiet)
+        fprintf(stderr, "[high-rate] %.0f s: %.1f pictures of the menus a second (%.1f chosen), %u of %u began late (%.2f ms on average)\n",
+                (now - s_n.t0) / 1e6, s_n.n * 1e6 / (now - s_n.t0), 1e6 / interval, s_n.late, s_n.n, s_n.late ? s_n.late_ms / s_n.late : 0.0);
+    s_n = Count();
+    s_n.t0 = now;
+}
 
 void say(double now, double interval)
 {
@@ -260,6 +310,7 @@ void say(double now, double interval)
 void org_take(ppu_context* ctx)
 {
     app_close();
+    s_took_at.store(cellGcm_clock_us(), std::memory_order_relaxed);
     const uint32_t org = (uint32_t)ctx->gpr[3];
     if (!s_on.load(std::memory_order_relaxed) || org != s_org.load(std::memory_order_relaxed)) {
         run(s_take, ctx);
@@ -312,12 +363,27 @@ void wait_until(double t)
     }
 }
 
-void off()
+void off(std::atomic<bool>& which = s_on)
 {
-    if (!s_on.exchange(false)) return;
+    if (!which.exchange(false)) return;
     s_slots.reset();
     s_start = s_start_before = 0.0;
     rsx_high_rate_set(0);
+}
+
+// The next picture is one of ours: wait for its place, then the pacer may not.
+void next_start(std::atomic<bool>& which, double now, double interval, bool goal, uint32_t app)
+{
+    if (!which.exchange(true)) { s_slots.reset(); s_even.reset(); s_start = 0.0; s_n = Count(); }
+    const double last = s_slots.last, at = s_slots.next(now, interval);
+    if (at > now) wait_until(at);
+    else if (last > 0.0 && goal && at - last - interval > 200.0) { s_n.late++; s_n.late_ms += (at - last - interval) / 1000.0; }
+    s_start_before = s_start;
+    s_start = s_even.next(at);
+    s_n.n++;
+    s_serial.fetch_add(1, std::memory_order_relaxed);
+    if (&which == &s_on) say(now, interval); else say_menu(now, interval);
+    app_open(app);
 }
 
 // A picture's end (slot 0x38): is the next one one of ours, and when does it start?
@@ -327,17 +393,24 @@ void org_end(ppu_context* ctx)
     run(s_end, ctx);
     const unsigned long long now = cellGcm_clock_us();
     if (!guest_ok(org, 4) || rd32(org) != s_at.org_vt) return;
+    if (const uint64_t took = s_took_at.exchange(0, std::memory_order_relaxed)) {
+        s_work_us.fetch_add(now - took, std::memory_order_relaxed);
+        s_worked.fetch_add(1, std::memory_order_relaxed);
+    }
     if (org != s_org.load(std::memory_order_relaxed)) {
         // Another Organizer (there is one at a time as a rule): it takes over once the one before is gone.
         if (s_org.load(std::memory_order_relaxed) && now - s_org_t.load(std::memory_order_relaxed) < 500000) return;
         off();
         s_gate = gt5hf::Gate();
         s_org.store(org, std::memory_order_relaxed);
+        gt5_telemetry_org_seen(org);
     }
     // Nothing drawn for a while (a menu, a load): it starts over.
     if (now - s_org_t.exchange(now, std::memory_order_relaxed) > 250000) { off(); s_gate = gt5hf::Gate(); }
-    const int want = rsx_high_rate_want();       // thousandths of a picture a second, -1 no limit, 0 the game's own 60
+    // thousandths of a picture a second, -1 no limit, 0 the game's own 60
+    const int want = s_late.load(std::memory_order_relaxed) || s_hold.load(std::memory_order_relaxed) ? 0 : rsx_high_rate_want();
     if (!want) { off(); s_gate = gt5hf::Gate(); return; }
+    if (s_menu.load(std::memory_order_relaxed) && s_app.load(std::memory_order_relaxed)) { s_gate = gt5hf::Gate(); return; }   // the menus' picture
     const uint32_t app = gt5_framerate_app();
     const long long age = gt5_race_view_age_ms();
     const bool can = app && rd32(app + kInterval) <= 1u && rd32(org + s_at.held) == 0 && age >= 0 && age < 250 &&
@@ -350,34 +423,25 @@ void org_end(ppu_context* ctx)
         if (want < 0) fprintf(stderr, "[frame-rate] the race is drawn as often as the PC can; its 60 steps a second stay\n");
         else fprintf(stderr, "[frame-rate] the race is drawn up to %.2f times a second; its 60 steps a second stay\n", want / 1000.0);
     }
-    if (!s_on.exchange(true)) { s_slots.reset(); s_start = 0.0; s_n = Count(); }
-    s_start_before = s_start;
-    s_start = s_slots.next((double)now, interval);
-    if (s_start > (double)now) wait_until(s_start);
-    else if (s_start_before > 0.0 && want > 0) {
-        const double late = s_start - s_start_before - interval;
-        if (late > 200.0) { s_n.late++; s_n.late_ms += late / 1000.0; }
-    }
-    s_n.n++;
-    s_serial.fetch_add(1, std::memory_order_relaxed);
-    say((double)now, interval);
-    app_open(app);
+    next_start(s_on, (double)now, interval, want > 0, app);
 }
 
-// The race went away between a picture's end and the next one's start, so nobody put the pacer back.
+// It went away between a picture's end and the next one's start, so nobody put the pacer back.
 void gone()
 {
     app_close();
     s_on.store(false, std::memory_order_relaxed);
+    s_menu.store(false, std::memory_order_relaxed);
     rsx_high_rate_set(0);
 }
 
-// The menu's screens that count pictures: 60 a second while one is drawn (a showroom over a race's pause, say).
+gt5hf::Gate s_menu_gate;
+
+// The menu's screens that count pictures, where gt5_menuclock.cpp isn't in: 60 a second while one is drawn.
 template <int I>
 void screen(ppu_context* ctx)
 {
-    s_screen_t.store(cellGcm_clock_us(), std::memory_order_relaxed);
-    if (s_app.load(std::memory_order_relaxed)) gone();     // a race's own picture has put it back by now
+    gt5_highfps_screen();
     run(s_screen[I], ctx);
 }
 void (*const kScreen[3])(ppu_context*) = {screen<0>, screen<1>, screen<2>};
@@ -427,8 +491,13 @@ void put_in()
 {
     if (!s_ready || !rsx_high_rate_asked() || s_in.exchange(true)) return;
     // The descriptor's own address stands in for the function: the vtable call lands in the wrapper. One aligned word each.
-    const uint32_t opd[] = {s_at.step, s_at.take, s_at.end, s_at.car, s_at.screen[0], s_at.screen[1], s_at.screen[2]};
+    const uint32_t opd[] = {s_at.step, s_at.take, s_at.end, s_at.car, s_screen_at[0], s_screen_at[1], s_screen_at[2]};
     for (const uint32_t o : opd) if (o) wr32(o, o);
+    if (s_menus == 2) fprintf(stderr, "[frame-rate] above 60: races and menus\n");
+    else fprintf(stderr, "[frame-rate] above 60: races only, the menus stay at 60 (%s)\n", s_menus_why);
+    if (!s_menus && !(s_screen_at[0] && s_screen_at[1] && s_screen_at[2]))
+        fprintf(stderr, "[frame-rate] not found in the menus:%s%s%s. Right after a race that may run too fast for a quarter of a second\n",
+                s_screen_at[0] ? "" : " showroom", s_screen_at[1] ? "" : " paint room", s_screen_at[2] ? "" : " films");
 }
 void setting_changed(const char*, const char*, const char*, void*) { put_in(); }
 
@@ -437,18 +506,27 @@ void loaded()
     const char* missing = nullptr;
     if (!gt5_highfps_find(&s_at, &missing)) {
         if (rsx_high_rate_asked())
-            fprintf(stderr, "[frame-rate] no more than 60: %s isn't as expected in this game version\n", missing ? missing : "something");
+            fprintf(stderr, "[frame-rate] above 60: nothing, races and menus stay at 60 (not as expected in this game version: %s)\n",
+                    missing ? missing : "something");
         return;
     }
     struct { uint32_t opd; void (**fn)(ppu_context*); void (*wrapper)(ppu_context*); } w[] = {
-        {s_at.step, &s_step, org_step}, {s_at.take, &s_take, org_take}, {s_at.end, &s_end, org_end}, {s_at.car, &s_car, car},
-        {s_at.screen[0], &s_screen[0], kScreen[0]}, {s_at.screen[1], &s_screen[1], kScreen[1]},
-        {s_at.screen[2], &s_screen[2], kScreen[2]}};
+        {s_at.step, &s_step, org_step}, {s_at.take, &s_take, org_take}, {s_at.end, &s_end, org_end}, {s_at.car, &s_car, car}};
     for (auto& x : w)
         if (!(*x.fn = lifted(rd32(x.opd)))) {
-            fprintf(stderr, "[frame-rate] no more than 60: 0x%08X isn't in the lifted code\n", rd32(x.opd));
+            fprintf(stderr, "[frame-rate] above 60: nothing, races and menus stay at 60 (0x%08X isn't in the lifted code)\n", rd32(x.opd));
             return;
         }
+    // The menus: right at any rate, or at least their screens say when they are drawn (gt5_highfps_screen). Whatever is
+    // missing there costs the menus only.
+    s_menus = gt5_menuclock_ready(&s_menus_why);
+    if (!s_menus) {
+        gt5_highfps_screens(s_screen_at);
+        for (int i = 0; i < 3; i++) {
+            if (s_screen_at[i] && !(s_screen[i] = lifted(rd32(s_screen_at[i])))) s_screen_at[i] = 0;
+            if (s_screen_at[i]) ppu_register_function(s_screen_at[i], kScreen[i]);
+        }
+    }
     for (auto& x : w) ppu_register_function(x.opd, x.wrapper);   // nothing calls them until put_in
     s_ready = true;
     rsx_high_rate_ready();
@@ -511,10 +589,91 @@ extern "C" void gt5_highfps_camera(uint32_t status)
     s_n_jump.fetch_add(1, std::memory_order_relaxed);
 }
 
+// ---- the menus (gt5_menuclock.cpp; the drawing thread) -------------------------------------------------------------------
+
+// The menus' object at a picture's start: the pacer has let go.
+extern "C" void gt5_highfps_menu_begin(void) { app_close(); }
+
+// ... and at its end. may: what the menus count in pictures is made right. Where a race view is drawn the race's own end
+// (above) decides, before or after this one.
+extern "C" void gt5_highfps_menu_end(int may)
+{
+    if (!s_ready) return;
+    const int want = rsx_high_rate_want_menu();
+    const long long age = gt5_race_view_age_ms();       // below 0: not known, so neither a race nor a menu
+    if (age < 0 || age >= 250) off();                    // the race is over, whether its object still says so or not
+    const uint32_t app = gt5_framerate_app();
+    const double now = (double)cellGcm_clock_us();
+    const bool right = may && age >= 250 && app && rd32(app + kInterval) <= 1u && !cellGcm_fast_beat_on();
+    if (right) s_menu_pictures.fetch_add(1, std::memory_order_relaxed);
+    const bool can = want && right;
+    if (!s_menu_gate.step(now, can)) { off(s_menu); return; }
+    const double interval = want < 0 ? 1e6 / 240 : 1e9 / want;
+    rsx_high_rate_set((unsigned)(interval + 0.5));
+    static int said;
+    if (said != want) {
+        said = want;
+        fprintf(stderr, "[frame-rate] the menus are drawn up to %.2f times a second\n", 1e6 / interval);
+    }
+    next_start(s_menu, now, interval, true, app);
+}
+
+// The race that is on fell behind real time, so it is drawn at 60 from then on: its speed then, 100 = real time; 0 = it keeps time.
+// hold: a new race begins (or none is on); 1 = at 60 from its start. Any thread.
+extern "C" int gt5_highfps_late(void) { return s_late.load(std::memory_order_relaxed); }
+extern "C" void gt5_highfps_hold(int at60) { s_hold.store(at60 != 0, std::memory_order_relaxed); s_late.store(0, std::memory_order_relaxed); }
+
+// 1 for a picture of more than 60 a second whose start and the one before it are known, in microseconds.
+extern "C" int gt5_highfps_picture(double* start, double* before)
+{
+    if (!s_on.load(std::memory_order_relaxed) && !s_menu.load(std::memory_order_relaxed)) return 0;
+    if (!(s_start_before > 0.0) || !(s_start > s_start_before)) return 0;
+    *start = s_start;
+    *before = s_start_before;
+    return 1;
+}
+
+// A menu's screen that counts pictures is drawn (the menus stay at 60): 60 a second for the next half second, also with a
+// race behind it.
+extern "C" void gt5_highfps_screen(void)
+{
+    s_screen_t.store(cellGcm_clock_us(), std::memory_order_relaxed);
+    if (s_app.load(std::memory_order_relaxed)) gone();     // a race's own picture has put it back by now
+}
+
+// The game's script reads or sets the refreshes a picture (gt5_framerate.cpp: 1 before its function, 0 after it), on any
+// thread. Between a picture's end and the next one's start our 0 is there; a script that keeps what it read and sets it
+// again later would set that 0 for good. So it sees the game's own number, and what it leaves there is the game's from then
+// on.
+extern "C" void gt5_highfps_interval(int before)
+{
+    const uint64_t now = cellGcm_clock_us();
+    Lock lock(s_app_lock);
+    const uint32_t app = s_app.load(std::memory_order_relaxed);
+    s_script_t = before ? now : 0;
+    if (before) {
+        if (app && rd32(app + kInterval) == 0) { wr32(app + kInterval, s_app_interval); s_lent = true; }
+        return;
+    }
+    if (!app || !s_lent) return;           // the next picture has begun meanwhile: it put things right itself
+    s_lent = false;
+    const uint32_t v = rd32(app + kInterval);
+    if (v > 1) return;                     // the game's own 30 (GT5_GAME_30FPS=1)
+    s_app_interval = v;
+    wr32(app + kInterval, 0);
+}
+
+extern "C" void gt5_highfps_work_read(unsigned long long* us, unsigned* pictures, unsigned* steps, unsigned* menu_pictures)
+{
+    *us = s_work_us.load(std::memory_order_relaxed);
+    *pictures = s_worked.load(std::memory_order_relaxed);
+    *steps = s_steps.load(std::memory_order_relaxed);
+    *menu_pictures = s_menu_pictures.load(std::memory_order_relaxed);
+}
 // The number of this picture while more than 60 are drawn, else 0.
 extern "C" unsigned gt5_highfps_serial(void)
 {
-    if (!s_on.load(std::memory_order_relaxed)) return 0;
+    if (!s_on.load(std::memory_order_relaxed) && !s_menu.load(std::memory_order_relaxed)) return 0;
     const unsigned n = s_serial.load(std::memory_order_relaxed);
     return n ? n : 1u;
 }
@@ -524,8 +683,28 @@ extern "C" unsigned gt5_highfps_serial(void)
 extern "C" void gt5_highfps_beat(void)
 {
     if (!s_app.load(std::memory_order_relaxed)) return;
-    if (cellGcm_clock_us() - s_app_t.load(std::memory_order_relaxed) < 500000) return;
+    if ((int64_t)(cellGcm_clock_us() - s_app_t.load(std::memory_order_relaxed)) < 500000) return;   // (signed: opened just now)
     gone();
+}
+
+// The menu's screens that count pictures, by what their code looks like, whatever the version: the showroom's drawing (mflr /
+// bl / stdu / addi r5,r6,r7 of three locals), the paint room's (the same slot: hands on to an object of its own) and a
+// film's step; each runs once in every picture that shows one. Descriptors, 0 for one that isn't found or that another class
+// uses too; returns how many there are. Reads the executable only.
+extern "C" int gt5_highfps_screens(uint32_t out[3])
+{
+    static const uint32_t kScene[] = {0x7C0802A6, 0x48000001, 0xF821FF00, 0x38A1007C, 0x38C10078, 0x38E10074};
+    static const uint32_t kSceneM[] = {ALL, BL, 0xFFFFFF00, ALL, ALL, ALL};
+    static const uint32_t kFilm[] = {0x7C0802A6, 0x48000001, 0x38030018, 0x7C7F1B78, 0x78000020, 0x7C7D1B78, 0xF821FEF1};
+    static const uint32_t kFilmM[] = {ALL, BL, ALL, ALL, 0xFF00FFFF, ALL, ALL};
+    static const uint32_t kPaint[] = {0x80630000, 0x48000000}, kPaintM[] = {HI, BL};
+    uint32_t k = 0;
+    out[0] = slot_like(gt5_find_vtable("N6GTMENU10mSceneFaceE"), 0x280, kScene, kSceneM, &k);
+    out[1] = out[0] ? slot_like(gt5_find_vtable("N6GTMENU14mPaintingBoothE"), k + 4, kPaint, kPaintM, nullptr, k) : 0;
+    out[2] = slot_like(gt5_find_vtable("9mMoviePS3"), 0x30, kFilm, kFilmM);
+    int n = 0;
+    for (int i = 0; i < 3; i++) { if (!own(out[i])) out[i] = 0; n += out[i] != 0; }
+    return n;
 }
 
 // Every place, or 0 and the name of the first one that isn't as expected. Reads the executable only.
@@ -592,19 +771,6 @@ extern "C" int gt5_highfps_find(gt5_highfps_places* out, const char** missing)
     const uint32_t cam = gt5_find_vtable("N8GTEngine28InterpolatedRaceCameraStatusE");
     p.camera_vt = cam ? cam + 8 : 0;
     need(cam != 0, "the race camera's blending");
-
-    // The menu's showroom (mflr / bl / stdu / addi r5,r6,r7 of three locals), its paint room (the same slot: hands on to
-    // an object of its own) and its film.
-    static const uint32_t kScene[] = {0x7C0802A6, 0x48000001, 0xF821FF00, 0x38A1007C, 0x38C10078, 0x38E10074};
-    static const uint32_t kSceneM[] = {ALL, BL, 0xFFFFFF00, ALL, ALL, ALL};
-    static const uint32_t kFilm[] = {0x7C0802A6, 0x48000001, 0x38030018, 0x7C7F1B78, 0x78000020, 0x7C7D1B78, 0xF821FEF1};
-    static const uint32_t kFilmM[] = {ALL, BL, ALL, ALL, 0xFF00FFFF, ALL, ALL};
-    static const uint32_t kPaint[] = {0x80630000, 0x48000000}, kPaintM[] = {HI, BL};
-    uint32_t k = 0;
-    p.screen[0] = slot_like(gt5_find_vtable("N6GTMENU10mSceneFaceE"), 0x280, kScene, kSceneM, &k);
-    if (p.screen[0]) p.screen[1] = slot_like(gt5_find_vtable("N6GTMENU14mPaintingBoothE"), k + 4, kPaint, kPaintM, nullptr, k);
-    p.screen[2] = slot_like(gt5_find_vtable("9mMoviePS3"), 0x30, kFilm, kFilmM);
-    need(own(p.screen[0]) && own(p.screen[1]) && own(p.screen[2]), "the menu's showroom and films");
     *out = p;
     return !*missing;
 }

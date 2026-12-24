@@ -68,8 +68,12 @@ export VK_RB_ASYNC=1
 # 1152x648). 1080 = its 1080p mode (races at 1728x972, sharper menus), for a strong graphics card.
 # (Windows starts in 1080; Linux has started in 720 since its first play.sh, for the Steam Deck and weaker PCs.)
 export PS3_VIDEO_MODE=720
-# Skip the opening movie: a quicker start. GT TV still plays it. Comment it out to watch it.
-export PS3_SKIP_INTRO=1
+# A screen wider than 16:9: remove the # and the race is drawn for its shape, with the menus in the middle.
+# (On by itself in the Windows build; here not yet, as no player has shown it on Linux.)
+# export PS3_ASPECT=auto
+# The opening movie: once = it plays one time, at the first start after one that went well (any button skips it);
+# 1 = never; empty = at every start. GT TV plays it any time.
+export PS3_SKIP_INTRO=once
 # Downloadable content (DLC), as play.bat has done since 13 Nov 2026: GT5 reads its DLC "vouchers"
 # (hdd0/game/<title>/USRDIR/vou) the way the PS3 kernel serves them. Each needs its licence key in
 # hdd0/home/00000001/exdata (README, Game updates and DLC). Without DLC nothing changes.
@@ -101,10 +105,10 @@ notes=""
 # gamepad layout passes the Deck's buttons and sticks through as a controller (gyro and trackpads: LINUX.md).
 if [ "${1:-}" = deck ] || [ "${GT5_PRESET:-}" = deck ]; then
     deck() { [ -n "${!1+x}" ] || export "$1=$2"; }
-    deck PS3_WINDOW_SIZE 1280x800
+    deck PS3_WINDOW_SIZE 1280x800;  deck LD_RES_FILL 0
     deck PS3_CAR_DETAIL 35;  deck PS3_WORLD_DETAIL 35;  deck PS3_SHADOW_DIST 50;  deck PS3_SHADOW_CASCADES 2
     deck PS3_LIGHT_SHADOWS 1;  deck PS3_NO_CROWD 1;  deck PS3_NO_WINDOW_FX 1;  deck PS3_ENVMAP_RATE 4
-    deck LD_SHADOWS standard;  deck PS3_CAR_NO_REFLECT 1;  deck PS3_CAR_NO_SHADOW 1;  deck LD_TEX_DETAIL half
+    deck LD_SHADOWS standard;  deck LD_REFLECTIONS 1;  deck PS3_CAR_NO_REFLECT 1;  deck PS3_CAR_NO_SHADOW 1;  deck LD_TEX_DETAIL half
     # The graphics clock at 1100 MHz while the game runs, instead of Auto (linux/deck_gpu.sh, near the end of this file).
     deck GT5_DECK_GPU_CLOCK 1100
     # The log shows it took: "[RSX vulkan] window 1280x800 (PS3_WINDOW_SIZE)".
@@ -117,7 +121,7 @@ fi
 # Windows' settings.bat doesn't seem to work. (The full list: GT5/scripts/renderer_parity.py, "No effect on Linux".)
 unused="" needfull=""
 for n in PS3_MONITOR PS3_WHEEL PS3_WHEEL_FFB PS3_WHEEL_BUTTONS PS3_WHEEL_PEDALS PS3_MOUSE_STEER PS3_PAD_STEER \
-         PS3_TEX_DUMP PS3_TEX_REPLACE GT5_OSD GT5_HUD_RADAR GT5_HUD_DELTA GT5_HUD_INPUTS GT5_LOOK GT5_AUTO_DETAIL \
+         PS3_TEX_DUMP PS3_TEX_REPLACE GT5_OSD GT5_HUD_RADAR GT5_HUD_DELTA GT5_HUD_INPUTS GT5_LOOK \
          LD_SHADERS LD_FRAMEGEN_MULT LD_FG_METHOD; do
     [ -n "${!n:-}" ] && unused="$unused $n"
 done
@@ -125,12 +129,13 @@ done
 cache="$HERE/build-linux/CMakeCache.txt"
 if ! grep -qs '^GT5_LINUX_DETAIL:[A-Z]*=ON' "$cache"; then
     for n in PS3_CAR_DETAIL PS3_WORLD_DETAIL PS3_SHADOW_DIST PS3_SHADOW_CASCADES PS3_LIGHT_SHADOWS PS3_NO_CROWD \
-             PS3_NO_WINDOW_FX PS3_CAR_NO_REFLECT PS3_CAR_NO_SHADOW PS3_WORLD_ROUGHEST PS3_DRAW_DIST; do
+             PS3_NO_WINDOW_FX PS3_CAR_NO_REFLECT PS3_CAR_NO_SHADOW PS3_WORLD_ROUGHEST PS3_DRAW_DIST \
+             GT5_AUTO_DETAIL GT5_BSPEC_LIGHT; do
         [ -n "${!n:-}" ] && needfull="$needfull $n"
     done
 fi
 if ! grep -qs '^GT5_PPU_NATIVE:[A-Z]*=ON' "$cache"; then
-    for n in PS3_ENVMAP_RATE PS3_SHADOW_RATE PS3_NO_MIRROR PS3_NO_INTERIOR PS3_CHASE_DIST PS3_CHASE_HEIGHT PS3_RACE_CARS; do
+    for n in PS3_ENVMAP_RATE PS3_SHADOW_RATE PS3_SHADOW_FAR_RATE GT5_HEAVY_TRACKS PS3_NO_MIRROR PS3_NO_INTERIOR PS3_CHASE_DIST PS3_CHASE_HEIGHT PS3_RACE_CARS; do
         [ -n "${!n:-}" ] && needfull="$needfull $n"
     done
 fi
@@ -179,4 +184,6 @@ if [ "${GT5_DECK_GPU_CLOCK:-0}" != 0 ]; then
     away=""; command -v setsid > /dev/null 2>&1 && away=setsid      # not ended together with the game's terminal
     $away bash "$HERE/linux/deck_gpu.sh" "$GT5_DECK_GPU_CLOCK" $$ < /dev/null > /dev/null 2>> "$HERE/logs/play.err" &
 fi
+# How far this user may raise the priority of the game's busiest threads: SteamOS allows it, but starts every program with 0.
+ulimit -Se "$(ulimit -He 2> /dev/null)" 2> /dev/null || true
 exec "$GAME" "$HERE/input/EBOOT.elf" > "$HERE/logs/play.out" 2>> "$HERE/logs/play.err"

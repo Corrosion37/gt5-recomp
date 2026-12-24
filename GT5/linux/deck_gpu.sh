@@ -9,7 +9,10 @@
 #   - Only when the clock is on Auto. A clock or level somebody set stays; when it is put on Auto later, that is taken.
 #   - Steam sets its own values when a game comes to the front, or a menu closes: it looks every ten seconds. After the
 #     sixth time back on Auto it takes that for what somebody wants.
-#   - When the game has ended, however it ended, it goes back to Auto, unless somebody changed it meanwhile.
+#   - When the game has ended, however it ended, it goes back to Auto, unless somebody changed it meanwhile. Steam changes
+#     it too, but only when the game is gone: 1600 MHz on Manual, within a second (AlexWooz, test build 67; from his change).
+#     So it looks at the clock while the game runs: one that isn't ours twice in a row, ten seconds apart, is somebody's own
+#     and stays. A 1600 seen for the first time after the end is Steam's: Auto, and that is looked after for ten seconds more.
 #   - Should this helper itself be ended first (AlexWooz's log of test build 50 has no last line from it), the next start
 #     finds the note it left in logs/, and takes its own clock for Auto. A distrobox can end together with the game and
 #     take this helper with it, so the game asks for "back" itself before it ends.
@@ -48,10 +51,15 @@ clock() { ctl get-manual-gpu-clock | sed -n 's/^Manual GPU Clock: *\([0-9]*\).*/
 put() {
     ctl set-gpu-performance-level manual && ctl set-manual-gpu-clock "$mhz" && [ "$(level)" = manual ] && [ "$(clock)" = "$mhz" ]
 }
-back() { [ "$(level)" = manual ] && [ "$(clock)" = "$mhz" ] && ctl set-gpu-performance-level auto; }
+back() {   # 1600, the chip's highest, is what Steam puts in place of ours when the game is gone
+    [ "$(level)" = manual ] || return 1
+    case "$(clock)" in "$mhz"|1600) mine && ctl set-gpu-performance-level auto;; *) return 1;; esac
+}
+noted=""
+mine() { local m h g; [ -z "$noted" ] || { read -r m h g 2> /dev/null < "$note" && [ "$h" = $$ ]; }; }      # no game started since wrote its own
 
 if [ -n "$only_back" ]; then
-    read -r mhz helper 2> /dev/null < "$note" || exit 0
+    read -r mhz helper game 2> /dev/null < "$note" || exit 0
     [ -e "$note.host" ] && kill -0 "${helper:-0}" 2> /dev/null && exit 0      # the one on the Deck does it
     mv -f "$note" "$note.closing"                # the helper, if it still runs, has nothing left to do
     back && say "the game is closing: graphics clock back on Auto"
@@ -60,22 +68,25 @@ if [ -n "$only_back" ]; then
 fi
 if [ "$where" = host ]; then
     kill -0 "$pid" 2> /dev/null || exit 0        # this isn't the process number of the game out here
-    : > "$note.host" || exit 0
-    trap 'rm -f "$note.host"' EXIT
+    echo $$ > "$note.host" || exit 0
+    trap '[ "$(cat "$note.host" 2> /dev/null)" != $$ ] || rm -f "$note.host"' EXIT      # not one of a game started since
 else
     [ -e "$note.closing" ] && mv -f "$note.closing" "$note"
     on_host && exit 0
 fi
-ours=0 times=0 noted=""
+ours=0 times=0
 done_by_game() { [ $ours = 1 ] && [ -n "$noted" ] && [ ! -e "$note" ]; }     # "back" did it, and said so
 take() {   # take <why>: the clock is on Auto
-    if put; then ours=1; noted=""; { echo "$mhz $$" > "$note"; } 2> /dev/null && noted=1; say "graphics clock $mhz MHz while the game runs ($1; GT5_DECK_GPU_CLOCK=0 leaves it alone)"; return 0; fi
-    ctl set-gpu-performance-level auto; return 1
+    # the note first: a helper of the last game that still looks after the clock sees that it isn't its own any more
+    noted=""; { echo "$mhz $$ $pid" > "$note"; } 2> /dev/null && noted=1
+    if put; then ours=1; say "graphics clock $mhz MHz while the game runs ($1; GT5_DECK_GPU_CLOCK=0 leaves it alone)"; return 0; fi
+    ctl set-gpu-performance-level auto; ours=0; rm -f "$note"; return 1
 }
 trap '' HUP INT TERM                             # Steam ends the game's helpers with it; the clock still has to go back
 was="$(level)"
-# 1600, the chip's highest: Steam puts that in place of ours when the game is gone, and leaves the level on manual.
-if [ "$was" = manual ] && read -r left helper 2> /dev/null < "$note" && ! kill -0 "${helper:-0}" 2> /dev/null; then
+# A note whose helper or game is gone: what it says and Steam's 1600 are left over from that run.
+if [ "$was" = manual ] && read -r left helper game 2> /dev/null < "$note" &&
+   { ! kill -0 "${helper:-0}" 2> /dev/null || { [ -n "$game" ] && ! kill -0 "$game" 2> /dev/null; }; }; then
     now="$(clock)"
     if [ "$left" = "$now" ] || [ "$now" = 1600 ]; then say "the graphics clock is still at $now MHz from the last run"; was=auto; fi
 fi
@@ -84,18 +95,35 @@ auto) take "it was on Auto" || { say "the graphics clock could not be set: left 
 "")   say "SteamOS doesn't say how the graphics clock is set: left alone"; exit 0;;
 *)    say "graphics clock is on '$was', not on Auto: left alone";;
 esac
-n=0
+n=0 other=""
 while kill -0 "$pid" 2> /dev/null; do
     sleep "${GT5_DECK_STEP:-2}"
     done_by_game && exit 0
     n=$((n + 1))
-    [ $((n % 5)) -eq 0 ] && [ $times -lt 6 ] && [ "$(level)" = auto ] || continue
+    [ $((n % 5)) -eq 0 ] && [ $times -lt 6 ] || continue
+    if [ "$(level)" != auto ]; then
+        [ $ours = 1 ] || continue
+        now="$(clock)"
+        if [ -z "$now" ] || [ "$now" = "$mhz" ] || ! kill -0 "$pid" 2> /dev/null; then other=""
+        elif [ "$now" != "$other" ]; then other="$now"
+        else ours=0; rm -f "$note"; say "the graphics clock was set to $now MHz during the game: left there"; fi
+        continue
+    fi
+    other=""
     times=$((times + 1))
     if [ $times -eq 6 ]; then ours=0; rm -f "$note"; say "graphics clock is on Auto again, for the sixth time: left there"
     elif [ $ours = 1 ]; then take "it was back on Auto after $((n * 2)) s" || say "graphics clock is back on Auto and could not be set"
     else take "it was put on Auto after $((n * 2)) s" || say "the graphics clock could not be set: left on Auto"; fi
 done
 done_by_game && exit 0
-if [ $ours = 1 ] && back; then say "the game has ended: graphics clock back on Auto"; else say "the game has ended: graphics clock left as it is now"; fi
-[ $ours = 1 ] && rm -f "$note"
+if [ $ours = 1 ]; then
+    after="${GT5_DECK_AFTER:-3}"
+    [ "$where" = host ] && sleep "$after"        # Steam's own change first; in a box there may be no time for that
+    mine || exit 0
+    if back; then
+        say "the game has ended: graphics clock back on Auto"
+        for i in 1 2 3 4 5; do sleep "$after"; mine || exit 0; back && say "Steam changed the graphics clock: back on Auto again"; done
+    else say "the game has ended: graphics clock left as it is now"; fi
+    mine && [ -n "$noted" ] && rm -f "$note"
+else say "the game has ended: graphics clock left as it is now"; fi
 exit 0

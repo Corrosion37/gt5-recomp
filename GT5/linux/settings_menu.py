@@ -6,6 +6,7 @@
     python3 GT5/linux/settings_menu.py --get PS3_VIDEO_MODE
     python3 GT5/linux/settings_menu.py --set GT5_SPEED=30     (--set NAME= : back to play.sh's / the game's own)
     python3 GT5/linux/settings_menu.py --deck on|off          the Steam Deck settings (GT5_PRESET=deck)
+    python3 GT5/linux/settings_menu.py --first                a new install (setup.sh): Resolution for this screen and card
     python3 GT5/linux/settings_menu.py --plain                numbered menus instead of the full-screen one
 
 What it writes: GT5/settings.sh, the file play.sh reads after its own lines ("export NAME=value", one a line). Each
@@ -334,7 +335,12 @@ class Model:
             return self.table["deck"][key], "deck"
         if key in self.table.get("play_sh", {}):
             return self.table["play_sh"][key], "play.sh"
-        return "", "game"
+        return (self.own_lines() if key == "LD_RES_TARGET" else ""), "game"
+
+    def own_lines(self):
+        """The resolution with nothing chosen: the video mode's own lines (play.sh starts in 720)."""
+        v = self.value("PS3_VIDEO_MODE")[0]
+        return v if v.isdigit() else "1080"
 
     def value(self, key):
         """(value, source): source is "file", "deck", "play.sh" or "game"."""
@@ -407,12 +413,15 @@ class Model:
                 continue
             yield row
 
-    def _stored(self, key):
-        v = self.value(key)[0].strip()
-        return "" if key == "LD_RES_TARGET" and v == "1080" else v
+    def _stored(self, key, v=None):
+        v = (self.value(key)[0] if v is None else v).strip()
+        if key == "LD_RES_TARGET" and v == self.own_lines():
+            return ""
+        return "" if (key, v) in (("PS3_DETAIL_DIST", "100"), ("LD_REFLECTIONS", "auto")) else v
 
     def detail_holds(self, step):
         for row in self._ladder_rows():
+            row = [row[0]] + [x if x == "^" else self._stored(row[0], x) for x in row[1:]]
             cur, want = self._stored(row[0]), row[1 + step]
             if want == "^":
                 if any(x not in ("", "^") and x == cur for x in row[1:]):
@@ -423,6 +432,7 @@ class Model:
 
     def detail_apply(self, step):
         for row in self._ladder_rows():
+            row = [row[0]] + [x if x == "^" else self._stored(row[0], x) for x in row[1:]]
             cur, want = self._stored(row[0]), row[1 + step]
             if want == "^":
                 if any(x not in ("", "^") and x == cur for x in row[1:]):
@@ -470,11 +480,15 @@ class Model:
             v = self.value(item["key"])[0]
             if item.get("deck") and self.deck_by_arg_only():
                 return texts.u("deck_by_arg")       # on at the last start, by play.sh deck, whatever the row's line
+        if item["key"] == "LD_RES_TARGET" and v == "":
+            v = self.own_lines()
         kind = item["kind"]
         if kind == "tick":
             return texts.u("on") if v == item.get("on", "1") else texts.u("off")
         if kind == "list":
             ch = self.choices(item, texts)
+            if v not in [cv for cv, _ in ch]:
+                v = self._stored(item["key"], v)     # another way to write one of them
             for cv, lab in ch:
                 if cv == v:
                     return lab
@@ -678,6 +692,8 @@ def step_choice(model, texts, item, d):
         if not ch:
             return False
         cur = model.value(key)[0]
+        if cur not in ch:
+            cur = model._stored(key)
         i = ch.index(cur) if cur in ch else (-1 if d > 0 else 0)
         model.choose(key, ch[(i + d) % len(ch)])
     elif kind == "number":
@@ -1089,6 +1105,147 @@ class PlainMenu:
             self.m.choose(it["key"], clean_text(it, v))
 
 
+# ---- a new install: the resolution for this screen and card ------------------------------------------------------
+
+def gpu_tier(name, mb=0):
+    """0 built into the processor or very old ... 4 high end, from the card's name: the launcher's TuneRules.GpuTier
+    (test_linux_settings.py holds the two together). -1: nothing known about it."""
+    n = (name or "").strip()
+    by_mb = 3 if mb >= 8192 else 2 if mb >= 6144 else 1 if mb >= 3072 else 0 if mb > 0 else -1
+    if not n:
+        return by_mb
+
+    def has(p):
+        return re.search(p, n, re.I)
+    laptop, t = has(r"Laptop|Mobile|Max-Q|\b\d{3,4}M\b"), -1
+    m = None
+    if has(r"Custom GPU (0405|0932)|Van ?Gogh|Sephiroth"):
+        return 0
+    if has(r"\bArc\b"):
+        m = has(r"\b([AB])(\d)(\d\d)")
+        t = 1 if not m else 3 if m.group(1).upper() == "B" else {"3": 1, "5": 2}.get(m.group(2), 3)
+    elif has(r"Intel"):
+        t = 0
+    elif has(r"Radeon\s+(\d)(\d)0M\b"):
+        return 1 if has(r"Radeon\s+(\d)(\d)0M\b").group(1) >= "7" else 0
+    elif has(r"Radeon(\s*\(TM\))?\s+(Graphics|Vega|R[2-7]\b)|Vega\s+\d+\s+Graphics"):
+        t = 0
+    elif has(r"RX\s*(\d{3,4})\s*(XT|GRE|XTX)?"):
+        num = int(has(r"RX\s*(\d{3,4})").group(1))
+        if num < 1000:
+            t = 2 if num >= 580 or num == 480 else 1 if num >= 570 or num == 470 else 0
+        elif num < 6000:
+            t = 3 if num >= 5700 else 2 if num >= 5500 else 1
+        elif num < 7000:
+            t = 4 if num >= 6800 else 3 if num >= 6600 else 1
+        elif num < 8000:
+            t = 4 if num >= 7700 else 3
+        else:
+            t = 4 if num >= 9070 else 3
+    elif has(r"\b(R[579]|HD)\s+\d"):
+        t = 0
+    elif has(r"RTX\s*A?(\d{2})(\d0)") and not has(r"Quadro"):
+        m = has(r"RTX\s*A?(\d{2})(\d0)")
+        series, model = int(m.group(1)), int(m.group(2))
+        t = {20: 3 if model >= 70 else 2, 30: 4 if model >= 80 else 3 if model >= 60 else 2,
+             40: 4 if model >= 70 else 3 if model >= 60 else 2}.get(series, (4 if model >= 70 else 3) if series >= 50 else 3)
+    elif has(r"GTX\s*(\d{3,4})\s*(Ti|SUPER)?"):
+        m = has(r"GTX\s*(\d{3,4})\s*(Ti|SUPER)?")
+        num, plus = int(m.group(1)), bool(m.group(2))
+        if num >= 1600:
+            t = 2 if num >= 1660 or (num >= 1650 and plus) else 1 if num >= 1650 else 0
+        elif num >= 1000:
+            t = 3 if num >= 1080 else 2 if num >= 1060 else 1 if num == 1050 and plus else 0
+        else:
+            t = 1 if num >= 960 else 0
+        if num == 1060 and 0 < mb < 4096:
+            t = 1
+        if num == 980 and plus:
+            t = 2
+    elif has(r"\b(GT|MX)\s*\d"):
+        t = 0
+    elif has(r"Quadro|RTX"):
+        t = 2
+    if t < 0:
+        t = by_mb
+    if laptop and t > 0:
+        t -= 1
+    if 0 < mb < 2048 and t > 0:
+        t = 0
+    return t
+
+
+def first_lines(tier, w, h):
+    """The launcher's TuneRules.FirstLines: the screen's own height when the card is surely strong enough. A card built
+    into the processor (or one nothing is known about) stays at the 720 lines play.sh starts with: ""."""
+    w, h = max(w, h), min(w, h)
+    if tier < 1 or h < 1:
+        return ""
+    if w > h * 2:
+        tier -= 1
+    if h >= 2000:
+        return "2160" if tier >= 4 else "1440" if tier >= 2 else "1080"
+    return "1440" if h >= 1400 and tier >= 2 else "1080" if h >= 1000 else ""
+
+
+def run_text(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=10, errors="replace").stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def this_card(root="/"):
+    """(name, MB of its own or 0) of the card games run on: NVIDIA's driver, else Vulkan's list, else lspci."""
+    for p in sorted(glob.glob(os.path.join(root, "proc/driver/nvidia/gpus/*/information"))):
+        m = re.search(r"^Model:\s*(.+)$", read_text(p), re.M)
+        if m:
+            return m.group(1).strip(), 0
+    mb = 0
+    for p in glob.glob(os.path.join(root, "sys/class/drm/card*/device/mem_info_vram_total")):
+        v = read_text(p).strip()
+        mb = max(mb, int(v) >> 20 if v.isdigit() else 0)
+    best = ""
+    for part in re.split(r"^GPU\d+:", run_text("vulkaninfo", "--summary"), flags=re.M)[1:]:
+        kind, name = re.search(r"deviceType\s*=\s*(\S+)", part), re.search(r"deviceName\s*=\s*(.+)", part)
+        if name and (not best or (kind and "DISCRETE" in kind.group(1))) and not re.search("llvmpipe", name.group(1), re.I):
+            best = name.group(1).strip()
+    if best:
+        return best, mb
+    cards = re.findall(r"(?:VGA compatible controller|3D controller|Display controller): (.+)", run_text("lspci"))
+    cards.sort(key=lambda c: gpu_tier(c), reverse=True)
+    return (cards[0] if cards else ""), mb
+
+
+def this_screen(root="/"):
+    """(width, height) of the screen: the main one by xrandr, else the lowest connected (0, 0: not known)."""
+    on = {}
+    for p in glob.glob(os.path.join(root, "sys/class/drm/card*-*")):
+        m = re.match(r"(\d+)x(\d+)", read_text(os.path.join(p, "modes")))
+        if m and read_text(os.path.join(p, "status")).strip() == "connected":
+            on[os.path.basename(p).split("-", 1)[1]] = (int(m.group(1)), int(m.group(2)))
+    if len(on) > 1:
+        m = re.search(r"^(\S+) connected primary", run_text("xrandr", "--query"), re.M)
+        if m and m.group(1) in on:
+            return on[m.group(1)]
+    return min(on.values(), key=lambda s: min(s)) if on else (0, 0)
+
+
+def first_start(model, card=None, screen=None):
+    """setup.sh after the first build: Resolution at the screen's own height when the card is strong enough. Only where
+    nothing about it was chosen yet, and never over the Steam Deck settings. The line it wrote, "" for none."""
+    if model.is_deck or model.deck_file() or any(model.file.get(k)[0] for k in ("LD_RES_TARGET", "LD_RES_SCALE", "PS3_VIDEO_MODE", "GT5_DETAIL")):
+        return ""
+    card = this_card() if card is None else card
+    screen = this_screen() if screen is None else screen
+    lines = first_lines(gpu_tier(*card), *screen)
+    if not lines:
+        return ""
+    model.set("LD_RES_TARGET", lines)
+    return "Resolution: %s (%dx%d, %s). Another one: bash GT5/play.sh settings" % (
+        "4K" if lines == "2160" else lines + "p", screen[0], screen[1], card[0])
+
+
 # ---- start ------------------------------------------------------------------------------------------------------
 
 def main(argv=None):
@@ -1101,6 +1258,7 @@ def main(argv=None):
     ap.add_argument("--get", metavar="NAME")
     ap.add_argument("--set", metavar="NAME=VALUE", action="append")
     ap.add_argument("--deck", choices=("on", "off"), help="the Steam Deck settings on or off")
+    ap.add_argument("--first", action="store_true", help="a new install: Resolution for this screen and graphics card")
     a = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         try:      # a terminal that can't show a letter gets an escape for it, not a crash
@@ -1108,6 +1266,11 @@ def main(argv=None):
         except (AttributeError, ValueError):
             pass
     model = Model(a.gt5)
+    if a.first:
+        said = first_start(model)
+        if said:
+            print(said)
+        return 0
     lang = a.lang or model.value("GT5_LAUNCHER_LANG")[0] or system_lang()
     texts = Texts(model.table, lang, os.path.join(a.gt5, "lang"))
     if a.get:

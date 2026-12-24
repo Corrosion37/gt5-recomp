@@ -9,21 +9,28 @@
 // into one memory line, and every SPU write to a line the port watches reaches spu_coh_wake_watches (spu_coherency.c).
 //
 // The list object (r3 -> one word: the header's address h; r4 = n, 0 to 3), as the game's function reads it:
+//   h + 8            which of the four lists the SPUs are on
 //   h + 0x30 + 4n    where the list's entries are, 8 bytes each; an entry whose halfword at +2 is 0 is the end
 //   h + 0x40 + 16n   eight halfwords: the entry the list started at, then how far each of seven SPUs is
 // Finished: every SPU is at the end or past it. The game decides that itself again after each sleep; what is read here only
 // says when to wake it, so a wrong answer costs time, not correctness.
 //
+// The list the game is on is finished for it only when, besides, no SPU is in the list's workload any more and none is asked
+// for: two bytes of the SPURS object (its address and the workload's number are the 2nd and 3rd word of the list object).
+// The last SPUs need some microseconds more for that, at times far longer, and the game asked again and again meanwhile,
+// each time reading the whole list. Here it looks at the two bytes for 40 us, then sleeps until they are zero.
+//
 // Nothing is lost between looking and sleeping: this side sets `armed`, then reads the progress; an SPU writes its progress,
 // then reads `armed` (a full fence between the two on both sides). A sleep ends after 2 ms at the latest, as a safety net.
 //
-// GT5_LIST_WAIT=0 turns it off. The log says after 2,000 waits how they ended.
+// GT5_LIST_WAIT=0 turns it off. The log says after 2,000 waits, and ever more rarely after that, how they ended.
 #ifdef _WIN32
 #include <windows.h>
 #else
 #include "win32_compat.h"
 #endif
 #include <atomic>
+#include <chrono>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,11 +62,20 @@ Line s_line[kLines];
 std::atomic<int> s_lines{0};
 std::atomic<int> s_making{0};
 
-struct Asked { uint32_t at, end; };    // the last "not finished" this thread got
+struct Asked { uint32_t at, end, work; };    // the last "not finished" this thread got; work: where its workload's bytes are, or 0
 thread_local Asked t_asked;
+
+const uint32_t kWork = 0xFFFFFFFFu;    // instead of an end: the workload's two bytes, 32 apart
+const uint32_t kWorkRuns = 0x20;       // how many SPUs are in it (the first byte: how many are asked for)
+
+uint32_t work_of(uint32_t at)
+{
+    return (uint32_t)__atomic_load_n(vm_base + at, __ATOMIC_ACQUIRE) << 8 | __atomic_load_n(vm_base + at + kWorkRuns, __ATOMIC_ACQUIRE);
+}
 
 bool finished(uint32_t at, uint32_t end)
 {
+    if (end == kWork) return !work_of(at);
     for (uint32_t i = 1; i < 8; i++) if (be16(at + 2 * i) < end) return false;
     return true;
 }
@@ -95,6 +111,17 @@ Line* line_of(uint32_t at)
     return l;
 }
 
+void breathe()
+{
+#if defined(__x86_64__) || defined(_M_X64)
+    __builtin_ia32_pause();
+#elif defined(__aarch64__)
+    __asm__ __volatile__("yield");
+#endif
+}
+
+struct Open { std::atomic<unsigned> n{0}, runs{0}, slept{0}; std::atomic<uint64_t> ns{0}; } s_open;   // waits for the workload
+
 // late: the list was finished when the time limit ended the wait, so no write of the SPUs' had said so. That should never
 // happen; if it does again and again, the thread sleeps as before.
 void count(bool by_spu, bool late)
@@ -105,9 +132,50 @@ void count(bool by_spu, bool late)
         g_sys_usleep_wait = NULL;
         fprintf(stderr, "[list-wait] off again: %u waits outlasted the SPUs (%u were ended by them)\n", b, s);
     }
-    if (n.fetch_add(1, std::memory_order_relaxed) + 1 == 2000)
-        fprintf(stderr, "[list-wait] the first 2000 waits for the SPU job list: %u ended by the SPUs, %u by the time limit (%u of them late)\n",
-                s, 2000 - s, b);
+    static std::atomic<unsigned> say{2000};
+    const unsigned all = n.fetch_add(1, std::memory_order_relaxed) + 1;
+    if (all != say.load(std::memory_order_relaxed)) return;
+    say.store(all < 100000000u ? all * 10 : 0, std::memory_order_relaxed);
+    const unsigned o = s_open.n.load(std::memory_order_relaxed);
+    fprintf(stderr, "[list-wait] the first %u waits for the SPU job list: %u ended by the SPUs, %u by the time limit (%u of them late); "
+            "%u for the SPUs to leave it, %.0f us each (%u with some still in it, %u slept)\n",
+            all, s, all - s, b, o, o ? (double)s_open.ns.load(std::memory_order_relaxed) / 1000.0 / o : 0.0,
+            s_open.runs.load(std::memory_order_relaxed), s_open.slept.load(std::memory_order_relaxed));
+}
+
+// Sleep until the SPUs have made it so, 2 ms at the most. False: not possible now.
+bool sleep_until(uint32_t at, uint32_t end)
+{
+    Line* const l = line_of(at);
+    if (!l || l->busy.exchange(1)) return false;
+    l->end.store(end, std::memory_order_relaxed);
+    l->armed.store(at, std::memory_order_seq_cst);
+    std::atomic_thread_fence(std::memory_order_seq_cst);
+    const bool ready = finished(at, end);
+    const bool woken = !ready && WaitForSingleObject(l->done, 2) == WAIT_OBJECT_0;
+    const bool late = !ready && !woken && finished(at, end) && l->armed.load();
+    if (!woken && !l->armed.exchange(0)) WaitForSingleObject(l->done, 1);   // an SPU is just waking this thread: that signal is not for the next wait
+    l->busy.store(0);
+    count(ready || woken, late);
+    return true;
+}
+
+// The list is finished, its workload is still open: asked for, or an SPU in it.
+void wait_for_work(uint32_t at)
+{
+    const uint32_t first = work_of(at);
+    if (!first) return;
+    const auto t0 = std::chrono::steady_clock::now();
+    bool closed = false, slept = false;
+    do {
+        for (int i = 0; i < 16; i++) breathe();
+        closed = !work_of(at);
+    } while (!closed && std::chrono::steady_clock::now() - t0 < std::chrono::microseconds(40));
+    if (!closed) slept = sleep_until(at, kWork);
+    s_open.ns.fetch_add((uint64_t)std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count(), std::memory_order_relaxed);
+    s_open.runs.fetch_add((first & 0xFFu) != 0, std::memory_order_relaxed);
+    s_open.slept.fetch_add(slept, std::memory_order_relaxed);
+    s_open.n.fetch_add(1, std::memory_order_relaxed);
 }
 
 // sys_timer_usleep for less than a millisecond: 1 when the wait is over, 0 to sleep as before.
@@ -117,18 +185,8 @@ int wait_for_list(uint64_t)
     if (!a.at) return 0;
     t_asked.at = 0;
     if (ps3_ab_on("listwait") == 0) return 0;
-    Line* const l = line_of(a.at);
-    if (!l || l->busy.exchange(1)) return 0;
-    l->end.store(a.end, std::memory_order_relaxed);
-    l->armed.store(a.at, std::memory_order_seq_cst);
-    std::atomic_thread_fence(std::memory_order_seq_cst);
-    const bool ready = finished(a.at, a.end);
-    const bool woken = !ready && WaitForSingleObject(l->done, 2) == WAIT_OBJECT_0;
-    const bool late = !ready && !woken && finished(a.at, a.end) && l->armed.load();
-    if (!woken && !l->armed.exchange(0)) WaitForSingleObject(l->done, 1);   // an SPU is just waking this thread: that signal is not for the next wait
-    l->busy.store(0);
-    count(ready || woken, late);
-    return 1;
+    if (a.work && finished(a.at, a.end)) { wait_for_work(a.work); return 1; }
+    return sleep_until(a.at, a.end);
 }
 
 bool on()
@@ -157,6 +215,8 @@ extern "C" void gt5_hook_list_finished(ppu_context* ctx, uint64_t r3, uint64_t r
     uint32_t end = be16(at), i = 0;
     while (i < 4096 && be16(entries + 8 * (end + i) + 2)) i++;
     if (i == 4096) return;
+    const uint32_t spurs = be32(h + 8) == n ? be32((uint32_t)r3 + 4) : 0, work = be32((uint32_t)r3 + 8);
     t_asked.at = at;
     t_asked.end = end + i;
+    t_asked.work = spurs && !(spurs & 127) && work < 16 ? spurs + work : 0;
 }

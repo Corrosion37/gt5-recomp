@@ -3,18 +3,17 @@
 // picture's own size, with the colour look and without the port's menu and notices, as the screenshot key's is
 // (gt5_shot_dx12.cpp). Used by gt5_menu_dx12.cpp only; nothing here knows the menu.
 //
-// Where the pictures go: into the install's own FFmpeg, which writes <folder>\<folder name>.mp4 as the recording
-// runs (the "video" way); or, with no FFmpeg found or GT5_REC_CODEC=png, <folder>\frame_NNNNNN.png for
-// GT5\scripts\encode_replays.ps1 (the "pictures" way, v0.1.202's only one). Either way every tick of the frame
-// rate has a picture, so the video runs in real time.
+// Where the pictures and the game's sound go: into the install's own FFmpeg, which writes <folder>\<folder name>.mp4 as
+// the recording runs (the "video" way); or, with no FFmpeg found or GT5_REC_CODEC=png, <folder>\frame_NNNNNN.png and
+// sound.wav for GT5\scripts\encode_replays.ps1 (the "pictures" way). Either way the video runs in real time.
 #pragma once
 #include <d3d12.h>
 
 namespace gt5rec {
 
 struct Stats {
-    unsigned frames;      // pictures handed on (to the video, or as files), repeats included
-    unsigned dropped;     // ticks of the frame rate that got the previous picture again (the game drew slower,
+    unsigned frames;      // pictures handed on (to the video, or as files)
+    unsigned dropped;     // ticks of the frame rate that show the previous picture again (the game drew slower,
                           // or the writing fell behind)
     unsigned failed;      // pictures it could not write
     double seconds;       // from the start to the stop
@@ -29,10 +28,14 @@ void stop();                                    // no more pictures are taken; t
 void shutdown();                                // stop(), then the thread is waited for (the game ends)
 
 bool running();                                 // a recording is under way
+bool saving();                                  // the last recording's video is still being finished: start() says no
+bool disk_full();                               // under 1 GB free: no pictures are taken until there is room
 // Records the copy of back_buffer (in `state`, and left in it) into a read-back buffer of its own, on l, when
 // the next tick of the frame rate is due. False: nothing was recorded (not time yet, every buffer still in the
 // thread's hands, a format this does not know, no memory, the disk nearly full).
-bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_RESOURCE_STATES state);
+// part_w x part_h: only that much of it, from the top left corner (0: all).
+bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_RESOURCE_STATES state,
+            unsigned part_w = 0, unsigned part_h = 0);
 // After the list with record() was executed and `fence` was told to reach `value` behind it: the picture is
 // queued for its thread, which waits for the GPU, reads the buffer and hands the picture on.
 void submitted(ID3D12Fence* fence, UINT64 value);

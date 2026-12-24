@@ -3,6 +3,7 @@
 branches to its own entries directly, at build time (no re-lift).
 
     spu_native_patch.py <lifted spu_recomp.c> <patched copy> <image> [<natives list>...] [--direct-bi <spu_jobs.c>] [--dead-stores]
+                        [--return-stores <spu_jumps.txt> <folder with the programs> [--poison]]
 
 GT5/src/native/natives.txt lists the replacements, one a line:
 
@@ -77,6 +78,12 @@ leaves alone, what the caller reads afterwards. r0 and r1 are always stored (SPU
 them), and so are the stores where a pending interrupt is taken (its handler puts all registers on its stack, where a
 recording shows them) and everything in a native's lifted fallback (..._orig_sv, ..._lifted_...: the compare modes look at every
 register). Only registers nothing can read differ: a developer's register dump or SPU_LOCKSTEP may show old values.
+
+--return-stores <spu_jumps.txt> <folder with the programs> (GT5_SPU_RETURN_STORES, on in the build) goes on where that
+stops, for the few biggest programs src/native/spu_jumps.txt lists: with the targets of their jumps through registers
+known, what is read after a function's return is what its callers read there (transform_return_stores). Nothing is left
+out when the program or the set of its lifted functions is another than the list was made for. --poison: a test build
+that stores 0xDEAD00NN where a store of register NN was left out.
 """
 import re
 import sys
@@ -1174,6 +1181,379 @@ def transform_dead_stores(text, image):
     return "".join(out), total, len(cut), opaque
 
 
+# ---- register stores before a jump, a call or a return that no way on reads (--return-stores) ----
+_MANAGER = "j75BFE68A"       # the WWS job manager these two were worked out for (its own instructions; the name is their hash)
+_MANAGER_READS = sum(1 << k for k in (0, 1, 3, 4, 5, 6, 80, 81))            # its functions a job can call, of the job's registers
+_AFTER_JOB = sum(1 << k for k in (0, 1, 3, 4, *range(80, 128)))             # once a job came back; and the next job: "next"
+_AT = re.compile(r"loc_([0-9A-F]{8}):|spu_drain_call\(ctx, 0x([0-9A-F]+)\)|_func_([0-9A-F]{8})\w*\(spu_context\* ctx\) \{")
+_BY_REG = re.compile(r"ctx->pc = spu_w0\(r(\d+)\);|_tg = spu_w0\(r(\d+)\);")
+_JUMP_REG = re.compile(r"\{ const int _db = \w+\.mode; if \(__builtin_expect\(_db == 1, 1\)\) \{ __attribute__\(\(musttail\)\) return \w+_direct_bi_sv\(ctx\); \} "
+                       r"if \(_db == 2\) \{ [^}]*\} \} g_spu_trampoline_fn = spu_indirect_branch; return;")
+_CALL_REG = re.compile(r"\{ const int _db = \w+\.mode; if \(__builtin_expect\(_db == 1, 1\)\) \w+_direct_call_sv\(ctx\); "
+                       r"else if \(_db == 2\) \w+\(ctx\); else spu_indirect_branch\(ctx\); \}")
+_DRAIN = re.compile(r"spu_drain_call\(ctx, 0x([0-9A-F]+)\);")
+_RET_REG = re.compile(r"SPU_RET_REG\(ctx, (\d+)\);")
+_STOP = re.compile(r"spu_(?:stop|halt)\(ctx\); return;")
+_OWN = re.compile(r"(?<!->)\b(?:r|_u)(\d+)\b")
+_SET = re.compile(r"(r|_u)(\d+) = (.*);", re.S)
+_OUT = re.compile(r"(\bspu_\w+_lz\([^()&;]*), &_u\d+\)")       # (their last argument is only written)
+
+
+class _RFunc(_Func):
+    """As _Func, but the events are about the program's own registers: a register taken from the context or put there is the
+    same register, not a use of it. ("g", registers) the statement reads them, ("k", register) sets it, "s" as before,
+    ("c", function), ("r", site) a call, one through a register, ("d", address) where the program goes on behind a call;
+    leaving: ("x", function), ("x", _RET), ("j", site) a jump through a register. site: (the last address the text names
+    before it, the register)."""
+    def site(self, i):
+        b = self.s.rfind("\nSPU_SV void ", 0, i)
+        a = None
+        for m in _AT.finditer(self.s, b, i):
+            a = int(m[1] or m[2] or m[3], 16)
+        r = [m[1] or m[2] for m in _BY_REG.finditer(self.s, max(b, i - 6000), i)][-1]
+        return a, int(r)
+
+    def stmt(self):
+        s, i = self.s, self.skip()
+        m = _JUMP_REG.match(s, i)
+        if m:
+            self.i = m.end()
+            self.cur[0].append(("j", self.site(i)))
+            self.cur = self.new()
+            return
+        m = _CALL_REG.match(s, i)
+        if m:
+            self.i = m.end()
+            self.cur[0].append(("r", self.site(i)))
+            return
+        m = _DRAIN.match(s, i)
+        if m:
+            self.i = m.end()
+            self.cur[0].append(("d", int(m[1], 16)))
+            return
+        m = _RET_REG.match(s, i)
+        if m:
+            self.i = m.end()
+            self.cur[0].append(("g", 1 << int(m[1])))
+            self.term(_RET)
+            return
+        m = _STOP.match(s, i)
+        if m:                               # (the runtime notes the stop and goes on behind the call, as a return does)
+            self.i = m.end()
+            self.term(_RET)
+            return
+        if s.startswith("if (ctx->irq_saved && (g_gt5_direct_bi == 0 ||", i):       # back from an interrupt: the same address
+            j = _close(s, i + 3, "(", ")")
+            self.i = _close(s, s.index("{", j), "{", "}") + 1
+            return
+        m = _LOAD.match(s, i)
+        if m:
+            if not m[0].startswith(f"r{m[1]} ="):
+                raise _Opaque(m[0])
+            self.i = m.end()
+            return
+        m = _STORE.match(s, i)
+        if m and m[0] not in (f"ctx->gpr[{m[1]}] = r{m[1]};", f"ctx->gpr[{m[1]}] = spu_opq(r{m[1]});"):
+            raise _Opaque(m[0])
+        super().stmt()
+
+    def term(self, what):
+        if what == _ALL:
+            raise _Opaque("leaves for somewhere unknown")
+        super().term(what)
+
+    def expr(self, t, i):
+        if t.startswith("u128 ") and "=" not in t:
+            return
+        m, n = _SET.fullmatch(t), None
+        if m:
+            n, t = int(m[2]), m[3]
+            if t in (f"ctx->gpr[{n}]", f"r{n}"):        # its own copy
+                return
+        g = 0
+        for x in _OWN.findall(_OUT.sub(r"\1)", t)):
+            g |= 1 << int(x)
+        if g:
+            self.cur[0].append(("g", g))
+        super().expr(t, i)
+        if m and m[1] == "r":
+            self.cur[0].append(("k", n))
+
+
+def _places(funcs):
+    """a short name for the set of addresses that have a function of their own in a lifted text"""
+    import hashlib
+    return hashlib.sha1(" ".join(sorted(n[-11:-3] for n in funcs if re.search(r"_func_[0-9A-F]{8}_sv$", n))).encode()).hexdigest()[:12]
+
+
+def _jump_facts(image, listing, programs, text):
+    """What src/native/spu_jumps.txt knows about this program (programs/<image>.bin, found by its content; another version
+    of the game may have it under another name) as it was lifted into these functions, or None: {"words": its instructions, "base", "entry",
+    "held": functions whose address it holds, "back": [(function, address it comes back to)], "at": {jump: targets},
+    "next": what the next job may read of the registers nobody set for it,
+    "reads": {jump to code that was not lifted: registers read there}, "after": [(function that code calls, registers read
+    after it)], "unreached": functions no way through the program leads to (data the lifter took for code)}"""
+    import hashlib
+    import os
+    import struct
+    try:
+        blob = open(os.path.join(programs, image + ".bin"), "rb").read()
+        lines = open(listing, encoding="utf-8").read().splitlines()
+    except OSError:
+        return None
+    sha, f, known = hashlib.sha1(blob).hexdigest(), None, False
+    for line in lines:
+        w = line.split("#", 1)[0].split()
+        if w[:1] == ["program"]:
+            if f:
+                break
+            if w[2] == sha and not known:
+                known, funcs = True, _places([m[1] for m in _HEAD.finditer(text) if m[2] == image])
+            if w[2] == sha and w[5] == funcs:
+                f = {"base": int(w[3], 16), "entry": int(w[4], 16), "held": [], "back": [], "at": {}, "next": _ALL, "reads": {}, "after": [], "unreached": []}
+        elif w and f:
+            if w[0] == "unreached":         # (a-b: every instruction from a to b)
+                for x in w[1:]:
+                    a, _, b = x.partition("-")
+                    f["unreached"] += range(int(a, 16), int(b or a, 16) + 4, 4)
+                continue
+            v = [int(x, 16) for x in w[1:]]
+            if w[0] == "held":
+                f["held"] += v
+            elif w[0] == "back":
+                f["back"].append((v[0], v[1]))
+            elif w[0] == "next":
+                f["next"] = v[0]
+            elif w[0] == "at":
+                f["at"].setdefault(v[0], []).extend(v[1:])
+            elif w[0] == "reads":
+                f["reads"][v[0]] = v[1]
+            elif w[0] == "after":
+                f["after"].append((v[0], v[1]))
+            else:
+                raise ValueError(line)
+    if known and not f:
+        raise ValueError("lifted into other functions than spu_jumps.txt was made for: tools/jumpfacts.py makes it anew")
+    if f:
+        f["words"] = struct.unpack(">%dI" % (len(blob) // 4), blob[:len(blob) // 4 * 4])
+    return f
+
+
+def _program(text, image):
+    """the lifted functions of an image: name -> _RFunc"""
+    funcs = {}
+    for m in _HEAD.finditer(text):
+        if m[2] == image:
+            if m[1] in funcs or "_orig" in m[1] or "_lifted_" in text[m.start():m.end()]:
+                raise ValueError(m[1])
+            funcs[m[1]] = _RFunc(text, m.end(), text.index("\n}", m.end()))
+    return funcs
+
+
+def _return_stores(funcs, facts):
+    """(per function: registers it reads itself, those and the ones it leaves alone on some way to its return, registers
+    read after its return; and the stores nobody reads: (start, end, register))"""
+    at = {int(n[-11:-3], 16): n for n in funcs if re.search(r"_func_[0-9A-F]{8}_sv$", n)}
+    held = [at[a] for a in facts["held"]]
+    words, base = facts["words"], facts["base"]
+
+    def jump(site, call):
+        """the address of the jump (bi, biz, binz, bihz, bihnz) or call (bisl) through this register"""
+        a, r = site
+        while True:
+            w = words[(a - base) >> 2]
+            if (w >> 21 in ((0x1A9,) if call else (0x1A8, 0x128, 0x129, 0x12A, 0x12B))) and w >> 7 & 0x7F == r:
+                return a
+            a += 4
+
+    # what each event means: [functions it goes to, registers read outside the program, may it be outside]
+    unlisted = (held, _MANAGER_READS, True)
+    idle = {at[a] for a in facts["unreached"]}
+    into = {n: 0 for n in funcs}            # how many ways lead to a function
+    inside, users = [], {n: set() for n in funcs}
+
+    def to(n, f):
+        into[f] += 1
+        users[f].add(n)
+        return f
+
+    for n, f in funcs.items():
+        for lab in f.labels:                # a function for a place inside this one: it comes back to the same callers
+            q = at.get(int(lab[4:], 16))
+            if q and q != n:
+                inside.append((n, q))
+                into[q] += 1
+        for b, (ev, succ) in enumerate(f.blocks):
+            for k, e in enumerate(ev):
+                if e[0] == "x" and e[1] == "spu_indirect_branch":       # a branch out of the program: whatever is there
+                    ev[k] = ("x", ([], _ALL, True))
+                elif e[0] == "c" or e[0] == "x" and e[1] is not _RET:
+                    q = e[1] if e[1] in funcs else e[1] + "_sv"
+                    ev[k] = (e[0], ([to(n, q)], 0, False))          # (KeyError: another image's: left alone)
+                elif e[0] == "d":
+                    q = at.get(e[1])
+                    ev[k] = ("d", to(n, q)) if q else ("g", 0)      # (no function of its own there: only this text goes on)
+                elif e[0] in "jr":
+                    a = jump(e[1], e[0] == "r")
+                    t = facts["at"].get(a)
+                    if t == [a + 4] and a + 4 not in at and words[(a - base) >> 2] >> 21 != 0x1A8:
+                        ev.pop()            # taken or not, on to the next instruction: behind the if
+                        succ.append(b + 1)
+                        break
+                    if a in facts["reads"]:
+                        ev[k] = ("x", ([], facts["reads"][a], True))
+                        continue
+                    ev[k] = ("x" if e[0] == "j" else "c", unlisted if t is None else ([to(n, at[x]) for x in t], 0, False))
+                    if t is None:
+                        for q in held:
+                            to(n, q)
+        f.order = range(len(f.blocks) - 1, -1, -1)
+    own = dict.fromkeys(funcs, 0)           # what a function reads itself ..
+    thru = dict.fromkeys(funcs, 0)          # .. and that and what it leaves alone on some way to a return
+    after = dict.fromkeys(funcs, 0)         # what is read once it has returned
+    for a, m in facts["after"]:
+        after[at[a]] = m
+        into[at[a]] += 1
+    for n in funcs:
+        if not into[n] and n not in idle:   # nobody seems to call it
+            after[n] = _ALL
+    for a in (facts["entry"], *(r for q, r in facts["back"])):
+        after[at[a]] = _AFTER_JOB | facts["next"]
+
+    def step(e, a0, a1, a2, r, tell):
+        """backwards over one event: (read itself, read or handed on, read with r read after the return)"""
+        k = e[0]
+        if k == "k":
+            m = ~(1 << e[1])
+            return a0 & m, a1 & m, a2 & m
+        if k == "g":
+            return a0 | e[1], a1 | e[1], a2 | e[1]
+        if k == "s":
+            return a0, a1, a2
+        if k == "d":
+            q = e[1]
+            if tell:
+                tell(q, r)
+            return a0 | own[q], a1 | thru[q], a2 | own[q] | thru[q] & r
+        if e[1] is _RET:
+            return _KEEP, _ALL, r | _KEEP
+        fs, l0, out = e[1]
+        l1 = _ALL if out else 0
+        for q in fs:
+            l0 |= own[q]
+            l1 |= thru[q]
+        if k == "c":
+            if tell:
+                for q in fs:
+                    tell(q, a2)
+            return l0 | l1 & a0, l0 | l1 & a1, l0 | l1 & a2
+        if tell:
+            for q in fs:
+                tell(q, r)
+        return l0, l1, l0 | l1 & r
+
+    def solve(n, r, tell=None):
+        f = funcs[n]
+        B, inn = f.blocks, [(0, 0, 0)] * len(f.blocks)
+        go = True
+        while go:
+            go = False
+            for b in f.order:
+                ev, succ = B[b]
+                a = (0, 0, 0)
+                for x in succ:
+                    a = tuple(map(int.__or__, a, inn[x]))
+                for e in reversed(ev):
+                    a = step(e, *a, r, None)
+                if a != inn[b]:
+                    inn[b] = a
+                    go = True
+        if tell:
+            for ev, succ in B:
+                a = (0, 0, 0)
+                for x in succ:
+                    a = tuple(map(int.__or__, a, inn[x]))
+                for e in reversed(ev):
+                    a = step(e, *a, r, tell)
+        return inn
+
+    work = set(funcs)
+    while work:
+        now, work = work, set()
+        for n in now:
+            v = solve(n, 0)[0]
+            if (v[0], v[1]) != (own[n], thru[n]):
+                own[n], thru[n] = v[0], v[1]
+                work |= users[n]
+    work = set(funcs)
+
+    def more(q, m):
+        if after[q] | m != after[q]:
+            after[q] |= m
+            work.add(q)
+
+    while work:
+        now, work = work, set()
+        for n in now:
+            solve(n, after[n], more)
+        for n, q in inside:
+            more(q, after[n])
+        for q, r in facts["back"]:
+            more(at[r], after[at[facts["entry"]]])
+            more(at[q], own[at[r]] | thru[at[r]] & after[at[r]])
+    cut = []
+
+    def look(n):
+        f, r = funcs[n], after[n]
+        inn = solve(n, r)
+        for ev, succ in f.blocks:
+            a = (0, 0, 0)
+            for x in succ:
+                a = tuple(map(int.__or__, a, inn[x]))
+            for e in reversed(ev):
+                if e[0] == "s" and e[3] and not (a[2] | _KEEP) >> e[1] & 1:
+                    cut.append((e[2], e[3], e[1]))
+                a = step(e, *a, r, None)
+
+    for n in funcs:
+        if n not in idle:
+            look(n)
+    return own, thru, after, sorted(cut)
+
+
+def transform_return_stores(text, image, facts, poison=False):
+    """(text, stores left out). transform_dead_stores has to take a jump or call through a register and every return for a
+    reader of all registers. With the places such jumps can go to known (spu_jumps.txt), the whole program is: what is
+    read after a function's return is what its callers read there, whoever they are; a store of a register no way on
+    reads goes. poison: 0xDEAD00NN is stored in its place (for tests: it must never show up anywhere else)."""
+    cut = _return_stores(_program(text, image), facts)[3]
+    out, p = [], 0
+    for i, j, r in cut:
+        out.append(text[p:i])
+        if poison:
+            out.append(f"spu_poison(ctx, {r}); ")
+        p = j + (text[j] == " ")
+    out.append(text[p:])
+    text = "".join(out)
+    if poison and cut:
+        i = text.index("\nSPU_SV ")
+        text = (text[:i] + "\nstatic inline void spu_poison(spu_context* c, uint32_t n) { for (int i = 0; i < 4; i++) "
+                "c->gpr[n]._u32[i] = 0xDEAD0000u | n; }" + text[i:])
+    return text, len(cut)
+
+
+def transform_job_call(text):
+    """The WWS job manager calls its jobs at one place (`bisl r0,r5` at 0x327C, back at 0x3280). Just before, its registers are
+    kept (spu_job_call_save), and where it runs on, that is over (spu_job_call_done): a job that can't go on is given up and the
+    manager continues (runtime/spu/spu_channels.c, spu_job_give_up). Returns the text and the number of places changed, 2 or 0."""
+    call = re.compile(r"r0 = spu_link\(0x3280\);[^\n]*? ctx->pc = _tg; (?=ctx->host_depth\+\+;)")
+    back = re.compile(r"SPU_SV void gt5_" + _MANAGER + r"_spu_func_00003280_sv\(spu_context\* ctx\) \{\r?\n")
+    if len(call.findall(text)) != 1 or len(back.findall(text)) != 1:
+        return text, 0
+    text = call.sub(lambda m: m[0] + "spu_job_call_save(ctx); ", text)
+    return back.sub(lambda m: m[0] + "        spu_job_call_done(ctx);\n", text), 2
+
+
 def _or_as_it_was(transform, text, done, nothing=0):
     """a transform that only makes the code faster: when it trips over a text it does not know, the text stays as it was"""
     try:
@@ -1193,6 +1573,14 @@ def main():
     dead = "--dead-stores" in args
     if dead:
         args.remove("--dead-stores")
+    returns = None
+    poison = "--poison" in args
+    if poison:
+        args.remove("--poison")
+    if "--return-stores" in args:
+        i = args.index("--return-stores")
+        returns = args[i + 1:i + 3]
+        del args[i:i + 3]
     src, dst, image = args[:3]
     listings = args[3:]
     text = open(src, encoding="latin-1", newline="").read()
@@ -1260,7 +1648,19 @@ def main():
         text, n, ncut, nopq = transform_dead_stores(text, image)
         done.append(f"{ncut} of {n} register stores nothing reads left out"
                     + (f", {nopq} function(s) not understood and left alone" if nopq else ""))
-    if jobs_c:                                  # (last: the stores the pass above leaves out are in the loops' way)
+    if returns and jobs_c and not listings:
+        def return_stores(x):
+            facts = _jump_facts(image, *returns, x)
+            if not facts or _MANAGER not in open(jobs_c, encoding="utf-8", errors="replace").read():
+                return x, 0
+            return transform_return_stores(x, image, facts, poison)
+        text, nret = _or_as_it_was(return_stores, text, done)
+        if nret:
+            done.append(f"{nret} more nobody reads after a jump or a return" + (" (POISONED: a test build)" if poison else ""))
+    if image == _MANAGER:
+        text, ncall = _or_as_it_was(transform_job_call, text, done)
+        done.append("a job that can't go on goes back to the manager" if ncall else "THE CALL OF THE JOBS WAS NOT FOUND")
+    if jobs_c:                                  # (last: the stores the passes above leave out are in the loops' way)
         text, nwl = _or_as_it_was(transform_word_loops, text, done)
         if nwl:
             done.append(f"{nwl} loops of word writes")

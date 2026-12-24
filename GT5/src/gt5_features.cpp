@@ -70,7 +70,7 @@ extern "C" int gt5_units_found(void);
 extern "C" int gt5_radar_found(void);
 extern "C" int gt5_mirror_found(void);
 extern "C" int gt5_interior_found(void);
-#ifdef _WIN32   // not in the Linux build (ship.ps1 $notOnLinux)
+#if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)   // on Linux with the Detail settings only (GT5_LINUX_DETAIL)
 extern "C" int gt5_car_detail_found(void);
 extern "C" int gt5_car_passes_found(void);
 extern "C" int gt5_car_shadow_rough_found(void);
@@ -82,8 +82,8 @@ extern "C" int gt5_envshadow_found(void);
 extern "C" int gt5_governor_found(void);
 extern "C" int gt5_heavy_found(void);   // gt5_governor.cpp [heavy]
 extern "C" int gt5_bspeclight_found(void);   // [bspec-light]
-extern "C" int gt5_idlerate_menu_found(void);   // [idle] gt5_idlerate.cpp
 #endif
+extern "C" int gt5_idlerate_menu_found(void);   // [idle] gt5_idlerate.cpp
 
 namespace {
 
@@ -144,7 +144,7 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_radar_found(), w); }},
     {"telemetry", "Car data for other programs", "player", "GT5_TELEMETRY",
      [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
-#ifdef _WIN32
+#if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)
     {"car_detail", "Car detail", "player", "PS3_CAR_DETAIL",
      [](const char** w) { return pull_found(gt5_car_detail_found(), w); }},
     {"world_detail", "World detail", "player", "PS3_WORLD_DETAIL",
@@ -179,12 +179,12 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_heavy_found(), w); }},
     {"bspec_light", "Watching B-Spec", "player", "GT5_BSPEC_LIGHT",
      [](const char** w) { return pull_found(gt5_bspeclight_found(), w); }},
+#endif
     // [idle] gt5_idlerate.cpp: menus need the 30 fps switch; the background only watch mode (any build)
     {"menu_fps", "Menus and the pause screen at 30 fps", "player", "GT5_MENU_FPS",
      [](const char** w) { *w = gt5_idlerate_menu_found() ? "" : "this build has no 30 fps switch"; return gt5_idlerate_menu_found(); }},
     {"background", "Lighter in the background", "player", "GT5_BACKGROUND",
      [](const char** w) { *w = kNothingToFind; return 1; }},
-#endif
     // [cool] Run cooler: the runtime's own waits, nothing in the game's code to look for
     {"run_cooler", "Run cooler", "player", "GT5_COOL",
      [](const char** w) { *w = kNothingToFind; return 1; }},

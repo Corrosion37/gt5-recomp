@@ -34,6 +34,14 @@ w01606C00 00007DC8 - native_w01606C00.c hooked
 w0163C080 lift-sha1 0ffc23aa043b42b510760242dc05ae4d8030db49
 w0163C080 000066A8 - native_w0163C080.c hooked
 w0163C080 00006418 - native_w0163C080.c hooked
+# The same job (the grass, once a picture), a page of tufts at a time: the loop over the page's tufts, its sort and its
+# drawing (native_grass.c; GT5_GRASS=0: the game's own code, and the two functions above with it). The address is written
+# short for the reason given at "4030" below. The 2.xx versions' job: native_ports.txt.
+w0163C080 63A0 - native_grass.c hooked
+# The job that puts the trees beside a track together, a group of trees at a time (native_trees.c; GT5_TREE_JOB=0: the
+# game's own code). The hook is the test of a loop: the lift in spu/jobs keeps that loop inside a function and would never
+# come to it. @: native_ports.py lifts the image again in the build folder, as it does for the 2.xx versions' (native_ports.txt).
+@w0163FE00 000056C0 - native_trees.c hooked
 # The per-batch geometry job w018CAD00 (workload GPUSyncArray): its triangle cull 0xAB00, its other cull routine 0xF6C0 (counted
 # here, run by native_cad00.c below), the command writer 0x1036C and its draw emitter 0x1011C (hand the batch's facing rule to the renderer). GT5_CULL=0 (default) the PS3's cull,
 # 1 the graphics card culls, 2 compare (counts, changes nothing). No lift-sha1 line: these read only SPU-visible state, check the
@@ -41,7 +49,10 @@ w0163C080 00006418 - native_w0163C080.c hooked
 w018CAD00 0000AB00 - native_w018CAD00.c hooked
 # 0xAB00's triangle loop (from 0xAF88: decisions in AVX2, the loop's stores as it makes them, then on to 0xB4E0 as
 # the lift goes). GT5_CULLX=0 the lifted loop, 1 native (default), 2 both run and compared.
+# 0xB210, the same loop for two other sample patterns, stays lifted; both keep the triangles that are too small only for
+# the PS3's samples (GT5_CULL_SMALL=1, the default; 0 = thrown away as on the PS3).
 w018CAD00 0000AF88 - native_w018CAD00.c hooked
+w018CAD00 0000B210 - native_w018CAD00.c hooked
 w018CAD00 0001036C - native_w018CAD00.c hooked
 w018CAD00 0001011C - native_w018CAD00.c hooked
 # The job's output allocator 0x4650, its ring / relocation step 0x4330, the shared-buffer atomic 0x41E8 and the DMA

@@ -4,11 +4,15 @@
 #   source <file> <its image> <float flags the image must be built with: plain, fast-float, fast-double>
 #   fn <file> <address> <instructions> <CRC-32 of the first four, places left out> <SHA-1 of the code> [another]
 #                                             (another: the same work with other registers, compared as well)
+#   code <file> <address> <instructions> <CRC-32> <SHA-1>   code that must be there too, at this very address
 #   at <file> <macro>[+<n>] <instruction>     the macro is the address that instruction names there (less n)
 #   free <file> <instruction> ...             an address the source does not depend on
 #   base <file> <macro> <function>            the macro is where that function is there
 #   name <file> <symbol> ...                  the source's global names (made unique when two images use it)
 #   gen <file> <script> <macro> [key=<macro>] writes what the source includes, from the image's lift
+#   loop <file>                               its hook is inside a loop: the image is lifted so that nothing goes around it
+#   like <file> <other file>                  a source for an image of its own, which natives.txt does not name: used where
+#                                             the other one is (its functions must be there by the same rules)
 #   job wws <SHA-1 of the image, places left out> <load address> <entry>   generated as a whole by wgen_gen.py
 #
 # The sound mixer (2.11, 2.17: jCB9BD024)
@@ -69,6 +73,29 @@ at native_w01603480.c NK_K+A0 6E00
 at native_w01603480.c NE_K 43E4
 at native_w01603480.c NE_K+10 4574
 at native_w01603480.c NE_K+20 4578
+# The grass job of 2.01, 2.11 and 2.17 (w017A5980): 1.00's with one thing more and other registers, so a source of its
+# own beside native_grass.c. The instructions are the loop over a page's tufts, its sort and its drawing.
+source native_grass.c w0163C080 plain
+fn native_grass.c 63A0 980 18E4C18A df4d575608285c9ea47ca931044f40050abad121
+source native_grass_2xx.c w017A5980 plain
+fn native_grass_2xx.c 6388 1026 8D4E91FA 02d37745934412bc906a93e77e80227cb2d9387a
+like native_grass_2xx.c native_grass.c
+# The trees' job: three programs (1.00; 2.01; 2.11 and 2.17). The hook is the test of the loop over a group's trees; the code
+# lines are the loop, all it calls and what stands before it.
+source native_trees.c w0163FE00 plain
+fn native_trees.c 56C0 4 8C09CC69 a8a2210cb553d85be934a335accdae9ebed53bb2
+code native_trees.c 4178 1364 0FAF9483 320f00574da2e573402833847c29f6f33f2d22da
+loop native_trees.c
+source native_trees_201.c w017A9900 plain
+fn native_trees_201.c 66EC 4 2DEF6069 ee081d87ad48a8a61799f8d11b32e9ebcddbb46d
+code native_trees_201.c 4178 2400 0FAF9483 c758ff3f09ba50808904b64d18837d29237d1058
+loop native_trees_201.c
+like native_trees_201.c native_trees.c
+source native_trees_2xx.c w01534E80 plain
+fn native_trees_2xx.c 6954 4 3741DA48 bdbc8892f23549c86f1c8aba820810eee21c9929
+code native_trees_2xx.c 4178 2552 01968B5E 5aedd1916ca54f7b7b10012d2bfbb5bba5298955
+loop native_trees_2xx.c
+like native_trees_2xx.c native_trees.c
 # Whole jobs as generated code. w017A5980 is 2.01's, 2.11's and 2.17's w0163C080, w01770680 their w01606C00.
 job wws 082fe833cee091ffff61a0cc0aa65918efbb3c5d 4000 4030
 job wws 42e49abbeb44b8ed895e030e5177765ac43f0d63 4000 4030

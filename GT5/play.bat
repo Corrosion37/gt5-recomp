@@ -58,9 +58,9 @@ REM Resolution: the TV mode the game is told it's on, as on a PS3. 1080 = its 10
 REM at 1728x972, sharp HUD and menus at 1920x1080). 720 = its 720p mode (races at 1152x648), for a slow
 REM graphics chip. The window title shows the mode.
 set "PS3_VIDEO_MODE=1080"
-REM Skip the opening movie: a quicker start, and on a busy or slower PC that movie could stop on one
-REM frame at the first start (#10). GT TV still plays it. Remove this line to watch it.
-set "PS3_SKIP_INTRO=1"
+REM The opening movie: once = it plays one time, at the first start after one that went well (any button
+REM skips it); 1 = never; empty = at every start. GT TV plays it any time.
+set "PS3_SKIP_INTRO=once"
 REM Downloadable content (DLC): GT5 reads its DLC "vouchers" (hdd0\game\<title>\USRDIR\vou) the way the
 REM PS3 kernel serves them, as stored for a plain open and decrypted for the licensed one. Each needs its
 REM licence key in hdd0\home\00000001\exdata (README, Game updates and DLC). Without DLC nothing changes.

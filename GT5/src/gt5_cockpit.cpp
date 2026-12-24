@@ -768,7 +768,6 @@ const uint32_t kStateCar = 0x40;          // a camera state: the point its onboa
 
 // [orbit-math] The turn itself, apart from the game (orbit\test\orbit_test.cpp checks it on its own).
 const double kOrbitPi = 3.14159265358979323846;
-const double kOrbitAround = kOrbitPi;                  // radians: the car's front (the stick pulled back, [orbit2])
 const double kOrbitSide = kOrbitPi / 2.0;              // radians at full stick across: the view looks to that side
                                                        // (v0.1.205; v0.1.195-204 swung on to the car's front)
 const double kOrbitRise = 30.0 * kOrbitPi / 180.0;     // up to this much higher (the stick pulled down) ...
@@ -794,6 +793,21 @@ double orbit_follow(double now, double want, double dt)
     if (!(dt > 0.0)) return now;
     const double a = now + (want - now) * (1.0 - exp(-dt / kOrbitTau));
     return want == 0.0 && fabs(a) < 0.002 ? 0.0 : a;
+}
+
+// An angle within half a turn: views a whole turn apart are the same view.
+double orbit_wrap(double a) { return a - 2.0 * kOrbitPi * floor(a / (2.0 * kOrbitPi) + 0.5); }
+
+// [orbit3] The turn for a stick that points to ang (0 ahead, + right, half a turn = pulled back), pushed s (0..1) of its way, from the turn
+// now: the view looks where the stick points once it is half pushed, below that a share of it. Always the short way there, so the stick can
+// go round and round and the view with it. Barely pushed and straight back, left and right are two different views: the nearer one is kept.
+double orbit_want(double ang, double s, double now)
+{
+    const double reach = s >= 0.5 ? 1.0 : s / 0.5;
+    const double other = ang > 0.0 ? ang - 2.0 * kOrbitPi : ang + 2.0 * kOrbitPi;
+    double want = -ang * reach;
+    if (fabs(other) <= 1.1 * kOrbitPi && fabs(orbit_wrap(-other * reach - now)) < fabs(orbit_wrap(want - now))) want = -other * reach;
+    return now + orbit_wrap(want - now);
 }
 
 // v turned by ang radians about the unit axis k (right hand).
@@ -924,17 +938,14 @@ void orbit_step()
             const double m = hypot((double)sx, (double)sy);
             if (m > kOrbitDead) {
                 const double s = m >= 1.0 ? 1.0 : (m - kOrbitDead) / (1.0 - kOrbitDead);
-                double ang = atan2((double)sx, -(double)sy);   // 0 ahead, +pi/2 right, +-pi behind (y > 0: pulled back)
-                // Straight back is +pi or -pi: stay on the side the view already turned to, so it doesn't swing round.
-                if (fabs(ang) > 0.9 * kOrbitPi && s_orb_yaw != 0.0 && ((ang > 0.0) != (s_orb_yaw < 0.0))) ang = -ang;
-                want_yaw = -ang * s * (kOrbitAround / kOrbitPi);
+                want_yaw = orbit_want(atan2((double)sx, -(double)sy), s, s_orb_yaw);   // 0 ahead, +pi/2 right, +-pi behind (y > 0: pulled back)
             }
         } else {
             if (across) want_yaw = -x * kOrbitSide;                            // right: the view looks right
             if (updown) want_pitch = y > 0.0 ? y * kOrbitRise : y * kOrbitDrop;   // pulled down: from higher up
         }
     }
-    s_orb_yaw = orbit_follow(s_orb_yaw, want_yaw, dt);
+    s_orb_yaw = orbit_wrap(orbit_follow(s_orb_yaw, want_yaw, dt));
     s_orb_pitch = orbit_follow(s_orb_pitch, want_pitch, dt);
 }
 

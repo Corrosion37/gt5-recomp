@@ -59,6 +59,7 @@
 extern "C" uint8_t* vm_base;
 extern "C" uint32_t ppu_prof_resolve_host(void* host);        // ppu_loader.cpp: the last converted function at or before it
 extern "C" uint32_t cellGcm_flip_present_count(void);
+extern "C" unsigned long long spurs_run_nojob(void);          // cellSpurs.c: requested runs that found every job taken
 extern "C" void spurs_run_totals(unsigned long long out[6]);   // cellSpurs.c: runs, sleeps, wakes, passes, direct passes, probes
 extern "C" void spu_wwsprof_window(int on);                   // spu_drain.c: note which job runs on a thread
 extern "C" uint32_t spu_wwsprof_job_of(unsigned long tid);    // ... and which one that is: its program's address, 0 = none
@@ -721,11 +722,12 @@ void put_places(char* line, size_t size, unsigned looks)
 const int kThreads = 32;
 
 // What the SPU threads waited for in s seconds, counted by the runtime: each sleep and wake is work for the system.
-struct Waits { unsigned long long run[6]; uint64_t at[SPU_WAITS_N]; };
+struct Waits { unsigned long long run[6], nojob; uint64_t at[SPU_WAITS_N]; };
 Waits waits_now()
 {
     Waits w;
     spurs_run_totals(w.run);
+    w.nojob = spurs_run_nojob();
     for (int i = 0; i < SPU_WAITS_N; i++) w.at[i] = __atomic_load_n(&g_spu_waits[i], __ATOMIC_RELAXED);
     return w;
 }
@@ -734,9 +736,9 @@ void say_waits(const Waits& a, double s)
     const Waits b = waits_now();
     auto r = [&](int i) { return (double)(b.run[i] - a.run[i]) / s; };
     auto n = [&](int i) { return (double)(b.at[i] - a.at[i]) / s; };
-    fprintf(stderr, "[busy] spu jobs, a second: %.0f runs (%.0f unasked), workers asleep %.0f times and woken %.0f, scheduler passes %.0f (direct %.0f); polls %.0f"
+    fprintf(stderr, "[busy] spu jobs, a second: %.0f runs (%.0f unasked, %.0f found every job taken), workers asleep %.0f times and woken %.0f, scheduler passes %.0f (direct %.0f); polls %.0f"
                     " (yields %.0f, naps %.0f, sleeps %.0f), loops let through %.0f; a taken line lock: yields %.0f, sleeps %.0f; empty channel %.0f\n",
-            r(0), r(5), r(1), r(2), r(3) + r(4), r(4), n(SPU_WAITS_POLLS), n(SPU_WAITS_POLL_YIELD), n(SPU_WAITS_POLL_NAP), n(SPU_WAITS_POLL_SLEEP),
+            r(0), r(5), (double)(b.nojob - a.nojob) / s, r(1), r(2), r(3) + r(4), r(4), n(SPU_WAITS_POLLS), n(SPU_WAITS_POLL_YIELD), n(SPU_WAITS_POLL_NAP), n(SPU_WAITS_POLL_SLEEP),
             n(SPU_WAITS_LOOPS) > n(SPU_WAITS_POLLS) ? n(SPU_WAITS_LOOPS) - n(SPU_WAITS_POLLS) : 0.0, n(SPU_WAITS_LOCK_YIELD), n(SPU_WAITS_LOCK_SLEEP), n(SPU_WAITS_CHANNEL));
 }
 

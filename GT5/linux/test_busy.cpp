@@ -34,6 +34,7 @@ static std::atomic<int> s_window{0};
 extern "C" {
 uint8_t* vm_base;
 void spurs_run_totals(unsigned long long out[6]) { static unsigned long long n; for (int i = 0; i < 6; i++) out[i] = n += 1000; }
+unsigned long long spurs_run_nojob(void) { static unsigned long long n; return n += 100; }
 void spu_wwsprof_window(int on) { s_window += on ? 1 : -1; }
 uint32_t spu_wwsprof_job_of(unsigned long t) { return s_window == 1 && (t == tid[2] || t == tid[4]) ? 0x0123ABCDu : 0; }
 }   // gt5_timeline.cpp: test_timeline.cpp is its test

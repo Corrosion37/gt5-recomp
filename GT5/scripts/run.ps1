@@ -1,5 +1,5 @@
 # Run gt5.exe for a fixed time and keep its output. -Window opens the D3D12 window;
-# otherwise it runs headless. -Env sets extra variables, e.g. -Env @{PS3_ARGV="boot_from=x"}.
+# otherwise it runs headless and its window is never shown. -Env sets extra variables, e.g. -Env @{PS3_ARGV="boot_from=x"}.
 # For the test rig (scripts\rig\rig.py): -Root runs another install's GT5 folder (its build, input, vfs, dev_flash;
 # saves still default to <root>\test_save), -PidFile writes the game's process id as soon as it starts, -EnvFile
 # takes the extra variables from a JSON object (applied after -Env), -LogDir puts <Tag>.out / .err elsewhere.
@@ -23,7 +23,7 @@ $env:SPURS_EXTRA_SPUS = "2"
 # Test runs stay silent on the speakers; audiolevel.py checks what would have played.
 $env:PS3_MUTE = "1"
 $env:AUDIO_WAV = "$logs\audio_last.f32"
-if (-not $Window) { $env:PS3_HEADLESS = "1"; $env:PS3_WINDOW_BEHIND = "1" }
+if (-not $Window) { $env:PS3_HEADLESS = "1"; $env:PS3_WINDOW_BEHIND = "1"; $env:PS3_WINDOW_NONE = "1" }   # made, never shown: on no monitor
 foreach ($k in $Env.Keys) { Set-Item "env:$k" $Env[$k] }
 if ($EnvFile) {
     $j = Get-Content -Raw $EnvFile | ConvertFrom-Json

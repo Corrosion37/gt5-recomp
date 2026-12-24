@@ -74,7 +74,7 @@ Scenery	Scenario
 Track detail	Dettaglio del tracciato
 Detail distance	Distanza dei dettagli
 Automatic	Automatico
-Automatic goes farther while the PC has room.	Automatico arriva più lontano se il PC ha margine.
+Automatic chooses before each race, if there's room.	Automatico sceglie prima di ogni gara, se c'è margine.
 Draw distance	Distanza di disegno
 No effect on most tracks.	Nessun effetto sulla maggior parte dei circuiti.
 Simplest models	Modelli più semplici
@@ -182,6 +182,10 @@ Game video mode	Modalità video del gioco
 720p: sharper on ultrawide screens.	720p: più nitido su schermi ultrawide.
 Fill the screen	Riempi lo schermo
 On	Attivato
+Exact screen pixels	Pixel esatti dello schermo
+Always	Sempre
+Never	Mai
+Sharper, a quarter more work for the graphics card. Automatic: when it has room.	Più nitido, un quarto di lavoro in più per la scheda grafica. Automatico: quando ha margine.
 Sharp final picture	Immagine finale nitida
 No effect with DLSS, FSR or SMAA.	Nessun effetto con DLSS, FSR o SMAA.
 FSR version	Versione FSR
@@ -197,7 +201,10 @@ Where the mouse is	Dove si trova il mouse
 Window size	Dimensioni finestra
 Default	Predefinite
 Frame rate	Frequenza fotogrammi
-Skip opening movie	Salta il filmato iniziale
+Opening movie	Filmato iniziale
+Once	Una volta
+Always	Sempre
+Never	Mai
 LAN play	Gioco in LAN
 In the game: Online Race > LAN Battle.	Nel gioco: Online Race > LAN Battle.
 Needs game update 2.11 and the Master Mod (Mods page).	Richiede l'aggiornamento 2.11 e la Master Mod (pagina Mod).
@@ -345,7 +352,7 @@ Shows 60 fps from 30	Mostra 60 fps partendo da 30
 For your high-refresh screen	Per il tuo schermo ad alta frequenza
 Costs graphics card time	Costa tempo alla scheda grafica
 A third less processor work	Un terzo in meno per il processore
-This step runs at 60 fps	Questo livello va a 60 fps
+Automatic is 60 fps or more	Automatico dà 60 fps o più
 Lowers detail only when needed	Riduce il dettaglio solo se serve
 Your PC had time to spare	Il tuo PC aveva margine
 The processor was the limit	Il limite era il processore
@@ -357,7 +364,7 @@ The game ran on {0}. Windows Settings > Display > Graphics can give gt5.exe the 
 30 fps	30 fps
 Match the screen	Come lo schermo
 No limit	Nessun limite
-Above 60: races and replays, not with frame generation.	Oltre 60: gare e replay, non con la generazione dei fotogrammi.
+Automatic: as fast as screen and PC allow.	Automatico: quanto consentono schermo e PC.
 Frame generation	Generazione dei fotogrammi
 Multiplier	Moltiplicatore
 Only in replays	Solo nei replay
@@ -559,6 +566,7 @@ DualSense and DualShock 4.	DualSense e DualShock 4.
 Tilt for full lock	Inclinazione per sterzata massima
 Vibration strength	Intensità della vibrazione
 Vibration on both sides	Vibrazione su entrambi i lati
+DualSense haptics (Bluetooth)	Feedback aptico DualSense (Bluetooth)
 DualSense trigger resistance	Resistenza dei grilletti DualSense
 Strong	Forte
 Settings in the game	Impostazioni nel gioco
@@ -1977,10 +1985,7 @@ add it in the launcher	aggiungilo nel launcher
 restart to apply	riavvia per applicare
 (not set)	(non impostato)
 Change...	Cambia...
-Game %.0f fps	Gioco %.0f fps
-Shown %.0f	Mostrati %.0f
-Drawn %.0f	Disegnati %.0f
-Made %.0f	Generati %.0f
+%.0f fps	%.0f fps
 CPU %.1f cores	CPU %.1f core
 GPU %.1f ms	GPU %.1f ms
 Frame %d x %d	Fotogramma %d x %d
@@ -1991,7 +1996,7 @@ Clock %.1f GHz	Clock %.1f GHz
 Thermal zone %.0f C	Zona termica %.0f C
 Heat limit %.0f%%	Limite calore %.0f%%
 No data yet.	Ancora nessun dato.
-game fps	fps del gioco
+fps	fps
 , 	, 
 Restart to apply:	Riavvia per applicare:
 %d changed	%d modificate
@@ -2041,13 +2046,13 @@ Autopilot on. Same key ends it.	Pilota automatico attivo. Lo stesso tasto lo fer
 Autopilot on. Menu, Game: end it.	Pilota automatico attivo. Menu, Gioco: fermalo.
 Screenshot saved	Screenshot salvato
 Screenshot failed: can't write to its folder	Screenshot non riuscito: cartella non scrivibile
-Screenshots need DirectX 12, no frame generation	Screenshot: serve DirectX 12, senza generazione dei fotogrammi
+Screenshots need DirectX 12	Screenshot: serve DirectX 12
 Recording. Same key stops.	Registrazione. Lo stesso tasto la ferma.
 Recording	Registrazione
 Recorded. scripts\\encode_replays.ps1 makes the video.	Registrato. scripts\\encode_replays.ps1 crea il video.
 Video saved	Video salvato
 Recording failed: can't write to its folder	Registrazione non riuscita: cartella non scrivibile
-Video needs DirectX 12, no frame generation	Video: serve DirectX 12, senza generazione dei fotogrammi
+Video needs DirectX 12	Video: serve DirectX 12
 Wheel not found	Volante non trovato
 Wheel not responding	Il volante non risponde
 Turn the wheel a little	Gira un po' il volante
@@ -2198,3 +2203,5 @@ Menu buttons	Pulsanti menu
 Menu language	Lingua del menu
 Menu size	Dimensione menu
 Unlocked (mod)	Senza limite (mod)
+The last video is still being saved	L'ultimo video è ancora in fase di salvataggio
+Disk almost full: recording paused	Disco quasi pieno: registrazione in pausa

@@ -1,6 +1,7 @@
 // GT5 simulation-tick log, catch-up and tick-thread priority, applied at run time (built into gt5: CMakeLists.txt).
-// With nothing set only the automatic priority (GT5_TICK_PRIO=3) is active: the game's update is called as always,
-// passes are counted, and the tick thread is raised only while the race runs slower than real time.
+// With nothing set the game's update is called as always, passes are counted ([race-clock], the freeze watch), loads and
+// page changes get their faster beats (gt5_loadwait.cpp), and the tick thread is raised while more than 60 pictures a second are
+// drawn, or while the race runs slower than real time (GT5_TICK_PRIO=3). Linux: since test build 65 (race loads were faster there before too).
 // Kind: hand-written code in GT5\src, gt5_cockpit.cpp style. No mod, no re-lift: it repoints ONE function
 // descriptor (GTFramework::Organizer::Impl's vtable slot 0x28) at a host wrapper, like the cockpit hook.
 //
@@ -25,7 +26,7 @@
 // GT5_TICK_CATCHUP_IDLE=1 (default) only catch up when the pass had been WAITING (the beats were lost while
 //                        the thread was idle). When the thread is busy back to back, more ticks per pass
 //                        cannot raise the tick rate (the tick itself is the limit) and only take CPU.
-// GT5_TICK_PRIO=0..3     (Windows) the host priority of the thread that runs the race tick, found by that role
+// GT5_TICK_PRIO=0..3     the host priority (Linux: as far as the user may raise a thread, nice -8 on SteamOS) of the thread that runs the race tick, found by that role
 //                        (the thread that calls this wrapper), not by its name or guest priority. 0 = left alone,
 //                        1 = above normal, 2 = highest, 3 = automatic (the default): above normal while the race
 //                        falls behind real time with its thread waiting for a core (under 0.97x and over half of
@@ -33,7 +34,8 @@
 //                        10 s, while other work was running on the PC: 4 cores 0.63x -> 0.99x of real time (frames
 //                        32 -> 30 a second), 3 cores 0.43x -> 0.92x. On a quiet PC: 4 cores 0.99x -> 1.00x, 3 cores
 //                        0.95x -> 0.99x. 6 cores and more keep time by themselves, and a raise that is not
-//                        needed costs 3-6 % of the frames: hence automatic. Why: on 4 slow cores the tick thread waits
+//                        needed costs 3-6 % of the frames: hence automatic. With more than 60 pictures a second the drawing takes all
+//                        the time it can get, so there it is raised from the start (24 Dec 2026). Why: on 4 slow cores the tick thread waits
 //                        for nothing inside a tick (perf19\simprio\notes.md) yet spends 30-55 % of each tick
 //                        without a core, time-sliced with 7 SPU workers, the RSX walker and the main game thread,
 //                        all at normal priority. GT5 creates it at guest priority 937, below its main game thread
@@ -66,6 +68,8 @@
 #endif
 #include <windows.h>   // SetThreadPriority, GetCurrentThreadId: GT5_TICK_PRIO; QueryThreadCycleTime: the log
 #include <intrin.h>    // __rdtsc
+#else
+#include "win32_compat.h"
 #endif
 
 extern "C" unsigned char* vm_base;
@@ -79,7 +83,18 @@ extern "C" void gt5_settings_on_change(const char* key,
 extern "C" unsigned cellGcm_refresh_us(void);   // 16683 unless PS3_REFRESH_HZ (cellGcmSys.c)
 extern "C" int ps3_ab_on(const char* what);      // PS3_AB_PERIOD / PS3_AB_WHAT (sys_ppu_thread.c): -1 = not listed
 extern "C" void gt5_telemetry_org_seen(uint32_t self);   // gt5_telemetry.cpp: the race data's Organizer [radar-org]
+#if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)   // GT5_HAVE_GOVERNOR: a Linux build with the Detail settings
 extern "C" void gt5_governor_pass(double now_us, double beat_us, int held);   // gt5_governor.cpp: automatic detail [gov]
+#else
+static void gt5_governor_pass(double, double, int) {}
+#endif
+#ifdef _WIN32
+extern "C" void gt5_rig_loaded(void);    // gt5_rigstate.cpp: the test rig's state feed (GT5_RIG=1) [rig]
+extern "C" void gt5_rig_pass(int held);  // gt5_rigstate.cpp: one vblank pass of the Organizer [rig]
+#else                                    // not built on Linux
+static void gt5_rig_loaded(void) {}
+static void gt5_rig_pass(int) {}
+#endif
 extern "C" void gt5_loadwait_pass(int held);          // gt5_loadwait.cpp: beats come faster while a load waits [fastload]
 extern "C" int cellGcm_fast_beat_on(void);            // cellGcmSys.c
 // [freeze] runtime boot_main.cpp (freeze_report.inc): a counter the freeze watch reads as "the game moved on"
@@ -87,9 +102,8 @@ extern "C" void ps3_freeze_progress(const char* name, const volatile unsigned* c
 static volatile unsigned s_fz_passes;
 extern "C" void gt5_highfps_step_begin(uint32_t org);   // gt5_highfps.cpp: around the hand-over of a state [highfps]
 extern "C" void gt5_highfps_step_end(uint32_t org);
+extern "C" unsigned gt5_highfps_serial(void);           // gt5_highfps.cpp: 0 = no more than 60 pictures a second now
 extern "C" long long gt5_race_view_age_ms(void);        // gt5_freecam.cpp: since a race view was drawn, -1 = never
-extern "C" void gt5_rig_loaded(void);    // gt5_rigstate.cpp: the test rig's state feed (GT5_RIG=1) [rig]
-extern "C" void gt5_rig_pass(int held);  // gt5_rigstate.cpp: one vblank pass of the Organizer [rig]
 
 struct gt5_func_entry {
     uint64_t addr;
@@ -118,7 +132,6 @@ void (*s_update)(ppu_context*);
 void (*s_step)(ppu_context*);
 void (*s_vblank)(ppu_context*);
 bool s_wrapped;
-bool s_wrap_asked;             // gt5_telemetry.cpp wants the Organizer (radar, lap data): wrapped whatever the settings
 std::atomic<bool> s_gov{false};   // [gov] GT5_AUTO_DETAIL has been on: each pass calls gt5_governor_pass (set elsewhere)
 std::atomic<bool> s_rig{false};   // [rig] GT5_RIG: each pass calls gt5_rig_pass (set by gt5_ticks_wrap_for_rig)
 
@@ -272,9 +285,9 @@ double s_seg_busy_us;
 
 // Called at the start of every vblank pass on the thread that runs it. Raises (or restores) that thread only:
 // the first thread seen here is the tick thread; another one, should the update ever run elsewhere, is left alone.
-// GT5_TICK_PRIO=3 (automatic, the default): the level asked for by tick_auto below. The tick thread is raised only
-// while the race falls behind real time, so a PC whose simulation keeps up (measured: 6 slow cores and more)
-// never sees a priority change.
+// GT5_TICK_PRIO=3 (automatic, the default): the level asked for by tick_auto below, or above normal while more than 60 pictures a
+// second are drawn. At 60 the tick thread is raised only while the race falls behind real time, so a PC whose simulation keeps up
+// (measured: 6 slow cores and more) never sees a priority change there.
 int s_auto_level = 0;
 double s_auto_t0;                  // start of the one-second window
 unsigned s_auto_passes;            // vblank passes in it
@@ -317,12 +330,11 @@ void tick_auto(double t0, double t1, double beat)
 
 void tick_prio_apply()
 {
-    int want = s_prio == 3 ? s_auto_level : s_prio;
+    int want = s_prio != 3 ? s_prio : s_auto_level || gt5_highfps_serial() ? 1 : 0;
     const int ab = s_prio_ab ? ps3_ab_on("tickprio") : -1;
     if (ab == 0) want = 0;
     else if (ab == 1 && want == 0) want = 1;
     if (want == s_prio_level) return;
-#ifdef _WIN32
     static unsigned long s_tid;
     static int s_other_said, s_said;
     const unsigned long me = (unsigned long)GetCurrentThreadId();
@@ -353,11 +365,6 @@ void tick_prio_apply()
                 me, want >= 2 ? "highest" : want == 1 ? "above-normal" : "normal", (int)s_prio,
                 s_prio_ab ? ", PS3_AB_WHAT=tickprio" : "");
     }
-#else
-    static int s_said;
-    if (!s_said) { s_said = 1; fprintf(stderr, "[ticks] GT5_TICK_PRIO is Windows only for now: ignored\n"); }
-    s_prio_level = want;   // remembered so this says it once
-#endif
 }
 
 // [ticks-ab]: one line per A/B segment (PS3_AB_PERIOD), the halves of the race clock under the switch tested.
@@ -519,7 +526,7 @@ void ticks_refresh()
     if (s_prio != 3) s_auto_level = 0;
     s_prio_ab = ps3_ab_on("tickprio") >= 0;
     s_seg_ab = s_prio_ab || ps3_ab_on("ppuprio") >= 0 || ps3_ab_on("wprio") >= 0;
-    if (!s_wrapped && s_update && s_step && s_vblank && (s_cap > 1 || s_log || s_prio || s_seg_ab || s_wrap_asked)) {
+    if (!s_wrapped && s_update && s_step && s_vblank) {
         wr32(s_upd_opd, s_upd_opd);   // the vtable call now lands on org_update (one aligned word)
         s_wrapped = true;
         // [freeze] each pass is the game moving on (menus, races, replays): the freeze watch counts them too
@@ -568,7 +575,6 @@ const int s_registered = (ps3_on_loaded(gt5_ticks_apply), 0);
 // gt5_ticks_apply has run: it wraps then).
 extern "C" void gt5_ticks_wrap_for_telemetry(void)
 {
-    s_wrap_asked = true;
     ticks_refresh();
 }
 
@@ -577,7 +583,6 @@ extern "C" void gt5_ticks_wrap_for_telemetry(void)
 extern "C" void gt5_ticks_wrap_for_governor(void)
 {
     s_gov.store(true, std::memory_order_relaxed);
-    s_wrap_asked = true;
     ticks_refresh();
 }
 
@@ -586,6 +591,5 @@ extern "C" void gt5_ticks_wrap_for_governor(void)
 extern "C" void gt5_ticks_wrap_for_rig(void)
 {
     s_rig.store(true, std::memory_order_relaxed);
-    s_wrap_asked = true;
     ticks_refresh();
 }

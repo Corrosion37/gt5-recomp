@@ -423,7 +423,7 @@ namespace Gt5Launcher
             { "grp.scenery", new[] { "Scenery", "场景" } },
             { "worlddetail", new[] { "Track detail", "赛道细节" } },
             { "detaildist", new[] { "Detail distance", "细节距离" } },
-            { "detaildist.help", new[] { "Automatic goes farther while the PC has room.", "电脑有余力时，自动会更远。" } },
+            { "detaildist.help", new[] { "Automatic chooses before each race, if there's room.", "自动会在每场比赛前按电脑余力选择。" } },
             { "detaildist.auto", new[] { "Automatic", "自动" } },
             { "drawdist", new[] { "Draw distance", "绘制距离" } },
             { "drawdist.help", new[] { "No effect on most tracks.", "对大多数赛道无效。" } },
@@ -551,6 +551,11 @@ namespace Gt5Launcher
             { "fill", new[] { "Fill the screen", "铺满画面" } },
             { "fill.on", new[] { "On", "开" } },
             { "fill.off", new[] { "Off", "关" } },
+            { "fullsize", new[] { "Exact screen pixels", "逐像素显示" } },
+            { "fullsize.auto", new[] { "Automatic", "自动" } },
+            { "fullsize.always", new[] { "Always", "始终" } },
+            { "fullsize.never", new[] { "Never", "从不" } },
+            { "fullsize.help", new[] { "Sharper, a quarter more work for the graphics card. Automatic: when it has room.", "更清晰，显卡负担增加约四分之一。自动：显卡有余力时使用。" } },
             { "conv", new[] { "Sharp final picture", "最终画面锐利读取" } },
             { "conv.help", new[] { "No effect with DLSS, FSR or SMAA.", "使用 DLSS、FSR 或 SMAA 时无效。" } },
             { "fsrver", new[] { "FSR version", "FSR 版本" } },
@@ -566,8 +571,11 @@ namespace Gt5Launcher
             { "size", new[] { "Window size", "窗口大小" } },
             { "size.default", new[] { "Default", "默认" } },
             { "speed", new[] { "Frame rate", "帧率" } },
-            { "speed.help", new[] { "Above 60: races and replays, not with frame generation.", "高于 60：仅用于比赛和回放，不能与帧生成同时使用。" } },
-            { "intro", new[] { "Skip opening movie", "跳过开场影片" } },
+            { "speed.help", new[] { "Automatic: as fast as screen and PC allow.", "自动：以屏幕和电脑所能达到的最高帧率运行。" } },
+            { "intro", new[] { "Opening movie", "开场影片" } },
+            { "intro.once", new[] { "Once", "一次" } },
+            { "intro.always", new[] { "Always", "始终" } },
+            { "intro.never", new[] { "Never", "从不" } },
             // LAN play (BuildLanPage): two or more PCs on one network race each other (the Master Mod's LAN Battle).
             { "nav.lan", new[] { "LAN play", "局域网对战" } },
             { "lan.on", new[] { "LAN play", "局域网对战" } },
@@ -730,7 +738,7 @@ namespace Gt5Launcher
             { "tune.why.fgreplay", new[] { "For your high-refresh screen", "用于你的高刷新率屏幕" } },
             { "tune.why.fgoff", new[] { "Costs graphics card time", "占用显卡时间" } },
             { "tune.why.speed", new[] { "A third less processor work", "处理器负担减少三分之一" } },
-            { "tune.why.speed60", new[] { "This step runs at 60 fps", "此档以 60 fps 运行" } },
+            { "tune.why.speed60", new[] { "Automatic is 60 fps or more", "自动即 60 fps 或更高" } },
             { "tune.why.auto", new[] { "Lowers detail only when needed", "仅在需要时降低细节" } },
             { "tune.why.more", new[] { "Your PC had time to spare", "本机仍有余量" } },
             { "tune.why.cpu.measured", new[] { "The processor was the limit", "处理器是瓶颈" } },
@@ -978,6 +986,7 @@ namespace Gt5Launcher
             { "tiltangle", new[] { "Tilt for full lock", "满舵所需倾斜角度" } },
             { "rumpct", new[] { "Vibration strength", "振动强度" } },
             { "rumboth", new[] { "Vibration on both sides", "两侧振动" } },
+            { "dshap", new[] { "DualSense haptics (Bluetooth)", "DualSense 触觉反馈（蓝牙）" } },
             { "dstrig", new[] { "DualSense trigger resistance", "DualSense 扳机阻力" } },
             { "dstrig.light", new[] { "Light", "轻" } },
             { "dstrig.strong", new[] { "Strong", "强" } },
@@ -2674,10 +2683,10 @@ namespace Gt5Launcher
             new[] { "PS3_WHEEL_FFB", "" }, new[] { "PS3_WHEEL_FFB_INVERT", "" }, new[] { "PS3_WHEEL_PEDAL_DEADZONE", "" }, new[] { "PS3_WHEEL_MODEL", "" }, new[] { "GT5_GRIP_COMFORT", "" }, new[] { "GT5_GRIP_SPORTS", "" }, new[] { "GT5_GRIP_RACING", "" }, new[] { "PS3_LANG", "" },
             new[] { "GT5_LAUNCH_WINDOW", "borderless" }, new[] { "GT5_LAUNCHER_LANG", "" }, new[] { "GT5_LAUNCHER_MORE", "" }, new[] { "GT5_MENU_MORE", "" },
             new[] { "GT5_LAUNCHER_HIDE", "1" }, new[] { "GT5_LAUNCHER_AUTOCHECK", "1" },
-            new[] { "GT5_SPEED", "" }, new[] { "PS3_SKIP_INTRO", "1" }, new[] { "LD_WATCH_DRAW", "" },
-            new[] { "LD_FG_METHOD", "" }, new[] { "LD_FRAMEGEN", "" }, new[] { "LD_FRAMEGEN_MULT", "" }, new[] { "LD_RES_TARGET", "" }, new[] { "LD_AA", "" }, new[] { "LD_FILL", "" }, new[] { "LD_CONV_FILTER", "" }, new[] { "GT5_FSR_UP_VERSION", "" }, new[] { "GT5_RENDERER", "" }, new[] { "PS3_TEX_DUMP", "" },
+            new[] { "GT5_SPEED", "" }, new[] { "PS3_SKIP_INTRO", "once" }, new[] { "LD_WATCH_DRAW", "" },
+            new[] { "LD_FG_METHOD", "" }, new[] { "LD_FRAMEGEN", "" }, new[] { "LD_FRAMEGEN_MULT", "" }, new[] { "LD_RES_TARGET", "" }, new[] { "LD_AA", "" }, new[] { "LD_FILL", "" }, new[] { "LD_RES_FILL", "" }, new[] { "LD_CONV_FILTER", "" }, new[] { "GT5_FSR_UP_VERSION", "" }, new[] { "GT5_RENDERER", "" }, new[] { "PS3_TEX_DUMP", "" },
             new[] { "PS3_MOUSE_STEER", "" }, new[] { "PS3_MOUSE_STEER_SENS", "" }, new[] { "PS3_MOUSE_STEER_CENTER", "" },
-            new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_TRIGGERS", "" }, new[] { "PAD_RUMBLE_BOTH", "" }, new[] { "PAD_RUMBLE_STRENGTH", "" },
+            new[] { "PS3_PAD_STEER", "" }, new[] { "PS3_PAD_STEER_LOCK", "" }, new[] { "PS3_TILT_STEER", "" }, new[] { "PS3_TILT_STEER_ANGLE", "" }, new[] { "PAD_DS_HAPTICS", "" }, new[] { "PAD_DS_TRIGGERS", "" }, new[] { "PAD_RUMBLE_BOTH", "" }, new[] { "PAD_RUMBLE_STRENGTH", "" },
             new[] { "PS3_KEYS", "" },
             new[] { "GT5_MENU_KEY", "" }, new[] { "GT5_FREECAM_KEY", "" }, new[] { "GT5_AUTOPILOT_KEY", "" }, new[] { "GT5_HUD_KEY", "" }, new[] { "GT5_SHOT_KEY", "" }, new[] { "GT5_MUSIC_NEXT_KEY", "" }, new[] { "GT5_MUSIC_PREV_KEY", "" },
             new[] { "PS3_COCKPIT_FOV", "" }, new[] { "PS3_COCKPIT_SEAT", "" }, new[] { "PS3_COCKPIT_HEIGHT", "" },
@@ -11691,7 +11700,7 @@ namespace Gt5Launcher
         // Settings the Vulkan renderer does nothing with yet: their rows are greyed while Vulkan is chosen, with one
         // line under Renderer. The rows the game's own menu hides on Vulkan (rsx_vulkan_backend.c, vk_menu_start, after
         // the Vulkan menu's first stage); take a key out when Vulkan gains that feature.
-        static readonly string[] VulkanLacks = { "LD_FG_METHOD", "GT5_FSR_UP_VERSION", "LD_FRAMEGEN_MULT", "LD_SHADERS", "GT5_PREPARE_SHADERS", "LD_REFLECTIONS",
+        static readonly string[] VulkanLacks = { "LD_FG_METHOD", "GT5_FSR_UP_VERSION", "LD_FRAMEGEN_MULT", "LD_SHADERS", "GT5_PREPARE_SHADERS",
                                                  "GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM", "GT5_LOOK_PIXELS",
                                                  "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX", "GT5_LOOK_FILE",
                                                  // [hunt] framed copies: of Photo Mode's photos and F8 screenshots, both DirectX 12 only
@@ -11881,8 +11890,25 @@ namespace Gt5Launcher
             SaveProfilesShot(dir);
         }
 
-        // (A first start used to pick 720p from the processor count: a graphics choice made from the CPU, while the
-        // Play page went on saying 1080p. Every install now starts with the game's own defaults.)
+        // The launcher's first start on a new install: Resolution at the screen's own height when the card is strong enough
+        // (TuneRules.FirstLines), and SMAA with DirectX 12 (TuneRules.FirstAa).
+        // Written with the other settings; an install that has a settings.bat keeps what it has.
+        // (Long ago a first start picked 720p from the processor count while the Play page said 1080p.)
+        void FirstResolution()
+        {
+            if (!S.Fresh || S.Get("LD_RES_TARGET") != "") return;
+            try
+            {
+                TunePc pc = TuneProbe.Read(S.Get("PS3_MONITOR"));
+                int lines = TuneRules.FirstLines(pc);
+                if (lines != 1080) S.Set("LD_RES_TARGET", lines.ToString(CultureInfo.InvariantCulture));
+                string aa = S.Get("GT5_RENDERER") == "" && S.Get("LD_AA") == "" ? TuneRules.FirstAa(pc) : S.Get("LD_AA");
+                if (aa != S.Get("LD_AA")) S.Set("LD_AA", aa);
+                ProblemReport.Log(P, "first start: screen " + pc.ScreenW + " x " + pc.ScreenH + ", " + pc.Gpu + ": Resolution " + lines + ", anti-aliasing " + (aa == "" ? "off" : aa));
+            }
+            catch { }
+        }
+
         public LauncherForm(bool screenshots)
         {
             shots = screenshots;
@@ -11910,6 +11936,7 @@ namespace Gt5Launcher
             StartPosition = FormStartPosition.CenterScreen;
             if (!shots) LoadPlacement();
             Gpu = GpuInfo.Read();
+            if (!shots) FirstResolution();
             Normalize();
             Font = Look.F(9.5f, FontStyle.Regular);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -11977,10 +12004,10 @@ namespace Gt5Launcher
                 S.V.Remove("GT5_MOD_HALF_RATE");
                 changed = true;
             }
-            // Frame rate is 60 (""), 30 or more than 60. Other values: "30fg" is 30, "60" and "auto" are 60, 0 is the screen's.
+            // Frame rate is Automatic (""), 30, 60 or more. Other values: "30fg" is 30, "auto" is Automatic, 0 is the screen's.
             string sp = S.Get("GT5_SPEED").Trim().ToLowerInvariant();
             if (sp == "30fg") { S.Set("GT5_SPEED", "30"); changed = true; }
-            else if (sp == "60" || sp == "auto") { S.Set("GT5_SPEED", ""); changed = true; }
+            else if (sp == "auto") { S.Set("GT5_SPEED", ""); changed = true; }
             else if (sp == "0") { S.Set("GT5_SPEED", "display"); changed = true; }
             // Speed lines an older launcher left after the keys (its 30 fps): saved again without them.
             if (S.HasSpeedLines) changed = true;
@@ -12216,8 +12243,9 @@ namespace Gt5Launcher
         // Frame rate's list. 30 is the half-rate mod's switch: not offered without it (the game's menu greys it then).
         Choice[] SpeedChoices()
         {
-            var c = new List<Choice> { new Choice("", T.Get("speed.full")) };
+            var c = new List<Choice> { new Choice("", T.Get("detaildist.auto")) };
             if (HalfRateBuilt()) c.Add(new Choice("30", T.Get("speed.30")));
+            c.Add(new Choice("60", T.Get("speed.full")));
             c.AddRange(new[] { new Choice("120", "120 fps"), new Choice("144", "144 fps"), new Choice("165", "165 fps"), new Choice("240", "240 fps"),
                                new Choice("display", T.Get("speed.screen")), new Choice("max", T.Get("speed.max")) });
             return c.ToArray();
@@ -12428,11 +12456,13 @@ namespace Gt5Launcher
             return m.Success ? m.Groups[1].Value + " x " + m.Groups[2].Value : v;
         }
         // Two spellings of one value: a target of 1080 lines is the game's own 1080p mode (scale 1), an empty screen
-        // shape is Auto.
+        // shape is Auto, a detail distance of 100 % is the game's.
         static string Same(string key, string v)
         {
             if (key == "LD_RES_TARGET" && v == "1080") return "";
             if (key == "PS3_ASPECT" && v == "") return "auto";
+            if (key == "PS3_DETAIL_DIST" && v == "100") return "";
+            if (key == "LD_REFLECTIONS" && v == "auto") return "";   // Automatic is what unset means
             return v;
         }
         static int SelectValue(ComboBox cb, string key, string cur)
@@ -12854,6 +12884,8 @@ namespace Gt5Launcher
             // [fill] LD_FILL (on unless 0): GT5 draws inside a 90 % frame with a black border; on, the window shows only
             // the part drawn in (enlarged by 1/0.9); off, the whole frame 1:1, border and all (JohnnyGusta, #ideas, 6 Dec).
             y = AddCombo(p, "fill", null, "LD_FILL", new[] { new Choice("", T.Get("fill.on")), new Choice("0", T.Get("fill.off")) }, y);
+            // [full-size] LD_RES_FILL (libs\video\rsx_full_size.h): the part shown is drawn at the window's own pixels, no enlarging
+            y = AddCombo(p, "fullsize", "fullsize.help", "LD_RES_FILL", new[] { new Choice("", T.Get("fullsize.auto")), new Choice("1", T.Get("fullsize.always")), new Choice("0", T.Get("fullsize.never")) }, y);
             // [conv] The game's copy of the 3D scene to the screen sets the RSX kernel filter; read smoothed unless
             // LD_CONV_FILTER=point (rsx_live_draw.c decode_sampler; steiner_77's blocky rain drops, JohnnyGusta's lamp
             // posts in dots). Before v0.1.232 it was the other way round ("linear" stored then means the same as "").
@@ -12917,7 +12949,7 @@ namespace Gt5Launcher
         string DetailStored(string key)
         {
             string v = (S.Get(key) ?? "").Trim();
-            return key == "LD_RES_TARGET" && v == "1080" ? "" : v;
+            return key == "LD_RES_TARGET" && v == "1080" || key == "PS3_DETAIL_DIST" && v == "100" || key == "LD_REFLECTIONS" && v == "auto" ? "" : v;
         }
         static bool DetailLadderValue(string[] row, string cur)
         {
@@ -12942,6 +12974,8 @@ namespace Gt5Launcher
                 if (want == "^") { if (DetailLadderValue(row, cur)) S.Set(row[0], ""); }
                 else if (cur != want) S.Set(row[0], want);
             }
+            // Very light and 1999 go without SMAA (not in the table: an install with both keeps them, and its step). DLSS and FSR stay.
+            if (step >= 3 && S.Get("LD_AA").Equals("smaa", StringComparison.OrdinalIgnoreCase)) S.Set("LD_AA", "");
         }
         // A step whose settings no longer hold (a row changed by hand, here or in the game's menu) becomes Custom.
         void DetailSync()
@@ -13007,8 +13041,8 @@ namespace Gt5Launcher
             y = AddCheck(p, "carshadowrough", null, "PS3_CAR_SHADOW_ROUGH", "1", y);
             y = AddCheck(p, "carnoshadow", null, "PS3_CAR_NO_SHADOW", "1", y);
             y = AddSubHeading(p, T.Get("grp.refl"), y + 8);
-            y = AddCombo(p, "refl", null, "LD_REFLECTIONS", new[] { new Choice("", T.Get("cockpit.game")), new Choice("2", T.Get("refl.2")),
-                new Choice("4", T.Get("refl.4")), new Choice("auto", T.Get("detaildist.auto")) }, y);
+            y = AddCombo(p, "refl", null, "LD_REFLECTIONS", new[] { new Choice("", T.Get("detaildist.auto")), new Choice("1", T.Get("cockpit.game")),
+                new Choice("2", T.Get("refl.2")), new Choice("4", T.Get("refl.4")) }, y);
             y = AddCombo(p, "envrate", null, "PS3_ENVMAP_RATE", new[] { new Choice("", T.Get("redraw.every")), new Choice("2", T.Get("redraw.30")),
                 new Choice("4", T.Get("redraw.15")), new Choice("8", T.Get("redraw.8")) }, y);
             y = AddCheck(p, "carnoreflect", null, "PS3_CAR_NO_REFLECT", "1", y);
@@ -13023,8 +13057,8 @@ namespace Gt5Launcher
             y = AddCombo(p, "worlddetail", null, "PS3_WORLD_DETAIL", new[] { new Choice("", T.Get("cockpit.game")), new Choice("200", "200 %"),
                 new Choice("140", "140 %"), new Choice("70", "70 %"), new Choice("50", "50 %"), new Choice("35", "35 %"), new Choice("20", "20 %"),
                 new Choice("10", "10 %") }, y);
-            y = AddCombo(p, "detaildist", "detaildist.help", "PS3_DETAIL_DIST", new[] { new Choice("", T.Get("detaildist.auto")),
-                new Choice("100", T.Get("cockpit.game")), new Choice("150", "150 %"), new Choice("200", "200 %"), new Choice("300", "300 %") }, y);
+            y = AddCombo(p, "detaildist", "detaildist.help", "PS3_DETAIL_DIST", new[] { new Choice("", T.Get("cockpit.game")),
+                new Choice("auto", T.Get("detaildist.auto")), new Choice("150", "150 %"), new Choice("200", "200 %"), new Choice("300", "300 %") }, y);
             y = AddCombo(p, "drawdist", "drawdist.help", "PS3_DRAW_DIST", new[] { new Choice("", T.Get("cockpit.game")), new Choice("75", "75 %"),
                 new Choice("50", "50 %"), new Choice("25", "25 %") }, y);
             y = AddCheck(p, "roughest", null, "PS3_WORLD_ROUGHEST", "1", y);
@@ -13311,6 +13345,8 @@ namespace Gt5Launcher
             y = BeginMore(p, "controls", y);
             // [both] GT5 only drives the left motor (cellPad.c, PAD_RUMBLE_BOTH). #154
             y = AddCheck(p, "rumboth", null, "PAD_RUMBLE_BOTH", "1", y);
+            // [dshaptics] A DualSense's haptics from the car, over Bluetooth (cellPad.c, PAD_DS_HAPTICS). #159
+            y = AddCheck(p, "dshap", null, "PAD_DS_HAPTICS", "1", y);
             // [dstrig] A DualSense's adaptive triggers while driving (cellPad.c, PAD_DS_TRIGGERS).
             y = AddCombo(p, "dstrig", null, "PAD_DS_TRIGGERS", new[] { new Choice("", T.Get("off")), new Choice("light", T.Get("dstrig.light")), new Choice("strong", T.Get("dstrig.strong")) }, y);
             y = AddCheck(p, "padbg", null, "PAD_BACKGROUND", "1", y);
@@ -14573,7 +14609,8 @@ namespace Gt5Launcher
                 new Choice("ps", "PS"), new Choice("cv", "CV"), new Choice("ch", "CH"), new Choice("kw", "kW") }, y);
             y = AddCombo(p, "utorque", null, "GT5_UNIT_TORQUE", new[] { new Choice("", T.Get("cockpit.game")), new Choice("ftlb", "ft-lb"),
                 new Choice("kgfm", "kgf-m"), new Choice("nm", "Nm") }, y);
-            y = AddCheck(p, "intro", null, "PS3_SKIP_INTRO", "1", y + 4);
+            y = AddCombo(p, "intro", null, "PS3_SKIP_INTRO", new[] { new Choice("once", T.Get("intro.once")), new Choice("", T.Get("intro.always")),
+                new Choice("1", T.Get("intro.never")) }, y + 4);
             // The player's name (PS3_USER_NAME, ps3recomp libs\system\cellUserInfo.c): "" = the game's "User".
             y = AddText(p, "uname", null, "PS3_USER_NAME", 16, y + 4);
             // Sound, as on the game's Sound page (cellAudio.c): the volume of what reaches the speakers, 0-100 % in steps
@@ -19266,6 +19303,21 @@ namespace Gt5Launcher
             return 1080;
         }
 
+        // A new install's resolution: the screen's own height when the card is surely strong enough at the settings every
+        // install starts with (no upscaler counted on, 60 frames a second also in rain), else 1080. An ultrawide has a
+        // third more points at the same height: one class more. Players' logs: 5.6 ms a picture at 1080p on a GTX 1650, 5.8
+        // at 1440p on an RTX 2070 Super, up to 13 in rain at 3440 x 1440 on an RTX 2080 Super.
+        public static int FirstLines(TunePc pc)
+        {
+            int h = Math.Min(pc.ScreenW, pc.ScreenH), w = Math.Max(pc.ScreenW, pc.ScreenH), gt = GpuTier(pc);
+            if (w > h * 2) gt--;
+            if (h >= 2000) return gt >= 4 ? 2160 : gt >= 2 ? 1440 : 1080;
+            return h >= 1400 && gt >= 2 ? 1440 : 1080;
+        }
+
+        // A new install's anti-aliasing (DirectX 12): SMAA, except on the weakest class (most graphics built into processors).
+        public static string FirstAa(TunePc pc) { return GpuTier(pc) >= 1 ? "smaa" : ""; }
+
         // What a Detail step brings with it (the rows of DetailTable the list shows), and the anti-aliasing and frame
         // generation that go with it on this PC.
         static void WithStep(TuneAdvice a, TunePc pc, Func<string, string> cur, int step, int gt, string why)
@@ -19282,9 +19334,10 @@ namespace Gt5Launcher
                 // A strong card drawing above the screen's size on purpose keeps that.
                 if (now > want && gt >= 3 && step == 0) want = now;
                 Put(a, "LD_RES_TARGET", LinesValue(want), "tune.why.res");
-                // A frame rate above 60 the player chose stays, unless detail has to go down first.
+                // Automatic: 60, and more where the PC holds it. A chosen 60 stays, and so does more than that, unless
+                // detail has to go down first.
                 string sp = Cur(cur, "GT5_SPEED");
-                if (step > 0 || sp == "" || sp == "30") Put(a, "GT5_SPEED", "", "tune.why.speed60");
+                if ((step > 0 && sp != "60") || sp == "" || sp == "30") Put(a, "GT5_SPEED", "", "tune.why.speed60");
             }
             // Anti-aliasing: DirectX 12's (the Vulkan renderer's is left as it is).
             if (!pc.Vulkan)
@@ -19871,7 +19924,7 @@ namespace Gt5Launcher
                 case "GT5_AUTO_DETAIL": return T.Get(v == "1" ? "fg.on" : "fg.off");
                 case "LD_RES_TARGET": return v == "" ? "1080p" : v == "2160" ? "4K" : v == "2880" ? "5K" : v + "p";
                 case "GT5_SPEED":
-                    return v == "" ? T.Get("speed.full") : v == "30" ? T.Get("speed.30") : v == "display" ? T.Get("speed.screen")
+                    return v == "" ? T.Get("detaildist.auto") : v == "30" ? T.Get("speed.30") : v == "display" ? T.Get("speed.screen")
                          : v == "max" ? T.Get("speed.max") : v + " fps";
                 case "LD_FRAMEGEN": return T.Get(v == "" ? "fg.off" : v == "replay" ? "fg.replay" : "fg.on");
                 case "LD_AA":

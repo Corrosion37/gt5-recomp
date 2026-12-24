@@ -90,11 +90,13 @@ extern "C" int gt5_music_path_watch(void);                  // gt5_music.cpp [sh
 extern "C" void gt5_music_path_seen(const char* path);
 extern "C" int gt5_music_library_wanted(void);              // [shops3]
 extern "C" void gt5_music_library_seen(const unsigned char* p, uint64_t size);
+#if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)   // GT5_HAVE_GOVERNOR: a Linux build with the Detail settings
+extern "C" int gt5_heavy_path_watch(void);                  // gt5_governor.cpp [heavy]: GT5_HEAVY_TRACKS, the track loaded
+extern "C" void gt5_heavy_path_seen(const char* p, size_t max);
+#endif
 #ifdef _WIN32
 extern "C" int gt5_rig_path_watch(void);                    // gt5_rigstate.cpp [rig]: GT5_RIG=1, the test rig's feed
 extern "C" void gt5_rig_path_seen(const char* path);
-extern "C" int gt5_heavy_path_watch(void);                  // gt5_governor.cpp [heavy]: GT5_HEAVY_TRACKS, the track loaded
-extern "C" void gt5_heavy_path_seen(const char* p, size_t max);
 extern "C" int gt5_texcars_path_watch(void);                // gt5_texcars.cpp [wtex]: PS3_TEX_DUMP=1, whose texture
 extern "C" void gt5_texcars_path_seen(const char* path);
 extern "C" int gt5_stdcockpit_on(void);                     // gt5_carstats.cpp [stdcockpit]: GT5_STD_COCKPIT=1
@@ -958,13 +960,15 @@ extern "C" void gt5_hook_modfile_alias(ppu_context* ctx, uint64_t r3, uint64_t r
         const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
         if (!p.empty()) gt5_music_path_seen(p.c_str());
     }
+#if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)
+    if (gt5_heavy_path_watch() && vm_base && r3 >= kLo && r3 < kHi)   // [heavy] crs/<code>.*: the track a race loads
+        gt5_heavy_path_seen((const char*)vm_base + (uint32_t)r3, (size_t)(kHi - (uint32_t)r3));
+#endif
 #ifdef _WIN32
     if (gt5_rig_path_watch()) {     // [rig] the project the game loads (projects/gt5/<name>/...) for the test rig
         const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
         if (!p.empty()) gt5_rig_path_seen(p.c_str());
     }
-    if (gt5_heavy_path_watch() && vm_base && r3 >= kLo && r3 < kHi)   // [heavy] crs/<code>.*: the track a race loads
-        gt5_heavy_path_seen((const char*)vm_base + (uint32_t)r3, (size_t)(kHi - (uint32_t)r3));
     if (gt5_texcars_path_watch()) { // [wtex] the car whose files load, for the saved textures' owners.txt
         const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
         if (!p.empty()) gt5_texcars_path_seen(p.c_str());

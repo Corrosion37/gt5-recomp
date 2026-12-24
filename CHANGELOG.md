@@ -7,7 +7,230 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 24 Dec 2026
+
+🏷️ Released as **v1.0.3**
+
+🏎️ **Your screen's frame rate from the first race on**
+- **Frame rate** on **Automatic** now aims at what your screen shows, at once and everywhere: races, replays, menus. In test build 68 the first race ran at 60 to be measured, and the next ones often got only a half or a third of the screen's rate: a fast PC on a 240 Hz screen got 80. All of that measuring is gone.
+- A PC that doesn't reach the screen's rate draws as many pictures as it can. Their movement follows a steadier clock than the pictures themselves, which come at uneven times then: in a test with made-up times the unevenness went down by 15 to 35 %, for about 1 ms more delay.
+- Shadows, reflections and exact pixels on **Automatic** don't go down for more than 60 pictures a second, only when a race doesn't hold 60.
+- It stays at 60 with frame generation, **Run cooler**, on a laptop's battery and in a LAN room or an online party. A frame rate you chose yourself stays as it is.
+- The race's own clock goes first: its thread gets the processor before the drawing does, on Linux too where the system allows it. If a race still falls behind real time, it is drawn at 60 until its end. After three such races they begin at 60, and one in ten tries again.
+- Tested in one race and its whole replay on a 165 Hz screen: 100 to 165 pictures a second in the race, 65 to 165 in the replay, with other work running beside it. The way back to 60 is tested only outside of the game.
+
+🎬 **Replays play to their end** (only test build 68 had this)
+- A replay stopped after some seconds and went back to the menu. A job could count as finished a moment before its result was there; the replay then lost a car's data and broke off. The cause was a change of 23 December. v1.0.0 to v1.0.2 never had it.
+
+🔢 **One frame rate**
+- The counter over the game shows one number: the pictures that reach your screen in a second. With frame generation the made ones are counted. The F1 menu shows the same number.
+
+🎚️ **Automatic settings come back after a bad race**
+- Shadows, reflections and detail distance on **Automatic** went down a step when a race had been too much, and stayed there until an update, another card or a changed setting. One evening with something else running was enough. Now what was too much is tried again after 30 good races, later after 60 and 100.
+- Races on a laptop's battery don't count for the sizes any more.
+- An install that was held down by an earlier race tries again after one good one.
+
 ## 23 Dec 2026
+
+🔊 **Sound on Linux and the Steam Deck: slow music, broken menu sounds**
+- Each block of sound waited one millisecond too long before its work began, of the 5.3 it has in all. That is gone. On a Steam Deck, where the work itself takes 5 to 6.5 ms, the music ran at about three quarters of its speed. Windows never had this wait.
+- The game's busiest threads, sound first, get the higher priority they ask for on SteamOS. They never did before: the system allows it, but only to a program that asks for its limit first. The `[prio]` line in the log says whether it took.
+- The log's `[audio]` line comes once a minute again, also while the sound is late.
+- Found with **AlexWooz**'s logs and measurements on a Steam Deck. Not heard on a Deck yet.
+
+🎮 **Steam Deck: the graphics clock goes back to Auto after the game**
+- Steam put it on Manual 1600 a second after the game's end, and it stayed there. The port waits for that now, puts it on Auto and looks after it for a quarter of a minute more. Both from **AlexWooz**, who found and tested it.
+- A clock you choose yourself while you play stays, when you chose it at least 20 seconds before the end.
+
+🏁 **A rare stop of the game a moment after a replay's end or after leaving a race**
+- Now and then the game begins its track anew at that point. On the console the disc took seconds for that, and the old track had left the memory by then. In the port the files are there at once: the new track found no memory, and the game wrote over its own programs. Now the new track is begun when the old one is gone, one or a few pictures later. The game's own later releases (2.01 on) do the same.
+- Whatever still finds no memory for a track goes on without its finest models instead of writing where nothing is. The log says so in a `[course]` line.
+- Tested by making it happen at a replay's end, in a replay and on Exit (Europe 1.00).
+
+🎥 **Looking around with the right stick goes all the way round** (Jaquarous-Brown, [#205](https://github.com/MormonFTP-hub/gt5-recomp/issues/205))
+- In the chase view with the stick free in both directions, the view stopped at the car's front and swung back the long way when the stick was moved on in a circle. Now it follows the stick round and round, always the short way, and lets go to the game's view the short way too. Half pushed is enough for the whole angle.
+
+🎨 **A race's picture costs the graphics card less, most of all weak ones**
+- The PS3's colour conversion of what is drawn is done by the graphics card itself instead of in every program (DirectX 12). It is the same picture. `LD_SRGB_CARD=0`: as before.
+- With High shadows a copy of the whole shadow map was made for every picture, 32 MB written and read. It is read where it is now. `LD_SHADOW_DIRECT=0`: as before.
+- In a window up to about 1,400 pixels wide (Steam Deck, 1366x768 laptops) surfaces are coloured once for each pixel the PS3 had instead of twice; their edges stay as fine. Only on cards that can do it. `LD_SHADE_RATE=0`: as before.
+- Shaders are prepared once more after this update. Tested through both renderers on the processor: on a real card it isn't measured yet, the `[card]` line in the log says how long a picture takes.
+
+⏱️ **New things appear sooner** (DirectX 12)
+- A graphics program the game needs for the first time is made in two steps now: a quick one first, in about a third of the time (11 instead of 31 ms for half of them), and the optimised one a little later beside the game. In the test 332 of 363 programs drew exactly the same either way and the rest was within 1 of 255 steps. `LD_QUICK_SHADERS=0`: as before.
+
+🧮 **The game's main thread does less that nobody needs** (Windows and Linux)
+- For every model it draws, the game writes down a copy of its drawing state, 7 KB each time. In the port each word of it took a lock, because some job had once reserved that memory: 25 microseconds a copy. Without the leftover marks it is half a microsecond. `GT5_POOL_MARKS=0`: as before.
+- The water on a car's windows was worked out anew for every picture, also while they are dry. Now it is ten times a second until it rains.
+
+🌱 **Grass costs the processor a small part of what it did** (Windows and Linux)
+- The grass beside the track was the longest single job of a picture, up to 9 ms on players' PCs, and the picture waited for it: the game works it out tuft by tuft. The port now does eight tufts at a time. On 24 recorded jobs, on one slow core, a job took 1.1 to 1.9 ms before and 0.1 to 0.2 ms now.
+- It is the same grass: the same tufts, in the same places to less than half a millimetre. In the test about one tuft in 3,000 came out differently, nearly all of them already faded out in the distance.
+- All game versions, DirectX 12 and Vulkan. Processors without AVX2 and Android keep the game's own way.
+- Tested with recorded jobs outside of the game, not in a race yet. The `[grass]` line in the log says what it costs on your PC. `GT5_GRASS=0`: as before.
+
+🌳 **The trees beside the track, the same way** (Windows and Linux)
+- The trees are put together anew for every view of a picture, and the game worked out a tree's light again for each of its corners. The port does it once a tree and moves two corners at a time. On 1,500 made-up groups of trees for each of the game's three versions of this job, a group took 80 to 143 millionths of a second before and 6 to 11 now.
+- They are the same trees: the same triangles in the same order, in the same places to a millimetre, in the same light. Three of about a million triangles, all at the very edge of the picture, came out differently.
+- All game versions, DirectX 12 and Vulkan. Processors without AVX2 and Android keep the game's own way.
+- Tested outside of the game; what a whole picture gains isn't measured yet. The log's `[tree-job]` lines say what the trees cost on your PC. `GT5_TREE_JOB=0`: as before.
+
+🔍 **The picture at your screen's own pixels**
+- GT5 draws inside a black border for TVs, and the port enlarges what is inside it to fill the window. So 1080p was really 972 lines and 1440p was 1296, enlarged by a ninth, with FSR, DLSS and SMAA too: a little soft at every resolution. With a resolution as high as your screen, the picture inside the border is now drawn at exactly the screen's size and shown without any enlarging. In a test pattern of single pixels every pixel now arrives as it was drawn, at 1080p, 1440p and on 16:10 screens; before, the pattern was a grey area.
+- That is 23 % more pixels in the 3D picture. If races lose frames because the graphics card is too slow for it, the port switches it off by itself at the next track load and remembers that. Display > **More** > **Exact screen pixels** (also F1 > Display): Automatic, Always or Never. The Steam Deck settings leave it off, and a resolution below your screen's stays as it is.
+- Ultrawide screens: with Display > **More** > **Game video mode** on *720p* the game draws the wide picture itself, and both ways are exact. On *1080p* it squeezes the wide view into a 16:9 picture: the rows are exact, the width is still stretched as before.
+- With the border cut off, the outermost line of the window could be darker than the rest at some resolutions. It isn't any more.
+- Tested with patterns through both renderers, not in the game yet. The `[full-size]` lines in the log say what your picture gets.
+
+🏎️ **More than 60 pictures a second by itself**
+- The game can draw races and menus at 120, 144 or whatever the screen shows, but only for those who found the setting. **Frame rate** is on **Automatic** now for everybody who never chose one: the screen's own rate (see 24 December). **60 fps** is a choice of its own.
+- Menus have their own rate, 165 at most.
+- On a screen of a fixed rate each picture now stays for the same number of refreshes at 72 on 144 Hz or 120 on 240 Hz. Before, a picture that came close to a refresh could land on one or the next. (DirectX 12)
+
+⚡ **Fewer hitches in races and at their start** (Windows)
+- The game's jobs asked Windows, for every piece of memory they used for the first time, whether it was there. Each of those questions locked the game's whole memory table, and the drawing thread stood still behind it: pictures of 40 to 600 ms, most of all at a race's start. The port keeps that list itself now and asks nobody. In a test with 200 MB of memory the waiting went from 1,513 ms to 1. In the logs of two players' PCs this lock was 77 and 86 % of the time lost in such stops. `PS3_VM_PAGES=0`: as before.
+- One more stop a session is gone: 384 MB for car and track models were made in the middle of a picture (211 to 296 ms on an i5-9400F), now beside the game while it starts. `LD_VC_ARENA_AHEAD=0`: as before.
+- Where a new graphics program can't be left out for a moment, the game stood still until it was made, up to a second. A general program draws it in the meantime now, as elsewhere. (DirectX 12; `LD_STANDIN_WAITS=0`: as before.)
+- A few pages waited a fixed second or more and only then looked whether something was ready: the demo drive at the dealer's, the start screen's demo race, the next race of a championship. They go on as soon as it is ready. Not online.
+- Tested outside of the game; in a race it isn't measured yet. The log's `[hitch]` lines name "the system's table of memory pages" if it still happens.
+
+🐧 **Vulkan, Steam Deck and Linux: less waiting for the graphics card, and settings that did nothing**
+- In a Steam Deck's log the drawing thread stood still for 5.5 to 7 ms of a 29 ms picture, waiting for the graphics card. Twice as many batches of drawing commands can be under way now, and a copy of the picture that the game makes again and again is read without a stop, a picture or two late. How much that gives on a Deck isn't measured yet: the log's `[wait]` lines say it. `VK_BATCHES=3` and `VK_RB_ASYNC_KB=64`: as before.
+- On Linux **City tracks**, **30 fps in B-Spec**, **Menu frame rate** and **Background power saving** were in the settings program but did nothing. They work now, and so does **Automatic** detail. **Aspect ratio** on Auto takes the screen's own shape there too.
+
+🏁 **1080p mode: races and replays at their full width**
+- The PS3 draws a race in 1080p mode 1152 pixels wide, with two samples in each, and stretches it over the screen. The port has all those samples as pixels of their own, more of them at a higher resolution, but the game's last step still brought everything down to 1152 and stretched it. Only with FSR or DLSS on was that different. Now every column counts, with SMAA and without any anti-aliasing too: in races, replays and the menus with a 3D picture, at every resolution.
+- In a test chart at the scale of 1440p, lines four pixels apart ran together before, a third of them left and none in the right place. All of them are there now. Steep edges have about half the steps they had, and with SMAA a tenth.
+- **Sharp final picture** makes it sharper still: it now keeps to exactly one screen pixel instead of leaving out half of the samples, which made distant lamps and crowds flicker.
+- Tested with charts through both renderers, not in the game yet. `LD_SCENE_COPY=0`: as before.
+
+🎬 **The opening movie is back, once**
+- Since 12 November the port left GT5's opening movie out, because it could stop on one picture on a very busy PC. A new install plays it one time now: not at the first start, but at the next one after a start that ran for three minutes. Any button skips it.
+- Two faults that can stop the movie's work for good were found and fixed on 22 November, and players who watch it at every start have sent logs without a stop since. That's a good sign and no proof. Should it stop all the same, it happens once: the movie counts as shown before it begins.
+- Launcher and F1 menu > Game > **Opening movie**: Once, Always or Never. An install you already have keeps what it's set to. Android leaves it out as before.
+
+🎥 **Videos with sound, at 60 pictures a second, as long as you like**
+- The recorder (`GT5_REC_KEY`, for example F10) stopped after 5 minutes, took 30 pictures a second and no sound. Now the game's sound is in the video, 60 pictures a second is what you get, and it records until you stop it or the drive has less than 1 GB left. `GT5_REC_FPS`, `GT5_REC_MAX_MIN` and `GT5_REC_SOUND=0` change that.
+- The graphics card's own video encoder makes the video, so the processor stays with the game. Where it can't start, the processor does it as before (`GT5_REC_CODEC=cpu`: always).
+- It works with frame generation too, and so does the screenshot key. The pictures are those the game drew, not the made ones. With Vulkan there is still neither.
+- When the PC can't keep up with the recording, the video loses pictures and stays in time. Before, it could fall further and further behind. The colours are now marked the way video players expect, so red is the red of the game.
+- Tested with the recorder on its own: the sound was within 16 thousandths of a second of its picture over 20 seconds, also with a sound card whose clock runs wrong, at 41 pictures a second and after a minimized window. The card's encoders, frame generation and a real race are not tried yet: `GT5\logs\play.err` has the `[rec]` lines.
+
+✨ **A new install starts with SMAA** (DirectX 12)
+- Smoothed edges were off until you found them. The launcher's first start now sets Display > **Anti-aliasing** to SMAA, except on the weakest graphics (Intel's built into the processor, for one). An install you already have keeps its setting.
+- The Detail presets **Very light** and **1999** switch SMAA off when you pick them; DLSS and FSR stay. Vulkan, Linux and the Steam Deck have no SMAA yet.
+- Not tried on a real new install yet.
+
+🖥️ **A new install draws at your screen's resolution**
+- Until now every install started at 1080p, also on a 1440p or 4K screen, until you found **Resolution** in the launcher. On its first start the launcher now looks at the screen and the graphics card, and picks 1440p or 4K where the card is strong enough for it. On an ultrawide it asks for a stronger card, because there is a third more to draw.
+- An install you already have keeps its setting. Display > **Resolution** changes it at any time, and "Suggest settings" still goes by your last race.
+- Linux: a new install did 720p on every PC. `setup.sh` now looks at the screen and the card too and writes 1080p, 1440p or 4K. A Steam Deck keeps its own settings.
+- Linux: the settings program showed "1080p" when nothing was chosen, but the game drew 720p, and picking 1080p there changed nothing. Both are fixed.
+- The rule goes by the card's name and by card times from players' logs. It isn't tried on a real new install yet.
+
+🪞 **Reflections in the paint: sharper without being asked**
+- The PS3 draws what the cars' paint reflects at 256 x 256 points a side, on every screen. **Reflection quality** has offered 2x and 4x since 17 December, but only to those who looked for it. It's on Automatic now: 2x from the first race on a graphics card with 6 GB of its own or more, the PS3's size on others.
+- After every race it looks at how busy the card was, and may go one step up or back while the next track loads, never in a race. It remembers that for the next start. A lighter Detail preset stays at the PS3's size.
+- 2x and 4x work with Vulkan too now, so on Linux as well.
+- 2x is four times as many points in the reflections, 4x sixteen times; the graphics memory goes from 9 MB to 35 or 140. How much time that takes on real cards isn't measured yet.
+- Tested with the reflection test of both renderers, on the processor. Not looked at in a race yet. Performance > More > Reflection quality > **Original**: as before.
+
+🌄 **Detail distance on Automatic stays put in a race**
+- Automatic used to move the distance while you drove, and scenery changed in plain view. Now it picks one distance while the track loads and keeps it for the whole race. It goes by the races before: a step farther when the card, the busiest thread and the memory for drawing commands had room, a step back when frames were lost.
+- The default is still **Original**. In six races from players' logs three PCs lost frames soon after the distance went up, although they had looked half idle before. That's too little to choose it for everyone. If you try Automatic, the `[auto-quality]` lines in your log help to decide it.
+
+🔊 **Sound: no clicks when the processor is busy**
+- The game makes its sound in blocks of 5.3 ms. A block that came late was a hole in the sound with a click on both sides. Two protections against that have been here since 10 December, switched off. They are on for everyone now, and better than they were.
+- A wait of up to about 15 ms isn't heard any more. A longer one is filled with the sound before it and fades out. After a gap the sound runs up to 48 ms further ahead, and it is back to normal within a minute. While nothing is late, nothing is delayed or changed.
+- Tested with the port's own sound code on a simulated sound device and late blocks: 40 stops of 40 ms each were 1.5 seconds of holes before and leave none now, and no click. On a PC where the game's sound work is slower than real time all along, the holes are filled too, but that isn't the same as sound. What it's like in a race hasn't been heard yet.
+- `AUDIO_LEAD_ADAPT=0` and `AUDIO_CONCEAL=0`: as before.
+
+🚘 **Showrooms, GT Auto and photos: whole cars, a sharp 3D view, no black dots**
+- When a menu showed a car for the first time, some of its parts could be missing for a second or two. The port prepares a graphics program for every new kind of surface, and what didn't fit into a picture's time was left out. In a menu it now waits for each new car, 2.5 seconds at most, and shows it whole. Races and replays don't wait.
+- Some of these programs were prepared again although nothing about the picture was different, for example after a car's demo. On one PC's list of 3,880 programs that was almost one in five. (Direct3D 12)
+- GT Auto lays its 3D view over a background, and in 1080p mode the port shrank that view to 1152 pixels across, with rough edges. It now keeps your render resolution, and with any anti-aliasing on its edges are smoothed. FSR and DLSS can't work on a picture with an empty part, so the port smooths this one itself.
+- Small black dots and dashes along a car's gaps and rims: the game leaves out triangles that are too small for a pixel of the PS3's picture. With more pixels those are holes. In the 3D view they are drawn now, which was 8 % more triangles in one recorded race. (Not on Android, or on processors without AVX2.)
+- Tested with drawing tests on the processor and with recorded jobs of the game, not in the game yet. As before: `LD_SHADERS_MENU_MS=0`, `LD_PSO_PLAIN=0`, `LD_CUTOUT_VIEW=0`, `GT5_CULL_SMALL=0`, one for each point.
+
+🕐 **Menus go by the clock, not by the number of pictures**
+- Races have had their own clock for a long time. In the menus a few things counted pictures instead, 60 to the second, so a PC that doesn't reach 60 there had them in slow motion: the car in the showroom, films, lists, held buttons, loading bars, the text cursor, garage cards and several fades. They go by time now, at any frame rate. At 60 nothing changes.
+- So the menus can be drawn above 60 too, with the same setting as races: Display > **Frame rate**, off unless you chose it. The showroom's car, the garage's cards and what fades or slides then move with every picture. The scrolling of a page still moves 60 times a second, and films have the pictures they were made with. "No limit" means 240 in the menus.
+- All five versions of the game we have here, Windows and Linux. In another version, or with a mod that changes one of these places in the menus, races still go above 60 and the menus stay at 60; the log says so. `GT5_MENU_CLOCK=0` is the old way.
+- Tested with the game's own code outside of the game, in all five versions. How it looks in the running game hasn't been seen yet: tell us, with the log.
+
+🧊 **A freeze in races with many cars on the screen is fixed**
+- With v1.0.2 a race could stop for good while the sound went on (KDBNR78, 46 cars in the picture). Each picture has a fixed amount of memory for its drawing commands, 9 MB as on the PS3. **Detail distance** on Automatic drew more cars, and in more detail, than fit into it, and the part of the game that found no room never came back.
+- That memory is 24 MB now (`GT5_CMD_POOL_MB`, 0: the game's own), the Automatic detail distance stops before it is full, and if there is no room after all, one object is missing in one picture and the race goes on.
+- The `[cmd-pool]` lines in the log say how much a picture needs at most.
+
+📡 **Radar: no ghosts, and it fades in and out**
+- In a time trial the radar showed a car near the start line that wasn't there (moonphase). It was the ghost: the game puts it into the race's list of cars and lets it stand there unseen until there is a lap to show. In time trials and drift trials the radar and the spotter leave ghosts out now.
+- With **Radar** on "near" it fades in and out instead of appearing at once, and so does every car at the edge of its range. Where it sits, its size and its range are under F1 > Game.
+
+📄 **Menu page changes are really faster now**
+- Test build 58 said that the fade between two menu pages takes half the time. No player's log ever showed it, and the reason was a mistake here: the port looked for the page change in the wrong place in the game's memory, so nothing got faster. It now looks in the right one, in all five versions of the game.
+- The fade runs twice as fast, and the next page loads faster while the screen is empty. Not in a race and not online. `GT5_PAGE_SPEED=1` is the game's own fade.
+- How much time it saves isn't measured yet. The `[load] page change` lines in the log say how long each one took, whether the loading in between ran faster, and if not, why.
+
+🐧 **Linux and Steam Deck: the same loading and page changes as on Windows**
+- Races have loaded with 4 times as many steps there since test build 58. A file that was left out of the Linux build kept the rest away: up to 8 times, the faster loading between two menu pages, and the `[race-clock]` line that says whether a race runs at real speed. It's built there now.
+
+🌄 **Detail distance is the game's own again unless you change it**
+- JohnnyGusta saw scenery pop up and found out why: since test build 58, **Original** and a new install left Performance > **Detail distance** on Automatic. That moved the distance during a race, and when frames were lost it went back within a third of a second, so many models changed at the same moment.
+- Not set now means **Original**, and picking the Original detail preset really gives you the original distance. If you want Automatic, choose it: it's an entry of its own now, and it slides back over two seconds instead of jumping.
+- The trees in the mirrors still go farther by themselves while your PC has time to spare (`PS3_MIRROR_TREES=100`: the game's own).
+
+⏩ **Races load faster where the game keeps up**
+- GT5 loads a race in small steps and takes one per beat of its clock, 60 a second on the PS3. Since test build 58 the clock runs 4 times as fast behind a loading screen. On JohnnyGusta's Ryzen 5 7600X3D a race then took 3.3 seconds to load, and no time went into reading files.
+- Now it goes up to 8 times as soon as the game takes nearly every beat at 4, and back if it loses many. A load that waits for the disk stays at 4. How much this saves isn't measured yet; the `[load]` line in the log now also counts the beats the game took and the pictures it made while it loaded. `GT5_FAST_LOAD=4`: as before.
+
+🔒 **Linux and Steam Deck: jobs that share memory with the game wait for each other less**
+- Memory that the game and its jobs share is guarded by a lock. Windows has had 32 of them for a while, one for each group of lines; here there was a single one for everything. Now there are 32 here too. (Android on an ARM processor keeps one, but a cheaper one.)
+- On a Steam Deck the single lock took 0.7 to 1.9 % of the jobs' time in a race and up to 5 % of the game's main thread, so expect a small gain. It is not measured in a race yet. `SPU_LOCKLINE_STRIPES=0`: one lock as before.
+
+🩺 **The `[busy]` lines in the log no longer slow down what they measure**
+- While the game writes down where its time goes (1.6 seconds at a time), it switched off a shortcut that its jobs use after every call. On recorded jobs that made one of them 32 % slower and another 64 %, so the log showed a cost that isn't there otherwise. With the fix the difference is below 1 %.
+- Playing outside those moments is as fast as before.
+
+🎮 **DualSense haptics: feel what each wheel is doing** (Windows, over Bluetooth, off unless you switch it on; by lytvynenko98a, [#201](https://github.com/MormonFTP-hub/gt5-recomp/pull/201))
+- GT5 asks a controller for one vibration level, which a DualSense turns into a steady buzz. With Controls > **DualSense haptics (Bluetooth)** it plays what the car does: left wheels on the left, right ones on the right, front wheels as a high buzz, rear ones as a low rumble.
+- You feel a tyre just before it lets go, locked and spinning wheels, kerbs and bumps, grass and sand, gear changes and hits. A car that rolls quietly is silent, and so are menus, pauses, replays and the autopilot. **Vibration strength** makes it weaker or stronger.
+- Tried by its author on one DualSense. Over USB the controller vibrates as before. `PAD_DS_HAPTICS=1` in settings.bat does the same. More: [Controls](docs/CONTROLS.md#dualsense-haptics).
+- The settings program for Linux no longer offers the DualSense's trigger resistance: only Windows can do it.
+
+⚙️ **Three of the game's biggest jobs take less time** (every version of the game)
+- Between two pieces of work such a job puts away numbers that nobody looks at again. The port now works out which ones those are and leaves them out: 18 % less time for the job that prepares the list of cars and objects, 13 % for the one that tidies up memory, 19 % for a third one.
+- Measured on recorded jobs of version 1.00, with the same results on all recordings and on several thousand altered ones. The time is not measured on the other versions, and not in a race yet. `GT5_SPU_RETURN_STORES=OFF` when building: as before.
+
+😴 **Races start faster on PCs whose processor cores are asleep** (Windows)
+- To save power Windows puts processor cores to sleep, and on some PCs it is slow to wake them. Since test build 60 the game wakes them itself, but only once the few awake ones were completely full. On JohnnyGusta's Ryzen 5 7600X3D that took 12 seconds into a race: 27 to 47 fps on 4 of 10 cores, then 60.
+- Now it also counts the cores that Windows says are asleep, and wakes them after 2 seconds below 50 fps when there is work for them. If that doesn't help, it lets go after 3 seconds.
+- Tested with the numbers of those logs and with real threads, not in the game yet. `GT5_UNPARK=0`: Windows decides alone.
+
+🧵 **Short stops when many different surfaces come into view** (Windows with Direct3D 12)
+- How each texture is smoothed and repeated is kept in a table on the graphics card that has room for 128 combinations. When a scene needed new ones and it was full, the game stood still until the card had finished all its work: 53 times in 5 seconds in one of JohnnyGusta's logs, about 5 ms each. Now up to 8 such tables take turns and nobody waits.
+- After 128 different settings in one session every further texture got a plain one: no sharpening at an angle, edges not repeated, and blurrier with DLSS or FSR. There is room for 1024 now.
+- Tested with a drawing test on the processor, without the game: the same pictures as before, and no waits where there were 36 in 5 seconds. Not seen in the game yet. `LD_SMP_HEAPS=0`: as before.
+
+🔎 **The log says where the picture hangs** (Windows)
+- When the drawing gets nowhere for more than 25 ms, and for about twice as long as a picture usually takes on your PC, a new `[stuck]` line names the place in the program it stands in. The `[hitch]` lines only knew the waits somebody had thought of; stops of 70 and 100 ms in two of JohnnyGusta's races had no explanation. `PS3_STUCK=0`: off.
+- The names in a freeze report were read with a wrong call that could fail. Fixed.
+
+🛣️ **Distant road and scenery without black or noisy patches** (Vulkan: Linux, Steam Deck, Android, and Windows with Vulkan)
+- Many of the game's textures come with smaller versions for the distance that were never filled in: they are black, or hold what an earlier scene left in that memory. One session of JohnnyGusta's had more than 1280 of them. DirectX 12 has made new ones from the largest good version since long ago; Vulkan showed them as they were. Now both do it, with the same code.
+- That check runs for every texture that comes into view, some hundreds when a race starts. It now takes a third of the time, and making the new versions a quarter to a third (DirectX 12 too), with the same result to the last bit.
+- Tested without the game; to be confirmed by players. `LD_MIP_REBUILD=0`: Vulkan as before.
+
+🌫️ **Smoke and dust no longer cover the dashboard and the cars in front of them** (Vulkan: Linux, Steam Deck, Android, and Windows with Vulkan)
+- The game draws the scene's depth into a small picture and then uses the same memory as a depth buffer, so that smoke behind a car stays behind it. With DirectX 12 that has worked since v0.1.62. With Vulkan the depth never arrived, and smoke was drawn over everything. Now it does there too.
+- Tested with a scene without the game on a software Vulkan driver: no smoke on the car in front, where there was before, and pictures without smoke are the same as before. Not seen in the game yet. `LD_ZETA_IMPORT=0`: as before.
+
+💨 **Tyre smoke and dust without coarse blocks** (DirectX 12 and Vulkan, every version of the game)
+- More than a little smoke is drawn into a small picture that is stretched over the screen, for a big cloud only 256x144. Resolution did not reach these small pictures, so at 3440x1440 the blocks around a car in front of the smoke were up to 13 pixels wide ([#199](https://github.com/MormonFTP-hub/gt5-recomp/issues/199)). Now they are drawn larger too, whatever the amount of smoke: twice in each direction at 720 lines, three times at 1080, four times at 1440 and above.
+- In a test scene without the game, at 2560x1440, the blocks of the smallest picture go from 10 to 2.5 pixels, with DirectX 12 and with Vulkan. A scene without smoke stays the same to the last bit.
+- Graphics that share the computer's memory (built into the processor, handhelds, phones) get three quarters of that, twice at most.
+- While your PC has time to spare, up to two and a half times as much smoke as in the game goes straight into the picture. It was ten times; with the larger pictures that is no longer needed.
+- Not seen in the game yet, so this is to be confirmed by players. The log's `[smoke]` lines say which sizes are used. `GT5_SMOKE_FULL=0`: as on a PS3.
 
 🏷️ Released as **v1.0.2**
 
@@ -72,7 +295,7 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 - `GT5_PAD_LATE=0` brings the game's own time back. The log says `[pad-time]` how old the input was.
 
 💨 **Smoke, dust and distant cars get more detail while your PC has time to spare**
-- GT5 draws more than a little smoke in a small picture and stretches it. That gives blocky edges around a car in front of it (TacticalTurtleneck, [#199](https://github.com/MormonFTP-hub/gt5-recomp/issues/199)). In races and replays it is now drawn at full resolution, up to ten times as much of it.
+- GT5 draws more than a little smoke in a small picture and stretches it. That gives blocky edges around a car in front of it (TacticalTurtleneck, [#199](https://github.com/MormonFTP-hub/gt5-recomp/issues/199)). In races and replays more of it is now drawn straight into the picture (how much, and what became of the blocks: the entry at the top).
 - Cars and scenery keep their detailed models up to twice as far away.
 - Both only while every frame is shown and the graphics card and processor have room, smoke with a busier card than the distance. When frames are lost, both go back at once. Performance > **Detail distance**: Automatic (new), Original, 150, 200, 300 %. `GT5_SMOKE_FULL=0` keeps the game's smoke.
 - Not seen in a running game yet. The log's `[extra-detail]` lines say when it changed and why.

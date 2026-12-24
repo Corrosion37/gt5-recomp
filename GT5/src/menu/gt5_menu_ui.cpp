@@ -586,19 +586,19 @@ const gt5_setting_def k_world_detail_row = {
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_world_detail, (int)(sizeof k_ch_world_detail / sizeof k_ch_world_detail[0]) };
 
 // [dist] Detail distance: Car detail and Track detail times this (PS3_DETAIL_DIST, gt5_carlod.cpp, at once);
-// Automatic: gt5_extradetail.cpp raises it while the PC has time to spare. Shown when the executable has the cars' level-of-detail numbers.
+// Automatic: gt5_autoquality.cpp chooses it while a track loads. Shown when the executable has the cars' level-of-detail numbers.
 const gt5_choice k_ch_detail_dist[] = {
-    { "",    "Automatic", "自动", 0 },
-    { "100", "Original", "原版", 0 },
-    { "150", "150 %", NULL, 0 },
-    { "200", "200 %", NULL, 0 },
-    { "300", "300 %", NULL, 0 },
+    { "",     "Original", "原版", 0 },
+    { "auto", "Automatic", "自动", 0 },
+    { "150",  "150 %", NULL, 0 },
+    { "200",  "200 %", NULL, 0 },
+    { "300",  "300 %", NULL, 0 },
 };
 const gt5_setting_def k_detail_dist_row = {
     "PS3_DETAIL_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_PAGE_PERFORMANCE, 0, "",
     "Detail distance", "细节距离",
-    "Automatic goes farther while the PC has room.",
-    "电脑有余力时，自动会更远。",
+    "Automatic chooses before each race, if there's room.",
+    "自动会在每场比赛前按电脑余力选择。",
     NULL, NULL, 0, 0, 0, 0, NULL, k_ch_detail_dist, (int)(sizeof k_ch_detail_dist / sizeof k_ch_detail_dist[0]) };
 
 // [world] The track's shadows and the simplest-models switch (PS3_SHADOW_DIST,
@@ -780,11 +780,14 @@ int detail_step_of(const char* v)
     for (int i = 0; i < kDetailSteps; i++) if (!strcmp(v, k_detail_step[i])) return i;
     return -1;
 }
-// A key's stored value as the table writes it ("1080" is the Resolution's own "").
+// A key's stored value as the table writes it ("1080" is the Resolution's own "", "100" Detail distance's: until test
+// build 65 its "" was Automatic).
 void detail_stored(const char* key, char* out, size_t n)
 {
     gt5_setting_stored(key, out, n);
     if (!strcmp(key, "LD_RES_TARGET") && !strcmp(out, "1080")) out[0] = 0;
+    if (!strcmp(key, "PS3_DETAIL_DIST") && !strcmp(out, "100")) out[0] = 0;
+    if (!strcmp(key, "LD_REFLECTIONS") && !_stricmp(out, "auto")) out[0] = 0;   // Automatic, as unset (its own value till 23 Dec)
 }
 // Is `cur` a value some step puts into this key?
 template <typename Row>
@@ -812,6 +815,10 @@ void detail_apply(int step)
         if (!strcmp(r.v[step], "^")) { if (detail_ladder_value(r, cur)) gt5_setting_set(r.key, ""); }
         else if (strcmp(cur, r.v[step])) gt5_setting_set(r.key, r.v[step]);
     }
+    // Very light and 1999 go without SMAA (the launcher's DetailApply does the same); DLSS and FSR stay.
+    char aa[32];
+    gt5_setting_stored("LD_AA", aa, sizeof aa);
+    if (step >= 3 && !_stricmp(aa, "smaa")) gt5_setting_set("LD_AA", "");
 }
 // On the Performance page, before its rows: a step just picked is written out; a step that no longer holds
 // (a row was changed by hand, here or in the launcher) becomes Custom.
@@ -1537,6 +1544,8 @@ void draw_row(const gt5_setting_def* d, const PadEdges& pad)
         int now = -1;
         // Resolution with nothing chosen is the game's own 1080p picture: shown as 1080p.
         const char* cur_shown = (!strcmp(d->key, "LD_RES_TARGET") && !cur[0]) ? "1080" : cur;
+        if (!strcmp(d->key, "PS3_DETAIL_DIST") && !strcmp(cur, "100")) cur_shown = "";   // the game's own, as unset
+        if (!strcmp(d->key, "LD_REFLECTIONS") && !_stricmp(cur, "auto")) cur_shown = "";    // Automatic, as unset
         // [radar] X and Y both set place the radar whatever the position says: shown as the own place.
         const bool radar_pos = !strcmp(d->key, "GT5_HUD_RADAR_POS");
         if (radar_pos && radar_xy_set()) cur_shown = "custom";
@@ -1628,22 +1637,26 @@ void draw_row(const gt5_setting_def* d, const PadEdges& pad)
 
 // ---- the readout ---------------------------------------------------------------------------------------
 
+// One frame rate everywhere: the pictures that reach the screen in a second, made ones among them.
+float screen_fps(const gt5_menu_stats& st)
+{
+    if (st.made_fps > 0.5f && st.shown_fps >= 0) return st.shown_fps;
+    return st.drawn_fps >= 0 ? st.drawn_fps : st.game_fps;
+}
+
 void stats_lines(const gt5_menu_stats& st, bool compact)
 {
     char line[256];
     size_t n = 0;
     line[0] = 0;
     #define ADD(...) do { n += (size_t)snprintf(line + n, sizeof line - n, "%s", n ? "    " : ""); n += (size_t)snprintf(line + n, sizeof line - n, __VA_ARGS__); if (n >= sizeof line) n = sizeof line - 1; } while (0)
-    if (st.game_fps >= 0) ADD(T("Game %.0f fps", "游戏 %.0f 帧"), st.game_fps);
-    if (st.shown_fps >= 0) ADD(T("Shown %.0f", "显示 %.0f"), st.shown_fps);
-    if (st.drawn_fps >= 0 && !compact) ADD(T("Drawn %.0f", "绘制 %.0f"), st.drawn_fps);
-    if (st.made_fps >= 0 && (st.made_fps > 0.5f || !compact)) ADD(T("Made %.0f", "生成 %.0f"), st.made_fps);
+    if (screen_fps(st) >= 0) ADD(T("%.0f fps", "%.0f 帧"), screen_fps(st));
     if (n) ImGui::TextUnformatted(line);
+    if (compact) return;                                 // over the game: the frame rate, nothing else
     n = 0; line[0] = 0;
     if (st.cpu_cores >= 0) ADD(T("CPU %.1f cores", "CPU %.1f 核"), st.cpu_cores);
     if (st.gpu_ms >= 0) ADD(T("GPU %.1f ms", "GPU %.1f 毫秒"), st.gpu_ms);
     if (n) ImGui::TextUnformatted(line);
-    if (compact) return;
     n = 0; line[0] = 0;
     if (st.frame_w > 0 && st.frame_h > 0) ADD(T("Frame %d x %d", "画面 %d x %d"), st.frame_w, st.frame_h);
     if (st.display_hz > 0) ADD(T("Screen %d Hz", "屏幕 %d Hz"), st.display_hz);
@@ -1692,7 +1705,7 @@ void readout_block()
             ImGui::PushStyleColor(ImGuiCol_PlotLines, kLive);
             ImGui::PushStyleColor(ImGuiCol_FrameBg, kNav);
             ImGui::PushFont(nullptr, small_px());
-            ImGui::PlotLines("##fps", ui.fps_hist, ui.fps_n, 0, T("game fps", "游戏帧率"), 0.0f, top * 1.1f,
+            ImGui::PlotLines("##fps", ui.fps_hist, ui.fps_n, 0, T("fps", "帧率"), 0.0f, top * 1.1f,
                              ImVec2(plot_w, h > base_px() * 2.5f ? h : base_px() * 2.5f));
             ImGui::PopFont();
             ImGui::PopStyleColor(2);
@@ -1707,13 +1720,13 @@ void readout_block()
 void sample_fps()
 {
     gt5_menu_stats st;
-    if (!stats_get(&st) || st.game_fps < 0) return;
+    if (!stats_get(&st) || screen_fps(st) < 0) return;
     const double t = now_s();
     if (t - ui.fps_t < 0.5) return;
     ui.fps_t = t;
     const int cap = (int)(sizeof ui.fps_hist / sizeof ui.fps_hist[0]);
     if (ui.fps_n == cap) { memmove(ui.fps_hist, ui.fps_hist + 1, (size_t)(cap - 1) * sizeof(float)); ui.fps_n--; }
-    ui.fps_hist[ui.fps_n++] = st.game_fps;
+    ui.fps_hist[ui.fps_n++] = screen_fps(st);
 }
 
 // ---- pages ---------------------------------------------------------------------------------------------
@@ -1756,7 +1769,7 @@ const char* const k_order[GT5_MENU_PAGES] = {
     "#picture GT5_RENDERER LD_RES_TARGET GT5_SPEED LD_PRESENT_SYNC GT5_LAUNCH_WINDOW PS3_WINDOW_SIZE PS3_ASPECT "
     "LD_HDR LD_HDR_PAPER LD_HDR_PEAK GT5_OSD "
     "#smooth LD_AA GT5_FSR_UP_VERSION LD_DLSS_SCALE LD_FRAMEGEN LD_FG_METHOD LD_FRAMEGEN_MULT - "
-    "LD_DLSS_PRESET LD_FILL #tex LD_TEX_DETAIL LD_TEX_FILTER",
+    "LD_DLSS_PRESET LD_FILL LD_RES_FILL #tex LD_TEX_DETAIL LD_TEX_FILTER",
     /* Performance */
     "GT5_DETAIL GT5_AUTO_DETAIL LD_SHADOWS PS3_RACE_CARS GT5_COOL - "
     "#shadows PS3_SHADOW_DIST PS3_SHADOW_REACH PS3_SHADOW_CASCADES PS3_TRACK_SHADOWS PS3_LIGHT_SHADOWS PS3_SHADOW_RATE "
@@ -1767,7 +1780,7 @@ const char* const k_order[GT5_MENU_PAGES] = {
     "#cpu GT5_MENU_FPS GT5_BACKGROUND GT5_BSPEC_LIGHT LD_SHADERS",
     /* Controls */
     "PAD_TRIGGERS PAD_RUMBLE_STRENGTH GT5_BUTTON_SYMBOLS PS3_KEYS PS3_WHEEL PS3_WHEEL_RANGE PS3_WHEEL_FFB PS3_WHEEL_BUTTONS - "
-    "GT5_MENU_KEY GT5_MENU_PAD PAD_RUMBLE_BOTH PAD_DS_TRIGGERS PAD_BACKGROUND PAD_CURSOR_CLIP GT5_CURSOR_HIDE "
+    "GT5_MENU_KEY GT5_MENU_PAD PAD_RUMBLE_BOTH PAD_DS_HAPTICS PAD_DS_TRIGGERS PAD_BACKGROUND PAD_CURSOR_CLIP GT5_CURSOR_HIDE "
     "PS3_WHEEL_FFB_INVERT PS3_WHEEL_MODEL PS3_WHEEL_PEDAL_DEADZONE PS3_MOUSE_STEER PS3_MOUSE_STEER_SENS PS3_MOUSE_STEER_CENTER "
     "PS3_PAD_STEER PS3_PAD_STEER_LOCK PS3_TILT_STEER PS3_TILT_STEER_ANGLE",
     /* Game */
@@ -2840,7 +2853,7 @@ void ui_build_car(bool inputs, bool delta)
 // Where the cars are comes from gt5_telemetry.cpp (gt5_radar_read: the race's car list, read with each update of
 // the player's driver), with which way each points: every car is drawn turned that way. Off unless switched on
 // (GT5_HUD_RADAR), not drawn with the HUD hidden. "near": only while a car is in range (and a moment after the last
-// one left, so it doesn't blink). Where on the picture: radar_centre. Three looks (GT5_HUD_RADAR_STYLE):
+// one left, so it doesn't blink). It fades in and out (moonphase's ask, 23 Dec), and so does a car at the edge. Where on the picture: radar_centre. Three looks (GT5_HUD_RADAR_STYLE):
 //   standard  the first one: the player's car in the middle pointing up, red; the others blue (amber while one is
 //             beside the player), with a light front end; rings at half the range and at the range.
 //   cross     after Le Mans Ultimate's (Desturno's pictures, Discord, 6 Dec): no background (v0.1.197, his ask: the
@@ -2907,16 +2920,22 @@ void ui_build_radar(const RadarLook& look)
     const float range_m = look.range_m;
     Gt5Radar rd;
     if (!gt5_radar_read(&rd, range_m)) return;
-    static double last_near;
+    static double last_near, last_t;
+    static float shown;                                            // 0 not there .. 1 there
     const double t = now_s();
     if (rd.count > 0) last_near = t;
-    if (look.near_only && rd.count == 0 && t - last_near > 1.5) return;
+    const float dt = (float)(t - last_t);
+    last_t = t;
+    if (dt > 0.5f) shown = 0.0f;                                   // it wasn't on the picture until now
+    const bool there = !look.near_only || rd.count > 0 || t - last_near <= 1.5;
+    shown = clampf(shown + fminf(dt, 0.1f) / (there ? 0.25f : -0.4f), 0.0f, 1.0f);
+    if (shown <= 0.0f) return;
     const ImGuiIO& io = ImGui::GetIO();
     const float W = io.DisplaySize.x, H = io.DisplaySize.y;
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
     const PortPlace pl = port_place("radar");                      // [hudlay] moved, sized, faded or left out
     if (pl.hidden) return;
-    PortFade fade(dl, pl.alpha);
+    PortFade fade(dl, pl.alpha * shown * shown * (3.0f - 2.0f * shown));
     float R;
     ImVec2 c;
     radar_placed(look, pl, W, H, &c, &R);
@@ -2928,23 +2947,23 @@ void ui_build_radar(const RadarLook& look)
         dl->AddCircle(c, R * 0.5f, IM_COL32(255, 255, 255, 45), 48, fmaxf(S(1.0f), 1.0f));
         dl->AddCircle(c, R, IM_COL32(255, 255, 255, 70), 64, fmaxf(S(1.5f), 1.0f));
         // ux,uy: along the car on the screen (its front), vx,vy: across it; the front 30 % lighter
-        auto car = [&](ImVec2 p, float ux, float uy, ImU32 body) {
+        auto car = [&](ImVec2 p, float ux, float uy, ImU32 body, ImU32 front) {
             const float vx = -uy, vy = ux;
             auto at = [&](float a, float b) { return ImVec2(p.x + ux * a + vx * b, p.y + uy * a + vy * b); };
             dl->AddQuadFilled(at(hl, -hw), at(hl, hw), at(-hl, hw), at(-hl, -hw), body);
-            dl->AddQuadFilled(at(hl, -hw), at(hl, hw), at(hl * 0.4f, hw), at(hl * 0.4f, -hw), IM_COL32(255, 255, 255, 110));
+            dl->AddQuadFilled(at(hl, -hw), at(hl, hw), at(hl * 0.4f, hw), at(hl * 0.4f, -hw), front);
         };
         dl->PushClipRect(ImVec2(c.x - R, c.y - R), ImVec2(c.x + R, c.y + R), true);
         for (int i = rd.count - 1; i >= 0; i--) {                  // the nearest drawn last, on top
             const Gt5RadarCar& o = rd.car[i];
             const bool beside = fabsf(o.ahead) < 4.6f && fabsf(o.right) < 3.5f;
             const float edge = o.dist / range_m;                   // fades over the outer fifth
-            const float a = edge > 0.8f ? 1.0f - (edge - 0.8f) * 3.0f : 1.0f;
+            const float a = clampf((1.0f - edge) * 5.0f, 0.0f, 1.0f);
             const ImVec4 col = beside ? kNext : kBlue;
             car(ImVec2(c.x + o.right * k, c.y - o.ahead * k), o.dir_right, -o.dir_ahead,
-                ImGui::GetColorU32(ImVec4(col.x, col.y, col.z, fmaxf(a, 0.4f))));
+                ImGui::GetColorU32(ImVec4(col.x, col.y, col.z, a)), IM_COL32(255, 255, 255, (int)(110.0f * a)));
         }
-        car(c, 0.0f, -1.0f, ImGui::GetColorU32(kAccent));          // the player's, pointing up
+        car(c, 0.0f, -1.0f, ImGui::GetColorU32(kAccent), IM_COL32(255, 255, 255, 110));          // the player's, pointing up
         dl->PopClipRect();
         return;
     }
@@ -2978,7 +2997,7 @@ void ui_build_radar(const RadarLook& look)
     for (int i = rd.count - 1; i >= 0; i--) {
         const Gt5RadarCar& o = rd.car[i];
         const float edge = o.dist / range_m;                       // fades over the outer fifth
-        const float a = fmaxf(edge > 0.8f ? 1.0f - (edge - 0.8f) * 3.0f : 1.0f, 0.4f);
+        const float a = clampf((1.0f - edge) * 5.0f, 0.0f, 1.0f);
         const ImVec2 p(c.x + o.right * k, c.y - o.ahead * k);
         radar_box(dl, p, o.dir_right, -o.dir_ahead, hl + ol, hw + ol, IM_COL32(10, 12, 16, (int)((cross ? 140.0f : 190.0f) * a)));
         radar_box(dl, p, o.dir_right, -o.dir_ahead, hl, hw, cross ? IM_COL32(200, 205, 214, (int)(225.0f * a)) : IM_COL32(245, 246, 248, (int)(255.0f * a)));

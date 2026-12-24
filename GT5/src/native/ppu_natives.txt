@@ -337,6 +337,23 @@
 00BCD4AC wrap:guest_memcpy elf:369:8fa802297cb02fbcb5f0f6774ba31a88b845becb
 00BCF5EC wrap:guest_memcpy elf:369:8fa802297cb02fbcb5f0f6774ba31a88b845becb
 
+# "Start this pool of drawing-command memory anew" (src/gt5_poolmarks.cpp, on unless GT5_POOL_MARKS=0): the game's drawing
+# thread, once a picture; r3 the memory, r4 its size. gt5_pre_pool_start takes the reservation marks off its lines. The
+# whole function. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+00CE8818 wrap:pool_start elf:19:693b25f1207afc8f65231ea48879576f3aa4f6ae
+00DDD188 wrap:pool_start elf:19:348cce10086ff714d411ec9a9eec2ada3fce966b
+00BAF7C4 wrap:pool_start elf:25:e30b615d83787e0166c26afad94286fbc9351370
+00BB1904 wrap:pool_start elf:25:e30b615d83787e0166c26afad94286fbc9351370
+
+# "Move the water on the windows" (src/gt5_dryglass.cpp, on unless GT5_DRY_GLASS=0): once a picture for the player's car; r3 ->
+# the windows' object, f1 the time passed. gt5_pre_window_water lets it run ten times a second while the windows are dry. The
+# whole function. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+00436DCC wrap:window_water elf:134:38a3c18135e19a2424d6caaf587d6d40803d343a
+00436DD0 wrap:window_water elf:134:9ff8399f45709e581751d35005aab2184d3eceec
+004BA2F4 wrap:window_water elf:134:f9ade95588ec288d53348a3e58cb73709f0148ff
+003D2FB4 wrap:window_water elf:125:17e9c0cb6836da24470baef80c9064dbbe704356
+003D39E4 wrap:window_water elf:125:cd1d162ff4ec6fdd531ee25819553a38d401593e
+
 # A method of an object that is only half there (src/gt5_purecall.cpp, on unless GT5_PURE_CALL=0): the C++ library's "pure
 # virtual method called", which ends the game. gt5_pre_pure_call notes it in the log and goes on. The first 5 words, one
 # relative call among them. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
@@ -344,3 +361,23 @@
 00E14C38 wrap:pure_call elf:5:ad9f9011e14b313590d24dfc7467856b10f5da03
 00BE7238 wrap:pure_call elf:5:f11a27a7420d7b219b8efaa54b5d67f36f2ed456
 00BE9378 wrap:pure_call elf:5:1c40fc767c86020ef1e6c3dff18794678906e63c
+
+# "The course to show, asked once a picture" (src/gt5_courseroom.cpp): r3 the renderer of a track, r5 the course, 0 = none.
+# gt5_pre_course_update makes it none as long as the pictures under way still hold the track before, so that a new one is not begun
+# beside it. Europe and Asia 1.00; the later releases do that themselves:
+0046FFF8 wrap:course_update elf:100:6ed754500e9b3d0cb0e2d97ff3c29925ffb8e99a
+0046FFFC wrap:course_update elf:100:2722185efc6f988817564b8ca622e8367aeae517
+
+# "Put a track together from its files" and "its pieces' memory" (src/gt5_courseroom.cpp), the net under it: the first on the
+# thread that read the files, r3 -> the track's object (1.00: -> a pointer to it); gt5_pre_course_build waits until the track before
+# has left the memory. The second r3 its account, r5 the memory, r6 its size: gt5_pre_course_pieces makes a size of nothing where
+# there is no memory. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+0046AD88 wrap:course_build elf:1511:7fb2c7a24fd85bf3c5a183f4957cde2bc70dc045
+0046AD8C wrap:course_build elf:1511:f08a9b887aa1dab3c046ebb472d6e4e26fe06a04
+004FA810 wrap:course_build elf:1072:84d739161a729f2b41b103a568df7c8fd4287d02
+00D83D38 wrap:course_build elf:912:8fcebef0d893af8bc5a359a92d19c41582db4302
+00D85E50 wrap:course_build elf:912:def86c49363b5ca807a62c18ba34dafe3dd6c68e
+0093CFF4 wrap:course_pieces elf:10:a5917d74869395b0632db40d5c93e326a31b9c9a
+00AAE478 wrap:course_pieces elf:10:65cdd3afb29d8c9311cefdea6e5b913d0d9f133e
+008BD134 wrap:course_pieces elf:10:c53e3bfb825a0264e9ba97b9c62afb1091f288ca
+008BF278 wrap:course_pieces elf:10:c53e3bfb825a0264e9ba97b9c62afb1091f288ca

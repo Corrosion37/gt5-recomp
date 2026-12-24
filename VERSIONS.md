@@ -6,6 +6,7 @@ the launcher's Updates page shows the newest one's notes.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.0.3](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.0.3) | 24 Dec 2026 | frame rate of your screen, freeze with many cars fixed, replays play to the end |
 | [v1.0.2](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.0.2) | 23 Dec 2026 | v1.0.2: no more freezes from sleeping cores, the screen before a race at 60 |
 | [v1.0.1](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.0.1) | 23 Dec 2026 | Menus and the screen before a race run at 60 fps |
 | [v1.0.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.0.0) | 22 Dec 2026 | Races run faster, the Steam Deck near 60, one order in all menus |

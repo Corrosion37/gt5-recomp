@@ -370,16 +370,12 @@ extern "C" void gt5_menu_overlay_composite(ID3D12GraphicsCommandList* list, D3D1
     ReleaseSRWLockShared(&s.overlay_lock);
 }
 
-extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
+// [rec] The recording's start and stop are taken up where its pictures are taken, before anything is recorded: the start makes
+// the folder, the stop leaves the last pictures to the recorder's thread. Returns whether one runs now.
+static bool rec_now()
 {
-    const bool menu = s.overlay_visible && s.overlay && s.pso;
-    const bool look = s.look_on != 0;
-    bool shot = s.inited && !s.no_overlay && core_shot_wanted();
-    if (shot && gt5shot::busy()) { core_shot_taken(); shot = false; }   // the last one is still being written
-    // [rec] The recording's start and stop are taken up here, before anything is recorded: the start makes
-    // the folder, the stop waits for the last pictures (the thread of its own writes them).
-    bool rec = s.inited && !s.no_overlay && (core_rec_wanted() || gt5rec::running());
-    if (rec && core_rec_wanted()) {
+    if (!s.inited || s.no_overlay || !(core_rec_wanted() || gt5rec::running())) return false;
+    if (core_rec_wanted()) {
         core_rec_taken();
         if (!gt5rec::running()) {
             wchar_t root[520];
@@ -388,18 +384,69 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
             if (gt5rec::start(root, fps)) {
                 core_rec_set_on(true);
                 core_rec_started(gt5rec::folder(), fps, gt5rec::stats().video);
+            } else if (gt5rec::saving()) {
+                gt5_menu_notice(GT5_NOTICE_HUD, "The last video is still being saved", "上一段视频仍在保存", 4000);
             } else {
                 core_rec_failed_folder();
             }
-            rec = s.inited && !s.no_overlay && gt5rec::running();
         } else {
             gt5rec::stop();
             const gt5rec::Stats st = gt5rec::stats();
             core_rec_set_on(false);
             core_rec_stopped(gt5rec::folder(), st.frames, st.dropped, st.failed, st.seconds, st.video);
-            rec = false;
         }
     }
+    static bool full;                      // said once each time it fills up
+    if (gt5rec::disk_full() != full) {
+        full = !full;
+        if (full) gt5_menu_notice(GT5_NOTICE_HUD, "Disk almost full: recording paused", "磁盘将满：录像已暂停", 8000);
+    }
+    return gt5rec::running();
+}
+
+static bool s_cap_shot, s_cap_rec;     // what gt5_menu_capture recorded, for gt5_menu_capture_sent
+
+extern "C" int gt5_menu_capture(ID3D12GraphicsCommandList* list, ID3D12Resource* src, unsigned w, unsigned h)
+{
+    s_cap_shot = s_cap_rec = false;
+    if (!s.inited || s.no_overlay || !list || !src) return 0;
+    if (core_shot_wanted()) {
+        core_shot_taken();
+        if (!gt5shot::busy()) {        // (the last one is still being written)
+            s_cap_shot = gt5shot::record(s.dev, list, src, D3D12_RESOURCE_STATE_RENDER_TARGET, w, h);
+            if (!s_cap_shot) core_shot_done(nullptr);
+        }
+    }
+    s_cap_rec = rec_now() && gt5rec::record(s.dev, list, src, D3D12_RESOURCE_STATE_RENDER_TARGET, w, h);
+    return s_cap_shot || s_cap_rec;
+}
+
+extern "C" void gt5_menu_capture_sent(ID3D12Fence* fence, UINT64 value)
+{
+    if (s_cap_shot) {
+        if (fence) {
+            wchar_t folder[520];
+            core_shot_folder(folder, 520);
+            gt5shot::submitted(fence, value, folder, core_shot_done);
+        } else {
+            gt5shot::cancel();
+            core_shot_done(nullptr);
+        }
+    }
+    if (s_cap_rec) {
+        if (fence) gt5rec::submitted(fence, value);
+        else gt5rec::cancel();
+    }
+    s_cap_shot = s_cap_rec = false;
+}
+
+extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
+{
+    const bool menu = s.overlay_visible && s.overlay && s.pso;
+    const bool look = s.look_on != 0;
+    bool shot = s.inited && !s.no_overlay && core_shot_wanted();
+    if (shot && gt5shot::busy()) { core_shot_taken(); shot = false; }   // the last one is still being written
+    const bool rec = rec_now();
     // [photo] Photo Mode: this picture is added to the photo, and the photo so far is shown in its place.
     const bool photo = s.photo_ok && back_buffer && photo_wanted();
     if (s.photo_ok && !photo) gt5photogpu::idle();

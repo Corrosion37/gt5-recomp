@@ -49,10 +49,11 @@ OVERRIDES = {
     # The launcher's own language: on Linux, this program's.
     "GT5_LAUNCHER_LANG": ("yes", ""),
     "GT5_RENDERER": ("no", "vulkan"),
-    # src/gt5_autoquality.cpp names it too, but only the DirectX 12 renderer draws the reflections larger.
-    "LD_REFLECTIONS": ("no", "dx12"),
     # [curhide] #185: the pointer is hidden by the Windows window's WM_SETCURSOR (menu/gt5_menu.cpp); the SDL window has none.
     "GT5_CURSOR_HIDE": ("no", "windows"),
+    # cellPad.c reads a DualSense itself on Windows only; SDL2's controller has neither its triggers nor its haptics here.
+    "PAD_DS_TRIGGERS": ("no", "windows"),
+    "PAD_DS_HAPTICS": ("no", "windows"),
     # gt5_telemetry.cpp gathers these, the F1 overlay (menu/gt5_menu.cpp, gt5_hud_edit_ui.h) draws them, and Linux has
     # no overlay yet (as GT5_HUD_RADAR in renderer_parity.LINUX_FACTS)
     **{k: ("no", "overlay") for k in ("GT5_HUD_SECTORS", "GT5_HUD_FUEL", "GT5_HUD_RADAR_STYLE", "GT5_HUD_RADAR_RANGE",
@@ -446,6 +447,9 @@ def build(rt=None):
                 item["choices_from"] = ch
                 ch = []
             item["choices"] = ch if ch is not None else literal_choices(row)
+            if key == "LD_RES_TARGET":      # not set is the video mode's own: 1080 on Windows, 720 here (play.sh)
+                for c in item["choices"]:
+                    c["value"] = c["value"] or "1080"
         elif item["kind"] == "tick":
             item["on"] = row.get("on_value") or "1"
         elif item["kind"] == "number":

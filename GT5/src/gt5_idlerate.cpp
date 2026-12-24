@@ -23,14 +23,16 @@
 // switch (rsx_frame_rate_has_switch) can't make menus 30 (one log line); the background still gets watch mode, which
 // then draws every other frame.
 //
-// Windows only, like Watching B-Spec: ship.ps1's $notOnLinux and GT5/linux/CMakeLists.txt's GT5_WINDOWS_ONLY. The
-// runtime side is rsx_rate_request (libs\video\rsx_frame_rate.c; watch mode in rsx_live_draw.c / rsx_draw_engine.c).
+// The runtime side is rsx_rate_request (libs\video\rsx_frame_rate.c; watch mode in rsx_live_draw.c /
+// rsx_draw_engine.c).
 #include <stdio.h>
 
 #include <atomic>
 #include <chrono>
 #include <thread>
 
+#if defined(_WIN32) && !defined(GT5_FOCUS_SDL)   // GT5_FOCUS_SDL: the test's way to Linux' side on Windows
+#define FOCUS_WIN32 1
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -38,6 +40,9 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>   // GetForegroundWindow, GetWindowThreadProcessId
+#else
+#include <SDL2/SDL.h>  // SDL_GetKeyboardFocus
+#endif
 
 #include "gt5_idlerate.h"
 
@@ -99,11 +104,16 @@ bool anything_wanted()
 // 1 a window of this process is in front, 0 another one is, -1 can't tell (between two windows taking the focus).
 int window_in_front()
 {
+#ifndef FOCUS_WIN32
+    // One read of what the window's own thread keeps up to date from the system's events.
+    return !SDL_WasInit(SDL_INIT_VIDEO) ? -1 : SDL_GetKeyboardFocus() ? 1 : 0;
+#else
     HWND fg = GetForegroundWindow();
     if (!fg) return -1;
     DWORD pid = 0;
     GetWindowThreadProcessId(fg, &pid);
     return pid == GetCurrentProcessId() ? 1 : 0;
+#endif
 }
 
 void set_idle(bool on, long long t, const char* why)

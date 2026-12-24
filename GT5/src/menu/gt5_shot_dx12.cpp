@@ -156,13 +156,16 @@ void run(ID3D12Resource* buf, D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp, UINT64 tota
 
 bool busy() { return s.busy.load(); }
 
-bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_RESOURCE_STATES state)
+bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_RESOURCE_STATES state,
+            unsigned part_w, unsigned part_h)
 {
     if (!dev || !l || !back_buffer || s.busy.load()) return false;
-    const D3D12_RESOURCE_DESC bb = back_buffer->GetDesc();
+    D3D12_RESOURCE_DESC bb = back_buffer->GetDesc();
+    if (part_w && part_w < bb.Width) bb.Width = part_w;
+    if (part_h && part_h < bb.Height) bb.Height = part_h;
     bool bgra;
     switch (bb.Format) {
-    case DXGI_FORMAT_R8G8B8A8_UNORM: case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB: bgra = false; break;
+    case DXGI_FORMAT_R8G8B8A8_UNORM: case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB: case DXGI_FORMAT_R8G8B8A8_TYPELESS: bgra = false; break;
     case DXGI_FORMAT_B8G8R8A8_UNORM: case DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
     case DXGI_FORMAT_B8G8R8X8_UNORM: case DXGI_FORMAT_B8G8R8X8_UNORM_SRGB: bgra = true; break;
     default:
@@ -174,6 +177,7 @@ bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* bac
     UINT64 total = 0;
     dev->GetCopyableFootprints(&bb, 0, 1, 0, &fp, nullptr, nullptr, &total);
     if (!total || total > (UINT64)1 << 31) return false;
+    if (bb.Format == DXGI_FORMAT_R8G8B8A8_TYPELESS) fp.Footprint.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 
     if (s.worker.joinable()) s.worker.join();   // the last picture's thread has finished (busy was false)
     D3D12_HEAP_PROPERTIES hp = {};
@@ -203,7 +207,8 @@ bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* bac
     src.pResource = back_buffer;
     src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     src.SubresourceIndex = 0;
-    l->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+    const D3D12_BOX box = { 0, 0, 0, (UINT)bb.Width, bb.Height, 1 };
+    l->CopyTextureRegion(&dst, 0, 0, 0, &src, &box);
     trans(l, back_buffer, D3D12_RESOURCE_STATE_COPY_SOURCE, state);
 
     s.busy.store(true);

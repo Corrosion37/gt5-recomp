@@ -155,6 +155,25 @@ side, such as the Xbox 360 Wireless Speed Wheel, the right side therefore stays 
 both sides* on the launcher's Controls page (or `PAD_RUMBLE_BOTH=1`) and the right motor vibrates as strongly as the
 left one. Most controllers have a smaller motor on the right, which feels more like a buzz. Off by default.
 
+<a id="dualsense-haptics"></a>
+
+## DualSense haptics
+
+Off by default, Windows only, a DualSense over Bluetooth only. GT5 asks a controller for one vibration level, which a
+DualSense turns into a steady buzz. With *DualSense haptics (Bluetooth)* on the launcher's Controls page (or
+`PAD_DS_HAPTICS=1`) the controller plays what the car does instead:
+
+- **Each wheel has its own voice.** The left wheels are felt on the left, the right ones on the right. The front
+  wheels are a high buzz, the rear ones a low rumble.
+- **Kerbs and bumps** come from that wheel's spring, first at the front, then at the rear.
+- **Grip:** a tyre starts to shudder just before it lets go, and harder the further it slides. High: the front pushes
+  wide. Low: the rear comes round. A locked wheel beats, a spinning one rises in pitch.
+- **Grass, sand and kerbs** are rough under the wheels that are on them.
+- **Gear changes** are a knock, **hits** a thud on the side they come from.
+
+A car that rolls quietly is silent. *Vibration strength* makes it weaker or stronger. It is still in menus, while the
+race is paused, in replays and while the autopilot drives. Over USB the controller vibrates as before.
+
 <a id="dualsense-triggers"></a>
 
 ## DualSense trigger resistance

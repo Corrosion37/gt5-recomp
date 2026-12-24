@@ -37,7 +37,8 @@ static double used(unsigned long tid, double real)           // a busy PC must n
     return tid == g_gcm_drain_tid ? 10.0 : 65.0;
 }
 static double s_look[64];
-static int look(double* busy, int* parked) { for (int i = 0; i < 64; i++) busy[i] = s_look[i]; *parked = 8; return 64; }
+static int s_parked;
+static int look(double* busy, int* parked) { for (int i = 0; i < 64; i++) busy[i] = s_look[i]; *parked = s_parked; return 64; }
 static uint64_t mask_of(unsigned long tid)
 {
     HANDLE h = OpenThread(THREAD_SET_INFORMATION | THREAD_QUERY_INFORMATION, FALSE, tid);
@@ -71,6 +72,15 @@ int main()
     CHECK(rule(32, 1, 99, 0, 0, 8, 250, 60, 45) == 0);       // another program fills one, the game runs on the others
     CHECK(rule(32, 2, 99, 0, 0, 8, 320, 60, 45) == 0);
     CHECK(rule(12, 1, 99, 0, 0, 2, 90, 40, 45) == 0);        // little to do beside a slow graphics card
+
+    // What Windows says: the first 12 s of a race on that PC, the awake ones not quite full
+    CHECK(gt5_squeeze_asleep(6, 10, 360, 55, 27.6) == 4 && gt5_squeeze_asleep(8, 10, 150, 55, 25) == 2 && gt5_squeeze_asleep(10, 10, 130, 40, 25) == 1);
+    CHECK(gt5_squeeze_asleep(4, 12, 460, 60, 45) == 8 && gt5_squeeze_asleep(2, 6, 230, 60, 45) == 4);
+    // Not these: full speed; none or few asleep; little to do for those awake; one thread at its limit; a load without pictures
+    CHECK(!gt5_squeeze_asleep(6, 10, 360, 55, 59) && !gt5_squeeze_asleep(0, 10, 360, 55, 27) && !gt5_squeeze_asleep(3, 12, 500, 55, 27));
+    CHECK(!gt5_squeeze_asleep(6, 10, 100, 55, 27) && !gt5_squeeze_asleep(16, 32, 300, 60, 40) && !gt5_squeeze_asleep(1, 4, 200, 60, 40));
+    CHECK(!gt5_squeeze_asleep(6, 10, 360, 95, 27) && !gt5_squeeze_asleep(6, 10, 360, 55, 0));
+    CHECK(gt5_squeeze_helped(27.6, 47.5) && gt5_squeeze_helped(47.5, 59.9) && !gt5_squeeze_helped(29.0, 29.8) && !gt5_squeeze_helped(40, 38));
 
     gt5_squeeze_state s = {0, 0, 0, 0, 0};
     int on = 0, first = 0, second = 0, i = 0;
@@ -135,6 +145,7 @@ int main()
     int full = 0;
     for (i = 0; i < 64; i++) s_look[i] = (all >> i & 1) && full < 2 ? full++, 99.0 : 1.0;
     gt5_squeeze_test_look = look;
+    s_parked = 8;
     gt5_squeeze_test_used = used;
     gt5_owncore_thread list[4] = {{tid[0], "rsx walker", 10.0, false}, {tid[1], "spu jobs", 60.0, false}, {tid[2], "spu jobs", 65.0, true}, {tid[3], "ppu other", 60.0, false}};
     gt5_squeeze_threads(list, 4);
@@ -154,10 +165,37 @@ int main()
            (unsigned long long)a, (unsigned long long)b, (unsigned long long)mask_of(tid[0]), (unsigned long long)mask_of(tid[3]));
     CHECK(gt5_squeeze_active() && gt5_squeeze_holds(tid[1]) && gt5_squeeze_holds(tid[2]) && !gt5_squeeze_holds(tid[3]));
     CHECK(a != all && b != all && !(a & b) && mask_of(tid[0]) == all && mask_of(tid[3]) == all);
+    CHECK(gt5_squeeze_uses(a) && gt5_squeeze_uses(b) && !gt5_squeeze_uses(all & ~(a | b)));      // the core trial keeps away from these
     for (i = 0; i < 26; i++) pass(60, 50);
     CHECK(gt5_squeeze_active());
     pass(60, 50);
-    CHECK(!gt5_squeeze_active() && mask_of(tid[1]) == all && mask_of(tid[2]) == all);
+    CHECK(!gt5_squeeze_active() && mask_of(tid[1]) == all && mask_of(tid[2]) == all && !gt5_squeeze_uses(all));
+    // The second reason: none is full, but all except two are asleep. It helps, so it stays, 5 minutes as it is the second time.
+    int np = 0, two = 0;
+    for (i = 0; i < 64; i++) { np += (int)(all >> i & 1); s_look[i] = (all >> i & 1) && two < 2 ? two++, 40.0 : 1.0; }
+    s_parked = np - 2;
+    pass(20, 200);
+    CHECK(!gt5_squeeze_active());
+    pass(20, 200);
+    CHECK(gt5_squeeze_active() && gt5_squeeze_holds(tid[1]) && mask_of(tid[1]) != all && mask_of(tid[3]) == all);
+    s_parked = 0;
+    for (i = 0; i < 4; i++) pass(60, 50);
+    for (i = 0; i < 295; i++) pass(100, 20);
+    CHECK(gt5_squeeze_active());
+    pass(60, 50);
+    CHECK(!gt5_squeeze_active() && mask_of(tid[1]) == all);
+    // The third time it doesn't help: let go after 3 s, and it rests for a minute.
+    s_parked = np - 2;
+    pass(20, 200); pass(20, 200);
+    CHECK(gt5_squeeze_holds(tid[1]) && mask_of(tid[1]) != all);
+    pass(20, 200); pass(20, 200);
+    CHECK(gt5_squeeze_holds(tid[1]));
+    pass(20, 200);
+    CHECK(!gt5_squeeze_holds(tid[1]) && mask_of(tid[1]) == all);
+    for (i = 0; i < 10; i++) pass(20, 100);
+    CHECK(!gt5_squeeze_holds(tid[1]) && mask_of(tid[1]) == all);
+    for (i = 0; i < 52; i++) pass(20, 50);
+    CHECK(gt5_squeeze_holds(tid[1]));
     printf("  really used: %.0f %% of a core by a busy thread, %.0f %% by the sleeping one\n", s_real[0], s_real[1]);
     CHECK(s_real[0] > 20.0 && s_real[0] < 110.0 && s_real[1] < 15.0);
     stop = true;

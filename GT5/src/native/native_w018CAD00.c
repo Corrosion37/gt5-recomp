@@ -24,6 +24,8 @@
  * (byte0). Screen x = scale x * X/|W| + offset x - scissor x + ~0.48 (y alike). Behind the camera the
  * rules are not fully known (mode 2's model is approximate there); mode 1 never decides such a batch.
  *
+ * That last test is right for the PS3's own picture only: GT5_CULL_SMALL (below, "triangles too small for the PS3").
+ *
  * GT5_CULL (read once):
  *   0  (default) the PS3's cull: the lifted code, untouched.
  *   1  the graphics card culls. Per batch, from the bounding box of its vertices put through V*B:
@@ -234,6 +236,25 @@ typedef struct {
     uint32_t pattern;                                /* view byte 0 */
 } nc_call;
 
+/* the view block (c->view) and the batch matrix (c->bmat, 0: none) of c; 0: a number in them is not finite */
+static int nc_view_load(const uint8_t* ls, nc_call* c)
+{
+    c->pattern = ls[c->view];
+    c->flip = (int8_t)ls[c->view + 1] > 0;
+    float V[16], B[16];
+    for (int i = 0; i < 16; i++) V[i] = nc_f(ls, c->view + 0x10u + 4u * (uint32_t)i);
+    if (c->bmat) for (int i = 0; i < 16; i++) B[i] = nc_f(ls, c->bmat + 4u * (uint32_t)i);
+    else { memset(B, 0, sizeof B); B[0] = B[5] = B[10] = B[15] = 1.0f; }
+    for (int r = 0; r < 4; r++) for (int k = 0; k < 4; k++) {
+        double s = 0; for (int j = 0; j < 4; j++) s += (double)V[r * 4 + j] * (double)B[j * 4 + k];
+        c->M[r * 4 + k] = (float)s;
+    }
+    for (int i = 0; i < 4; i++) c->vp[i] = nc_f(ls, c->view + 0x50u + 4u * (uint32_t)i);
+    for (int i = 0; i < 4; i++) c->sc[i] = (float)nc_be16(ls, c->view + 8u + 2u * (uint32_t)i);
+    for (int i = 0; i < 16; i++) if (!isfinite(c->M[i])) return 0;
+    for (int i = 0; i < 4; i++) if (!isfinite(c->vp[i])) return 0;
+    return 1;
+}
 /* 0 = not a call this file handles (left to the lifted cull) */
 static int nc_parse(const spu_context* ctx, nc_call* c)
 {
@@ -250,22 +271,8 @@ static int nc_parse(const spu_context* ctx, nc_call* c)
     /* the buffers as the SPU walks them (rounded up to its passes) inside local store, no wrap */
     if (c->list + ((c->ntri * 8u + 31u) & ~31u) > SPU_LS_SIZE || c->pos + ((c->nvert + 3u) & ~3u) * 16u > SPU_LS_SIZE) return 0;
     if (c->map && c->map + ((c->nvert + 15u) & ~15u) * 2u > SPU_LS_SIZE) return 0;
-    c->pattern = ls[c->view];
-    c->flip = (int8_t)ls[c->view + 1] > 0;
     c->two_sided = c->l7 && (int8_t)ls[c->l7] > 0;
-    float V[16], B[16];
-    for (int i = 0; i < 16; i++) V[i] = nc_f(ls, c->view + 0x10u + 4u * (uint32_t)i);
-    if (c->bmat) for (int i = 0; i < 16; i++) B[i] = nc_f(ls, c->bmat + 4u * (uint32_t)i);
-    else { memset(B, 0, sizeof B); B[0] = B[5] = B[10] = B[15] = 1.0f; }
-    for (int r = 0; r < 4; r++) for (int k = 0; k < 4; k++) {
-        double s = 0; for (int j = 0; j < 4; j++) s += (double)V[r * 4 + j] * (double)B[j * 4 + k];
-        c->M[r * 4 + k] = (float)s;
-    }
-    for (int i = 0; i < 4; i++) c->vp[i] = nc_f(ls, c->view + 0x50u + 4u * (uint32_t)i);
-    for (int i = 0; i < 4; i++) c->sc[i] = (float)nc_be16(ls, c->view + 8u + 2u * (uint32_t)i);
-    for (int i = 0; i < 16; i++) if (!isfinite(c->M[i])) return 0;
-    for (int i = 0; i < 4; i++) if (!isfinite(c->vp[i])) return 0;
-    return 1;
+    return nc_view_load(ls, c);
 }
 
 /* The facing rule as the renderer reads it (rsx_dispatch.c): bit 0 two-sided, bit 1 flip, bit 2 the
@@ -1599,8 +1606,10 @@ SPU_SV void NC_NATIVE(00008F40)(spu_context* ctx)
  * the lifted result stays): "[cull-x] compared N, MISMATCH M", the first mismatches named. */
 #ifdef NATIVE_HOOKED
 SPU_SV void gt5_w018CAD00_spu_func_0000AF88_orig_sv(spu_context* ctx);
+SPU_SV void gt5_w018CAD00_spu_func_0000B210_orig_sv(spu_context* ctx);
 #else
 SPU_SV void NC_LIFTED(0000AF88)(spu_context* ctx);
+SPU_SV void NC_LIFTED(0000B210)(spu_context* ctx);
 #endif
 SPU_SV void gt5_w018CAD00_spu_func_0000B4E0_sv(spu_context* ctx);
 void gt5_w018CAD00_spu_func_0000B4E0(spu_context* ctx);
@@ -1847,6 +1856,67 @@ static int nx_pack(spu_context* ctx, const uint8_t* keep, uint32_t ntri)
 /* the sample pattern of the batch the cull at 0xAB00 started (patterns 1 and 5 are not verified) */
 static SPU_THREAD_LOCAL const spu_context* t_nx_ctx;
 static SPU_THREAD_LOCAL uint32_t t_nx_pat;
+
+/* ---- triangles too small for the PS3 (GT5_CULL_SMALL) -----------------------------------------------------------
+ * 0xAB00 throws a triangle away when the box round it holds none of the PS3's sample positions. Nothing is lost by
+ * that on the PS3. Here the 3D picture has other samples: more of them at a higher render resolution, moved a little
+ * every picture under AMD FSR and DLSS, and in 1080p mode (pattern 3) in other places at the PS3's resolution too (the
+ * two samples of a pixel lie side by side at half its height; the job looks at a quarter and three quarters). So a
+ * triangle that is thrown away can hold samples of this picture, and where no other triangle covers them, what is
+ * behind shows: black dots and dashes along a car's gaps and rims, most of all on edges that run level or upright,
+ * whose long thin triangles fit between two rows. (56 captured batches of a race's 3D view: 147 such samples at 1440
+ * lines, 42 at the PS3's; keeping them all is a fifth more triangles in these; wip_v0102/deck1221/cs/small.py.)
+ *   1  (default) they are kept in every picture that is drawn at other samples than the PS3's: more than one sample a
+ *      pixel (patterns 1 to 7: the 3D views), or one and a width and height that are not both powers of two (a photo;
+ *      ld_rs_pick, rsx_live_draw.c: the render resolution leaves shadow maps, mirrors and reflections as they are);
+ *   2  in every picture;
+ *   0  the PS3's test.
+ * How: both triangle loops (0xAFC0 and, for patterns 1 and 5, 0xB240) add r5 = 1/32 to the box's far corner before they
+ * count the steps of 1/2 (1/8) pixel between its corners. With 2 there, there are always enough. r5 is in two more
+ * places, the test for "left of the picture" and "above it": those then keep what ends up to two pixels outside, which
+ * draws nothing. The other tests (facing, depth, no area, off the picture) are the PS3's; so is all of GT5_CULL=2. */
+#define NS_BIAS   0x3D000000u     /* 1/32: r5 as 0xAE18 sets it */
+#define NS_KEEP   0x40000000u     /* 2 */
+static int g_ns_on = -1;
+static SPU_THREAD_LOCAL int t_ns_view;    /* of the batch t_nx_ctx's cull works on: ns_view */
+static volatile long long g_ns_stat[3];   /* looked at: batches, triangles kept, of them small ones */
+static __attribute__((noinline)) int ns_init(void)
+{
+    const char* e = getenv("GT5_CULL_SMALL");
+    const int on = e && e[0] >= '0' && e[0] <= '2' && e[1] == 0 ? e[0] - '0' : 1;
+    if (__atomic_exchange_n(&g_ns_on, on, __ATOMIC_RELAXED) < 0 && on != 1) {
+        fprintf(stderr, "[cull-small] GT5_CULL_SMALL=%d (%s)\n", on, on ? "kept in every picture" : "the PS3's test"); fflush(stderr);
+    }
+    return on;
+}
+/* other samples than the PS3's? view: the batch's view block, its window at +8 (x0 x1 y0 y1) */
+static inline int ns_view(const uint8_t* ls, uint32_t view)
+{
+    const uint32_t w = nc_be16(ls, view + 10u) - nc_be16(ls, view + 8u), h = nc_be16(ls, view + 14u) - nc_be16(ls, view + 12u);
+    return ls[view] != 0 || (w & (w - 1u)) || (h & (h - 1u));
+}
+/* where a triangle loop starts: small triangles are kept in this batch */
+static inline void ns_enter(spu_context* ctx)
+{
+    int on = g_ns_on;
+    if (NC_UNLIKELY(on < 0)) on = ns_init();
+    if (!on || t_nx_ctx != ctx || (on == 1 && !t_ns_view) || nc_mode() == 2) return;
+    u128* const r5 = &ctx->gpr[5];
+    if (r5->_u32[0] != NS_BIAS || r5->_u32[1] != NS_BIAS || r5->_u32[2] != NS_BIAS || r5->_u32[3] != NS_BIAS) return;     /* other code */
+    for (int i = 0; i < 4; i++) r5->_u32[i] = NS_KEEP;
+}
+/* one batch in 256: how many the PS3 would have thrown away as small; a line now and then */
+static __attribute__((noinline)) void ns_count(long long kept, long long extra)
+{
+    static volatile long long next = 256;
+    const long long n = __atomic_add_fetch(&g_ns_stat[0], 1, __ATOMIC_RELAXED);
+    const long long k = __atomic_add_fetch(&g_ns_stat[1], kept, __ATOMIC_RELAXED), m = __atomic_add_fetch(&g_ns_stat[2], extra, __ATOMIC_RELAXED);
+    long long at = next;
+    if (n < at || !__atomic_compare_exchange_n(&next, &at, at * 8, 0, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) return;
+    fprintf(stderr, "[cull-small] small triangles are kept: %lld of the %lld triangles of %lld batches looked at would be left out on the PS3 (%.1f %%)\n",
+            m, k, n, k ? 100.0 * (double)m / (double)k : 0.0);
+    fflush(stderr);
+}
 static int g_nx_on = -1;
 static volatile long long g_nx_stat[4];   /* native, lifted, compared, mismatches */
 #ifdef NC_HARNESS
@@ -1880,6 +1950,14 @@ static int nx_try(spu_context* ctx)
 #endif
     const int kn = nx_decide(ls, ctx->gpr[3]._u32[0], ctx->gpr[8]._u32[0], ntri, nvert, &k, keep);
     if (kn < 0) return 0;
+    static SPU_THREAD_LOCAL unsigned looked;
+    if (NC_UNLIKELY(ctx->gpr[5]._u32[0] == NS_KEEP) && (looked++ & 255u) == 0) {
+        static SPU_THREAD_LOCAL uint8_t ps3[sizeof keep];
+        nx_consts q = k;
+        q.bias = 1.0f / 32.0f;
+        const int pk = nx_decide(ls, ctx->gpr[3]._u32[0], ctx->gpr[8]._u32[0], ntri, nvert, &q, ps3);
+        if (pk >= 0) ns_count(kn, kn - pk);
+    }
 #ifdef NC_HARNESS
     const unsigned long long nxt1 = __rdtsc();
     const int pk = nx_pack(ctx, keep, ntri);
@@ -2125,6 +2203,7 @@ static SPU_SV void nx_AF88(spu_context* ctx)
     if (g_nc_af88_probe) g_nc_af88_probe(ctx);
 #endif
     if (NC_LIKELY(t_nt.ctx == ctx)) nt_end(ctx);                     /* GT5_XFORM: the vertices are projected */
+    ns_enter(ctx);                                                   /* GT5_CULL_SMALL */
     int on = g_nx_on;
     if (NC_UNLIKELY(on < 0)) on = nx_init();
     if (NC_UNLIKELY(on == 2)) { nx_compare(ctx); SPU_RET(ctx); }
@@ -2142,6 +2221,12 @@ static SPU_SV void nx_AF88(spu_context* ctx)
 SPU_SV void NC_NATIVE(0000AF88)(spu_context* ctx)
 {
     __attribute__((musttail)) return nx_AF88(ctx);
+}
+/* the triangle loop of patterns 1 and 5: lifted, with GT5_CULL_SMALL's constant */
+SPU_SV void NC_NATIVE(0000B210)(spu_context* ctx)
+{
+    ns_enter(ctx);
+    __attribute__((musttail)) return NC_ORIG(0000B210)(ctx);
 }
 
 /* ---- the batch's vertex data in and out: 0x9080, 0x9200, 0x9400, 0x9410, 0x95C0 and 0xB9C0, 0xBC40, 0xBEC0, 0xC1C0,
@@ -3131,6 +3216,9 @@ static __attribute__((noinline)) void nl_compare(const uint8_t* ls, uint32_t p, 
 NV_INL void nl_set(spu_context* ctx, int r, __m128i v) { _mm_storeu_si128((__m128i*)&ctx->gpr[r], v); }
 NV_INL void nl_ls_put(uint8_t* ls, uint32_t a, __m128i v) { _mm_storeu_si128((__m128i*)(ls + a), nv_bsw(v)); }
 NV_INL __m128i nl_ls_get(const uint8_t* ls, uint32_t a) { return nv_bsw(_mm_loadu_si128((const __m128i*)(ls + a))); }
+#include "native_carkeep.h"                    /* GT5_CAR_KEEP: a job whose batch is kept writes only its draw */
+#include "native_carrec.h"                     /* GT5_CAR_REC: whole pictures of car jobs into a file */
+#define CK_HERE 1
 SPU_SV void NC_NATIVE(00005340)(spu_context* ctx)
 {
     int on = g_nl_on;
@@ -3141,6 +3229,19 @@ SPU_SV void NC_NATIVE(00005340)(spu_context* ctx)
         NC_UNLIKELY(ls[(nc_be32(ls, base + 0x1C0u) + 2u) & NC_LSM] == 0))
         __attribute__((musttail)) return NC_ORIG(00005340)(ctx);
     const gt5_dbi_image* const im = g_nl_im;
+    if (NC_UNLIKELY(g_cr_on != 0) && (g_cr_on > 0 || cr_init() > 0)) cr_note(ctx, base);
+    if (NC_UNLIKELY(g_ck_on != 0) && (g_ck_on > 0 || ck_init() > 0) && ck_enter(ctx, base)) {
+        /* the draw is out; what the job still owes is op 31: its input buffer is free, the next job's can come */
+        const u128 r0 = ctx->gpr[0];
+        const int32_t si = (int32_t)ctx->image_id;
+        ctx->gpr[0] = spu_link(0x5548);
+        ctx->pc = 0x74A0u;
+        ctx->host_depth++;
+        if (NC_LIKELY(im->mode == 1)) im->call_sv(ctx); else if (im->mode == 2) im->call_chk_sv(ctx); else spu_indirect_branch(ctx);
+        spu_drain_call(ctx, 0x5548); ctx->host_depth--; spu_img_restore(ctx, si);
+        ctx->gpr[0] = r0;
+        SPU_RET(ctx);
+    }
     uint32_t p = nc_be32(ls, base + 0x1C0u) + 2u;
     for (int r = 80; r < 95; r++) nl_ls_put(ls, sp - 16u * (uint32_t)(r - 79), nv_reg(ctx, r));
     nl_ls_put(ls, sp + 0x10u, nv_reg(ctx, 0));
@@ -3341,7 +3442,11 @@ static __attribute__((noinline)) void nc_f6_done(const spu_context* ctx)
 static SPU_SV void nc_0000AB00(spu_context* ctx)
 {
     t_nx_ctx = ctx; t_nx_pat = ctx->ls[ctx->gpr[5]._u32[0] & NC_LSM & ~15u];   /* for 0xAF88: the batch's sample pattern */
+    t_ns_view = ns_view(ctx->ls, ctx->gpr[5]._u32[0] & NC_LSM & ~15u);
     if (NC_UNLIKELY(t_f6.ctx == ctx)) nc_f6_done(ctx);
+#ifdef CK_HERE
+    if (NC_UNLIKELY(t_ck.ctx == ctx) && t_ck.state == CKJ_MAKE && ck_list(ctx, ctx->gpr[10]._u32[0], ctx->gpr[7]._u32[0], ctx->gpr[9]._u32[0])) SPU_RET(ctx);
+#endif
     const int m = nc_mode();
     if (NC_LIKELY(m == 0)) {
         if (NC_UNLIKELY(g_nc_ab)) t_pend.ctx = NULL;     /* an "off" period of PS3_AB_WHAT=cull: no batch waits */
@@ -3415,6 +3520,9 @@ SPU_SV void NC_NATIVE(0000AB00)(spu_context* ctx)
 SPU_SV void cad_f6c0(spu_context* ctx);                 /* native_cad00.c */
 static SPU_SV void nc_0000F6C0(spu_context* ctx)
 {
+#ifdef CK_HERE
+    if (NC_UNLIKELY(t_ck.ctx == ctx) && t_ck.state == CKJ_MAKE && ck_list(ctx, ctx->gpr[8]._u32[0], 0u, 0u)) SPU_RET(ctx);
+#endif
     if (NC_UNLIKELY(nc_mode() != 0)) {
         t_pend.ctx = NULL;
         NC_ADD(NC_F6C0_CALLS, 1);
@@ -3849,12 +3957,18 @@ static SPU_SV void dls_57D8(spu_context* ctx)
 }
 SPU_SV void NC_NATIVE(000057D8)(spu_context* ctx)
 {
+#ifdef CK_HERE
+    if (NC_UNLIKELY(t_ck.ctx == ctx) && t_ck.state == CKJ_LIST && ctx->gpr[82]._u32[0] == 1u && ctx->gpr[0]._u32[0] == 0x5C90u) ck_block(ctx);
+#endif
     if (NC_LIKELY(g_dl_on == 0)) { __attribute__((musttail)) return NC_ORIG(000057D8)(ctx); }
     __attribute__((musttail)) return dls_57D8(ctx);
 }
 
 static SPU_SV void nc_0001036C(spu_context* ctx)
 {
+#ifdef CK_HERE
+    if (NC_UNLIKELY(t_ck.ctx == ctx)) ck_writer(ctx);
+#endif
     if (NC_UNLIKELY(t_dls.ctx == ctx)) dls_writer(ctx);      /* GT5_DRAWLESS=3 / 4: keep or check op 42's block */
     if (NC_UNLIKELY(t_dlb.ctx == ctx)) dlb_writer(ctx);      /* GT5_DRAWLESS diagnostics: a followed batch's block */
     if (NC_UNLIKELY(dl_on())) { t_dl.ctx = ctx; t_dl.base = ctx->gpr[3]._u32[0] & NC_LSM & ~15u; t_dl.bid = t_bid; t_bid = 0; }
@@ -3895,6 +4009,9 @@ SPU_SV void NC_NATIVE(0001036C)(spu_context* ctx)
 
 static SPU_SV void nc_0001011C(spu_context* ctx)
 {
+#ifdef CK_HERE
+    if (NC_UNLIKELY(t_ck.ctx == ctx) && t_ck.state == CKJ_PUT) ck_emit(ctx);
+#endif
     if (NC_UNLIKELY(t_dl.ctx == ctx)) dl_put(ctx);            /* GT5_DRAWLESS */
     if (NC_LIKELY(t_pend.ctx != ctx) || NC_UNLIKELY(!t_pend.base)) { __attribute__((musttail)) return NC_ORIG(0001011C)(ctx); }
     {

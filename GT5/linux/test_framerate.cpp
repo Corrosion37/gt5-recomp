@@ -24,6 +24,8 @@ unsigned long long cellPad_now_ms(void) { static unsigned long long t = 5000; re
 void rsx_frame_rate_set_switch(int*) {}
 void rsx_frame_rate_set_beat(void (*fn)(void)) { s_beat = fn; }
 void gt5_highfps_beat(void) {}
+static int s_script_at, s_script_calls;                    // the script's setter is running, by gt5_framerate.cpp's word
+void gt5_highfps_interval(int before) { s_script_at = before; s_script_calls++; }
 uint32_t gt5_framerate_find_app(void);
 PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 }
@@ -36,6 +38,7 @@ static void tail(void*) { s_tail++; }
 static void native(ppu_context*)                           // what the game's native does: the script's number goes in
 {
     s_calls++;
+    if (!s_script_at) s_script_calls = -1000;              // it must see the game's own number (gt5_highfps_interval)
     const unsigned char v[4] = {0, 0, 0, (unsigned char)s_script};
     memcpy(vm_base + s_app_at + 0x1C, v, 4);
     g_trampoline_fn = tail;
@@ -166,6 +169,7 @@ int main(int argc, char** argv)
     s_race = 2;
     if (s_draws != 101) { printf("  WRONG: %d draw steps\n", s_draws); bad++; }
     if (s_calls != 102 || s_tail != 102 || g_trampoline_fn) { printf("  WRONG: %d calls, %d tails\n", s_calls, s_tail); bad++; }
+    if (s_script_calls != 204 || s_script_at) { printf("  WRONG: the frame pacer isn't told of the script (%d)\n", s_script_calls); bad++; }
     s_keep = 1; g_gt5_settings_gen = g_gt5_settings_gen + 1; s_beat();
     s_reg(&ctx); want("GT5_GAME_30FPS=1: the script's 30 stays", 2);
     put(app + 0x1C, 1); s_step(&ctx); want("GT5_GAME_30FPS=1: the race's 30 stays", 2);

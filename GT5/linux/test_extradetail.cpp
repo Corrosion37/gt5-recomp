@@ -2,7 +2,7 @@
 //   the rule (gt5_extradetail.h) on made-up PCs;
 //   gt5_carlod.cpp itself on real executables given as arguments: is everything found that the distance needs, and what
 //   do the level words hold for the track, the cars and the reflection pass while the distance is raised;
-//   the driver (gt5_extradetail.cpp) with a clock of the test's own.
+//   the driver (gt5_extradetail.cpp) with a clock of the test's own. What gt5_autoquality.cpp chooses is a stand-in here.
 // Build: clang++ -std=c++17 -I../src -I<runtime>/runtime/ppu test_extradetail.cpp ../src/gt5_extradetail.cpp
 // ../src/gt5_shadowreach.cpp test_function_table.o (test_function_table.c, as C); run: test_extradetail [EBOOT.elf...], one process for each file. Exit 0 = all right.
 #include "../src/gt5_carlod.cpp"
@@ -34,7 +34,12 @@ void ppu_register_function(uint64_t, void (*)(ppu_context*)) {}
 static std::map<std::string, double> s_set;
 volatile unsigned g_gt5_settings_gen = 1;
 double gt5_setting_float(const char* k, double d) { const auto i = s_set.find(k); return i == s_set.end() ? d : i->second; }
-int gt5_setting_is(const char* k, const char* v) { const auto i = s_set.find(k); return i == s_set.end() ? !*v : *v && i->second == atof(v); }
+int gt5_setting_is(const char* k, const char* v)      // 1 stands for "auto"
+{
+    const auto i = s_set.find(k);
+    if (!strcmp(v, "auto")) return i != s_set.end() && i->second == 1;
+    return i == s_set.end() ? !*v : *v && i->second == atof(v);
+}
 size_t gt5_setting_str(const char*, char* b, size_t n) { if (n) b[0] = 0; return 0; }
 void gt5_settings_on_change(const char*, void (*)(const char*, const char*, const char*, void*), void*) {}
 static std::vector<void (*)(void)> s_on;
@@ -58,9 +63,14 @@ int gt5_trees_step(int step) { s_trees = step; return 1; }
 void (*g_gt5_beat_also)(void);
 void (*g_gt5_busiest)(double);
 }
-static int s_raced, s_at_own;
-void gt5_autoquality_second(bool race, bool own, float, float) { s_raced += race; s_at_own += race && own; }
+static int s_raced;
+static float s_busy_seen, s_far_wanted = 1.0f;
+static float s_of60;
+void gt5_autoquality_second(bool race, float shown, float, float busy, float) { s_raced += race; s_busy_seen = busy; s_of60 = shown; }
 int gt5_autoquality_beat(void) { return 0; }
+float gt5_autoquality_distance(void) { return s_far_wanted; }
+void gt5_cmdpool_beat() {}
+float gt5_cmdpool_share() { return -1.0f; }
 
 static int s_bad;
 static void check(const char* what, bool ok, double got)
@@ -84,7 +94,7 @@ static int run(gt5_extradetail_rule& r, const Pc& pc, int seconds, int* lost, in
     *lost = 0;
     *top = 0;
     for (int i = 0; i < seconds; i++) {
-        const float f = r.factor(r.step), sh = shown_at(pc, f);
+        const float f = (1.0f + 0.33f * r.step), sh = shown_at(pc, f);
         if (sh < 1.0f && r.step > 0) ++*lost;
         r.tick({true, true, sh, std::min(1.0f, pc.card + pc.card_more * (f - 1.0f)), std::min(100.0f, pc.busy + pc.busy_more * (f - 1.0f))});
         *top = std::max(*top, r.step);
@@ -102,7 +112,7 @@ static void rule()
     { gt5_extradetail_rule r; const int s = run(r, {0.3f, 55, 0.05f, 40}, 600, &lost, &top); check("where a step fills the processor it stops before frames are lost", s == 1 && !lost, s); }
     { gt5_extradetail_rule r; const int s = run(r, {0.3f, 58, 0.05f, 200}, 600, &lost, &top); check("where the first step loses frames: one second of it, then never again in this race", s == 0 && lost == 1, lost); }
     { gt5_extradetail_rule r; r.lim = r.kSmoke; const int s = run(r, {0.68f, 33, 0.05f, 2}, 20, &lost, &top); check("smoke, the PC of #199 (card 68 %, busiest thread 33 %): all of it within 20 seconds", s == 3 && !lost, s); }
-    { gt5_extradetail_rule r; run(r, {0.68f, 33, 0.05f, 2}, 600, &lost, &top); check("the distance there: the game's", top == 0, top); }
+    { gt5_extradetail_rule r; run(r, {0.68f, 33, 0.05f, 2}, 600, &lost, &top); check("the trees there: the game's", top == 0, top); }
     { gt5_extradetail_rule r; r.lim = r.kSmoke; const int s = run(r, {0.78f, 33, 0.35f, 2}, 600, &lost, &top); check("smoke that fills the card stops before frames are lost", s == 1 && !lost, s); }
     { gt5_extradetail_rule r; r.lim = r.kSmoke; run(r, {0.85f, 33, 0.05f, 2}, 600, &lost, &top); check("smoke with a card nearly full: the game's", top == 0, top); }
     { gt5_extradetail_rule r; r.lim = r.kSmoke; int t; for (int k = 0; k < 3; k++) { run(r, {0.5f, 33, 0.02f, 2}, 200, &lost, &t); r.tick({true, true, 0.9f, 0.5f, 33}); }
@@ -122,6 +132,20 @@ static void rule()
     check("the next race may reach the top", r.step == 3, r.step);
     r.tick({true, false, 1.0f, 0.3f, 45});
     check("a setting of the player's: the game's detail", r.step == 0, r.step);
+    {   // The memory for drawing commands: a step is taken back before it is full, and none is taken when it is half full.
+        gt5_extradetail_rule p;
+        run(p, {0.25f, 40, 0.05f, 10}, 60, &lost, &t);
+        const int before = p.step;
+        p.tick({true, true, 1.0f, 0.3f, 45, 0.85f});
+        check("the commands' memory 85 % full: one step back at once", before == 3 && p.step == 2, p.step);
+        for (int i = 0; i < 100; i++) p.tick({true, true, 1.0f, 0.3f, 45, 0.7f});
+        check("70 %: stays", p.step == 2, p.step);
+        gt5_extradetail_rule q;
+        for (int i = 0; i < 100; i++) q.tick({true, true, 1.0f, 0.3f, 45, 0.6f});
+        check("60 %: no step up", q.step == 0, q.step);
+        for (int i = 0; i < 13; i++) q.tick({true, true, 1.0f, 0.3f, 45, 0.3f});
+        check("30 %: a step up", q.step == 1, q.step);
+    }
     gt5_extradetail_rule u;
     for (int i = 0; i < 100; i++) u.tick({true, true, 1.0f, -1.0f, 40});
     check("no time from the card: nothing raised", u.step == 0, u.step);
@@ -239,52 +263,48 @@ static int elf(const char* path)
             g_gt5_beat_also();
         }
     };
-    play(10, 1, 0.3f, 40);
-    check("ten seconds in: the game's distance, more smoke already", s_extra == 1.0f && s_smoke >= 1, s_extra);
-    play(60, 1, 0.3f, 40);
-    check("only the seconds at the game's own distance count for the sizes", s_raced > 60 && s_at_own >= 10 && s_at_own < 20, s_at_own);
-    check("a minute later: twice the distance, smoke at its last step", s_extra == 2.0f && s_smoke == 3, s_extra);
-    check("the trees in the mirrors with the distance's last step", s_trees == 3, (float)s_trees);
-    play(3, 0.8f, 0.3f, 40);
-    check("frames lost: the game's distance and smoke", s_extra == 1.0f && s_smoke == 0, s_extra);
+    play(300, 1, 0.3f, 40);
+    check("five minutes on a fast PC: the game's distance; the trees in the mirrors and the smoke at their last step",
+          s_extra == 1.0f && s_trees == 3 && s_smoke == 3, s_extra);
+    check("every second of it counted, with the busiest thread as a share", s_raced > 295 && s_raced <= 300 && near_to(s_busy_seen, 0.4f), s_raced);
+    s_far_wanted = 1.6f;                    // chosen while a track loaded
+    play(1 / 59.9, 1, 0.3f, 40);
+    check("a distance was chosen: all of it at once", s_extra == 1.6f, s_extra);
+    play(60, 0.8f, 0.9f, 95);
+    check("frames lost for a minute: the distance stays, the trees and the smoke go back", s_extra == 1.6f && s_trees == 0 && s_smoke <= 1, s_extra);
+    s_far_wanted = 1.0f;
     play(100, 1, 0.3f, 40);
-    check("later one step less than before", s_extra > 1.59f && s_extra < 1.61f, s_extra);
+    check("the next track: the game's again; trees and smoke a step less than before", s_extra == 1.0f && s_trees == 2 && s_smoke > 0, s_trees);
     s_view = 5000;
     play(3, 1, 0.3f, 40);
-    check("a menu: the game's distance", s_extra == 1.0f, s_extra);
+    check("a menu: trees and smoke at the game's", s_trees == 0 && s_smoke == 0, s_trees);
     s_view = 0;
     s_set["PS3_CAR_DETAIL"] = 50;
     g_gt5_settings_gen = g_gt5_settings_gen + 1;
     play(100, 1, 0.3f, 40);
-    check("Car detail set by the player: left alone, the smoke not", s_extra == 1.0f && s_smoke > 0, s_extra);
-    s_set.clear();
-    s_set["PS3_DETAIL_DIST"] = 100;
-    g_gt5_settings_gen = g_gt5_settings_gen + 1;
-    play(100, 1, 0.3f, 40);
-    check("Detail distance set to Original: never", s_extra == 1.0f, s_extra);
+    check("Car detail set by the player: no more trees, the smoke yes", s_trees == 0 && s_smoke > 0, s_trees);
     s_set.clear();
     g_gt5_settings_gen = g_gt5_settings_gen + 1;
     play(3, 0.5f, 0.3f, 40);
     play(300, 2, 0.45f, 40);
-    check("twice the pictures at 45 % of a frame each: the card is 90 % busy, nothing raised", s_extra == 1.0f && s_smoke == 0, s_extra);
+    check("twice the pictures at 45 % of a frame each: the card is 90 % busy, nothing raised", s_trees == 0 && s_smoke == 0, s_trees);
     // A frame rate of 120 was chosen.
     s_high = 119880;
     play(3, 0.5f, 0.1f, 40);
     play(300, 1.5f, 0.2f, 40);
-    check("120 chosen, 90 reached: nothing raised, though it is more than 60", s_extra == 1.0f, s_extra);
+    check("120 chosen, 90 reached: nothing raised, though it is more than 60", s_trees == 0, s_trees);
     play(900, 2, 0.2f, 40);
-    check("all 120 reached with time to spare: raised", s_extra > 1.2f, s_extra);
-    play(3, 1.8f, 0.2f, 40);
-    check("108 of 120: the game's distance at once", s_extra == 1.0f, s_extra);
+    check("all 120 reached with time to spare: raised", s_trees > 0, s_trees);
+    play(4, 1.8f, 0.2f, 40);
+    check("108 of 120: the game's", s_trees == 0, s_trees);
     s_high = -1;
     play(1200, 1, 0.2f, 40);
-    check("no limit chosen: 60 a second and more is all", s_extra > 1.2f, s_extra);
+    check("no limit chosen: 60 a second and more is all", s_trees > 0, s_trees);
     s_high = 0;
-    s_set["PS3_DETAIL_DIST"] = 100;
     s_set["GT5_SMOKE_FULL"] = 0;
     g_gt5_settings_gen = g_gt5_settings_gen + 1;
     play(100, 1, 0.3f, 40);
-    check("and the smoke set to the game's: nothing at all", s_extra == 1.0f && s_smoke == 0, s_smoke);
+    check("the smoke set to the game's: left alone", s_smoke == 0, s_smoke);
     return 0;
 }
 

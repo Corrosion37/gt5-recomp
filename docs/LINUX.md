@@ -81,9 +81,15 @@ or comes off. Going back to an older version, the Debug Cam add-on and the Sound
 so far. New on 16 Dec and not yet tried on a Linux PC: please report how it goes.
 
 **Not on Linux yet:** the launcher window (its settings are in the settings program above) and installer, the F1 menu and what it draws over the game (radar, inputs,
-lap delta), screenshots and recording, steering wheels, monitor choice, ultrawide. Movies and the on-screen
+lap delta), screenshots and recording, steering wheels, monitor choice. Movies and the on-screen
 keyboard are untried. Please report picture bugs with a screenshot. `play.sh` names any setting in
 `settings.sh` that the Linux build doesn't use, at the start and at the top of `GT5/logs/play.err`.
+
+**A screen wider than 16:9:** Display > Aspect ratio > Auto (`export PS3_ASPECT=auto` in `GT5/settings.sh`) draws the
+race for your screen's shape, with the menus in the middle. Not yet tried on Linux, so it is off until you turn it on.
+
+**Automatic detail:** Performance > Automatic detail (`GT5_AUTO_DETAIL=1`) lowers the detail one step at a time while
+the game can't keep up in a race and brings it back when it can. Not yet tried in a race on Linux.
 
 **Detail settings and mods:** every build has the Detail settings (`PS3_CAR_DETAIL`, `PS3_WORLD_DETAIL`,
 shadows, crowd) and the parts that hook into the game code (mirrors, reflections, chase camera, mods that
@@ -158,16 +164,7 @@ window opens at the Deck's 1280x800, and the Detail settings are those of the Wi
   Throttle and brake on the triggers: `export PAD_TRIGGERS=drive` in `GT5/settings.sh` (the shoulder buttons
   then shift), as **Triggers: Throttle and brake** does on Windows.
 
-**Thread priority inside the box (optional):** the game asks for a higher priority for its busiest threads
-(PPU, RSX) and a lower one for housekeeping threads, as it does on Windows. Inside an unprivileged distrobox
-those requests are refused (SteamOS caps raising a priority at nice -8, and GameMode can't reach into the
-container), so every thread runs at normal priority. One command, run outside the container, lets them
-take effect:
-
-```
-sudo setcap cap_sys_nice+ep ~/gt5-recomp/GT5/build-linux/gt5
-```
-
-Run it again after every rebuild: an update replaces the file, and the setting goes with it. `setup.sh`
-prints this line when it isn't set. With it set, Linux starts the game in its secure mode, which ignores
-loader variables such as `LD_LIBRARY_PATH` and `LD_PRELOAD`.
+**Thread priority:** the game asks for a higher priority for its busiest threads (sound, PPU, RSX) and a lower one for
+housekeeping threads, as it does on Windows. SteamOS allows that up to nice -8, in the box too, and `play.sh` asks for it by
+itself. The log's `[prio]` line says whether it took. Many other systems don't allow it to a normal user; a line
+`<your user name> - nice -8` in `/etc/security/limits.conf` does, from the next login on.

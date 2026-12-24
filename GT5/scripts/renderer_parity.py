@@ -50,8 +50,14 @@ LINUX_FACTS = {
     "GT5_HUD_DELTA": ("NO EFFECT", "computed in gt5_telemetry.cpp, drawn only by the F1 overlay (menu/gt5_menu_ui.cpp)"),
     "GT5_HUD_INPUTS": ("NO EFFECT", "computed in gt5_telemetry.cpp, drawn only by the F1 overlay (menu/gt5_menu_ui.cpp)"),
     "GT5_HUD_RADAR": ("NO EFFECT", "computed in gt5_telemetry.cpp, drawn only by the F1 overlay (menu/gt5_menu_ui.cpp)"),
-    # gt5_telemetry.cpp only reports it; the work is gt5_governor.cpp's, which is Windows-only (ship.ps1 $notOnLinux)
-    "GT5_AUTO_DETAIL": ("NO EFFECT", "only gt5_governor.cpp acts on it, and it is Windows-only"),
+    # gt5_telemetry.cpp only reports it; the work is gt5_governor.cpp's
+    "GT5_AUTO_DETAIL": ("build option GT5_LINUX_DETAIL", "gt5_governor.cpp acts on it, with gt5_carlod.cpp's caps"),
+    # the paths come through hook:modfile_alias (gt5_modfiles.cpp)
+    "GT5_HEAVY_TRACKS": ("build option GT5_PPU_NATIVE", "the track is known by hook:modfile_alias (gt5_modfiles.cpp)"),
+    "GT5_BSPEC_LIGHT": ("build option GT5_LINUX_DETAIL", "gt5_bspeclight.cpp acts on it"),
+    # gt5_governor.cpp reads them too, for its own steps; the pass is held back by gt5_envshadow.cpp's hooks
+    "PS3_SHADOW_RATE": ("build option GT5_PPU_NATIVE", "wrap in gt5_envshadow.cpp"),
+    "PS3_SHADOW_FAR_RATE": ("build option GT5_PPU_NATIVE", "hook in gt5_envshadow.cpp"),
     # gt5_cockpit.cpp [chasecam]: the scaling runs in gt5_hook_chase_mount, a build-time hook (hook:chase_mount)
     "PS3_CHASE_DIST": ("build option GT5_PPU_NATIVE", "scaled in gt5_hook_chase_mount (hook:chase_mount, gt5_cockpit.cpp)"),
     "PS3_CHASE_HEIGHT": ("build option GT5_PPU_NATIVE", "scaled in gt5_hook_chase_mount (hook:chase_mount, gt5_cockpit.cpp)"),

@@ -71,6 +71,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include "../memory/vm_pages.h"
 
 #include <atomic>
 #include <mutex>
@@ -97,6 +98,32 @@ extern "C" int gt5_menu_is_open(void);                  // menu/gt5_menu.cpp
 extern "C" volatile long g_gt5_hud_hidden;              // menu/gt5_menu.cpp: [hudoff] the HUD switched off
 extern "C" int gt5_freecam_state(void);                 // gt5_freecam.cpp: 0 off, 1 asked for, 2 on
 extern "C" void gt5_ticks_wrap_for_rig(void);           // gt5_ticks.cpp
+extern "C" int gt5_setting_set(const char* key, const char* value);   // runtime/settings/gt5_settings.c
+
+// GT5_RIG_SET=<file>: settings changed while the game runs, "KEY=VALUE" a line, each new line once. Not stored anywhere: for two
+// pictures of the same paused frame with one setting different (rig.py's step set:KEY=VALUE).
+static void rig_set_poll()
+{
+    static const char* const path = getenv("GT5_RIG_SET");
+    static long done = 0;
+    if (!path || !*path) return;
+    FILE* f = fopen(path, "rb");
+    if (!f) return;
+    char line[256];
+    fseek(f, done, SEEK_SET);
+    while (fgets(line, sizeof line, f)) {
+        const size_t n = strlen(line);
+        if (!n || line[n - 1] != '\n') break;             // still being written
+        done += (long)n;
+        line[strcspn(line, "\r\n")] = 0;
+        char* const v = strchr(line, '=');
+        if (!v || v == line) continue;
+        *v = 0;
+        const int changed = gt5_setting_set(line, v + 1);
+        fprintf(stderr, "[rig] %s=%s (%s)\n", line, v + 1, changed ? "changed" : "it was that already");
+    }
+    fclose(f);
+}
 
 struct gt5_func_entry {
     uint64_t addr;
@@ -246,11 +273,13 @@ bool in_image(uint32_t ea) { return ea >= kImageLo && ea < kImageHi && (ea & 3) 
 // Guest memory is reserved whole but committed only where the game has memory, and the runtime's fault handler
 // (boot_main.cpp vm_commit_veh) commits any page that is touched. The name search below follows words it can't
 // vouch for (a float like 1.0f looks like an address), so it reads only pages that are already committed: asked of
-// Windows once per 4 KB page (VirtualQuery), "committed" kept, "not" kept for about 2 s (s_gen moves on).
+// Windows once per 4 KB page (VirtualQuery), "committed" kept, "not" kept for about 2 s (s_gen moves on). Not asked
+// at all where the runtime knows which pages are there (vm_pages.h): one answer held the whole game up to 1 ms.
 std::atomic<uint8_t>* s_mem;        // per guest 4 KB page: 0 not asked, 1 committed, else the s_gen it wasn't in
 std::atomic<uint8_t> s_gen{2};
 bool committed(uint32_t ea)
 {
+    if (g_vm_pages_exact) return vm_page_there(ea >> 16) != 0;
     if (!s_mem) return false;
     std::atomic<uint8_t>& e = s_mem[ea >> 12];
     const uint8_t k = e.load(std::memory_order_relaxed), g = s_gen.load(std::memory_order_relaxed);
@@ -1194,6 +1223,7 @@ void writer()
     uint32_t seq = 0;
     for (;;) {
         Sleep(50);
+        rig_set_poll();
         const uint64_t now = GetTickCount64();
         if (w.updates % 40 == 39) {   // about every 2 s: pages found uncommitted are asked again
             const uint8_t g = s_gen.load(std::memory_order_relaxed);

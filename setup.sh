@@ -366,6 +366,7 @@ if [ ! -f "$BUILD/build.ninja" ] || [ "$cached_cpu" != "$CPU_LEVEL" ] || [ "${ca
           -DGT5_LINUX_DETAIL="$FULL" -DGT5_PPU_NATIVE="$FULL" ||
         stop "configuring the build failed (see above)."
 fi
+NEW=""; [ -x "$BUILD/gt5" ] || NEW=1      # nothing was ever built here: a new install
 echo "Building with $JOBS jobs (first time: 20 to 60 minutes)..."
 built=1
 for try in 1 2 3 4; do
@@ -381,18 +382,10 @@ echo
 echo "${G}Done. Play: bash GT5/play.sh${N}"
 echo "Settings: bash GT5/play.sh settings"
 deck_first
+# A new install takes the screen's own resolution when the graphics card is strong enough (settings_menu.py, first_start).
+[ -z "$NEW" ] || bash "$GT5/play.sh" settings --first || true
 if [ -n "${CONTAINER_ID:-}" ]; then
     # In a distrobox (the Steam Deck route): how to start it from Steam, where the Deck's controls work.
     echo "Steam: Add a Non-Steam Game > /usr/bin/distrobox-enter, launch options:"
     echo "  -n $CONTAINER_ID -- bash \"$GT5/play.sh\""
-    # The game asks the host to run its busiest threads at a raised priority, the way it does on Windows
-    # (SetThreadPriority, mapped to nice on Linux). An unprivileged distrobox is capped below what that
-    # needs (SteamOS's own nice ceiling is -8, not the -10/-20 some threads ask for), and Feral GameMode
-    # can't reach a process across the container boundary to lift it further, so every such call quietly
-    # does nothing and every thread stays at its inherited priority. One command, run once outside the
-    # container after a build (the capability is lost when the file is replaced, so re-run it after an
-    # update too), lets those calls succeed instead:
-    if ! command -v getcap > /dev/null 2>&1 || [ -z "$(getcap "$BUILD/gt5" 2> /dev/null)" ]; then
-        echo "${Y}For thread priorities in this container:${N}  sudo setcap cap_sys_nice+ep \"$BUILD/gt5\""
-    fi
 fi

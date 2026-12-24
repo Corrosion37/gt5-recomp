@@ -1,18 +1,26 @@
-// gt5_smoke.cpp - tyre smoke and dust at the picture's own resolution while this PC has time to spare.
+// gt5_smoke.cpp - more tyre smoke and dust straight into the picture while this PC has time to spare.
 //
 // GT5 draws smoke and dust straight into the picture only while there is little of it. The smokeRender job adds up how
 // much of the screen all puffs cover, in screens of 1280x1080, and picks where they are drawn:
 //     up to 0.8 screens    the picture itself
 //     up to 2.4 / 3.75 / 6.7 / more    a picture of 640x360 / 512x288 / 384x216 / 256x144, stretched over the screen
-// The last ones are where a big cloud turns into coarse blocks with a rim around the cars in front of it. A PS3's card
+// The last ones are where a big cloud turned into coarse blocks with a rim around the cars in front of it. A PS3's card
 // had no time for more. The first number is a constant plus smokeSubBufferThreshold, a number of the track's in the
 // smoke's own object, and the others are worked out from the two:  (first * 1280*1080 - 552960) / (width * height).
 //
-// Here the track's number is raised around the one call that draws the particles and put back after it, so the game's
-// own first way of drawing is taken for longer; nothing new is drawn. How far is gt5_extradetail.cpp's to say:
-// 2.4, 4 and 8 screens at its three steps, the game's 0.8 at none (a PC that is busy, lost frames, no race).
+// What removes the blocks is the renderers' part (the runtime's libs/video/rsx_smoke_scale.h, #199): they draw the small
+// pictures larger, 640x360 at the height the 3D picture has and the others at the same scale, at every amount of smoke.
 //
-// GT5_SMOKE_FULL=0: as the game does it. =1: up to 8 screens at all times. Not set: as above.
+// Here the track's number is raised around the one call that draws the particles and put back after it, so the game's
+// own first way of drawing is taken for longer; nothing new is drawn. How far is gt5_extradetail.cpp's to say: 1.2, 1.6
+// and 2 screens at its three steps, the game's 0.8 at none (a PC that is busy, lost frames, no race). It was 2.4, 4 and
+// 8 while the small pictures were small. But the other limits follow the first, six screens for each one of its own: at 8
+// the 640x360 picture was taken for up to 45.6 screens of puffs, 19 times what the game allows itself, and now each of its
+// texels costs more. At 2 it is 9.6, 15 and 26.7: four times, so a cloud still keeps the larger pictures for longer.
+// Smoke straight into the picture is no sharper than in a 640x360 one drawn at the picture's height.
+//
+// GT5_SMOKE_FULL=0: as the game does it, here and in the renderers. =1: the last step and the renderers' whole scale at
+// all times. Not set: as above.
 //
 // Found by structure in every release (linux/test_smoke.cpp): GTStage::ParticleControlStab's getter of the smoke object
 // (slot 12, its eight instructions compared), the draw call through the forwarding function of its second vtable, and

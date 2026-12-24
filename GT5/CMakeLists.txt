@@ -136,10 +136,14 @@ add_executable(gt5
     src/gt5_listwait.cpp
     src/gt5_ringwait.cpp
     src/gt5_guestcopy.cpp
+    src/gt5_poolmarks.cpp
+    src/gt5_courseroom.cpp
+    src/gt5_dryglass.cpp
     src/gt5_purecall.cpp
     src/gt5_freecam.cpp
     src/gt5_autopilot.cpp
     src/gt5_carworkers.cpp
+    src/gt5_cmdpool.cpp
     src/gt5_modelfirst.cpp
     src/gt5_padmap.cpp
     src/gt5_threadstats.cpp
@@ -154,8 +158,10 @@ add_executable(gt5
     src/gt5_smoke.cpp
     src/gt5_trees.cpp
     src/gt5_autoquality.cpp
+    src/gt5_autorate.cpp
     src/gt5_loadwait.cpp
     src/gt5_highfps.cpp
+    src/gt5_menuclock.cpp
     src/gt5_volread.cpp
     src/gt5_glyphs.cpp
     src/gt5_moddata.cpp
@@ -293,7 +299,8 @@ elseif(GT5_CPU STREQUAL "sse42")
 else()
     message(FATAL_ERROR "GT5_CPU=${GT5_CPU}: it is avx2, avx-fma, avx or sse42.")
 endif()
-set(GT5_NATIVE_AVX2_ONLY native_w018CAD00.c native_cad00.c native_w01606C00.c native_w0163C080.c native_w01603480.c)
+set(GT5_NATIVE_AVX2_ONLY native_w018CAD00.c native_cad00.c native_w01606C00.c native_w0163C080.c native_w01603480.c
+    native_grass.c native_trees.c)
 message(STATUS "Processor level: ${GT5_CPU}")
 # -DGT5_DEBUG_LINES=ON (off by default; overhaul 11, faster builds): the generated code -- the lifted PPU files, the
 # SPU files and the natives, everything built with the level's flags above -- keeps only line tables in its debug
@@ -371,6 +378,15 @@ option(GT5_SPU_DEAD_STORES "leave out register stores nothing reads in the lifte
 if(GT5_SPU_DEAD_STORES AND _dbi_args)
     list(APPEND _dbi_args --dead-stores)
 endif()
+# The same behind a jump, a call and a return, over the whole program (spu_native_patch.py --return-stores): the biggest
+# jobs only, those that src/native/spu_jumps.txt knows (what their computed jumps can reach, made by a developer from the
+# programs; another program under the same name is left alone). What a job leaves in the registers it no longer needs can
+# differ afterwards, in a developer's register dump and in SPU_LOCKSTEP too. Off here: only the stores of the line above.
+option(GT5_SPU_RETURN_STORES "leave out register stores nothing reads after a jump or a return in the biggest SPU jobs" ON)
+if(GT5_SPU_RETURN_STORES AND GT5_SPU_DEAD_STORES AND _dbi_args AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/native/spu_jumps.txt")
+    list(APPEND _dbi_args --return-stores "${CMAKE_CURRENT_SOURCE_DIR}/src/native/spu_jumps.txt" "${CMAKE_CURRENT_SOURCE_DIR}/analysis/spu_wws")
+    list(APPEND _dbi_deps "${CMAKE_CURRENT_SOURCE_DIR}/src/native/spu_jumps.txt")
+endif()
 if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
     find_program(GT5_PYTHON NAMES python python3
                  HINTS "${CMAKE_CURRENT_SOURCE_DIR}/../venv/Scripts" "${CMAKE_CURRENT_SOURCE_DIR}/../venv/bin")
@@ -390,7 +406,7 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
             set(_nat_prev "${_nat_text}")
             foreach(_src ${GT5_NATIVE_AVX2_ONLY})
                 string(REPLACE "." "\\." _re "${_src}")
-                string(REGEX REPLACE "\n([A-Za-z0-9]+[ \t]+[0-9A-Fa-f]+[ \t]+[^ \t\r\n]+[ \t]+${_re}[ \t\r\n])" "\n#\\1" _nat_text "${_nat_text}")
+                string(REGEX REPLACE "\n(@?[A-Za-z0-9]+[ \t]+[0-9A-Fa-f]+[ \t]+[^ \t\r\n]+[ \t]+${_re}[ \t\r\n])" "\n#\\1" _nat_text "${_nat_text}")
             endforeach()
         endwhile()
         string(SUBSTRING "${_nat_text}" 1 -1 _nat_text)

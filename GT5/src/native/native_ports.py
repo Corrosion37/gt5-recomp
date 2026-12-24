@@ -25,11 +25,15 @@ does not depend on (`free`); every other bit must be the same, so what the nativ
 the image has. A loop is hashed to its last instruction, however the lift cuts it into functions (--pin sees to that):
 the native function does its passes. A second hash in a row is another release's code for the same work, with other
 registers, that the native function was compared with too. All functions of a source must be found, each at exactly one
-place, or the source is not used there. A whole job (`job`) is recognised by the SHA-1 of all its words, less every
+place, or the source is not used there. What a native function takes the place of without being its first instruction is
+in a `code` line: it must be in the image at the same address. A whole job (`job`) is recognised by the SHA-1 of all its words, less every
 address: only images whose generated code was compared with their lift are listed.
 
 The lifter is pinned like the lifts of natives.txt: the native functions hand over to lifted code, and that was
 compared as this lifter writes it.
+
+A line of natives.txt that starts with @ is a source for its own image, but by way of this script too, like another
+version's: its hook is a place the lift in spu/jobs only comes to within a function, so the image is lifted again here.
 
 Whatever does not fit -- no such image, another lifter, a script that fails -- leaves the image lifted, as it is
 without this script: it never stops a build. Exit code 0 always, but for a fault in its arguments.
@@ -119,11 +123,14 @@ class Source:
     def __init__(self, name, image, floats):
         self.name, self.image, self.floats = name, image, floats
         self.fns = []            # (address, instructions, crc32 of the first four words, {SHA-1, ...})
+        self.code = []           # the same for code that is only looked at, at this very address
         self.at = []             # (macro, add, address of the instruction)
         self.free = set()        # addresses of instructions
         self.base = []           # (macro, address)
         self.names = []
         self.gens = []           # (script, macro of the function's address[, macro])
+        self.like = None         # used in the builds that use this other source
+        self.loop = False        # the hook is inside a loop: the lift must come to it as a function from everywhere
 
 
 def read_table(p):
@@ -136,6 +143,8 @@ def read_table(p):
             sources[f[1]] = Source(f[1], f[2], f[3])
         elif f[0] == "fn":
             sources[f[1]].fns.append((int(f[2], 16), int(f[3]), int(f[4], 16), set(f[5:])))
+        elif f[0] == "code":
+            sources[f[1]].code.append((int(f[2], 16), int(f[3]), int(f[4], 16), set(f[5:])))
         elif f[0] == "at":
             m, _, add = f[2].partition("+")
             sources[f[1]].at.append((m, int(add or "0", 16), int(f[3], 16)))
@@ -145,6 +154,10 @@ def read_table(p):
             sources[f[1]].base.append((f[2], int(f[3], 16)))
         elif f[0] == "name":
             sources[f[1]].names += f[2:]
+        elif f[0] == "like":
+            sources[f[1]].like = f[2]
+        elif f[0] == "loop":
+            sources[f[1]].loop = True
         elif f[0] == "gen":
             sources[f[1]].gens.append(f[2:])
         elif f[0] == "job":
@@ -182,6 +195,9 @@ class Image:
             if len(hits) != 1:
                 return None
             to[a] = hits[0]
+        for a, n, _, sha in s.code:
+            if (a - self.base) // 4 + n > len(self.ws) or fn_sha1(self.ws, self.base, a, n, set()) not in sha:
+                return None
         macros = {}
         for m, add, x in s.at:
             a = next(a for a, n, _, _ in s.fns if a <= x < a + 4 * n)
@@ -204,6 +220,8 @@ def write(p, text):
 
 def wrapper(img, s, to, macros, rename):
     """port_<source>: the names of the image's functions under those the source uses, then the source."""
+    if img == s.image:                                             # written for this very image
+        return '/* Written by native_ports.py. */\n#include "%s"\n' % s.name
     old, new = "gt5_%s_spu_func_" % s.image, "gt5_%s_spu_func_" % img
     want = {(a, "_sv") for a in to} | {(a, "_orig_sv") for a in to}
     for x, tail in re.findall(re.escape(old) + r"([0-9A-F]{8})(_orig_sv|_sv)\b", (HERE / s.name).read_text(encoding="utf-8")):
@@ -211,6 +229,9 @@ def wrapper(img, s, to, macros, rename):
     out = ["/* Written by native_ports.py: %s for %s, which has the same functions as %s at other addresses. */" % (s.name, img, s.image)]
     for x, tail in sorted(want):
         fn = [(a, n) for a, n, _, _ in s.fns if a <= x < a + 4 * n]
+        if not fn and any(a <= x < a + 4 * n for a, n, _, _ in s.code):
+            out.append("#define %s%08X%s %s%08X%s" % (old, x, tail, new, x, tail))
+            continue
         if not fn:
             raise ValueError("%s uses 0x%X, which is in none of its functions" % (s.name, x))
         out.append("#define %s%08X%s %s%08X%s" % (old, x, tail, new, to[fn[0][0]] + x - fn[0][0], tail))
@@ -241,11 +262,14 @@ class Ports:
         for ln in natives.read_text(encoding="utf-8", errors="replace").splitlines():
             f = ln.split("#", 1)[0].split()
             if len(f) >= 4:
-                self.named.add(f[0])
-                hooks.setdefault((f[0], f[3]), set()).add(int(f[1], 16))
+                if f[0][0] != "@":
+                    self.named.add(f[0])
+                hooks.setdefault((f[0].lstrip("@"), f[3]), set()).add(int(f[1], 16))
         # a source this build does not use at home (left out below AVX2, or switched off in the list) is not used elsewhere
-        for s in list(self.sources.values()):
-            if hooks.get((s.image, s.name)) != {a for a, _, _, _ in s.fns}:
+        table = dict(self.sources)
+        for s in table.values():
+            o = table[s.like] if s.like else s
+            if hooks.get((o.image, o.name)) != {a for a, _, _, _ in o.fns}:
                 del self.sources[s.name]
         self.wgen = any(x.startswith("wgen_") for _, x in hooks)
 
@@ -273,14 +297,17 @@ class Ports:
             h.update((self.gt5 / "spu" / "jobs" / n / "spu_recomp.c").read_bytes())
         return h.hexdigest()
 
-    def relift(self, im, addrs):
-        """The WWS job lifted again, as the native functions know it and with these functions kept whole; the file."""
+    def relift(self, im, addrs, loops):
+        """The WWS job lifted again, as the native functions know it and with these functions kept whole; the file.
+        loops: hooks inside a loop, which no function may have a copy of (a copy would run without the native one)."""
         sys.path.insert(0, str(self.gt5 / "scripts"))
         import lift_spu_jobs as L
         L.OUT = L.WWS_DIR = self.out / "lift"
         L.ANY_OPTS = []                                            # the any-address form of spu/jobs/<image> stays in use
         L.FIND_NEW = L.LIFT_NEW = []                               # the lift the native functions were compared with
-        L.native_opts = lambda image: ["--frozen-funcs", ",".join(hex(a) for a in sorted(addrs))] if addrs else []
+        opts = [x for o, s in (("--frozen-funcs", addrs - loops), ("--keep-entries", loops)) if s
+                for x in (o, ",".join(hex(a) for a in sorted(s)))]
+        L.native_opts = lambda image: opts
         entry = struct.unpack(">12I", im.blob[:0x30])[4]
         L.lift_wws((im.name, 0, entry, len(im.blob), im.blob))
         return self.out / "lift" / im.name / "spu_recomp.c"
@@ -303,7 +330,8 @@ class Ports:
         lifted = im.lifted
         if im.wws:                                                 # a whole job too: its code is made from this lift
             addrs = {b for _, to, _ in found for b in to.values()}
-            lifted = self.relift(im, addrs)
+            loops = {b for s, to, _ in found if s.loop for b in to.values()}
+            lifted = self.relift(im, addrs, loops)
             names = re.compile(r"^void (gt5_\w+)\(spu_context\* ctx\)", re.M)
             text = lifted.read_text(encoding="latin-1")
             gone = set(names.findall(im.lifted.read_text(encoding="latin-1"))) - set(names.findall(text))
@@ -312,6 +340,9 @@ class Ports:
             for b in addrs:
                 if "SPU_SV void gt5_%s_spu_func_%08X_sv(spu_context* ctx) {" % (name, b) not in text:
                     raise ValueError("the new lift has no function 0x%X" % b)
+            for b in loops:
+                if "loc_%08X:" % b in text:
+                    raise ValueError("the new lift has a copy of the loop at 0x%X" % b)
             lines.append("%s lift lift/%s/spu_recomp.c" % (name, name))
         for s, to, macros in found:
             for g in s.gens:                                       # script, macro of the function's address, key=macro ...

@@ -15,7 +15,7 @@ Each page shows the settings most people change. The rest is under **More** at t
 launcher remembers which pages have it open. The **?** beside a page's title opens its page of this guide.
 
 - **Play:** the main settings of the other pages in one place.
-- **Display:** renderer, resolution (up to 5K), frame rate (60 or 30), V-sync, window mode, aspect ratio
+- **Display:** renderer, resolution (up to 5K), frame rate (Automatic, 30, 60 or more), V-sync, window mode, aspect ratio
   (ultrawide), monitor, anti-aliasing (SMAA and AMD FSR on any card, NVIDIA DLSS on RTX cards) and frame
   generation. More: the game's video mode and textures.
 - **Performance:** for [slow PCs](FAQ.md#slow-pc): a detail preset from Original down to 1999, automatic detail,

@@ -38,7 +38,7 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 | What | Turn on | Send |
 |---|---|---|
 | HDR | Windows HDR on, then F1 > **Display** > **HDR** (`LD_HDR=1`), DirectX 12 | the `[hdr]` lines; a photo of the screen if it looks wrong (screenshots stay as they were) |
-| Detail distance | Performance > **More** > **Detail distance**: Automatic (as it comes), Original, 150, 200 or 300 (`PS3_DETAIL_DIST`) | the frame rate with and without it; with Automatic, the `[extra-detail]` lines of `play.err` |
+| Detail distance | Performance > **More** > **Detail distance**: Original (as it comes), Automatic, 150, 200 or 300 (`PS3_DETAIL_DIST`) | the frame rate with and without it; with Automatic, the `[extra-detail]` lines of `play.err` |
 | Frame rate above 60, on any renderer | Display > **Frame rate** 120, 144 or **Match the screen**, frame generation off, a race and its replay | the `[high-rate]` lines; whether cars, wheels, shadows and the camera move evenly, and whether anything runs too fast |
 | Frame rate 30 with frame generation, on Vulkan | Display > **Renderer** Vulkan, **Frame rate** 30, **Frame generation** on | the `[frame-rate]` and `[framegen]` lines; whether it looks like 60 |
 | Texture packs on Vulkan | a pack in `GT5\textures\replace`, Display > **Renderer** Vulkan | the `[texpack]` lines; a photo from the game's Photo Mode |
@@ -48,7 +48,7 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 | What | Turn on | Send |
 |---|---|---|
 | 5.1 or 7.1 speakers | Game > **Speakers** (`PS3_AUDIO_CHANNELS=6` or `8`) | the `[audio]` lines; which speaker plays what. If side and back are the wrong way round on 7.1, try `AUDIO_SWAP_SIDE_BACK=1` and say so |
-| Fewer sound gaps on a busy processor | `AUDIO_LEAD_ADAPT=1`, `AUDIO_CONCEAL=1`, `AUDIO_CHAIN_PRIO=2` | the `[audio] late ...` line of each minute, with and without |
+| Fewer sound gaps on a busy processor | on by default; `AUDIO_LEAD_ADAPT=0` and `AUDIO_CONCEAL=0` for the old way | the `[audio] late ...` line of each minute, with and without |
 
 ## Controls
 

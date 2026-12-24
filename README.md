@@ -347,7 +347,7 @@ Every answer in full: [Questions and answers](docs/FAQ.md). Where the longer ans
 - <a id="colour-look"></a>**Colour look:** Vivid, Warm, Cool, Soft, Black and white, Old-console picture ([more](docs/FAQ.md#colour-look)).
 - <a id="own-music"></a>**Your own music:** a folder of your files in races and menus ([more](docs/FAQ.md#own-music)).
 - <a id="surround"></a>**5.1 and 7.1 sound:** launcher > **Game** > **Speakers** ([more](docs/FAQ.md#surround)).
-- <a id="sound-gaps"></a>**Sound gaps on a busy processor:** three switches to try ([more](docs/FAQ.md#sound-gaps)).
+- <a id="sound-gaps"></a>**Sound gaps on a busy processor** are bridged by the port ([more](docs/FAQ.md#sound-gaps)).
 - <a id="photo-export"></a>**Photo Mode pictures:** saved in the `photos` folder ([more](docs/FAQ.md#photo-export)).
 - <a id="slow-pc"></a>**A slow PC or laptop:** the launcher's **Performance** page ([more](docs/FAQ.md#slow-pc)).
 - <a id="move"></a>**Moving the game to another drive:** move the whole folder, start the launcher once ([more](docs/FAQ.md#move)).

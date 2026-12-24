@@ -16,6 +16,13 @@
 //   [parked] Windows ran the game on 2 of 10 processors at 8.4 fps, 8 idle (8 asleep): 7 job threads go to the idle ones
 //   [parked] 3 s later: 58.9 fps, 0 of 10 processors idle
 //
+// That wants the awake processors full, and the start of a race on that PC isn't quite: 12 s at 27 to 47 fps went by. So the
+// second reason is what Windows says itself: a third or more asleep, under 50 fps, work for more than half of the awake ones.
+// That can be harmless (a slow graphics card), so 3 s later the frame rate must have gone up, or the threads are let go and
+// this reason rests for a minute; after three times for good.
+//
+//   [parked] a minute with 5.2 of 10 processors asleep on average, at 41.0 fps
+//
 // GT5_UNPARK=0: never. It needs the [threads] line (PS3_THREAD_STATS), which knows the threads. Windows only: Linux doesn't put cores to sleep.
 #include "gt5_squeeze.h"
 
@@ -36,6 +43,15 @@ int gt5_squeeze_rule(const double* busy, int n, double game, double top, double 
     // never stops fills one processor on any PC.
     return game >= 85.0 * full && game <= 110.0 * full + 15.0 && top < 75.0 ? full : 0;
 }
+
+int gt5_squeeze_asleep(int parked, int n, double game, double top, double fps)
+{
+    if (n < 4 || fps < 1.0 || fps >= 50.0 || parked < 2 || parked * 3 < n || top >= 90.0) return 0;
+    const int awake = n - parked;
+    return game >= 120.0 && game >= 55.0 * awake ? (awake > 0 ? awake : 1) : 0;
+}
+
+bool gt5_squeeze_helped(double before, double fps) { return fps >= before * 1.08; }
 
 int gt5_squeeze_step(gt5_squeeze_state* s, int squeezed)
 {
@@ -93,6 +109,7 @@ namespace {
 const int kMax = 64;
 unsigned long s_held[kMax];
 int s_nheld;
+uint64_t s_held_cpus;                                   // where they are
 bool s_active;                                          // for a while, not for good
 const int kThreads = 512;
 struct Thread { unsigned long tid; bool job, seen; uint64_t time; double used; };
@@ -172,6 +189,8 @@ bool gt5_squeeze_holds(unsigned long tid)
     return false;
 }
 
+bool gt5_squeeze_uses(uint64_t cpus) { return s_nheld && (s_held_cpus & cpus) != 0; }
+
 void gt5_squeeze_threads(const gt5_owncore_thread* t, int n)
 {
     // Those that are still there keep their times.
@@ -197,6 +216,8 @@ void gt5_squeeze_second(void)
     static uint32_t last_flips;
     static uint64_t last_ns;
     static int lines, later;
+    static int early, rest, failed;                          // the second reason: it was the one; seconds it rests; how often it was wrong
+    static double fps_then;
     if (off < 0) { const char* e = getenv("GT5_UNPARK"); off = e && *e && !atoi(e); }
     if (off || !s_nthreads || !g_gcm_drain_tid) return;
 
@@ -224,17 +245,32 @@ void gt5_squeeze_second(void)
     for (int i = 0; i < nall; i++)
         if (all[i].id < seen && !(away >> all[i].id & 1)) { mine[np] = all[i]; busy[np++] = busy_all[all[i].id]; }
     for (int i = 0; i < np; i++) idle += busy[i] < 10.0;
-    if (later && --later == 0)
+    if (rest) rest--;
+    {   // How long they sleep while there is work: a line a minute, for other players' PCs.
+        static double sum, sum_fps;
+        static int looks, said;
+        if (fps >= 1.0 && game >= 100.0) { sum += parked; sum_fps += fps; looks++; }
+        if (looks == 60) {
+            if (sum >= 60.0 && said++ < 10) fprintf(stderr, "[parked] a minute with %.1f of %d processors asleep on average, at %.1f fps\n", sum / 60.0, np, sum_fps / 60.0);
+            sum = sum_fps = 0.0; looks = 0;
+        }
+    }
+    const int before = s.on;
+    int squeezed = gt5_squeeze_rule(busy, np, game, top, fps);
+    if (later && --later == 0) {
         fprintf(stderr, "[parked] 3 s later: %.1f fps, %d of %d processors idle\n", fps, idle, np);
-
-    const int before = s.on, squeezed = gt5_squeeze_rule(busy, np, game, top, fps);
-    gt5_squeeze_step(&s, squeezed);
+        if (early && s.on && !gt5_squeeze_helped(fps_then, fps)) { s.left = 1; s.times--; rest = 60; failed++; squeezed = 0; }   // let go
+    }
+    const int asleep = squeezed || before || rest || failed >= 3 ? 0 : gt5_squeeze_asleep(parked, np, game, top, fps);
+    gt5_squeeze_step(&s, squeezed ? squeezed : asleep);
+    if (s.on && !before) { early = !squeezed; fps_then = fps; if (early) squeezed = asleep; }
     if (s.on == before && !s.again) return;
     const uint64_t free_mask = allowed & ~away;
     if (before) {                                            // over, or picked anew
         for (int i = 0; i < s_nheld; i++)
             for (int k = 0; k < s_nthreads; k++) if (s_threads[k].tid == s_held[i]) tie(s_held[i], free_mask);
         s_nheld = 0;
+        s_held_cpus = 0;
         if (!s.on) {
             s_active = false;
             if (lines++ < 20) fprintf(stderr, "[parked] the job threads are free again\n");
@@ -251,6 +287,7 @@ void gt5_squeeze_second(void)
         const uint64_t mask = gt5_squeeze_place(mine, busy, np, k);
         if (!mask) break;
         tie(s_threads[order[k]].tid, mask);
+        s_held_cpus |= mask;
         s_held[s_nheld++] = s_threads[order[k]].tid;
     }
     if (!s_nheld) {                                          // nothing to move: it doesn't count
@@ -261,12 +298,13 @@ void gt5_squeeze_second(void)
     if (before) return;
     later = 3;
     if (lines++ < 20)
-        fprintf(stderr, "[parked] Windows ran the game on %d of %d processors at %.1f fps, %d idle (%d asleep): %d job threads go to the idle ones"
-                " (GT5_UNPARK=0: never)\n", squeezed, np, fps, idle, parked, s_nheld);
+        fprintf(stderr, "[parked] Windows ran the game on %d of %d processors at %.1f fps, %d idle (%d asleep%s): %d job threads go to the idle ones"
+                " (GT5_UNPARK=0: never)\n", squeezed, np, fps, idle, parked, early ? ", the others not full yet" : "", s_nheld);
 }
 #else
 void gt5_squeeze_threads(const gt5_owncore_thread*, int) {}
 void gt5_squeeze_second(void) {}
 bool gt5_squeeze_holds(unsigned long) { return false; }
 bool gt5_squeeze_active(void) { return false; }
+bool gt5_squeeze_uses(uint64_t) { return false; }
 #endif

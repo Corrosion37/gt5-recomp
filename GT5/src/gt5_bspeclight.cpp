@@ -21,9 +21,8 @@
 // never does. A version where the car data or the race camera isn't found can't tell: one log line, and nothing
 // changes (gt5_bspeclight_found, the F1 row and features.txt say the same).
 //
-// Windows only, like automatic detail (gt5_governor.cpp): ship.ps1's $notOnLinux and GT5/linux/CMakeLists.txt's
-// GT5_WINDOWS_ONLY. The runtime side is rsx_watch_request (libs\video\rsx_frame_rate.c, rsx_live_draw.c,
-// rsx_draw_engine.c).
+// On Linux with the Detail settings (GT5_LINUX_DETAIL), like automatic detail (gt5_governor.cpp). The runtime side is
+// rsx_watch_request (libs\video\rsx_frame_rate.c, rsx_live_draw.c, rsx_draw_engine.c).
 #include <stdio.h>
 
 #include <atomic>

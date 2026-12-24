@@ -16,6 +16,7 @@
 # GT5_REC_DIR in settings.bat says otherwise) or its whole path. -All does every recording that has
 # pictures and no video yet. Each one becomes <recording>\<recording>.mp4 beside its pictures; the
 # frame rate is the one the recorder wrote in rec_info.txt (or -Fps, or GT5_REC_FPS, or 30).
+# The game's sound (sound.wav beside the pictures) goes into the video too.
 # -DeleteFrames takes the pictures away once the video is made (they are the big ones).
 # -Codec: auto (default) picks H.264 (libopenh264) when the install's FFmpeg has it and falls back
 # to MPEG-4 Part 2 otherwise; nvenc, amf and qsv ask for the graphics card's own H.264 encoder.
@@ -177,6 +178,8 @@ function Encode-One($sess, [string]$tag) {
         $args2 = @("-y", "-hide_banner", "-loglevel", "error", "-stats",
                    "-framerate", $fps, "-start_number", "1",
                    "-i", (Join-Path $dir "frame_%06d.png"))
+        $wav = Join-Path $dir "sound.wav"            # the game's sound, recorded beside the pictures
+        if (Test-Path -LiteralPath $wav) { $args2 += @("-i", $wav, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k") }
         switch ($c) {
             "openh264" { $args2 += @("-c:v", "libopenh264", "-b:v", $br) }
             "mpeg4"    { $args2 += @("-c:v", "mpeg4", "-q:v", "4") }

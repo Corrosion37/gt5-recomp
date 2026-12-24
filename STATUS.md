@@ -107,7 +107,7 @@ lists every such feature and whether your release has it; the game writes the sa
 - **Vulkan on Windows** (launcher > **Display** > **Renderer**) is slower than DirectX 12
   ([#38](https://github.com/MormonFTP-hub/gt5-recomp/issues/38)). The launcher greys what it lacks: the colour
   look rows, frame generation's Generator and Multiplier, Asynchronous shader loading, Prepare shaders before
-  playing, Save the game's textures and Car reflections 2x / 4x. Screenshots (F8), Photo Mode in any race,
+  playing and Save the game's textures. Screenshots (F8), Photo Mode in any race,
   recording a video, SMAA and HDR are DirectX 12 only. Texture packs work with both.
 - **Linux** is a native build with Vulkan and SDL2 ([Linux](docs/LINUX.md)). Players have raced on it. It has no
   launcher, installer or F1 menu, so nothing the F1 menu draws over the game: no radar, pedal display, lap time

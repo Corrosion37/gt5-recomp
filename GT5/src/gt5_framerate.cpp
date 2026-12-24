@@ -56,6 +56,7 @@ extern "C" void rsx_frame_rate_set_beat(void (*fn)(void));
 extern "C" void (*g_gt5_beat_also)(void);
 void (*g_gt5_beat_also)(void) = nullptr;   // called at every beat as well (gt5_extradetail.cpp)
 extern "C" void gt5_highfps_beat(void);          // gt5_highfps.cpp: puts the frame pacer back when a race went away
+extern "C" void gt5_highfps_interval(int before);   // ... the script is about to read or set the number, and has
 
 namespace {
 
@@ -149,7 +150,12 @@ void then_60(void (*fn)(ppu_context*), ppu_context* ctx, bool race)
         s_asked.fetch_add(1, std::memory_order_relaxed);
     }
 }
-void set_interval(ppu_context* ctx) { then_60(s_set, ctx, false); }   // the game's script
+void set_interval(ppu_context* ctx)      // the game's script: reads the number, and sets it when it gives one
+{
+    gt5_highfps_interval(1);
+    then_60(s_set, ctx, false);
+    gt5_highfps_interval(0);
+}
 void draw_step(ppu_context* ctx) { then_60(s_draw, ctx, true); }      // the race, once a picture
 
 // At every vblank beat (the runtime's ticker thread). A line per screen that asks: the first time, and again after two

@@ -48,6 +48,72 @@ class Scratch(unittest.TestCase):
                         addresses=["192.0.2.7"])
 
 
+class FirstTest(Scratch):
+    """A new install's resolution, and the two copies of the launcher's rules."""
+
+    def test_cards_as_the_launcher_sees_them(self):
+        for name, mb, tier in (("NVIDIA GeForce GTX 1650", 4096, 1), ("NVIDIA GeForce GTX 1650 SUPER", 4096, 2), ("NVIDIA GeForce GTX 1660", 6144, 2),
+                               ("NVIDIA GeForce GTX 1060 3GB", 3072, 1), ("NVIDIA GeForce GTX 1080 Ti", 0, 3), ("NVIDIA GeForce RTX 2070 SUPER", 0, 3),
+                               ("NVIDIA GeForce RTX 3060", 0, 3), ("NVIDIA GeForce RTX 4060 Laptop GPU", 8000, 2), ("NVIDIA GeForce RTX 4070", 0, 4),
+                               ("NVIDIA GeForce RTX 5070 Ti", 0, 4), ("AMD Radeon RX 6800 XT (RADV NAVI21)", 16384, 4), ("AMD Radeon RX 580 Series (RADV POLARIS10)", 8192, 2),
+                               ("Advanced Micro Devices, Inc. [AMD/ATI] Navi 22 [Radeon RX 6700/6700 XT/6750 XT / 6800M/6850M XT] (rev c1)", 12272, 2),
+                               ("AMD Custom GPU 0932 (RADV VANGOGH)", 1024, 0), ("AMD Radeon 780M (RADV PHOENIX)", 512, 1), ("Intel(R) UHD Graphics 630 (CFL GT2)", 0, 0),
+                               ("Intel(R) Arc(tm) A770 Graphics (DG2)", 16000, 3), ("AMD Radeon Graphics (RADV RENOIR)", 512, 0), ("", 0, -1)):
+            self.assertEqual(sm.gpu_tier(name, mb), tier, name)
+
+    def test_lines(self):
+        for tier, w, h, want in ((1, 1920, 1080, "1080"), (0, 1920, 1080, ""), (-1, 3840, 2160, ""), (2, 2560, 1440, "1440"), (2, 3440, 1440, "1080"), (3, 3440, 1440, "1440"),
+                                 (3, 3840, 2160, "1440"), (4, 3840, 2160, "2160"), (4, 1440, 2560, "1440"), (4, 1280, 720, ""), (4, 0, 0, "")):
+            self.assertEqual(sm.first_lines(tier, w, h), want, (tier, w, h))
+
+    def test_first_start(self):
+        self.assertIn("1440p", sm.first_start(self.m, ("NVIDIA GeForce RTX 3060", 0), (2560, 1440)))
+        self.assertIn("export LD_RES_TARGET=1440\n", self.file())
+        self.assertEqual(sm.first_start(self.reload(), ("NVIDIA GeForce RTX 4090", 0), (3840, 2160)), "", "chosen already: kept")
+        self.assertIn("export LD_RES_TARGET=1440\n", self.file())
+
+    def test_first_start_leaves_a_deck_alone(self):
+        self.assertEqual(sm.first_start(self.reload(deck=True), ("NVIDIA GeForce RTX 4090", 0), (3840, 2160)), "")
+        self.m.set("GT5_PRESET", "deck")
+        self.assertEqual(sm.first_start(self.reload(), ("NVIDIA GeForce RTX 4090", 0), (3840, 2160)), "")
+
+    def test_the_screen(self):
+        d = os.path.join(self.dir, "sys/class/drm")
+        for n, st, modes in (("card1-DP-1", "connected", "2560x1440\n1920x1080\n"), ("card1-HDMI-A-1", "disconnected", ""), ("card1-eDP-1", "connected", "1920x1200\n")):
+            os.makedirs(os.path.join(d, n))
+            for f, t in (("status", st + "\n"), ("modes", modes)):
+                with open(os.path.join(d, n, f), "w") as o:
+                    o.write(t)
+        old, sm.run_text = sm.run_text, lambda *c: "DP-1 connected primary 2560x1440+0+0\n" if c[0] == "xrandr" else ""
+        try:
+            self.assertEqual(sm.this_screen(self.dir), (2560, 1440))
+            sm.run_text = lambda *c: ""
+            self.assertEqual(sm.this_screen(self.dir), (1920, 1200))
+        finally:
+            sm.run_text = old
+
+    def test_the_card(self):
+        old, sm.run_text = sm.run_text, lambda *c: ("GPU0:\n\tdeviceType = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU\n\tdeviceName = AMD Radeon Graphics (RADV RENOIR)\n"
+                                                    "GPU1:\n\tdeviceType = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\n\tdeviceName = AMD Radeon RX 6600 (RADV NAVI23)\n") if c[0] == "vulkaninfo" else ""
+        try:
+            self.assertEqual(sm.this_card(self.dir)[0], "AMD Radeon RX 6600 (RADV NAVI23)")
+            sm.run_text = lambda *c: "03:00.0 VGA compatible controller: Advanced Micro Devices, Inc. [AMD/ATI] Navi 23 [Radeon RX 6600]\n" if c[0] == "lspci" else ""
+            self.assertEqual(sm.gpu_tier(sm.this_card(self.dir)[0]), 3)
+        finally:
+            sm.run_text = old
+
+    def test_the_row_says_what_is_drawn(self):
+        row = self.m.rows["LD_RES_TARGET"]
+        self.assertEqual(self.m.shown(row, self.t), "720p")          # play.sh's 720 mode
+        self.m.choose("LD_RES_TARGET", "1080")
+        self.assertIn("export LD_RES_TARGET=1080\n", self.file())
+        self.assertEqual(self.reload().shown(row, self.t), "1080p")
+        self.m.choose("LD_RES_TARGET", "720")
+        self.assertNotIn("LD_RES_TARGET", self.file())
+        self.m.choose("PS3_VIDEO_MODE", "1080")
+        self.assertEqual(self.m.shown(row, self.t), "1080p")
+
+
 class FileTest(Scratch):
     def test_values_bash_reads_back(self):
         vals = {"PS3_USER_NAME": "Jo's car", "GT5_MUSIC_DIR": "/home/deck/My Music/$HOME `x`", "PS3_KEYS": "cross:W,square:Space",
@@ -83,14 +149,14 @@ class FileTest(Scratch):
         self.assertEqual(self.file(), "export LD_ANISO=2\n")
 
     def test_play_sh_values(self):
-        # play.sh exports PS3_VIDEO_MODE=720 and PS3_SKIP_INTRO=1 before it reads settings.sh
+        # play.sh exports PS3_VIDEO_MODE=720 and PS3_SKIP_INTRO=once before it reads settings.sh
         self.assertEqual(self.m.value("PS3_VIDEO_MODE"), ("720", "play.sh"))
         self.m.set("PS3_VIDEO_MODE", "720")
         self.assertFalse(os.path.exists(os.path.join(self.dir, "settings.sh")) and "PS3_VIDEO_MODE" in self.file())
         self.m.set("PS3_SKIP_INTRO", "")
         self.assertIn("unset PS3_SKIP_INTRO\n", self.file())
         self.assertEqual(self.reload().value("PS3_SKIP_INTRO"), ("", "file"))
-        self.m.set("PS3_SKIP_INTRO", "1")
+        self.m.set("PS3_SKIP_INTRO", "once")
         self.assertNotIn("PS3_SKIP_INTRO", self.file())
 
     def test_number_default_is_no_line(self):
@@ -292,6 +358,14 @@ class TableTest(unittest.TestCase):
             self.assertEqual(TABLE_ROWS[k]["linux"], "no", k)
             self.assertIn("why", TABLE_ROWS[k])
         self.assertEqual(TABLE_ROWS["PS3_CAR_DETAIL"]["linux"], "detail")
+        # automatic detail and 30 fps in B-Spec come with the Detail settings, city tracks and the shadow rates with the
+        # hooks (GT5_PPU_NATIVE), the menus' rate and the lighter background are in every build
+        for k in ("GT5_AUTO_DETAIL", "GT5_BSPEC_LIGHT"):
+            self.assertEqual(TABLE_ROWS[k]["linux"], "detail", k)
+        for k in ("GT5_HEAVY_TRACKS", "PS3_SHADOW_RATE", "PS3_SHADOW_FAR_RATE"):
+            self.assertEqual(TABLE_ROWS[k]["linux"], "native", k)
+        for k in ("GT5_MENU_FPS", "GT5_BACKGROUND"):
+            self.assertEqual(TABLE_ROWS[k]["linux"], "yes", k)
 
     def test_no_computed_junk_in_choices(self):
         for k, it in TABLE_ROWS.items():

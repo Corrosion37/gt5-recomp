@@ -12,7 +12,8 @@ bool busy();
 
 // Records the copy of back_buffer (in `state`, and left in it) into a buffer of its own, on l. False:
 // nothing was recorded (a picture is still being written, a format this does not know, no memory).
-bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_RESOURCE_STATES state);
+bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_RESOURCE_STATES state,
+            unsigned part_w = 0, unsigned part_h = 0);
 
 // After the list with record() was executed and `fence` was told to reach `value` behind it: a thread of its
 // own waits for the GPU, writes <folder>\GT5_<date>_<time>.png (nothing is overwritten) and calls done with

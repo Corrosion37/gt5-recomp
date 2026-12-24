@@ -38,6 +38,7 @@ volatile long g_gt5_hud_hidden;      // gt5_menu.h: [hudoff] the HUD switched of
 
 // [freecam] The free camera (GT5/src/gt5_freecam.cpp): its key, the keys, mouse and controller that fly it
 // come from here. While it is on, the game has no input, as while the menu is open.
+extern "C" int (*g_gt5_rec_fps)(void);       // gt5_autorate.cpp
 extern "C" int  gt5_freecam_on(void);
 extern "C" int  gt5_freecam_state(void);     // 0 off, 1 starting, 2 on
 extern "C" int  gt5_freecam_set(int on);
@@ -155,7 +156,7 @@ struct State {
     volatile LONG rec_on = 0;             //        a recording is under way (the renderer says so)
     ULONGLONG rec_start_tick = 0;         //        when it started (the time limit follows it)
     bool rec_auto = false;                //        this stop is the time limit's, not the player's
-    int rec_max_min = 5;                  // GT5_REC_MAX_MIN, 0 = no limit
+    int rec_max_min = 0;                  // GT5_REC_MAX_MIN, 0 = no limit
     int music_vk = 0;                     // [musicnext] GT5_MUSIC_NEXT_KEY (F5 unless set), 0 = none
     int musicprev_vk = 0;                 // [musicprev] GT5_MUSIC_PREV_KEY, 0 = none of its own (Shift + the next song's)
     char music_key[32] = "";              //             its name, for the log
@@ -272,7 +273,7 @@ void refresh_settings()
             s.shot_vk == VK_ESCAPE || key_in_game_map(sk ? b : "F8")) s.shot_vk = 0;
     }
     // [rec] GT5_REC_KEY: no key unless set (the recorder is off by default); "none" = no key. Never one of
-    // the keys above, F11, Esc, or a key the player drives with (PS3_KEYS). GT5_REC_FPS (5..60, 30) and
+    // the keys above, F11, Esc, or a key the player drives with (PS3_KEYS). GT5_REC_FPS (5..60, 60) and
     // GT5_REC_MAX_MIN (minutes, 0 = no limit) are read where they are used.
     gt5_setting_str("GT5_REC_KEY", b, sizeof b);
     {
@@ -335,7 +336,7 @@ void refresh_settings()
         s.musicprev_vk = pk;
         snprintf(s.music_key, sizeof s.music_key, "%s", mk ? name : "");
     }
-    s.rec_max_min = gt5_setting_int("GT5_REC_MAX_MIN", 5);
+    s.rec_max_min = gt5_setting_int("GT5_REC_MAX_MIN", 0);
     if (s.rec_max_min < 0) s.rec_max_min = 0;
     if (s.rec_max_min > 720) s.rec_max_min = 720;
     gt5_setting_str("GT5_MENU_PAD", b, sizeof b);
@@ -542,13 +543,15 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
     { "Autopilot on. Menu, Game: end it.", "自动驾驶已开启。在菜单“游戏”页关闭。" },
     { "Screenshot saved", "截图已保存" },
     { "Screenshot failed: can't write to its folder", "截图失败：无法写入文件夹" },
-    { "Screenshots need DirectX 12, no frame generation", "截图需要 DirectX 12，且关闭帧生成" },
+    { "Screenshots need DirectX 12", "截图需要 DirectX 12" },
     { "Recording. Same key stops.", "录像中。同一键停止。" },
     { "Recording", "录像中" },
     { "Recorded. scripts\\encode_replays.ps1 makes the video.", "已录制。用 scripts\\encode_replays.ps1 生成视频。" },
     { "Video saved", "视频已保存" },
     { "Recording failed: can't write to its folder", "录像失败：无法写入文件夹" },
-    { "Video needs DirectX 12, no frame generation", "录像需要 DirectX 12，且关闭帧生成" },
+    { "The last video is still being saved", "上一段视频仍在保存" },
+    { "Disk almost full: recording paused", "磁盘将满：录像已暂停" },
+    { "Video needs DirectX 12", "录像需要 DirectX 12" },
     { "Wheel not found", "未找到方向盘" },
     { "Wheel not responding", "方向盘无响应" },
     { "Turn the wheel a little", "请稍微转动方向盘" },
@@ -1337,6 +1340,10 @@ void core_rec_set_on(bool on)
 // it is that already or a wish is still waiting.
 void rec_switch(bool on) { if ((s.rec_on != 0) != on && !s.rec_want) rec_toggle(false); }
 bool rec_is_on() { return s.rec_on != 0; }
+#ifdef _WIN32
+// [autorate] gt5_autorate.cpp: the video's rate while the recorder runs, 0 = it doesn't.
+static const int s_rec_told = (g_gt5_rec_fps = [] { return s.rec_on ? core_rec_fps() : 0; }, 0);
+#endif
 void core_rec_folder(wchar_t* out, size_t n)
 {
     char b[520];
@@ -1348,16 +1355,16 @@ void core_rec_folder(wchar_t* out, size_t n)
 }
 int core_rec_fps()
 {
-    const int f = gt5_setting_int("GT5_REC_FPS", 30);
-    return f >= 5 && f <= 60 ? f : 30;
+    const int f = gt5_setting_int("GT5_REC_FPS", 60);
+    return f >= 5 && f <= 60 ? f : 60;
 }
 void core_rec_started(const wchar_t* folder, unsigned fps, bool video)
 {
     char f[600];
     rec_wide_to_utf8(folder, f, sizeof f);
-    fprintf(stderr, "[rec] recording started: %s (%u pictures a second; it stops by itself after %d minute(s), "
-                    "GT5_REC_MAX_MIN; %s)\n",
-            f, fps, s.rec_max_min,
+    char most[80] = "no time limit";
+    if (s.rec_max_min > 0) snprintf(most, sizeof most, "it stops by itself after %d minute(s), GT5_REC_MAX_MIN", s.rec_max_min);
+    fprintf(stderr, "[rec] recording started: %s (%u pictures a second; %s; %s)\n", f, fps, most,
             video ? "FFmpeg writes the video as it runs"
                   : "PNG pictures, made into a video by GT5\\scripts\\encode_replays.ps1");
     // Fixed words, so the other languages find them in kRuntimeNotices (a notice's first line is looked up);
@@ -1395,8 +1402,7 @@ bool core_build_frame()
     // [win] The picture is still coming (gt5_menu_ask_quit). Each renderer calls this only when it has
     // something to draw the menu into (D3D12: its overlay texture; Vulkan: its overlay image).
     s.last_frame_tick = GetTickCount64();
-    // [shot] The test switch's one picture, and a wish no renderer took: this one has no screenshot (Vulkan, or
-    // frame generation's presenter, which never hands the window's picture over).
+    // [shot] The test switch's one picture, and a wish no renderer took: this one has no screenshot (Vulkan).
     if (!s.shot_test_at) {
         const char* t = getenv("GT5_SHOT_TEST_MS");
         s.shot_test_at = t && atoi(t) > 0 ? s.last_frame_tick + (ULONGLONG)atoi(t) : ~0ULL;
@@ -1406,18 +1412,15 @@ bool core_build_frame()
     }
     if (s.shot_want && s.last_frame_tick - s.shot_tick > 1500) {
         InterlockedExchange(&s.shot_want, 0);
-        gt5_menu_notice(GT5_NOTICE_HUD, "Screenshots need DirectX 12, no frame generation",
-                        "截图需要 DirectX 12，且关闭帧生成", 4000);
-        fprintf(stderr, "[shot] no screenshot: this renderer takes none (Vulkan, or frame generation)\n");
+        gt5_menu_notice(GT5_NOTICE_HUD, "Screenshots need DirectX 12", "截图需要 DirectX 12", 4000);
+        fprintf(stderr, "[shot] no screenshot: this renderer takes none (Vulkan)\n");
     }
-    // [rec] A switch no renderer took: this one has no recorder (Vulkan, or frame generation's presenter,
-    // which never hands the window's picture over). And the time limit: a recording that runs past
-    // GT5_REC_MAX_MIN stops by itself (its next picture takes the stop up).
+    // [rec] A switch no renderer took: this one has no recorder (Vulkan). And the time limit, when there is one: a
+    // recording that runs past GT5_REC_MAX_MIN stops by itself (its next picture takes the stop up).
     if (s.rec_want && !s.rec_on && s.last_frame_tick - s.rec_tick > 1500) {
         InterlockedExchange(&s.rec_want, 0);
-        gt5_menu_notice(GT5_NOTICE_HUD, "Video needs DirectX 12, no frame generation",
-                        "录像需要 DirectX 12，且关闭帧生成", 4000);
-        fprintf(stderr, "[rec] no video: this renderer takes none (Vulkan, or frame generation)\n");
+        gt5_menu_notice(GT5_NOTICE_HUD, "Video needs DirectX 12", "录像需要 DirectX 12", 4000);
+        fprintf(stderr, "[rec] no video: this renderer takes none (Vulkan)\n");
     }
     if (s.rec_on && s.rec_max_min > 0 && s.rec_start_tick &&
         GetTickCount64() - s.rec_start_tick > (ULONGLONG)s.rec_max_min * 60000ull)

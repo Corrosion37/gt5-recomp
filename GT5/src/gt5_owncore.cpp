@@ -286,7 +286,7 @@ void gt5_owncore_period(const gt5_owncore_thread* t, int n, double walker_used, 
         const double fps = (double)(flips - last_flips) / seconds;
         last_flips = flips;
         static bool held;                                       // [parked] would be measured instead
-        const bool hold = gt5_squeeze_active(), change = hold != held;
+        const bool hold = gt5_squeeze_active() || (!m.on && gt5_squeeze_uses(core)), change = hold != held;
         held = hold;
         if (change && mode == -1 && !m.done) { m.on = m.preset; m.second = 0; }   // that pair doesn't count
         if (mode == -1 && !m.done && !hold && !change) {

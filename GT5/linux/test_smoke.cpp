@@ -88,6 +88,20 @@ int main(int argc, char** argv)
     }
     check("1280x1080 and 552960 each once, the five sizes once", full == 1 && base == 1 && sizes == 1, full + base + sizes);
 
+    // The limits the game works out from the first one, and what they allow in texels: the most a frame can cost.
+    static const int size[4][2] = {{640, 360}, {512, 288}, {384, 216}, {256, 144}};
+    static const float want[4][3] = {{2.4f, 3.75f, 6.667f}, {4.8f, 7.5f, 13.333f}, {7.2f, 11.25f, 20.0f}, {9.6f, 15.0f, 26.667f}};
+    for (int s = 0; s <= gt5_smoke_steps; s++) {
+        const float first = 0.8f + gt5_smoke_extra(s);
+        float l[3];
+        bool ok = true;
+        for (int k = 0; k < 3; k++) { l[k] = gt5_smoke_limit(first, size[k][0], size[k][1]); ok &= fabsf(l[k] - want[s][k]) < 0.01f; }
+        printf("  step %d: up to %.1f screens in the picture itself, %.2f / %.2f / %.2f in the first three pictures: %.0f thousand texels\n",
+               s, first, l[0], l[1], l[2], l[0] * 640 * 360 / 1000);
+        check("the limits of the smaller pictures", ok, l[0]);
+    }
+    check("at the last step no more than four times the game's texels", gt5_smoke_limit(0.8f + gt5_smoke_extra(3), 640, 360) <= 4.001f * gt5_smoke_limit(0.8f, 640, 360), 4);
+
     const uint32_t was = rd32(p.draw_opd);
     s_on();
     check("both descriptors lead to the wrapper", s_fn.count(rd32(p.draw_opd)) && s_fn.count(rd32(p.forward_opd)) && rd32(p.draw_opd) != was, 2);
@@ -97,13 +111,14 @@ int main(int argc, char** argv)
     wrf(kSmoke + p.number, 0.25f);             // a track with a number of its own
     check("step 0: the game's", draw(p.draw_opd, kSelf) == 0.25f, s_seen);
     check("the driver can act", gt5_smoke_step(1) == 1, 1);
-    check("step 1: 1.6 screens more", draw(p.draw_opd, kSelf) == 0.25f + 1.6f, s_seen);
+    check("step 1: 0.4 screens more", draw(p.draw_opd, kSelf) == 0.25f + 0.4f, s_seen);
     check("put back after it", rdf(kSmoke + p.number) == 0.25f, rdf(kSmoke + p.number));
     gt5_smoke_step(3);
-    check("step 3 through the forwarding function", draw(p.forward_opd, kSelf + 4) == 0.25f + 7.2f, s_seen);
+    const float last = 0.25f + 0.4f * 3.0f;
+    check("step 3 through the forwarding function: 1.2", draw(p.forward_opd, kSelf + 4) == last, s_seen);
     check("put back after it", rdf(kSmoke + p.number) == 0.25f, rdf(kSmoke + p.number));
     s_tail = true;
-    check("a tail call sees it too", draw(p.draw_opd, kSelf) == 0.25f + 7.2f && rdf(kSmoke + p.number) == 0.25f, s_seen);
+    check("a tail call sees it too", draw(p.draw_opd, kSelf) == last && rdf(kSmoke + p.number) == 0.25f, s_seen);
     s_tail = false;
     s_full = "0";
     g_gt5_settings_gen = g_gt5_settings_gen + 1;
@@ -111,7 +126,7 @@ int main(int argc, char** argv)
     s_full = "1";
     g_gt5_settings_gen = g_gt5_settings_gen + 1;
     gt5_smoke_step(0);
-    check("GT5_SMOKE_FULL=1: at every step", draw(p.draw_opd, kSelf) == 0.25f + 7.2f, s_seen);
+    check("GT5_SMOKE_FULL=1: at every step", draw(p.draw_opd, kSelf) == last, s_seen);
     wrf(kSmoke + p.number, 5000.0f);
     check("a number that can't be the track's: left alone", draw(p.draw_opd, kSelf) == 5000.0f, s_seen);
     wr32(kPart + 0x10, 0);
