@@ -5056,7 +5056,7 @@ distrobox it prints the line that adds the game to Steam.
 
 🏷️ Released as **v0.1.23**
 
-💬 **Discord server**: [MormonFTP's Workshop](https://discord.gg/9cVPS7r5Ha) for live help, test reports and new releases; linked from the top of the README, the issue forms and the New issue page.
+💬 **Discord server**: [MormonFTP's Workshop](https://discord.gg/xvhGcuD7Kk) for live help, test reports and new releases; linked from the top of the README, the issue forms and the New issue page.
 
 ⚙️ **Speed: 30 fps is now off unless you choose it, and a launcher bug that kept it on is fixed** ([discussion #1](https://github.com/MormonFTP-hub/gt5-recomp/discussions/1))
 - A player's test (Ryzen 5 3600, GTX 1650 SUPER) showed what 30 fps does on a typical 6-core PC.

@@ -125,7 +125,7 @@ wählst. Es installiert nichts in Windows und verlangt keine Administratorrechte
 ## Hilfe
 
 - Zuerst: [Fragen und Antworten](FAQ.md) und die [bekannten Probleme](../STATUS.md#known-problems).
-- Fragen: der [Workshop-Discord](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
+- Fragen: der [Workshop-Discord](https://discord.gg/xvhGcuD7Kk) (#gt5-help).
 - Ein Problem melden: das [Formular](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
   mit der `.zip` aus Launcher > **?** > **Bericht speichern** (dein Benutzername und deine Ordner
   werden daraus entfernt).

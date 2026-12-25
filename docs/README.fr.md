@@ -123,7 +123,7 @@ demandé.
 ## Aide
 
 - D'abord : [questions et réponses](FAQ.md) et les [problèmes connus](../STATUS.md#known-problems).
-- Demander : le [Discord du Workshop](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
+- Demander : le [Discord du Workshop](https://discord.gg/xvhGcuD7Kk) (#gt5-help).
 - Signaler un problème : le [formulaire](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
   avec le `.zip` de lanceur > **?** > **Enregistrer un rapport** (votre nom d'utilisateur et vos dossiers en
   sont retirés).

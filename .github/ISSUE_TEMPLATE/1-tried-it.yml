@@ -10,7 +10,7 @@ body:
         [Will it run on my PC?](https://github.com/MormonFTP-hub/gt5-recomp/blob/main/docs/WILL-IT-RUN.md)
         (without your name). Most are quick picks.
         Please don't attach or link game files, builds (`gt5.exe`) or the generated code.
-        Rather chat? Post it in #gt5-test-reports on the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
+        Rather chat? Post it in #gt5-test-reports on the [Workshop Discord](https://discord.gg/xvhGcuD7Kk).
   - type: dropdown
     id: release
     attributes:

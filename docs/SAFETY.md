@@ -129,5 +129,5 @@ Not pinned by a checksum, because they change by design:
 - **Windows' ransomware protection** (Controlled folder access) blocks unknown programs from Documents, Pictures,
   Desktop and the like, so the installer asks for a folder outside those, such as `C:\Games\GT5-PC`.
 
-If a warning names something not on this page, ask on the [Discord](https://discord.gg/9cVPS7r5Ha) or open an
+If a warning names something not on this page, ask on the [Discord](https://discord.gg/xvhGcuD7Kk) or open an
 [issue](https://github.com/MormonFTP-hub/gt5-recomp/issues) before you allow it.

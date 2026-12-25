@@ -117,6 +117,6 @@ GT5 Prologue.
 ## Помощь
 
 - Сначала: [вопросы и ответы](FAQ.md) и [известные проблемы](../STATUS.md#known-problems).
-- Вопросы: [Discord Workshop](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
+- Вопросы: [Discord Workshop](https://discord.gg/xvhGcuD7Kk) (#gt5-help).
 - Сообщить о проблеме: [форма](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
   с файлом `.zip` из лаунчера > **?** > **Сохранить отчёт** (имя пользователя и папки из него убираются).

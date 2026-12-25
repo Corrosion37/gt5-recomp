@@ -5,7 +5,7 @@ Part of the [GT5 Recomp README](../README.md#contents).
 <a id="roadmap"></a>
 
 The aims below are in the order players have asked for them, most wanted first, from what was said on GitHub and in
-the [Workshop Discord](https://discord.gg/9cVPS7r5Ha). There are no dates: work goes where the reports point, and
+the [Workshop Discord](https://discord.gg/xvhGcuD7Kk). There are no dates: work goes where the reports point, and
 each release says what it changed in the [changelog](../CHANGELOG.md). What works today is in
 [STATUS.md](../STATUS.md).
 

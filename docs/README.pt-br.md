@@ -118,7 +118,7 @@ escolhe. Não instala nada no Windows e não pede permissão de administrador.
 ## Ajuda
 
 - Primeiro: [perguntas e respostas](FAQ.md) e os [problemas conhecidos](../STATUS.md#known-problems).
-- Perguntar: o [Discord do Workshop](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
+- Perguntar: o [Discord do Workshop](https://discord.gg/xvhGcuD7Kk) (#gt5-help).
 - Relatar um problema: o [formulário](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
   com o `.zip` de launcher > **?** > **Salvar relatório** (seu nome de usuário e suas pastas são
   tirados do arquivo).

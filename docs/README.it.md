@@ -119,7 +119,7 @@ cartella che scegli tu. Non installa nulla in Windows e non chiede diritti di am
 ## Aiuto
 
 - Prima: [domande e risposte](FAQ.md) e i [problemi noti](../STATUS.md#known-problems).
-- Chiedere: il [Discord del Workshop](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
+- Chiedere: il [Discord del Workshop](https://discord.gg/xvhGcuD7Kk) (#gt5-help).
 - Segnalare un problema: il [modulo](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
   con il `.zip` di launcher > **?** > **Salva rapporto** (il tuo nome utente e le tue cartelle
   vengono tolti dal file).

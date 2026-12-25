@@ -4,7 +4,7 @@ Part of the [GT5 Recomp README](../README.md#contents).
 
 What has been run with the port, as players and the development PC report it. "Not tried" means nobody has said
 either way: it may well work. For processors and graphics cards, see [Will it run on my PC?](WILL-IT-RUN.md)
-Tried something that isn't here? Tell us on the [Discord](https://discord.gg/9cVPS7r5Ha) or with the
+Tried something that isn't here? Tell us on the [Discord](https://discord.gg/xvhGcuD7Kk) or with the
 [tried-it form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=1-tried-it.yml).
 
 <a id="game-copies"></a>

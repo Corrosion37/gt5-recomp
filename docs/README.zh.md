@@ -104,6 +104,6 @@ Windows 10 和 11，另有原生 [Linux 版](LINUX.md)。请不要与另一个 G
 ## 帮助
 
 - 先看：[问答](FAQ.md) 和 [已知问题](../STATUS.md#known-problems)。
-- 提问：[Workshop Discord](https://discord.gg/9cVPS7r5Ha)（#gt5-help）。
+- 提问：[Workshop Discord](https://discord.gg/xvhGcuD7Kk)（#gt5-help）。
 - 报告问题：[问题表单](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml)，附上启动器 >
   **?** > **保存报告** 生成的 `.zip`（文件中会去掉你的用户名和文件夹路径）。

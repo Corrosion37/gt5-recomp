@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Windows_x64-Direct3D_12_/_Vulkan-5CC8FF?style=for-the-badge" alt="Windows x64, Direct3D 12 or Vulkan">
   <img src="https://img.shields.io/badge/Linux_x64-Vulkan-5CC8FF?style=for-the-badge" alt="Linux x64, Vulkan">
   <img src="https://img.shields.io/badge/license-MIT-E8312F?style=for-the-badge" alt="MIT license">
-  <a href="https://discord.gg/9cVPS7r5Ha"><img src="https://img.shields.io/badge/Discord-join_the_Workshop-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord: join the Workshop"></a>
+  <a href="https://discord.gg/xvhGcuD7Kk"><img src="https://img.shields.io/badge/Discord-join_the_Workshop-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord: join the Workshop"></a>
 </p>
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
@@ -17,10 +17,10 @@
   <a href="CHANGELOG.md"><b>Changelog</b></a> ·
   <a href="STATUS.md"><b>Status</b></a> ·
   <a href="MODDING.md"><b>Modding</b></a> ·
-  <a href="https://discord.gg/9cVPS7r5Ha"><b>Discord</b></a>
+  <a href="https://discord.gg/xvhGcuD7Kk"><b>Discord</b></a>
 </p>
 <p align="center">
-  <a href="https://discord.gg/9cVPS7r5Ha"><img src="docs/discord.png" width="100%" alt="Join MormonFTP's Workshop on Discord: install help, test reports, new releases and racing talk"></a>
+  <a href="https://discord.gg/xvhGcuD7Kk"><img src="docs/discord.png" width="100%" alt="Join MormonFTP's Workshop on Discord: install help, test reports, new releases and racing talk"></a>
 </p>
 
 # GT5 Recomp
@@ -132,7 +132,7 @@ installer. This repository and RecompLauncher are the only official places to ge
 
 - **First:** [Questions and answers](docs/FAQ.md), [Will it run on my PC?](docs/WILL-IT-RUN.md),
   [Is it safe?](docs/SAFETY.md) and the [known problems](STATUS.md#known-problems).
-- **Ask:** the [Workshop Discord](https://discord.gg/9cVPS7r5Ha) (#gt5-help) or the
+- **Ask:** the [Workshop Discord](https://discord.gg/xvhGcuD7Kk) (#gt5-help) or the
   [discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions).
 - **Report a problem:** the [problem form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
   with the `.zip` from the launcher's **?** > **Save report** (your user name and folders are taken
@@ -280,7 +280,7 @@ Every report helps, good or bad, especially from laptops, integrated graphics an
 | Report a problem | [Something's broken](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml) |
 | Suggest a change | [Suggest a change](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=3-idea.yml) |
 | Share results or ask for help | [Discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions/1) |
-| Chat | [The Workshop Discord](https://discord.gg/9cVPS7r5Ha): #gt5-help, #gt5-test-reports, #gt5-chat (**mormonftp** there) |
+| Chat | [The Workshop Discord](https://discord.gg/xvhGcuD7Kk): #gt5-help, #gt5-test-reports, #gt5-chat (**mormonftp** there) |
 
 To attach your logs, use launcher > **?** > **Save report**: it makes a `.zip` on the desktop
 that GitHub accepts ([more](docs/FAQ.md#attach-log)).

@@ -151,7 +151,7 @@ Older settings that are off by default and still untried in a race are in [What 
 ## Confirmed, still waiting, reported broken
 
 This goes through the "to be confirmed by players" lines since v0.1.212 and what players have said since, on
-GitHub and in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha).
+GitHub and in the [Workshop Discord](https://discord.gg/xvhGcuD7Kk).
 
 **Confirmed by players:**
 
@@ -319,4 +319,4 @@ The last releases; all of them are in [CHANGELOG.md](CHANGELOG.md) and [VERSIONS
 ---
 
 Tried it? Say how it went in the [discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions)
-or in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha) (#gt5-test-reports).
+or in the [Workshop Discord](https://discord.gg/xvhGcuD7Kk) (#gt5-test-reports).

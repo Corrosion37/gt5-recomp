@@ -118,6 +118,6 @@ This is not the same as `pc-check.ps1`, which tests whether a processor calculat
 
 The table grows from players' reports. To add your PC: set `GT5_BENCH=1` ([how](SETTINGS.md)), drive a race,
 and post the `[benchmark]` line from `GT5\logs\play.err` with your processor, graphics card, resolution, the
-number of cars and your quality setting, on the [Discord](https://discord.gg/9cVPS7r5Ha) or with the
+number of cars and your quality setting, on the [Discord](https://discord.gg/xvhGcuD7Kk) or with the
 [tried-it form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=1-tried-it.yml). Leave out
 anything personal; the line itself holds only frame counts and times.

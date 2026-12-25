@@ -6,7 +6,7 @@ installed, what other players have shared, and the windows that make a mod. What
 never the game's files, `gt5.exe` builds or the generated code.
 When you've made something, tell us with the
 [fork/mod form](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=4-my-fork-or-mod.yml)
-or in the [Workshop Discord](https://discord.gg/9cVPS7r5Ha) (#dev-chat).
+or in the [Workshop Discord](https://discord.gg/xvhGcuD7Kk) (#dev-chat).
 
 ## 1. Your own game files
 

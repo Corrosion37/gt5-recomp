@@ -119,7 +119,7 @@ a una carpeta que eliges tú. No instala nada en Windows y no pide permisos de a
 ## Ayuda
 
 - Primero: [preguntas y respuestas](FAQ.md) y los [problemas conocidos](../STATUS.md#known-problems).
-- Preguntar: el [Discord del Workshop](https://discord.gg/9cVPS7r5Ha) (#gt5-help).
+- Preguntar: el [Discord del Workshop](https://discord.gg/xvhGcuD7Kk) (#gt5-help).
 - Informar de un problema: el [formulario](https://github.com/MormonFTP-hub/gt5-recomp/issues/new?template=2-problem.yml),
   con el `.zip` de launcher > **?** > **Guardar informe** (tu nombre de usuario y tus carpetas
   se quitan del archivo).
