@@ -5,6 +5,7 @@ Every release of the port, newest first. The details of each are on the
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.2.1](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.2.1) | 25 Dec 2026 | Updating a moved install |
 | [v1.2.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.2.0) | 25 Dec 2026 | Fast drawing, Intel XeSS, Steady view, cabins for standard cars, cars from a PSP |
 | [v1.1.1](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.1.1) | 24 Dec 2026 | Races at Madrid no longer freeze |
 | [v1.1.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.1.0) | 24 Dec 2026 | A new launcher and F1 menu, more speed, shorter waits, safer saves |

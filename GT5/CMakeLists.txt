@@ -84,6 +84,21 @@ set(PS3RECOMP_SCAFFOLD
 set(SPU_SOURCES "")
 if(EXISTS "${SPU_DIR}/sources.cmake")
     include("${SPU_DIR}/sources.cmake")
+    # The list holds full paths of the folder it was written in. An install that was moved or copied since has the same
+    # files in its own: those are meant (JohnnyGusta, 25 Dec 2026: v1.1.1 to v1.2.0 stopped at "Cannot find source file").
+    set(_spu_here "")
+    foreach(_s IN LISTS SPU_GENERATED_SOURCES)
+        get_filename_component(_n "${_s}" NAME)
+        get_filename_component(_d "${_s}" DIRECTORY)
+        get_filename_component(_d "${_d}" NAME)
+        if(EXISTS "${SPU_DIR}/${_d}/${_n}")
+            set(_s "${SPU_DIR}/${_d}/${_n}")
+        elseif(EXISTS "${SPU_DIR}/${_n}")
+            set(_s "${SPU_DIR}/${_n}")
+        endif()
+        list(APPEND _spu_here "${_s}")
+    endforeach()
+    set(SPU_GENERATED_SOURCES ${_spu_here})
     list(LENGTH SPU_GENERATED_SOURCES SPU_SOURCE_COUNT)
     message(STATUS "Lifted SPU:      ${SPU_SOURCE_COUNT} file(s)")
     # The musttail indirect-branch fast path has to be built here, by clang.

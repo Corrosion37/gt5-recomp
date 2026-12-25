@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <atomic>
+#include <mutex>
 #include <chrono>
 #include <string>
 #include <thread>
@@ -104,7 +105,12 @@ void keep_time(bool automatic)
         }
     }
     const auto keep = [] {                                   // on a thread of its own: this one gives the game its beat
-        std::thread([a = late, b = races] {
+        static std::mutex one;                               // one writes at a time, and always the newest values: whichever
+        static std::atomic<int> newest;                      // thread comes last, the file ends with them
+        newest.store(late * 100 + races);
+        std::thread([] {
+            const std::lock_guard<std::mutex> lock(one);
+            const int v = newest.load(), a = v / 100, b = v % 100;
 #ifdef _WIN32
             _mkdir("scratch");
 #else

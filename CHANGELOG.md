@@ -9,6 +9,11 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 25 Dec 2026
 
+🏷️ Released as **v1.2.1**
+
+🔧 **Fixes**
+- **Updating an install that was moved** to another folder or drive stopped with "Cannot find source file", also after trying again (JohnnyGusta). The build now uses the files in the folder it runs in.
+
 🏷️ Released as **v1.2.0**
 
 🎛️ **New settings**
