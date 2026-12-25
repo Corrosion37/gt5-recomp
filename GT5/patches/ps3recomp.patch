@@ -111513,7 +111513,7 @@ index 6a12f6f0950eaf009e7af6b994ded9dfceb2ec2b..8f6982eda985a3af8959caa1caa964ba
      const rsx_vertex_remap* remap, u32 occurrence);
  
 diff --git a/runtime/ppu/tests/boot_main.cpp b/runtime/ppu/tests/boot_main.cpp
-index a55afb05276e6d03519c853af5136b2838213bfe..c829807ae342bde9a5a9bdb840ba9630028853b7 100644
+index a55afb05276e6d03519c853af5136b2838213bfe..403e523c5e26ed9b118c307371be70e82582a648 100644
 --- a/runtime/ppu/tests/boot_main.cpp
 +++ b/runtime/ppu/tests/boot_main.cpp
 @@ -29,6 +29,10 @@
@@ -112709,7 +112709,7 @@ index a55afb05276e6d03519c853af5136b2838213bfe..c829807ae342bde9a5a9bdb840ba9630
          const char** flag = !strncmp(a, "--username", 10) ? &username
                            : !strncmp(a, "--psnr", 6)      ? &psnr : NULL;
          if (!flag) { if (!elf) elf = a; continue; }
-@@ -1098,29 +1813,76 @@ int main(int argc, char** argv)
+@@ -1098,29 +1813,93 @@ int main(int argc, char** argv)
          if (eq) *flag = eq + 1;
          else if (i + 1 < argc) *flag = argv[++i];
      }
@@ -112765,6 +112765,17 @@ index a55afb05276e6d03519c853af5136b2838213bfe..c829807ae342bde9a5a9bdb840ba9630
 +    }
      SetUnhandledExceptionFilter(ydkj_crash_filter);
      AddVectoredExceptionHandler(0 /*last*/, [](EXCEPTION_POINTERS* ep)->LONG{
++        /* #224 #225: Windows found its own list of memory blocks damaged and ends the process at once, without asking the
++         * crash filter: the log just stopped. Handlers like this one are still called. */
++        if (ep->ExceptionRecord->ExceptionCode == 0xC0000374u /*HEAP_CORRUPTION*/) {
++            static volatile LONG said;
++            if (!InterlockedExchange(&said, 1)) {
++                fprintf(stderr, "\n[CRASH] Windows found the program's memory blocks damaged. The stack below is where it was "
++                                "noticed, not where the damage was done\n");
++                ydkj_crash_filter(ep);
++            }
++            return EXCEPTION_CONTINUE_SEARCH;
++        }
          if (ep->ExceptionRecord->ExceptionCode == 0xC00000FDu /*STACK_OVERFLOW*/) {
              fprintf(stderr,"\n[STACKOVERFLOW] infinite recursion detected; backtrace (RVAs):\n");
              HMODULE mod=GetModuleHandleA(0); void* fr[62]; USHORT n=RtlCaptureStackBackTrace(0,62,fr,0);
@@ -112776,19 +112787,25 @@ index a55afb05276e6d03519c853af5136b2838213bfe..c829807ae342bde9a5a9bdb840ba9630
      { ULONG g=256*1024; SetThreadStackGuarantee(&g); }  /* reserve stack so the SO handler can run */
      signal(SIGABRT, ydkj_abort_handler);
      setvbuf(stdout, NULL, _IONBF, 0);   /* unbuffered: don't lose prints on kill */
-+    /* PS3_CRASH_TEST=dll|exe: crash on purpose (a null read inside the C runtime DLL's memcpy, or in
-+     * gt5.exe itself) to check what the crash report says. */
++    /* PS3_CRASH_TEST=dll|exe|heap: crash on purpose (a null read inside the C runtime DLL's memcpy, or in
++     * gt5.exe itself, or a memory block written past its end) to check what the crash report says. */
 +    if (const char* ct = getenv("PS3_CRASH_TEST")) {
 +        void* (*volatile cp)(void*, const void*, size_t) = memcpy;
 +        char buf[16] = {0};
 +        if (!_stricmp(ct, "dll")) cp(buf, (const void*)0xD8, sizeof buf);
 +        else if (!_stricmp(ct, "exe")) buf[0] = *(volatile char*)(uintptr_t)0xD8;
++        else if (!_stricmp(ct, "heap")) {
++            void* b[64];
++            for (int i = 0; i < 64; i++) b[i] = HeapAlloc(GetProcessHeap(), 0, 5000);
++            for (int k = 0; k < 16 && b[10]; k++) ((volatile char*)b[10])[5000 + k] = 0x55;
++            for (int i = 0; i < 64; i++) HeapFree(GetProcessHeap(), 0, b[i]);
++        }
 +        fprintf(stderr, "[CRASH TEST] '%s' did not crash (%d)\n", ct, buf[0]);
 +    }
  #endif
  
      /* Flat VM: one host buffer, guest addr -> vm_base + addr. This maps the
-@@ -1136,17 +1898,84 @@ int main(int argc, char** argv)
+@@ -1136,17 +1915,84 @@ int main(int argc, char** argv)
      /* Reserve the full 4 GB guest space; pages commit on first touch via the VEH. */
      AddVectoredExceptionHandler(1, guard_report_veh);  /* diagnose 0x80000001 silent deaths */
      AddVectoredExceptionHandler(1, vm_commit_veh);
@@ -112874,7 +112891,7 @@ index a55afb05276e6d03519c853af5136b2838213bfe..c829807ae342bde9a5a9bdb840ba9630
      derive_vfs_root(elf);
      printf("[boot] VFS root: %s\n", ppu_vfs_root);
  
-@@ -1211,6 +2040,7 @@ int main(int argc, char** argv)
+@@ -1211,6 +2057,7 @@ int main(int argc, char** argv)
      CreateThread(NULL, 4u * 1024 * 1024, vblank_ticker, NULL, 0, NULL);
      if (getenv("PS3_GUEST_PROF"))
          CreateThread(NULL, 0, guest_prof_thread, NULL, 0, NULL);
@@ -112882,7 +112899,7 @@ index a55afb05276e6d03519c853af5136b2838213bfe..c829807ae342bde9a5a9bdb840ba9630
  #ifdef _WIN32
      CreateThread(NULL, 0, hang_watchdog, NULL, 0, NULL);
      /* PS3_DEBUG=<file>: ask a running title what it is doing. */
-@@ -1225,7 +2055,7 @@ int main(int argc, char** argv)
+@@ -1225,7 +2072,7 @@ int main(int argc, char** argv)
      { extern void ps3_sampler_start(void); ps3_sampler_start(); } /* PS3_SAMPLE=<ms> */
  #endif
      /* PS3_MAIN_STACK_LV2=1: give the main thread its stack where lv2 does, in
@@ -112891,7 +112908,7 @@ index a55afb05276e6d03519c853af5136b2838213bfe..c829807ae342bde9a5a9bdb840ba9630
       * what sys_ppu_thread_get_stack_information already reports for it).
       * Guest code can tell: Tornado Outbreak's SPU memcpy (func_000D60E0) copies
       * on the PPU when the destination shares the stack's top nibble, then waits
-@@ -1242,6 +2072,7 @@ int main(int argc, char** argv)
+@@ -1242,6 +2089,7 @@ int main(int argc, char** argv)
  #ifdef _WIN32
      fprintf(stderr, "[boot] MAIN guest thread tid=%lu\n", (unsigned long)GetCurrentThreadId());
  #endif

@@ -9,6 +9,14 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 25 Dec 2026
 
+🏷️ Released as **v1.2.2**
+
+🔧 **Fixes**
+- **The game closed without a word** after a while, in menus or a race, most likely on processors with many cores (LeshaSche, [#224](https://github.com/MormonFTP-hub/gt5-recomp/issues/224), [#225](https://github.com/MormonFTP-hub/gt5-recomp/issues/225)). *Fast drawing* could write past its memory when two threads worked on the same car. It was found by reading and shown in a test of that part alone; if the game still closes by itself, the saved report now names the place.
+- **Black standard cars** in the dealerships and the garage with *Standard car cockpits* on (KDBNR78).
+- **The Discord link** on the project page works again (TacticalTurtleneck).
+- Russian: the units choice now reads "км/ч, PS", as the game shows it (LeshaSche).
+
 🏷️ Released as **v1.2.1**
 
 🔧 **Fixes**

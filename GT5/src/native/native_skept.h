@@ -178,7 +178,8 @@ typedef struct {
     uint32_t gen, wait, lacks;                    /* gen: goes up when a part's key changes; wait: no list for the renderer before this picture;
                                                    * lacks: there are parts without a key */
     uint32_t cost, rest, old;                     /* is it worth it (skm_dear)? old: it is off because it isn't; rest: for how many pictures */
-    skm_one* one[2];                              /* [1]: standing where the track stands */
+    skm_one* one[2];                              /* [1]: standing where the track stands. Both change under skm_lock only */
+    uint32_t gone;                                /* taken out of the table: another job may still be at it, but one[] stays empty (skm_lock) */
     skm_plan* plan;                               /* its script moves matrices */
     skm_part p[];
 } skm_list;
@@ -974,7 +975,7 @@ static void skm_put(uint64_t id, const skm_part* p, uint32_t n, uint32_t off, ui
     const uint32_t now = rsx_kept_pictures();
     skm_list* const l = (skm_list*)malloc(sizeof *l + n * sizeof *p);
     if (!l) return;
-    l->id = id; l->n = n; l->used = now; l->turn = 1; l->off = off; l->z1 = z1; l->w120 = w120; l->one[0] = l->one[1] = NULL;
+    l->id = id; l->n = n; l->used = now; l->turn = 1; l->off = off; l->z1 = z1; l->w120 = w120; l->one[0] = l->one[1] = NULL; l->gone = 0;
     l->gen = l->wait = l->lacks = l->vain = l->cost = l->rest = l->old = 0; l->plan = NULL;
     if (pl && n) {
         const size_t z = sizeof *pl + pl->n * sizeof pl->s[0];
@@ -993,7 +994,11 @@ static void skm_put(uint64_t id, const skm_part* p, uint32_t n, uint32_t off, ui
     skm_list* const o = skm_tab[id % SKM_SETS][w].l;
     if (age <= 2u || (o && skm_gone_n > 1016u)) { __atomic_store_n(&skm_lock, 0u, __ATOMIC_RELEASE); free(l->plan); free(l); return; }
     if (o && o->id == id) l->rest = o->rest;       /* (one that wasn't worth it) */
-    if (o) { skm_drop_one(o->one[0]); skm_drop_one(o->one[1]); skm_drop(o->plan); skm_drop(o); }
+    if (o) {                                       /* (one[] emptied: a job that is still at this list would drop them a second time) */
+        o->gone = 1;
+        for (int t = 0; t < 2; t++) skm_drop_one(__atomic_exchange_n(&o->one[t], NULL, __ATOMIC_ACQ_REL));
+        skm_drop(o->plan); skm_drop(o);
+    }
     __atomic_store_n(&skm_tab[id % SKM_SETS][w].l, l, __ATOMIC_RELEASE);
     __atomic_store_n(&skm_tab[id % SKM_SETS][w].id, id, __ATOMIC_RELEASE);
     __atomic_store_n(&skm_lock, 0u, __ATOMIC_RELEASE);
@@ -1470,7 +1475,10 @@ SG_FN void skm_clip_row(uint8_t w[16], uint32_t k) { for (uint32_t c = 0; c < 4;
 
 /* Can this part be in a model now? */
 SG_FN int skg_in(const skm_part* p, uint32_t now) { return __atomic_load_n(&p->state, __ATOMIC_ACQUIRE) == SKP_KNOWN && (!p->loose || (int32_t)(now - p->loose) >= 0); }
-/* The list in the renderer's form. NULL: a part has no key yet, or it doesn't fit. */
+/* The list in the renderer's form. NULL: a part has no key yet, or it doesn't fit.
+ * Other jobs draw from the same list meanwhile, and what a part is changes under this one: its room is what the first count says, so nothing may
+ * come in later. `in` says which parts were counted; from there on one can only fall out of it. (Asked again each time, a car's part that another job
+ * had just got to know went behind the ends of q, o->at and o->c.) */
 typedef struct { uint64_t vhash; uint32_t shader, e1, n; uint8_t ctx; uint32_t lab[RSX_SCENE_MAX_ROWS]; uint8_t v[RSX_SCENE_MAX_ROWS][16]; } skg_set;
 typedef struct { uint32_t n; struct { uint32_t lab, sym; } r[SKG_OWN]; } skg_names;
 /* The number of an own row, new ones behind the others; ~0: no room. sym: which of the values this label has in the list */
@@ -1521,10 +1529,12 @@ static __attribute__((noinline)) skm_one* skept_make(spu_context* ctx, uint32_t 
     const skm_plan* const pl = l->plan;
     uint32_t m = 0, until = 0, plain = 0; int cars = pl != NULL;
     if (l->n > SKM_PARTS || !l->n || (int32_t)(now - l->wait) < 0) return NULL;
+    uint8_t in[SKM_PARTS], of[SKM_PARTS];          /* is a part one of them; which set it has */
+    memset(in, 0, sizeof in); memset(of, 0xFF, sizeof of);
     for (uint32_t i = 0; i < l->n && !cars; i++) cars = l->p[i].car;
     for (uint32_t i = 0; i < l->n; i++) {
         const skm_part* const p = &l->p[i]; const int st = __atomic_load_n(&p->state, __ATOMIC_ACQUIRE);
-        if (skg_in(p, now)) { m++; continue; }
+        if (skg_in(p, now)) { in[i] = 1; m++; continue; }
         if (st == SKP_NEVER) continue;
         if (!cars && st == SKP_PLAIN) { plain++; continue; }       /* (a few that change too often to be kept: the others go without them) */
         if (!cars || (st == SKP_NEW && __atomic_load_n(&l->turn, __ATOMIC_RELAXED) < SKEPT_PATIENCE)) return NULL;        /* (a car goes without it) */
@@ -1539,7 +1549,6 @@ static __attribute__((noinline)) skm_one* skept_make(spu_context* ctx, uint32_t 
     skm_one* const o = (skm_one*)calloc(1, sizeof *o + (m < 2u * SK_VALS ? m : 2u * SK_VALS) * sizeof o->c[0]);
     rsx_scene_part* const q = (rsx_scene_part*)calloc(m, sizeof *q);
     __typeof__(o->at) at = o ? (__typeof__(o->at))malloc(m * 22u * sizeof *o->at) : NULL;
-    uint8_t of[SKM_PARTS];                         /* which set a part has */
     uint32_t ns = 0, na = 0, ia = 0, seen = 0; int c, alone = 0;
     int ok = set && nm && o && q && at && (!pl || kp);
     if (ok) {
@@ -1549,7 +1558,8 @@ static __attribute__((noinline)) skm_one* skept_make(spu_context* ctx, uint32_t 
             uint8_t w[16];
             for (uint32_t i = 0; ok && i < l->n; i++) {
                 const skm_part* const p = &l->p[i];
-                if (p->ctx != c || !skg_in(p, now)) continue;
+                if (p->ctx != c || !in[i]) continue;
+                if (!skg_in(p, now)) { in[i] = 0; continue; }
                 uint32_t j = 0;
                 while (j < ns && !(set[j].ctx == c && set[j].shader == p->shader && set[j].e1 == p->e1)) j++;
                 if (j == ns) {
@@ -1588,7 +1598,8 @@ static __attribute__((noinline)) skm_one* skept_make(spu_context* ctx, uint32_t 
         for (uint32_t i = 0; ok && i < l->n; i++) {
             const skm_part* const p = &l->p[i];
             uint32_t pair, clip;
-            if (!skg_in(p, now)) { if (__atomic_load_n(&p->state, __ATOMIC_ACQUIRE) != SKP_NEVER && __atomic_load_n(&p->seen, __ATOMIC_RELAXED)) open = 0; continue; }
+            if (!in[i] || !skg_in(p, now)) { if (__atomic_load_n(&p->state, __ATOMIC_ACQUIRE) != SKP_NEVER && __atomic_load_n(&p->seen, __ATOMIC_RELAXED)) open = 0; continue; }
+            if (of[i] >= ns) { ok = 0; break; }                    /* (its matrix never came) */
             if (o->n >= 2u * SK_VALS) { ok = cars; break; }
             if (open && !skg_add(o, nm, &set[of[i]], pl, o->n_seg - 1u, track, &pair, &clip)) open = 0;
             else if (open) goto in;
@@ -1801,7 +1812,7 @@ static __attribute__((noinline)) int skept_whole(spu_context* ctx, uint32_t fr, 
         skm_one* const n = skept_make(ctx, fr, l, pose, kind, track);
         if (!n) return 0;
         skm_take();
-        const int room = skm_gone_n < 1016u && __atomic_load_n(&l->one[track], __ATOMIC_RELAXED) == o;
+        const int room = skm_gone_n < 1016u && !l->gone && __atomic_load_n(&l->one[track], __ATOMIC_RELAXED) == o;
         if (room) { __atomic_store_n(&l->one[track], n, __ATOMIC_RELEASE); skm_drop_one(o); }
         __atomic_store_n(&skm_lock, 0u, __ATOMIC_RELEASE);
         if (!room) { free(n->at); free(n); return 0; }

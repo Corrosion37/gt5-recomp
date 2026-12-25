@@ -18,6 +18,8 @@
 // car a player drives. The body, the lights, the wheels and all driving numbers stay the car's own.
 // The list was made from 2.11's files: the same car, else its family, else the same maker's nearest in size, with the
 // wheel on the same side. Every other standard car keeps the game's dark cabin.
+// The dials go with the cabin only: the dealership and the garage ask for a car's dials without its cabin (a premium car's
+// model there has one of its own), and with another car's dials a standard car's body came out black there.
 // 1.00 has no cabin and no driver's eye for standard cars (its info files have 26 places, the eye's isn't one of them): there
 // the option does nothing and says so.
 // Not known (no game was run): how well body and cabin meet (pillars, the top of the dash, the doors), and whether the
@@ -25,6 +27,7 @@
 #include "ppu_context.h"
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -77,6 +80,27 @@ bool first(const char* key)
     if (g_lines >= 48) return false;
     snprintf(g_said[g_lines++], sizeof g_said[0], "%s", key);
     return true;
+}
+
+// Whose cabin was swapped, and when: the game asks for the dials of the same car right after it.
+struct Cabin { char code[16]; std::chrono::steady_clock::time_point at; } g_cabins[4];
+int g_cabin_n;
+const int kDialsAfter = 30;             // seconds; a slow disk's loading, but not the way from a race back to the garage
+
+void cabin_asked(const char* code)
+{
+    std::lock_guard<std::mutex> lk(g_mu);
+    Cabin& c = g_cabins[g_cabin_n++ & 3];
+    snprintf(c.code, sizeof c.code, "%s", code);
+    c.at = std::chrono::steady_clock::now();
+}
+bool cabin_was_asked(const char* code)
+{
+    std::lock_guard<std::mutex> lk(g_mu);
+    const auto now = std::chrono::steady_clock::now();
+    for (const Cabin& c : g_cabins)
+        if (c.code[0] && !strcmp(c.code, code) && now - c.at < std::chrono::seconds(kDialsAfter)) return true;
+    return false;
 }
 
 // The pair of a model code (n characters), or null. The list is sorted by code.
@@ -145,9 +169,11 @@ extern "C" int gt5_stdcockpit_alias(const char* key, char* out, size_t cap)
                                 what, code);
         return 0;
     }
+    if (dials && !cabin_was_asked(p->code)) return 0;     // a menu shows the car: the game's own way
     const StdDonor& d = kStdDonors[p->donor];
     const int l = snprintf(out, cap, "/car/%s/%s", cabin ? "interior" : "meter", d.code);
     if (l < 0 || (size_t)l >= cap) return 0;
+    if (cabin) cabin_asked(p->code);
     if (first(key)) fprintf(stderr, "[std-cockpit] the game asks for the %s of %s (%s): %s's (%s), %s\n", what, p->label, p->code, d.label,
                             d.code, how_text(p->how));
     return 1;

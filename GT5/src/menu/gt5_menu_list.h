@@ -110,8 +110,8 @@ const ListValue k_v11[] = {
 const ListValue k_v19[] = {
     { "", { "mph, hp", 0, 0, 0, 0, 0, 0, "миль/ч, hp" }, "lang=en|en-gb|fi|sv|da|no|tr", "GT5_UNIT_SPEED=|mph GT5_UNIT_POWER=|hp GT5_UNIT_TORQUE=|ftlb", false },
     { "", { "km/h, kW", 0, 0, 0, 0, 0, 0, "км/ч, кВт" }, "lang=de|ru", "GT5_UNIT_SPEED=|kmh GT5_UNIT_POWER=|kw GT5_UNIT_TORQUE=|nm", false },
-    { "", { "km/h, PS", 0, 0, 0, "km/h, ch", "km/h, CV", 0, "км/ч, л. с." }, "!lang=en|en-gb|fi|sv|da|no|tr|de|ru", "GT5_UNIT_SPEED=|kmh GT5_UNIT_POWER=|ps|cv|ch GT5_UNIT_TORQUE=|kgfm", false },
-    { "", { "km/h, PS", 0, 0, 0, "km/h, ch", "km/h, CV", 0, "км/ч, л. с." }, "lang=en|en-gb|fi|sv|da|no|tr|de|ru", "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=ps|cv|ch GT5_UNIT_TORQUE=kgfm", false },
+    { "", { "km/h, PS", 0, 0, 0, "km/h, ch", "km/h, CV", 0, "км/ч, PS" }, "!lang=en|en-gb|fi|sv|da|no|tr|de|ru", "GT5_UNIT_SPEED=|kmh GT5_UNIT_POWER=|ps|cv|ch GT5_UNIT_TORQUE=|kgfm", false },
+    { "", { "km/h, PS", 0, 0, 0, "km/h, ch", "km/h, CV", 0, "км/ч, PS" }, "lang=en|en-gb|fi|sv|da|no|tr|de|ru", "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=ps|cv|ch GT5_UNIT_TORQUE=kgfm", false },
     { "", { "km/h, kW", 0, 0, 0, 0, 0, 0, "км/ч, кВт" }, "!lang=de|ru", "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=kw GT5_UNIT_TORQUE=nm", false },
     { "", { "mph, hp", 0, 0, 0, 0, 0, 0, "миль/ч, hp" }, "!lang=en|en-gb|fi|sv|da|no|tr", "GT5_UNIT_SPEED=mph GT5_UNIT_POWER=hp GT5_UNIT_TORQUE=ftlb", false },
     { "", { "km/h, hp", 0, 0, 0, 0, 0, 0, "км/ч, hp" }, 0, "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=hp GT5_UNIT_TORQUE=ftlb", false },
