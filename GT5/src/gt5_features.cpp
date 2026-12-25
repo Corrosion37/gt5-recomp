@@ -61,6 +61,9 @@ extern "C" int gt5_widescreen_found(void);
 extern "C" int gt5_cockpit_steady_found(void);
 extern "C" int gt5_outside_fov_found(void);
 extern "C" int gt5_chasecam_found(void);
+extern "C" int gt5_stdcockpit_found(void);
+extern "C" int gt5_headlamps_found(void);
+extern "C" int gt5_chaseswing_found(void);
 extern "C" int gt5_orbit_found(void);
 extern "C" int gt5_freecam_found(void);
 extern "C" int gt5_autopilot_found(void);
@@ -115,12 +118,18 @@ const Feat kFeat[] = {
     {"ultrawide", "Ultrawide (wider than 16:9)", "player", "PS3_ASPECT",
      [](const char** w) { return pull_found(gt5_widescreen_found(), w); }},
     {"cockpit_view", "Cockpit view: field of view, seat, height, level, head", "player",
-     "PS3_COCKPIT_FOV,PS3_COCKPIT_SEAT,PS3_COCKPIT_HEIGHT,PS3_COCKPIT_LEVEL,PS3_COCKPIT_HEAD",
+     "PS3_COCKPIT_FOV,PS3_COCKPIT_SEAT,PS3_COCKPIT_HEIGHT,PS3_COCKPIT_LEVEL,PS3_COCKPIT_STEADY,PS3_COCKPIT_HEAD",
      [](const char** w) { return pull_found(gt5_cockpit_steady_found(), w); }},
     {"outside_fov", "Outside views' field of view", "player", "PS3_OUTSIDE_FOV",
      [](const char** w) { return pull_found(gt5_outside_fov_found(), w); }},
     {"chase_view", "Chase view distance and height", "player", "PS3_CHASE_DIST,PS3_CHASE_HEIGHT",
      [](const char** w) { return pull_hook(gt5_chasecam_found() != 0, w); }},
+    {"chase_move", "Chase view movement", "player", "PS3_CHASE_MOVE,PS3_CHASE_LAG,PS3_CHASE_ANGLE",
+     [](const char** w) { return pull_hook(gt5_chaseswing_found() != 0, w); }},
+    {"std_cockpit", "Standard cars with a cockpit", "player", "GT5_STD_COCKPIT",
+     [](const char** w) { return pull_hook(gt5_stdcockpit_found() != 0, w); }},
+    {"headlights", "Headlights on any track", "player", "PS3_HEADLIGHTS",
+     [](const char** w) { return pull_hook(gt5_headlamps_found() != 0, w); }},
     {"orbit_camera", "Orbit camera", "player", "GT5_ORBIT_CAM",
      [](const char** w) { return pull_found(gt5_orbit_found(), w); }},
     {"free_camera", "Free camera", "always", "",

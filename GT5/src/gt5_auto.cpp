@@ -1,7 +1,7 @@
 // gt5_auto.cpp - what nobody chose and goes by earlier races, set in one place; not set and "auto" mean the same: resolution
 // (LD_RES_TARGET), shadows (LD_SHADOWS), reflections (LD_REFLECTIONS), detail distance (PS3_DETAIL_DIST), exact screen pixels
 // (LD_RES_FILL), texture filtering (LD_ANISO), smoke (GT5_SMOKE_FULL) and more samples than pixels in a race (LD_FINER; Resolution not
-// chosen either, no DLSS or FSR). The rule, two sentences of it, is in gt5_auto.h.
+// chosen either, no DLSS, FSR or XeSS). The rule, two sentences of it, is in gt5_auto.h.
 //
 //   once a second     gt5_extradetail.cpp measures: pictures shown, the card, the busiest thread, the memory for drawing commands
 //   a track loads     the rule decides; one [auto] line in the log says what holds from now on, and why. Nothing here moves in a race
@@ -167,8 +167,8 @@ void options()
     rsx_card_known(nullptr, 0, &mb, &shared);
     o.filter = (asked & 4) != 0;
     o.smoke = !smoke[0] && !light && rsx_smoke_whole_fits(o.window, mb, shared);
-    // DLSS and FSR size the 3D view themselves.
-    o.finer = rsx_finer_auto() && rsx_auto_res_on() && !light && strncmp(aa, "dl", 2) && strncmp(aa, "fsr", 3) ? rsx_finer_most(o.window, mb, shared) : 0;
+    // DLSS, FSR and XeSS size the 3D view themselves.
+    o.finer = rsx_finer_auto() && rsx_auto_res_on() && !light && strncmp(aa, "dl", 2) && strncmp(aa, "fsr", 3) && strncmp(aa, "xess", 4) ? rsx_finer_most(o.window, mb, shared) : 0;
     rule start;
     start.opt = o;
     start.start(rule::class_of(mb, shared != 0), rsx_auto_res_most());

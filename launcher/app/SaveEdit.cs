@@ -27,7 +27,7 @@ namespace Gt5Launcher
             Add("laps", new LapsPart()); Add("ghosts", new GhostsPart()); Add("pictures", new PicturesPart());
             Side.Whole = delegate (string id) { Leave(); now = parts[id]; return now.Open(); };
             var box = new Grid(); box.Children.Add(Side);
-            s.Sheet2(T.Get("sv.edit"), box, 1048, 640, delegate { Leave(); IsOpen = false; });
+            s.Sheet2(T.Get("sv.edit"), box, 1048, 640, delegate { Leave(); IsOpen = false; }).Back = delegate { return now != null && now.Back(); };
             Side.Open(part); s.Put(Side.Tab, s.ByKeys);
         }
         void Add(string id, SavePart p) { p.W = this; parts[id] = p; Side.Part(id, T.Get("sv.p." + id)); }
@@ -45,6 +45,7 @@ namespace Gt5Launcher
         // Reads what it shows and shows it.
         protected abstract void Read();
         public virtual void Leave() { }
+        public virtual bool Back() { return false; }                    // the part's own way back, before the window closes
         protected void Put(FrameworkElement e) { Place.Children.Clear(); Place.Children.Add(e); S.Settle(); }
         protected void Ask(string script, string[] args, Action<Answer> got) { Ask(script, args, got, null); }
         protected void Ask(string script, string[] args, Action<Answer> got, Action<Answer> not)

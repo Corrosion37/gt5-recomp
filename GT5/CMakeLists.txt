@@ -178,6 +178,9 @@ add_executable(gt5
     src/gt5_glyphs.cpp
     src/gt5_moddata.cpp
     src/gt5_carstats.cpp
+    src/gt5_stdcockpit.cpp
+    src/gt5_headlamps.cpp
+    src/gt5_chaseswing.cpp
     src/gt5_grip.cpp
     src/gt5_modfiles.cpp
     src/gt5_texcars.cpp

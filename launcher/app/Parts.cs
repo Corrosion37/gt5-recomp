@@ -1,4 +1,5 @@
-// NVIDIA DLSS and AMD FSR: files the port doesn't carry. Picking a value that needs them gets them (GT5\\scripts\\add_dlss.ps1, add_fsr.ps1).
+// NVIDIA DLSS, AMD FSR and Intel XeSS: files the port doesn't carry. Picking a value that needs them gets them (GT5\\scripts\\add_dlss.ps1,
+// add_fsr.ps1, add_xess.ps1).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -39,6 +40,12 @@ namespace Gt5Launcher
                                 Path.Combine(build, "amd_fidelityfx_upscaler_dx12.dll") },
                 WatchPath = Path.Combine(deps, "fsr", "FidelityFX-SDK", ".git"), CleanOnStop = Path.Combine(deps, "fsr")
             });
+            all.Add(new Addon
+            {
+                Id = "xess", Title = "j.xess", Script = A.Script("add_xess.ps1"), Args = new[] { "-NoPause" }, Log = "add_xess",
+                Files = new[] { Path.Combine(build, "gt5_upscale_xess.dll"), Path.Combine(build, "libxess.dll") },
+                WatchPath = Path.Combine(deps, "xess", "xess", ".git"), CleanOnStop = Path.Combine(deps, "xess")
+            });
         }
         public Addon Of(string id) { return all.Find(delegate (Addon a) { return a.Id == id; }); }
 
@@ -46,7 +53,7 @@ namespace Gt5Launcher
         public Addon For(string key, string value)
         {
             string v = (value ?? "").ToLowerInvariant(), id = null;
-            if (key == "LD_AA") id = v.StartsWith("dl") ? "dlss" : v.StartsWith("fsr") ? "fsr" : null;
+            if (key == "LD_AA") id = v.StartsWith("dl") ? "dlss" : v.StartsWith("fsr") ? "fsr" : v.StartsWith("xess") ? "xess" : null;
             else if (key == "LD_FG_METHOD") id = v == "dlss" || v == "fsr" ? v : null;
             var a = id == null ? null : Of(id);
             return a == null || a.Present() ? null : a;

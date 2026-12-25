@@ -32,6 +32,7 @@ namespace Gt5Launcher
         public Stop Was;                             // where the focus goes back to
         public Action Closed;
         public bool Stays;                           // only its own buttons close it
+        public Func<bool> Back;                      // its own way back, before it closes
     }
 
     class Shell : Grid
@@ -192,6 +193,9 @@ namespace Gt5Launcher
         {
             bool ctrl = (mod & ModifierKeys.Control) != 0, shift = (mod & ModifierKeys.Shift) != 0;
             if (Taker != null) { took = k; Taker(k == Key.Escape ? "Esc" : KeyBinds.FromKey(KeyInterop.VirtualKeyFromKey(k), k == Key.RightShift ? 0x360000 : k == Key.RightCtrl || k == Key.RightAlt ? 0x01000000 : 0)); return true; }
+            // A long list where several lines can be selected has keys of its own.
+            var list = box == null && (ctrl || shift) ? cur as BigList : null;
+            if (list != null && Holds(Top, list) && list.Press(k, ctrl, shift)) { Put(list, true); return true; }
             NavKey n;
             switch (k)
             {
@@ -277,7 +281,7 @@ namespace Gt5Launcher
 
         bool GoBack()
         {
-            if (layers.Count > 0) { if (!layers[layers.Count - 1].Stays) Close(layers[layers.Count - 1]); return true; }
+            if (layers.Count > 0) { var l = layers[layers.Count - 1]; if (l.Back != null && l.Back()) return true; if (!l.Stays) Close(l); return true; }
             var p = Now;
             if (p != null && p.Back()) return true;
             var t = tabs.Find(delegate (Tab x) { return x.Id == At; });

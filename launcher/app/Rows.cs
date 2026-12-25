@@ -65,7 +65,7 @@ namespace Gt5Launcher
                 case "nvidia": return A.Gpu.Named("NVIDIA");
                 case "amd": return A.Gpu.Named("AMD") || A.Gpu.Named("Radeon");
                 case "vulkan": return A.Game.VulkanChosen();
-                case "dx12": case "fsr": return !A.Game.VulkanChosen();       // AMD's upscaler runs on any card, with DirectX 12
+                case "dx12": case "fsr": case "xess": return !A.Game.VulkanChosen();       // AMD's and Intel's upscalers run on any card, with DirectX 12
                 case "vulkanbuilt": return Game.VulkanBuilt(A.P);
                 case "monitors2": return Screens.All().Count > 1;
                 case "wide": { var s = Here(); return s.W * 9 > s.H * 16 + s.H / 4; }
@@ -149,7 +149,13 @@ namespace Gt5Launcher
             var sets = new List<string[]>(); var iss = new List<string[]>();
             if (r.Key != "") { sets.Add(new[] { r.Key, First(c.Value) }); iss.Add(new[] { r.Key, c.Value }); }
             if (c.Sets != null) foreach (string s in c.Sets) { var k = Pair(s); sets.Add(new[] { k[0], First(k[1]) }); if (r.Key == "") iss.Add(k); }
-            return new Pick(T.Of(c.Name), sets.ToArray()) { Is = iss.ToArray() };
+            return new Pick(r.Key == "PS3_NP_COUNTRY" && c.Value != "" ? Country(c.Value) : T.Of(c.Name), sets.ToArray()) { Is = iss.ToArray() };
+        }
+        // "es": "ES  España", as Windows writes the country in its own language.
+        static string Country(string code)
+        {
+            code = code.ToUpperInvariant();
+            try { return code + "  " + new RegionInfo(code).NativeName; } catch (ArgumentException) { return code; }
         }
         // It is the one in force.
         bool In(Pick p)
@@ -402,9 +408,9 @@ namespace Gt5Launcher
 
         // Upscaling and anti-aliasing are one switch of the game's: without upscaling the anti-aliasing of before it is back.
         string plain = "";
-        void Plain() { string v = S.Get("LD_AA").Trim(); if (!v.StartsWith("dl", StringComparison.OrdinalIgnoreCase) && !v.StartsWith("fsr", StringComparison.OrdinalIgnoreCase)) plain = v; }
+        void Plain() { string v = S.Get("LD_AA").Trim(); if (!v.StartsWith("dl", StringComparison.OrdinalIgnoreCase) && !v.StartsWith("fsr", StringComparison.OrdinalIgnoreCase) && !v.StartsWith("xess", StringComparison.OrdinalIgnoreCase)) plain = v; }
 
-        // A value picked. One that needs NVIDIA's or AMD's files gets them first (back: it didn't come to it).
+        // A value picked. One that needs NVIDIA's, AMD's or Intel's files gets them first (back: it didn't come to it).
         void Choose(SetRow r, Pick p, Action done, Action back)
         {
             Action write = delegate

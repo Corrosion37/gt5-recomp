@@ -7,6 +7,33 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 25 Dec 2026
+
+🏷️ Released as **v1.2.0**
+
+🎛️ **New settings**
+- **Intel XeSS**: a third kind of upscaling, for graphics cards without DLSS (LeshaSche): **Upscaling** > **XeSS Quality**, **Balanced** or **Performance**. The launcher fetches it from Intel when you pick it. DirectX 12.
+- **Steady view** (All settings > Camera): in the cockpit, bumps, kerbs and hits move the car around your view instead of shaking it (Jaquarous-Brown, [#213](https://github.com/MormonFTP-hub/gt5-recomp/discussions/213)).
+- **Chase camera movement**: *Loose* or *Looser* lets the car turn under the camera (prohaterv666-cyber, [#210](https://github.com/MormonFTP-hub/gt5-recomp/issues/210)). The RPCS3 patch for it converts now too.
+- **Headlights** on any track, by day too: your car's or everyone's (KDBNR78).
+- **Cockpits for 250 standard cars** (game version 2.01 or newer): the cabin of the premium car closest to yours. Body and cabin can be a little apart; a car with no close relative keeps the black outline.
+- **Cars from a PSP** (moonphase): connect a PSP with Gran Turismo (PSP) by USB and open **Options > Miscellaneous > PSP™ System** in GT5. The cars you tick go into the Portable Garage. It passes with a made-up PSP; nobody has tried a real one yet, so please report how it goes. [How to](docs/MODS-AND-SAVES.md#psp-garage)
+- **Edit save > Cars**: select several cars or gifts and remove them in one go, and sort them by newest, name or PP (dwhittz).
+- **Country**: the flag beside your name in rooms, seen by everyone there. *Automatic* takes the one Windows is set to; until now everyone had the USA's (Keroppi).
+
+⚡ **Speed and memory**
+- **Fast drawing** (All settings > PC), on: what stays the same from one picture to the next (stands, buildings, the parts of the cars) is kept and drawn again without working it out anew. The thread that draws has about a fifth less to do in a race with 16 cars; how much that gives depends on your processor. Every kept draw was compared with the usual way in whole races and replays, on DirectX 12 and Vulkan, with no difference in 130 million. If something flickers or is missing, switch it off and tell us.
+- **Crowded races** in game version 2.11: the same lists for the graphics card were written again thousands of times a second. They are written once now. DirectX 12.
+- **Vertical sync** no longer drops from 60 to 30 fps as soon as the graphics card misses a refresh (KDBNR78). DirectX 12.
+- The game takes about half a GB less of the PC's memory: 0.4 to 0.6 GB for the PS3's own memory instead of 1.1.
+- **Frame limiters** outside the game (NVIDIA's, RTSS): the game looks for one and paces itself just below it, so the two shouldn't fight any more (dwhittz). We only had a made-up limiter to test with: please report how yours does.
+- North America's 2.11 and 2.17: the menus run above 60 fps there too.
+
+🔧 **Fixes**
+- **Standard car cockpits** no longer make the wheels you bought for a standard car disappear (MidnightLocke, [#218](https://github.com/MormonFTP-hub/gt5-recomp/issues/218), and 6.2Destroyer).
+- Without FFmpeg's files beside the game, 2.11 stopped at its first film. It goes on with a black picture now.
+- **Linux and Steam Deck:** since v1.1.0 the game could stop without a word when a menu or a race was loading: a crash in the part that prepares shaders ahead of time. Probably the freeze of Caiosama120i ([#216](https://github.com/MormonFTP-hub/gt5-recomp/issues/216)).
+
 ## 24 Dec 2026
 
 🏷️ Released as **v1.1.1**

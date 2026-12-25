@@ -11,7 +11,7 @@ only the patches written for exactly this release and update are offered.
 
 A patch's writes come in two kinds here:
 - An instruction (a be32, be16 or byte write inside a function the lifter turned into C++, as
-  analysis/functions.json lists them): swapped for one that doesn't branch, the same shape a game-code
+  analysis/functions.json lists them, or in code between those that they branch to): swapped for one that doesn't branch, the same shape a game-code
   mod has (scripts/mods.py). Those need a re-lift and a build before they take effect.
 - Everything else the game loaded (constants, tables and text next to the code, the data segments,
   zeroed memory): written into the game's memory once the EBOOT is loaded, before the game starts, as
@@ -34,6 +34,7 @@ import json
 import re
 import struct
 import sys
+from array import array
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,6 +66,7 @@ class Elf:
                 self.segs.append((p_vaddr, p_offset, p_filesz, p_memsz, bool(p_flags & 1)))
         # The sections, where the EBOOT keeps its table (GT5's do): code (SHF_EXECINSTR) apart from the constants and
         # text stored in the same executable segment. Without it, a whole executable segment counts as code.
+        self.between = {}       # segment -> targets_between, worked out once
         self.text = []
         shoff = struct.unpack(">Q", d[0x28:0x30])[0]
         shes, shn = struct.unpack(">HH", d[0x3A:0x3E])
@@ -121,7 +123,41 @@ class Elf:
         if not self.fn_starts:
             return True
         i = bisect.bisect_right(self.fn_starts, addr) - 1
-        return i >= 0 and addr < self.fn_ends[i]
+        return (i >= 0 and addr < self.fn_ends[i]) or self.is_lifted_between(addr, i)
+
+    def is_lifted_between(self, addr, i):
+        """In code between two listed functions (after number i) that the lifter turned into C++ all the same: a branch in a
+        listed function leads there, and from its target on everything up to the next listed function is lifted
+        (tools/ppu_lifter.py generate_mid_function_entries; start-up code that sets constants is often like this).
+        Where no branch leads there, nothing runs it here: a patch's own code in unused space stays refused."""
+        lo = self.fn_ends[i] if i >= 0 else 0
+        s = self.seg(addr)
+        if s is None or i + 1 >= len(self.fn_starts):
+            return False
+        if s[0] not in self.between:
+            self.between[s[0]] = self.targets_between(s)
+        targets = self.between[s[0]]
+        k = bisect.bisect_right(targets, addr) - 1          # the last one before it
+        return k >= 0 and targets[k] >= lo and addr - targets[k] < 0x6000     # the lifter's longest piece
+
+    def targets_between(self, s):
+        """Where the listed functions of a segment branch to outside every listed function, in order."""
+        va, off, fs, _, _ = s
+        words = array("I", self.d[off:off + fs // 4 * 4])
+        if sys.byteorder == "little":
+            words.byteswap()
+        found = set()
+        for k, w in enumerate(words):
+            if w >> 26 != 18 or w & 2:                       # b, bl
+                continue
+            a = va + 4 * k
+            t = a + ((w & 0x03FFFFFC) ^ 0x02000000) - 0x02000000
+            j = bisect.bisect_right(self.fn_starts, t) - 1
+            if j < 0 or t >= self.fn_ends[j]:
+                j = bisect.bisect_right(self.fn_starts, a) - 1
+                if j >= 0 and a < self.fn_ends[j]:
+                    found.add(t)
+        return sorted(found)
 
 
 def read_elf(path):

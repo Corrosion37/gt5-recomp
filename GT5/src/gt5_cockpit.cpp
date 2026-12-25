@@ -6,6 +6,7 @@
 // PS3_COCKPIT_HEAD    percent of the driver's head movement kept (braking, cornering, bumps): 100 = the
 //                     game's, 0 = none; unset = 100
 // PS3_COCKPIT_LEVEL   1 = the horizon stays level: the view keeps its direction but never tilts sideways
+// PS3_COCKPIT_STEADY  1 low, 2 medium, 3 high: bumps, kerbs and hits move the car around the eye (gt5_steadyview.h); 0 / unset = off
 // PS3_COCKPIT_LOOK    degrees the view turns toward the steering at full lock (look into turns): the
 //                     steering of a wheel or mouse steering (wheel_host_read), else the controller's left
 //                     stick (gt5_pad_steer); 0 / unset = off
@@ -77,6 +78,7 @@
 #include <string.h>
 
 #include "gt5_find.h"
+#include "gt5_steadyview.h"
 #include "ppu_context.h"
 
 extern "C" unsigned char* vm_base;
@@ -118,6 +120,7 @@ float s_seat_fwd;     // metres
 float s_seat_up;      // metres
 float s_head = 1.0f;  // the share of the game's head movement kept
 bool s_level;         // keep the horizon level
+int s_steady;         // PS3_COCKPIT_STEADY, 0 = off
 float s_look;         // radians the view turns at full steering, 0 = off
 
 // The player's steering, -1 (full left) .. +1 (full right). ps3recomp libs/hardware/wheel.h's WheelInput, the
@@ -382,9 +385,10 @@ void incar_apply(ppu_context* ctx)
     const uint32_t st = (uint32_t)ctx->gpr[4];     // the camera state
     const float head = s_head;                     // the menu can change these on another thread
     const bool level = s_level, probe = s_probe, track = s_track;
+    const int calm = s_steady;
     const float look = s_look;
     Eye pre;
-    const bool steady = st && (head < 1.0f || level || probe || look != 0.0f || track);
+    const bool steady = st && (head < 1.0f || level || calm || probe || look != 0.0f || track);
     if (steady) eye_read(st, pre);
     s_apply(ctx);
     while (g_trampoline_fn) {
@@ -413,6 +417,21 @@ void incar_apply(ppu_context* ctx)
                 // The same direction, with "right" level: right = world up x back (y up).
                 float right[3] = {b[2], 0.0f, -b[0]};
                 if (norm3(right) && dot3(right, l.r[0]) > 0.0f && eye_square(l, right)) { e = l; changed = true; }
+            }
+            if (calm) {
+                // One state per camera: a split screen has two.
+                static struct { uint32_t of; double at; SteadyView v; } s_calm[4];
+                int k = 0;
+                while (k < 4 && s_calm[k].of != self) k++;
+                if (k == 4) {                    // a new camera: a free place, or the one not used for longest
+                    k = 0;
+                    for (int i = 1; i < 4; i++) if (s_calm[i].at < s_calm[k].at) k = i;
+                }
+                if (s_calm[k].of != self) { s_calm[k].of = self; s_calm[k].at = 0.0; s_calm[k].v = SteadyView(); }
+                const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+                const double dt = now - s_calm[k].at;
+                s_calm[k].at = now;
+                if (steady_step(s_calm[k].v, e.r, dt < 1.0 ? (float)dt : 1.0f, steady_amount(calm))) changed = true;
             }
             // Look into turns: the head turns about the view's own "up" toward the steering, smoothed over a few
             // frames. A positive angle looks left: right' = right cos - back sin, back' = back cos + right sin.
@@ -514,9 +533,10 @@ void cockpit_refresh()
     if (!(head_pc == head_pc)) head_pc = 100.0;
     const float head = (float)(head_pc < 0.0 ? 0.0 : head_pc > 100.0 ? 100.0 : head_pc) / 100.0f;
     const bool level = gt5_setting_float("PS3_COCKPIT_LEVEL", 0.0) != 0.0;
+    const int calm = (int)setting_number("PS3_COCKPIT_STEADY", 0.0f, 3.0f);
     const float look = setting_number("PS3_COCKPIT_LOOK", 0.0f, 90.0f) * 0.01745329f;
     const bool track = gt5_headtrack_on() != 0;
-    const bool steady = head < 1.0f || level || s_probe || look != 0.0f || track;
+    const bool steady = head < 1.0f || level || calm || s_probe || look != 0.0f || track;
     static bool said_none, said_fov;
     if (fov == 0.0f && fwd == 0.0f && up == 0.0f && !steady && !s_wrapped) return;   // the game as it is
     if (!s_opd || !s_apply) {
@@ -541,8 +561,8 @@ void cockpit_refresh()
         if (fwd == 0.0f && up == 0.0f && !steady && !s_wrapped) return;
     }
     const bool changed = fov != s_fov_extra || fwd != s_seat_fwd || up != s_seat_up || head != s_head ||
-                         level != s_level || look != s_look || track != s_track;
-    s_fov_extra = fov; s_seat_fwd = fwd; s_seat_up = up; s_head = head; s_level = level; s_look = look;
+                         level != s_level || calm != s_steady || look != s_look || track != s_track;
+    s_fov_extra = fov; s_seat_fwd = fwd; s_seat_up = up; s_head = head; s_level = level; s_steady = calm; s_look = look;
     s_track = track;
     if (!s_wrapped) {
         // The descriptor's own address stands in for the function: the vtable call lands here.
@@ -551,9 +571,9 @@ void cockpit_refresh()
     }
     if (changed)
         fprintf(stderr, "[cockpit] field of view %+.0f degrees, seat %+.0f cm forward, %+.0f cm up, head movement"
-                        " %.0f %%, horizon %s, look into turns %.0f degrees, head tracking %s (in-car camera"
+                        " %.0f %%, horizon %s, steady view %d, look into turns %.0f degrees, head tracking %s (in-car camera"
                         " 0x%08X)\n", s_fov_extra,
-                s_seat_fwd * 100.0f, s_seat_up * 100.0f, s_head * 100.0f, s_level ? "level" : "as in the game",
+                s_seat_fwd * 100.0f, s_seat_up * 100.0f, s_head * 100.0f, s_level ? "level" : "as in the game", s_steady,
                 s_look * 57.29578f, s_track ? "on" : "off", s_code);
 }
 
@@ -1257,6 +1277,7 @@ void gt5_cockpit_apply()
     gt5_settings_on_change("PS3_COCKPIT_HEIGHT", cockpit_setting_changed, nullptr);
     gt5_settings_on_change("PS3_COCKPIT_HEAD", cockpit_setting_changed, nullptr);
     gt5_settings_on_change("PS3_COCKPIT_LEVEL", cockpit_setting_changed, nullptr);
+    gt5_settings_on_change("PS3_COCKPIT_STEADY", cockpit_setting_changed, nullptr);
     gt5_settings_on_change("PS3_COCKPIT_LOOK", cockpit_setting_changed, nullptr);
 
     outside_find();

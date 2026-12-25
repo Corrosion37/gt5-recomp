@@ -200,6 +200,30 @@
 00523DFC hook:chase_mount elf:26:7c885ed3d27284388327ce38793a19fbca1c49b0   # Asia 1.00
 005B669C hook:chase_mount elf:26:7c885ed3d27284388327ce38793a19fbca1c49b0   # Asia 2.01
 
+# How closely the chase view turns with the car (src/gt5_chaseswing.cpp, PS3_CHASE_MOVE): one step of the chase view's
+# direction, ChaseViewCamera on 1.00 and Asia, ChaseViewCamera2 on 2.11 and 2.17 (both through the class's table only).
+# gt5_pre_chase_follow puts another spring in for this step, gt5_hook_chase_follow the game's back. NOT RUN YET.
+00524DB8 wrap:chase_follow elf:36:7cc8083e52d887013c2850ef6d3b133643331009   # Europe 1.00
+00524DBC wrap:chase_follow elf:36:7cc8083e52d887013c2850ef6d3b133643331009   # Asia 1.00
+005B7614 wrap:chase_follow elf:36:635ee19d4400918c2fb4c9fd8db915c3abf97a7f   # Asia 2.01
+004841F4 wrap:chase_follow elf:43:913f47b6527328f25575ea6de7e1d1c5262b099a   # Europe and North America 2.11
+00484C24 wrap:chase_follow elf:43:913f47b6527328f25575ea6de7e1d1c5262b099a   # Europe and North America 2.17
+
+# Standard cars with their premium relative's cockpit (src/gt5_stdcockpit.cpp, GT5_STD_COCKPIT): the function that hands out a
+# car's /car/info file in memory (nine words, no address in them). NOT RUN YET. Not 1.00 and Asia 1.00: no cockpit for
+# standard cars there, the option says so.
+002A7C20 hook:car_info elf:9:bde65360f1b97bdc44ebbde15396253aa9770598   # Europe and North America 2.11
+002A7D80 hook:car_info elf:9:bde65360f1b97bdc44ebbde15396253aa9770598   # Europe and North America 2.17
+0035B7CC hook:car_info elf:9:bde65360f1b97bdc44ebbde15396253aa9770598   # Asia 2.01
+
+# A car's headlights whatever the light on the track (src/gt5_headlamps.cpp, PS3_HEADLIGHTS): the captured car's "which light
+# mode" (lwz r9,0x14(r3); ld r3,D(r9); rldicl; blr; reached through the class's table only): races and replays are drawn from it.
+00316418 hook:car_light_mode elf:4:5ce69500c3e3ab587f4254f9feb8a150e910d947   # Europe 1.00
+0031641C hook:car_light_mode elf:4:5ce69500c3e3ab587f4254f9feb8a150e910d947   # Asia 1.00
+0035A1E4 hook:car_light_mode elf:4:fd1a079521e8ae64d9d814b396073e94ea6f236b   # Asia 2.01
+002A5DF0 hook:car_light_mode elf:4:fd1a079521e8ae64d9d814b396073e94ea6f236b   # Europe and North America 2.11
+002A5F50 hook:car_light_mode elf:4:fd1a079521e8ae64d9d814b396073e94ea6f236b   # Europe and North America 2.17
+
 # Impossible script list sizes (src/gt5_arrayguard.cpp, on unless GT5_ARRAY_GUARD=0; Arcade Time Trial abort on 2.11 +
 # Master Mod): the script VM's list resize (this r3, n r4). A growth the game could never make (Array(-1) and the
 # like) throws std::length_error, which the PS3's VM catches and the recompiled build cannot: gt5_pre_array_resize
@@ -367,12 +391,12 @@
 
 # "Draw the spectators' sheet" (src/gt5_crowdsheet.cpp, on unless GT5_CROWD_SHEET=0): GTCourse::AudienceManager's 15 people into
 # a texture of 512x128, once a picture; r3 -> the manager. gt5_pre_crowd_sheet lets it run about thirty times a second. The whole
-# function. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+# function; of 2.11 and 2.17 the part before its first read-only address, which is another in North America. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
 00477CE0 wrap:crowd_sheet elf:649:e294d0d06cdfbab4ae02d8bef2a0bebd4c1d7114
 00477CE4 wrap:crowd_sheet elf:649:9fc114e302a6a620199918a103ffe86287bb2d35
 00513C94 wrap:crowd_sheet elf:640:ed5a1b0a1f6d02df2350b134ef5c72e01f3d40b8
-00414EF0 wrap:crowd_sheet elf:597:2b14404a6971de03496602cbd12537231d5f1eb8
-00415920 wrap:crowd_sheet elf:597:0ccf95755f80fea2cc23e44b14759f4b74685041
+00414EF0 wrap:crowd_sheet elf:70:65ab1a3c50b1f464322872b36d0b13adf203ba62
+00415920 wrap:crowd_sheet elf:70:65ab1a3c50b1f464322872b36d0b13adf203ba62
 
 # "The driver's pose for this picture" and "the place of a person that is about to be drawn" (src/gt5_drivers.cpp, on unless
 # GT5_DRIVER_SKIP=0): GTRender::CarDriverRenderObj, once a picture for every car (r3 -> it, r4, r5 what its two people do), and
@@ -510,12 +534,12 @@
 # "Put a track together from its files" and "its pieces' memory" (src/gt5_courseroom.cpp), the net under it: the first on the
 # thread that read the files, r3 -> the track's object (1.00: -> a pointer to it); gt5_pre_course_build waits until the track before
 # has left the memory. The second r3 its account, r5 the memory, r6 its size: gt5_pre_course_pieces makes a size of nothing where
-# there is no memory. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+# there is no memory. Pinned like the spectators' sheet above. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
 0046AD88 wrap:course_build elf:1511:7fb2c7a24fd85bf3c5a183f4957cde2bc70dc045
 0046AD8C wrap:course_build elf:1511:f08a9b887aa1dab3c046ebb472d6e4e26fe06a04
 004FA810 wrap:course_build elf:1072:84d739161a729f2b41b103a568df7c8fd4287d02
-00D83D38 wrap:course_build elf:912:8fcebef0d893af8bc5a359a92d19c41582db4302
-00D85E50 wrap:course_build elf:912:def86c49363b5ca807a62c18ba34dafe3dd6c68e
+00D83D38 wrap:course_build elf:465:02fcc2c8fb6db9f1efb1a147a24190b98694ffbe
+00D85E50 wrap:course_build elf:465:68e9fba5812b68671971f9108ad65cb146173b3a
 0093CFF4 wrap:course_pieces elf:10:a5917d74869395b0632db40d5c93e326a31b9c9a
 00AAE478 wrap:course_pieces elf:10:65cdd3afb29d8c9311cefdea6e5b913d0d9f133e
 008BD134 wrap:course_pieces elf:10:c53e3bfb825a0264e9ba97b9c62afb1091f288ca

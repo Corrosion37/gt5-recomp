@@ -155,9 +155,12 @@ Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_edit.py drivers`
   while it is on, throwing a paint item away in the game does nothing either.
 - **All cars** and **Used cars:** [below](#car-collection).
 
+Several at once, in Garage and Gifts: **⋯** > **Select**, or Ctrl+click, Shift+click and Ctrl+A; then **Remove**. The list beside the
+search sorts them: **Newest first**, **By name**, and in the garage **By PP**.
+
 Without the launcher: `save_edit.py garage`, `cars`, `add-car --label <label>`,
 `remove-car --id <n>`, `add-paint --gift <n>`, `add-horn --horn 12 [--count 2]`, `keep-paint --on` (or `--off`) and
-`remove-gift --id <n>` (several: `--ids 3,7-900`).
+`remove-gift --id <n>` (several cars or gifts: `--ids 3,7-900`).
 
 Not tried in the game yet: whether the game opens a coupon written this way, the game after a car was
 taken out, painting a car with the rule on, and fitting a horn from Gifts. Painting with a paint item's colour
@@ -246,6 +249,29 @@ the nine. Then launcher > **Save** > **Profiles** > **Edit save** > **Pictures**
 square is scaled to the game's size and saved over the game's two files (`photoNNNN.jpg` and the thumbnail `photoNNNN_t.jpg` in
 `GT5\hdd0\game\<game ID>\USRDIR\photo`). Leave GT Mode and go back in to see it. The game's files are kept in
 `GT5\photo-backup`, and **⋯** > **Original** puts them back. The game can stay open while you do this.
+
+<a id="psp-garage"></a>
+## Cars from Gran Turismo for the PSP
+
+Gran Turismo 5 can take over the garage of Gran Turismo for the PSP. The cars go into the Portable Garage, for Arcade Mode. It
+needs a real PSP with that game and a USB cable to the PC:
+
+1. In Gran Turismo 5: **Options** > **Miscellaneous** > **PSP™ System**. The first time it asks for the PSP straight away, later the
+   button "Synch with PSP™ System" does.
+2. On the PSP: start Gran Turismo and its transfer of the garage to Gran Turismo 5. Plug the cable in. The PSP's own USB mode
+   (the memory stick) is something else and doesn't work for this.
+3. Windows, the first time: it asks whether GT5Launcher.exe may make changes. Choose Yes. The launcher then gives the PSP
+   Windows' own WinUSB driver; nothing is downloaded and no other device is touched. On Linux see
+   [the PSP on Linux](LINUX.md#psp).
+4. When it is through, tick the cars you want in the list (up to 50) and import them. They are then under **Portable Garage**, in
+   Arcade Mode's car list too. Cars that Gran Turismo 5 doesn't have (three at most) are named and left out.
+5. Leave Options the normal way and let the game save before you close it.
+
+**Nobody has tried it with a real PSP yet.** The PC's side was tested with a made-up PSP only, and not everything a real one expects is
+publicly known. If it stops, please send the launcher's report (**?** > **Save report**): the lines with `[psp]` in its
+log show each step. They hold no serial number and no name.
+
+To take the driver away again: Device Manager, "WinUsb Device" (while the PSP is connected), Uninstall device.
 
 <a id="rpcs3-patches"></a>
 ## RPCS3 patches

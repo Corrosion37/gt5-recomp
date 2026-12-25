@@ -178,6 +178,11 @@ namespace Gt5Launcher
                 {
                     var l = Find<BigList>(s.Over, 0);
                     if (i < 3 && l != null) { l.OpenMenu(); Shot(s, "edit_cars_" + i + "m"); s.Close(s.Last); }
+                    if (i < 3 && l != null)
+                    {
+                        l.SelectAll(); Shot(s, "edit_cars_" + i + "s"); l.OpenMenu(); Shot(s, "edit_cars_" + i + "sm"); s.Close(s.Last);
+                        l.Many()[0].Do(); Shot(s, "edit_cars_" + i + "sr"); s.Close(s.Last); l.EndSelecting();
+                    }
                     if (i == 3 && l != null) { l.On(NavKey.Down); l.On(NavKey.Down); l.On(NavKey.Down); l.On(NavKey.Down); l.On(NavKey.Ok); Shot(s, "edit_cars_3w"); s.Close(s.Last); }
                     if (i == 4) break;
                     Find<Segments>(s.Over, i == 3 ? 1 : 0).On(NavKey.Right); Wait(100, delegate { return false; }); Shot(s, "edit_cars_" + (i + 1));

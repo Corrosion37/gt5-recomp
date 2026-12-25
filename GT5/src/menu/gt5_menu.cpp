@@ -640,6 +640,10 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
     { "Pedals not found", "未找到踏板" },
     { "Wheel buttons not found", "未找到方向盘按钮" },
     { "Shifter not found", "未找到排挡杆" },
+    { "PSP found: choose Yes when Windows asks", "已找到 PSP：Windows 询问时请选择“是”" },
+    { "PSP found, but its driver isn't set up", "已找到 PSP，但驱动尚未安装" },
+    { "PSP found, but this user can't open it", "已找到 PSP，但当前用户无法访问" },
+    { "PSP in USB mode: start the transfer in its game", "PSP 处于 USB 模式：请在其游戏中开始传输" },
     { "This save needs a game update.", "此存档需要游戏更新。" },
 };
 

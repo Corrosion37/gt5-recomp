@@ -120,6 +120,7 @@ bool Look::holds(const std::string& w)
     if (w == "fg4") return !f.vulkan && f.made >= 3;
     if (w == "rtx") return key_here("LD_AA") && can("LD_AA", "dlss_q");
     if (w == "fsr") return key_here("LD_AA") && can("LD_AA", "fsr_q");
+    if (w == "xess") return key_here("LD_AA") && can("LD_AA", "xess_q");
     if (w == "smaa") return key_here("LD_AA") && can("LD_AA", "smaa");
     if (w == "hdr") return key_here("LD_HDR") && can("LD_HDR", "1");
     if (w == "monitors2") return f.screens.size() > 1;

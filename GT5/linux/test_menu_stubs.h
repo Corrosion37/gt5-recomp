@@ -8,7 +8,7 @@ static Gt5PassCard s_card;
 static int s_pad_kind = 3;         // what was pressed last: 1 keys, 2 an Xbox controller, 3 a PlayStation one
 static int s_card_busy;            // the graphics card, percent; 0 = it doesn't say
 YES(gt5_autopilot_found) NO(gt5_autopilot_lan) NO(gt5_autopilot_on) YES(gt5_bspeclight_found) YES(gt5_car_detail_found)
-YES(gt5_car_shadow_rough_found) YES(gt5_carshadow_found) YES(gt5_chasecam_found) YES(gt5_cockpit_steady_found)
+YES(gt5_car_shadow_rough_found) YES(gt5_carshadow_found) YES(gt5_chasecam_found) YES(gt5_chaseswing_found) YES(gt5_headlamps_found) YES(gt5_stdcockpit_found) YES(gt5_cockpit_steady_found)
 YES(gt5_freecam_found) NO(gt5_freecam_on) NO(gt5_freecam_state) YES(gt5_governor_found) YES(gt5_idlerate_menu_found)
 YES(gt5_interior_found) YES(gt5_mirror_found) NO(gt5_music_on) YES(gt5_orbit_found) YES(gt5_outside_fov_found)
 NO(rsx_auto_res_now) YES(gt5_sunglare_found) YES(gt5_logos_found) YES(gt5_endurance_found) YES(gt5_units_found) YES(gt5_world_detail_found) NO(ps3_display_wide)

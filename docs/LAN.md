@@ -19,6 +19,9 @@ garage: without one the game closes when you create a room.
 4. **To join:** **Online Race** > **LAN Battle**, pick the room (**Triangle** refreshes the list), **Yes**.
 5. **To leave a race:** **Start** > **Exit**. You go back to the room.
 
+Everyone in a room sees a flag beside your name: the country Windows is set to (on Linux: the locale's). To show another one:
+**Settings** > **All settings** > **Country**.
+
 The others see your name with the last number of this PC's address, for example `Jess-23`: letters A-Z,
 digits, `-` and `_` (other characters are left out).
 

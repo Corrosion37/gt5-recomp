@@ -1,6 +1,6 @@
 <#
-addon_common.ps1: what the add scripts (add_vulkan.ps1, add_fsr.ps1, add_dlss.ps1) share, and the one
-progress format they all print. They dot-source it; setup.ps1 and update.ps1 dot-source it for
+addon_common.ps1: what the add scripts (add_vulkan.ps1, add_fsr.ps1, add_dlss.ps1, add_xess.ps1) share,
+and the one progress format they all print. They dot-source it; setup.ps1 and update.ps1 dot-source it for
 Invoke-AddOn, which runs an add script with its full text going to GT5\logs and only the progress lines
 passed on.
 

@@ -8,7 +8,9 @@
 //     objects, physics) is a stand-in that notes the call;
 //   - a film: its own step with a queue of decoded pictures, a decoder that writes the next one as soon as a place is given
 //     back, and a graphics card that reads a picture's texture until the end of the next picture;
-//   - again with a number a mod has changed: that menus then stay at 60, and nothing else changes.
+//   - again with a number a mod has changed: that menus then stay at 60, and nothing else changes;
+//   - 2.11 and 2.17 all of this again as made-up copies of another region: the numbers elsewhere, the instructions that load
+//     them changed to match.
 // Build (from GT5/linux, ps3recomp beside GT5): clang++ -std=c++20 -O2 -pthread -I../src -I../../ps3recomp/runtime/ppu
 //   -I../../ps3recomp/include test_menuclock.cpp ../src/gt5_menuclock.cpp ../src/gt5_find.cpp -o test_menuclock
 // Run: test_menuclock [<EBOOT.elf>], once for each release. Exit 0 = everything right.
@@ -376,6 +378,30 @@ static const Fields kField[3] = {
     {0x2B0, 0x150, 0x80, 0xA4, 0xAC, 0x7C, 0x84, 0x9C, 0xA0, 0xA4, 0xA8, 0x2B0, 0x2B8},
     {0x21C, 0x118, 0x88, 0xAC, 0xB4, 0x84, 0x8C, 0xA4, 0xA8, 0xAC, 0xB0, 0x21C, 0x224},
     {0x224, 0x120, 0x88, 0xAC, 0xB4, 0x84, 0x8C, 0xA4, 0xA8, 0xAC, 0xB0, 0x224, 0x22C},
+};
+// The numbers' addresses, by release as in kRel.
+static const uint32_t kPlace[5][16] = {
+    {0x0183FA5C, 0x0183FCC0, 0x0183FCC4, 0x018630E8, 0x018737A0, 0x018737A4, 0x01868908, 0x0183F154,
+     0x01866DC8, 0x01862238, 0x01863220, 0x0186321C, 0x01867734, 0x0186803C, 0x0186116C, 0x01861170},
+    {0x0183FA58, 0x0183FCBC, 0x0183FCC0, 0x018630E0, 0x01873798, 0x0187379C, 0x01868900, 0x0183F150,
+     0x01866DC0, 0x01862230, 0x01863218, 0x01863214, 0x0186772C, 0x01868034, 0x01861164, 0x01861168},
+    {0x019D71CC, 0x019D7494, 0x019D7498, 0x019FCA84, 0x01A0E774, 0x01A0E778, 0x01A02864, 0x019D68A0,
+     0x01A00AEC, 0x019FBA30, 0x019FCBBC, 0x019FCBB8, 0x01A015D8, 0x01A01F30, 0x019FA63C, 0x019FA640},
+    {0x013E1CC0, 0x013E23D0, 0x013E23D4, 0x01469440, 0x0149CCB4, 0x0149CCB8, 0x01476980, 0x013E0488,
+     0x01472AB8, 0x01466510, 0x01469788, 0x01469784, 0x014742D8, 0x01475638, 0x01463980, 0x01463984},
+    {0x013E4130, 0x013E4840, 0x013E4844, 0x0146B8F0, 0x0149F194, 0x0149F198, 0x01478E30, 0x013E28F8,
+     0x01474F68, 0x014689C0, 0x0146BC38, 0x0146BC34, 0x01476788, 0x01477AE8, 0x01465E30, 0x01465E34},
+};
+// The instructions that load them in 2.11 and 2.17: lis, lfs.
+static const uint32_t kLoad[2][16][2] = {
+    {{0x0314BC, 0x0314C0}, {0x039A60, 0x039A64}, {0x039A48, 0x039A54}, {0x58B42C, 0x58B434},
+     {0x96E650, 0x96E654}, {0x96E668, 0x96E66C}, {0x678494, 0x6784A0}, {0x0181C8, 0x0181D4},
+     {0x630A10, 0x630A1C}, {0x5519C4, 0x5519D4}, {0x58CC64, 0x58CC6C}, {0x58CC1C, 0x58CC24},
+     {0x64670C, 0x646710}, {0x6641A4, 0x6641B0}, {0x51C1D8, 0x51C1E4}, {0x51C1EC, 0x51C200}},
+    {{0x0314B4, 0x0314B8}, {0x039A58, 0x039A5C}, {0x039A40, 0x039A4C}, {0x58D000, 0x58D008},
+     {0x970794, 0x970798}, {0x9707AC, 0x9707B0}, {0x67A068, 0x67A074}, {0x0181C0, 0x0181CC},
+     {0x6325E4, 0x6325F0}, {0x553598, 0x5535A8}, {0x58E838, 0x58E840}, {0x58E7F0, 0x58E7F8},
+     {0x6482E0, 0x6482E4}, {0x665D78, 0x665D84}, {0x51DDAC, 0x51DDB8}, {0x51DDC0, 0x51DDD4}},
 };
 static const Rel* s_rel;
 static Fields s_f;
@@ -759,7 +785,23 @@ static void films(bool wrapped)
     }
 }
 
-static void executable(const char* path, const std::string& mode)
+// Another region's copy of 2.11 or 2.17: each number `by` further on, or each by another distance (0), its two instructions to
+// match, and something else in the old place.
+static uint32_t further(int i, uint32_t by) { return by ? by : 0x60 + 0x1234 * (uint32_t)i; }
+static void another_region(uint32_t by)
+{
+    const int k = (int)(s_rel - kRel);
+    uint32_t is[16];
+    for (int i = 0; i < 16; i++) { is[i] = rd(kPlace[k][i]); wr(kPlace[k][i], 0x7FC00000); }
+    for (int i = 0; i < 16; i++) {
+        const uint32_t to = kPlace[k][i] + further(i, by), *load = kLoad[k - 3][i];
+        wr(to, is[i]);
+        wr(load[0], (rd(load[0]) & 0xFFFF0000) | (to + 0x8000) >> 16);
+        wr(load[1], (rd(load[1]) & 0xFFFF0000) | (to & 0xFFFF));
+    }
+}
+
+static void executable(const char* path, const std::string& mode, bool region, uint32_t by)
 {
     std::vector<unsigned char> d;
     FILE* f = fopen(path, "rb");
@@ -776,12 +818,13 @@ static void executable(const char* path, const std::string& mode)
         const uint32_t off = be(p + 12), va = be(p + 20), fs = be(p + 36);
         if (be(p) == 1 && fs && va + fs <= FIRST) memcpy(vm_base + va, &d[off], fs);
     }
+    for (const Rel& r : kRel) if (r.id == gt5_find_release()) s_rel = &r;
+    if (region && s_rel) another_region(by);
     const char* missing = nullptr;
     const int ok = gt5_menuclock_find(&s_p, &missing);
     CHECK(ok, "%s", missing ? missing : "?");
-    for (const Rel& r : kRel) if (r.id == gt5_find_release()) s_rel = &r;
     if (!ok || !s_rel) { CHECK(s_rel, "%s: which release is it?", path); return; }
-    printf("%s (%s)\n", path, s_rel->name);
+    printf("%s (%s%s)\n", path, s_rel->name, !region ? "" : by ? ", the numbers a little further on" : ", each number elsewhere");
     s_f = kField[s_rel->layout];
     for (int i = 0; i < MC_CALLS; i++)
         CHECK(rd(s_p.opd[i]) == s_rel->code[i], "place %d is %08X, not %08X", i, rd(s_p.opd[i]), s_rel->code[i]);
@@ -789,6 +832,10 @@ static void executable(const char* path, const std::string& mode)
     uint32_t was[MC_NUMBERS];
     for (int i = 0; i < MC_NUMBERS; i++) { numbers += s_p.number[i] != 0; was[i] = rd(s_p.number[i]); }
     CHECK(numbers == 16, "%d of 16 numbers", numbers);
+    for (int i = 0; i < 16; i++) {
+        const uint32_t to = kPlace[s_rel - kRel][i] + (region ? further(i, by) : 0);
+        CHECK(s_p.number[i] == to, "number %d is at %08X, not %08X", i, s_p.number[i], to);
+    }
     const gt5_find_segs* seg = gt5_find_segments();
     if (mode.empty()) {        // what a mod can do: a descriptor that another class uses too, or another number
         uint32_t spare = seg->data_hi - 4;
@@ -806,6 +853,22 @@ static void executable(const char* path, const std::string& mode)
             CHECK(gt5_menuclock_find(&q, &missing) && !missing && !q.number[i], "number %d is another", i);
             for (int k = 0; k < 16; k++) CHECK(k == i || q.number[k] == s_p.number[k], "number %d with another %d", k, i);
             wr(s_p.number[i], was[i]);
+        }
+        // A load that isn't the expected one, or leads to another number, to none, out of the program: that number isn't used.
+        if (s_rel->layout == 2) for (int i = 0; i < 16; i++) {
+            const uint32_t* load = kLoad[s_rel - kRel - 3][i];
+            const uint32_t lis = rd(load[0]), lfs = rd(load[1]);
+            const uint32_t other[][2] = {{0x60000000, lfs}, {lis, 0x60000000}, {lis ^ 1u << 21, lfs}, {lis | 3u << 16, lfs}, {lis, lfs ^ 1u << 16},
+                                         {lis, lfs | 2u << 26}, {lis, lfs ^ 0x100}, {lis, lfs | 1}, {lis | 0x4000, lfs}, {(lis & 0xFFFF0000), lfs}};
+            for (const auto& w : other) {
+                wr(load[0], w[0]);
+                wr(load[1], w[1]);
+                missing = nullptr;
+                CHECK(gt5_menuclock_find(&q, &missing) && !missing && !q.number[i], "number %d by %08X %08X", i, w[0], w[1]);
+                for (int k = 0; k < 16; k++) CHECK(k == i || q.number[k] == s_p.number[k], "number %d with another load of %d", k, i);
+            }
+            wr(load[0], lis);
+            wr(load[1], lfs);
         }
     }
     s_code_lo = seg->code_lo;
@@ -1016,18 +1079,29 @@ int main(int argc, char** argv)
 {
     vm_base = (unsigned char*)calloc(1, MEM);
     arithmetic();
-    const std::string mode = argc > 2 ? argv[2] : "";
+    std::string mode;
+    bool region = false;
+    uint32_t by = 0;
+    for (int i = 2; i < argc; i++) {
+        if (!strcmp(argv[i], "further")) { region = true; by = 0x60; }
+        else if (!strcmp(argv[i], "elsewhere")) region = true;
+        else mode = argv[i];
+    }
     if (mode.empty()) printf("arithmetic: %d checks, %d wrong\n", s_checks, s_bad);
-    if (argc > 1) executable(argv[1], mode);
+    if (argc > 1) executable(argv[1], mode, region, by);
     fflush(stdout);
-    if (argc == 2 && !s_bad)
-        for (const char* m : {"number", "place"}) {        // the start is made once a run
+    if (argc == 2 && !s_bad) {
+        std::vector<std::string> more = {"number", "place"};       // each in a run of its own: the start is made once a run
+        if (s_rel->layout == 2)
+            for (const std::string copy : {"further", "elsewhere"}) for (const char* m : {"", " number", " place"}) more.push_back(copy + m);
+        for (const std::string& m : more) {
             std::string run = "\"" + std::string(argv[0]) + "\" \"" + argv[1] + "\" " + m;
 #ifdef _WIN32
             run = "\"" + run + "\"";                       // cmd /c takes the outer pair away
 #endif
-            CHECK(!system(run.c_str()), "with another %s", m);
+            CHECK(!system(run.c_str()), "again: %s", m.c_str());
         }
+    }
     if (s_bad) printf("%d of %d WRONG\n", s_bad, s_checks);
     else printf("ok, %d checks\n", s_checks);
     return s_bad != 0;

@@ -217,6 +217,34 @@ namespace Gt5Launcher
         public bool Head;                            // a heading between
         public object Tag;
         public string Find;                          // what the search looks in; null: Name and More
+        public bool Stays;                           // can't be selected together with others
+        public int Count = 1;                        // how many things it stands for
+        public string By;                            // its place by name; null: Name
+        public int Came, Points;                     // its place in the order they came (higher: later), and by PP
+    }
+    // The lines selected in a list. By their Id: a search or another order changes nothing about them.
+    class Selection
+    {
+        readonly HashSet<string> on = new HashSet<string>(), kept = new HashSet<string>();      // kept: those from before a stretch with Shift
+        string from;                                                                            // where that stretch begins
+        public bool Shown;                           // the boxes are there: a click selects
+        public static bool May(Line x) { return !x.Head && !x.Stays; }
+        public bool Has(Line x) { return on.Contains(x.Id); }
+        void From(string id) { from = id; kept.Clear(); kept.UnionWith(on); }
+        public void Flip(Line x) { if (!May(x)) return; Shown = true; if (!on.Remove(x.Id)) on.Add(x.Id); From(x.Id); }
+        // Everything from where one was last to this line; the stretch before it counts no more. at: where one is when nothing was selected yet.
+        public void To(List<Line> l, int at, int to)
+        {
+            int a = from == null ? -1 : l.FindIndex(delegate (Line x) { return x.Id == from; });
+            if (a < 0) { a = Math.Max(0, Math.Min(at, l.Count - 1)); From(l[a].Id); }
+            Shown = true; on.Clear(); on.UnionWith(kept);
+            for (int i = Math.Min(a, to); i <= Math.Max(a, to); i++) if (May(l[i])) on.Add(l[i].Id);
+        }
+        public void All(List<Line> l) { Shown = true; foreach (var x in l) if (May(x)) on.Add(x.Id); From(null); }
+        public void End() { Shown = false; on.Clear(); From(null); }
+        public List<Line> Of(List<Line> l) { return l.FindAll(delegate (Line x) { return May(x) && Has(x); }); }
+        // The things, not the lines.
+        public int Count(List<Line> l) { int n = 0; foreach (var x in Of(l)) n += x.Count; return n; }
     }
     // A long table: only the lines in sight are there, so a thousand cars open at once. One stop: up and down go through it.
     class BigList : Stop
@@ -231,6 +259,11 @@ namespace Gt5Launcher
         public event Action<Line> Pick;              // Ok, or a click
         public Func<Line, IList<Entry>> Menu;        // right: a menu for the line
         public event Action Moved;
+        public Func<IList<Entry>> Many;              // several lines can be selected: what can be done with them
+        public event Action Chosen;                  // another line selected, or none any more
+        public Action<Line> Not;                     // one that can't be selected was clicked
+        readonly Selection sel = new Selection();
+        public Selection Selected { get { return sel; } }
 
         public BigList()
         {
@@ -273,6 +306,7 @@ namespace Gt5Launcher
             return b.ToString();
         }
         public void Again() { Draw(); }
+        public void Top() { at = 0; off = 0; First1(); Draw(); }
 
         void Draw()
         {
@@ -311,14 +345,41 @@ namespace Gt5Launcher
                 To(i); return true;
             }
             if (k == NavKey.Ok) { Choose(at); return true; }
-            if (k == NavKey.Right && Menu != null) { if (!shown[at].Plain) OpenMenu(); return true; }
+            if (k == NavKey.Right && Menu != null) { if (HasMenu(at)) OpenMenu(); return true; }
             return false;
         }
-        void Choose(int k) { if (k < 0 || k >= shown.Count || shown[k].Head) return; at = k; Draw(); var p = Pick; if (p != null) p(shown[k]); Draw(); }
+
+        // -- several at once --
+        void Told() { Draw(); var c = Chosen; if (c != null) c(); }
+        public void Flip(int k)
+        {
+            if (Many == null || k < 0 || k >= shown.Count || shown[k].Head) return;
+            at = k; if (shown[k].Stays) { Draw(); if (Not != null) Not(shown[k]); return; }
+            sel.Flip(shown[k]); Told();
+        }
+        public void Reach(int k) { if (Many == null || k < 0 || k >= shown.Count) return; int was = at; at = k; sel.To(shown, was, k); Told(); }
+        public void SelectAll() { if (Many == null || shown.Count == 0) return; sel.All(shown); Told(); }
+        public bool EndSelecting() { if (!sel.Shown) return false; sel.End(); Told(); return true; }
+        // A click with Ctrl or Shift held.
+        public void Hit(int k, bool ctrl, bool shift) { if (Many != null && shift) Reach(k); else if (Many != null && ctrl) Flip(k); else Choose(k); }
+        // Ctrl+A, Ctrl+Space, Shift+Up and Shift+Down.
+        public bool Press(Key k, bool ctrl, bool shift)
+        {
+            if (Many == null || shown.Count == 0) return false;
+            if (ctrl && k == Key.A) { SelectAll(); return true; }
+            if (ctrl && k == Key.Space) { Flip(at); return true; }
+            if (!shift || k != Key.Up && k != Key.Down) return false;
+            int d = k == Key.Up ? -1 : 1, i = at + d; while (i >= 0 && i < shown.Count && shown[i].Head) i += d;
+            if (i >= 0 && i < shown.Count) { int was = at; To(i); sel.To(shown, was, i); Told(); }
+            return true;
+        }
+        bool HasMenu(int k) { return Menu != null && !shown[k].Head && (sel.Shown || !shown[k].Plain); }
+
+        void Choose(int k) { if (sel.Shown) { Flip(k); return; } if (k < 0 || k >= shown.Count || shown[k].Head) return; at = k; Draw(); var p = Pick; if (p != null) p(shown[k]); Draw(); }
         public void OpenMenu()
         {
             var s = Ui.Above<Shell>(this); if (s == null || Menu == null || Current == null) return;
-            var l = Menu(Current); if (l == null || l.Count == 0) return;
+            var l = sel.Shown ? Many() : Menu(Current); if (l == null || l.Count == 0) return;
             Rect r = Ui.Where(this, s);
             s.OpenMenu(new Rect(r.Right - 236, r.Top + at * H - off, 220, H), 220, l);
         }
@@ -348,8 +409,8 @@ namespace Gt5Launcher
                 MouseEnter += delegate { over = true; Back(); };
                 MouseLeave += delegate { over = false; Back(); };
                 MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e) { e.Handled = true; var sh = Ui.Above<Shell>(l); if (sh != null) sh.Put(l, false); };
-                MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e) { e.Handled = true; l.Choose(k); };
-                MouseRightButtonUp += delegate (object s, MouseButtonEventArgs e) { if (l.Menu == null || l.shown[k].Plain) return; e.Handled = true; l.at = k; l.OpenMenu(); };
+                MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e) { e.Handled = true; l.Hit(k, (Keyboard.Modifiers & ModifierKeys.Control) != 0, (Keyboard.Modifiers & ModifierKeys.Shift) != 0); };
+                MouseRightButtonUp += delegate (object s, MouseButtonEventArgs e) { if (!l.HasMenu(k)) return; e.Handled = true; l.at = k; l.OpenMenu(); };
             }
             void Back() { Background = marked ? Ui.Side : over && !head ? Ui.Card : Ui.None; }
             public void Show(Line x, int k, bool mark)
@@ -358,9 +419,10 @@ namespace Gt5Launcher
                 name.Text = x.Name; more.Text = x.More; right.Text = x.Right;
                 name.FontSize = head ? 12.5 : 14; name.Foreground = head ? Ui.Dim : Ui.Text; name.FontWeight = head ? FontWeights.SemiBold : FontWeights.Normal;
                 name.Margin = new Thickness(0, head ? 14 : 0, 0, 0); Cursor = head ? Cursors.Arrow : Cursors.Hand;
-                box.Visibility = x.Tick == null ? Visibility.Collapsed : Visibility.Visible;
-                if (x.Tick != null) { box.Background = x.Tick.Value ? Ui.Red : Ui.Off; tick.Visibility = x.Tick.Value ? Visibility.Visible : Visibility.Hidden; }
-                dots.Visibility = l.Menu != null && !head && !x.Plain ? Visibility.Visible : Visibility.Collapsed;
+                bool many = l.sel.Shown; bool? t = !many ? x.Tick : Selection.May(x) ? l.sel.Has(x) : (bool?)null;
+                box.Visibility = t != null ? Visibility.Visible : many && !head ? Visibility.Hidden : Visibility.Collapsed;      // (the names stay below each other)
+                if (t != null) { box.Background = t.Value ? Ui.Red : Ui.Off; tick.Visibility = t.Value ? Visibility.Visible : Visibility.Hidden; }
+                dots.Visibility = l.Menu != null && !many && !head && !x.Plain ? Visibility.Visible : Visibility.Collapsed;
             }
         }
     }

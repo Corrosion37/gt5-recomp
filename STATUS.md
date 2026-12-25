@@ -1,6 +1,6 @@
 # Current state
 
-What works, what doesn't, and what each release of the game has, as of v1.1.0 (24 December 2026). Every change,
+What works, what doesn't, and what each release of the game has, as of v1.2.0 (25 December 2026). Every change,
 with dates, is in [CHANGELOG.md](CHANGELOG.md); settings nobody has tried in a race yet are in
 [What needs a tester](docs/TESTING.md).
 
@@ -84,6 +84,7 @@ features change the game's code in fixed places, and those places are only known
 | Radar; lap times and position in car data | yes | yes | yes | yes | no |
 | Tyre grip (v0.1.248) | yes | yes ² | yes | no | no |
 | Engine swaps (v0.1.248) | yes | no | yes | no | no |
+| Standard car cockpits: the cabin of a premium car (v1.2.0) | no | no | yes | yes ² | yes ² |
 | LAN play and online parties | no | no | with the Master Mod | no | no |
 
 "2.11" is Europe's and North America's: they have the same code. DLC works with update 2.17.
@@ -93,7 +94,7 @@ features change the game's code in fixed places, and those places are only known
 Everything else that depends on the game's code is found on all five: ultrawide, the cockpit view settings,
 the outside views' field of view, the orbit camera, the free camera, the pedal display and lap time difference,
 car data for other programs, Car and Track detail, every shadow setting (distance, layers, lamps, sun shadows
-redrawn, far shadows, car shadows, simplest cars in shadows), automatic detail, spectators, rain and dirt
+redrawn, far shadows, car shadows, simplest cars in shadows), automatic detail, headlights, spectators, rain and dirt
 on the glass, car shadows and cars in reflections. North America 1.00 and 2.17 were not checked one
 by one. For your own copy, the game writes the list of these features and whether your release has them at each start
 (`[features]` lines in `GT5\logs\play.err`, and `GT5\logs\features.txt`); the menus leave out what it doesn't have.
@@ -102,7 +103,7 @@ by one. For your own copy, the game writes the list of these features and whethe
 
 ## DirectX 12, Vulkan and Linux
 
-- **DirectX 12** is the default on Windows and has everything.
+- **DirectX 12** is the default on Windows and has everything, Intel XeSS and the fixed vertical sync of v1.2.0 included.
 - **Vulkan on Windows** (All settings > PC > **Renderer**) is slower than DirectX 12
   ([#38](https://github.com/MormonFTP-hub/gt5-recomp/issues/38)). It has no HDR and no Photo Mode in a race.
 - **Linux** is a native build with Vulkan and SDL2 ([Linux](docs/LINUX.md)). Players have raced on it. It has the F1 menu,
@@ -132,8 +133,7 @@ launcher's windows, and its changelog entry says which. If you try one, say how 
 - **Together:** cars for friends (a code or a `.gt5car` file), pink slips, cruise parties, Check host,
   posting laps to the Workshop Discord.
 - **Textures and cars:** an HD texture pack made on your PC with one button (x2 or x4; Real-ESRGAN since
-  v0.1.250), liveries, theme packs, loading big packs a little at a time, engine swaps, cockpits for standard
-  cars (experimental), original engine sounds with the Sound mod.
+  v0.1.250), liveries, theme packs, loading big packs a little at a time, engine swaps, original engine sounds with the Sound mod.
 - **Controls:** profiles you can export and import, keyboard keys for a wheel's +, -, dial and Enter, tyre grip
   for Comfort, Sports and Racing tyres, wheel speeds in car data for SimHub.
 - **Mods:** updates for mods from the list, mod sets, the race code that LAN players compare.

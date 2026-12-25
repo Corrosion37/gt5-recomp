@@ -38,9 +38,9 @@ IMAGES = {"w01695680": "690d958c848dde4fbcffaaf7bfc88237241cc5b0"}
 # the code written for them and compared with the lifted job (shape(): the text without its numbers, which are other ones in
 # another region's copy). Whatever comes out differently -- an instruction or a jump this script does not expect, another
 # Python -- is not used: the job stays lifted. After a change to this script: the capture proof, then the new numbers here.
-PROVED = {"1.00": "7e4f14de57ed6ed17c4e80829d213c45c8cde64d",
-          "2.01": "a2ae8ce0b29f2d63a946bce2d6d683ef9d9eba98",
-          "2.11": "0eb5ec19da293b2f4552c9b669e8617840edde93"}
+PROVED = {"1.00": "5d6caed294794f0ef1ec1deb0aa15cd758726ed7",
+          "2.01": "01978ce875db7f13e5e646f68de0338eecd7b4d0",
+          "2.11": "39c7882fcd52338f0718f514bbad965dd87341b5"}
 # Where native_skept.h takes hold (kept draws, rsx_scene.h): the same code in every version, at other places. Found by the
 # instructions that stand there (`look`), not by the image's name: a region's own copy has other numbers in it.
 #   hooks: place -> (function, registers it is shown, where the program goes on if it says so; None: a mere call)
@@ -50,19 +50,19 @@ PROVED = {"1.00": "7e4f14de57ed6ed17c4e80829d213c45c8cde64d",
 #            behind the script
 #     box    a part's box is tested next; where it goes on if the part shall pass as one that is in the picture
 #     label  the next constant of a vertex program is made, from this entry of its list;  pixel  of a pixel program;  fixed  the next
-#            ones stand in the material
+#            ones stand in the material;  off  the arrays of this mask are switched off next; where it goes on when they are off already
 #   calls: procedures it calls;  marks: addresses in local store (STATE: what is set already; CMD: the command writer; LEVEL: where in
 #     the frame of the script's procedure the level of detail stands);
 #     FLAGS is a mask: the bits of STATE's flags that the commands depend on (another one says which half of last picture's
 #     "was seen" bits a model looks at: it changes with every picture)
-def _kept(name, part, consts, variant, pair, blend, flush, arrays, vpinfo, room, state, cmd, table, h1, fmt, branch, reloc, time, flags, model, regs, word, out, mvp, inverse, level, vauto, pauto, fixed, box, moves):
+def _kept(name, part, consts, variant, pair, blend, flush, arrays, vpinfo, room, state, cmd, table, h1, fmt, branch, reloc, time, flags, model, regs, word, out, mvp, inverse, level, vauto, pauto, fixed, box, off, moves):
     return {"name": name,
             "look": {part: 0x7E002B06, part + 4: 0x32800002, part + 0x1CC: 0x34080080, consts: 0x40FEE010, consts + 0x2BC: 0x34018083,
                      consts + 0x2DC: 0x34006904, consts + 0x478: 0x04002884, consts + 0x484: 0x339EFAD4, variant: 0x40800002,
                      pair: 0x1C090182, flush + 4: 0x24FF80D1, arrays: 0x40FFFF82,
                      model: word, out: 0x40800003, part - 0x198: 0x1C0B2809, mvp: 0x40890607, inverse + 8: 0x7C03C202,
                      vauto: 0x427FFF88, pauto: 0x427FFF88, fixed: 0x04000209,
-                     box: 0x200002D1, box + 0x48: 0x408000D0},
+                     box: 0x200002D1, box + 0x48: 0x408000D0, off - 0x1C: 0x040001D0, off - 4: 0x1CEC0081, off: 0x32000480, off + 0x2C: 0x34018080},
             "hooks": {part: ("part", (1, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92), part + 0x1CC),
                       part + 0x1CC: ("over", (1,), None),
                       consts + 0x2BC: ("mute", (), consts + 0x2DC),
@@ -71,7 +71,8 @@ def _kept(name, part, consts, variant, pair, blend, flush, arrays, vpinfo, room,
                       part - 0x198: ("test", (1, 80, 83, 81, 84, 82, 90), None),
                       out + (0x90 if level == 0x84 else 0x88): ("done", (1,), None),
                       vauto: ("label", (4,), None), pauto: ("pixel", (4,), None), fixed: ("fixed", (), None),
-                      box: ("box", (), box + 0x48)},
+                      box: ("box", (), box + 0x48),
+                      off: ("off", (80,), off + 0x2C)},
             "calls": {"variant": variant, "pair": pair, "blend": blend, "consts": consts, "flush": flush,
                       "arrays": arrays, "vpinfo": vpinfo, "room": room, "mvp": mvp, "inverse": inverse,
                       **dict(zip(("push", "pop", "save", "back", "bone", "var"), moves))},
@@ -80,13 +81,13 @@ def _kept(name, part, consts, variant, pair, blend, flush, arrays, vpinfo, room,
 
 KEPT = [
     _kept("1.00", 0x122E0, 0x17678, 0x17090, 0x16F58, 0x17C58, 0x21218, 0x19980, 0x1F058, 0x235A8, 0x27270, 0x38000, 0x2AC40, 0x2AB60, 0x28530, 0x282B0, 0x270B0, 0x28420, 0xFF010000,
-          0x12F14, (82, 85, 86, 87), 0x1C07291B, 0x15300, 0x1E248, 0x1E830, 0x84, 0x0DB80, 0x0DA50, 0x0F888, 0x11C28,
+          0x12F14, (82, 85, 86, 87), 0x1C07291B, 0x15300, 0x1E248, 0x1E830, 0x84, 0x0DB80, 0x0DA50, 0x0F888, 0x11C28, 0x1EC04,
           (0x1DFE8, 0x1DEB0, 0x056F0, 0x05D68, 0x05E40, 0x12BA8)),
     _kept("2.01", 0x12760, 0x175B0, 0x17000, 0x16F88, 0x17AD0, 0x21930, 0x1A4C8, 0x1F9E8, 0x23FC0, 0x27CA0, 0x39000, 0x2B520, 0x2B980, 0x28F50, 0x28CD0, 0x27AC0, 0x28E40, 0xFF004000,
-          0x12CC4, (80, 87, 88, 89), 0x34006815, 0x15100, 0x1EBD8, 0x1F1C0, 0x94, 0x0DBE8, 0x0DAB8, 0x0F928, 0x11CF0,
+          0x12CC4, (80, 87, 88, 89), 0x34006815, 0x15100, 0x1EBD8, 0x1F1C0, 0x94, 0x0DBE8, 0x0DAB8, 0x0F928, 0x11CF0, 0x1F594,
           (0x1E978, 0x1E840, 0x05BB8, 0x05C00, 0x05F60, 0x12978)),
     _kept("2.11", 0x12778, 0x175C8, 0x17018, 0x16FA0, 0x17AE8, 0x21948, 0x1A4E0, 0x1FA00, 0x23FE0, 0x27CA0, 0x39800, 0x2B520, 0x2B980, 0x28F50, 0x28CD0, 0x27AC0, 0x28E40, 0xFF004000,
-          0x12CDC, (80, 87, 88, 89), 0x34006815, 0x15118, 0x1EBF0, 0x1F1D8, 0x94, 0x0DBE8, 0x0DAB8, 0x0F928, 0x11CF0,
+          0x12CDC, (80, 87, 88, 89), 0x34006815, 0x15118, 0x1EBF0, 0x1F1D8, 0x94, 0x0DBE8, 0x0DAB8, 0x0F928, 0x11CF0, 0x1F5AC,
           (0x1E990, 0x1E858, 0x05BB8, 0x05C00, 0x05F60, 0x12990)),
 ]
 FV = 1 << 16                 # demand: the quadword as a vector

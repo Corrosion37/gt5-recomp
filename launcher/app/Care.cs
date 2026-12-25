@@ -111,7 +111,7 @@ namespace Gt5Launcher
         {
             bool changed = false;
             // Settings this PC's graphics card can't use, from another PC or an older launcher: back to their default.
-            // (DLSS's modes only: AMD FSR's run on any card.)
+            // (DLSS's modes only: AMD's and Intel's run on any card.)
             if (!Gpu.Rtx && S.Get("LD_AA").StartsWith("dl", StringComparison.OrdinalIgnoreCase)) { S.Set("LD_AA", ""); changed = true; }
             if (S.Get("LD_FG_METHOD") == "dlss" && !(Gpu.Rtx && Gpu.RtxFrameGen)) { S.Set("LD_FG_METHOD", ""); changed = true; }
             // The game's video mode (Display > Game's video mode, PS3_VIDEO_MODE): 1080p by default, 720p kept when it

@@ -59,6 +59,9 @@ LINUX_FACTS = {
     "PS3_SHADOW_FAR_RATE": ("build option GT5_PPU_NATIVE", "hook in gt5_envshadow.cpp"),
     # gt5_cockpit.cpp [chasecam]: the scaling runs in gt5_hook_chase_mount, a build-time hook (hook:chase_mount)
     "PS3_CHASE_DIST": ("build option GT5_PPU_NATIVE", "scaled in gt5_hook_chase_mount (hook:chase_mount, gt5_cockpit.cpp)"),
+    "GT5_STD_COCKPIT": ("build option GT5_PPU_NATIVE", "gt5_hook_car_info (hook:car_info, gt5_stdcockpit.cpp)"),
+    "PS3_HEADLIGHTS": ("build option GT5_PPU_NATIVE", "gt5_hook_car_light_mode (hook:car_light_mode, gt5_headlamps.cpp)"),
+    "PS3_CHASE_MOVE": ("build option GT5_PPU_NATIVE", "the spring changed in gt5_pre_chase_follow (wrap:chase_follow, gt5_chaseswing.cpp)"),
     "PS3_CHASE_HEIGHT": ("build option GT5_PPU_NATIVE", "scaled in gt5_hook_chase_mount (hook:chase_mount, gt5_cockpit.cpp)"),
 }
 # Read in a runtime file every build has, but it acts only through a switch that a GT5/src file hands over: without
@@ -245,7 +248,7 @@ def compiled_in(at, lists, rt):
             return (True, True)
         sub = rel[len("src/"):]
         if sub.startswith("upscale/"):
-            return (True, False)           # the DLSS / FSR plug-ins: DLLs the Windows add-ons build
+            return (True, False)           # the DLSS / FSR / XeSS plug-ins: DLLs the Windows add-ons build
         # Linux: True, False, or the build option (off unless asked) that brings the file in
         return (sub in lists["win"], lists["linux_optin"].get(sub) or sub in lists["linux"])
     if path.startswith("dev/share_docs/launcher/"):

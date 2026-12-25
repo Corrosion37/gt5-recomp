@@ -21,7 +21,7 @@ namespace Gt5Launcher
         public event Action Changed = delegate { };                     // a save was written, or another one is in the game
         int writing;
         public bool Busy { get { return writing > 0; } }
-        Dictionary<string, object> canned;
+        Dictionary<string, object> canned; public readonly List<string> Asked = new List<string>();     // (what was asked in a test)
         public SaveWork(Hub a) { A = a; }
 
         // A switch a crash or a power cut stopped half-way (save_profiles\switch.json): finished at the launcher's start and before Play
@@ -126,7 +126,7 @@ namespace Gt5Launcher
                 try { canned = string.IsNullOrEmpty(f) ? null : ModTools.Json(File.ReadAllText(f)); } catch { }
                 if (canned == null) canned = new Dictionary<string, object>();
             }
-            object o; string key = script + " " + (args.Count > 0 ? args[0] : "");
+            object o; string key = script + " " + (args.Count > 0 ? args[0] : ""); Asked.Add(script + " " + string.Join(" ", new List<string>(args).ToArray()));
             var r = canned.TryGetValue(key, out o) ? o as Dictionary<string, object> : null;
             if (r == null) return new Answer { Why = "look" };
             return new Answer { Ok = !r.ContainsKey("why"), Why = ModTools.Str(r, "why"), R = r };

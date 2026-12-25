@@ -28,6 +28,7 @@ namespace Gt5Launcher
             string job = args.Length > 0 ? args[0] : "";
             if (job == "--wheel-reader") { WheelReader(args); return 0; }
             if (job == "--fix-shortcut") { FixMovedShortcut(); return 0; }
+            if (job == "--psp-driver") return PspDriver.Run(args);
             try { if (!SetProcessDpiAwarenessContext(EachScreen)) SetProcessDPIAware(); } catch { try { SetProcessDPIAware(); } catch { } }
             AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e) { Oops(e.ExceptionObject as Exception, false); };
             // --save-report [folder]: the report of the last run as a ZIP in that folder (else on the desktop), with no window.

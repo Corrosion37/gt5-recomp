@@ -203,7 +203,7 @@ function Get-NewestTag { return (git -C $base tag --list "v*" --sort=-v:refname 
 
 # ---- The build kept for going back ----------------------------------------------------------------------------
 # A switch of versions keeps the build it replaces: GT5\build\gt5.previous.exe (as before) and, in .gt5\previous, the
-# small files made with it (SDL2.dll and the DLSS and FSR plug-ins next to the game, the launcher's three programs).
+# small files made with it (SDL2.dll and the DLSS, FSR and XeSS plug-ins next to the game, the launcher's three programs).
 # .gt5\previous.txt says which version that build is; .gt5\built.txt says which version the build in place is. Going
 # back to the kept version (-Back, the launcher's "Back to" button, or any switch to it) swaps the two builds with
 # renames, in seconds, instead of converting and building. Only while the kept build still fits this PC's game: the
@@ -213,7 +213,7 @@ function Get-NewestTag { return (git -C $base tag --list "v*" --sort=-v:refname 
 $keptDir = Join-Path $state "previous"
 $keptInfo = Join-Path $state "previous.txt"
 $builtInfo = Join-Path $state "built.txt"
-$keptFiles = @("GT5\build\SDL2.dll", "GT5\build\gt5_upscale_dlss.dll", "GT5\build\gt5_upscale_fsr.dll", "GT5Launcher.exe", "GT5Link.exe", "GT5CourseMaker.exe")
+$keptFiles = @("GT5\build\SDL2.dll", "GT5\build\gt5_upscale_dlss.dll", "GT5\build\gt5_upscale_fsr.dll", "GT5\build\gt5_upscale_xess.dll", "GT5Launcher.exe", "GT5Link.exe", "GT5CourseMaker.exe")
 function Get-ElfHash {
     $e = Join-Path $gt5 "input\EBOOT.elf"
     if (-not (Test-Path -LiteralPath $e)) { return "none" }
@@ -1087,7 +1087,8 @@ Remove-Item -LiteralPath $pendingFile, $switchFile -Force -ErrorAction SilentlyC
 Save-BuiltInfo
 # The add-ons follow the game: their small plug-ins are built for one version of it, so they are built again
 # now. AMD FSR 3, which needs no agreement, always (added when it is missing); NVIDIA DLSS on an NVIDIA RTX card
-# when it is there or the installer showed its licence by the Install button (.gt5\installer-licences.txt).
+# when it is there or the installer showed its licence by the Install button (.gt5\installer-licences.txt);
+# Intel XeSS where the player has picked it.
 $sw = [Diagnostics.Stopwatch]::StartNew()
 if ($addOns -and -not $Mods) {
     Write-Host "Finishing..."
@@ -1099,6 +1100,10 @@ if ($addOns -and -not $Mods) {
     if (($dlssShown -or $dlssThere) -and (Test-RtxCard)) {
         $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_dlss.ps1") @("-Accept") "add_dlss" $logs
         if ($r -eq 1) { Write-Host "  NVIDIA DLSS: not added (GT5\logs\add_dlss.log). The next update tries again." }
+    }
+    if (Test-Path -LiteralPath (Join-Path $gt5 "build\gt5_upscale_xess.dll")) {
+        $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_xess.ps1") @() "add_xess" $logs
+        if ($r -eq 1) { Write-Host "  Intel XeSS: not added (GT5\logs\add_xess.log). The next update tries again." }
     }
     if (Test-Path -LiteralPath $estScript) { & $py $estScript record finish ([int]$sw.Elapsed.TotalSeconds) }
 }

@@ -60,6 +60,10 @@ Turn the wheel a little	Нужно немного повернуть руль
 Pedals not found	Педали не найдены
 Wheel buttons not found	Кнопки руля не найдены
 Shifter not found	КПП не найдена
+PSP found: choose Yes when Windows asks	PSP найдена: выберите «Да», когда Windows спросит
+PSP found, but its driver isn't set up	PSP найдена, но её драйвер не установлен
+PSP found, but this user can't open it	PSP найдена, но этот пользователь не может её открыть
+PSP in USB mode: start the transfer in its game	PSP в режиме USB: начните передачу в её игре
 This save needs a game update.	Этому сохранению нужно обновление игры.
 Autopilot: not in LAN play	Автопилот: недоступен в игре по LAN
 Autopilot off	Автопилот выключен

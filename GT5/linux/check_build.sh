@@ -124,6 +124,18 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
     unit lockline -std=gnu17 -I include -I runtime/spu -I runtime/platform -I runtime runtime/spu/tests/test_lockline.c runtime/spu/spu_coherency.c
     grep "a second" "$T/lockline.txt" | sed 's/^/  /'
     if "$T/lockline" broken > /dev/null 2>&1; then fail "test lockline: the broken run passed"; fi
+    # A closed page of the guest's memory opens for whoever touches it, as often as a new thread's stack closes it again
+    VF=(-std=c++20 -I include -I runtime/memory runtime/ppu/tests/test_vm_fault.cpp -lstdc++)
+    unit vm_fault "${VF[@]}"; sed 's/^/  /' "$T/vm_fault.txt"
+    if timeout 120 "$T/vm_fault" broken > "$T/vm_fault_old.txt" 2>&1; then cat "$T/vm_fault_old.txt"; fail "test vm_fault: the rule from before passed"; fi
+    sed 's/^/  the rule from before: /' "$T/vm_fault_old.txt"
+    # A crash, or a program that stands still: the file that says where, also while the locks of stderr and malloc are held
+    LR=(-std=gnu17 -I include -I runtime/platform runtime/platform/tests/test_linux_report.c runtime/platform/linux_report.c
+        runtime/platform/ps3_stdio.c runtime/platform/win32_compat.c)
+    unit linux_report "${LR[@]}"; sed 's/^/  /' "$T/linux_report.txt"
+    if timeout 200 "$T/linux_report" without > "$T/linux_report_old.txt" 2>&1; then fail "test linux_report: it passed without the report"; fi
+    # The same with every thread made by the game's own pthread_create, which gives it its signal stack
+    unit linux_report_own "${LR[@]}" "$GT5/linux/thread_stack.c" -Wl,--export-dynamic-symbol=pthread_create
     # Short slices for the threads others wait for (Linux 6.12 and later)
     unit slices -I include -I runtime/platform runtime/platform/tests/test_thread_slice.c runtime/platform/win32_compat.c
     grep -v "ok;" "$T/slices.txt" | sed 's/^/  /'
@@ -342,6 +354,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
     unit auto -std=c++17 -O2 -I libs/video -I runtime/ppu -I include "$GT5/linux/test_auto.cpp" "$GT5/src/gt5_find.cpp" -x none "$T/function_table.o" -lstdc++ -lm
     # The layers of the sun's shadow map on a fixed grid, with made-up cameras
     unit shadowgrid -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_shadowgrid.cpp" -lstdc++ -lm
+    unit steadyview -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_steadyview.cpp" -lstdc++ -lm
     # Steam Deck: the graphics clock while the game runs, against a stand-in for SteamOS' command
     bash "$GT5/linux/test_deck_gpu.sh" > "$T/deck_gpu.txt" 2>&1 || { cat "$T/deck_gpu.txt"; fail "test deck_gpu"; }
     tail -n 1 "$T/deck_gpu.txt" | sed 's/^/  deck_gpu: /'
@@ -405,6 +418,9 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
         -I libs/input -I libs/hardware -I runtime/settings -I runtime/platform libs/hardware/tests/test_wheel_evdev.c \
         libs/hardware/dinput_evdev.c libs/hardware/wheel_g27.c libs/input/input_layer.c runtime/settings/gt5_settings.c \
         "$T/lw_win32_compat.o" -lm -lpthread
+    # The GT PSP garage transfer: the game's calls through the library to a made-up PSP and back, the cable pulled, no PSP at all
+    unit psp -std=gnu17 -I include -I libs -I libs/hardware -I runtime/settings libs/hardware/tests/test_usbpspcm.c \
+        libs/hardware/cellUsbPspcm.c libs/hardware/psp_link.c libs/hardware/psp_pretend.c libs/hardware/psp_usb_host.c -lpthread
     # A method of an object that is half destroyed: left out and noted, but no endless loop
     unit purecall -std=c++20 "${LW[@]}" "$GT5/linux/test_purecall.cpp" "$GT5/src/gt5_purecall.cpp" -lstdc++
     # A replay whose recording can't be read any further ends, with the state from before; in each of the five releases

@@ -22,7 +22,7 @@ static void check(const char* what, bool ok, const std::string& got = "")
 }
 
 #define FOUND(name) extern "C" int name(void) { return s_found; }
-FOUND(gt5_autopilot_found) FOUND(gt5_car_detail_found) FOUND(gt5_car_passes_found) FOUND(gt5_chasecam_found) FOUND(gt5_cockpit_steady_found)
+FOUND(gt5_autopilot_found) FOUND(gt5_car_detail_found) FOUND(gt5_car_passes_found) FOUND(gt5_chasecam_found) FOUND(gt5_chaseswing_found) FOUND(gt5_headlamps_found) FOUND(gt5_stdcockpit_found) FOUND(gt5_cockpit_steady_found)
 FOUND(gt5_endurance_found) FOUND(gt5_envshadow_found) FOUND(gt5_freecam_found) FOUND(gt5_hud_found) FOUND(gt5_mirror_found) FOUND(gt5_orbit_found)
 FOUND(gt5_outside_fov_found) FOUND(gt5_passcard_found) FOUND(gt5_radar_found) FOUND(gt5_skip_found) FOUND(gt5_sunglare_found)
 FOUND(gt5_telemetry_found) FOUND(gt5_units_found) FOUND(gt5_world_detail_found) FOUND(gt5_world_shadow_found) FOUND(ps3_display_wide)
@@ -194,8 +194,14 @@ int main(int argc, char** argv)
     put("PS3_MONITOR", "");
     check("no DLSS, no FSR, no XeSS: no Upscaling", !row("upscaling").row, list("upscaling"));
     check("anti-aliasing is there", row("antialiasing").row != nullptr, list("antialiasing"));
+    for (const char* v : {"xess_aa", "xess_q", "xess_b", "xess_p"}) gt5_setting_choice_enable("LD_AA", v, 1);
+    check("Intel XeSS alone", list("upscaling") == "Off / XeSS Quality / XeSS Balanced / XeSS Performance", list("upscaling"));
+    put("LD_AA", "xess_aa");
+    check("a value of settings.bat's is shown while it is the one", says("upscaling") == "XeSS Native" && !row("antialiasing").row, says("upscaling"));
+    put("LD_AA", "");
     for (const char* v : {"dlaa", "dlss_q", "dlss_b", "dlss_p", "dlss_u"}) gt5_setting_choice_enable("LD_AA", v, 1);
     check("DLSS on this card", offers("upscaling", "DLSS Quality") && says("upscaling") == "Off", list("upscaling"));
+    check("and with it no XeSS", !offers("upscaling", "XeSS Quality"), list("upscaling"));
     press("upscaling", 1); press("upscaling", 1);
     check("chosen: the anti-aliasing row goes", stored("LD_AA") == "dlss_q" && !row("antialiasing").row, stored("LD_AA"));
     check("it counts from the next start", row("upscaling").restart && !row("quality").restart);

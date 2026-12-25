@@ -117,7 +117,7 @@ calls, and it installs game updates and unlocks the game's executable by itself.
 
 Resolution sets how sharp the picture is drawn. On a screen smaller than the picture it is scaled down, so the
 difference is small there. It costs only graphics-card time, so on a PC where the processor sets the pace the frame
-rate stays the same ([Resolution](#resolution)). DLSS and FSR draw the picture smaller first and then enlarge it:
+rate stays the same ([Resolution](#resolution)). DLSS, FSR and XeSS draw the picture smaller first and then enlarge it:
 with them, *Quality* is the sharpest.
 
 ## Everything else
@@ -165,10 +165,13 @@ from outside has two rows of its own under **Settings** > **Game**: **Field of v
 | `set "PS3_COCKPIT_SEAT=10"` | Eye 10 cm forward; negative is back |
 | `set "PS3_COCKPIT_HEIGHT=5"` | Eye 5 cm up; negative is down |
 | `set "PS3_COCKPIT_LEVEL=1"` | Horizon stays level (the cockpit tilts around you); removes the sideways shake |
+| `set "PS3_COCKPIT_STEADY=2"` | Bumps and kerbs move the car around the view instead of the view with the car: 1 low, 2 medium, 3 high |
 | `set "PS3_COCKPIT_LOOK=30"` | View turns toward the steering, up to 30° at full lock |
 | `set "PS3_COCKPIT_HEAD=0"` | Percent of the driver's head movement kept (unset = all) |
 | `set "PS3_OUTSIDE_FOV=20"` | Bumper, roof and chase views 20° wider; negative is narrower |
 | `set "PS3_CHASE_DIST=70"` | Chase camera 70 % as far behind the car as the game puts it (each car has its own); 25-300 |
+| `set "PS3_CHASE_LAG=250"` | Chase camera trails the car by 250 ms in a turn (the game: 100); 50-1000. The row **Chase camera movement** has 250 and 500 |
+| `set "PS3_CHASE_ANGLE=30"` | With it: in fast turns and spins the camera stays within about 30 degrees of the car's direction; 5-90 |
 | `set "PS3_CHASE_HEIGHT=70"` | Chase camera 70 % as high above the car; 25-300 |
 | `set "GT5_ORBIT_CAM=1"` | The controller's right stick swings the camera around your car in the chase view, and turns the view in the others. Not while GT5's own controller settings use the stick to accelerate and brake |
 

@@ -1115,8 +1115,7 @@ DWORD WINAPI starter(LPVOID)
 // install, as above; buffers of 4 MB (the biggest file is under 1 MB); once a session.
 void (*s_db_got)(const char*, const unsigned char*, unsigned);
 HANDLE s_db_done;
-// [stdcockpit] GT5_STD_COCKPIT (gt5_carstats.cpp asks for it): also the database's string file (UnistrDB.sdb: the cars'
-// model codes) and the names in /car/interior and /car/meter, handed over as "/car/interior/<name>" with no bytes.
+// [carcolours] GT5_CAR_LIST=1 (gt5_carstats.cpp asks for it): also the database's string file (UnistrDB.sdb).
 bool s_db_more;
 
 bool db_load(const std::string& path, const Ent& e, uint32_t cap, uint32_t* data, uint32_t* size)
@@ -1190,13 +1189,6 @@ void specdb_thread(ppu_context* ctx)
             }
         }
     }
-    if (!why && s_db_more)
-        for (const char* dir : {"/car/interior", "/car/meter"}) {
-            std::vector<Ent> es;
-            if (list_dir(dir, es) != 0) continue;
-            for (const Ent& e : es)
-                if (e.type == 1) s_db_got((std::string(dir) + "/" + e.name).c_str(), (const unsigned char*)"", 0);
-        }
     if (why) fprintf(stderr, "[carstats] the car database was not read: %s\n", why);
     else
         fprintf(stderr, "[carstats] the car database: %d files read from %d folder(s) (%.0f KB), %d not read, %.0f ms\n",

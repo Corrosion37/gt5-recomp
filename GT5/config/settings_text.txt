@@ -35,6 +35,10 @@ FSR Native | FSR 原生 | FSR Nativo | FSR Nativo | FSR Natif | FSR Nativo | FSR
 FSR Quality | FSR 质量 | FSR Calidad | FSR Qualidade | FSR Qualité | FSR Qualità | FSR Qualität | FSR Качество
 FSR Balanced | FSR 平衡 | FSR Equilibrado | FSR Equilibrado | FSR Équilibré | FSR Bilanciato | FSR Ausgewogen | FSR Баланс
 FSR Performance | FSR 性能 | FSR Rendimiento | FSR Desempenho | FSR Performance | FSR Prestazioni | FSR Leistung | FSR Производительность
+XeSS Native | XeSS 原生 | XeSS Nativo | XeSS Nativo | XeSS Natif | XeSS Nativo | XeSS Nativ | XeSS Нативное
+XeSS Quality | XeSS 质量 | XeSS Calidad | XeSS Qualidade | XeSS Qualité | XeSS Qualità | XeSS Qualität | XeSS Качество
+XeSS Balanced | XeSS 平衡 | XeSS Equilibrado | XeSS Equilibrado | XeSS Équilibré | XeSS Bilanciato | XeSS Ausgewogen | XeSS Баланс
+XeSS Performance | XeSS 性能 | XeSS Rendimiento | XeSS Desempenho | XeSS Performance | XeSS Prestazioni | XeSS Leistung | XeSS Производительность
 Frame rate | 帧率 | Imágenes por segundo | Taxa de quadros | Images par seconde | Frequenza fotogrammi | Bildrate | Частота кадров
 {0} (screen) | {0}（屏幕） | {0} (pantalla) | {0} (tela) | {0} (écran) | {0} (schermo) | {0} (Bildschirm) | {0} (экран)
 No limit | 不限 | Sin límite | Sem limite | Sans limite | Senza limite | Unbegrenzt | Без ограничений
@@ -159,6 +163,8 @@ Seat position | 座椅前后 | Posición del asiento | Posição do banco | Posi
 Seat height | 座椅高度 | Altura del asiento | Altura do banco | Hauteur du siège | Altezza sedile | Sitzhöhe | Высота сиденья
 Head movement | 头部晃动 | Movimiento de cabeza | Movimento da cabeça | Mouvement de la tête | Movimento della testa | Kopfbewegung | Движение головы
 Level horizon | 保持地平线水平 | Horizonte nivelado | Horizonte nivelado | Horizon stable | Orizzonte livellato | Gerader Horizont | Ровный горизонт
+Fast drawing | 快速绘制 | Dibujado rápido | Desenho rápido | Rendu rapide | Rendering veloce | Schnelles Zeichnen | Быстрая отрисовка
+Steady view | 稳定视角 | Vista estable | Visão estável | Vue stabilisée | Visuale stabile | Ruhige Sicht | Стабильный обзор
 Look into turns | 看向弯道 | Mirar hacia la curva | Olhar para a curva | Regard dans les virages | Sguardo in curva | Blick in die Kurve | Взгляд в поворот
 Chase camera height | 追尾视角高度 | Altura de cámara trasera | Altura da câmera traseira | Hauteur caméra arrière | Altezza visuale esterna | Höhe der Verfolgerkamera | Высота камеры сзади
 Right stick looks around | 右摇杆环顾 | Mirar con stick derecho | Olhar com direcional direito | Regarder au stick droit | Guarda con levetta destra | Umsehen mit rechtem Stick | Обзор правым стиком
@@ -218,3 +224,11 @@ OutGauge | | | | | | |
 Gran Turismo 7 | | | | | | |
 L3 + R3 | | | | | | |
 Automatic | 自动 | Automático | Automático | Automatique | Automatico | Automatisch | Автоматически
+Country | 国家/地区 | País | País | Pays | Paese | Land | Страна
+Headlights | 车灯 | Faros | Faróis | Phares | Fari | Scheinwerfer | Фары
+On, your car | 开，自己的车 | Sí, tu coche | Ligado, seu carro | Oui, votre voiture | Sì, la tua auto | Ein, eigenes Auto | Вкл., своя машина
+On, all cars | 开，所有车辆 | Sí, todos los coches | Ligado, todos os carros | Oui, toutes les voitures | Sì, tutte le auto | Ein, alle Autos | Вкл., все машины
+Chase camera movement | 追尾视角跟随 | Movimiento de cámara trasera | Movimento da câmera traseira | Mouvement caméra arrière | Movimento visuale esterna | Bewegung der Verfolgerkamera | Движение камеры сзади
+Normal | 普通 | Normal | Normal | Normal | Normale | Normal | Обычное
+Loose | 松 | Suelto | Solto | Souple | Morbido | Locker | Свободное
+Looser | 更松 | Más suelto | Mais solto | Plus souple | Più morbido | Lockerer | Свободнее

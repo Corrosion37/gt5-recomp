@@ -35,6 +35,7 @@ SOURCES = [
     ("add_vulkan.ps1", "scripts", "The Vulkan renderer's parts", "install"),
     ("add_fsr.ps1", "scripts", "AMD FSR (anti-aliasing, upscaling)", "install"),
     ("add_dlss.ps1", "scripts", "NVIDIA DLSS, only on an NVIDIA RTX card", "install"),
+    ("add_xess.ps1", "scripts", "Intel XeSS (upscaling)", "when you use it"),
     ("add_esrgan.ps1", "scripts", "Real-ESRGAN, for the HD pack maker", "when you use it"),
 ]
 

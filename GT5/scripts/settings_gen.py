@@ -26,13 +26,13 @@ PAGES = ("graphics", "controls", "game")
 PLACES = PAGES + ("all", "none")
 KINDS = ("toggle", "choice", "number", "text", "action")
 SOURCES = ("quality", "resolutions", "rates", "monitors", "languages", "controllers", "looks", "hud")
-WORDS = ("dx12", "vulkan", "fg3", "fg4", "rtx", "fsr", "smaa", "hdr", "monitors2", "wide", "wheel", "sony", "windows")
+WORDS = ("dx12", "vulkan", "fg3", "fg4", "rtx", "fsr", "xess", "smaa", "hdr", "monitors2", "wide", "wheel", "sony", "windows")
 FIELDS = {"key", "id", "place", "group", "name", "kind", "apply", "default", "when", "only", "found", "source", "values", "on", "off",
           "min", "max", "step", "shown", "unit", "old", "note", "host", "launcher"}
 RATES = ("30", "60", "120", "144", "165", "240", "display", "max")     # what GT5_SPEED takes (rsx_frame_rate.c)
 KEY_RE = re.compile(r"^[A-Z][A-Z0-9]*_[A-Z0-9_]*[A-Z0-9]$")
-# values that read the same everywhere: numbers with a unit, shapes, apertures
-PLAIN = re.compile(r"^[-+]?\d[\d.:]*( ?(%|°|x|cm|m|h|min))?$|^f/\d")
+# values that read the same everywhere: numbers with a unit, shapes, apertures, country codes
+PLAIN = re.compile(r"^[-+]?\d[\d.:]*( ?(%|°|x|cm|m|h|min))?$|^f/\d|^[A-Z]{2}$")
 ROWS_ON_A_PAGE = 9
 
 
@@ -332,7 +332,7 @@ def runtime_table(reg):
                 for a in v["v"].split("|"):
                     if a not in values:
                         values.append(a)
-                        if {"rtx", "fsr"} & set(v["when"].replace("!rtx", "").split()):
+                        if {"rtx", "fsr", "xess"} & set(v["when"].replace("!rtx", "").split()) or a == "xess_aa":
                             off.add(a)
         if s["source"] == "rates":
             values = list(RATES)

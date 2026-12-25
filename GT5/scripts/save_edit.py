@@ -28,7 +28,9 @@ Commands:
   cars        List the cars the game itself can give (the labels add-car takes), read from the save's db\system.db.
   add-car     --label L [--count N]: put a Special Car Coupon for that car into Gifts, as the game does for a
               prize car. Open it in GT Mode (Gifts) and the game makes the car and puts it in the garage itself.
-  remove-car  --id N: take car number N out of the garage (not the car you drive, not the last car).
+  remove-car  --id N: take car number N out of the garage (not the car you drive, not the last car). --ids 3,7-90 takes
+              several out in one change of the save, with one backup: the car you drive, one lent online and the last
+              car are left out of it (and named); a number that isn't in the garage stops it, with nothing changed.
   add-paint   --gift N [--count K]: K more copies (default 1) of paint item N that is already in Gifts.
   remove-gift --id N: take a car coupon, a paint item or a horn out of Gifts; --ids 3,7-900 takes several out at once.
   keep-paint  --on: paint items are no longer used up when you paint a car in GT Auto (they stay in Gifts);
@@ -57,7 +59,7 @@ Options:
   --name N=NAME    name-drivers: see above.
   --label L        add-car: the car's label, as `cars` lists it (e.g. beat_f_92).
   --id N           remove-car: the car's number in `garage`; remove-gift: the gift's number.
-  --ids LIST       remove-gift: several gifts' numbers, with commas and ranges (3,7-900).
+  --ids LIST       remove-car, remove-gift: several numbers, with commas and ranges (3,7-900).
   --gift N         add-paint: the number of a paint item in Gifts.
   --count N        add-car: 1 to 10 coupons; add-paint, add-horn: 1 to 20 copies.
   --horn N         add-horn: the horn's number, 1 to 278.
@@ -91,7 +93,10 @@ next licence is open; user_profile/game_flags/license_category_clear, a bit per 
 set-licences writes the results, and takes a licence's bit away when that licence is no longer complete. A test set to
 none also loses its best time and place; otherwise they stay as they are.
 
-The garage and the gifts are rows of that database (t_garage, t_itembox_user). For them the database is changed
+The garage and the gifts are rows of that database (t_garage, t_itembox_user). Their numbers are the order in which
+they came: the game gives a new car the highest garage_id there is plus one, and a new gift gets the next itembox_id
+from SQLite, which is the same. The dates beside them (obtained_date, create_date) say less: they are only as good as
+the clock was. For them the database is changed
 with SQLite itself and put back as the second block; the header's size of block 2 follows, the header's other
 words, block 1 and the second block's name table stay byte for byte. A car the game gives (a level, licence or
 event prize) arrives as a Special Car Coupon in t_itembox_user (the gift item presentcar_ticket_00, the car's label
@@ -894,31 +899,49 @@ def cmd_add_car(a):
 
 
 def cmd_remove_car(a):
-    if a.id is None:
-        raise Fail("nothing", "Name the car with --id (its number in save_edit.py garage)")
-    first = {}
+    ids = sorted(set(([a.id] if a.id is not None else []) + (id_list(a.ids) if a.ids else [])))
+    if not ids:
+        raise Fail("nothing", "Name the car with --id (its number in save_edit.py garage), or several with --ids 3,7-90")
+    first, go, left = {}, [], []
 
     def change(d, raw, spans, own):
-        rows = d.rows("SELECT garage_id, car_code, obtained_date, name_EN FROM t_garage WHERE garage_id = ?", (a.id,))
-        if not rows:
-            raise Fail("id", "There's no car %d in the garage; nothing was changed" % a.id)
-        row = rows[0]
+        have = {r["garage_id"]: r for r in d.rows("SELECT garage_id, car_code, obtained_date, name_EN FROM t_garage")}
+        for cid in ids if own else go:
+            if cid not in have:
+                raise Fail("id", "There's no car %d in the garage; nothing was changed" % cid)
+            if own:
+                first[cid] = have[cid]
+            elif have[cid] != first[cid]:
+                raise Fail("id", "the second copy has another car there")
+        stay = {_num(raw, spans, FRIEND, -1): "the car you lend to your friends online",
+                _num(raw, spans, RIDING, -1): "the car you drive"}
         if own:
-            first.update(row)
-        elif row != first:
-            raise Fail("id", "the second copy has another car there")
-        if a.id == _num(raw, spans, RIDING, -1):
-            raise Fail("in_use", "Car %d is the car you drive: pick another car in the game first; nothing was changed"
-                       % a.id)
-        if a.id == _num(raw, spans, FRIEND, -1):
-            raise Fail("in_use", "Car %d is the car you lend to your friends online: pick another one in the game "
-                       "first; nothing was changed" % a.id)
-        if d.con.execute("SELECT COUNT(*) FROM t_garage").fetchone()[0] <= 1:
-            raise Fail("last", "That is the last car in the garage; nothing was changed")
-        d.con.execute("DELETE FROM t_garage WHERE garage_id = ?", (a.id,))
-        return {"removed": a.id, "name": row.get("name_EN") or ""}
+            for cid in ids:
+                if cid in stay:
+                    left.append({"id": cid, "name": have[cid].get("name_EN") or "", "why": "in_use", "text": stay[cid]})
+                else:
+                    go.append(cid)
+            if go and len(go) == len(have):              # one car always stays: the one that came first
+                cid = go.pop(0)
+                left.append({"id": cid, "name": have[cid].get("name_EN") or "", "why": "last",
+                             "text": "the last car in the garage"})
+            if not go:
+                x = left[0]
+                raise Fail(x["why"], "That is the last car in the garage; nothing was changed" if x["why"] == "last" else
+                           "Car %d is %s: pick another %s in the game first; nothing was changed"
+                           % (x["id"], x["text"], "car" if x["id"] == _num(raw, spans, RIDING, -1) else "one"))
+        elif any(cid in stay for cid in go) or len(go) >= len(have):
+            raise Fail("in_use", "the second copy needs one of these cars")
+        d.con.executemany("DELETE FROM t_garage WHERE garage_id = ?", [(cid,) for cid in go])
+        return {"removed": go[0] if len(ids) == 1 else go, "count": len(go), "left": left,
+                "name": (first[go[0]].get("name_EN") or "") if len(go) == 1 else ""}
 
-    return edit(a, change, lambda i: "Saved: car %d (%s) is no longer in the garage." % (i["removed"], i["name"]))
+    def said(i):
+        text = ("Saved: car %d (%s) is no longer in the garage." % (go[0], i["name"]) if i["count"] == 1 else
+                "Saved: %d cars are no longer in the garage." % i["count"])
+        return text + "".join(" Car %d (%s) was left there: it is %s." % (x["id"], x["name"], x["text"]) for x in i["left"])
+
+    return edit(a, change, said)
 
 
 def _gift(d, gid):

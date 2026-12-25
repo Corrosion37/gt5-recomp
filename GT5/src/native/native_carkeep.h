@@ -96,7 +96,7 @@ typedef struct {
 } ck_ent;
 
 enum { CKS_JOBS, CKS_HIT, CKS_NONE, CKS_RECORDS, CKS_CROSS, CKS_FIRST, CKS_MADE, CKS_LOST, CKS_FULL, CKS_FULLMEM, CKS_OTHER,
-       CKS_Q_BEHIND, CKS_Q_CLEAR, CKS_Q_PART, CKS_EARLY, CKS_EARLY_NONE, CKS_EARLY_T, CKS_EARLY_CHECK, CKS_EARLY_OTHER, CKS_MORPHED, CKS_MORPH_EARLY, CKS_MORPH_JOB, CKS_PART, CKS_BAD, CKS_T_HIT, CKS_T_JOB, CKS_N_JOB, CKS_SAME, CKS_DIFF, CKS_BYTES, CKS_TRIS, CKS_SAMPLE, CKS_SAMPLE_OLD, CKS_AWAY, CKS_LOOK, CKS_LOOK_OLD, CKS_LOOK_BLEND, CKS_N };
+       CKS_Q_BEHIND, CKS_Q_CLEAR, CKS_Q_PART, CKS_EARLY, CKS_EARLY_NONE, CKS_EARLY_T, CKS_EARLY_CHECK, CKS_EARLY_OTHER, CKS_MORPHED, CKS_MORPH_EARLY, CKS_MORPH_JOB, CKS_PART, CKS_W_LOOK, CKS_W_OTHER, CKS_BAD, CKS_T_HIT, CKS_T_JOB, CKS_N_JOB, CKS_SAME, CKS_DIFF, CKS_BYTES, CKS_TRIS, CKS_SAMPLE, CKS_SAMPLE_OLD, CKS_AWAY, CKS_LOOK, CKS_LOOK_OLD, CKS_LOOK_BLEND, CKS_N };
 #ifdef CK_TEST                                   /* a test program outside the game looks in (wip_v0102/deck1221/max) */
 #  define CK_ST
 uint32_t g_ck_t[8];                              /* the hole, its size, where the view, the matrix and the records came from, the stride, where the blend came from */
@@ -106,6 +106,11 @@ uint32_t g_ck_t[8];                              /* the hole, its size, where th
 CK_ST volatile unsigned long long g_ck[CKS_N];
 #define CK_ADD(k, n) __atomic_fetch_add(&g_ck[k], (unsigned long long)(n), __ATOMIC_RELAXED)
 CK_ST volatile uint32_t g_ck_why;               /* a bit for each reason a batch was not kept (the log names them) */
+/* why a part wasn't put into the commands at once and its job was asked; when the scene records it, that recording is for nothing (rsx_scene.c
+ * says how many: "of car parts their job had to draw itself") */
+enum { CKB_LOOK, CKB_POSE, CKB_NEW, CKB_MEMORY, CKB_MORPH, CKB_GONE, CKB_DRAW, CKB_N };
+static volatile unsigned long long g_ck_back[CKB_N];
+#define CK_BACK(k) (__atomic_fetch_add(&g_ck_back[k], 1ull, __ATOMIC_RELAXED), 0u)
 #define CK_NO(bit) do { CK_ADD(CKS_BAD, 1); __atomic_fetch_or(&g_ck_why, 1u << (bit), __ATOMIC_RELAXED); } while (0)
 
 CK_ST int g_ck_on = -1;                        /* -1: not read yet */
@@ -151,13 +156,21 @@ static uint32_t ck_part(uint8_t* ls, uint32_t head, uint32_t item, uint32_t fram
 static int ck_mor_open(void);                    /* native_carmorph.h */
 static int ck_scene_part(uint32_t record_ea);
 static uint32_t ck_scene_pose(uint32_t record_ea, uint32_t table_ea);
-static uint32_t ck_scene_number(uint32_t record_ea, uint32_t table_ea, int between, float box[6]);
+static uint32_t ck_scene_number(uint32_t record_ea, uint32_t table_ea, uint32_t shape, float box[6], uint32_t* what);
 static void ck_scene_touch(uint32_t main_offset);
-typedef struct { volatile long lock; uint32_t op7, pose, seen; uint8_t at[2]; float box[6]; } ck_whole;
+#define CK_SPOTS 8
+typedef struct { volatile long lock; uint32_t op7, pose, seen, asked, looked, at; float box[6]; uint32_t src[CK_SPOTS], spots, what; } ck_whole;
 #define CK_WHOLES 16384u                         /* 4 a set */
 static ck_whole* g_ck_w;
 static uint32_t (*g_ck_ready)[2];
 #define CK_READY 16384u
+#if __has_include("../../libs/video/rsx_scene.h") && !defined(CK_TEST)
+#include "../../libs/video/rsx_scene.h"
+int rsx_scene_mode(void);
+#define CK_WITH_SCENE() (rsx_scene_mode() > 0)
+#else
+#define CK_WITH_SCENE() 0
+#endif
 static __attribute__((noinline)) int ck_init(void)
 {
     static volatile long once;
@@ -167,6 +180,7 @@ static __attribute__((noinline)) int ck_init(void)
     }
     const char* e = getenv("GT5_CAR_KEEP");
     int on = e && (e[0] == '1' || e[0] == '2') && !e[1] ? e[0] - '0' : 0;
+    if (!e || !*e) on = CK_WITH_SCENE() ? CK_ON : 0;                           /* not said: with the kept scene ("Fast drawing"), which draws from it */
     if (on) {
         const char* why = "no memory";
         const char* st = getenv("GT5_CAR_KEEP_STEPS");
@@ -601,6 +615,16 @@ static __attribute__((noinline)) void ck_say(void)
                     fprintf(stderr, "[car-keep] back faces of all kept draws so far: the game's cull state drops them %llu, set for the draw %llu, the game drops "
                                     "the front ones too %llu, no rule %llu, unknown (not drawn) %llu\n", c[0], c[1], c[2], c[3], c[4]);
             }
+            { static unsigned long long other; other += d[CKS_W_OTHER];
+              if (d[CKS_W_LOOK]) fprintf(stderr, "[car-keep] parts the scene draws itself: their memory looked at %.0f times a picture; another part's mesh found there %llu times (%llu so far; a load does that)\n",
+                                         (double)d[CKS_W_LOOK] / np, d[CKS_W_OTHER], other); }
+            {   /* why parts were left to their job */
+                static unsigned long long b0[CKB_N]; unsigned long long b[CKB_N], all = 0;
+                for (int i = 0; i < CKB_N; i++) { const unsigned long long v = __atomic_load_n(&g_ck_back[i], __ATOMIC_RELAXED); b[i] = v - b0[i]; b0[i] = v; all += b[i]; }
+                if (all) fprintf(stderr, "[car-keep] parts left to their job a picture: %.1f; its car's turn to be compared %.1f, no pose for it yet %.1f, not kept yet %.1f, not drawn for some pictures or its memory's turn to be looked at %.1f, "
+                                         "between two levels of detail and not worked out %.1f, its place given away %.1f, across a plane or an occluder in the way %.1f\n", (double)all / np,
+                                 (double)b[CKB_LOOK] / np, (double)b[CKB_POSE] / np, (double)b[CKB_NEW] / np, (double)b[CKB_MEMORY] / np, (double)b[CKB_MORPH] / np, (double)b[CKB_GONE] / np, (double)b[CKB_DRAW] / np);
+            }
             if (d[CKS_AWAY]) fprintf(stderr, "[car-keep] parts that face away from the camera a picture: %.0f (not drawn)\n", (double)d[CKS_AWAY] / np);
             if (d[CKS_LOOK])
                 fprintf(stderr, "[car-keep] one car every %u pictures through its own jobs, so far: %llu parts' matrices compared with the pose the scene went by, %llu different; %llu blended that were at rest for it (0 and 0 are right)\n",
@@ -672,7 +696,8 @@ static void ck_akey(const uint8_t* ls, const ck_job* j, uint64_t* a0, uint64_t* 
     ck_h_add(&x, h, n);
     ck_h_end(&x, n, a0, a1);
 }
-static void ck_addr_put(uint64_t a0, uint64_t a1, uint64_t k0, uint64_t k1, int mor, uint32_t now)
+/* checked: the picture in which the memory was last compared */
+static void ck_addr_put(uint64_t a0, uint64_t a1, uint64_t k0, uint64_t k1, int mor, uint32_t now, uint32_t checked)
 {
     const uint32_t s = ck_set(a0);
     ck_lock(&g_ck_lock[s & 63u]);
@@ -682,11 +707,22 @@ static void ck_addr_put(uint64_t a0, uint64_t a1, uint64_t k0, uint64_t k1, int 
         if (e->a0 == a0 && e->a1 == a1) { best = e; break; }
         if (best->a1 && (!e->a1 || (int32_t)(e->seen - best->seen) < 0)) best = e;
     }
-    best->a0 = a0; best->a1 = a1; best->k0 = k0; best->k1 = k1; best->mor = (uint32_t)mor; best->seen = best->checked = now;
+    best->a0 = a0; best->a1 = a1; best->k0 = k0; best->k1 = k1; best->mor = (uint32_t)mor; best->seen = now; best->checked = checked;
     ck_unlock(&g_ck_lock[s & 63u]);
 }
-/* 0 none; 1 *k is its batch; 2 the same, but the memory has to be looked at first */
-static int ck_addr_find(uint64_t a0, uint64_t a1, uint64_t k[2], int* mor, uint32_t now)
+/* The picture in which somewhere other content was last found behind an address (a load). What was checked before or in it is checked again before it
+ * is used: else a shape goes on being drawn from its old copy for up to CK_CHECK pictures, under the number of what lies there now, and the kept
+ * scene records it as that (seen in 1.00 and 2.11 on the way to the grid: the old and the new level of a part's shadow under one key). */
+static volatile uint32_t g_ck_other = 0xC0000000u;                             /* none yet: long before every picture there will be (0x80000000 is after them all) */
+static void ck_found_other(void)                                                /* the picture of now, not of when the finder began, and never back */
+{
+    uint32_t was = __atomic_load_n(&g_ck_other, __ATOMIC_ACQUIRE);
+    const uint32_t now = rsx_kept_pictures();
+    while ((int32_t)(now - was) > 0 && !__atomic_compare_exchange_n(&g_ck_other, &was, now, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) { }
+}
+static inline int ck_before_other(uint32_t checked) { return (int32_t)(__atomic_load_n(&g_ck_other, __ATOMIC_ACQUIRE) - checked) >= 0; }
+/* 0 none; 1 *k is its batch; 2 the same, but the memory has to be looked at first. checked: when it was last */
+static int ck_addr_find(uint64_t a0, uint64_t a1, uint64_t k[2], int* mor, uint32_t now, uint32_t* checked)
 {
     const uint32_t s = ck_set(a0);
     int r = 0;
@@ -694,12 +730,21 @@ static int ck_addr_find(uint64_t a0, uint64_t a1, uint64_t k[2], int* mor, uint3
     for (uint32_t i = 0; i < 4u && !r; i++) {
         ck_addr* e = &g_ck_a[4u * s + i];
         if (e->a0 != a0 || e->a1 != a1) continue;
-        r = (int32_t)(now - e->checked) >= CK_CHECK || (int32_t)(now - e->seen) > 3 ? 2 : 1;
+        const int old = ck_before_other(e->checked);                           /* everyone looks, until one has found it the same (ck_addr_same) */
+        r = old || (int32_t)(now - e->checked) >= CK_CHECK || (int32_t)(now - e->seen) > 3 ? 2 : 1;
         k[0] = e->k0; k[1] = e->k1; *mor = (int)e->mor; e->seen = now;
-        if (r == 2) e->checked = now;                                         /* (one of them looks, the others go on: a picture's passes come together) */
+        if (r == 2 && !old) e->checked = now;                                  /* (one of them looks, the others go on: a picture's passes come together) */
+        *checked = e->checked;
     }
     ck_unlock(&g_ck_lock[s & 63u]);
     return r;
+}
+static void ck_addr_same(uint64_t a0, uint64_t a1, uint32_t now)
+{
+    const uint32_t s = ck_set(a0);
+    ck_lock(&g_ck_lock[s & 63u]);
+    for (uint32_t i = 0; i < 4u; i++) if (g_ck_a[4u * s + i].a0 == a0 && g_ck_a[4u * s + i].a1 == a1) g_ck_a[4u * s + i].checked = now;
+    ck_unlock(&g_ck_lock[s & 63u]);
 }
 static void ck_addr_drop(uint64_t a0, uint64_t a1)
 {
@@ -717,7 +762,7 @@ static void ck_teach(const uint8_t* ls, uint32_t base, const ck_job* j, uint64_t
     if (memcmp(g_ck_arg, ls + base + 0x94u, 8) || j->n25 > CK_PAL || ck_list_len(j) > CK_LIST) return;
     uint64_t a0, a1;
     ck_akey(ls, j, &a0, &a1);
-    ck_addr_put(a0, a1, k0, k1, mor, now);
+    ck_addr_put(a0, a1, k0, k1, mor, now, now);
 }
 /* block: a car job's own block as w018C3A80 has it ready in local store (it goes to block_ea): the list of its pieces, its program, its header,
  * op 4's and op 19's blocks. place: the bytes that will stand in the drawing commands at place_ea. 1: the draw is in
@@ -797,9 +842,15 @@ static int ck_faces_away(const nc_call* c, const ck_ent* e)
     }
     return da > 0 && da >= (e->face[3] + 0.002) * sqrt(d2) + 1e-4;
 }
-/* What was drawn whole from kept memory, without an age: for a part that is kept somewhere else, too, and isn't drawn this way any more. By the
+/* What was drawn whole from kept memory: for a part that is kept somewhere else, too, and isn't drawn this way any more. By the
  * address of its op 7 data and its pose's number. at: [0] at rest, [1] while the head said that the level goes over into the next (a part with a second
- * shape slides then and never gets here); the box of its finished vertices. */
+ * shape slides then and never gets here); the box of its finished vertices.
+ *
+ * An address says nothing about what lies there: a race is loaded, and another car's mesh lies where one lay before, its record the same to the
+ * last byte. While the scene draws the part itself nobody hashes its memory any more. So eight places of its mesh are remembered (src; from the first
+ * job's list that had it, whatever the pass), and a number made of what stands in them (what). They are read again when nobody asked for a picture or
+ * more (a load is never without that) and every eighth picture otherwise. Something else there: the part is unknown again and goes to its job. The
+ * job's own key goes into the number too, and only one that has just looked at the memory gives one out (src). The number is in the key of whatever is recorded from the part, so a record of another mesh is never taken for this one's. */
 static ck_whole* ck_whole_find(uint32_t op7, uint32_t pose, int make)       /* locked when not NULL */
 {
     if (!g_ck_w) return NULL;
@@ -811,26 +862,73 @@ static ck_whole* ck_whole_find(uint32_t op7, uint32_t pose, int make)       /* l
     }
     if (!make) return NULL;
     ck_lock(&old->lock);
-    old->op7 = op7; old->pose = pose; old->at[0] = old->at[1] = 0;
+    if (old->op7 == op7 && old->pose == pose) return old;                      /* another pass was quicker */
+    old->op7 = op7; old->pose = pose; old->at = 0; old->src[0] = 0;
     return old;
 }
-static void ck_whole_put(uint32_t op7, uint32_t pose, int between, const ck_ent* e, uint32_t now)
+static uint32_t ck_whole_what(const uint32_t src[CK_SPOTS])                  /* never 0 */
 {
-    ck_whole* const w = ck_whole_find(op7, pose, 1);
+    uint64_t h = 0, w[2];
+    for (int i = 0; i < CK_SPOTS; i++) { memcpy(w, vm_base + src[i], 16); h = (h ^ w[0]) * 0x9E3779B97F4A7C15ull; h ^= h >> 29; h = (h ^ w[1]) * 0xBF58476D1CE4E5B9ull; h ^= h >> 31; }
+    h ^= h >> 32;
+    return (uint32_t)h ? (uint32_t)h : 1u;
+}
+/* the memory of a part isn't what it was: unknown until a job that has looked says what it is */
+static void ck_whole_drop(uint32_t op7, uint32_t pose)
+{
+    ck_whole* const w = ck_whole_find(op7, pose, 0);
     if (!w) return;
-    w->seen = now; w->at[between] = 1;
-    memcpy(w->box, e->lo, 12); memcpy(w->box + 3, e->hi, 12);
+    w->at = 0; w->src[0] = 0;
     ck_unlock(&w->lock);
 }
-static uint32_t ck_scene_number(uint32_t record_ea, uint32_t table_ea, int between, float box[6])
+/* Which of its shapes a part is drawn in, as a bit of at: an entry of its list of levels holds up to five of them, each with fewer of the entry's vertices
+ * and triangles, one a level (the model's byte +2 says which: the level less the entry's first, 1AC30 in 1.00). And whether it is on its way to the next. */
+static inline uint32_t ck_whole_bit(uint32_t shape) { return shape < 32u ? 1u << shape : 0u; }
+static inline uint32_t ck_whole_shape(const uint8_t* ls, uint32_t head) { return (uint32_t)ls[head + 2u] << 1 | (nc_f(ls, head + 4u) != 0.0f); }
+/* 0: the scene doesn't know the part in this shape yet, so whoever draws it compares the memory now and says so (ck_whole_put with src) */
+static int ck_whole_has(uint32_t op7, uint32_t pose, uint32_t shape)
+{
+    const uint32_t bit = ck_whole_bit(shape);
+    if (!g_ck_w || !bit) return 1;
+    ck_whole* const w = ck_whole_find(op7, pose, 0);
+    if (!w) return 0;
+    const int has = w->src[0] && (w->at & bit);
+    ck_unlock(&w->lock);
+    return has;
+}
+/* src: eight places of its mesh, k its batch, when the caller knows them and has compared the memory in this picture, else NULL: then no shape is new */
+static void ck_whole_put(uint32_t op7, uint32_t pose, uint32_t shape, const ck_ent* e, uint32_t now, const uint32_t* src, const uint64_t* k)
+{
+    ck_whole* const w = ck_whole_find(op7, pose, src != NULL);
+    if (!w) return;
+    if (!src && !(w->src[0] && (w->at & ck_whole_bit(shape)))) { ck_unlock(&w->lock); return; }
+    if (src && (!w->src[0] || ck_whole_what(w->src) != w->spots)) {
+        if (w->src[0]) { CK_ADD(CKS_W_OTHER, 1); w->at = 0; ck_found_other(); }
+        memcpy(w->src, src, sizeof w->src); w->spots = ck_whole_what(src); w->asked = now;
+        w->what = w->spots ^ (uint32_t)(k[0] >> 32) ^ (uint32_t)k[1];
+    }
+    if (src) w->looked = now;
+    for (int i = 0; i < 3; i++) {                                              /* around all of its shapes */
+        if (!w->at || e->lo[i] < w->box[i]) w->box[i] = e->lo[i];
+        if (!w->at || e->hi[i] > w->box[i + 3]) w->box[i + 3] = e->hi[i];
+    }
+    w->seen = now; w->at |= ck_whole_bit(shape);
+    ck_unlock(&w->lock);
+}
+static uint32_t ck_scene_number(uint32_t record_ea, uint32_t table_ea, uint32_t shape, float box[6], uint32_t* what)
 {
     int known;
     const uint32_t op7 = record_ea + 16u, now = rsx_kept_pictures(), pose = ck_pose_at(op7, table_ea, now, 0, &known);
     if (known && !pose) return 0;
     ck_whole* const w = ck_whole_find(op7, pose, 0);
     if (!w) return 0;
-    const int ok = w->at[between != 0];
-    if (ok) { w->seen = now; memcpy(box, w->box, sizeof w->box); }
+    if (w->src[0] && w->looked != now && (now - w->asked > 1u || now - w->looked >= 8u || ck_before_other(w->looked))) {
+        w->looked = now; CK_ADD(CKS_W_LOOK, 1);
+        if (ck_whole_what(w->src) != w->spots) { w->at = 0; w->src[0] = 0; CK_ADD(CKS_W_OTHER, 1); ck_found_other(); }
+    }
+    w->asked = now;
+    const int ok = w->src[0] && (w->at & ck_whole_bit(shape));
+    if (ok) { w->seen = now; memcpy(box, w->box, sizeof w->box); *what = w->what; }
     ck_unlock(&w->lock);
     return !ok ? 0u : pose ? pose : 1u;
 }
@@ -894,13 +992,14 @@ static uint32_t ck_part(uint8_t* ls, uint32_t head, uint32_t item, uint32_t fram
     int mor, posed;
     ck_look look;
     const uint32_t now = rsx_kept_pictures(), op7 = nc_be32(ls, item + 0x24u);
-    if (ck_look_get(op7, nc_be32(ls, head + 16u), now, &look)) return 0;      /* its job is to run */
+    if (ck_look_get(op7, nc_be32(ls, head + 16u), now, &look)) return CK_BACK(CKB_LOOK);      /* its job is to run */
     const uint32_t pose = ck_pose_at(op7, nc_be32(ls, head + 16u), now, 0, &posed);
-    if (posed && !pose) return 0;
+    if (posed && !pose) return CK_BACK(CKB_POSE);
     ck_pkey_pose(&p0, &p1, pose);
-    if (ck_addr_find(p0, p1, k, &mor, now) != 1) return 0;
+    uint32_t since;
+    { const int f = ck_addr_find(p0, p1, k, &mor, now, &since); if (f != 1) return CK_BACK(f ? CKB_MEMORY : CKB_NEW); }
     ck_ent e;
-    if (mor ? !ck_mor_take(k[0], k[1], 1.0f - nc_f(ls, head + 4u), &e, now) : !ck_find(k[0], k[1], &e)) return 0;
+    if (mor ? !ck_mor_take(k[0], k[1], 1.0f - nc_f(ls, head + 4u), &e, now) : !ck_find(k[0], k[1], &e)) return CK_BACK(mor ? CKB_MORPH : CKB_GONE);
     uint8_t v[0x100 + 64 * 16] __attribute__((aligned(16)));
     memcpy(v, vm_base + cam, 0x70); memcpy(v + 0x80, vm_base + mat, 0x40);
     uint32_t nq = 0;
@@ -909,9 +1008,9 @@ static uint32_t ck_part(uint8_t* ls, uint32_t head, uint32_t item, uint32_t fram
         if (nq > 16u || (nq && !g_ck_quads)) return 0;
         memcpy(v + 0xC0, vm_base + qa, 16u + 64u * nq);
     }
-    if (!ck_draw(ls, place, bytes - 16u, v, 0u, 0x80u, 0xC0u, nq, &e)) return 0;
+    if (!ck_draw(ls, place, bytes - 16u, v, 0u, 0x80u, 0xC0u, nq, &e)) return CK_BACK(CKB_DRAW);
     CK_ADD(CKS_PART, 1); CK_ADD(CKS_MORPH_EARLY, mor);
-    if (!mor) { if (pose) ck_pose_ready(op7, pose, now); else ck_ready(op7, now); ck_whole_put(op7, pose, nc_f(ls, head + 4u) != 0.0f, &e, now); }
+    if (!mor) { if (pose) ck_pose_ready(op7, pose, now); else ck_ready(op7, now); ck_whole_put(op7, pose, ck_whole_shape(ls, head), &e, now, NULL, NULL); }
     CK_ADD(CKS_EARLY_T, __rdtsc() - t0);
     return bytes;
 }
@@ -920,11 +1019,12 @@ static int ck_early(uint8_t* ls, uint32_t block, uint32_t block_ea, uint32_t pla
     uint64_t p0 = 0, p1 = 0;
     const uint32_t now = rsx_kept_pictures(), table = head ? nc_be32(ls, head + 16u) : 0;
     int posed = 0;
+    uint32_t pose0 = 0;
     ck_look look;
     const int looked = head && ck_look_get(nc_be32(ls, item + 0x24u), table, now, &look);
     if (head && !looked) {                                                    /* it is here because ck_part didn't know it, or wants its memory looked at */
         ck_pkey(ls, head, item, frame, &p0, &p1);
-        const uint32_t id = ck_pose_at(nc_be32(ls, item + 0x24u), table, now, 0, &posed);
+        const uint32_t id = pose0 = ck_pose_at(nc_be32(ls, item + 0x24u), table, now, 0, &posed);
         if (!posed || id) { uint64_t q0 = p0, q1 = p1; ck_pkey_pose(&q0, &q1, id); ck_addr_drop(q0, q1); }
     }
     if (NC_UNLIKELY(g_ck_ab) && ps3_ab_on("carkeep") == 0) return 0;
@@ -1001,14 +1101,21 @@ static int ck_early(uint8_t* ls, uint32_t block, uint32_t block_ea, uint32_t pla
     if (mor) { t = nc_f(v, j.in + j.a[19]); nc_st32(v, j.in + j.a[19], 0u); if (!(t >= 0.0f && t <= 1.0f)) return 0; }
     ck_akey(v, &j, &a0, &a1);
     int was;
-    const int f = ck_addr_find(a0, a1, k, &was, now);
+    uint32_t since = now;
+    int f = ck_addr_find(a0, a1, k, &was, now, &since);
     if (!f || was != mor) return 0;
+    if (f == 1 && !mor && head && (!pal || runs) && !ck_whole_has(op7, pose0, ck_whole_shape(ls, head))) f = 2;
     if (f == 2) {
         uint64_t k0, k1;
         for (uint32_t i = stat; i < n; i++) { const uint32_t s = nc_be32(ls, block + 8u * i) & 0x7FFFu; if (s && !ck_is_pal(&j, off[i], s)) memcpy(v + V_IN + off[i], vm_base + nc_be32(ls, block + 8u * i + 4u), s); }
         ck_key(v, V_BASE, &j, &k0, &k1);
         CK_ADD(CKS_EARLY_CHECK, 1);
-        if (k0 != k[0] || k1 != k[1]) { ck_addr_drop(a0, a1); return 0; }
+        if (k0 != k[0] || k1 != k[1]) {
+            ck_addr_drop(a0, a1);
+            if (!mor) { CK_ADD(CKS_W_OTHER, 1); ck_found_other(); if (head) ck_whole_drop(op7, pose0); }
+            return 0;
+        }
+        ck_addr_same(a0, a1, now); since = now;
     }
     if (sample) {
         ck_sample* const s = &g_ck_sample[(bend >> 7) & 63u];
@@ -1023,9 +1130,19 @@ static int ck_early(uint8_t* ls, uint32_t block, uint32_t block_ea, uint32_t pla
     CK_ADD(CKS_MORPH_EARLY, mor);
     const uint32_t pose = pal ? ck_pose_teach(op7, at, many, runs, v + V_IN + j.a[25], j.n25, now, !mor) : 0;
     ck_pkey_pose(&p0, &p1, pose);
-    if (head && (!pal || pose) && j.a[15] && bytes == j.hsize + 16u && j.sema && (!mor || t == 1.0f - nc_f(ls, head + 4u))) ck_addr_put(p0, p1, k[0], k[1], mor, now);   /* from now on before its function runs */
+    if (head && (!pal || pose) && j.a[15] && bytes == j.hsize + 16u && j.sema && (!mor || t == 1.0f - nc_f(ls, head + 4u))) ck_addr_put(p0, p1, k[0], k[1], mor, now, since);   /* from now on before its function runs */
     if (!mor && !pal) ck_ready(op7, now);
-    if (!mor && head && (!pal || pose)) ck_whole_put(op7, pose, nc_f(ls, head + 4u) != 0.0f, &e, now);
+    if (!mor && head && (!pal || pose)) {
+        uint32_t src[CK_SPOTS], all = 0, n8 = 0, to = 0;                     /* spread over what is the part's own of its input */
+        for (uint32_t i = stat; i < n; i++) if (!ck_is_pal(&j, off[i], nc_be32(ls, block + 8u * i) & 0x7FFFu)) all += nc_be32(ls, block + 8u * i) & 0x7FFFu;
+        for (uint32_t i = stat; i < n; i++) {
+            const uint32_t s = nc_be32(ls, block + 8u * i) & 0x7FFFu;
+            if (ck_is_pal(&j, off[i], s)) continue;
+            for (uint32_t x; n8 < CK_SPOTS && (x = (2u * n8 + 1u) * all / (2u * CK_SPOTS) & ~15u) < to + s; n8++) src[n8] = nc_be32(ls, block + 8u * i + 4u) + x - to;
+            to += s;
+        }
+        ck_whole_put(op7, pose, ck_whole_shape(ls, head), &e, now, f == 2 && n8 == CK_SPOTS ? src : NULL, k);
+    }
     CK_ADD(CKS_EARLY_T, __rdtsc() - t0);
     return 1;
 }

@@ -119,6 +119,12 @@ as on Windows.
 Nobody has tried it with a real wheel on Linux yet. If a pedal is another one than it should be or a force pushes the wrong
 way (`export PS3_WHEEL_FFB_INVERT=1`), please report it with `GT5/logs/play.err`.
 
+<a id="psp"></a>
+**A PSP for the Portable Garage** ([what that is](MODS-AND-SAVES.md#psp-garage)): Linux gives a PSP to the administrator only. Put
+this line into `/etc/udev/rules.d/70-psp.rules` (as root), then plug the PSP in again:
+`SUBSYSTEM=="usb", ATTR{idVendor}=="054c", ATTR{idProduct}=="01cb", TAG+="uaccess"`
+The game's notice "PSP found, but this user can't open it" means that this line is missing. Not yet tried on Linux.
+
 **Steering with a controller's stick or by tilting it** (`export PS3_PAD_STEER=1`, `export PS3_TILT_STEER=1`, or F1 >
 Controls) works as on [Windows](CONTROLS.md#stick-steering). Tilting takes a controller whose motion sensors SDL can read, such
 as a DualSense or DualShock 4. Not yet tried on Linux.
@@ -127,6 +133,11 @@ as a DualSense or DualShock 4. Not yet tried on Linux.
 Photo Mode's photos, framed screenshots and recording, steering with the mouse, monitor choice. Movies and the on-screen
 keyboard are untried. Please report picture bugs with a screenshot. `play.sh` names any setting in
 `settings.sh` that the Linux build doesn't use, at the start and at the top of `GT5/logs/play.err`.
+
+**When the game crashes or stands still** it writes a file into `GT5/logs` that says where it was: `crash_<date>-<time>.txt`, or
+`freeze_<date>-<time>-threads.txt` and `freeze_<date>-<time>.txt`. Please attach them to your report. They hold the settings and
+the beginning and end of the log, with your user name removed. `export PS3_FREEZE_REPORT=0` in `GT5/settings.sh` turns the files
+off.
 
 **Window and full screen:** the game opens full screen, F11 or Alt+Enter goes to a window and back. A window can be dragged to
 any size or maximised. Graphics > Window (`export GT5_LAUNCH_WINDOW=windowed` in `GT5/settings.sh`) has it open in a window; if
@@ -138,7 +149,7 @@ The race is drawn for your screen's shape, also wider than 16:9, in the game's 1
 
 **Anti-aliasing:** SMAA, but not with the Steam Deck settings or weak graphics. It smooths the
 stair steps on edges of the 3D picture; menus and the race display stay sharp. All settings > Picture > Anti-aliasing changes
-it, and the log's `[smaa] a picture takes` line says what it costs. DLSS and FSR are for Windows only.
+it, and the log's `[smaa] a picture takes` line says what it costs. DLSS, FSR and XeSS are for Windows only.
 
 **Quality** goes by your graphics card. `export GT5_AUTO_DETAIL=1` in `GT5/settings.sh` lowers the detail one step at a time while
 the game can't keep up in a race and brings it back when it can. Not yet tried in a race on Linux.

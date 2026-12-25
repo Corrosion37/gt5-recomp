@@ -54,7 +54,7 @@ What is fetched when:
   Visual Studio; you accept Microsoft's licence first), FFmpeg, the Vulkan parts, AMD FSR, and NVIDIA DLSS on a PC
   with an NVIDIA RTX card (its licence is named by the **Install** button). Updates fetch only what changed.
 - **Only when you ask for it**: game updates (launcher > ? > **Game version**), the GT5 Master Mod (launcher >
-  Mods > **Browse**), Real-ESRGAN (the HD pack maker), RPCS3's patches (Mods > **Browse**).
+  Mods > **Browse**), Real-ESRGAN (the HD pack maker), Intel XeSS (Settings > **Upscaling**), RPCS3's patches (Mods > **Browse**).
 
 <!-- downloads table: made by GT5/scripts/downloads_table.py --write; do not edit by hand -->
 
@@ -78,11 +78,13 @@ What is fetched when:
 | AMD FSR SDK 2.4.0: amd_fidelityfx_loader_vk.dll | AMD FSR (anti-aliasing, upscaling) | github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK |  | SHA-256 of the file | [GT5/scripts/add_fsr.ps1 line 53](../GT5/scripts/add_fsr.ps1#L53) |
 | AMD FSR SDK 2.4.0: amd_fidelityfx_framegeneration_vk.dll | AMD FSR (anti-aliasing, upscaling) | github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK |  | SHA-256 of the file | [GT5/scripts/add_fsr.ps1 line 54](../GT5/scripts/add_fsr.ps1#L54) |
 | NVIDIA DLSS SDK 310.9.16 | NVIDIA DLSS, only on an NVIDIA RTX card | github.com/NVIDIA/DLSS |  | git: the release tag v310.9.16 must be the commit written in the script | [GT5/scripts/add_dlss.ps1 line 49](../GT5/scripts/add_dlss.ps1#L49) |
+| Intel XeSS SDK 3.0.2 | Intel XeSS (upscaling) (when you use it) | github.com/intel/xess |  | git: the release tag v3.0.2 must be the commit written in the script | [GT5/scripts/add_xess.ps1 line 40](../GT5/scripts/add_xess.ps1#L40) |
+| Intel XeSS SDK 3.0.2: libxess.dll | Intel XeSS (upscaling) (when you use it) | github.com/intel/xess |  | SHA-256 of the file | [GT5/scripts/add_xess.ps1 line 42](../GT5/scripts/add_xess.ps1#L42) |
 | Real-ESRGAN ncnn Vulkan v0.2.5.0 (20220424) | Real-ESRGAN, for the HD pack maker (when you use it) | github.com/xinntao/Real-ESRGAN | 45 MB | SHA-256 of the download | [GT5/scripts/add_esrgan.ps1 line 37](../GT5/scripts/add_esrgan.ps1#L37) |
 | RPCS3's rpcs3/Crypto/key_vault.cpp | Sony's key tables, read to unlock your EBOOT.BIN at install (RPCS3 v0.0.37-18154) | raw.githubusercontent.com/RPCS3/rpcs3 |  | SHA-256 of the file, at one fixed commit ([GT5/scripts/ps3_unlock.py line 61](../GT5/scripts/ps3_unlock.py#L61)) | [GT5/scripts/ps3_unlock.py line 64](../GT5/scripts/ps3_unlock.py#L64) |
 | RPCS3's rpcs3/Crypto/key_vault.h | Sony's key tables, read to unlock your EBOOT.BIN at install (RPCS3 v0.0.37-18154) | raw.githubusercontent.com/RPCS3/rpcs3 |  | SHA-256 of the file, at one fixed commit ([GT5/scripts/ps3_unlock.py line 61](../GT5/scripts/ps3_unlock.py#L61)) | [GT5/scripts/ps3_unlock.py line 65](../GT5/scripts/ps3_unlock.py#L65) |
-| Python packages: capstone==5.0.9, construct==2.10.70, pycryptodome==4.2.0, tabulate==0.10.0, tqdm==4.70.1 | Python, for the build scripts | pypi.org |  | pinned by version only | [setup.ps1 line 270](../setup.ps1#L270) |
-| ps3recomp (the runtime the port builds on), with this version's patch | The port's own code | github.com/sp00nznet/ps3recomp |  | git, at the commit GT5/patches/ps3recomp-base.txt names | [update.ps1 line 712](../update.ps1#L712) |
+| Python packages: capstone==5.0.9, construct==2.10.70, pycryptodome==4.2.0, tabulate==0.10.0, tqdm==4.70.1 | Python, for the build scripts | pypi.org |  | pinned by version only | [setup.ps1 line 272](../setup.ps1#L272) |
+| ps3recomp (the runtime the port builds on), with this version's patch | The port's own code | github.com/sp00nznet/ps3recomp |  | git, at the commit GT5/patches/ps3recomp-base.txt names | [update.ps1 line 846](../update.ps1#L846) |
 | GT5's official game updates (108 packages) | Game updates, only when you pick a game version | b0.ww.np.dl.playstation.net (Sony's update server) |  | size and SHA-1 of each package | [GT5/scripts/gt5_updates.txt line 1](../GT5/scripts/gt5_updates.txt#L1) |
 
 <!-- end of downloads table -->
@@ -103,8 +105,8 @@ Not pinned by a checksum, because they change by design:
   update channels and the list of mods. Nothing about you is sent beyond what any web request carries.
 - **Only when you use them**: online parties (a small lobby run for this project on Cloudflare), shared ghost laps
   and car codes (the same), posting a lap to the Workshop Discord, Discord Rich Presence (your own Discord app on
-  your own PC). What each of these sends is in [LAN play, online parties and ghost laps](LAN.md): the player name you chose,
-  for one. None of them sends your Windows user name, your files or anything about your PC.
+  your own PC). What each of these sends is in [LAN play, online parties and ghost laps](LAN.md): the player name you chose
+  and, in rooms, your country's flag (you can pick another). None of them sends your Windows user name, your files or anything about your PC.
 - **The game itself** is told it has no internet connection, as a PS3 without one, so it takes its offline path and
   doesn't look for Sony's or Polyphony's servers (they are shut down anyway). LAN play and online parties talk only
   to the PCs in your race.

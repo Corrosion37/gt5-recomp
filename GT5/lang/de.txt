@@ -109,6 +109,10 @@ Turn the wheel a little	Lenkrad ein wenig drehen
 Pedals not found	Pedale nicht gefunden
 Wheel buttons not found	Lenkradtasten nicht gefunden
 Shifter not found	Schaltung nicht gefunden
+PSP found: choose Yes when Windows asks	PSP gefunden: Ja wählen, wenn Windows fragt
+PSP found, but its driver isn't set up	PSP gefunden, aber ihr Treiber ist nicht eingerichtet
+PSP found, but this user can't open it	PSP gefunden, aber dieser Benutzer darf sie nicht öffnen
+PSP in USB mode: start the transfer in its game	PSP im USB-Modus: Übertragung in ihrem Spiel starten
 Autopilot: not in LAN play	Autopilot: nicht im LAN-Spiel
 Free camera: only in races and replays	Freie Kamera: nur in Rennen und Wiederholungen
 R1 (right paddle)	R1 (rechte Schaltwippe)

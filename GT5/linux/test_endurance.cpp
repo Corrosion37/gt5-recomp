@@ -28,6 +28,8 @@ static std::string g_laps;   // GT5_RACE_LAPS
 struct gt5_func_entry { uint64_t addr; void (*func)(ppu_context*); const char* name; };
 extern "C" {
 unsigned char* vm_base;
+unsigned char g_vm_page_bitmap[65536 / 8];   // vm_pages.h: which pages of the game's memory are there
+volatile int g_vm_pages_exact;
 PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 PPU_THREAD_LOCAL ppu_context* g_active_ctx;
 extern const gt5_func_entry function_table[] = {{0, nullptr, nullptr}};

@@ -35,6 +35,9 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 | What | Turn on | Send |
 |---|---|---|
 | HDR | Windows HDR on, then Picture > **HDR**, DirectX 12 | the `[hdr]` lines; a photo of the screen if it looks wrong (screenshots stay as they were) |
+| Intel XeSS (v1.2.0) | Graphics > **Upscaling** > **XeSS Quality**, best on an Intel Arc card, DirectX 12 | the `[upscale]` lines; whether the picture is right (here it ran on an NVIDIA card only) |
+| Fast drawing (v1.2.0) | on by default; PC > **Fast drawing** Off for the old way | the frame rate with and without at the same place, and whether anything flickers or is missing: Photo Mode, split screen and 2.17 weren't looked at |
+| A frame limiter outside the game (NVIDIA's, RTSS) (v1.2.0) | the limiter, a few frames below your screen's rate | the `[pace]` lines; whether it feels even |
 | Frame rate above 60, on any renderer | Graphics > **Frame rate**, frame generation off, a race and its replay | the `[high-rate]` lines; whether cars, wheels, shadows and the camera move evenly, and whether anything runs too fast |
 | Frame rate 30 with frame generation, on Vulkan | PC > **Renderer** Vulkan, **Frame rate** 30, **Frame generation** 2x | the `[frame-rate]` and `[framegen]` lines; whether it looks like 60 |
 | Texture packs on Vulkan | a pack in `GT5\textures\replace`, PC > **Renderer** Vulkan | the `[texpack]` lines; a photo from the game's Photo Mode |
@@ -60,6 +63,12 @@ from one of the 2.xx releases is as welcome as one from 1.00.
 |---|---|---|
 | Online parties between two PCs through the relay | Online > **Parties** | **Save report** from both PCs |
 | A replay as a video file | F1 > All > PC > **Record video** in a replay | the `[rec]` lines and the `ffmpeg.log` in the video's folder |
+
+## Cars from a PSP
+
+| What | Turn on | Send |
+|---|---|---|
+| Cars from a PSP (v1.2.0) | a real PSP by USB, then in the game Options > Miscellaneous > **PSP™ System** ([how](MODS-AND-SAVES.md#psp-garage)) | the `[psp]` lines; which cars came over |
 
 ## Tools
 

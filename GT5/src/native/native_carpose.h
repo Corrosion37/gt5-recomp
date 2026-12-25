@@ -149,7 +149,7 @@ CK_ST volatile uint32_t g_ck_look_due;
 CK_ST volatile long g_ck_look_left = 1;
 static inline int ck_looking(uint32_t now) { return now - __atomic_load_n(&g_ck_look_from, __ATOMIC_ACQUIRE) <= 3u; }
 static inline uint32_t ck_look_at(uint32_t op7, uint32_t table) { return (op7 * 2654435761u ^ table * 0x9E3779B1u) >> 24; }
-static int ck_scene_look(uint32_t record_ea, uint32_t table_ea, int between, uint32_t number, uint32_t car)
+static int ck_scene_look(uint32_t record_ea, uint32_t table_ea, uint32_t shape, uint32_t number, uint32_t car)
 {
     const uint32_t now = rsx_kept_pictures(), op7 = record_ea + 16u;
     if (!car) return 0;
@@ -161,7 +161,7 @@ static int ck_scene_look(uint32_t record_ea, uint32_t table_ea, int between, uin
         __atomic_store_n(&g_ck_look_car, car, __ATOMIC_RELEASE); __atomic_store_n(&g_ck_look_from, now, __ATOMIC_RELEASE);
     }
     if (number > 1u && table_ea) {
-        const ck_look l = { op7, table_ea, number, between != 0, now };
+        const ck_look l = { op7, table_ea, number, shape & 1u, now };
         ck_lock(&g_ck_look_lock); g_ck_look[ck_look_at(op7, table_ea)] = l; ck_unlock(&g_ck_look_lock);
     }
     return 1;

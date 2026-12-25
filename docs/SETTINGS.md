@@ -15,7 +15,7 @@ A setting that isn't in the file is chosen for this PC.
 |---|---|---|
 | Quality |  | Low, Medium, High, Ultra |
 | Resolution | `LD_RES_TARGET` | lines, `240` to `4320`; empty: the screen's |
-| Upscaling | `LD_AA` | empty Off, `dlaa` DLAA, `dlss_q` DLSS Quality, `dlss_b` DLSS Balanced, `dlss_p` DLSS Performance, `dlss_u` DLSS Ultra Performance, `fsr_aa` FSR Native, `fsr_q` FSR Quality, `fsr_b` FSR Balanced, `fsr_p` FSR Performance |
+| Upscaling | `LD_AA` | empty Off, `dlaa` DLAA, `dlss_q` DLSS Quality, `dlss_b` DLSS Balanced, `dlss_p` DLSS Performance, `dlss_u` DLSS Ultra Performance, `fsr_aa` FSR Native, `fsr_q` FSR Quality, `fsr_b` FSR Balanced, `fsr_p` FSR Performance, `xess_q` XeSS Quality, `xess_b` XeSS Balanced, `xess_p` XeSS Performance |
 | Frame rate | `GT5_SPEED` | `30`, `60`, `120`, ..., `max`; empty: the screen's |
 | Frame generation | `LD_FRAMEGEN`, `LD_FRAMEGEN_MULT` | Off: `LD_FRAMEGEN=0`; 2x: `LD_FRAMEGEN=1` `LD_FRAMEGEN_MULT=2`; 3x: `LD_FRAMEGEN=1` `LD_FRAMEGEN_MULT=3`; 4x: `LD_FRAMEGEN=1` `LD_FRAMEGEN_MULT=4` |
 | V-sync | `LD_PRESENT_SYNC` | empty On, `0` Off |
@@ -83,6 +83,7 @@ A setting that isn't in the file is chosen for this PC.
 | Mirror | `PS3_NO_MIRROR` | empty On, `1` Off |
 | Rain and dirt on glass | `PS3_NO_WINDOW_FX` | empty On, `1` Off |
 | Standard car cockpits | `GT5_STD_COCKPIT` | `1` On, empty Off |
+| Headlights | `PS3_HEADLIGHTS` | empty Automatic, `1` On, your car, `2` On, all cars |
 
 ## All settings: Track
 
@@ -127,8 +128,10 @@ A setting that isn't in the file is chosen for this PC.
 | Seat height | `PS3_COCKPIT_HEIGHT` | `-10`, `-5`, empty Original, `5` +5 cm, `10` +10 cm |
 | Head movement | `PS3_COCKPIT_HEAD` | `0` Off, `25`, `50`, `75`, empty 100 % |
 | Level horizon | `PS3_COCKPIT_LEVEL` | `1` On, empty Off |
+| Steady view | `PS3_COCKPIT_STEADY` | empty Off, `1` Low, `2` Medium, `3` High |
 | Look into turns | `PS3_COCKPIT_LOOK` | empty Off, `10`, `20`, `30`, `45`, `60` |
 | Chase camera height | `PS3_CHASE_HEIGHT` | `50`, `60`, `70`, `80`, `90`, empty 100 %, `110`, `125`, `150`, `200` |
+| Chase camera movement | `PS3_CHASE_MOVE` | empty Normal, `1` Loose, `2` Looser |
 | Right stick looks around | `GT5_ORBIT_CAM` | `1` On, empty Off |
 | Head tracking | `PS3_HEADTRACK` | empty Off, `1` This PC, `2` Network |
 | Free camera | `GT5_FREECAM` | `1` On, empty Off |
@@ -175,6 +178,8 @@ A setting that isn't in the file is chosen for this PC.
 | | `settings.bat` | |
 |---|---|---|
 | Renderer | `GT5_RENDERER` | empty DirectX 12, `vulkan` Vulkan |
+| Fast drawing | `RSX_SCENE` | empty On, `0` Off |
+| Country | `PS3_NP_COUNTRY` | empty Automatic, `ae` AE, `ar` AR, `at` AT, `au` AU, `be` BE, `bg` BG, `bh` BH, `br` BR, `ca` CA, `ch` CH, `cl` CL, `co` CO, `cy` CY, `cz` CZ, `de` DE, `dk` DK, `es` ES, `fi` FI, `fr` FR, `gb` GB, `gr` GR, `hk` HK, `hr` HR, `hu` HU, `id` ID, `ie` IE, `il` IL, `in` IN, `is` IS, `it` IT, `jp` JP, `kr` KR, `kw` KW, `lb` LB, `lu` LU, `mc` MC, `mt` MT, `mx` MX, `my` MY, `nl` NL, `no` NO, `nz` NZ, `om` OM, `pe` PE, `ph` PH, `pl` PL, `pt` PT, `qa` QA, `ro` RO, `ru` RU, `sa` SA, `se` SE, `sg` SG, `si` SI, `sk` SK, `th` TH, `tr` TR, `tw` TW, `us` US, `vn` VN, `za` ZA |
 | Telemetry | `GT5_TELEMETRY` | empty Off, `dirt` DiRT Rally, `outgauge` OutGauge, `gt7` Gran Turismo 7 |
 | Check for updates | `GT5_LAUNCHER_AUTOCHECK` | `1` On, empty Off |
 

@@ -73,6 +73,7 @@
 
 #include "gt5_modjson.h"
 #include "ppu_context.h"
+#include "../memory/vm_pages.h"
 
 extern "C" unsigned char* vm_base;
 extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
@@ -103,9 +104,9 @@ extern "C" int gt5_rig_path_watch(void);                    // gt5_rigstate.cpp 
 extern "C" void gt5_rig_path_seen(const char* path);
 extern "C" int gt5_texcars_path_watch(void);                // gt5_texcars.cpp [wtex]: PS3_TEX_DUMP=1, whose texture
 extern "C" void gt5_texcars_path_seen(const char* path);
-extern "C" int gt5_stdcockpit_on(void);                     // gt5_carstats.cpp [stdcockpit]: GT5_STD_COCKPIT=1
-extern "C" int gt5_stdcockpit_alias(const char* key, char* out, size_t cap);
 #endif
+extern "C" int gt5_stdcockpit_on(void);                     // gt5_stdcockpit.cpp: GT5_STD_COCKPIT=1
+extern "C" int gt5_stdcockpit_alias(const char* key, char* out, size_t cap);
 extern "C" const gt5_func_entry function_table[];
 extern "C" const uint64_t function_table_count;
 // [freeze] runtime boot_main.cpp (freeze_report.inc): the release line and the last files, for the freeze report
@@ -664,6 +665,7 @@ bool read_into(const File& f, uint32_t ea)
 {
     FILE* fp = open_rb(f.host);
     if (!fp) return false;
+    vm_pages_ready(vm_base, ea, f.size);
     const size_t got = fread(vm_base + ea, 1, (size_t)f.size, fp);
     const bool more = got == f.size && fgetc(fp) != EOF;   // it grew since the start: the sizes the game was told are off
     fclose(fp);
@@ -979,6 +981,7 @@ extern "C" void gt5_hook_modfile_alias(ppu_context* ctx, uint64_t r3, uint64_t r
         const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
         if (!p.empty()) gt5_texcars_path_seen(p.c_str());
     }
+#endif
     if (gt5_stdcockpit_on()) {      // [stdcockpit] a standard car's interior or dials: a premium car's (a mod's file wins)
         const uint64_t asked = ctx->gpr[3] ? r4 : r3;
         const std::string key = guest_path(asked);
@@ -991,7 +994,6 @@ extern "C" void gt5_hook_modfile_alias(ppu_context* ctx, uint64_t r3, uint64_t r
             return;
         }
     }
-#endif
     if (!g_paths && !g_mirrored && !g_list) return;
     const uint64_t asked = ctx->gpr[3] ? r4 : r3;   // what the game goes on with
     const std::string key = guest_path(asked);

@@ -27,11 +27,12 @@
 // What stays at 60 steps a second at any rate: the scripts and the scrolling of a page, which the game steps in its vertical
 // blank thread. Their speed is right; two pictures between two beats show them in the same place.
 //
-// Every place is known by class, slot and address for the five releases at hand (kLayout, kNumbers); another one is left
-// alone, and so are the menus when one of the places isn't as expected: they count pictures as the game does and stay at
-// 60 (races don't, gt5_highfps.cpp). Where only a number isn't, a mod's for instance, that thing alone counts pictures, and
-// the menus stay at 60 as well. How they were found: wip_v0102\deck1221\mf\NOTES.md. Tested by GT5\linux\test_menuclock.cpp
-// on each executable.
+// Every place is known by class, slot and address for the five releases at hand (kLayout, kNumbers), the numbers of 2.11 and
+// 2.17 by the instructions that load them: North America's copies have the same code and the numbers elsewhere. Another
+// release is left alone, and so are the menus when one of the places isn't as expected: they count pictures as the game does
+// and stay at 60 (races don't, gt5_highfps.cpp). Where only a number isn't, a mod's for instance, that thing alone counts
+// pictures, and the menus stay at 60 as well. How they were found: wip_v0102\deck1221\mf\NOTES.md. Tested by
+// GT5\linux\test_menuclock.cpp on each executable.
 #include <atomic>
 #include <stdint.h>
 #include <stdio.h>
@@ -108,25 +109,27 @@ struct Release { int id, column, layout; };
 const Release kRelease[] = {
     {GT5_REL_EU100, 0, 0}, {GT5_REL_AS100, 1, 0}, {GT5_REL_AS201, 2, 1}, {GT5_REL_211, 3, 2}, {GT5_REL_217, 4, 2},
 };
-struct Number { const char* what; Kind kind; float is; uint32_t at[5]; };
+// Where a number is: its address, or for 2.11 and 2.17 the two instructions that load it.
+struct Load { uint32_t lis, lfs; };
+struct Number { const char* what; Kind kind; float is; uint32_t at[3]; Load by[2]; };
 const Number kNumbers[] = {
-    //                                       Europe 1.00  Asia 1.00   Asia 2.01   2.11        2.17
-    {"showroom", gt5mc::LEAST, 1.0f / 60, {0x0183FA5C, 0x0183FA58, 0x019D71CC, 0x013E1CC0, 0x013E4130}},
-    {"paint room", gt5mc::LEAST, 1.0f / 60, {0x0183FCC0, 0x0183FCBC, 0x019D7494, 0x013E23D0, 0x013E4840}},
-    {"paint room", gt5mc::MOST, 1.0f / 30, {0x0183FCC4, 0x0183FCC0, 0x019D7498, 0x013E23D4, 0x013E4844}},
-    {"loading bar", gt5mc::PER, 60.0f, {0x018630E8, 0x018630E0, 0x019FCA84, 0x01469440, 0x0146B8F0}},
-    {"loading bar", gt5mc::EASE, 0.01f, {0x018737A0, 0x01873798, 0x01A0E774, 0x0149CCB4, 0x0149F194}},
-    {"loading bar", gt5mc::EASE, 0.3f, {0x018737A4, 0x0187379C, 0x01A0E778, 0x0149CCB8, 0x0149F198}},
-    {"text field", gt5mc::EASE, 0.2f, {0x01868908, 0x01868900, 0x01A02864, 0x01476980, 0x01478E30}},
-    {"garage card", gt5mc::MOVE, 1.0f / 60, {0x0183F154, 0x0183F150, 0x019D68A0, 0x013E0488, 0x013E28F8}},
-    {"chasing actor", gt5mc::MOVE, 1.0f / 60, {0x01866DC8, 0x01866DC0, 0x01A00AEC, 0x01472AB8, 0x01474F68}},
-    {"scale bar", gt5mc::EASE, 0.3f, {0x01862238, 0x01862230, 0x019FBA30, 0x01466510, 0x014689C0}},
-    {"option row", gt5mc::EASE, 0.4f, {0x01863220, 0x01863218, 0x019FCBBC, 0x01469788, 0x0146BC38}},
-    {"option row", gt5mc::STEP, 0.1f, {0x0186321C, 0x01863214, 0x019FCBB8, 0x01469784, 0x0146BC34}},
-    {"slider", gt5mc::EASE, 0.4f, {0x01867734, 0x0186772C, 0x01A015D8, 0x014742D8, 0x01476788}},
-    {"model", gt5mc::EASE, 0.05f, {0x0186803C, 0x01868034, 0x01A01F30, 0x01475638, 0x01477AE8}},
-    {"tool tip", gt5mc::EASE, 0.1f, {0x0186116C, 0x01861164, 0x019FA63C, 0x01463980, 0x01465E30}},
-    {"tool tip", gt5mc::EASE, 0.3f, {0x01861170, 0x01861168, 0x019FA640, 0x01463984, 0x01465E34}},
+    //                                       Europe 1.00  Asia 1.00   Asia 2.01    2.11                  2.17
+    {"showroom", gt5mc::LEAST, 1.0f / 60, {0x0183FA5C, 0x0183FA58, 0x019D71CC}, {{0x0314BC, 0x0314C0}, {0x0314B4, 0x0314B8}}},
+    {"paint room", gt5mc::LEAST, 1.0f / 60, {0x0183FCC0, 0x0183FCBC, 0x019D7494}, {{0x039A60, 0x039A64}, {0x039A58, 0x039A5C}}},
+    {"paint room", gt5mc::MOST, 1.0f / 30, {0x0183FCC4, 0x0183FCC0, 0x019D7498}, {{0x039A48, 0x039A54}, {0x039A40, 0x039A4C}}},
+    {"loading bar", gt5mc::PER, 60.0f, {0x018630E8, 0x018630E0, 0x019FCA84}, {{0x58B42C, 0x58B434}, {0x58D000, 0x58D008}}},
+    {"loading bar", gt5mc::EASE, 0.01f, {0x018737A0, 0x01873798, 0x01A0E774}, {{0x96E650, 0x96E654}, {0x970794, 0x970798}}},
+    {"loading bar", gt5mc::EASE, 0.3f, {0x018737A4, 0x0187379C, 0x01A0E778}, {{0x96E668, 0x96E66C}, {0x9707AC, 0x9707B0}}},
+    {"text field", gt5mc::EASE, 0.2f, {0x01868908, 0x01868900, 0x01A02864}, {{0x678494, 0x6784A0}, {0x67A068, 0x67A074}}},
+    {"garage card", gt5mc::MOVE, 1.0f / 60, {0x0183F154, 0x0183F150, 0x019D68A0}, {{0x0181C8, 0x0181D4}, {0x0181C0, 0x0181CC}}},
+    {"chasing actor", gt5mc::MOVE, 1.0f / 60, {0x01866DC8, 0x01866DC0, 0x01A00AEC}, {{0x630A10, 0x630A1C}, {0x6325E4, 0x6325F0}}},
+    {"scale bar", gt5mc::EASE, 0.3f, {0x01862238, 0x01862230, 0x019FBA30}, {{0x5519C4, 0x5519D4}, {0x553598, 0x5535A8}}},
+    {"option row", gt5mc::EASE, 0.4f, {0x01863220, 0x01863218, 0x019FCBBC}, {{0x58CC64, 0x58CC6C}, {0x58E838, 0x58E840}}},
+    {"option row", gt5mc::STEP, 0.1f, {0x0186321C, 0x01863214, 0x019FCBB8}, {{0x58CC1C, 0x58CC24}, {0x58E7F0, 0x58E7F8}}},
+    {"slider", gt5mc::EASE, 0.4f, {0x01867734, 0x0186772C, 0x01A015D8}, {{0x64670C, 0x646710}, {0x6482E0, 0x6482E4}}},
+    {"model", gt5mc::EASE, 0.05f, {0x0186803C, 0x01868034, 0x01A01F30}, {{0x6641A4, 0x6641B0}, {0x665D78, 0x665D84}}},
+    {"tool tip", gt5mc::EASE, 0.1f, {0x0186116C, 0x01861164, 0x019FA63C}, {{0x51C1D8, 0x51C1E4}, {0x51DDAC, 0x51DDB8}}},
+    {"tool tip", gt5mc::EASE, 0.3f, {0x01861170, 0x01861168, 0x019FA640}, {{0x51C1EC, 0x51C200}, {0x51DDC0, 0x51DDD4}}},
 };
 const int kCount = (int)(sizeof kNumbers / sizeof kNumbers[0]);
 static_assert(kCount <= MC_NUMBERS, "more numbers than places");
@@ -459,6 +462,21 @@ bool own(uint32_t opd)
     return a && !gt5_find_word(opd, a + 4, s->data_hi);
 }
 
+// Where a number is in a release (a column of kNumbers); 0 = isn't what it should be.
+uint32_t place(const Number& n, int column)
+{
+    uint32_t at;
+    if (column < 3) at = n.at[column];
+    else {
+        const Load& by = n.by[column - 3];
+        const uint32_t hi = gt5_find_rd32(by.lis), lo = gt5_find_rd32(by.lfs);
+        // lis rX,hi and lfs f,lo(rX)
+        if (hi >> 26 != 15 || (hi >> 16 & 31) || lo >> 26 != 48 || (lo >> 16 & 31) != (hi >> 21 & 31)) return 0;
+        at = (hi << 16) + (uint32_t)(int32_t)(int16_t)lo;
+    }
+    return gt5_find_rd32(at) == bits(n.is) ? at : 0;
+}
+
 }  // namespace
 
 // gt5_highfps.cpp asks once at the start, whichever of the two comes first. 2: the menus can be drawn at any rate. 1: they
@@ -496,8 +514,7 @@ extern "C" int gt5_menuclock_find(gt5_menuclock_places* out, const char** missin
     p.chase_eased = l.chase_eased; p.chase_part = l.chase_part; p.blink = l.blink;
     p.film_streams = l.film_streams; p.film_queue = l.film_queue;
     // A mod may have changed one of the numbers: that one stays as the mod has it.
-    for (int i = 0; i < kCount; i++)
-        if (gt5_find_rd32(kNumbers[i].at[r->column]) == bits(kNumbers[i].is)) p.number[i] = kNumbers[i].at[r->column];
+    for (int i = 0; i < kCount; i++) p.number[i] = place(kNumbers[i], r->column);
     *out = p;
     return !*missing;
 }

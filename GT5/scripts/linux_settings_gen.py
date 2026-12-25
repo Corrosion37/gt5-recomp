@@ -27,13 +27,13 @@ PLAY_SH = os.path.join(GT5, "play.sh")
 LANGS = ["en", "zh", "es", "pt-br", "fr", "it", "de", "ru"]
 
 # A word of `when` that is the same on every Linux PC; the others (a wheel, a wide screen, another setting) are looked at there.
-WHEN = {"dx12": False, "windows": False, "hdr": False, "monitors2": False, "rtx": False, "fsr": False, "fg3": False, "fg4": False,
+WHEN = {"dx12": False, "windows": False, "hdr": False, "monitors2": False, "rtx": False, "fsr": False, "xess": False, "fg3": False, "fg4": False,
         "vulkan": True, "smaa": True}
 
 # What the Linux build does with a setting, where the code alone can't say it (each checked by hand, 17 Dec 2026):
 # (verdict, reason). Verdicts: yes, no, detail (needs GT5_LINUX_DETAIL), native (needs GT5_PPU_NATIVE).
 OVERRIDES = {
-    # Anti-aliasing: SMAA (src/aa/gt5_smaa_vk.cpp); DLSS and FSR come as Windows plug-ins (LINUX_CHOICES).
+    # Anti-aliasing: SMAA (src/aa/gt5_smaa_vk.cpp); DLSS, FSR and XeSS come as Windows plug-ins (LINUX_CHOICES).
     "LD_AA": ("yes", ""),
     # The Detail step: this program writes the step's settings itself, as the launcher does (DetailApply).
     "GT5_DETAIL": ("yes", ""),

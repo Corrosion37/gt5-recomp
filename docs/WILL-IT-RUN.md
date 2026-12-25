@@ -49,7 +49,7 @@ any processor with only 2 cores, and Windows on ARM (the game is built for x64 p
 - **The processor, in races.** The game runs many threads at once, like the PS3's eight processors, and the
   busiest of them decides the frame rate. A processor with more fast cores helps; a bigger graphics card
   does not help a slow processor.
-- **The graphics card, for the picture.** Resolution, anti-aliasing and DLSS or FSR cost only graphics-card
+- **The graphics card, for the picture.** Resolution, anti-aliasing and DLSS, FSR or XeSS cost only graphics-card
   time. A GeForce GTX 1650 or Radeon RX 570 is enough for 1080p.
 - **Starts of races** are the hardest moment: all the cars are in view at once. Most players see the frame rate
   rise once the field spreads out.

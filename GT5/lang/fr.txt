@@ -109,6 +109,10 @@ Turn the wheel a little	Tournez un peu le volant
 Pedals not found	Pédales introuvables
 Wheel buttons not found	Boutons du volant introuvables
 Shifter not found	Levier introuvable
+PSP found: choose Yes when Windows asks	PSP trouvée : choisissez Oui quand Windows demande
+PSP found, but its driver isn't set up	PSP trouvée, mais son pilote n'est pas installé
+PSP found, but this user can't open it	PSP trouvée, mais cet utilisateur ne peut pas l'ouvrir
+PSP in USB mode: start the transfer in its game	PSP en mode USB : lancez le transfert dans son jeu
 Autopilot: not in LAN play	Pilote automatique : pas en jeu LAN
 Free camera: only in races and replays	Caméra libre : seulement en course et en replay
 R1 (right paddle)	R1 (palette droite)

@@ -503,6 +503,11 @@ if ($addOns) {
         $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_dlss.ps1") @("-Accept") "add_dlss" $logs
         if ($r -eq 0) { Write-Host "  NVIDIA DLSS: added" } elseif ($r -eq 1) { Write-Host "  NVIDIA DLSS: not added (GT5\logs\add_dlss.log). The next update tries again." }
     }
+    # Intel XeSS: only where the player has picked it before (a setup over an earlier install).
+    if (Test-Path -LiteralPath (Join-Path $gt5 "build\gt5_upscale_xess.dll")) {
+        $r = Invoke-AddOn (Join-Path $gt5 "scripts\add_xess.ps1") @() "add_xess" $logs
+        if ($r -eq 1) { Write-Host "  Intel XeSS: not added (GT5\logs\add_xess.log). The next update tries again." }
+    }
 }
 # The shaders this PC's game has drawn before (a setup over an earlier install keeps them), made with this build
 # (gt5.exe --prepare-shaders). On a first install there are none yet and it ends at once. Never a stop.

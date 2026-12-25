@@ -309,6 +309,7 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | Real-world car prices? | Yes, as a mod you switch on: launcher, Mods ([more](docs/MODS-AND-SAVES.md#real-prices)). |
 | Several saves side by side (one to play, one to test)? | Yes: launcher, Save, Profiles ([more](docs/MODS-AND-SAVES.md#save-profiles)). |
 | A profile picture of my own? | Yes: launcher, Save, Edit save, Pictures ([more](docs/MODS-AND-SAVES.md#profile-pictures)). |
+| Cars from Gran Turismo for the PSP? | Built, but nobody has tried it with a real PSP yet ([how](docs/MODS-AND-SAVES.md#psp-garage)). |
 | My own races? | Yes, in place of an A-Spec event you choose, or in My Game with the Master Mod: launcher, Mods, Create, Races ([more](docs/MODS-AND-SAVES.md#own-races)). Not tried in the game yet. |
 | The Seasonal Events offline? | Their rules and prize money, one pack a week: launcher, Mods, Create, Seasonal Events ([more](docs/MODS-AND-SAVES.md#seasonal-events)). Not tried in the game yet. |
 | Show the game on my Discord profile? | Yes, as an option, with an application ID of your own ([more](docs/FAQ.md#discord)). |
