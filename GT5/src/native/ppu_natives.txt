@@ -533,6 +533,16 @@
 00AB33B4 wrap:tex_clean elf:40:f0da999568e1655e4b0d0dc160100d0d5c8805ed
 008C0494 wrap:tex_clean elf:40:b224760872d977cb9b579c5cfa653cc2aae28e66
 008C25D8 wrap:tex_clean elf:40:b224760872d977cb9b579c5cfa653cc2aae28e66
+# A texture that was read gets its place in the store (the same module): r3 the store; and the store's account of its graphics memory is made: r6 how
+# many entries. Both take what they need without a look at whether it is there. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; 2.17.
+00940638 wrap:tex_note elf:40:25e314d72789dbfe72e6eb772f0087cbd3fcd85a
+00AB214C wrap:tex_note elf:40:25e314d72789dbfe72e6eb772f0087cbd3fcd85a
+008BF720 wrap:tex_note elf:40:f3cdce951ea20655a30743cadaefe7241b431d48
+008C1864 wrap:tex_note elf:40:f3cdce951ea20655a30743cadaefe7241b431d48
+00BE9554 wrap:tex_table elf:12:0bebb066299b2b473181f4e5ac1b11269b6e5df1
+00CD1BCC wrap:tex_table elf:12:0bebb066299b2b473181f4e5ac1b11269b6e5df1
+00A9E000 wrap:tex_table elf:12:0bebb066299b2b473181f4e5ac1b11269b6e5df1
+00AA0144 wrap:tex_table elf:12:0bebb066299b2b473181f4e5ac1b11269b6e5df1
 
 # The engine's set-up (src/gt5_carstats.cpp, [bigcurve]): r3 the engine it fills, r4 the car's data with the torque curve. For engines
 # stronger than the curve's 16 bits. Up to its first data address. Europe 1.00; Asia 1.00; Asia 2.01; Europe and North America 2.11; 2.17.

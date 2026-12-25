@@ -8,7 +8,7 @@
 //
 // The game has one object with its units, and everything it shows goes through it: the codes of the units, the
 // conversions (the game counts in PS and kgf-m) and the names. Its language fills it in: American English HP, ft-lb and mph,
-// British English BHP, kgf-m and mph, French CH and N-m, Spanish and Italian CV and N-m, German kW and N-m, Portuguese
+// British English BHP, kgf-m and mph, French CH and N-m, Spanish and Italian CV and N-m, German and Russian kW and N-m, Portuguese
 // CV and kgf-m, Japanese PS and kgf-m. After that the game's options put the player's own choice for the distance (km or
 // miles: the game's Options > Units). That page has rows for power, torque and temperature too, but hidden (read in
 // Europe 2.11's page file; a US 2.11 player's screenshot shows the same), and what they save is never used.

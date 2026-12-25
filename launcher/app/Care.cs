@@ -66,6 +66,14 @@ namespace Gt5Launcher
                 S.Set("GT5_LAUNCHER_REV", "26");
                 if (!S.Fresh) { try { S.Save(); } catch { } }
             }
+            // Menus and B-Spec races at 30 fps have no row since v1.1.0, so nobody could switch them off again. Set by hand in settings.bat
+            // after this they stay.
+            if (S.Get("GT5_LAUNCHER_REV") == "26")
+            {
+                foreach (string key in new[] { "GT5_MENU_FPS", "GT5_BSPEC_LIGHT" }) if (S.Get(key) != "") S.Set(key, "");
+                S.Set("GT5_LAUNCHER_REV", "27");
+                if (!S.Fresh) { try { S.Save(); } catch { } }
+            }
         }
 
         // The launcher's first start on a new install. Nothing set is the best picture for the card (the game's own rule); written is only where

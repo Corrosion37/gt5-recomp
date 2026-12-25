@@ -60,6 +60,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <initializer_list>
 #include <iterator>
 
@@ -381,7 +382,6 @@ uint32_t s_impl_at;                      // mRaceDisplayFace: its implementation
 uint32_t s_ui_toc;                       // the widget code's TOC
 uint32_t s_x_at;                         // in a widget: its x, y, width, height; 0 = not known yet
 bool s_face_wrapped;
-bool s_each_picture;                     // gt5_hud_each_picture was here
 bool s_active;                           // some widget holds a value put there: it may have to go back
 int s_sentinel = -1;                     // a moved target, to tell whether the display is still there
 uint32_t s_page_opd, s_page_flags;       // a page's drawing, and its flags in the widget
@@ -628,8 +628,12 @@ void place_pieces(ppu_context* ctx, uint32_t self)
     s_active = active;
 }
 
+std::atomic<int64_t> s_face_ms{0};       // when the race display was last brought up to date
+int64_t now_ms() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
 void face_update(ppu_context* ctx)
 {
+    s_face_ms.store(now_ms(), std::memory_order_relaxed);
     const uint32_t self = (uint32_t)ctx->gpr[3];
     const uint32_t impl = ptr_ok(self) ? rd32(self + s_impl_at) : 0, shared = ptr_ok(impl) ? rd32(impl + kImplDisplay) : 0;
     if (ptr_ok(shared)) gt5_stepblend_hud(rd32(shared));
@@ -848,8 +852,18 @@ void wide_changed(const char*, const char*, const char*, void*) { wide_refresh()
 // Before or after gt5_hud_start, whichever file starts first.
 extern "C" void gt5_hud_each_picture(void)
 {
-    s_each_picture = true;
     if (s_face_opd && s_face_update && s_ui_toc) wr32(s_face_opd, s_face_opd);
+}
+
+// Is the game's race display on the screen? The menus before and after a race have the cars driving behind them (the player's too, by
+// itself): the port's own displays (pedals, radar, the car just overtaken) stay away there. 1 also when it can't be known.
+extern "C" int gt5_hud_on_screen(void)
+{
+    if (!s_face_opd || !s_face_update || !s_ui_toc) return 1;
+    const int on = now_ms() - s_face_ms.load(std::memory_order_relaxed) < 400;
+    static std::atomic<int> was{-1}, said{0};             // the menu's thread asks, and the spotter's
+    if (was.exchange(on) != on && said.fetch_add(1) < 40) fprintf(stderr, "[hud] a car drives, the race display is %s\n", on ? "there" : "not there: no pedals, radar, cards or spotter");
+    return on;
 }
 
 // What was found (gt5_features.cpp, the F1 menu): bit 0 = the speedometer, bit 1 = the pieces at the edges, bit 2 =
@@ -874,7 +888,7 @@ extern "C" void gt5_hud_start(void)
     gt5_hudlay_start();
     find_meter();
     s_wide_missing = find_wide();
-    if (s_each_picture) gt5_hud_each_picture();
+    gt5_hud_each_picture();                  // always: gt5_hud_on_screen
     if (!s_wide_missing) find_fields();
     meter_refresh();
     wide_refresh();

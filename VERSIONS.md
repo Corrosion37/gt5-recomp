@@ -5,6 +5,7 @@ Every release of the port, newest first. The details of each are on the
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.1.1](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.1.1) | 24 Dec 2026 | Races at Madrid no longer freeze |
 | [v1.1.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.1.0) | 24 Dec 2026 | A new launcher and F1 menu, more speed, shorter waits, safer saves |
 | [v1.0.3](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.0.3) | 24 Dec 2026 | frame rate of your screen, freeze with many cars fixed, replays play to the end |
 | [v1.0.2](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.0.2) | 23 Dec 2026 | v1.0.2: no more freezes from sleeping cores, the screen before a race at 60 |

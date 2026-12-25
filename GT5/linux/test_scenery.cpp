@@ -19,6 +19,8 @@
 extern "C" { uint8_t* vm_base; }
 extern "C" int gt5_pre_scenery(ppu_context*);
 extern "C" int gt5_pre_tex_clean(ppu_context*);
+extern "C" int gt5_pre_tex_note(ppu_context*);
+extern "C" int gt5_pre_tex_table(ppu_context*);
 extern "C" void gt5_hook_scenery(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t);
 
 // the loader's round, its step for the reads, start a read, is it done, two that put a piece's addresses right, new, delete, make the store, table pointer; the question
@@ -32,7 +34,12 @@ static const Place kPlaces[] = {
     {GT5_REL_217, 0x8BE910, 0x8BE3D0, 0x8C1228, 0x8C05DC, 0x8BF3EC, 0x8BF35C, 0xBC1974, 0xAC1E34, 0x8BF278, 0x17727E0, 0xD868E4, 30, 0xA9F09C, 0x8BF610, 0, 0xABBF28, 0xABBDE0, 0x8C25D8, {0xBAF084, 0x8C15E4, 0xA9FE84}},
 };
 static const Place* P;
-uint32_t gt5_raceroom_textures() { return 0; }
+// A texture is written into the store; the store's account of its memory is made
+static uint32_t tex_note() { return P->rel == GT5_REL_AS201 ? 0xAB214Cu : P->rel == GT5_REL_211 ? 0x8BF720u : P->rel == GT5_REL_217 ? 0x8C1864u : 0x940638u; }
+static uint32_t tex_table() { return P->rel == GT5_REL_AS201 ? 0xCD1BCCu : P->rel == GT5_REL_211 ? 0xA9E000u : P->rel == GT5_REL_217 ? 0xAA0144u : 0xBE9554u; }
+uint32_t gt5_memwatch_own(uint32_t size, uint32_t align) { static uint32_t at = 0x05000000u; const uint32_t p = (at + align - 1u) & ~(align - 1u); at = p + size; return p; }
+static uint32_t s_room;
+uint32_t gt5_raceroom_textures() { return s_room; }
 static int64_t s_us;
 static int s_trace;                                          // MEMTEST_TRACE=n: the first n pictures of each drive
 static int64_t clock_us() { return s_us += 3; }
@@ -56,8 +63,8 @@ static bool ppc_enter(uint32_t to, ppu_context* c)
         ppc_stop = true; return true;
     }
     if (to == P->queue) { c->gpr[3] = 0x02600000u; return true; }                          // the queue of file reads: only handed to the two above
-    if (to == P->make || to == P->anew) {
-        const uint32_t size = (uint32_t)c->gpr[to == P->make ? 3 : 4], p = s_new;
+    if (to == P->make || to == P->make - 0x44u || to == P->anew) {
+        const uint32_t size = (uint32_t)c->gpr[to == P->anew ? 4 : 3], p = s_new;
         s_new += (size + 31u) & ~15u;
         if (s_new > 0x03800000u) { s_new = 0x02800000u; return ppc_enter(to, c); }
         memset(vm_base + p, 0, size); c->gpr[3] = p; return true;
@@ -268,6 +275,84 @@ int main(int argc, char** argv)
         if (!with) check("the game's own clean-up works here, and lets all of them go", went == over && over > 400 && young == all - over && !ppc_stop);
         else if (with == 2) check("one of them: the oldest", went == 1 && oldest_left <= ages[0] && !ppc_stop);
         else check("only what this one needs, and the ones unused for longest", went > 0 && went <= 14 && oldest_left <= ages[(size_t)went - 1] && young == all - over && !ppc_stop);
+    }
+    // The one in every picture, 2.11 on: none while there is room for all textures of the track (two, 1.5 MB); the oldest again when there isn't
+    {
+        track(240, 2, 479);                                      // another size than before: taken for another track
+        const uint32_t Q = 0x02360000u;
+        wr(FILE_ + 72, Q); wr16(Q + 22, 2); wr(Q + 28, Q + 0x40);
+        for (uint32_t i = 0; i < 2; i++) { wr(Q + 0x40 + 32 * i + 4, 0x100); wr(Q + 0x40 + 32 * i + 24, Q + 0x100 + 32 * i); wr(Q + 0x100 + 32 * i + 12, 0xC0000); }
+        c = ppu_context(); c.gpr[3] = L; gt5_pre_scenery(&c);
+        const uint32_t V = Q + 0x1000, U = Q + 0x3000;
+        for (uint32_t l = 0; l < 32; l++) wr(V + 80 * l + 36, V + 80 * l + 40);
+        wr(V + 36, U); for (uint32_t i = 0; i < 3; i++) { wr(U + 64 * i + 16, Q + 0x40); wr16(U + 64 * i + 28, 70 + 10 * i); wr(U + 64 * i + 36, i < 2 ? U + 64 * i + 64 : V + 40); }
+        auto ask = [&](uint32_t room, uint32_t most) { s_room = room; c = ppu_context(); c.gpr[3] = V; c.gpr[5] = 60; c.gpr[6] = most; return gt5_pre_tex_clean(&c); };
+        check("room for all textures of the track: none goes just so", ask(2u << 20, 1) == 1);
+        check("... but where one finds no room, others go", ask(2u << 20, 0xFFFFFFFFu) == 0 && c.gpr[5] >= 60);
+        check("no room for all: the oldest goes", ask(1u << 20, 1) == 0 && c.gpr[5] == 90 && c.gpr[6] == 1);
+        s_room = 0;
+    }
+    // Madrid's 1227 textures come into a store with 1024 places: the game's own code, without and with more places; thrown out; again, to 4000
+    for (int with = 0; with < 2; with++) {
+        const uint32_t V = 0x02350000u;
+        auto empty = [&] {
+            memset(vm_base + S, 0, 0x60000);
+            for (uint32_t l = 0; l < 32; l++) { wr(S + 80 * l + 36, S + 80 * l + 40); wr(S + 80 * l + 72, S + 80 * l); }
+            for (uint32_t i = 0; i < 1024; i++) wr(V + 4 * i, N + 40 * i);
+            wr(S + 0xA04, V); wr(S + 0xA08, V + 4096); wr(S + 0xA0C, V + 4096);
+            wr(S + 0xA20, S + 0x4000); wr(S + 0x4004, 64); wr(S + 0x4014, S + 0x5000);
+        };
+        auto put = [&](uint32_t from, uint32_t to) {
+            for (uint32_t i = from; i < to && !ppc_stop; i++) {
+                c = ppu_context(); c.gpr[1] = 0x0FF00000u; c.gpr[2] = P->toc; c.gpr[13] = 0x10F07000u; c.lr = 0x10200;
+                c.gpr[3] = S; c.gpr[4] = (i * 2654435761u) >> 1; c.gpr[5] = 0x100 + i; c.gpr[6] = J; c.gpr[7] = i; c.gpr[8] = i;
+                if (with && gt5_pre_tex_note(&c)) continue;
+                ppc_run(tex_note(), &c);
+                if (rd(4)) return;                               // address 0 has been written to
+            }
+        };
+        auto count = [&] {                                       // every one once, in order, both ways round
+            std::map<uint32_t, int> had;
+            bool good = true;
+            int n = 0;
+            for (uint32_t l = 0; l < 32; l++) {
+                uint32_t before = S + 80 * l, last = 0;
+                for (uint32_t t = rd(before + 36); t != S + 80 * l + 40; t = rd(t + 36)) {
+                    if (++n > 9000 || !t) return -1;
+                    good &= !had[t]++ && rd(t + 32) == before && (rd(t) >> 7 & 31) == l && rd(t) >= last;
+                    before = t; last = rd(t);
+                }
+                good &= rd(S + 80 * l + 72) == before;
+            }
+            return good ? n : -1;
+        };
+        memset(vm_base, 0, 64);
+        empty(); put(0, 1227);
+        if (!with) { check("the game itself writes the 1025th texture to address 0", rd(4) == 0x100 + 1024); memset(vm_base, 0, 64); continue; }
+        check("1227 textures in a store made for 1024: all there, nothing at address 0", count() == 1227 && !rd(4) && !ppc_stop);
+        for (uint32_t l = 0; l < 32; l++) for (uint32_t t = rd(S + 80 * l + 36); t != S + 80 * l + 40; t = rd(t + 36)) wr16(t + 28, 100);
+        c = ppu_context(); c.gpr[1] = 0x0FF00000u; c.gpr[2] = P->toc; c.gpr[13] = 0x10F07000u; c.lr = 0x10200; c.gpr[3] = S; c.gpr[4] = J + 0x300; c.gpr[5] = 60; c.gpr[6] = 300;
+        ppc_run(P->clean, &c);
+        const int left = count();
+        put(2000, 2300);
+        check("300 thrown out, 300 others in their places", left == 927 && count() == 1227 && !rd(4) && !ppc_stop);
+        c = ppu_context(); c.gpr[1] = 0x0FF00000u; c.gpr[2] = P->toc; c.gpr[13] = 0x10F07000u; c.lr = 0x10200; c.gpr[3] = S; c.gpr[4] = J + 0x300; c.gpr[5] = 0; c.gpr[6] = 0xFFFFFFFFu;
+        for (uint32_t l = 0; l < 32; l++) for (uint32_t t = rd(S + 80 * l + 36); t != S + 80 * l + 40; t = rd(t + 36)) wr16(t + 28, 100);
+        ppc_run(P->clean, &c);
+        check("all of them thrown out: 1227 places are free, the list of them has grown", count() == 0 && (rd(S + 0xA08) - rd(S + 0xA04)) / 4 == 1227 && !ppc_stop);
+        empty(); put(0, 4096);
+        check("the store made anew: 4096 fit", count() == 4096 && !rd(4) && !ppc_stop);
+        put(5000, 5003);
+        check("three more: left out, and nothing at address 0", count() == 4096 && !rd(4) && !ppc_stop);
+    }
+    for (int with = 0; with < 2; with++) {
+        memset(vm_base + J, 0, 0x100); wr(J + 0x80, 0x80000000u); wr(J + 0x84, 0x08000000u);
+        c = ppu_context(); c.gpr[1] = 0x0FF00000u; c.gpr[2] = P->toc; c.gpr[13] = 0x10F07000u; c.lr = 0x10200; c.gpr[3] = J; c.gpr[4] = J + 0x80; c.gpr[5] = 0x80; c.gpr[6] = 0x800;
+        if (with) gt5_pre_tex_table(&c);
+        ppc_run(tex_table(), &c);
+        uint32_t n = 1;                                          // the one in use from the start: all of the memory
+        for (uint32_t e = rd(J + 0x20); e && n < 20000; e = rd(e + 12)) n++;
+        check(with ? "the account of the memory has 8192 entries now" : "the account of the memory: the game's own 2048 entries", n == (with ? 8192u : 2048u) && rd(J + 4) == n && rd(rd(J + 0x18) + 4) == 0x08000000u && !ppc_stop);
     }
     check("every read begun under the loader's lock, and the lock is free again", !s_open_reads && !s_held);
     check("the interpreter ran through", !ppc_stop);

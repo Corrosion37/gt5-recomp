@@ -802,7 +802,7 @@ function Get-FixFor([string]$key, [string[]]$lines) {
     if ($all) { foreach ($e in $FixTable) { if ($all -match "(?i)$($e.Re)") { return $e.Fix } } }
     return ""
 }
-# A copy of the log in the install's GT5\logs\install.log, where the launcher's "Make a report" picks it up: the last
+# A copy of the log in the install's GT5\logs\install.log, where the launcher's "Save report" picks it up: the last
 # 2 MB of it (the log next to the installer keeps every run).
 function Save-InstallLog([string]$base) {
     if (-not $base -or -not (Test-Path -LiteralPath (Join-Path $base "GT5"))) { return }

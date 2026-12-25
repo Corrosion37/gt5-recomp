@@ -44,6 +44,8 @@
 volatile long g_gt5_menu_captured;   // gt5_menu.h; `long` there so that plain C on any platform can read it
 volatile long g_gt5_menu_pause_want; // gt5_menu.h: the menu or the quit question is open ([win] GT5_MENU_PAUSE)
 volatile long g_gt5_menu_times;      // gt5_menu.h: [ftimes] the renderers say when they show a picture
+extern "C" int gt5_hud_on_screen(void);   // gt5_hud.cpp
+extern "C" int rsx_replay_on(void);       // rsx_frame_rate.c: 1 a replay, 0 not, -1 can't tell
 volatile long g_gt5_hud_hidden;      // gt5_menu.h: [hudoff] the HUD switched off (its key); never saved
 
 // [freecam] The free camera (GT5/src/gt5_freecam.cpp): its key, the keys, mouse and controller that fly it
@@ -1250,15 +1252,17 @@ int build_frame(bool held)
         ReleaseSRWLockShared(&s.feed_lock);
         gt5_telemetry_steer_hint(right);
     }
-    const bool car = driving && !ui.open && !ui.quit && (s.hud_inputs || s.hud_delta) && !g_gt5_hud_hidden;
-    const bool laps = driving && !ui.open && !ui.quit && (s.hud_sectors || s.hud_fuel) && !g_gt5_hud_hidden;   // [hudlay]
-    const bool radar = driving && !ui.open && !ui.quit && s.hud_radar && !g_gt5_hud_hidden;   // [radar] as the pedals
+    const bool race = driving && gt5_hud_on_screen() != 0;     // not in the menus before and after a race, where the car drives by itself
+    const bool car = race && !ui.open && !ui.quit && (s.hud_inputs || s.hud_delta) && !g_gt5_hud_hidden;
+    const bool laps = race && !ui.open && !ui.quit && (s.hud_sectors || s.hud_fuel) && !g_gt5_hud_hidden;   // [hudlay]
+    // [radar] As the pedals, but not in a replay: it stood still there (LeshaSche).
+    const bool radar = race && !ui.open && !ui.quit && s.hud_radar && !g_gt5_hud_hidden && rsx_replay_on() != 1;
     Gt5PassCard pass_now;
-    const bool pass = driving && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && gt5_passcard_read(&pass_now);   // [passcard]
+    const bool pass = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && gt5_passcard_read(&pass_now);   // [passcard]
     const bool photo_up = photo_panel_shown();                     // [photo] Photo Mode's panel (over the game only)
     const bool photo = photo_up && !ui.open && !ui.quit;
     cover_frame(!ui.open && !ui.quit && !gt5_freecam_on(), photo);   // [cover]
-    const bool drift = driving && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && drift_hud_on();   // [drift] gt5_drift_ui.cpp
+    const bool drift = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && drift_hud_on();   // [drift] gt5_drift_ui.cpp
     const bool nothing = !ui.open && !ui.quit && !s.osd && !notes && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f;
     if (nothing && gt5_passcard_beyond_latin()) fonts_fallback();   // [passcard] while the race loads, not at the first card
     const bool warm = !ui.open && !ui.quit && ready_due(driving);

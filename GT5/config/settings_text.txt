@@ -64,6 +64,7 @@ Language | 语言 | Idioma | Idioma | Langue | Lingua | Sprache | Язык
 Units | 单位 | Unidades | Unidades | Unités | Unità | Einheiten | Единицы измерения
 km/h, PS | | | | km/h, ch | km/h, CV | | км/ч, л. с.
 km/h, kW | | | | | | | км/ч, кВт
+km/h, hp | | | | | | | км/ч, hp
 mph, hp | | | | | | | миль/ч, hp
 Volume | 音量 | Volumen | Volume | Volume | Volume | Lautstärke | Громкость
 Music from a folder | 文件夹中的音乐 | Música de una carpeta | Música de uma pasta | Musique d'un dossier | Musica da una cartella | Musik aus einem Ordner | Музыка из папки

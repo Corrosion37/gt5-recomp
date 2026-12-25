@@ -3,6 +3,7 @@
 #include "gt5_telemetry.h"
 #include "gt5_passcard.h"
 static int s_driving;              // [passcard] the test says when
+static int s_on_screen = 1;       // ... and whether the race display is there
 static Gt5PassCard s_card;
 static int s_pad_kind = 3;         // what was pressed last: 1 keys, 2 an Xbox controller, 3 a PlayStation one
 static int s_card_busy;            // the graphics card, percent; 0 = it doesn't say
@@ -30,6 +31,7 @@ void gt5_music_prev_song(void) {}
 void gt5_spotter_try(int) {}
 int gt5_telemetry_found(void) { return 1; }
 int gt5_car_state_fresh(void) { return s_driving; }
+int gt5_hud_on_screen(void) { return s_on_screen; }
 int gt5_car_state_read(Gt5CarState*) { return 0; }
 void gt5_telemetry_steer_hint(float) {}
 void gt5_telemetry_frame(void) {}

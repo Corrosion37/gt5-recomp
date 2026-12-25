@@ -9,6 +9,20 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 24 Dec 2026
 
+🏷️ Released as **v1.1.1**
+
+🔧 **Fixes**
+- Races at **Circuito de Madrid** no longer freeze (gaznik80-coder, [#208](https://github.com/MormonFTP-hub/gt5-recomp/issues/208); marcosmtr456, [#209](https://github.com/MormonFTP-hub/gt5-recomp/issues/209); Corrosion37, [#211](https://github.com/MormonFTP-hub/gt5-recomp/issues/211); cannedskag-design, [#214](https://github.com/MormonFTP-hub/gt5-recomp/issues/214)). Since v1.0.3 all textures of a track stay loaded. The game has room for 1,024 of them and Madrid has over 1,200; now there is room for 4,096.
+- **Track textures** on game versions 2.11 and later: during a race they were thrown out and loaded again although there is room for all of them, 1,329 times in the log of one race. They stay now.
+- With FSR the picture could turn into blue noise on a Radeon RX 6500 XT (mas yuusa). The cause isn't found yet. The game now notices it and starts FSR over.
+- The pedals, radar, lap time difference and names of overtaken cars no longer show in the menus before and after a race, and the spotter is quiet there (Keroppi).
+- The radar no longer stands still over a replay: it isn't shown there, and the spotter is quiet (LeshaSche). **Radar size** goes up to 200 %.
+- **Units** in the launcher: with the game in Russian, *km/h, PS* left it at kW (LeshaSche). In Finnish, Swedish, Danish, Norwegian and Turkish, where GT5 runs in English, it left miles and hp. New: *km/h, hp*, with torque in ft-lb (Azmar0, [#215](https://github.com/MormonFTP-hub/gt5-recomp/discussions/215)).
+- **Memory:** on NVIDIA cards the driver keeps its shader cache in the game's memory, up to 2 GB. The game now gives it back to Windows (1.8 GB on the test PC).
+- **Mods > Create > Build the game again**: the old launcher's *Rebuild game* was missing in the new one (smugg).
+- The game builds with Visual Studio 18's compiler again (sergeantsemenov, [#212](https://github.com/MormonFTP-hub/gt5-recomp/issues/212)).
+- *Menus at 30 fps* and *B-Spec races at 30 fps* from an older launcher have no row any more, so they couldn't be switched off. The launcher switches them off once (KDBNR78).
+
 🏷️ Released as **v1.1.0**
 
 🖥️ **A new launcher**

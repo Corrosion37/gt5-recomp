@@ -498,6 +498,7 @@ void start()
 }  // namespace
 
 void gt5_memwatch_look() { look(); }
+uint32_t gt5_memwatch_own(uint32_t size, uint32_t align) { return last_piece(size, align); }
 uint32_t gt5_memwatch_largest()
 {
     const uint32_t m = s_main.load(std::memory_order_relaxed);

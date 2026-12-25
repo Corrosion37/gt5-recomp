@@ -28,7 +28,7 @@ namespace Gt5Launcher
             { "search.none", new[] { "Nothing found.", "未找到。", "Sin resultados.", "Nada encontrado.", "Aucun résultat.", "Nessun risultato.", "Nichts gefunden.", "Ничего не найдено." } },
             // Play
             { "play", new[] { "PLAY", "开始游戏", "JUGAR", "JOGAR", "JOUER", "GIOCA", "SPIELEN", "ИГРАТЬ" } },
-            { "play.runs", new[] { "RUNNING", "运行中", "EN MARCHA", "EM EXECUÇÃO", "EN COURS", "IN CORSO", "LÄUFT", "ИГРА ИДЁТ" } },
+            { "play.runs", new[] { "RUNNING", "运行中", "EN MARCHA", "EM EXECUÇÃO", "EN COURS", "IN CORSO", "LÄUFT", "ИГРА ЗАПУЩЕНА" } },
             { "play.prep", new[] { "PREPARING", "准备中", "PREPARANDO", "PREPARANDO", "PRÉPARATION", "PREPARAZIONE", "BEREITET VOR", "ПОДГОТОВКА" } },
             // a version
             { "v.test", new[] { "Test build {0}", "测试版 {0}", "Versión de prueba {0}", "Versão de teste {0}", "Version de test {0}", "Versione di prova {0}", "Testversion {0}", "Тестовая сборка {0}" } },
@@ -164,6 +164,8 @@ namespace Gt5Launcher
             { "mk.sounds", new[] { "Original engine sounds", "原版引擎声", "Sonidos de motor originales", "Sons de motor originais", "Sons de moteur d'origine", "Suoni motore originali", "Originale Motorklänge", "Оригинальные звуки двигателей" } },
             { "mk.hd", new[] { "HD textures", "高清纹理", "Texturas HD", "Texturas HD", "Textures HD", "Texture HD", "HD-Texturen", "HD-текстуры" } },
             { "mk.liveries", new[] { "Liveries", "涂装", "Diseños", "Pinturas", "Livrées", "Livree", "Lackierungen", "Раскраски" } },
+            { "mk.again", new[] { "Build the game again", "重新构建游戏", "Volver a compilar el juego", "Compilar o jogo de novo", "Recompiler le jeu", "Ricompila il gioco", "Spiel neu bauen", "Пересобрать игру" } },
+            { "mk.again.u", new[] { "After changes to its code", "修改代码之后", "Tras cambios en el código", "Depois de mudanças no código", "Après des changements dans le code", "Dopo modifiche al codice", "Nach Änderungen am Code", "После изменений в коде" } },
             { "mk.sets", new[] { "Mod sets", "模组方案", "Grupos de mods", "Conjuntos de mods", "Groupes de mods", "Gruppi di mod", "Mod-Sets", "Наборы модов" } },
             { "mk.changed", new[] { "Changed", "已修改", "Modificados", "Modificados", "Modifiées", "Modificate", "Geändert", "Изменённые" } },
             { "mk.all", new[] { "Cars", "车辆", "Coches", "Carros", "Voitures", "Auto", "Autos", "Машины" } },

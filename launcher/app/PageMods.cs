@@ -163,6 +163,7 @@ namespace Gt5Launcher
         void Create()
         {
             foreach (var t in Tools.All(this)) side.Add("make " + t.Id, T.Get("mk." + t.Id), null, new Goes(t.Open));
+            side.Add("again", T.Get("mk.again"), T.Get("mk.again.u"), new Buttons(new Btn(T.Get("b.build"), Look2.Plain, M.Build)));
         }
     }
 

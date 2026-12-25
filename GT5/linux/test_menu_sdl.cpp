@@ -292,6 +292,7 @@ int main(int argc, char** argv)
         gt5_setting_set("GT5_MENU_LANG", "de"); card("Citro\xC3\xABn", "2CV Type A '54", 3, 1.0f); wait_ms(100, "card_de"); gt5_setting_set("GT5_MENU_LANG", "en");
         gt5_menu_set_open(1); wait_ms(100); gt5_menu_set_open(0); wait_ms(300);
         g_gt5_hud_hidden = 1; check(wait_ms(60) == 0, "with the HUD hidden: none"); g_gt5_hud_hidden = 0;
+        s_on_screen = 0; check(wait_ms(60) == 0, "in the menus before and after a race, where the car drives by itself: none"); s_on_screen = 1;
         s_card.alpha = 0.0f; s_card.name[0] = 0; s_driving = 0;
         check(wait_ms(60) == 0, "and gone");
     }

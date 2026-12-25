@@ -202,14 +202,14 @@ void fsr_start(ID3D12Device* device)
     snprintf(s_up_why, sizeof s_up_why, "AMD FSR did not start");
     wchar_t where[MAX_PATH], path[MAX_PATH + 64];
     if (!find_dir(where)) {
-        snprintf(s_why, sizeof s_why, "AMD's FSR files are not installed: run \"Get AMD FSR 3\" in the launcher");
+        snprintf(s_why, sizeof s_why, "AMD's FSR files are not installed: choose AMD FSR in the launcher's settings");
         snprintf(s_up_why, sizeof s_up_why, "%s", s_why);
         return;
     }
     _snwprintf(path, MAX_PATH + 64, L"%ls\\amd_fidelityfx_loader_dx12.dll", where);
     path[MAX_PATH + 63] = 0;
     if (!signed_by_amd(path)) {
-        snprintf(s_why, sizeof s_why, "amd_fidelityfx_loader_dx12.dll is not signed by AMD: run \"Get AMD FSR 3\" in the launcher again");
+        snprintf(s_why, sizeof s_why, "amd_fidelityfx_loader_dx12.dll is not signed by AMD: choose AMD FSR in the launcher's settings again");
         snprintf(s_up_why, sizeof s_up_why, "%s", s_why);
         return;
     }
@@ -241,9 +241,9 @@ void fsr_start(ID3D12Device* device)
     _snwprintf(path, MAX_PATH + 64, L"%ls\\amd_fidelityfx_framegeneration_dx12.dll", where);
     path[MAX_PATH + 63] = 0;
     if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
-        snprintf(s_why, sizeof s_why, "AMD's FSR frame generation is not installed: run \"Get AMD FSR 3\" in the launcher");
+        snprintf(s_why, sizeof s_why, "AMD's FSR frame generation is not installed: choose AMD FSR in the launcher's settings");
     else if (!signed_by_amd(path))
-        snprintf(s_why, sizeof s_why, "amd_fidelityfx_framegeneration_dx12.dll is not signed by AMD: run \"Get AMD FSR 3\" in the launcher again");
+        snprintf(s_why, sizeof s_why, "amd_fidelityfx_framegeneration_dx12.dll is not signed by AMD: choose AMD FSR in the launcher's settings again");
     else
         s_loaded = pick_version(device, FFX_API_CREATE_CONTEXT_DESC_TYPE_FRAMEGENERATION, "frame generation", "GT5_FSR_FG_VERSION",
                                 "3.1", s_version, sizeof s_version, &s_version_id, &s_pinned, s_why, sizeof s_why);
@@ -253,9 +253,9 @@ void fsr_start(ID3D12Device* device)
     _snwprintf(path, MAX_PATH + 64, L"%ls\\amd_fidelityfx_upscaler_dx12.dll", where);
     path[MAX_PATH + 63] = 0;
     if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
-        snprintf(s_up_why, sizeof s_up_why, "AMD's FSR upscaler is not installed yet: run \"Get AMD FSR 3\" in the launcher again");
+        snprintf(s_up_why, sizeof s_up_why, "AMD's FSR upscaler is not installed yet: choose AMD FSR in the launcher's settings again");
     else if (!signed_by_amd(path))
-        snprintf(s_up_why, sizeof s_up_why, "amd_fidelityfx_upscaler_dx12.dll is not signed by AMD: run \"Get AMD FSR 3\" in the launcher again");
+        snprintf(s_up_why, sizeof s_up_why, "amd_fidelityfx_upscaler_dx12.dll is not signed by AMD: choose AMD FSR in the launcher's settings again");
     else
         s_up_loaded = pick_version(device, FFX_API_CREATE_CONTEXT_DESC_TYPE_UPSCALE, "upscaler", "GT5_FSR_UP_VERSION", "3.1",
                                    s_up_version, sizeof s_up_version, &s_up_version_id, &s_up_pinned, s_up_why, sizeof s_up_why,
@@ -731,7 +731,7 @@ int vk_init(const gt5_vk_device* dev, const wchar_t* dir, gt5_upscale_caps* caps
     if (s_loaded) return 1;
     wchar_t where[MAX_PATH], path[MAX_PATH + 64];
     if (!find_vk_dir(where)) {
-        snprintf(s_why, sizeof s_why, "AMD's FSR files for Vulkan are not installed: run \"Get AMD FSR 3\" in the launcher again");
+        snprintf(s_why, sizeof s_why, "AMD's FSR files for Vulkan are not installed: choose AMD FSR in the launcher's settings again");
         return 1;
     }
     static const wchar_t* files[2] = { L"amd_fidelityfx_framegeneration_vk.dll", L"amd_fidelityfx_loader_vk.dll" };
@@ -739,7 +739,7 @@ int vk_init(const gt5_vk_device* dev, const wchar_t* dir, gt5_upscale_caps* caps
         _snwprintf(path, MAX_PATH + 64, L"%ls\\%ls", where, f);
         path[MAX_PATH + 63] = 0;
         if (!signed_by_amd(path)) {
-            snprintf(s_why, sizeof s_why, "%ls is not signed by AMD: run \"Get AMD FSR 3\" in the launcher again", f);
+            snprintf(s_why, sizeof s_why, "%ls is not signed by AMD: choose AMD FSR in the launcher's settings again", f);
             return 1;
         }
     }

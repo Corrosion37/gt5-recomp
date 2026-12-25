@@ -11,7 +11,8 @@
 // it is at most about one lane over (0.8 to 4.2 m between the middles across); it stays beside until it is 6 m ahead
 // or behind or 5 m across. Cars on both sides at once: "three wide". "Clear" when nothing has been beside for 0.6 s,
 // and only after a car was called. Between two calls at least 0.7 s: a quick change says only the newest. Nothing
-// while the race isn't running (the radar's data is stale: paused, a menu, a replay without the player's car).
+// while the race isn't running (the radar's data is stale: paused, a menu, a replay without the player's car) or its display
+// isn't there (the menus before and after a race, where the player's car drives by itself).
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -47,6 +48,8 @@ extern "C" int gt5_setting_int(const char* key, int if_unset);
 extern "C" void gt5_settings_on_change(const char* key,
                                        void (*fn)(const char* key, const char* old_value, const char* new_value, void* user),
                                        void* user);
+extern "C" int gt5_hud_on_screen(void);             // gt5_hud.cpp
+extern "C" int rsx_replay_on(void);                 // rsx_frame_rate.c: 1 a replay, 0 not, -1 can't tell
 extern "C" void gt5_telemetry_refresh_wants(void);   // gt5_telemetry.cpp: read the radar's data when anything wants it
 
 namespace {
@@ -240,7 +243,7 @@ void loop()
         const int tried = s_try.exchange(-1);
         if (tried >= 0) announce((Call)tried);
         Gt5Radar rd;
-        if (!gt5_radar_read(&rd, 12.0f)) {   // not driving now: start again quietly
+        if (!gt5_radar_read(&rd, 12.0f) || !gt5_hud_on_screen() || rsx_replay_on() == 1) {   // not driving now, or by itself behind a menu, or a replay: start again quietly
             said = C_NONE;
             side = Side();
             continue;

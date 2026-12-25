@@ -40,7 +40,7 @@ A setting that isn't in the file is chosen for this PC.
 | | `settings.bat` | |
 |---|---|---|
 | Language | `PS3_LANG` | `en`, `en-gb`, `ja`, `fr`, `it`, `de`, `es`, ... |
-| Units | `GT5_UNIT_POWER`, `GT5_UNIT_SPEED`, `GT5_UNIT_TORQUE` | mph, hp: `GT5_UNIT_SPEED=mph` `GT5_UNIT_POWER=hp` `GT5_UNIT_TORQUE=ftlb`; km/h, kW: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=kw` `GT5_UNIT_TORQUE=nm`; km/h, PS: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_TORQUE=kgfm`; km/h, PS: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=ps` `GT5_UNIT_TORQUE=kgfm` |
+| Units | `GT5_UNIT_POWER`, `GT5_UNIT_SPEED`, `GT5_UNIT_TORQUE` | mph, hp: `GT5_UNIT_SPEED=mph` `GT5_UNIT_POWER=hp` `GT5_UNIT_TORQUE=ftlb`; km/h, kW: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=kw` `GT5_UNIT_TORQUE=nm`; km/h, PS: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_TORQUE=kgfm`; km/h, PS: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=ps` `GT5_UNIT_TORQUE=kgfm`; km/h, hp: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=hp` `GT5_UNIT_TORQUE=ftlb` |
 | Volume | `GT5_VOLUME` | `0` to `100` % |
 | Music from a folder | `GT5_MUSIC` | `1` On, empty Off |
 | Field of view | `PS3_OUTSIDE_FOV` | `-10`, `-5`, empty Original, `5` +5°, `10` +10°, `15` +15°, `20` +20°, `25` +25°, `30` +30°, `40` +40° |
@@ -116,7 +116,7 @@ A setting that isn't in the file is chosen for this PC.
 | Drift score | `GT5_HUD_DRIFT` | `1` On, empty Off |
 | Radar | `GT5_HUD_RADAR` | empty Off, `near` Near cars, `1` On |
 | Radar position | `GT5_HUD_RADAR_POS` | empty Left, `right` Right, `bottom` Bottom, `top` Top |
-| Radar size | `GT5_HUD_RADAR_SIZE` | `75`, empty 100 %, `140` |
+| Radar size | `GT5_HUD_RADAR_SIZE` | `75`, empty 100 %, `140`, `200` |
 
 ## All settings: Camera
 

@@ -101,12 +101,13 @@ const ListValue k_v11[] = {
     { "auto", { "Automatic", "自动", "Automático", "Automático", "Automatique", "Automatico", "Automatisch", "Автоматически" }, 0, 0, true },
 };
 const ListValue k_v19[] = {
-    { "", { "mph, hp", 0, 0, 0, 0, 0, 0, "миль/ч, hp" }, "lang=en|en-gb", "GT5_UNIT_SPEED=|mph GT5_UNIT_POWER=|hp GT5_UNIT_TORQUE=|ftlb", false },
-    { "", { "km/h, kW", 0, 0, 0, 0, 0, 0, "км/ч, кВт" }, "lang=de", "GT5_UNIT_SPEED=|kmh GT5_UNIT_POWER=|kw GT5_UNIT_TORQUE=|nm", false },
-    { "", { "km/h, PS", 0, 0, 0, "km/h, ch", "km/h, CV", 0, "км/ч, л. с." }, "!lang=en|en-gb|de", "GT5_UNIT_SPEED=|kmh GT5_UNIT_POWER=|ps|cv|ch GT5_UNIT_TORQUE=|kgfm", false },
-    { "", { "km/h, PS", 0, 0, 0, "km/h, ch", "km/h, CV", 0, "км/ч, л. с." }, "lang=en|en-gb|de", "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=ps|cv|ch GT5_UNIT_TORQUE=kgfm", false },
-    { "", { "km/h, kW", 0, 0, 0, 0, 0, 0, "км/ч, кВт" }, "!lang=de", "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=kw GT5_UNIT_TORQUE=nm", false },
-    { "", { "mph, hp", 0, 0, 0, 0, 0, 0, "миль/ч, hp" }, "!lang=en|en-gb", "GT5_UNIT_SPEED=mph GT5_UNIT_POWER=hp GT5_UNIT_TORQUE=ftlb", false },
+    { "", { "mph, hp", 0, 0, 0, 0, 0, 0, "миль/ч, hp" }, "lang=en|en-gb|fi|sv|da|no|tr", "GT5_UNIT_SPEED=|mph GT5_UNIT_POWER=|hp GT5_UNIT_TORQUE=|ftlb", false },
+    { "", { "km/h, kW", 0, 0, 0, 0, 0, 0, "км/ч, кВт" }, "lang=de|ru", "GT5_UNIT_SPEED=|kmh GT5_UNIT_POWER=|kw GT5_UNIT_TORQUE=|nm", false },
+    { "", { "km/h, PS", 0, 0, 0, "km/h, ch", "km/h, CV", 0, "км/ч, л. с." }, "!lang=en|en-gb|fi|sv|da|no|tr|de|ru", "GT5_UNIT_SPEED=|kmh GT5_UNIT_POWER=|ps|cv|ch GT5_UNIT_TORQUE=|kgfm", false },
+    { "", { "km/h, PS", 0, 0, 0, "km/h, ch", "km/h, CV", 0, "км/ч, л. с." }, "lang=en|en-gb|fi|sv|da|no|tr|de|ru", "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=ps|cv|ch GT5_UNIT_TORQUE=kgfm", false },
+    { "", { "km/h, kW", 0, 0, 0, 0, 0, 0, "км/ч, кВт" }, "!lang=de|ru", "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=kw GT5_UNIT_TORQUE=nm", false },
+    { "", { "mph, hp", 0, 0, 0, 0, 0, 0, "миль/ч, hp" }, "!lang=en|en-gb|fi|sv|da|no|tr", "GT5_UNIT_SPEED=mph GT5_UNIT_POWER=hp GT5_UNIT_TORQUE=ftlb", false },
+    { "", { "km/h, hp", 0, 0, 0, 0, 0, 0, "км/ч, hp" }, 0, "GT5_UNIT_SPEED=kmh GT5_UNIT_POWER=hp GT5_UNIT_TORQUE=ftlb", false },
 };
 const ListValue k_v22[] = {
     { "-10", { "-10°" }, 0, "PS3_COCKPIT_FOV=-10", false },
@@ -285,6 +286,7 @@ const ListValue k_v66[] = {
     { "75", { "75 %" }, 0, 0, false },
     { "|100", { "100 %" }, 0, 0, false },
     { "140", { "140 %" }, 0, 0, false },
+    { "200", { "200 %" }, 0, 0, false },
 };
 const ListValue k_v67[] = {
     { "-10", { "-10°" }, 0, 0, false },
@@ -443,7 +445,7 @@ const ListRow k_rows[] = {
     { "ps3_mouse_steer", "PS3_MOUSE_STEER", P_CONTROLS, -1, K_TOGGLE, S_LIST, true, { "Mouse steering", "鼠标转向", "Dirección con ratón", "Direção com mouse", "Direction à la souris", "Sterzo con mouse", "Lenken mit der Maus", "Руление мышью" }, 0, 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "ps3_tilt_steer", "PS3_TILT_STEER", P_CONTROLS, -1, K_TOGGLE, S_LIST, true, { "Tilt steering", "体感转向", "Dirección por inclinación", "Direção por inclinação", "Direction par inclinaison", "Sterzo inclinando", "Lenken durch Neigen", "Руление наклоном" }, "sony", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "language", "PS3_LANG", P_GAME, -1, K_CHOICE, S_LANGUAGES, false, { "Language", "语言", "Idioma", "Idioma", "Langue", "Lingua", "Sprache", "Язык" }, 0, 0, "", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "units", "", P_GAME, -1, K_CHOICE, S_LIST, true, { "Units", "单位", "Unidades", "Unidades", "Unités", "Unità", "Einheiten", "Единицы измерения" }, 0, [] { return (bool)(gt5_units_found()); }, "", "", 0, 0, 0, 0, 0, k_v19, 6 },
+    { "units", "", P_GAME, -1, K_CHOICE, S_LIST, true, { "Units", "单位", "Unidades", "Unidades", "Unités", "Unità", "Einheiten", "Единицы измерения" }, 0, [] { return (bool)(gt5_units_found()); }, "", "", 0, 0, 0, 0, 0, k_v19, 7 },
     { "gt5_volume", "GT5_VOLUME", P_GAME, -1, K_NUMBER, S_LIST, true, { "Volume", "音量", "Volumen", 0, 0, 0, "Lautstärke", "Громкость" }, 0, 0, "", "", 0, 100, 5, 100, " %", 0, 0 },
     { "music", "GT5_MUSIC", P_GAME, -1, K_TOGGLE, S_LIST, false, { "Music from a folder", "文件夹中的音乐", "Música de una carpeta", "Música de uma pasta", "Musique d'un dossier", "Musica da una cartella", "Musik aus einem Ordner", "Музыка из папки" }, 0, 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "fov", "PS3_OUTSIDE_FOV", P_GAME, -1, K_CHOICE, S_LIST, true, { "Field of view", "视野", "Campo de visión", "Campo de visão", "Champ de vision", "Campo visivo", "Sichtfeld", "Угол обзора" }, 0, [] { return (bool)(gt5_outside_fov_found()); }, "", "", 0, 0, 0, 0, "°", k_v22, 10 },
@@ -490,7 +492,7 @@ const ListRow k_rows[] = {
     { "gt5_hud_drift", "GT5_HUD_DRIFT", P_ALL, 5, K_TOGGLE, S_LIST, true, { "Drift score", "漂移得分", "Puntos de derrape", "Pontos de drift", "Score de drift", "Punteggio drift", "Driftpunkte", "Очки дрифта" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_telemetry_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "radar", "GT5_HUD_RADAR", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar", "雷达", 0, 0, 0, 0, 0, "Радар" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v64, 3 },
     { "gt5_hud_radar_pos", "GT5_HUD_RADAR_POS", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar position", "雷达位置", "Posición del radar", "Posição do radar", "Position du radar", "Posizione radar", "Radarposition", "Положение радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v65, 5 },
-    { "gt5_hud_radar_size", "GT5_HUD_RADAR_SIZE", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar size", "雷达大小", "Tamaño del radar", "Tamanho do radar", "Taille du radar", "Dimensione radar", "Radargröße", "Размер радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, " %", k_v66, 3 },
+    { "gt5_hud_radar_size", "GT5_HUD_RADAR_SIZE", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar size", "雷达大小", "Tamaño del radar", "Tamanho do radar", "Taille du radar", "Dimensione radar", "Radargröße", "Размер радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, " %", k_v66, 4 },
     { "ps3_cockpit_fov", "PS3_COCKPIT_FOV", P_ALL, 6, K_CHOICE, S_LIST, true, { "Cockpit field of view", "车内视野", "Campo de visión interior", "Campo de visão interno", "Champ de vision cockpit", "Campo visivo abitacolo", "Sichtfeld im Cockpit", "Угол обзора в кокпите" }, 0, 0, "", "", 0, 0, 0, 0, "°", k_v67, 10 },
     { "ps3_cockpit_seat", "PS3_COCKPIT_SEAT", P_ALL, 6, K_CHOICE, S_LIST, true, { "Seat position", "座椅前后", "Posición del asiento", "Posição do banco", "Position du siège", "Posizione sedile", "Sitzposition", "Положение сиденья" }, 0, 0, "", "", 0, 0, 0, 0, " cm", k_v68, 9 },
     { "ps3_cockpit_height", "PS3_COCKPIT_HEIGHT", P_ALL, 6, K_CHOICE, S_LIST, true, { "Seat height", "座椅高度", "Altura del asiento", "Altura do banco", "Hauteur du siège", "Altezza sedile", "Sitzhöhe", "Высота сиденья" }, 0, 0, "", "", 0, 0, 0, 0, " cm", k_v69, 5 },

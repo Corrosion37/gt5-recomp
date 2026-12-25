@@ -190,6 +190,7 @@ static __thread unsigned sg_nth;
 static long long sg_jobs[2], sg_ns[2], sg_max;
 static double sg_qpf;
 #ifdef _WIN32
+union _LARGE_INTEGER;   /* here, not first inside a parameter list: there each is a type of its own, which clang 21 refuses (#212) */
 __declspec(dllimport) int __stdcall QueryPerformanceCounter(union _LARGE_INTEGER*);
 __declspec(dllimport) int __stdcall QueryPerformanceFrequency(union _LARGE_INTEGER*);
 SG_FN long long sg_clock(void) { long long t; QueryPerformanceCounter((union _LARGE_INTEGER*)&t); return t; }

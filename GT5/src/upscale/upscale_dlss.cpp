@@ -288,7 +288,7 @@ int dlss_fg_caps(gt5_fg_caps* caps)
     }
     if (!find_ngx_file(L"nvngx_dlssg.dll", caps->version, sizeof caps->version)) {
         /* (the menu shows up to 111 characters of a reason) */
-        snprintf(caps->message, sizeof caps->message, "nvngx_dlssg.dll is not installed: run \"Get NVIDIA DLSS\" in the launcher again");
+        snprintf(caps->message, sizeof caps->message, "nvngx_dlssg.dll is not installed: choose NVIDIA DLSS in the launcher's settings again");
         return 1;
     }
     int avail = 0, need = 0, init_result = 0;
@@ -798,7 +798,7 @@ int vk_fg_caps(gt5_fg_caps* caps)
         return 1;
     }
     if (!find_ngx_file(L"nvngx_dlssg.dll", caps->version, sizeof caps->version)) {
-        snprintf(caps->message, sizeof caps->message, "nvngx_dlssg.dll is not installed: run \"Get NVIDIA DLSS\" in the launcher again");
+        snprintf(caps->message, sizeof caps->message, "nvngx_dlssg.dll is not installed: choose NVIDIA DLSS in the launcher's settings again");
         return 1;
     }
     int avail = 0, need = 0, init_result = 0;
