@@ -654,6 +654,25 @@ SG_FN int skept_draw(spu_context* ctx, uint32_t fr, const skept_vals* v, uint64_
     sk.c[SKN_KEPT]++; sk.c[SKN_SAME] += (uint32_t)same;
     return 1;
 }
+/* One whose vertices are other ones in every picture (skept_car): behind its values the blocks they lie in now. */
+static __thread struct { uint32_t n, look, row[16][2]; } skept_mv;
+SG_FN uint8_t* skept_put_moving(uint8_t* p, uint32_t n)
+{
+    for (uint32_t i = 0; i < n; i++, p += 20) { SGS4(p, RSX_SCENE_VERTS(i)); SGS4(p + 4, skept_mv.row[i][0]); SGS4(p + 8, skept_mv.row[i][1]); SGS4(p + 12, 0); SGS4(p + 16, 0); }
+    return p;
+}
+SG_FN int skept_draw_moving(spu_context* ctx, uint32_t fr, const skept_vals* v, uint64_t key, uint32_t slot, uint32_t n)
+{
+    uint8_t* const p = skept_room(ctx, fr, RSX_SCENE_WORDS_DRAW((uint32_t)v->n + n));
+    if (!p) return 0;
+    SGS4(p, 0x40000000u | (3u + 5u * ((uint32_t)v->n + n)) << 18 | RSX_SCENE_M_DRAW);
+    SGS4(p + 4, slot); SGS4(p + 8, (uint32_t)key); SGS4(p + 12, (uint32_t)v->n + n);
+    memcpy(p + 16, v->row, 20u * (uint32_t)v->n);
+    skept_put_moving(p + 16 + 20u * (uint32_t)v->n, n);
+    sk.last = 0;                                  /* the next one writes its values again */
+    sk.c[SKN_KEPT]++;
+    return 1;
+}
 /* ... and behind the last one the program knows nothing any more of what is set. bit: the last one's (skept_vals) */
 SG_FN void skept_drawn(spu_context* ctx, uint32_t fr, uint32_t bit)
 {
@@ -699,6 +718,7 @@ SG_FN uint32_t skept_vp_bytes(uint32_t ea)
  * program reads it (1B488, 1ADD8, 1ABC0 in 1.00). */
 #define SKC_PIECES 32u
 typedef struct {
+    float slide;                                                   /* how far on its way to the next level */
     uint32_t block, bytes, entry, shape, table, n;                 /* entry: its level's; shape: which of the entry's shapes, times 2, 1 more if that one goes over into the next; table: the matrices of this picture */
     uint32_t rec[SKC_PIECES], size[SKC_PIECES];                    /* the pieces' records; how much of their data the car job reads */
 } skept_set;
@@ -716,6 +736,7 @@ static int skept_pieces(spu_context* ctx, const uint8_t* part, uint32_t level, s
     const uint32_t k = (uint32_t)l;                                /* (not below 0: this is the floor) */
     o->entry = e + (SGL4(h + 4) - base) + 16u * SGL1(SKM(e + (idx - base) + k));
     const uint8_t* const t = SKM(o->entry);
+    o->slide = l - (float)k;
     o->shape = (k - SGL1(t)) << 1 | (l != (float)k);               /* an entry stands for one level or more in a row, from its byte 0 on (1AC30 in 1.00) */
     const uint32_t n = SGL1(t + 7), list = SGL4(t + 8);
     if (n > SKC_PIECES || !n || !list) return 0;
@@ -744,7 +765,8 @@ SG_FN int skept_deep(const float* b)
  * hold, too: another car may lie there one day), the pose each is in, whether it is between two levels, the format of the vertices (1A650 in 1.00: of the
  * model's list of them the one the level's entry names), and what the facing rule in a piece's draw is made of (nc_rule: the pass's cull state, a viewport
  * turned over). 0: not yet, not in this pose, not at this stage. -1: it touches a plane. -2: its pieces can't be read, however often it is drawn.
- * 2: as 1, but this car is looked at in this picture (rsx_kept.h, look): no list, no kept draw. */
+ * 2: as 1, but this car is looked at in this picture (rsx_kept.h, look): no list, no kept draw. 3: kept, but some of its pieces have other vertices in every
+ * picture (skept_mv: where, for the command; look: as 2): never in a list. */
 static __thread uint32_t skept_noted[8];          /* RSX_SCENE_NOTES: what skept_car went by, for the log */
 static __attribute__((noinline)) int skept_car(spu_context* ctx, uint32_t fr, const uint8_t* part, uint32_t level, uint32_t head, uint64_t* out, float box[6])
 {
@@ -755,6 +777,10 @@ static __attribute__((noinline)) int skept_car(spu_context* ctx, uint32_t fr, co
     if (!number) return 0;
     if (!skept_pieces(ctx, part, level, &s)) return -2;
     int looked = 0;
+    skept_mv.n = 0;
+#ifdef RSX_KEPT_MOVING
+    uint32_t (*const moving)(uint32_t, uint32_t, uint32_t, float, float[6], uint32_t*, uint32_t[2]) = __atomic_load_n(&g_rsx_kept_moving, __ATOMIC_ACQUIRE);
+#endif
     uint64_t h = sk_hash(sk_mix((uint64_t)s.entry << 32 | s.shape, 0x434152ull), SKM(s.entry), 16);
     const uint32_t shape = SGL4(SGA(head, 148)), form = shape ? SGL4(SGA(SGL4(SGA(shape, 32)) + 8u * SGL2(SKM(s.entry + 2)) + 4u, 0)) : 0u;      /* (the list lies in local store, what it names in main memory) */
     if (!form) return -2;
@@ -763,7 +789,13 @@ static __attribute__((noinline)) int skept_car(spu_context* ctx, uint32_t fr, co
     h = sk_mix(h, SKL(target + 0x20) >> 31 | SKL(target + 0x24) >> 31 << 1);
     for (uint32_t i = 0; i < s.n; i++) {
         float b[6]; uint32_t what = 0;                                       /* what: a number for what lies there, not where */
-        const uint32_t id = number(s.rec[i], s.table, s.shape, b, &what);
+        uint32_t id = number(s.rec[i], s.table, s.shape, b, &what);
+#ifdef RSX_KEPT_MOVING
+        if (!id && moving && skept_mv.n < 16u) {
+            id = moving(s.rec[i], s.table, s.shape, 1.0f - s.slide, b, &what, skept_mv.row[skept_mv.n]);
+            skept_mv.n += id != 0;
+        }
+#endif
         if (!id) return 0;
 #ifdef RSX_KEPT_LOOK
         int (*const look)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) = __atomic_load_n(&g_rsx_kept_look, __ATOMIC_ACQUIRE);
@@ -775,7 +807,8 @@ static __attribute__((noinline)) int skept_car(spu_context* ctx, uint32_t fr, co
     }
     if (!sk.view || memcmp(sk.vm, SGC(SKL(cm + SK_CM_MODE + 8) & 0x3FFF0u), 64)) skm_view(ctx, fr);
     *out = h;
-    return !skept_deep(box) ? -1 : looked ? 2 : 1;
+    skept_mv.look = (uint32_t)looked;
+    return !skept_deep(box) ? -1 : skept_mv.n ? 3 : looked ? 2 : 1;
 #else
     (void)ctx; (void)fr; (void)part; (void)level; (void)head; (void)out; (void)box;
     return 0;
@@ -815,12 +848,21 @@ static __attribute__((noinline)) int skept_part_(spu_context* ctx, uint32_t sp, 
     int look = 0;                                 /* kept or not, it goes the ordinary way this time and is compared */
     uint32_t pieces = 0;                          /* of a car's part: as many draws a recording of it has to have */
     int teach = 0;                                /* it isn't in the picture and was never made: written unseen, only for the car job to make it */
+    uint32_t moving = 0;                          /* so many of its pieces have other vertices in every picture */
     if (car) {
         SKEPT_CARS();
         const int is = skept_car(ctx, fr, SGA(part, 0), level, head, &cars, box);
         if (is == -1) { SKEPT_WHY(SKN_PLANE); return skept_plain(ctx); }
         if (is == -2 && sk.force) { SKEPT_WHY(SKN_PIECES); return skept_never(ctx); }                      /* (writing it unseen would teach the car job nothing) */
-        look = is == 2 && !sk.force;
+        look = (is == 2 || (is == 3 && skept_mv.look)) && !sk.force;
+        if (is == 3) {
+            if (sk.force) {                       /* only a list wants it when it isn't to be seen, and in a list it can't be */
+                if (pp->taught > 12u) { SKEPT_WHY(SKN_PIECES); return skept_never(ctx); }
+                pp->taught++;
+                return skept_plain(ctx);
+            }
+            moving = skept_mv.n;
+        }
         if (is > 0) pieces = skept_noted[7];
         if (is <= 0) {
             if (!SKEPT_CAR_ON() || (pp && pp->taught > 12u)) { SKEPT_WHY(SKN_PIECES); return skept_never(ctx); }
@@ -846,6 +888,7 @@ static __attribute__((noinline)) int skept_part_(spu_context* ctx, uint32_t sp, 
         return 1;
     }
     if (v->what != SKV_OK) { SKEPT_WHY(v->what == SKV_BARE ? SKN_BARE : SKN_FULL); return skept_bare(ctx); }
+    if (moving && (uint32_t)v->n + moving > RSX_SCENE_MAX_ROWS) { SKEPT_WHY(SKN_PIECES); return skept_plain(ctx); }
     /* the key */
     skm_part w;
     w.mat = matea; w.d1 = SGL4(SGA(tab, 8)) + row * 0x34u; w.n1 = SGL4(SGA(tab, 16)) + SGL2(d1 + 6) * 160u;
@@ -883,7 +926,7 @@ static __attribute__((noinline)) int skept_part_(spu_context* ctx, uint32_t sp, 
 
     if (!(sk.force && what == RSX_SCENE_KEPT)) skept_due(ctx, fr);
     if (what == RSX_SCENE_RECORD) {
-        uint32_t n = (uint32_t)v->n;
+        uint32_t n = (uint32_t)v->n + moving;
 #ifdef RSX_SCENE_MEMORY
         n += v->vp != 0;                                      /* what the commands were made from and the key doesn't hold: the renderer looks at it now and then */
 #endif
@@ -892,8 +935,8 @@ static __attribute__((noinline)) int skept_part_(spu_context* ctx, uint32_t sp, 
         SGS4(p, 0x40000000u | (4u + 5u * n) << 18 | RSX_SCENE_M_RECORD);
         SGS4(p + 4, (uint32_t)(h >> 32)); SGS4(p + 8, (uint32_t)h); SGS4(p + 12, kind | (sk.force ? RSX_SCENE_HIDDEN << 8 : 0u) | (car ? SKEPT_CAR_ONLY << 8 : 0u) | (look ? SKEPT_LOOK << 8 : 0u) | SKEPT_PIECES(pieces)); SGS4(p + 16, n);
         memcpy(p + 20, v->row, 20u * (uint32_t)v->n);
+        p = skept_put_moving(p + 20 + 20 * v->n, moving);
 #ifdef RSX_SCENE_MEMORY
-        p += 20 + 20 * v->n;
         if (v->vp) { SGS4(p, RSX_SCENE_MEMORY); SGS4(p + 4, v->vp); SGS4(p + 8, skept_vp_bytes(v->vp)); SGS4(p + 12, 0); SGS4(p + 16, 0); }
 #endif
         if (thin) {                               /* what the program sets only for a shader pair, so that it is the same every time: 0x142C, and in 0x1D7C the fine edges of leaves */
@@ -910,9 +953,10 @@ static __attribute__((noinline)) int skept_part_(spu_context* ctx, uint32_t sp, 
     }
     sk.c[SKN_CAR] += (uint32_t)(car && !sk.force);
     if (!sk.force) {
-        if (!skept_draw(ctx, fr, v, h, slot)) return skept_plain(ctx);
+        if (!(moving ? skept_draw_moving(ctx, fr, v, h, slot, moving) : skept_draw(ctx, fr, v, h, slot))) return skept_plain(ctx);
         skept_drawn(ctx, fr, v->bit);
     }
+    if (moving) return 1;                                          /* (never in a list) */
     if (pp && pp->state != SKP_PLAIN) {                            /* for the list */
         if (pp->state != SKP_KNOWN || pp->key != h || pp->data != w.data || pp->vhash != v->vhash || pp->car != car || pp->cars != cars) {
             const int was = pp->state == SKP_KNOWN;                /* it changes again and again */

@@ -146,6 +146,14 @@ vibration weaker or stronger on any controller. 100 % is what the game asks for,
 200 % makes the weak parts stronger; what is already at full strength stays there. It changes at once, so you
 can try it while you drive.
 
+<a id="long-vibration"></a>
+
+## Long vibration
+
+When a car vibrates hard for more than five seconds without a pause of half a second, GT5 turns the vibration down to
+an eighth, collisions included. It is strong again after a pause or on a kerb. With **Settings** > **All settings** >
+**Controller** > **Long vibration** (`GT5_VIBRATION_STEADY=1`) on **Stays strong** it is never turned down.
+
 <a id="vibration-both-sides"></a>
 
 ## Vibration on both sides

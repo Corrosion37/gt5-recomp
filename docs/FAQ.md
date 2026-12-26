@@ -125,8 +125,10 @@ with them, *Quality* is the sharpest.
 <a id="widescreen"></a>
 **Q: Widescreen and ultrawide?**
 
-GT5 is a 16:9 game. On wider screens the port draws a wider 3D view (more of the track, nothing stretched) and keeps the
-menus as a 16:9 block in the middle. **HUD width** (Settings > All settings > HUD) moves the race display to the sides.
+GT5 is a 16:9 game. On wider screens the port draws a wider 3D view (more of the track, nothing stretched). The menus' bars
+and pictures reach the screen's edges, and what stands at their sides moves there; lists and dialogs stay in the middle.
+**Menu width** (`GT5_MENU_FILL`, Settings > All settings > HUD) on **16:9** (`0`) keeps the menus as a 16:9 block.
+**HUD width**, in the same place, moves the race display to the sides.
 `PS3_ASPECT` in `settings.bat` picks another shape:
 
 | Setting | Result |
@@ -346,7 +348,8 @@ port can make the video for you instead:
 
 1. `set "GT5_REC_KEY=F10"` in `settings.bat` (or any key that is not one of your driving keys; `none` for
    no key).
-2. In the game, watch the replay (or race), and press the key: a corner notice says the recording started.
+2. In the game, watch the replay (or race), and press the key: a corner notice says the recording started. With **Record
+   video** in the F1 menu it starts once the menu is closed, and the time the menu is open is left out.
    Press it again to stop. There is no time limit unless you set one (`GT5_REC_MAX_MIN`, in minutes).
 3. The video is `GT5\screenshots\replays\<date>_<time>\<date>_<time>.mp4`, with a `rec_info.txt` beside it.
    The game writes it while you record, with the FFmpeg the install already has, so there is nothing to do
@@ -562,7 +565,7 @@ Files play in name order (`2 - song` before `10 - song`), or mixed with **Shuffl
 again after the last one. MP3, M4A and AAC, FLAC, OGG, Opus, WAV, WMA and most other kinds FFmpeg reads
 work; a file that can't be read is skipped and named in the log. Surround files are mixed down to
 stereo. **F5** goes to the next song, Shift+F5 to the one before; **Keyboard keys** (Settings > Controls) has other keys, and
-a wheel can have a button for each.
+a wheel can have a button for each. Both keys are for music from a folder: the game's own songs can't be skipped.
 
 **Folders** gives races, menus, slideshows, the time before and after a race, the finish, the dealerships, GT Auto, the
 tuning shop and the prize car screen a folder of their own. The shops can also keep the music of the menus. A folder plays only

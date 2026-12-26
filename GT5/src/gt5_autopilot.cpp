@@ -1,6 +1,9 @@
 // gt5_autopilot.cpp - [autopilot] the game's AI drives the player's car, on and off at any moment of a race
-// (Giovana 575's request, 17 Dec 2026). Off at every start unless GT5_AUTOPILOT=1; nothing is hooked until it is
+// (Giovana 575's request, 17 Dec 2026). Off at every start unless GT5_AUTOPILOT=1; setAuto is hooked when it is
 // first switched on.
+//
+// The same bytes say whether the player drives at all (gt5_driven.h), for the F1 menu's pause and the port's own displays: the first
+// getter below is wrapped from the start for that.
 //
 // GT5 has the switch itself. Every car in a race has an AI driver object that follows the race all the time, the
 // player's car too; which of the two steers a car is one byte of its driver object:
@@ -37,6 +40,7 @@
 #include <string.h>
 
 #include "ppu_context.h"
+#include "gt5_driven.h"
 #include "gt5_find.h"
 
 extern "C" unsigned char* vm_base;
@@ -45,6 +49,9 @@ extern "C" void ppu_register_function(uint64_t addr, void (*fn)(ppu_context*));
 extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 extern "C" int rsx_replay_on(void);              // rsx_frame_rate.c: 1 a replay is on the screen, 0 no, -1 not known
 extern "C" long long gt5_race_view_age_ms(void); // gt5_freecam.cpp: -1 not known
+extern "C" int gt5_hud_on_screen(void);          // gt5_hud.cpp: the race display is there
+extern "C" int gt5_autopilot_state(void);
+extern "C" int (*volatile g_gt5_race_driven)(void);   // libs/input/cellPad.c: may the menu pause the race
 
 // The lifted function table (generated/ppu_recomp_table.cpp): guest address -> lifted function.
 struct gt5_func_entry {
@@ -80,8 +87,9 @@ struct Driver {
     double hold_since = 0.0;         // [ap-grid] since when the game has held it or driven it (0 = it hasn't)
     bool was_held = false, was_auto = false;   // [ap-grid] which of the two, until the controller gets it
 };
-std::mutex s_mx;                     // s_drv; never held over a call into the game
+std::mutex s_mx;                     // s_drv, s_driven; never held over a call into the game
 Driver s_drv[4];                     // one a player on this PC; two with split screen
+gt5_driven s_driven;
 
 double now_s()
 {
@@ -209,7 +217,12 @@ void getter_hook(ppu_context* ctx)
 {
     const uint32_t self = (uint32_t)ctx->gpr[3];
     const uint64_t r = rd8(self + (uint32_t)s_get_disp);   // the getter itself: lbz r3,disp(r3); blr
-    if (plausible(self) && rd32(self) == s_vp) step(ctx, self);
+    if (plausible(self) && rd32(self) == s_vp) {
+        if (s_wrapped.load(std::memory_order_relaxed)) step(ctx, self);
+        const bool mine = (!rd8(self + kAuto) && !rd8(self + kStop)) || gt5_autopilot_state() == 2, display = gt5_hud_on_screen() != 0;
+        std::lock_guard<std::mutex> lk(s_mx);
+        s_driven.update(self, now_s(), mine, display);
+    }
     ctx->gpr[3] = r;
 }
 
@@ -235,9 +248,16 @@ void wrap()
 {
     if (s_wrapped.exchange(true)) return;
     // The descriptor's own address stands in for the function: the virtual call lands in the wrapper. One aligned
-    // word each: a driver on another thread sees the old or the new one.
+    // word: a driver on another thread sees the old or the new one.
     wr32(s_set_opd, s_set_opd);
-    wr32(s_get_opd, s_get_opd);
+}
+
+// The F1 menu asks as it opens, and goes on asking while it is open.
+int driven()
+{
+    if (!gt5_hud_on_screen() || rsx_replay_on() == 1) return 0;
+    std::lock_guard<std::mutex> lk(s_mx);
+    return s_driven.hands(now_s()) ? 1 : 0;
 }
 
 void (*lifted(uint32_t code))(ppu_context*)
@@ -286,6 +306,8 @@ void find_all()
     s_vp = vh + 8;
     ppu_register_function(s_set_opd, set_hook);
     ppu_register_function(s_get_opd, getter_hook);
+    wr32(s_get_opd, s_get_opd);
+    g_gt5_race_driven = driven;
     const char* l = getenv("GT5_LAN");
     s_lan = l && atoi(l) != 0;
     s_found = true;
@@ -301,6 +323,16 @@ const int s_registered = (ps3_on_loaded(find_all), 0);
 }  // namespace
 
 // ---- for the menu (gt5_menu.cpp, gt5_menu_ui.cpp); any thread --------------------------------------------------
+
+// The port's own displays have their place on the screen: the race display is there and the player has had the car. Not known in this
+// executable, or a replay: as soon as the race display is there.
+extern "C" int gt5_race_shown(void)
+{
+    if (!gt5_hud_on_screen()) return 0;
+    if (!s_found || rsx_replay_on() == 1) return 1;
+    std::lock_guard<std::mutex> lk(s_mx);
+    return s_driven.show(now_s()) ? 1 : 0;
+}
 
 extern "C" int gt5_autopilot_found(void) { return s_found ? 1 : 0; }
 extern "C" int gt5_autopilot_lan(void) { return s_lan ? 1 : 0; }     // LAN play: not there

@@ -5,6 +5,7 @@ Part of the [GT5 Recomp README](../README.md#contents).
 <a id="switches"></a>
 
 The launcher and the F1 menu write `GT5\settings.bat`. Lines of your own (`set "NAME=value"`) go in the same file; updates keep them.
+What is changed in the file while the game runs counts at once, or from the next start.
 A setting that isn't in the file is chosen for this PC.
 
 <!-- made by GT5/scripts/settings_gen.py -->
@@ -40,14 +41,14 @@ A setting that isn't in the file is chosen for this PC.
 | | `settings.bat` | |
 |---|---|---|
 | Player name | `PS3_USER_NAME` | text |
-| Language | `PS3_LANG` | `en`, `en-gb`, `ja`, `fr`, `it`, `de`, `es`, ... |
-| Units | `GT5_UNIT_POWER`, `GT5_UNIT_SPEED`, `GT5_UNIT_TORQUE` | mph, hp: `GT5_UNIT_SPEED=mph` `GT5_UNIT_POWER=hp` `GT5_UNIT_TORQUE=ftlb`; km/h, kW: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=kw` `GT5_UNIT_TORQUE=nm`; km/h, PS: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_TORQUE=kgfm`; km/h, PS: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=ps` `GT5_UNIT_TORQUE=kgfm`; km/h, hp: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=hp` `GT5_UNIT_TORQUE=ftlb` |
 | Volume | `GT5_VOLUME` | `0` to `100` % |
 | Music from a folder | `GT5_MUSIC` | `1` On, empty Off |
 | Field of view | `PS3_OUTSIDE_FOV` | `-10`, `-5`, empty Original, `5` +5°, `10` +10°, `15` +15°, `20` +20°, `25` +25°, `30` +30°, `40` +40° |
 | Chase camera distance | `PS3_CHASE_DIST` | `50`, `60`, `70`, `80`, `90`, empty 100 %, `110`, `125`, `150`, `200` |
-| Opening movie | `PS3_SKIP_INTRO` | `once` Once, empty Always, `1` Never |
 | HUD | `GT5_HUD_THEME` | empty Full, `clean` No driver list, `photo` Off |
+| Opening movie | `PS3_SKIP_INTRO` | `once` Once, empty Always, `1` Never |
+| Units | `GT5_UNIT_POWER`, `GT5_UNIT_SPEED`, `GT5_UNIT_TORQUE` | mph, hp: `GT5_UNIT_SPEED=mph` `GT5_UNIT_POWER=hp` `GT5_UNIT_TORQUE=ftlb`; km/h, kW: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=kw` `GT5_UNIT_TORQUE=nm`; km/h, PS: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_TORQUE=kgfm`; km/h, PS: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=ps` `GT5_UNIT_TORQUE=kgfm`; km/h, hp: `GT5_UNIT_SPEED=kmh` `GT5_UNIT_POWER=hp` `GT5_UNIT_TORQUE=ftlb` |
+| Language | `PS3_LANG` | `en`, `en-gb`, `ja`, `fr`, `it`, `de`, `es`, ... |
 
 ## All settings: Picture
 
@@ -72,7 +73,7 @@ A setting that isn't in the file is chosen for this PC.
 |---|---|---|
 | Shadows | `LD_SHADOWS` | `standard` 1024, `high` 2048, `ultra` 4096 |
 | Car shadows | `PS3_CAR_NO_SHADOW` | empty On, `1` Off |
-| Scenery shadows | `PS3_TRACK_SHADOWS` | `1` On, empty Off |
+| Scenery shadows | `PS3_TRACK_SHADOWS` | `1` On, `0` Off |
 | Headlight shadows | `PS3_LIGHT_SHADOWS` | empty On, `0` Off |
 
 ## All settings: Cars
@@ -110,6 +111,7 @@ A setting that isn't in the file is chosen for this PC.
 |---|---|---|
 | Speedometer | `GT5_HUD_METER` | empty Original, `dials` Round, `digital` Digital |
 | HUD width | `GT5_HUD_WIDE` | empty 16:9, `half` Between, `1` Screen |
+| Menu width | `GT5_MENU_FILL` | `0` 16:9, empty Screen |
 | Pedals and steering | `GT5_HUD_INPUTS` | `1` On, empty Off |
 | Lap time difference | `GT5_HUD_DELTA` | `1` On, empty Off |
 | Sector times | `GT5_HUD_SECTORS` | `1` On, empty Off |
@@ -164,6 +166,7 @@ A setting that isn't in the file is chosen for this PC.
 
 | | `settings.bat` | |
 |---|---|---|
+| Long vibration | `GT5_VIBRATION_STEADY` | empty Fades, `1` Stays strong |
 | Direct stick steering | `PS3_PAD_STEER` | `1` On, empty Off |
 | Stick steering lock | `PS3_PAD_STEER_LOCK` | `10` to `100` % |
 | Trigger resistance | `PAD_DS_TRIGGERS` | empty Off, `light` Light, `strong` Strong |
@@ -184,6 +187,7 @@ A setting that isn't in the file is chosen for this PC.
 | Country | `PS3_NP_COUNTRY` | empty Automatic, `ae` AE, `ar` AR, `at` AT, `au` AU, `be` BE, `bg` BG, `bh` BH, `br` BR, `ca` CA, `ch` CH, `cl` CL, `co` CO, `cy` CY, `cz` CZ, `de` DE, `dk` DK, `es` ES, `fi` FI, `fr` FR, `gb` GB, `gr` GR, `hk` HK, `hr` HR, `hu` HU, `id` ID, `ie` IE, `il` IL, `in` IN, `is` IS, `it` IT, `jp` JP, `kr` KR, `kw` KW, `lb` LB, `lu` LU, `mc` MC, `mt` MT, `mx` MX, `my` MY, `nl` NL, `no` NO, `nz` NZ, `om` OM, `pe` PE, `ph` PH, `pl` PL, `pt` PT, `qa` QA, `ro` RO, `ru` RU, `sa` SA, `se` SE, `sg` SG, `si` SI, `sk` SK, `th` TH, `tr` TR, `tw` TW, `us` US, `vn` VN, `za` ZA |
 | Telemetry | `GT5_TELEMETRY` | empty Off, `dirt` DiRT Rally, `outgauge` OutGauge, `gt7` Gran Turismo 7 |
 | Check for updates | `GT5_LAUNCHER_AUTOCHECK` | `1` On, empty Off |
+| Play page picture | `GT5_LAUNCHER_PICTURE` | empty Automatic, `own` Own picture..., `none` None |
 
 ## In no menu
 
@@ -267,6 +271,7 @@ A setting that isn't in the file is chosen for this PC.
 | `GT5_UNIT_SPEED` | `kmh`, `mph` | kmh or mph. Units in the menus sets all three. |
 | `GT5_UNIT_TORQUE` | `ftlb`, `kgfm`, `nm` | ftlb, kgfm or nm. |
 | `GT5_UPDATE_NEWS` | text | Not used any more. |
+| `LD_AA_PLAIN` | text | The anti-aliasing that comes back when Upscaling is switched off. |
 | `LD_CONV_FILTER` | `point` | The finished picture without smoothing. |
 | `LD_DLSS_PRESET` | `K`, `M`, `J`, `L` | DLSS model. |
 | `LD_DLSS_SCALE` | `33` to `100` % | Size of the picture DLSS works from with LD_AA=dlss_c. |

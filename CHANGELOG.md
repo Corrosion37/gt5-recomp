@@ -7,6 +7,38 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 26 Dec 2026
+
+🏷️ Released as **v1.4.0**
+
+🎛️ **New**
+- **Menus fill a wide screen** (Corrosion37, [#227](https://github.com/MormonFTP-hub/gt5-recomp/pull/227)): on 21:9 and 32:9 the menus' bars and pictures reach the edges, and GT Life's columns, the credits and the clock, titles, the course and the grid before a race stand at the sides. The direction keys reach them there. **All settings > HUD > Menu width** on *16:9* keeps them in the middle.
+- **Long vibration** (daijingwen477-byte, [#69](https://github.com/MormonFTP-hub/gt5-recomp/issues/69)): the game itself turns a long, strong vibration down to an eighth after five to seven seconds, on the PS3 as here. **All settings > Controller > Long vibration** on *Stays strong* keeps it at full strength. The log says what the game sends and what reaches the controller.
+- **A picture of your own on the launcher's Play page** (Giovana 575): **All settings > PC > Play page picture**. The file is copied, so the original can go.
+- **Scenery shadows belong to *Ultra*** (LeshaSche): on graphics cards that get *Ultra* by themselves they are on now. The row in the F1 menu turns them off.
+- **`settings.bat` can be changed while the game runs** (JohnnyGusta): the game reads it again within about two seconds. Settings that need a restart count from the next start.
+
+⚡ **Speed**
+- **The first corners of a race with many cars**: with *Fast drawing* on, car parts that bend or blend from one level of detail to the next are kept too, instead of being worked out for every picture. With 16 cars on our test PC's slower cores, in 14 short races in turn with v1.3.0, the first half minute went from 102 to 110 fps and the slowest five seconds from about 80 to 85. The calm part of the race is as fast as before. Questions about textures that haven't changed are now asked for whole blocks at once; that came after these races and isn't in the numbers.
+
+🔧 **Fixes**
+- **Replays and the pages before and after a race with the HUD hidden (F7)**: the picture was dark and squeezed to the right, with an old one beside it. The game puts these pictures on the screen in several steps, and the HUD switch left out all but the first. Frame generation used the same half-finished picture there. Both use the finished one now.
+- **The picture on the launcher's first page** (LeshaSche, [#229](https://github.com/MormonFTP-hub/gt5-recomp/issues/229), Keroppi): it could be two pictures side by side, for the same reason, only changed after a replay or Photo Mode, and showed the rear-view mirror when it came from a race. Now the pages before and after a race count as well, and a new one is taken every five minutes at most.
+- **Cockpits of standard cars** (KDBNR78): the driver's hands are on the steering wheel now, and the view starts from the seat of the cabin that is shown. Both were up to 20 cm off. 42 cars, the Skyline GT-R R34s among them, have whole door mirrors: only the glass was there, floating beside the car.
+- **The game's own frame generation** (used where neither DLSS nor FSR can make pictures in between, or when you choose it): a car crossing the picture is whole. It had its front twice and its wheels in pieces.
+- **A black picture with *Brightness*, *Sharpness* or another look** (mrprzyjemny-creator, [#231](https://github.com/MormonFTP-hub/gt5-recomp/issues/231)): with DirectX 12 and frame generation off, this step worked from a copy of the finished picture, and on some PCs that copy seems to come out empty. The game now draws straight into a picture this step can read, without the copy.
+- **Far wires and fences** (JohnnyGusta): power lines, lantern cables and fence wires broke into dashes and then vanished with distance, at 4K less than below. The game draws the sky after the track, and it painted over their soft edges. They stay whole now, and so do the edges of trees.
+- **The F1 menu pauses the game only while you drive** (JohnnyGusta): on the page before a race it started the race by accident, and it ended intros and brought up the replay's own display.
+- **Radar, pedals, sector times and cards wait for the start** (LeshaSche): they stood still on the screen while the cameras went round the track before a race.
+- **F1 menu** (JohnnyGusta):
+  - Right makes *Resolution* and *Frame rate* higher, in the launcher too.
+  - The screen's own resolution stays when you choose it. With the automatic resolution at 960x540 it could fall back to that after a second.
+  - *Upscaling* back to *Off* brings your own *Anti-aliasing* back instead of SMAA.
+  - *Field of view* and *Chase camera distance* show while the race is paused.
+  - *Record video* leaves out the time the menu is open.
+  - *Opening movie*, *Units* and *Language* are at the end of the *Game* page.
+- **The song keys** (TacticalTurtleneck) say that they are for music from a folder when the game's own music plays.
+
 ## 25 Dec 2026
 
 🏷️ Released as **v1.3.0**

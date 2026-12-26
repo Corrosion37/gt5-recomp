@@ -194,3 +194,4 @@ Recording saved	Aufnahme gespeichert
 Recording failed	Aufnahme fehlgeschlagen
 This save needs a game update.	Dieser Spielstand braucht ein Update des Spiels.
 Photo not saved	Foto nicht gespeichert
+Next song: only with music from a folder	Nächstes Lied: nur bei Musik aus einem Ordner

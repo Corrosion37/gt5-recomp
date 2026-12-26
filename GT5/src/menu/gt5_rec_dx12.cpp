@@ -111,6 +111,7 @@ struct Rec {
     bool pool_bgra = false;
     double tick_qpc = 1.0;                               // one tick of the frame rate, in the clock's counts
     unsigned long long start_qpc = 0;
+    unsigned long long hold_qpc = 0, hold_ms = 0;        // hold(): since when it stands still, 0 = it runs
     unsigned last_tick = 0;                              // the last tick a picture was taken in (window's thread)
     unsigned pending_tick = 0;
     unsigned long long free_check = 0;                   // the disk's free space, asked at most once a second
@@ -128,9 +129,11 @@ struct Rec {
 Sound g_sound;
 std::atomic<unsigned long long> g_sound_t0{0};           // the recording's start, in the clock's counts
 double g_sound_hz = 1.0;
+std::atomic<bool> g_sound_held{false};                   // hold()
 
 void sound_tap(const float* stereo, unsigned frames, double heard_in_s)
 {
+    if (g_sound_held.load()) return;
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
     g_sound.push(stereo, frames, (double)((long long)now.QuadPart - (long long)g_sound_t0.load()) / g_sound_hz + heard_in_s);
@@ -977,6 +980,8 @@ bool start(const wchar_t* root, unsigned fps)
     r.start_qpc = (unsigned long long)now.QuadPart;   // the first picture is due at once (tick 1)
     g_sound_hz = (double)freq.QuadPart;
     g_sound_t0.store(r.start_qpc);
+    r.hold_qpc = 0;
+    g_sound_held.store(false);
     const char* const quiet = getenv("GT5_REC_SOUND");
     job.sound = !(quiet && *quiet == '0') && g_sound.open();
     if (job.sound) cellAudio_set_tap(sound_tap);
@@ -1000,7 +1005,7 @@ void stop()
 {
     if (!r.running.load()) return;
     r.running.store(false);
-    r.stop_ms = GetTickCount64();
+    r.stop_ms = r.hold_qpc ? r.hold_ms : GetTickCount64();
     cellAudio_set_tap(nullptr);
     g_sound.close();
     // The thread finishes what it has (the queued pictures, then the video's end) on its own; the game goes on.
@@ -1036,9 +1041,28 @@ void shutdown()
     r.folder.clear();
 }
 
+void hold(bool on)
+{
+    if (!r.running.load() || on == (r.hold_qpc != 0)) return;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    const unsigned long long ms = GetTickCount64();
+    if (on) {
+        g_sound_held.store(true);
+        r.hold_qpc = (unsigned long long)now.QuadPart;
+        r.hold_ms = ms;
+    } else {
+        r.start_qpc += (unsigned long long)now.QuadPart - r.hold_qpc;     // the clock goes on where it stood
+        r.start_ms += ms - r.hold_ms;
+        g_sound_t0.store(r.start_qpc);
+        r.hold_qpc = 0;
+        g_sound_held.store(false);
+    }
+}
+
 unsigned due()
 {
-    if (!r.running.load()) return 0;
+    if (!r.running.load() || r.hold_qpc) return 0;
     // the frame rate's tick, by the clock's count from the start: one picture a tick at most
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
@@ -1160,7 +1184,7 @@ Stats stats()
     st.frames = r.written.load();
     st.dropped = r.dropped.load();
     st.failed = r.failed.load();
-    st.seconds = r.start_ms ? (double)(GetTickCount64() - r.start_ms) / 1000.0 : 0.0;
+    st.seconds = r.start_ms ? (double)((r.hold_qpc ? r.hold_ms : GetTickCount64()) - r.start_ms) / 1000.0 : 0.0;
     st.width = r.width;
     st.height = r.height;
     st.video = r.video.load();

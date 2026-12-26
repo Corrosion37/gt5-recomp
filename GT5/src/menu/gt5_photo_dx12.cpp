@@ -175,7 +175,10 @@ bool targets_for(const D3D12_RESOURCE_DESC& bb)
     D3D12_RESOURCE_DESC rd = {};
     rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
     rd.Width = bb.Width; rd.Height = bb.Height; rd.DepthOrArraySize = 1; rd.MipLevels = 1;
-    rd.Format = tl; rd.SampleDesc.Count = 1;
+    // Of the picture's own format where that can be, and a target like every other picture here: a typeless copy that is no target
+    // comes out empty on some PCs (#231, gt5_look_dx12.h).
+    rd.Format = bb.Format == plain ? plain : tl; rd.SampleDesc.Count = 1;
+    rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
     if (FAILED(s.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
                                               nullptr, IID_PPV_ARGS(&s.copy)))) {
         s.copy = nullptr;
@@ -184,7 +187,6 @@ bool targets_for(const D3D12_RESOURCE_DESC& bb)
     }
     s.copy->SetName(L"gt5-photo-copy");
     rd.Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
-    rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
     D3D12_CLEAR_VALUE cv = {};
     cv.Format = rd.Format;
     if (FAILED(s.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_RENDER_TARGET, &cv,

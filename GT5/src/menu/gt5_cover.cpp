@@ -1,9 +1,11 @@
 // gt5_cover.cpp - [cover] the picture on the launcher's first page (gt5_cover.h).
 //
-// After some seconds of a replay (the demo before the title is one) or of Photo Mode the renderer is asked for a picture; a race the
-// player drives gives one only where there is none yet. It comes on one of the renderer's threads, which only copies it; making it
-// smaller, looking at it and writing it happen on a thread of the lowest priority. A picture that is dark or nearly all one colour
-// (a tunnel, a fade) isn't kept and the last one stays: another try half a minute later, six at most.
+// After some seconds of a replay (the demo before the title is one), of the pages before and after a race or of Photo Mode the renderer
+// is asked for a picture. Never in a race the player drives: the mirror is in the 3D picture, and it stayed for all who watch no replays
+// (#229). Which of the two it is the renderer tells: the game puts a picture on those pages together in several steps
+// (libs/video/rsx_picture_steps.h), a driven race's in one. It comes on one of the renderer's threads, which only copies it; making it smaller, looking at it and writing it happen on a
+// thread of the lowest priority. A picture that is dark or nearly all one colour (a tunnel, a fade) isn't kept and the last one stays:
+// another try half a minute later. After one that is kept the next comes five minutes later at the earliest; twelve tries a session.
 #include "gt5_cover.h"
 
 #if defined(_WIN32)
@@ -27,7 +29,7 @@
 
 #include "rsx_cover.h"
 
-extern "C" int cellPad_race_pause_state(void);   // cellPad.c: 1 paused, 0 running, -1 not known, or nobody drives
+extern "C" int cellPad_race_pause_state(void);   // cellPad.c: below 0 not known, or nobody drives
 extern "C" int rsx_replay_on(void);              // rsx_frame_rate.c: 1 a replay, 0 not, -1 can't tell
 extern "C" long long gt5_race_view_age_ms(void);    // gt5_freecam.cpp: since a race's camera drew, below 0 = never
 extern "C" double ps3_display_picture_shape(unsigned frame_w, unsigned frame_h);   // display_aspect.c
@@ -39,7 +41,7 @@ extern "C" double ps3_display_picture_shape(unsigned frame_w, unsigned frame_h);
 namespace gt5m {
 namespace {
 
-constexpr ULONGLONG kReplay = 8000, kPhoto = 4000, kRace = 20000, kAgain = 30000;
+constexpr ULONGLONG kReplay = 5000, kPhoto = 4000, kAgain = 30000, kNext = 300000;
 constexpr unsigned kWide = 1600;
 enum { WAITS, WRITES, KEPT };
 std::atomic<int> s_state{WAITS};
@@ -179,13 +181,24 @@ void cover_frame(bool free, bool photo)
 {
     static ULONGLONG since, last, after;
     static int asked;
-    if (s_state.load(std::memory_order_relaxed) != WAITS || asked >= 6) return;
-    static const bool none_yet = GetFileAttributesW(L"scratch\\launcher.jpg") == INVALID_FILE_ATTRIBUTES;
     // the demo is a race nobody drives: a race's camera draws, and there is no driver to ask whether it is paused
     const int pause = cellPad_race_pause_state();
     const long long view = gt5_race_view_age_ms();
-    const bool shown = rsx_replay_on() == 1 || (pause < 0 && view >= 0 && view < 300);
-    const ULONGLONG want = photo ? kPhoto : !free ? 0 : shown ? kReplay : none_yet && pause == 0 ? kRace : 0;
+    const long long steps = g_rsx_steps_ms;
+    const bool around = steps && (long long)cellPad_now_ms() - steps < 300;      // a replay, or the page before or after a race
+    const bool any = photo || rsx_replay_on() == 1 || (pause < 0 && view >= 0 && view < 300);
+    const ULONGLONG want = photo ? kPhoto : free && (any || around) ? kReplay : 0;
+    const long only_steps = !(want && any);         // what was asked for in a replay isn't taken in the race after it
+    if (g_rsx_cover_steps != only_steps) InterlockedExchange(&g_rsx_cover_steps, only_steps);
+    if (!want) InterlockedCompareExchange(&g_rsx_cover, 0, 1);
+
+    const int state = s_state.load(std::memory_order_relaxed);
+    if (state == WRITES || asked >= 12) return;
+    if (state == KEPT) {
+        if (GetTickCount64() - last < kNext) return;
+        s_state.store(WAITS);
+        since = 0;
+    }
     if (!want) { since = 0; return; }
     if (want != after) { after = want; since = 0; }
     const ULONGLONG now = GetTickCount64();

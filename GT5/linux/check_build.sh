@@ -108,7 +108,7 @@ T="$OUT/tests"; mkdir -p "$T"
 unit() {   # unit <name> <flags and sources...>: built and run, two minutes at most
     local name="$1"; shift
     ( cd "$RC" && "$CC" -O2 -w -D_GNU_SOURCE "$@" -o "$T/$name" -lpthread -ldl -lm ) >> "$LOG" 2>&1 ||
-        { grep -E "error|undefined" "$LOG" | tail -n 20; fail "test $name doesn't compile (see $LOG)"; }
+        { grep -E "error|undefined|multiple definition" "$LOG" | tail -n 20; fail "test $name doesn't compile (see $LOG)"; }
     timeout 120 "$T/$name" > "$T/$name.txt" 2>&1
     local rc=$?
     tail -n 2 "$T/$name.txt" | sed "s/^/  $name: /"
@@ -195,7 +195,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
         ( cd "$RC" && "$CC" -O2 -w -D_GNU_SOURCE -DPS3RECOMP_HAVE_SPIRV_TRANSLATION=1 -DPS3RECOMP_HAS_VULKAN=1 "${DE[@]}" \
               libs/video/rsx_vulkan_backend.c libs/video/tests/vk_test_host.c libs/video/tests/test_vk_engine_pixels.c "$SP" \
               -Wl,--start-group $GL -Wl,--end-group $(pkg-config --cflags --libs sdl2) -o "$T/vk_pixels" -lstdc++ -lpthread -ldl -lm \
-        ) >> "$LOG" 2>&1 || { grep -E "error|undefined" "$LOG" | tail -n 20; fail "test vk_pixels doesn't compile (see $LOG)"; }
+        ) >> "$LOG" 2>&1 || { grep -E "error|undefined|multiple definition" "$LOG" | tail -n 20; fail "test vk_pixels doesn't compile (see $LOG)"; }
         px() {   # px <name> <VK_REC> <LD_VX_PACK> <seed> <frames> <draws> [more VAR=value ...]
             local f="$T/vkpx_$1.txt" r="$2" v="$3" a=("$4" "$5" "$6"); shift 6
             env PS3RECOMP_VK_GUEST_PROGRAMS=1 VK_DRAW_BATCH=1 PS3RECOMP_VK_ASYNC_SHADERS=0 PS3RECOMP_VK_NO_READBACK=1 \
@@ -237,7 +237,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
         ( cd "$RC" && "$CC" -O2 -w -D_GNU_SOURCE -DPS3RECOMP_HAVE_SPIRV_TRANSLATION=1 -DPS3RECOMP_HAS_VULKAN=1 "${DE[@]}" \
               libs/video/rsx_vulkan_backend.c libs/video/tests/vk_test_host.c libs/video/tests/test_vk_waits.c "$SP" \
               -Wl,--start-group $GL -Wl,--end-group $(pkg-config --cflags --libs sdl2) -o "$T/vk_waits" -lstdc++ -lpthread -ldl -lm \
-        ) >> "$LOG" 2>&1 || { grep -E "error|undefined" "$LOG" | tail -n 20; fail "test vk_waits doesn't compile (see $LOG)"; }
+        ) >> "$LOG" 2>&1 || { grep -E "error|undefined|multiple definition" "$LOG" | tail -n 20; fail "test vk_waits doesn't compile (see $LOG)"; }
         # (at the game's size and at twice it, where a picture is made small on the card before it goes out)
         for x in 1 2; do
             env PS3RECOMP_VK_GUEST_PROGRAMS=1 VK_DRAW_BATCH=1 PS3RECOMP_VK_ASYNC_SHADERS=0 VK_REC=0 LD_RES_SCALE=$x timeout 300 "$T/vk_waits" read \
@@ -259,7 +259,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
                   "$GT5"/src/menu/{gt5_menu,gt5_menu_ui,gt5_menu_vk,gt5_menu_sdl,gt5_menu_rows,gt5_drift_ui,gt5_shot_file,gt5_cover,gt5_shot_vk,gt5_look,gt5_look_files,gt5_look_vk}.cpp "$GT5/src/gt5_hud_layout.cpp" \
                   "$IG"/{imgui,imgui_draw,imgui_tables,imgui_widgets}.cpp "$IG/backends/imgui_impl_vulkan.cpp" \
                   "$T/mn_b.o" "$T/mn_s.o" "$T/mn_w.o" "$T/mn_a.o" $(pkg-config --libs sdl2) -o "$T/menu_sdl" -lpthread -ldl -lm \
-            ) >> "$LOG" 2>&1 || { grep -E "error|undefined" "$LOG" | tail -n 20; fail "test menu_sdl doesn't compile (see $LOG)"; }
+            ) >> "$LOG" 2>&1 || { grep -E "error|undefined|multiple definition" "$LOG" | tail -n 20; fail "test menu_sdl doesn't compile (see $LOG)"; }
             ( cd "$T" && timeout 300 ./menu_sdl > menu_sdl.txt 2> menu_sdl.err ) || { cat "$T/menu_sdl.txt"; tail -n 20 "$T/menu_sdl.err"; fail "test menu_sdl"; }
             echo "  menu_sdl: $(grep -c PASS "$T/menu_sdl.txt") checks passed; $(grep -m 1 -o 'font: .*' "$T/menu_sdl.err")"
         fi
@@ -271,7 +271,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
               "$CC" -O2 -w -D_GNU_SOURCE -DVK_TEST_SMAA=1 -DPS3RECOMP_HAVE_SPIRV_TRANSLATION=1 -DPS3RECOMP_HAS_VULKAN=1 "${DE[@]}" \
                   libs/video/rsx_vulkan_backend.c libs/video/tests/vk_test_host.c libs/video/tests/test_vk_smaa.c "$T/smaa_vk.o" "$SP" \
                   -Wl,--start-group $GL -Wl,--end-group $(pkg-config --cflags --libs sdl2) -o "$T/vk_smaa" -lstdc++ -lpthread -ldl -lm \
-            ) >> "$LOG" 2>&1 || { grep -E "error|undefined" "$LOG" | tail -n 20; fail "test vk_smaa doesn't compile (see $LOG)"; }
+            ) >> "$LOG" 2>&1 || { grep -E "error|undefined|multiple definition" "$LOG" | tail -n 20; fail "test vk_smaa doesn't compile (see $LOG)"; }
             env PS3RECOMP_VK_GUEST_PROGRAMS=1 VK_DRAW_BATCH=1 PS3RECOMP_VK_ASYNC_SHADERS=0 timeout 300 "$T/vk_smaa" \
                 > "$T/vk_smaa.txt" 2> "$T/vk_smaa.err" || { cat "$T/vk_smaa.txt"; tail -n 20 "$T/vk_smaa.err"; fail "test vk_smaa"; }
             grep -c PASS "$T/vk_smaa.txt" | sed 's/$/ checks passed/; s/^/  vk_smaa: /'
@@ -282,7 +282,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
         ( cd "$RC" && "$CC" -O2 -w -D_GNU_SOURCE -DPS3RECOMP_HAVE_SPIRV_TRANSLATION=1 -DPS3RECOMP_HAS_VULKAN=1 "${SE[@]}" \
               libs/video/rsx_vulkan_backend.c libs/video/tests/vk_test_host.c libs/video/tests/test_vk_smoke_scale.c "$SP" \
               -Wl,--start-group $GL -Wl,--end-group $(pkg-config --cflags --libs sdl2) -o "$T/vk_smoke" -lstdc++ -lpthread -ldl -lm \
-        ) >> "$LOG" 2>&1 || { grep -E "error|undefined" "$LOG" | tail -n 20; fail "test vk_smoke doesn't compile (see $LOG)"; }
+        ) >> "$LOG" 2>&1 || { grep -E "error|undefined|multiple definition" "$LOG" | tail -n 20; fail "test vk_smoke doesn't compile (see $LOG)"; }
         env VK_DRAW_BATCH=1 PS3RECOMP_VK_ASYNC_SHADERS=0 timeout 300 "$T/vk_smoke" 1 > "$T/vk_smoke.txt" 2> "$T/vk_smoke.err" ||
             { grep -v PASS "$T/vk_smoke.txt"; tail -n 20 "$T/vk_smoke.err"; fail "test vk_smoke"; }
         grep "blocks of" "$T/vk_smoke.txt" | sed 's/^.PASS./  vk_smoke:/'
@@ -291,7 +291,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
         ( cd "$RC" && "$CC" -O2 -w -D_GNU_SOURCE -DPS3RECOMP_HAVE_SPIRV_TRANSLATION=1 -DPS3RECOMP_HAS_VULKAN=1 "${SE[@]}" \
               libs/video/rsx_vulkan_backend.c libs/video/tests/vk_test_host.c libs/video/tests/test_vk_refl_cube.c "$SP" \
               -Wl,--start-group $GL -Wl,--end-group $(pkg-config --cflags --libs sdl2) -o "$T/vk_refl" -lstdc++ -lpthread -ldl -lm \
-        ) >> "$LOG" 2>&1 || { grep -E "error|undefined" "$LOG" | tail -n 20; fail "test vk_refl doesn't compile (see $LOG)"; }
+        ) >> "$LOG" 2>&1 || { grep -E "error|undefined|multiple definition" "$LOG" | tail -n 20; fail "test vk_refl doesn't compile (see $LOG)"; }
         mkdir -p "$T/refl"
         ( cd "$T/refl" && env VK_DRAW_BATCH=1 PS3RECOMP_VK_ASYNC_SHADERS=0 timeout 300 "$T/vk_refl" > "$T/vk_refl.txt" 2> "$T/vk_refl.err" ) ||
             { grep -v PASS "$T/vk_refl.txt"; tail -n 20 "$T/vk_refl.err"; fail "test vk_refl"; }
@@ -301,7 +301,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
         ( cd "$RC" && "$CC" -O2 -w -D_GNU_SOURCE -DPS3RECOMP_HAVE_SPIRV_TRANSLATION=1 -DPS3RECOMP_HAS_VULKAN=1 "${SE[@]}" \
               libs/video/rsx_vulkan_backend.c libs/video/tests/vk_test_host.c libs/video/tests/test_vk_materials.c "$SP" \
               -Wl,--start-group $GL -Wl,--end-group $(pkg-config --cflags --libs sdl2) -o "$T/vk_mat" -lstdc++ -lpthread -ldl -lm \
-        ) >> "$LOG" 2>&1 || { grep -E "error|undefined" "$LOG" | tail -n 20; fail "test vk_materials doesn't compile (see $LOG)"; }
+        ) >> "$LOG" 2>&1 || { grep -E "error|undefined|multiple definition" "$LOG" | tail -n 20; fail "test vk_materials doesn't compile (see $LOG)"; }
         for m in 1 0; do
             rm -rf "$T/mat"; mkdir -p "$T/mat/cache"
             ( cd "$T/mat" && env VK_DRAW_BATCH=1 PS3RECOMP_SPIRV_CACHE="$T/mat/cache" timeout 300 "$T/vk_mat" $m > "$T/vk_mat.txt" 2> "$T/vk_mat.err" ) ||
@@ -352,9 +352,18 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
     # What is on Automatic, decided while a track loads: made-up computers, a laptop's battery, the next session
     "$CC" -O2 -w -I "$GT5/linux" -c "$GT5/linux/test_function_table.c" -o "$T/function_table.o" || fail "test_function_table.c doesn't compile"
     unit auto -std=c++17 -O2 -I libs/video -I runtime/ppu -I include "$GT5/linux/test_auto.cpp" "$GT5/src/gt5_find.cpp" -x none "$T/function_table.o" -lstdc++ -lm
+    # Does the player drive: the menu's pause and the port's own displays in a race go by it
+    unit driven -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_driven.cpp" -lstdc++
+    # The camera's changes shown while the race is paused, with made-up cameras
+    unit paused_view -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_paused_view.cpp" -lstdc++ -lm
     # The layers of the sun's shadow map on a fixed grid, with made-up cameras
     unit shadowgrid -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_shadowgrid.cpp" -lstdc++ -lm
     unit steadyview -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_steadyview.cpp" -lstdc++ -lm
+    unit stdmirrors -std=c++17 -O2 -I runtime/ppu -I include "$GT5/linux/test_stdmirrors.cpp" -lstdc++ -lm   # the door mirrors of standard cars with a borrowed cockpit
+    # The menus out to the edges of a wide picture, with made-up pages
+    unit menufill -std=c++20 -O2 -pthread -I runtime/ppu -I include -I "$GT5/src" "$GT5/linux/test_menufill.cpp" "$GT5/src/gt5_menufill.cpp" "$GT5/src/gt5_find.cpp" -lstdc++ -lm
+    # A picture the game puts on the screen in several draws: which one is the last
+    unit picture_steps -std=gnu17 -I include -I libs/video libs/video/tests/test_picture_steps.c libs/video/rsx_dispatch.c -lm
     # Steam Deck: the graphics clock while the game runs, against a stand-in for SteamOS' command
     bash "$GT5/linux/test_deck_gpu.sh" > "$T/deck_gpu.txt" 2>&1 || { cat "$T/deck_gpu.txt"; fail "test deck_gpu"; }
     tail -n 1 "$T/deck_gpu.txt" | sed 's/^/  deck_gpu: /'

@@ -1,14 +1,34 @@
 // test_cover.cpp - the picture on the launcher's first page (src/menu/gt5_cover.cpp) without the game: what is made of a renderer's
-// rows, and that a dark or an empty picture isn't kept. Windows. Writes scratch\launcher.jpg under the current folder.
+// rows, that a dark or an empty picture isn't kept, and when one is asked for. Windows. Writes scratch\launcher.jpg under the current
+// folder.
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
+static ULONGLONG s_clock = 1000000;
+static ULONGLONG test_clock() { return s_clock; }
+#define GetTickCount64 test_clock
 #include "../src/menu/gt5_cover.cpp"
 
-volatile long g_rsx_cover;
+volatile long g_rsx_cover, g_rsx_cover_steps;
+volatile long long g_rsx_steps_ms;
+extern "C" unsigned long long cellPad_now_ms(void) { return s_clock; }
 void (*g_rsx_cover_take)(const unsigned char*, unsigned, unsigned, unsigned, unsigned, unsigned);
 static double s_shape;
 extern "C" double ps3_display_picture_shape(unsigned, unsigned) { return s_shape; }
-extern "C" int cellPad_race_pause_state(void) { return 0; }
-extern "C" long long gt5_race_view_age_ms(void) { return -1; }
-extern "C" int rsx_replay_on(void) { return 0; }
+static int s_pause, s_replay;
+static long long s_view = -1;
+extern "C" int cellPad_race_pause_state(void) { return s_pause; }
+extern "C" long long gt5_race_view_age_ms(void) { return s_view; }
+extern "C" int rsx_replay_on(void) { return s_replay; }
+// Is a picture asked for within so many seconds of this? around: the game puts its picture together in steps (a page around a race)
+static bool asked(double seconds, bool free, bool photo, bool around)
+{
+    g_rsx_cover = 0;
+    for (double t = 0; t < seconds && !g_rsx_cover; t += 0.1) { s_clock += 100; if (around) g_rsx_steps_ms = (long long)s_clock; gt5m::cover_frame(free, photo); }
+    return g_rsx_cover == 1;
+}
 
 static int s_bad;
 static void check(const char* what, bool ok) { printf("  %s %s\n", ok ? "ok" : "WRONG", what); s_bad += !ok; }
@@ -59,8 +79,37 @@ int main()
     }
     check("rows with room between them", run(1366, 768, 5632, 1366.0f / 768, 100) == gt5m::KEPT);
     gt5m::s_state = gt5m::WAITS;
-    gt5m::cover_frame(true, false);
-    check("not in a race's first moment", g_rsx_cover == 0);
+    s_pause = 0; s_view = 5;
+    check("never in a race the player drives", !asked(120, true, false, false));
+    s_pause = -1; s_view = -1;
+    check("not in the menus", !asked(120, true, false, false));
+    s_pause = 1; s_view = 5;                 // what the game says on the pages around a race
+    check("not in the first seconds of the page before a race", !asked(4, true, false, true));
+    check("then yes, a picture in steps only", asked(2, true, false, true) && g_rsx_cover_steps == 1);
+    const unsigned at[4] = { 96, 54, 1728, 972 };
+    check("so not the race's first picture", !rsx_cover_fits(at, 0, 1920, 1080) && rsx_cover_fits(at, 1, 1920, 1080));
+    check("half a minute until the next try", !asked(25, true, false, true) && asked(10, true, false, true));
+    gt5m::s_state = gt5m::KEPT;
+    check("one is kept: no other for five minutes", !asked(260, true, false, true));
+    check("then a new one", asked(60, true, false, true));
+    check("not under the menu", !asked(60, false, false, true));
+    s_replay = 1;
+    check("a replay, any picture", asked(60, true, false, false) && g_rsx_cover_steps == 0);
+    s_replay = 0; s_pause = 0; s_view = 5;
+    s_clock += 100; gt5m::cover_frame(true, false);
+    check("not taken any more when the replay is over", g_rsx_cover == 0 && g_rsx_cover_steps == 1);
+    g_rsx_cover = 2; s_clock += 100; gt5m::cover_frame(true, false);
+    check("a copy under way is left alone", g_rsx_cover == 2);
+    s_pause = -1; s_view = 5;
+    check("the demo", asked(60, true, false, false));
+    s_view = -1;
+    check("Photo Mode, under its panel too", asked(60, false, true, false));
+    for (int i = 0; i < 12; i++) asked(60, true, false, true);
+    check("twelve tries, no more", !asked(600, true, false, true));
+    g_rsx_cover_steps = 0;
+    const unsigned hd[4] = { 64, 36, 1152, 648 }, all[4] = { 0, 0, 1920, 1080 }, box[4] = { 672, 54, 1152, 972 }, mid[4] = { 480, 270, 960, 540 };
+    check("the whole frame", rsx_cover_fits(at, 0, 1920, 1080) && rsx_cover_fits(hd, 0, 1280, 720) && rsx_cover_fits(all, 0, 1920, 1080));
+    check("not a picture in its box", !rsx_cover_fits(box, 0, 1920, 1080) && !rsx_cover_fits(mid, 1, 1920, 1080));
     printf(s_bad ? "FAILED\n" : "all ok\n");
     return s_bad;
 }

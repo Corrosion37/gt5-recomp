@@ -84,7 +84,7 @@ namespace Gt5Launcher
             var set = (PageSettings)s.PageOf("settings");
             s.Go("settings");
             foreach (string p in new[] { "graphics", "controls", "game", "all" }) { set.Open(p); Shot(s, "settings_" + p); }
-            string mus = s.A.S.Get("GT5_MUSIC"); s.A.S.Set("GT5_MUSIC", "1"); set.Open("game"); s.MouseTakesOver(); for (int i = 0; i < 5; i++) s.Do(NavKey.Down); s.Do(NavKey.Left); Shot(s, "settings_music"); s.A.S.Set("GT5_MUSIC", mus); s.MouseTakesOver();
+            string mus = s.A.S.Get("GT5_MUSIC"); s.A.S.Set("GT5_MUSIC", "1"); set.Open("game"); s.MouseTakesOver(); for (int i = 0; i < 3; i++) s.Do(NavKey.Down); s.Do(NavKey.Left); Shot(s, "settings_music"); s.A.S.Set("GT5_MUSIC", mus); s.MouseTakesOver();
             set.Open("graphics");
             var d = Find<Drop>(set, 0); if (d != null) { d.Open(); Shot(s, "settings_list"); s.CloseAll(); }
             set.Open("graphics"); s.Do(NavKey.Down); s.Do(NavKey.Down); s.Do(NavKey.Down); s.Do(NavKey.Right); Shot(s, "settings_keys"); s.Do(NavKey.Undo); s.MouseTakesOver();

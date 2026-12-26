@@ -8,8 +8,8 @@
  *   r96 / r85  the place's bytes in local store, in two transfers of r84 and r87 bytes, to r94 and r94 + r84: a jump to itself,
  *              which holds the graphics side up until the job has written the draw there, and room for it. The sizes are the part's own words
  *              (+16, +20), and w01695680 writes the first as 0 (0x1A970): it is one transfer, the second
- *   r82        the job's block in local store, r74 bytes for r72: the list of the pieces of the job's input, its program, its header,
- *              the attributes with the place's address, the blend
+ *   r82        the job's block in local store, r74 bytes for r72: the list of the pieces of the job's input (0x40 to 0x340 bytes seen), its
+ *              program, its header, the attributes with the place's address, the blend (these 0xB0 to 0xF0 bytes together)
  *   r99        the transfers' tag
  * then sends all three and calls 0x4030(r3 the car jobs' list, r4 an entry of 8 bytes, r5 its slot, r6 the array). The slot was taken for this
  * part when its place was (w01695680, 0x19900; that program fills those it took and didn't need itself, 0x19B38): the job manager goes through a
@@ -84,7 +84,9 @@ static __attribute__((noinline)) void c3_try(spu_context* ctx, c3_early* early)
     const int known = t_c3.in == ctx && t_c3.place == at;
     t_c3.in = NULL;
     t_c3.drawn = NULL;
-    if (first || rest > 0x1000u || at != at2 || size < 0x100u || size > 0x200u || item > SPU_LS_SIZE - 0x70u) return;
+    /* How long a list may be is ck_early's to say. Until 25 Dec 2026 0x200 bytes were the most here: whatever had more than some 38 pieces, the largest parts of
+     * the nearest cars, went to its job in every picture, though it was kept and stood still (64 a picture in a race's first corner), and the scene never kept what it belongs to. */
+    if (first || rest > 0x1000u || at != at2 || size < 0x80u || size > 0x500u || item > SPU_LS_SIZE - 0x70u) return;
     if (known && tag < 32u) { const int b = t_c3.buf[0] == at || !t_c3.buf[0] ? 0 : 1; t_c3.buf[b] = at; t_c3.tag[b] = tag; }
     if (!early(ctx->ls, block, ctx->gpr[72]._u32[0], at, ctx->gpr[94]._u32[0], rest, known ? t_c3.head : 0u, t_c3.item, t_c3.frame)) return;
     t_c3.drawn = ctx; t_c3.slot = c3_be(ctx->ls, item + 28u);

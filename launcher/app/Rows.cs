@@ -92,7 +92,7 @@ namespace Gt5Launcher
             if (m != "" && m != "dlss") return false;
             if (!A.Gpu.RtxFrameGen || A.Parts.For("LD_FG_METHOD", "dlss") != null) return false;
             if (!System.IO.File.Exists(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(A.P.Exe), "nvngx_dlssg.dll"))) return false;
-            return !A.Gpu.Named("RTX 50") || A.Gpu.Named("RTX 5000");                      // (an RTX 5000 is an older workstation card)
+            return !A.Gpu.FgAddOn && (!A.Gpu.Named("RTX 50") || A.Gpu.Named("RTX 5000"));                      // (an RTX 5000 is an older workstation card)
         }
 
         public List<SetRow> Of(string place)
@@ -251,7 +251,7 @@ namespace Gt5Launcher
             }
             if (r.Source == "monitors") { var all = Screens.All(); for (int i = 0; i < all.Count; i++) if (all[i].Main) return i; }      // one that isn't plugged in now
             if (r.Source == "controllers") return A.Devices.Wheel && !WheelOff ? 0 : -1;
-            if (r.Source == "rates") { int n; if (int.TryParse(v, out n) && n >= Here().Hz) return 0; }
+            if (r.Source == "rates") { int n; if (int.TryParse(v, out n) && n >= Here().Hz) return Picks(r).Count - 2; }      // the screen's stands before "No limit"
             return -1;
         }
         // The words at the right of a row when none of the list is chosen.
@@ -273,7 +273,7 @@ namespace Gt5Launcher
             var steps = new List<int> { 2880, 2160, 1440, 1080, 900, 720, 540, 480, 360, 240 };
             int own; if (!int.TryParse(ByItself(key), out own) || own * 100 >= lines * 99) own = lines;
             foreach (int n in new[] { lines, own }) if (!steps.Contains(n)) steps.Add(n);
-            steps.Sort(); steps.Reverse();
+            steps.Sort();                                                // right is more, here and in every row of sizes
             foreach (int n in steps)
             {
                 resLines.Add(n);
@@ -286,9 +286,10 @@ namespace Gt5Launcher
         List<Pick> Rates(string key)
         {
             int hz = Here().Hz;
-            var l = new List<Pick> { new Pick(string.Format(Word("{0} (screen)"), hz), new[] { key, "" }) { Is = new[] { new[] { key, "|display|0|auto|" + hz } } } };
-            foreach (int n in new[] { 240, 165, 144, 120, 90, 60, 30 })
+            var l = new List<Pick>();
+            foreach (int n in new[] { 30, 60, 90, 120, 144, 165, 240 })
                 if (n < hz - 1) l.Add(new Pick(n.ToString(CultureInfo.InvariantCulture), new[] { key, n.ToString(CultureInfo.InvariantCulture) }));
+            l.Add(new Pick(string.Format(Word("{0} (screen)"), hz), new[] { key, "" }) { Is = new[] { new[] { key, "|display|0|auto|" + hz } } });
             l.Add(new Pick(Word("No limit"), new[] { key, "max" }));
             return l;
         }
@@ -364,7 +365,7 @@ namespace Gt5Launcher
             if (r.Kind == "bool")
             {
                 var sw = new OnOff(IsOn(r), Word("On"), Word("Off"));
-                sw.S.Changed += delegate (bool on) { Put(r.Key, First(on ? r.On : r.Off)); A.Saved(r.Key); done(); };
+                sw.S.Changed += delegate (bool on) { Put(r.Key, r.Key == Scenery && on == ByShadows() ? "" : First(on ? r.On : r.Off)); A.Saved(r.Key); done(); };
                 if (r.Opens != null && IsOn(r)) return new WithBtn(sw, new Btn(T.Of(r.Opens), Look2.Plain, delegate { A.OpenPart(r.Id); }));
                 return sw;
             }
@@ -400,17 +401,27 @@ namespace Gt5Launcher
             d.Changed += delegate (int i) { choose(i, delegate (int was) { d.Chosen = was; }); };
             return d;
         }
+        // The scenery's shadows come with Ultra shadows when nobody chose (gt5_envshadow.cpp).
+        const string Scenery = "PS3_TRACK_SHADOWS";
+        bool ByShadows() { string v = S.Get("LD_SHADOWS"); return OneOf(Unset(v) ? ByItself("LD_SHADOWS") : v, "ultra|4"); }
         public bool IsOn(SetRow r)
         {
             string v = Now(r.Key).Trim();
+            if (r.Key == Scenery && Unset(v)) return ByShadows();
             if (OneOf(v, r.On)) return true;
             if (OneOf(v, r.Off)) return false;
             return v != "" && v != "0" && !v.Equals("off", StringComparison.OrdinalIgnoreCase) && !v.Equals("no", StringComparison.OrdinalIgnoreCase);
         }
 
-        // Upscaling and anti-aliasing are one switch of the game's: without upscaling the anti-aliasing of before it is back.
-        string plain = "";
-        void Plain() { string v = S.Get("LD_AA").Trim(); if (!v.StartsWith("dl", StringComparison.OrdinalIgnoreCase) && !v.StartsWith("fsr", StringComparison.OrdinalIgnoreCase) && !v.StartsWith("xess", StringComparison.OrdinalIgnoreCase)) plain = v; }
+        // Upscaling and anti-aliasing are one switch of the game's: an upscaler puts the player's anti-aliasing aside (LD_AA_PLAIN), Off
+        // brings it back.
+        static bool Upscaler(string v) { v = (v ?? "").Trim().ToLowerInvariant(); return v.StartsWith("dl") || v.StartsWith("fsr") || v.StartsWith("xess"); }
+        void Upscaling(string to)
+        {
+            string now = S.Get("LD_AA").Trim(), kept = S.Get("LD_AA_PLAIN").Trim();
+            if (Upscaler(to)) { if (!Upscaler(now)) S.Set("LD_AA_PLAIN", now); S.Set("LD_AA", to); }
+            else if (Upscaler(now)) { S.Set("LD_AA", Upscaler(kept) ? "" : kept); S.Set("LD_AA_PLAIN", ""); }
+        }
 
         // A value picked. One that needs NVIDIA's, AMD's or Intel's files gets them first (back: it didn't come to it).
         void Choose(SetRow r, Pick p, Action done, Action back)
@@ -419,9 +430,8 @@ namespace Gt5Launcher
             {
                 // The step the card has by itself: nothing set, so it goes on having it.
                 bool own = r.Source == "quality" && Picks(r)[Math.Min(OwnStep, r.Choices.Length - 1)].Name == p.Name;
-                if (r.Id == "upscaling") Plain();
-                foreach (var s in p.Sets) Put(s[0], own ? "" : s[1]);
-                if (r.Id == "upscaling" && S.Get(r.Key) == "") S.Set(r.Key, plain);
+                if (r.Id == "upscaling") Upscaling(p.Sets[0][1]);
+                else foreach (var s in p.Sets) Put(s[0], own ? "" : s[1]);
                 // An older launcher switched the grip off for good once ghosts were shared.
                 if (r.Id == "grip" && S.Get("GT5_GHOSTS") != "") S.Set("GT5_GHOSTS", "");
                 // The same for one part of it: what the card has there by itself isn't written.
@@ -430,6 +440,7 @@ namespace Gt5Launcher
                 A.Saved(first);
                 done();
             };
+            if (r.Key == "GT5_LAUNCHER_PICTURE" && p.Sets[0][1] == "own" && !PagePlay.TakeOwn(A)) { back(); return; }
             Addon need = null;
             foreach (var s in p.Sets) need = need ?? A.Parts.For(s[0], s[1]);
             if (need == null) write(); else A.Parts.Get(need, write, back);
@@ -453,9 +464,8 @@ namespace Gt5Launcher
             var keys = new List<string>();
             if (r.Key != "") keys.Add(r.Key);
             if (r.Kind == "choice") foreach (var p in Picks(r)) foreach (var s in p.Sets) if (!keys.Contains(s[0])) keys.Add(s[0]);
-            if (r.Id == "upscaling") Plain();
-            foreach (string k in keys) { A.Controls.Take(k, ""); S.Set(k, Settings.Default(k)); }
-            if (r.Id == "upscaling") S.Set(r.Key, plain);
+            if (r.Id == "upscaling") Upscaling("");
+            else foreach (string k in keys) { A.Controls.Take(k, ""); S.Set(k, Settings.Default(k)); }
             if (keys.Count > 0) A.Saved(keys[0]);
         }
     }

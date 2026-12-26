@@ -127,6 +127,7 @@ add_executable(gt5
     src/gt5_headtrack.cpp
     src/gt5_hud.cpp
     src/gt5_hud_layout.cpp
+    src/gt5_menufill.cpp
     src/gt5_spotter.cpp
     src/gt5_passcard.cpp
     src/gt5_units.cpp
@@ -196,6 +197,7 @@ add_executable(gt5
     src/gt5_stdcockpit.cpp
     src/gt5_headlamps.cpp
     src/gt5_chaseswing.cpp
+    src/gt5_vibration.cpp
     src/gt5_grip.cpp
     src/gt5_modfiles.cpp
     src/gt5_texcars.cpp

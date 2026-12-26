@@ -24,7 +24,9 @@ enum { OLD_SLOTS = 8, OLD_FRAMES = 6 };
 
 // The descriptor heap: two tables of two views each, {copy, colour table}. A new colour table goes into the table
 // not used by the last frame, so a list still on its way never has its view changed under it.
-enum { HEAP_VIEWS = 4 };
+// [own] Behind them a pair for each of the last OWN_VIEWS sizes of our own two pictures: a new size takes the next one, so none is
+// written that a list still on its way uses.
+enum { OWN_VIEWS = 8, HEAP_VIEWS = 4 + 2 * OWN_VIEWS };
 
 struct Look {
     ID3D12Device* dev = nullptr;
@@ -46,9 +48,20 @@ struct Look {
     bool failed = false;
     // [looks2]
     ID3D12Resource* lut = nullptr;            // the colour table on the card (R16G16B16A16_UNORM, n x n x n)
+    ID3D12Resource* lut_none = nullptr;       // one texel, in its place while there is none: never read
     unsigned lut_n = 0;                       // its size, 0 = none
     unsigned lut_gen = 0;                     // the lut_set() it holds
     uint32_t frame = 0;                       // frames drawn: the grain's seed
+    // [own]
+    bool ticked = false;                      // own_picture() has counted this frame for the old ones
+    ID3DBlob* own_ps = nullptr;
+    ID3D12DescriptorHeap* own_rtvs = nullptr; // 2 * OWN_VIEWS target views
+    UINT own_rtv_step = 0;
+    ID3D12PipelineState* own_pso = nullptr;
+    ID3D12Resource* own[2] = {};              // the frame, and the frame with the look
+    unsigned own_w = 0, own_h = 0, own_k = 0; // its size and its views' place
+    DXGI_FORMAT own_fmt = DXGI_FORMAT_UNKNOWN;
+    bool own_failed = false;
 };
 Look s;
 
@@ -119,6 +132,11 @@ const char k_ps[] =
     "    return float4(c, 1.0);\n"
     "}\n";
 
+// [own] The own picture into the window, pixel for pixel.
+const char k_own_ps[] =
+    "Texture2D<float4> Src : register(t0);\n"
+    "float4 main(float4 pos : SV_Position) : SV_Target { return float4(Src.Load(int3(pos.xy, 0)).rgb, 1.0); }\n";
+
 // What the shader gets: Params' twelve floats, then the frame and the table's size (record() fills those).
 struct Consts {
     Params p;
@@ -163,7 +181,7 @@ D3D12_CPU_DESCRIPTOR_HANDLE view_cpu(unsigned i)
     return h;
 }
 
-// The colour table's view in table pair t: the table, or an empty 3D view (the shader doesn't read it then).
+// The colour table's view in table pair t: the table, or the one texel in its place (the shader doesn't read it then).
 void lut_view(unsigned t)
 {
     D3D12_SHADER_RESOURCE_VIEW_DESC sd = {};
@@ -171,19 +189,15 @@ void lut_view(unsigned t)
     sd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE3D;
     sd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
     sd.Texture3D.MipLevels = 1;
-    s.dev->CreateShaderResourceView(s.lut, &sd, view_cpu(2 * t + 1));
+    s.dev->CreateShaderResourceView(s.lut ? s.lut : s.lut_none, &sd, view_cpu(2 * t + 1));
 }
 
-bool pso_for(DXGI_FORMAT fmt)
+ID3D12PipelineState* make_pso(ID3DBlob* ps, DXGI_FORMAT fmt)
 {
-    if (s.pso && s.pso_fmt == fmt) return true;
-    // A new target format in the same run does not happen today; if it ever does, the old pipeline may
-    // still be on a list in flight, so it is kept (one object, once) and not released here.
-    s.pso = nullptr;
     D3D12_GRAPHICS_PIPELINE_STATE_DESC pd = {};
     pd.pRootSignature = s.rs;
     pd.VS = { s.vs->GetBufferPointer(), s.vs->GetBufferSize() };
-    pd.PS = { s.ps->GetBufferPointer(), s.ps->GetBufferSize() };
+    pd.PS = { ps->GetBufferPointer(), ps->GetBufferSize() };
     pd.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
     pd.SampleMask = UINT_MAX;
     pd.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
@@ -193,9 +207,18 @@ bool pso_for(DXGI_FORMAT fmt)
     pd.NumRenderTargets = 1;
     pd.RTVFormats[0] = fmt;
     pd.SampleDesc.Count = 1;
-    if (FAILED(s.dev->CreateGraphicsPipelineState(&pd, IID_PPV_ARGS(&s.pso)))) { s.pso = nullptr; return false; }
-    s.pso_fmt = fmt;
-    return true;
+    ID3D12PipelineState* p = nullptr;
+    return SUCCEEDED(s.dev->CreateGraphicsPipelineState(&pd, IID_PPV_ARGS(&p))) ? p : nullptr;
+}
+
+bool pso_for(DXGI_FORMAT fmt)
+{
+    if (s.pso && s.pso_fmt == fmt) return true;
+    // A new target format in the same run does not happen today; if it ever does, the old pipeline may
+    // still be on a list in flight, so it is kept (one object, once) and not released here.
+    s.pso = make_pso(s.ps, fmt);
+    if (s.pso) s.pso_fmt = fmt;
+    return s.pso != nullptr;
 }
 
 void old_tick()
@@ -236,7 +259,10 @@ bool copy_for(const D3D12_RESOURCE_DESC& bb, DXGI_FORMAT view)
     D3D12_RESOURCE_DESC rd = {};
     rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
     rd.Width = bb.Width; rd.Height = bb.Height; rd.DepthOrArraySize = 1; rd.MipLevels = 1;
-    rd.Format = tl; rd.SampleDesc.Count = 1;
+    // Of the picture's own format where that can be, and a target like every other picture here: a typeless copy that is no target
+    // comes out empty on some PCs (#231).
+    rd.Format = bb.Format == view ? view : tl; rd.SampleDesc.Count = 1;
+    rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
     if (FAILED(s.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
                                               nullptr, IID_PPV_ARGS(&s.copy)))) {
         s.copy = nullptr;
@@ -341,6 +367,39 @@ void lut_update(ID3D12GraphicsCommandList* l)
     s.lut_gen = gen;
 }
 
+D3D12_GPU_DESCRIPTOR_HANDLE view_gpu(unsigned i)
+{
+    D3D12_GPU_DESCRIPTOR_HANDLE h = s.heap->GetGPUDescriptorHandleForHeapStart();
+    h.ptr += (UINT64)i * s.view_step;
+    return h;
+}
+
+// Everything for a triangle over the whole of rtv, w x h, which reads the picture in view `from`.
+void pass(ID3D12GraphicsCommandList* l, ID3D12PipelineState* pso, unsigned from, D3D12_CPU_DESCRIPTOR_HANDLE rtv, unsigned w, unsigned h)
+{
+    const D3D12_VIEWPORT vp = { 0.0f, 0.0f, (float)w, (float)h, 0.0f, 1.0f };
+    const D3D12_RECT sc = { 0, 0, (LONG)w, (LONG)h };
+    l->SetDescriptorHeaps(1, &s.heap);
+    l->SetGraphicsRootSignature(s.rs);
+    l->SetPipelineState(pso);
+    l->RSSetViewports(1, &vp);
+    l->RSSetScissorRects(1, &sc);
+    l->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
+    l->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    l->SetGraphicsRootDescriptorTable(0, view_gpu(from));
+    l->SetGraphicsRootDescriptorTable(2, view_gpu(2 * s.table + 1));
+}
+
+void look_constants(ID3D12GraphicsCommandList* l, const Params& p, unsigned h)
+{
+    Consts q = {};
+    q.p = p;
+    q.p.rows = p.rows > 0.0f ? (float)block_size(p, h) : 0.0f;   // the shader gets the block size
+    if (!s.lut_n) q.p.lut_mix = 0.0f;
+    q.frame = (float)(s.frame++ & 0xFFFFu);
+    q.lut_n = (float)s.lut_n;
+    l->SetGraphicsRoot32BitConstants(1, 16, &q, 0);
+}
 
 }  // namespace
 
@@ -353,14 +412,18 @@ bool init(ID3D12Device* dev)
     bool ok = SUCCEEDED(D3DCompile(k_vs, sizeof k_vs - 1, "gt5_look_vs", nullptr, nullptr, "main", "vs_5_0", 0, 0, &s.vs, &err)) &&
               SUCCEEDED(D3DCompile(k_ps, sizeof k_ps - 1, "gt5_look_ps", nullptr, nullptr, "main", "ps_5_0", 0, 0, &s.ps, &err));
     if (ok) {
-        D3D12_DESCRIPTOR_RANGE range = {};
-        range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-        range.NumDescriptors = 2;                  // t0 the copy, t1 the colour table
-        D3D12_ROOT_PARAMETER param[2] = {};
-        param[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-        param[0].DescriptorTable.NumDescriptorRanges = 1;
-        param[0].DescriptorTable.pDescriptorRanges = &range;
-        param[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+        D3D12_DESCRIPTOR_RANGE range[2] = {};      // t0 the picture, t1 the colour table
+        D3D12_ROOT_PARAMETER param[3] = {};
+        for (int i = 0; i < 2; i++) {
+            range[i].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+            range[i].NumDescriptors = 1;
+            range[i].BaseShaderRegister = (UINT)i;
+            D3D12_ROOT_PARAMETER& q = param[i ? 2 : 0];
+            q.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+            q.DescriptorTable.NumDescriptorRanges = 1;
+            q.DescriptorTable.pDescriptorRanges = &range[i];
+            q.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+        }
         param[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
         param[1].Constants.ShaderRegister = 0;
         param[1].Constants.Num32BitValues = 16;
@@ -372,7 +435,7 @@ bool init(ID3D12Device* dev)
         smp.ShaderRegister = 0;
         smp.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
         D3D12_ROOT_SIGNATURE_DESC rsd = {};
-        rsd.NumParameters = 2;
+        rsd.NumParameters = 3;
         rsd.pParameters = param;
         rsd.NumStaticSamplers = 1;
         rsd.pStaticSamplers = &smp;
@@ -388,7 +451,15 @@ bool init(ID3D12Device* dev)
     }
     if (ok) {
         s.view_step = s.dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-        lut_view(0);                               // no table yet: empty views
+        D3D12_HEAP_PROPERTIES hp = {};
+        hp.Type = D3D12_HEAP_TYPE_DEFAULT;
+        D3D12_RESOURCE_DESC rd = {};
+        rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE3D;
+        rd.Width = 1; rd.Height = 1; rd.DepthOrArraySize = 1; rd.MipLevels = 1;
+        rd.Format = DXGI_FORMAT_R16G16B16A16_UNORM; rd.SampleDesc.Count = 1;
+        if (FAILED(s.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+                                                  nullptr, IID_PPV_ARGS(&s.lut_none)))) s.lut_none = nullptr;   // (an empty view then)
+        lut_view(0);                               // no table yet
         lut_view(1);
     }
     if (!ok) {
@@ -410,6 +481,11 @@ void shutdown()
     if (s.pso) s.pso->Release();
     if (s.rs) s.rs->Release();
     if (s.heap) s.heap->Release();
+    for (ID3D12Resource* r : s.own) if (r) r->Release();
+    if (s.lut_none) s.lut_none->Release();
+    if (s.own_pso) s.own_pso->Release();
+    if (s.own_rtvs) s.own_rtvs->Release();
+    if (s.own_ps) s.own_ps->Release();
     if (s.vs) s.vs->Release();
     if (s.ps) s.ps->Release();
     s = Look();
@@ -419,7 +495,8 @@ bool record(ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_CPU
             DXGI_FORMAT view_format, const Params& p)
 {
     if (!s.dev || s.failed || !l || !back_buffer) return false;
-    old_tick();
+    if (!s.ticked) old_tick();
+    s.ticked = false;
     const D3D12_RESOURCE_DESC bb = back_buffer->GetDesc();
     if (!pso_for(view_format)) { fail("its pipeline could not be made"); return false; }
     if (!copy_for(bb, view_format)) return false;
@@ -432,26 +509,126 @@ bool record(ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_CPU
     trans(&b[0], back_buffer, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
     trans(&b[1], s.copy, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     l->ResourceBarrier(2, b);
-    const D3D12_VIEWPORT vp = { 0.0f, 0.0f, (float)bb.Width, (float)bb.Height, 0.0f, 1.0f };
-    const D3D12_RECT sc = { 0, 0, (LONG)bb.Width, (LONG)bb.Height };
-    l->SetDescriptorHeaps(1, &s.heap);
-    l->SetGraphicsRootSignature(s.rs);
-    l->SetPipelineState(s.pso);
-    l->RSSetViewports(1, &vp);
-    l->RSSetScissorRects(1, &sc);
-    l->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
-    l->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    D3D12_GPU_DESCRIPTOR_HANDLE table = s.heap->GetGPUDescriptorHandleForHeapStart();
-    table.ptr += (UINT64)(2 * s.table) * s.view_step;
-    l->SetGraphicsRootDescriptorTable(0, table);
-    Consts q = {};
-    q.p = p;
-    q.p.rows = p.rows > 0.0f ? (float)block_size(p, bb.Height) : 0.0f;   // the shader gets the block size
-    if (!s.lut_n) q.p.lut_mix = 0.0f;
-    q.frame = (float)(s.frame++ & 0xFFFFu);
-    q.lut_n = (float)s.lut_n;
-    l->SetGraphicsRoot32BitConstants(1, 16, &q, 0);
+    pass(l, s.pso, 2 * s.table, rtv, (unsigned)bb.Width, bb.Height);
+    look_constants(l, p, bb.Height);
     l->DrawInstanced(3, 1, 0, 0);
+    return true;
+}
+
+// ---- [own] ------------------------------------------------------------------------------------------------------------
+
+static D3D12_CPU_DESCRIPTOR_HANDLE own_rtv(int which)
+{
+    D3D12_CPU_DESCRIPTOR_HANDLE h = s.own_rtvs->GetCPUDescriptorHandleForHeapStart();
+    h.ptr += (SIZE_T)(2 * s.own_k + which) * s.own_rtv_step;
+    return h;
+}
+
+static bool own_ready(DXGI_FORMAT fmt)
+{
+    if (s.own_pso) return s.own_fmt == fmt;    // another format in the same run doesn't happen today
+    ID3DBlob* err = nullptr;
+    bool ok = s.own_ps || SUCCEEDED(D3DCompile(k_own_ps, sizeof k_own_ps - 1, "gt5_own_ps", nullptr, nullptr, "main", "ps_5_0",
+                                               0, 0, &s.own_ps, &err));
+    if (err) err->Release();
+    if (ok && !s.own_rtvs) {
+        D3D12_DESCRIPTOR_HEAP_DESC hd = {};
+        hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+        hd.NumDescriptors = 2 * OWN_VIEWS;
+        ok = SUCCEEDED(s.dev->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&s.own_rtvs)));
+        s.own_rtv_step = s.dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+    }
+    if (ok) s.own_pso = make_pso(s.own_ps, fmt);
+    s.own_fmt = fmt;
+    return s.own_pso && pso_for(fmt);
+}
+
+bool own_picture(unsigned w, unsigned h, DXGI_FORMAT fmt, ID3D12Resource** pic, D3D12_CPU_DESCRIPTOR_HANDLE* rtv)
+{
+    if (!s.dev || s.failed || s.own_failed || !w || !h) return false;
+    old_tick();
+    s.ticked = true;
+    if (!s.own[0] || s.own_w != w || s.own_h != h) {
+        if (!own_ready(fmt)) {
+            s.own_failed = true;
+            fprintf(stderr, "[look] no pictures of its own here: the look takes a copy of the window's\n");
+            return false;
+        }
+        if (s.own[0]) {                        // the window has a new size: the old ones wait a few frames
+            const int k1 = old_free(0), k2 = k1 < 0 ? -1 : old_free(k1 + 1);
+            if (k2 < 0) return false;
+            old_put(k1, s.own[0]);
+            old_put(k2, s.own[1]);
+            s.own[0] = s.own[1] = nullptr;
+        }
+        D3D12_HEAP_PROPERTIES hp = {};
+        hp.Type = D3D12_HEAP_TYPE_DEFAULT;
+        D3D12_RESOURCE_DESC rd = {};
+        rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+        rd.Width = w; rd.Height = h; rd.DepthOrArraySize = 1; rd.MipLevels = 1;
+        rd.Format = fmt; rd.SampleDesc.Count = 1;
+        rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+        D3D12_CLEAR_VALUE cv = {};
+        cv.Format = fmt;
+        cv.Color[3] = 1.0f;
+        for (int i = 0; i < 2; i++)
+            if (FAILED(s.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_PRESENT, &cv,
+                                                      IID_PPV_ARGS(&s.own[i])))) {
+                if (i) s.own[0]->Release();
+                s.own[0] = s.own[1] = nullptr;
+                s.own_failed = true;
+                fprintf(stderr, "[look] no memory for pictures of its own (%ux%u): the look takes a copy of the window's\n", w, h);
+                return false;
+            }
+        s.own[0]->SetName(L"gt5-own-picture");
+        s.own[1]->SetName(L"gt5-own-look");
+        s.own_w = w; s.own_h = h;
+        s.own_k = (s.own_k + 1) % OWN_VIEWS;
+        for (int i = 0; i < 2; i++) {
+            s.dev->CreateRenderTargetView(s.own[i], nullptr, own_rtv(i));
+            s.dev->CreateShaderResourceView(s.own[i], nullptr, view_cpu(4 + 2 * s.own_k + i));
+        }
+        static bool said;
+        if (!said) fprintf(stderr, "[look] drawn from a picture of our own, %ux%u (GT5_OWN_PICTURE=0: from a copy of the window's)\n", w, h);
+        said = true;
+    }
+    *pic = s.own[0];
+    *rtv = own_rtv(0);
+    return true;
+}
+
+bool own_look(ID3D12GraphicsCommandList* l, const Params& p, ID3D12Resource** pic, D3D12_CPU_DESCRIPTOR_HANDLE* rtv)
+{
+    if (!s.own[0] || !s.pso || !l || *pic != s.own[0]) return false;
+    lut_update(l);
+    D3D12_RESOURCE_BARRIER b[2];
+    trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    trans(&b[1], s.own[1], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    l->ResourceBarrier(2, b);
+    const D3D12_CPU_DESCRIPTOR_HANDLE to = own_rtv(1);
+    pass(l, s.pso, 4 + 2 * s.own_k, to, s.own_w, s.own_h);
+    look_constants(l, p, s.own_h);
+    l->DrawInstanced(3, 1, 0, 0);
+    trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_PRESENT);
+    l->ResourceBarrier(1, b);
+    *pic = s.own[1];
+    *rtv = to;
+    return true;
+}
+
+bool own_show(ID3D12GraphicsCommandList* l, ID3D12Resource* pic, D3D12_RESOURCE_STATES state, ID3D12Resource* back_buffer,
+              D3D12_CPU_DESCRIPTOR_HANDLE rtv)
+{
+    if (!l || !pic || !back_buffer || !s.own_pso || (pic != s.own[0] && pic != s.own[1])) return false;
+    D3D12_RESOURCE_BARRIER b[2];
+    trans(&b[0], back_buffer, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    trans(&b[1], pic, state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    l->ResourceBarrier(2, b);
+    pass(l, s.own_pso, 4 + 2 * s.own_k + (pic == s.own[1] ? 1 : 0), rtv, s.own_w, s.own_h);
+    l->DrawInstanced(3, 1, 0, 0);
+    trans(&b[0], back_buffer, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+    trans(&b[1], pic, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_PRESENT);
+    l->ResourceBarrier(2, b);
     return true;
 }
 

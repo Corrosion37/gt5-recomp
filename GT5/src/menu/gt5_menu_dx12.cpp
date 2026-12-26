@@ -430,7 +430,10 @@ extern "C" void gt5_menu_capture_sent(ID3D12Fence* fence, UINT64 value)
     s_cap_shot = s_cap_rec = false;
 }
 
-extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
+// [own] back_buffer: the picture everything here reads and draws on. window: the window's buffer it is drawn into at the end (the
+// picture is gt5look's own then), or null: back_buffer is that one itself.
+static void overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv, ID3D12Resource* window,
+                         D3D12_CPU_DESCRIPTOR_HANDLE window_rtv)
 {
     const bool menu = s.overlay_visible && s.overlay && s.pso;
     const bool look = s.look_on != 0;
@@ -440,17 +443,20 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
     // [photo] Photo Mode: this picture is added to the photo, and the photo so far is shown in its place.
     const bool photo = s.photo_ok && back_buffer && photo_wanted();
     if (s.photo_ok && !photo) gt5photogpu::idle();
-    if (!back_buffer || (!menu && !look && !shot && !rec && !photo)) return;
+    if (!back_buffer || (!menu && !look && !shot && !rec && !photo && !window)) return;
     ID3D12GraphicsCommandList* l = list_begin();
     if (!l) return;
     // [look] The picture with the look first (it leaves the back buffer as a render target), the menu over it.
     D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_PRESENT;
-    if (look && gt5look::record(l, back_buffer, rtv, s.fmt, s.look_p)) state = D3D12_RESOURCE_STATE_RENDER_TARGET;
+    if (look && (window ? gt5look::own_look(l, s.look_p, &back_buffer, &rtv) : gt5look::record(l, back_buffer, rtv, s.fmt, s.look_p)))
+        state = D3D12_RESOURCE_STATE_RENDER_TARGET;
     // [shot] The picture as it is now: with the look, without the menu and the notices.
     // GT5_SHOT_MENU=1, for tests: with the menu.
     static const bool shot_menu = [] { const char* e = getenv("GT5_SHOT_MENU"); return e && atoi(e) > 0; }();
+    // GT5_SHOT_WINDOW=1, for tests: the window's own buffer, as the screen gets it.
+    static const bool shot_win = [] { const char* e = getenv("GT5_SHOT_WINDOW"); return e && atoi(e) > 0; }();
     bool copied = false;
-    if (shot && !(shot_menu && menu)) {
+    if (shot && !(shot_menu && menu) && !(shot_win && window)) {
         core_shot_taken();
         copied = gt5shot::record(s.dev, l, back_buffer, state);
         if (!copied) core_shot_done(nullptr);
@@ -471,13 +477,21 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
         if (state != D3D12_RESOURCE_STATE_RENDER_TARGET) barrier(l, back_buffer, state, D3D12_RESOURCE_STATE_RENDER_TARGET);
         state = D3D12_RESOURCE_STATE_RENDER_TARGET;
         composite_record(l, rtv);
-        if (shot && shot_menu) {
+        if (shot && shot_menu && !(shot_win && window)) {
             core_shot_taken();
             copied = gt5shot::record(s.dev, l, back_buffer, state);
             if (!copied) core_shot_done(nullptr);
         }
     }
-    if (state != D3D12_RESOURCE_STATE_PRESENT) barrier(l, back_buffer, state, D3D12_RESOURCE_STATE_PRESENT);
+    if (window) {
+        gt5look::own_show(l, back_buffer, state, window, window_rtv);
+        if (shot && shot_win) {
+            core_shot_taken();
+            copied = gt5shot::record(s.dev, l, window, D3D12_RESOURCE_STATE_PRESENT);
+            if (!copied) core_shot_done(nullptr);
+        }
+    }
+    else if (state != D3D12_RESOURCE_STATE_PRESENT) barrier(l, back_buffer, state, D3D12_RESOURCE_STATE_PRESENT);
     const bool sent = list_end();
     if (copied) {
         if (sent) {
@@ -497,6 +511,23 @@ extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DES
         if (sent) gt5photogpu::submitted(s.fence, s.fence_v, photo_written);
         else { gt5photogpu::cancel(); photo_save_failed(); }
     }
+}
+
+extern "C" void gt5_menu_overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
+{
+    overlay_blit(back_buffer, rtv, nullptr, D3D12_CPU_DESCRIPTOR_HANDLE());
+}
+
+extern "C" int gt5_menu_own_picture(unsigned w, unsigned h, ID3D12Resource** pic, D3D12_CPU_DESCRIPTOR_HANDLE* rtv)
+{
+    static const bool off = [] { const char* e = getenv("GT5_OWN_PICTURE"); return e && *e == '0'; }();
+    return !off && s.inited && s.look_ok && !s.no_overlay && s.look_on && gt5look::own_picture(w, h, s.fmt, pic, rtv) ? 1 : 0;
+}
+
+extern "C" void gt5_menu_overlay_blit_to(ID3D12Resource* pic, D3D12_CPU_DESCRIPTOR_HANDLE rtv, ID3D12Resource* back_buffer,
+                                         D3D12_CPU_DESCRIPTOR_HANDLE back_rtv)
+{
+    overlay_blit(pic, rtv, back_buffer, back_rtv);
 }
 
 extern "C" int gt5_menu_frame_direct(ID3D12GraphicsCommandList* list, D3D12_CPU_DESCRIPTOR_HANDLE rtv)

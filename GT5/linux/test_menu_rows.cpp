@@ -23,9 +23,9 @@ static void check(const char* what, bool ok, const std::string& got = "")
 
 #define FOUND(name) extern "C" int name(void) { return s_found; }
 FOUND(gt5_autopilot_found) FOUND(gt5_car_detail_found) FOUND(gt5_car_passes_found) FOUND(gt5_chasecam_found) FOUND(gt5_chaseswing_found) FOUND(gt5_headlamps_found) FOUND(gt5_stdcockpit_found) FOUND(gt5_cockpit_steady_found)
-FOUND(gt5_endurance_found) FOUND(gt5_envshadow_found) FOUND(gt5_freecam_found) FOUND(gt5_hud_found) FOUND(gt5_mirror_found) FOUND(gt5_orbit_found)
+FOUND(gt5_endurance_found) FOUND(gt5_envshadow_found) FOUND(gt5_freecam_found) FOUND(gt5_hud_found) FOUND(gt5_menufill_found) FOUND(gt5_mirror_found) FOUND(gt5_orbit_found)
 FOUND(gt5_outside_fov_found) FOUND(gt5_passcard_found) FOUND(gt5_radar_found) FOUND(gt5_skip_found) FOUND(gt5_sunglare_found)
-FOUND(gt5_telemetry_found) FOUND(gt5_units_found) FOUND(gt5_world_detail_found) FOUND(gt5_world_shadow_found) FOUND(ps3_display_wide)
+FOUND(gt5_telemetry_found) FOUND(gt5_units_found) FOUND(gt5_vibration_found) FOUND(gt5_world_detail_found) FOUND(gt5_world_shadow_found) FOUND(ps3_display_wide)
 
 static RowFacts s_f;
 namespace gt5m {
@@ -104,12 +104,37 @@ int main(int argc, char** argv)
     press("quality", 1); press("quality", 1);
     s_f.card = 3;
 
+    // Scenery shadows: with Ultra, not with the steps below, and the player's word goes before both
+    check("Ultra by itself has them", says("quality") == "Ultra" && says("ps3_track_shadows") == "On" && !row("ps3_track_shadows").changed, says("ps3_track_shadows"));
+    s_f.in_use = {{"LD_SHADOWS", "high"}};
+    check("not when the races took the shadows down", says("ps3_track_shadows") == "Off");
+    s_f.in_use.clear();
+    for (int i = 0; i < 3; i++) { press("quality", -1); if (says("ps3_track_shadows") != "Off") check("not below Ultra", false, says("quality")); }
+    s_f.card = 1;
+    press("quality", 1); press("quality", 1); press("quality", 1);
+    check("Ultra chosen on a small card", says("quality") == "Ultra" && says("ps3_track_shadows") == "On", says("quality"));
+    press("ps3_track_shadows", 1);
+    check("switched off: Custom", stored("PS3_TRACK_SHADOWS") == "0" && says("ps3_track_shadows") == "Off" && row("ps3_track_shadows").changed && says("quality") == "Custom", says("quality"));
+    press("ps3_track_shadows", 1);
+    check("on again: Ultra again", stored("PS3_TRACK_SHADOWS").empty() && says("ps3_track_shadows") == "On" && says("quality") == "Ultra", says("quality"));
+    press("ps3_track_shadows", 1);
+    press("quality", 1); press("quality", 1);
+    check("a step puts them back", stored("PS3_TRACK_SHADOWS").empty(), stored("PS3_TRACK_SHADOWS"));
+    row_reset(row("quality"));
+    s_f.card = 3;
+
     // Resolution
     check("Resolution: the screen's own", says("resolution") == "3840 x 2160" && stored("LD_RES_TARGET").empty() && !row("resolution").changed, says("resolution"));
-    press("resolution", 1);
-    check("one on: fewer lines, by their number", says("resolution") == "2560 x 1440" && stored("LD_RES_TARGET") == "1440", stored("LD_RES_TARGET"));
+    press("resolution", -1);
+    check("left: fewer lines, by their number", says("resolution") == "2560 x 1440" && stored("LD_RES_TARGET") == "1440", stored("LD_RES_TARGET"));
     put("LD_RES_TARGET", "1080");
     check("1080", says("resolution") == "1920 x 1080" && row("resolution").changed, says("resolution"));
+    press("resolution", 1);
+    check("right: more", stored("LD_RES_TARGET") == "1440", stored("LD_RES_TARGET"));
+    put("LD_RES_TARGET", "2880"); press("resolution", 1);
+    check("the most there is: right stays there", stored("LD_RES_TARGET") == "2880", stored("LD_RES_TARGET"));
+    put("LD_RES_TARGET", "540"); press("resolution", -1);
+    check("the least: left stays there", stored("LD_RES_TARGET") == "540", stored("LD_RES_TARGET"));
     put("LD_RES_TARGET", "1234");
     check("one of the player's own is in the list", says("resolution").find(" x 1234") != std::string::npos, list("resolution"));
     put("LD_RES_TARGET", "2160");
@@ -118,12 +143,13 @@ int main(int argc, char** argv)
     put("LD_RES_TARGET", "auto");
     check("21:9: the widths are the screen's shape", says("resolution") == "3440 x 1440", list("resolution"));
     s_f.here = {1, 1366, 768, 60, true};
-    check("768 lines stand between 900 and 720", list("resolution").find("900 / 1366 x 768 / 1280 x 720") != std::string::npos, list("resolution"));
+    check("768 lines stand between 720 and 900", list("resolution").find("720 / 1366 x 768 / 1600 x 900") != std::string::npos, list("resolution"));
     s_f.here = {1, 3840, 2160, 240, true};
 
     put("LD_RES_TARGET", "");
 
     // what nobody chose, after the races took it down
+    s_f.own_lines = 1440;
     s_f.in_use = {{"LD_RES_TARGET", "1440"}, {"LD_SHADOWS", "high"}, {"LD_REFLECTIONS", "1"}, {"LD_ANISO", "8"}};
     check("what is in use now is shown", says("resolution") == "2560 x 1440" && says("ld_shadows") == "2048" && says("ld_reflections") == "Low" && says("ld_aniso") == "8x",
           says("resolution") + ", " + says("ld_shadows") + ", " + says("ld_reflections") + ", " + says("ld_aniso"));
@@ -132,6 +158,25 @@ int main(int argc, char** argv)
     put("LD_RES_TARGET", "2160");
     check("the player's word goes before it", says("resolution") == "3840 x 2160", says("resolution"));
     s_f.in_use.clear();
+    put("LD_RES_TARGET", "");
+
+    // the PC draws 540 lines by itself, on a screen of 1080: what the player chooses stays, the screen's own too
+    s_f.here = {1, 1920, 1080, 60, true};
+    s_f.own_lines = 540;
+    s_f.in_use = {{"LD_RES_TARGET", "540"}};
+    check("540 by itself", says("resolution") == "960 x 540" && !row("resolution").changed, says("resolution"));
+    for (int i = 0; i < 3; i++) { press("resolution", 1); s_f.in_use.clear(); }
+    check("three to the right: the screen's own, and it is written", says("resolution") == "1920 x 1080" && stored("LD_RES_TARGET") == "1080" && row("resolution").changed, stored("LD_RES_TARGET"));
+    row_reset(row("resolution"));
+    s_f.in_use = {{"LD_RES_TARGET", "540"}};
+    check("reset: by itself again", says("resolution") == "960 x 540" && stored("LD_RES_TARGET").empty(), stored("LD_RES_TARGET"));
+    s_f.in_use.clear();
+    s_f.own_lines = 768;
+    check("a window of 768 lines: that is what nothing written gives", says("resolution") == "1366 x 768" && offers("resolution", "1920 x 1080"), list("resolution"));
+    s_f.own_lines = 1072;
+    check("a window a little lower than the screen: the screen's own", says("resolution") == "1920 x 1080" && list("resolution").find("1072") == std::string::npos, list("resolution"));
+    s_f.own_lines = 0;
+    s_f.here = {1, 3840, 2160, 240, true};
     press("quality", -1);
     check("a row can be taken back", row("quality").changed && (row_reset(row("quality")), !row("quality").changed) && stored("LD_SHADOWS").empty() && stored("PS3_DETAIL_DIST").empty(), says("quality"));
     put("GT5_LAUNCH_WINDOW", "windowed");
@@ -159,8 +204,8 @@ int main(int argc, char** argv)
     check("the game's Options say miles", says("units") == "mph, PS" && row("units").picks.size() == 5, list("units"));
     s_f.units = "mph, hp";
     check("no name twice", says("units") == "mph, hp" && row("units").picks.size() == 4 && !row("units").changed, list("units"));
-    put("PS3_LANG", "ru"); s_f.lang = 7; s_f.units = "км/ч, л. с.";           // as gt5_menu.cpp writes it
-    check("nor in Russian", says("units") == "км/ч, л. с." && row("units").picks.size() == 4 && !row("units").changed, list("units"));
+    put("PS3_LANG", "ru"); s_f.lang = 7; s_f.units = "км/ч, PS";           // as gt5_menu.cpp writes it
+    check("nor in Russian", says("units") == "км/ч, PS" && row("units").picks.size() == 4 && !row("units").changed, list("units"));
     put("GT5_UNIT_SPEED", "kmh"); put("GT5_UNIT_POWER", "hp"); put("GT5_UNIT_TORQUE", "ftlb");
     check("kilometres with hp", says("units") == "км/ч, hp" && row("units").changed, list("units"));
     row_reset(row("units"));
@@ -170,17 +215,33 @@ int main(int argc, char** argv)
 
     // Frame rate
     check("Frame rate: the screen's own", says("rate") == "240 (screen)" && stored("GT5_SPEED").empty(), list("rate"));
-    press("rate", 1);
-    check("then the next one below", stored("GT5_SPEED") == "165", stored("GT5_SPEED"));
+    press("rate", -1);
+    check("left: the next one below", stored("GT5_SPEED") == "165", stored("GT5_SPEED"));
     put("GT5_SPEED", "display");
     check("older words for the screen's own", says("rate") == "240 (screen)");
     put("GT5_SPEED", "100");
     check("one of the player's own", says("rate") == "100", list("rate"));
     s_f.here.hz = 60;
     check("on a screen of 60 it is the screen's own", says("rate") == "60 (screen)", list("rate"));
-    check("nothing above the screen's but No limit", list("rate") == "60 (screen) / 30 / No limit", list("rate"));
+    check("nothing above the screen's but No limit", list("rate") == "30 / 60 (screen) / No limit", list("rate"));
     put("GT5_SPEED", "");
     s_f.here.hz = 240;
+
+    // every row of sizes: right is more
+    s_f.here.w = 5120;
+    for (const RowView& v : rows_now(s_f)) {
+        double was = -1e9;
+        const bool sizes = v.row->source == S_RESOLUTIONS || v.row->source == S_RATES || (v.row->unit && v.row->unit[0]);
+        for (const RowPick& p : v.picks) {
+            char* end;
+            const char* const x = strstr(p.name.c_str(), " x ");
+            const double n = strtod(x ? x + 3 : p.name.c_str(), &end) * (strstr(p.name.c_str(), " h") ? 60.0 : 1.0);
+            if (!sizes || end == p.name.c_str()) continue;
+            if (n < was) check("right is more", false, v.name + ": " + p.name);
+            was = n;
+        }
+    }
+    s_f.here.w = 3840;
 
     // what this PC can't do isn't there
     check("one screen: no Monitor", !row("monitor").row);
@@ -207,6 +268,19 @@ int main(int argc, char** argv)
     check("it counts from the next start", row("upscaling").restart && !row("quality").restart);
     put("LD_AA", "");
     check("and back: it doesn't wait any more", !row("upscaling").restart);
+    // Upscaling and back to Off: the anti-aliasing of before
+    for (const char* aa : {"off", "", "fxaa"}) {
+        put("LD_AA", aa);
+        press("upscaling", 1); press("upscaling", 1); press("upscaling", 1);
+        check("an upscaler", stored("LD_AA") == "dlss_b" && says("upscaling") == "DLSS Balanced", stored("LD_AA"));
+        press("upscaling", -1); press("upscaling", -1); press("upscaling", -1);
+        check("Off again: the anti-aliasing the player had", stored("LD_AA") == aa && stored("LD_AA_PLAIN").empty() && says("upscaling") == "Off", stored("LD_AA"));
+        press("upscaling", 1); row_reset(row("upscaling"));
+        check("and with Reset", stored("LD_AA") == aa && stored("LD_AA_PLAIN").empty(), stored("LD_AA"));
+    }
+    put("LD_AA", "dlss_q");
+    press("upscaling", -1); press("upscaling", -1);
+    check("nothing known of before: SMAA, as it comes", stored("LD_AA").empty(), stored("LD_AA"));
     check("no wheel: no wheel rows", !row("wheel").row && !row("wheelforce").row && !row("ps3_wheel_range").row);
     check("the pad's name, nothing to choose", says("controller") == "Keyboard" && row("controller").picks.size() == 1, says("controller"));
     s_f.pad = "DualSense"; s_f.wheel = "G29";

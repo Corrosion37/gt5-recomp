@@ -45,7 +45,7 @@ namespace Gt5Launcher
             P = p; Look = look;
             S = new Settings(P.Settings);
             Controls = new ControlFiles(P.Gt5, Devices) { May = delegate { return !Look || Writes; } };
-            Gpu = GpuInfo.Read();
+            Gpu = GpuInfo.Read(); Gpu.LookForAddOn(P.Exe);
             Care = new Care(P, S, Gpu); Care.Start(look);
             T.Follow(S);
             Work.Logs = P.Logs; Work.Gt5 = P.Gt5;

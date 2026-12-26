@@ -66,6 +66,7 @@
 
 #include "gt5_find.h"
 #include "gt5_hud_layout.h"
+#include "gt5_menufill.h"
 #include "ppu_context.h"
 
 extern "C" unsigned char* vm_base;
@@ -556,19 +557,21 @@ bool still_moved()
     return t.moved && ptr_ok(t.widget) && (rdf(t.widget + s_x_at) == t.out_x || rdf(t.widget + s_x_at + 4) == t.out_y);
 }
 
+std::atomic<int64_t> s_face_ms{0};       // when the race display was last brought up to date
+int64_t now_ms() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
 // A page's drawing (mRootWindow's virtual function: self, render context). With the top bit of its flags set, what it
 // holds is cut to its own box, 1920 wide: the race display's page, while its pieces are moved, is drawn without that.
+// Other pages: gt5_menufill.cpp, the menus out to the edges of a wide picture.
 void page_draw(ppu_context* ctx)
 {
     const uint32_t self = (uint32_t)ctx->gpr[3];
-    if (still_moved() && ptr_ok(self) && std::find(std::begin(s_above), std::end(s_above), self) != std::end(s_above) &&
-        (vm_base[self + s_page_flags] & 0x80)) {
-        vm_base[self + s_page_flags] &= 0x7F;
-        run(ctx, s_page_draw);
-        vm_base[self + s_page_flags] |= 0x80;
-        return;
-    }
-    run(ctx, s_page_draw);
+    const bool above = ptr_ok(self) && std::find(std::begin(s_above), std::end(s_above), self) != std::end(s_above);
+    const bool moved = above && still_moved(), uncut = moved && (vm_base[self + s_page_flags] & 0x80);
+    if (uncut) vm_base[self + s_page_flags] &= 0x7F;
+    // (some time after the race its page's memory may be another page's)
+    if (!gt5_menufill_draw(ctx, moved || (above && now_ms() - s_face_ms.load(std::memory_order_relaxed) < 1000))) run(ctx, s_page_draw);
+    if (uncut) vm_base[self + s_page_flags] |= 0x80;
 }
 
 void place_pieces(ppu_context* ctx, uint32_t self)
@@ -627,9 +630,6 @@ void place_pieces(ppu_context* ctx, uint32_t self)
     }
     s_active = active;
 }
-
-std::atomic<int64_t> s_face_ms{0};       // when the race display was last brought up to date
-int64_t now_ms() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 void face_update(ppu_context* ctx)
 {
@@ -801,12 +801,26 @@ const char* find_wide()
 
 const char* s_wide_missing;   // what was not found, nullptr = everything was
 
+void wrap_page() { wr32(s_page_opd, s_page_opd); }
+
 void wrap_face()
 {
     if (s_face_wrapped) return;
     wr32(s_face_opd, s_face_opd);
-    wr32(s_page_opd, s_page_opd);
+    wrap_page();
     s_face_wrapped = true;
+}
+
+// The menus out to the edges of a wide picture: gt5_menufill.cpp draws the pages with what was found here.
+void menus_start()
+{
+    if (!s_f) {
+        gt5_menufill_start(nullptr, nullptr, nullptr, s_wide_missing);
+        return;
+    }
+    const Gt5MenuFillWidget w = {s_f->opacity, s_f->center, s_f->scale, s_f->vis_word, s_f->vis_bit, s_f->dirty_word, s_f->dirty_bit,
+                                 s_f->vchg_word, s_f->vchg_bit, s_page_flags};
+    gt5_menufill_start(&w, s_page_draw, wrap_page, s_wide_missing);
 }
 
 void wide_refresh()
@@ -893,6 +907,7 @@ extern "C" void gt5_hud_start(void)
     meter_refresh();
     wide_refresh();
     layout_refresh();
+    menus_start();
     gt5_settings_on_change("GT5_HUD_METER", meter_changed, nullptr);
     gt5_settings_on_change("GT5_HUD_WIDE", wide_changed, nullptr);
     gt5_hudlay_listen(layout_refresh);

@@ -57,6 +57,8 @@ extern "C" void ps3_on_loaded(void (*fn)(void));
 extern "C" void ppu_register_function(uint64_t addr, void (*fn)(ppu_context*));
 extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 extern "C" void gt5_highfps_camera(uint32_t status);   // gt5_highfps.cpp: this camera is about to be blended [highfps]
+extern "C" int gt5_paused_view_due(void);               // gt5_cockpit.cpp [pausedview]
+extern "C" int gt5_paused_view_apply(int is_view, float m[16]);
 extern "C" unsigned gt5_highfps_serial(void);          // ... the picture's number while more than 60 a second are drawn, else 0
 extern "C" long long gt5_race_view_age_ms(void);
 extern "C" long long (*g_rsx_race_view_age)(void);      // libs/video/rsx_slow_frame.c [hitch]
@@ -574,9 +576,14 @@ void wrapper(ppu_context* ctx)
         ps3_fs_race_thread(1);
     }
     const int state = s_state.load(std::memory_order_acquire);
+    const bool view = SLOT == VIEW || SLOT == VIEW_OUT;
+    if (state == OFF && gt5_paused_view_due() && guest_ok(out, 64)) {   // [pausedview] changed in the menu, and the race stands still
+        float m[16];
+        rd_mat(out, m);
+        if (gt5_paused_view_apply(view, m)) wr_mat(out, m);
+    }
     if (state == OFF && !s_probe) return;          // the game's own, untouched
     if (!guest_ok(out, 64)) return;
-    const bool view = SLOT == VIEW || SLOT == VIEW_OUT;
     const double now = now_s();
     Lock lock;
     Adapter* a = adapter_of(self);

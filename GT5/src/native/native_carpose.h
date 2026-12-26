@@ -18,6 +18,7 @@
 #define CK_POSE_N 8u                              /* poses a part: several cars of one model at once, each with its own */
 #endif
 #define CK_HAIR 1e-4f
+static float g_ck_hair = CK_HAIR;                 /* 0 with GT5_CAR_KEEP=2: there a kept part and its job have to come to the same bytes */
 typedef struct { uint32_t id, seen, ready; uint8_t* m; } ck_pose;      /* id 0: none; m: its matrices as they lay in the table */
 typedef struct {
     volatile long lock;
@@ -33,7 +34,7 @@ static int ck_pose_open(void) { g_ck_p = (ck_posed*)calloc(CK_POSES, sizeof(ck_p
 static inline void ck_snap(uint8_t* out, const uint8_t* m, uint32_t bytes)
 {
     const __m128i sw = _mm_set_epi8(12, 13, 14, 15, 8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3);
-    const __m128 sign = _mm_set1_ps(-0.0f), one = _mm_set1_ps(1.0f), hair = _mm_set1_ps(CK_HAIR);
+    const __m128 sign = _mm_set1_ps(-0.0f), one = _mm_set1_ps(1.0f), hair = _mm_set1_ps(g_ck_hair);
     for (uint32_t i = 0; i < bytes; i += 16u) {
         const __m128 x = _mm_castsi128_ps(_mm_shuffle_epi8(_mm_loadu_si128((const __m128i*)(m + i)), sw)), a = _mm_andnot_ps(sign, x);
         const __m128 none = _mm_cmplt_ps(a, hair), full = _mm_cmplt_ps(_mm_andnot_ps(sign, _mm_sub_ps(a, one)), hair);
@@ -45,7 +46,7 @@ static inline void ck_snap(uint8_t* out, const uint8_t* m, uint32_t bytes)
 static inline int ck_same_pose(const uint8_t* a, const uint8_t* b, uint32_t bytes)
 {
     const __m128i sw = _mm_set_epi8(12, 13, 14, 15, 8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3);
-    const __m128 sign = _mm_set1_ps(-0.0f), hair = _mm_set1_ps(CK_HAIR);
+    const __m128 sign = _mm_set1_ps(-0.0f), hair = _mm_set1_ps(g_ck_hair);
     for (uint32_t i = 0; i < bytes; i += 16u) {
         const __m128i u = _mm_loadu_si128((const __m128i*)(a + i)), v = _mm_loadu_si128((const __m128i*)(b + i));
         if (_mm_movemask_epi8(_mm_cmpeq_epi32(u, v)) == 0xFFFF) continue;
@@ -146,7 +147,8 @@ static void ck_pose_ready(uint32_t op7, uint32_t id, uint32_t now)
  * the scene keeps. Were the matrices finished by then? Every 256th picture one car goes the ordinary way, part by part and each through its
  * real job; the job compares what it got itself with the pose that was answered. Which car: that of the n-th part asked for, n another one each time. */
 #define CK_LOOK_EVERY 256u
-typedef struct { uint32_t op7, table, pose, between, at; } ck_look;            /* what was answered; at: the picture */
+typedef struct { uint32_t op7, table, pose, between, at, vat; } ck_look;       /* what was answered; at: the picture; vat: the block, of a part that is bent */
+static SPU_THREAD_LOCAL struct { uint32_t op7, table, vat; } t_ck_told;        /* what ck_scene_moving answered last: the model job asks for a part and then whether it is looked at */
 typedef struct { uint32_t prog; ck_look l; } ck_look_job;                      /* for the job with its program there */
 static ck_look g_ck_look[256];
 static ck_look_job g_ck_look_job[256];
@@ -168,7 +170,7 @@ static int ck_scene_look(uint32_t record_ea, uint32_t table_ea, uint32_t shape, 
         __atomic_store_n(&g_ck_look_car, car, __ATOMIC_RELEASE); __atomic_store_n(&g_ck_look_from, now, __ATOMIC_RELEASE);
     }
     if (number > 1u && table_ea) {
-        const ck_look l = { op7, table_ea, number, shape & 1u, now };
+        const ck_look l = { op7, table_ea, number, shape & 1u, now, t_ck_told.op7 == op7 && t_ck_told.table == table_ea ? t_ck_told.vat : 0u };
         ck_lock(&g_ck_look_lock); g_ck_look[ck_look_at(op7, table_ea)] = l; ck_unlock(&g_ck_look_lock);
     }
     return 1;

@@ -42,9 +42,10 @@
 #endif
 
 volatile long g_gt5_menu_captured;   // gt5_menu.h; `long` there so that plain C on any platform can read it
+volatile long g_gt5_menu_pause_on;   // gt5_menu.h: the game stands in that pause (libs/input/cellPad.c)
 volatile long g_gt5_menu_pause_want; // gt5_menu.h: the menu or the quit question is open ([win] GT5_MENU_PAUSE)
 volatile long g_gt5_menu_times;      // gt5_menu.h: [ftimes] the renderers say when they show a picture
-extern "C" int gt5_hud_on_screen(void);   // gt5_hud.cpp
+extern "C" int gt5_race_shown(void);      // gt5_autopilot.cpp
 extern "C" int rsx_replay_on(void);       // rsx_frame_rate.c: 1 a replay, 0 not, -1 can't tell
 volatile long g_gt5_hud_hidden;      // gt5_menu.h: [hudoff] the HUD switched off (its key); never saved
 
@@ -67,14 +68,16 @@ extern "C" int  gt5_autopilot_set(int on);    // 1 on, 0 off, -1 not possible (L
 
 // [musicnext] Your own music (GT5/src/gt5_music.cpp): its key for the next song.
 extern "C" int  gt5_music_on(void);
-extern "C" void gt5_music_next_song(void);
-extern "C" void gt5_music_prev_song(void);
+extern "C" int  gt5_music_next_song(void);         // 0: none of it plays
+extern "C" int  gt5_music_prev_song(void);
 
 // What the rows ask about this PC (gt5_menu_rows.h RowFacts)
 extern "C" int  gt5_auto_in_use(const char* key, char* out, size_t n);                             // gt5_auto.cpp
 extern "C" int  gt5_units_own(int* speed, int* power);                                             // gt5_units.cpp
 extern "C" int  cellPad_name(char* buf, int cap);                                                  // libs/input/cellPad.h
 extern "C" int  rsx_card_known(char* name, size_t n, unsigned* own_mb, int* shared);               // libs/video/rsx_frame_rate.h
+extern "C" int  rsx_auto_res_most(void);                                                           // libs/video/rsx_frame_rate.h
+extern "C" int  rsx_auto_res_top(void);
 extern "C" int  rsx_fg_most(void);                                                                 // libs/video/rsx_framegen.h
 extern "C" void ps3_host_language(char* out, size_t n);                                            // libs/system/cellSysutil.c
 
@@ -146,6 +149,7 @@ struct State {
     // window mode
     volatile LONG apply_mode = 0, apply_size = 0, apply_monitor = 0;
     const char* window_by = nullptr;          // [win-why] set while F11 / Alt+Enter changes the window mode (the log line)
+    ULONGLONG file_look = 0;                  // GetTickCount64 of the next look at the settings file (gt5_settings_reread)
     volatile LONG64 save_due = 0;             // GetTickCount64 at which the changes are written, 0 = none waiting
 #ifndef GT5_MENU_IS_SDL
     WINDOWPLACEMENT windowed_place = {};
@@ -357,8 +361,8 @@ void refresh_settings()
         s.ap_vk = ak;
         snprintf(s.ap_key, sizeof s.ap_key, "%s", ak ? b : "");
     }
-    // [musicnext] GT5_MUSIC_NEXT_KEY: F5 unless set; "none" or "0" = no key. Only with your own music on
-    // (GT5_MUSIC=1). Never one of the keys above, F11, Esc, or a key the player drives with (PS3_KEYS). The log
+    // [musicnext] GT5_MUSIC_NEXT_KEY: F5 unless set; "none" or "0" = no key. Without your own music on
+    // (GT5_MUSIC=1) it says that it is for that. Never one of the keys above, F11, Esc, or a key the player drives with (PS3_KEYS). The log
     // says which key it is at the start and whenever that changes.
     gt5_setting_str("GT5_MUSIC_NEXT_KEY", b, sizeof b);
     {
@@ -366,7 +370,7 @@ void refresh_settings()
         const int k = b[0] && !none ? gt5_kb_vk(b) : 0;
         char name[64];
         snprintf(name, sizeof name, "%s", k ? b : "F5");
-        int mk = none || !gt5_music_on() ? 0 : k ? k : VK_F5;
+        int mk = none ? 0 : k ? k : VK_F5;
         const bool taken = mk && (mk == s.menu_vk || mk == s.freecam_vk || mk == s.hud_vk || mk == s.shot_vk ||
                                   mk == s.rec_vk || mk == s.ap_vk || mk == VK_F11 || mk == VK_ESCAPE || key_in_game_map(name));
         if (taken) mk = 0;
@@ -382,7 +386,7 @@ void refresh_settings()
         // [musicprev] GT5_MUSIC_PREV_KEY: a key of its own for the song before, by the same rules. Unset: Shift with
         // the next song's key.
         gt5_setting_str("GT5_MUSIC_PREV_KEY", b, sizeof b);
-        int pk = b[0] && _stricmp(b, "none") && strcmp(b, "0") && gt5_music_on() ? gt5_kb_vk(b) : 0;
+        int pk = b[0] && _stricmp(b, "none") && strcmp(b, "0") ? gt5_kb_vk(b) : 0;
         if (pk && (pk == s.menu_vk || pk == s.freecam_vk || pk == s.hud_vk || pk == s.shot_vk || pk == s.rec_vk ||
                    pk == s.ap_vk || pk == s.music_vk || pk == VK_F11 || pk == VK_ESCAPE || key_in_game_map(b))) {
             fprintf(stderr, "[music] no key of its own for the previous song: %s is taken; GT5_MUSIC_PREV_KEY can name another\n", b);
@@ -633,6 +637,7 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
     { "Disk almost full: recording paused", "磁盘将满：录像已暂停" },
     { "Video: not with this graphics driver", "录像：此显卡驱动不支持" },
     { "Video: Windows only", "录像：仅限 Windows" },
+    { "Next song: only with music from a folder", "下一首：仅限文件夹中的音乐" },
     { "Wheel not found", "未找到方向盘" },
     { "Wheel not responding", "方向盘无响应" },
     { "Force feedback is off: it pushed the wrong way", "力反馈已关闭：方向相反" },
@@ -721,6 +726,12 @@ void shot_ask()
     InterlockedExchange(&s.shot_want, 1);
 }
 namespace {
+
+// [musicnext] The song keys.
+void song_key(bool back)
+{
+    if (!(back ? gt5_music_prev_song() : gt5_music_next_song())) gt5_menu_notice(GT5_NOTICE_HUD, "Next song: only with music from a folder", "下一首：仅限文件夹中的音乐", 4000);
+}
 
 // ---- [rec] the video recorder's key -----------------------------------------------------------------------
 // The key only asks too, as the screenshot's does: the renderer's file takes it up with the next picture it
@@ -1021,6 +1032,10 @@ void save_if_due()
         g_save.state = 0;
         if (again) InterlockedExchange64(&s.save_due, (LONG64)GetTickCount64());
     }
+    if (!g_save.state && GetTickCount64() >= s.file_look) {     // once a second: changed by the launcher, or by hand?
+        s.file_look = GetTickCount64() + 1000;
+        gt5_settings_reread();
+    }
     const LONG64 due = s.save_due;
     if (!due || (LONG64)GetTickCount64() < due) return;
     InterlockedCompareExchange64(&s.save_due, 0, due);
@@ -1256,7 +1271,7 @@ int build_frame(bool held)
         ReleaseSRWLockShared(&s.feed_lock);
         gt5_telemetry_steer_hint(right);
     }
-    const bool race = driving && gt5_hud_on_screen() != 0;     // not in the menus before and after a race, where the car drives by itself
+    const bool race = driving && gt5_race_shown() != 0;        // not in the menus before and after a race and its first cameras, where the car drives by itself
     const bool car = race && !ui.open && !ui.quit && (s.hud_inputs || s.hud_delta) && !g_gt5_hud_hidden;
     const bool laps = race && !ui.open && !ui.quit && (s.hud_sectors || s.hud_fuel) && !g_gt5_hud_hidden;   // [hudlay]
     // [radar] As the pedals, but not in a replay: it stood still there (LeshaSche).
@@ -1584,6 +1599,7 @@ void row_facts(RowFacts* f)
     f->in_use.clear();
     for (const char* key : { "LD_RES_TARGET", "LD_SHADOWS", "LD_REFLECTIONS", "LD_ANISO", "PS3_DETAIL_DIST" })
         if (gt5_auto_in_use(key, name, sizeof name)) f->in_use.emplace_back(key, name);
+    f->own_lines = rsx_auto_res_lines(rsx_auto_res_most(), rsx_auto_res_top());
     int mph = 0, power = 0;
     f->units.clear();
     if (gt5_units_own(&mph, &power)) {
@@ -1591,7 +1607,7 @@ void row_facts(RowFacts* f)
         gt5_setting_stored("PS3_LANG", lang, sizeof lang);
         const char* const l = lang[0] ? lang : system_language();
         const bool ru = !strcmp(l, "ru");                  // its names as settings_text.txt has them
-        const char* const ps = !strcmp(l, "fr") ? "ch" : !strcmp(l, "es") || !strcmp(l, "it") || !strncmp(l, "pt", 2) ? "CV" : ru ? "л. с." : "PS";
+        const char* const ps = !strcmp(l, "fr") ? "ch" : !strcmp(l, "es") || !strcmp(l, "it") || !strncmp(l, "pt", 2) ? "CV" : "PS";
         f->units = std::string(mph ? (ru ? "миль/ч, " : "mph, ") : ru ? "км/ч, " : "km/h, ") + (power == 1 ? "hp" : power == 2 ? (ru ? "кВт" : "kW") : ps);
     }
     f->freecam = gt5_freecam_on() != 0;
@@ -1717,6 +1733,16 @@ static void rec_wide_to_utf8(const wchar_t* w, char* out, size_t n)
 #endif
 bool core_rec_wanted() { return s.rec_want != 0; }
 void core_rec_taken() { InterlockedExchange(&s.rec_want, 0); }
+// The menu itself is never in the video (its picture is taken before the menu is laid over it), but the game's own pause screen
+// behind it was: the menu pauses the race. So a recording begins, and goes on, once the game has: 0.7 s after the
+// pause went off, as its bar slides out for almost half a second (seen 26 Dec 2026).
+bool core_rec_held()
+{
+    static ULONGLONG since;
+    const ULONGLONG now = GetTickCount64();
+    if (g_gt5_menu_pause_want || g_gt5_menu_pause_on) since = now;
+    return since && now - since < 700;
+}
 void core_rec_set_on(bool on)
 {
     if (on && !s.rec_on) { s.rec_start_tick = GetTickCount64(); s.rec_auto = false; }
@@ -1817,7 +1843,13 @@ int core_build_frame(bool held)
 {
     // [win] The picture is still coming (gt5_menu_ask_quit). Each renderer calls this only when it has
     // something to draw the menu into (D3D12: its overlay texture; Vulkan: its overlay image).
+    const ULONGLONG frame_before = s.last_frame_tick;
     s.last_frame_tick = GetTickCount64();
+    // [rec] While the menu is open: a wish waits, and the time limit's clock stands still.
+    if (core_rec_held()) {
+        s.rec_tick = s.last_frame_tick;
+        if (s.rec_on && frame_before) s.rec_start_tick += s.last_frame_tick - frame_before;
+    }
     // [shot] The test switch's one picture, and a wish no renderer took: no picture went to the window meanwhile.
     if (!s.shot_test_at) {
         const char* t = getenv("GT5_SHOT_TEST_MS");
@@ -1966,15 +1998,15 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }
-            // [musicnext] its key: the next song of your own music (in a race too; nothing while the game's own
+            // [musicnext] its key: the next song of your own music (in a race too; a notice while the game's own
             // music plays). Only reaches here with the window in front and the menu closed.
             if (plain && s.music_vk && (int)wp == s.music_vk) {
-                if (!repeat) { if (GetKeyState(VK_SHIFT) < 0) gt5_music_prev_song(); else gt5_music_next_song(); }
+                if (!repeat) song_key(GetKeyState(VK_SHIFT) < 0);
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }
             if (plain && s.musicprev_vk && (int)wp == s.musicprev_vk) {   // [musicprev]
-                if (!repeat) gt5_music_prev_song();
+                if (!repeat) song_key(true);
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }

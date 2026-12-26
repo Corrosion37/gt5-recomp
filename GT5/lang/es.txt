@@ -194,3 +194,4 @@ Recording saved	Grabación guardada
 Recording failed	Error al grabar
 This save needs a game update.	Esta partida necesita una actualización del juego.
 Photo not saved	Foto no guardada
+Next song: only with music from a folder	Siguiente canción: solo con música de una carpeta

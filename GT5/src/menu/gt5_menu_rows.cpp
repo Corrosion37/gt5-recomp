@@ -206,16 +206,21 @@ int quality_at(Look& k, const std::vector<RowPick>& picks)
 void resolutions(Look& k, const char* key, std::vector<RowPick>* out)
 {
     const int w = std::max(k.f.here.w, k.f.here.h), h = std::max(1, std::min(k.f.here.w, k.f.here.h));
-    std::vector<int> steps = { 2880, 2160, 1440, 1080, 900, 720, 540 };
+    std::vector<int> steps = { 540, 720, 900, 1080, 1440, 2160, 2880 };
+    // Nothing written is what this PC takes by itself, and that may be less than the screen has: then the screen's own is written as
+    // its number, or choosing it would bring the smaller one back.
+    int own = k.f.own_lines;
+    if (own < 240 || own * 100 >= h * 99) own = h;
     const auto add = [&](int n) { if (n >= 240 && n <= 4320 && std::find(steps.begin(), steps.end(), n) == steps.end()) steps.push_back(n); };
     add(h);
+    add(own);
     add(atoi(k.get(key).c_str()));                   // one from settings.bat stays in the list while it is in force
-    std::sort(steps.begin(), steps.end(), [](int a, int b) { return a > b; });
+    std::sort(steps.begin(), steps.end());           // right is more, here and in every row of sizes
     for (const int n : steps) {
         char name[48], lines[16];
         snprintf(name, sizeof name, "%d x %d", (int)floor((double)n * w / h / 2.0 + 0.5) * 2, n);
         snprintf(lines, sizeof lines, "%d", n);
-        out->push_back(single(name, key, n == h ? "" : lines, std::string(n == h ? "|auto|" : "") + lines));
+        out->push_back(single(name, key, n == own ? "" : lines, std::string(n == own ? "|auto|" : "") + lines));
     }
 }
 void rates(Look& k, const char* key, std::vector<RowPick>* out)
@@ -228,14 +233,15 @@ void rates(Look& k, const char* key, std::vector<RowPick>* out)
     snprintf(name, sizeof name, "%s%s%s", form.substr(0, at).c_str(), n, at == std::string::npos ? "" : form.substr(at + 3).c_str());
     const int now = atoi(k.get(key).c_str());
     const bool above = now >= hz - 1;                // more than this screen has: the screen's
-    out->push_back(single(name, key, "", std::string("|display|0|auto|") + n + (above ? "|" + k.get(key) : "")));
-    std::vector<int> steps = { 240, 165, 144, 120, 90, 60, 30 };
+    const RowPick own = single(name, key, "", std::string("|display|0|auto|") + n + (above ? "|" + k.get(key) : ""));
+    std::vector<int> steps = { 30, 60, 90, 120, 144, 165, 240 };
     if (now > 0 && !above && std::find(steps.begin(), steps.end(), now) == steps.end()) steps.push_back(now);
-    std::sort(steps.begin(), steps.end(), [](int a, int b) { return a > b; });
+    std::sort(steps.begin(), steps.end());
     for (const int s : steps) {
         snprintf(n, sizeof n, "%d", s);
         if (s < hz - 1 && (can(key, n) || s == now)) out->push_back(single(n, key, n, n));
     }
+    out->push_back(own);
     out->push_back(single(word(W_NO_LIMIT, k.f.lang), key, "max", "max"));
 }
 void monitors(Look& k, const char* key, std::vector<RowPick>* out)
@@ -273,12 +279,23 @@ void controllers(Look& k, const char* key, std::vector<RowPick>* out)
     out->push_back(single(k.f.pad.empty() ? word(W_KEYBOARD, k.f.lang) : k.f.pad, key, "off", k.f.wheel.empty() && !off ? "off|" + now : "off|0|no"));
 }
 
+// The scenery's shadows come with Ultra shadows when nobody chose (gt5_envshadow.cpp).
+bool ultra_shadows(Look& k)
+{
+    std::string v = k.get("LD_SHADOWS");
+    const std::string* const now = in_use(k.f, "LD_SHADOWS");
+    if (unset(v) && now) v = *now;
+    else if (unset(v)) of_quality(k.f, "LD_SHADOWS", &v);
+    return one_of(v, "ultra|4");
+}
+
 std::vector<RowPick> picks_of(Look& k, const ListRow& r)
 {
     std::vector<RowPick> out;
     if (r.kind == K_TOGGLE) {
-        out.push_back(single(word(W_OFF, k.f.lang), r.key, first(r.off), r.off));
-        out.push_back(single(word(W_ON, k.f.lang), r.key, first(r.on), r.on));
+        const int own = !strcmp(r.key, "PS3_TRACK_SHADOWS") ? ultra_shadows(k) : -1;   // what it is by itself isn't written: it goes on by the shadows
+        out.push_back(single(word(W_OFF, k.f.lang), r.key, own == 0 ? "" : first(r.off), r.off));
+        out.push_back(single(word(W_ON, k.f.lang), r.key, own == 1 ? "" : first(r.on), r.on));
         return out;
     }
     if (r.kind != K_CHOICE) return out;
@@ -347,6 +364,7 @@ std::vector<RowPick> picks_of(Look& k, const ListRow& r)
 int at_of(Look& k, const ListRow& r, const std::vector<RowPick>& picks)
 {
     if (r.source == S_QUALITY) return quality_at(k, picks);
+    if (!strcmp(r.key, "PS3_TRACK_SHADOWS") && unset(k.get(r.key))) return ultra_shadows(k);
     if (r.key[0] && unset(k.get(r.key)))             // nobody chose it: what it is now
         if (const std::string* const now = in_use(k.f, r.key))
             for (size_t i = 0; i < picks.size(); i++) if (one_of(*now, picks[i].is[0].second)) return (int)i;
@@ -454,6 +472,21 @@ void put(const std::string& key, const std::string& value)
     if (key == "GT5_FREECAM" || key == "GT5_AUTOPILOT") row_session(key.c_str(), !value.empty() && value != "0");
     else gt5_setting_set(key.c_str(), value.c_str());
 }
+// Upscaling and Anti-aliasing are one switch of the game's: an upscaler puts the player's anti-aliasing aside, Off brings it back.
+bool upscaler(const std::string& aa) { return ieq(aa.substr(0, 2), "dl") || ieq(aa.substr(0, 3), "fsr") || ieq(aa.substr(0, 4), "xess"); }
+void upscaling_pick(const std::string& to)
+{
+    char now[64], kept[64];
+    gt5_setting_stored("LD_AA", now, sizeof now);
+    gt5_setting_stored("LD_AA_PLAIN", kept, sizeof kept);
+    if (upscaler(to)) {
+        if (!upscaler(now)) put("LD_AA_PLAIN", now);
+        put("LD_AA", to);
+    } else if (upscaler(now)) {
+        put("LD_AA", upscaler(kept) ? "" : kept);
+        put("LD_AA_PLAIN", "");
+    }
+}
 
 }  // namespace
 
@@ -501,15 +534,20 @@ int row_next(const RowView& v, int dir)
     const int n = (int)v.picks.size();
     if (n < 2 || !dir) return -1;
     if (v.at < 0) return dir > 0 ? 0 : n - 1;
+    const ListRow& r = *v.row;
+    const bool sizes = r.source == S_RESOLUTIONS || r.source == S_RATES || (r.unit && r.unit[0]);
+    if (sizes && (dir > 0 ? v.at == n - 1 : !v.at)) return -1;   // past the largest comes no small one
     return (v.at + (dir > 0 ? 1 : n - 1)) % n;
 }
 void row_pick(const RowView& v, int pick)
 {
     if (pick < 0 || pick >= (int)v.picks.size()) return;
+    if (!strcmp(v.row->id, "upscaling")) { upscaling_pick(v.picks[(size_t)pick].sets[0].second); return; }
     for (const auto& s : v.picks[(size_t)pick].sets) put(s.first, s.second);
 }
 void row_reset(const RowView& v)
 {
+    if (!strcmp(v.row->id, "upscaling")) { upscaling_pick(""); return; }
     for (const std::string& key : keys_of(v)) put(key, def(key));
 }
 bool row_step_number(const RowView& v, int dir, int steps)

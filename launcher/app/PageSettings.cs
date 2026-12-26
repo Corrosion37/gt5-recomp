@@ -87,7 +87,7 @@ namespace Gt5Launcher
         void After()
         {
             string now = "";
-            foreach (string p in Parts) foreach (var r in A.Rows.Of(p)) { now += r.Id + (r.Opens != null && A.Rows.IsOn(r) ? "+," : ","); if (r.Source != "" || r.Id == "quality") now += A.Rows.At(r, A.Rows.Picks(r)) + "/" + A.Rows.Picks(r).Count + ","; }
+            foreach (string p in Parts) foreach (var r in A.Rows.Of(p)) { now += r.Id + (r.Opens != null && A.Rows.IsOn(r) ? "+," : ","); if (r.Source != "" || r.Id == "quality" || r.Key == "LD_SHADOWS") now += A.Rows.At(r, A.Rows.Picks(r)) + "/" + A.Rows.Picks(r).Count + ","; }
             if (now == sign) return;
             sign = now;
             side.Again();

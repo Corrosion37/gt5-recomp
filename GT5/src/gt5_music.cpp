@@ -168,8 +168,7 @@ extern "C" int music_host_current_situation(void);
 extern "C" int music_host_finish_hold(void);       // [bspec]
 extern "C" int music_host_finish_fanfare(void);
 extern "C" void music_host_hold_end(void);
-extern "C" int music_host_next_song(void);         // [musicnext]
-extern "C" int music_host_skip_song(int dir);      // [musicprev] -1: the song before
+extern "C" int music_host_skip_song(int dir);      // [musicnext] 1 the next song, [musicprev] -1 the one before; 0: nothing of the player's plays
 extern "C" int music_host_shop_hold(int wait_ms);  // [shops]
 extern "C" void music_host_shop_wait_more(int wait_ms);   // [shops2]
 extern "C" int music_host_shop(int sit, int keep);
@@ -967,16 +966,17 @@ extern "C" int gt5_music_on(void)
     return music_on() ? 1 : 0;
 }
 
-// [musicnext] The key was pressed (the window's thread): the folder that plays goes on with its next song. The
-// runtime does nothing (one line in the log, once) while none of the player's music plays.
-extern "C" void gt5_music_next_song(void)
+// [musicnext] The key was pressed (the window's thread): the folder that plays goes on with its next song. 0: none of
+// the player's music plays, so there was nothing to do. The game's own songs can't be told: the game's scripts choose
+// the next one when a song has ended (MMusic::playDirect from their finish callback), and no call of theirs skips one.
+extern "C" int gt5_music_next_song(void)
 {
-    if (music_on()) music_host_next_song();
+    return music_on() ? music_host_skip_song(1) : 0;
 }
 // [musicprev] (Keroppi, 16 Dec) Shift with that key, or GT5_MUSIC_PREV_KEY: the song before, as a wheel's songprev=.
-extern "C" void gt5_music_prev_song(void)
+extern "C" int gt5_music_prev_song(void)
 {
-    if (music_on()) music_host_skip_song(-1);
+    return music_on() ? music_host_skip_song(-1) : 0;
 }
 
 // [shops2] gt5_modfiles.cpp's hook on the game's path lookup (any thread): nonzero while a held fade of the player's

@@ -48,7 +48,7 @@ extern "C" int gt5_setting_int(const char* key, int if_unset);
 extern "C" void gt5_settings_on_change(const char* key,
                                        void (*fn)(const char* key, const char* old_value, const char* new_value, void* user),
                                        void* user);
-extern "C" int gt5_hud_on_screen(void);             // gt5_hud.cpp
+extern "C" int gt5_race_shown(void);                // gt5_autopilot.cpp
 extern "C" int rsx_replay_on(void);                 // rsx_frame_rate.c: 1 a replay, 0 not, -1 can't tell
 extern "C" void gt5_telemetry_refresh_wants(void);   // gt5_telemetry.cpp: read the radar's data when anything wants it
 
@@ -243,7 +243,7 @@ void loop()
         const int tried = s_try.exchange(-1);
         if (tried >= 0) announce((Call)tried);
         Gt5Radar rd;
-        if (!gt5_radar_read(&rd, 12.0f) || !gt5_hud_on_screen() || rsx_replay_on() == 1) {   // not driving now, or by itself behind a menu, or a replay: start again quietly
+        if (!gt5_radar_read(&rd, 12.0f) || !gt5_race_shown() || rsx_replay_on() == 1) {   // not driving now, or by itself behind a menu or before the start, or a replay: start again quietly
             said = C_NONE;
             side = Side();
             continue;

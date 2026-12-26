@@ -209,8 +209,11 @@ class RowsTest(Scratch):
         self.assertNotIn("musicfolder", self.ids("game"))
         self.m.step(self.m.rows["music"], 1)
         self.assertEqual(self.says("musicfolder"), "music")
-        self.assertNotIn("gt5_hud_wide", self.ids("all"))
-        self.assertIn("gt5_hud_wide", self.ids("all", self.reload(screen=(3440, 1440))))
+        wide = self.reload(screen=(3440, 1440))
+        for id in ("gt5_hud_wide", "gt5_menu_fill"):
+            self.assertNotIn(id, self.ids("all"))
+            self.assertIn(id, self.ids("all", wide))
+        self.assertEqual(self.says("gt5_menu_fill", wide), "Screen")
         self.assertEqual(self.ids("lan"), ["lan"])
         self.m.step(self.m.rows["lan"], 1)
         self.assertEqual(self.ids("lan"), ["lan", "lanpeers", "lanpassword"])        # one address: nothing to choose
@@ -258,14 +261,26 @@ class RowsTest(Scratch):
         self.pick("ld_shadows", "4096")                     # what this card has by itself
         self.assertNotIn("LD_SHADOWS", self.file())
 
+    def test_scenery_shadows(self):
+        row = self.m.rows["ps3_track_shadows"]               # with Ultra shadows by themselves
+        self.assertEqual((self.says("quality"), self.m.is_on(row)), ("Ultra", True))
+        self.m.step(row, 1)
+        self.assertIn("export PS3_TRACK_SHADOWS=0\n", self.file())
+        self.assertEqual((self.says("quality"), self.m.is_on(row)), ("Custom", False))
+        self.m.step(row, 1)
+        self.assertNotIn("PS3_TRACK_SHADOWS", self.file())
+        self.assertEqual((self.says("quality"), self.m.is_on(row)), ("Ultra", True))
+        self.pick("quality", "High")
+        self.assertFalse(self.m.is_on(row))
+
     def test_frame_rate(self):
-        self.assertEqual(self.names("rate"), ["144 (screen)", "120", "90", "60", "30", "No limit"])
+        self.assertEqual(self.names("rate"), ["30", "60", "90", "120", "144 (screen)", "No limit"])
         self.pick("rate", "60")
         self.assertIn("export GT5_SPEED=60\n", self.file())
         for old in ("auto", "0", "144", "240"):             # what older versions wrote, and more than the screen shows
             self.m.write([("GT5_SPEED", old)])
             self.assertEqual(self.says("rate"), "144 (screen)", old)
-        self.assertEqual(self.names("rate", self.reload(hz=0))[0], "Screen")
+        self.assertEqual(self.names("rate", self.reload(hz=0))[-2], "Screen")
 
     def test_a_value_of_the_players_own(self):
         self.m.write([("GT5_SPEED", "75"), ("LD_ANISO", "3"), ("LD_FRAMEGEN", "1"), ("LD_FRAMEGEN_MULT", "4")])
@@ -742,7 +757,7 @@ class CursesMenuTest(Scratch):
 
     def test_change_and_undo(self):
         c = FakeCurses
-        scr = self.run_keys(self.to("graphics", "rate") + [c.KEY_RIGHT, 27, ord("q")])
+        scr = self.run_keys(self.to("graphics", "rate") + [c.KEY_LEFT, 27, ord("q")])
         self.assertIn("export GT5_SPEED=120\n", self.file())
         self.assertTrue(any(re.search(r"Frame rate +120", l) for l in scr.frames[-2] + scr.frames[-3]))
         self.run_keys(self.to("graphics", "rate") + [c.KEY_DC, 27, ord("q")])
@@ -750,7 +765,7 @@ class CursesMenuTest(Scratch):
 
     def test_list_and_typed(self):
         c = FakeCurses
-        self.run_keys(self.to("graphics", "rate") + [10, c.KEY_DOWN, c.KEY_DOWN, c.KEY_DOWN, 10, 27, ord("q")])
+        self.run_keys(self.to("graphics", "rate") + [10, c.KEY_UP, c.KEY_UP, c.KEY_UP, 10, 27, ord("q")])
         self.assertIn("export GT5_SPEED=60\n", self.file())
         self.m.write([("GT5_LAN", "1")])
         self.run_keys(self.to("game", "name") + [10] + list("Kaz") + [10, 27, ord("q")])

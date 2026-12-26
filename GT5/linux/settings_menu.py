@@ -484,7 +484,7 @@ class Model:
         cur = self.now(key)
         steps = {2880, 2160, 1440, 1080, 900, 720, 540, h, own} | ({int(cur)} if cur.isdigit() and 240 <= int(cur) <= 4320 else set())
         return [Pick("%d x %d" % (int(n * w / h / 2 + 0.5) * 2, n), [(key, "" if n == own else str(n))],
-                     [[(key, ("|auto|" if n == own else "") + str(n))]]) for n in sorted(steps, reverse=True)]
+                     [[(key, ("|auto|" if n == own else "") + str(n))]]) for n in sorted(steps)]          # right is more, here and in every row of sizes
 
     def rates(self, key):
         hz, cur = self.pc.hz, self.now(key)
@@ -493,10 +493,9 @@ class Model:
             name = re.sub(r"[{0}()（）\s]", "", name)
             name = name[:1].upper() + name[1:]
         above = cur.isdigit() and 0 < hz and int(cur) >= hz - 1
-        out = [Pick(name.replace("{0}", str(hz)), [(key, "")], [[(key, "|display|0|auto" + ("|" + cur if above else ""))]])]
-        steps = {240, 165, 144, 120, 90, 60, 30} | ({int(cur)} if cur.isdigit() and int(cur) > 0 and not above else set())
-        out += [Pick(str(n), [(key, str(n))]) for n in sorted(steps, reverse=True) if not hz or n < hz - 1]
-        return out + [Pick(self.texts.word("No limit"), [(key, "max")])]
+        own = Pick(name.replace("{0}", str(hz)), [(key, "")], [[(key, "|display|0|auto" + ("|" + cur if above else ""))]])
+        steps = {30, 60, 90, 120, 144, 165, 240} | ({int(cur)} if cur.isdigit() and int(cur) > 0 and not above else set())
+        return [Pick(str(n), [(key, str(n))]) for n in sorted(steps) if not hz or n < hz - 1] + [own, Pick(self.texts.word("No limit"), [(key, "max")])]
 
     def languages(self, key):
         own = dict(TONGUES)[self.pc.language]
@@ -570,8 +569,15 @@ class Model:
             return own
         return next((i for i, p in enumerate(picks) if self.in_force(p)), own)
 
+    def by_shadows(self):
+        """The scenery's shadows come with Ultra shadows when nobody chose (gt5_envshadow.cpp)."""
+        v = self.now("LD_SHADOWS")
+        return one_of(self.by_itself("LD_SHADOWS") if unset(v) else v, "ultra|4")
+
     def is_on(self, row):
         v = self.now(row["key"])
+        if row["key"] == "PS3_TRACK_SHADOWS" and unset(v):
+            return self.by_shadows()
         return True if one_of(v, row["on"]) else False if one_of(v, row["off"]) else not one_of(v, "|0|off|no|false")
 
     def number(self, row):
@@ -607,6 +613,8 @@ class Model:
 
     def turn(self, row, on):
         v = (row["on"] if on else row["off"]).split("|")[0]
+        if row["key"] == "PS3_TRACK_SHADOWS" and on == self.by_shadows():
+            v = ""                                          # what it is by itself isn't written: it goes on by the shadows
         self.write([(row["key"], "off" if row["id"] == "deck" and not on and self.deck_arg else v)])
 
     def write_number(self, row, x):
@@ -622,6 +630,8 @@ class Model:
         elif row["kind"] == "choice":
             picks = self.picks(row)
             i = self.at(row, picks)
+            if i >= 0 and (row.get("unit") or row.get("source") in ("resolutions", "rates")) and not 0 <= i + d < len(picks):
+                return False                                # past the largest comes no small one
             self.choose(row, picks[(i + d) % len(picks) if i >= 0 else 0 if d > 0 else -1])
         else:
             return False

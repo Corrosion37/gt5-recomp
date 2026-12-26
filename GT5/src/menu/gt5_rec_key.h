@@ -10,7 +10,9 @@ namespace gt5m {
 inline bool rec_key()
 {
     if (!core_rec_wanted() && !gt5rec::running()) return false;
-    if (core_rec_wanted()) {
+    const bool held = core_rec_held();       // the menu is open: nothing starts, and what runs stands still
+    gt5rec::hold(held);
+    if (core_rec_wanted() && (!held || gt5rec::running())) {
         core_rec_taken();
         if (!gt5rec::running()) {
             wchar_t root[520];

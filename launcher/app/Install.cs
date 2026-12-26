@@ -98,6 +98,7 @@ namespace Gt5Launcher
     class GpuInfo
     {
         public bool Rtx, RtxFrameGen;
+        public bool FgAddOn;                    // RtxFrameGen on an RTX 20 or 30, by an add-on of the player's own beside gt5.exe (dlssg_sm86: not ours, never shipped)
         public int Mb;                          // the most memory of its own any of them has
         public List<string> Names = new List<string>();
         public bool Named(string part) { foreach (string n in Names) if (n.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0) return true; return false; }
@@ -136,6 +137,12 @@ namespace Gt5Launcher
             [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceKey;
         }
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevices(string device, uint i, ref DisplayDevice dd, uint flags);
+
+        public void LookForAddOn(string exe)
+        {
+            try { if (Rtx && !RtxFrameGen && File.Exists(Path.Combine(Path.GetDirectoryName(exe), "dlssg_sm86", "backend", "sm86_backend.dll"))) RtxFrameGen = FgAddOn = true; }
+            catch { }
+        }
 
         public static GpuInfo Read()
         {

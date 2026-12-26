@@ -104,7 +104,7 @@
 //   on every frame. The map after both passes is the same as before, so nothing changes for the cars; one draw less for
 //   the scenery on the frames left out, none more. The game's own look on the frames left out would need a second map
 //   with level 0 only.
-//   PS3_TRACK_SHADOWS=1 (default off = the game's order): the same order at any rate, as a look of its own. The entry
+//   PS3_TRACK_SHADOWS=1 (0 = the game's order; not set: 1 with Ultra shadows, else 0): the same order at any rate, as a look of its own. The entry
 //   goes back to its place when nothing asks for it any more. The list is filled when the scene is built, and only its
 //   own loops read it. The entry and its index are the loop's r31 and r30 in all five executables; anything that does
 //   not fit leaves the list alone (one log line). Test: wip_v0102\shad1219\test. Never seen in a race when written.
@@ -554,7 +554,7 @@ uint32_t track_order(const ppu_context* ctx, bool early, bool gov)
             lines++;
             fprintf(stderr, "[envshadow] track shadows: the scenery's shadow pass comes before the track now (scene 0x%08X,"
                             " place %u -> %u of %u): the track shows the scenery's shadows on every frame (%s)\n", scene,
-                    lv, i + 1, n, s_track ? "PS3_TRACK_SHADOWS=1" : "the shadow map is not redrawn every frame");
+                    lv, i + 1, n, s_track ? "as chosen, or with Ultra shadows" : "the shadow map is not redrawn every frame");
         }
     } else if (!early && lv == i + 1 && m && m->count == n && m->at == lv && m->from < n) {
         list_move(scene, lv, m->from);
@@ -873,8 +873,8 @@ void layers_run_end()
 // context has no scene, 0x0093925C -> 0x00939AD8, does the same), after the sampler is set as the pass would.
 void shadow_render(ppu_context* ctx)
 {
-    const unsigned gen = g_gt5_settings_gen;
-    if (gen != s_gen_seen) {          // a setting changed (its callback may not have reached this file)
+    const unsigned gen = g_gt5_settings_gen + rsx_auto_quality_serial();
+    if (gen != s_gen_seen) {          // a setting changed (its callback may not have reached this file), or what goes by the PC
         s_gen_seen = gen;
         envshadow_refresh();
     }
@@ -1152,9 +1152,20 @@ bool find_shadow_pass()
     return true;
 }
 
+// [track] Not chosen: with Ultra shadows, the player's or the ones this PC has by itself (gt5_auto.cpp; nothing before its first word).
+bool track_wanted()
+{
+    char v[24] = "";
+    gt5_setting_str("PS3_TRACK_SHADOWS", v, sizeof v);
+    if (v[0] && strcmp(v, "auto")) return gt5_setting_float("PS3_TRACK_SHADOWS", 0.0) > 0.5;
+    gt5_setting_str("LD_SHADOWS", v, sizeof v);
+    if (!v[0] || !strcmp(v, "auto")) return rsx_auto_quality_serial() && rsx_auto_shadows() == 2;
+    return !strcmp(v, "ultra") || !strcmp(v, "4");
+}
+
 void envshadow_refresh()
 {
-    s_gen_seen = g_gt5_settings_gen;
+    s_gen_seen = g_gt5_settings_gen + rsx_auto_quality_serial();
     double r = gt5_setting_float("PS3_SHADOW_RATE", 1.0);
     if (!(r == r) || r < 1.0) r = 1.0;
     if (r > 8.0) r = 8.0;
@@ -1202,7 +1213,7 @@ void envshadow_refresh()
                 " each farther one every few runs (kept between)");
     s_far_rate = far_n;
     // [track]
-    const bool track_set = gt5_setting_float("PS3_TRACK_SHADOWS", 0.0) > 0.5;
+    const bool track_set = track_wanted();
     const bool track = track_set && s_shadow_opd && s_lv_fn;
     if (track_set && !track) {
         static bool said;

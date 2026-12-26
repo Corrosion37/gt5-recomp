@@ -88,6 +88,7 @@ extern "C" void rsx_bench_end(long long ms_ago);
 // [replayfg] the runtime's rsx_frame_rate.c: frame generation only in replays
 extern "C" void rsx_replay_known(void);
 extern "C" void rsx_replay_note(void);
+extern "C" void gt5_vibration_reached(void);   // gt5_vibration.cpp
 
 // The lifted function table (generated/ppu_recomp_table.cpp): guest address -> lifted function.
 struct gt5_func_entry {
@@ -947,6 +948,7 @@ void (*s_feedback)(ppu_context*);
 void inputport_feedback(ppu_context* ctx)
 {
     const uint32_t type = (uint32_t)ctx->gpr[4], in = (uint32_t)ctx->gpr[5], out = (uint32_t)ctx->gpr[6];
+    gt5_vibration_reached();   // [vibration] the car in hand is a player's
     s_feedback(ctx);
     while (g_trampoline_fn) {
         void (*tf)(void*) = g_trampoline_fn;

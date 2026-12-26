@@ -27,6 +27,10 @@ bool start(const wchar_t* root, unsigned fps);   // <root>\<date>_<time> is made
 void stop();                                    // no more pictures are taken; the thread finishes the rest
 void shutdown();                                // stop(), then the thread is waited for (the game ends)
 
+// While the in-game menu is open the recording stands still: no pictures, no sound, and afterwards it goes on as if the
+// time between hadn't been. Stopped meanwhile, it ends where the menu opened.
+void hold(bool on);
+
 bool running();                                 // a recording is under way
 bool saving();                                  // the last recording's video is still being finished: start() says no
 bool disk_full();                               // under 1 GB free: no pictures are taken until there is room

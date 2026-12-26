@@ -78,6 +78,7 @@
 #include <string.h>
 
 #include "gt5_find.h"
+#include "gt5_paused_view.h"
 #include "gt5_steadyview.h"
 #include "ppu_context.h"
 
@@ -1323,11 +1324,67 @@ extern "C" int gt5_cockpit_nomirror_wrap(void)
 // For the in-game menu: whether the cockpit view's head movement and level horizon can be set.
 extern "C" int gt5_cockpit_steady_found(void) { return s_opd && s_apply ? 1 : 0; }
 
+// [pausedview] (gt5_paused_view.h) What each race camera had in its last step: written by the race's own thread, read by the scene's
+// only while the race is paused.
+extern "C" int cellPad_race_pause_state(void);   // libs/input/cellPad.c: 1 paused, 0 running, -1 not known
+namespace {
+struct CameraStep {
+    uint32_t self;            // the CameraOnboard, 0 = none yet
+    unsigned gen;             // the settings it was made with
+    float cockpit, outside;   // the player's extra degrees for either kind of view
+    float back, up;           // the car's own numbers for the chase view
+    float share_back, share_up;
+} s_step[4];
+volatile unsigned s_step_gen;   // the settings of the last step of any
+
+void step_note(uint32_t self, uint32_t st, int32_t mount)     // before chase_fix: the car's own numbers are still there
+{
+    static int next;
+    CameraStep* c = nullptr;
+    for (CameraStep& x : s_step) if (x.self == self) c = &x;
+    if (!c) { c = &s_step[next]; next = (next + 1) & 3; *c = CameraStep(); c->self = self; }
+    if (mount == kChaseMount && st) { c->up = rdf(st + kStateMountUp); c->back = rdf(st + kStateMountBack); }
+    s_step_gen = c->gen = g_gt5_settings_gen;
+    c->cockpit = s_wrapped ? s_fov_extra : 0.0f;
+    c->outside = s_ob_wrapped ? s_out_extra : 0.0f;
+    chase_read();
+    c->share_back = s_chase_back;
+    c->share_up = s_chase_up;
+}
+}  // namespace
+// Whether the player changed a setting since the race was paused: asked for each view the scene wants, so no more than two loads
+// while driving.
+extern "C" int gt5_paused_view_due(void)
+{
+    return s_step_gen && s_step_gen != g_gt5_settings_gen && s_ob_opd && cellPad_race_pause_state() == 1;
+}
+// Then for a view (is_view) or a projection the scene got: 1 = changed.
+extern "C" int gt5_paused_view_apply(int is_view, float m[16])
+{
+    for (const CameraStep& c : s_step) {
+        if (!c.self || c.gen != s_step_gen) continue;                  // (a race before this one)
+        const uint32_t st = c.self + s_ob_out[0];
+        const int32_t mount = (int32_t)rd32(st + kStateMount);
+        const int kind = mount_kind(mount);
+        if (kind < 0) continue;
+        gt5_paused_view v;
+        for (int i = 0; i < 3; i++) { v.behind[i] = rdf(st + 0x20 + 4 * i); v.eye[i] = rdf(st + 0x30 + 4 * i); }
+        v.fovy = rdf(st + kStateFovy);
+        v.extra = kind == kKindInCar ? c.cockpit : c.outside;
+        v.chase = mount == kChaseMount;
+        v.back = c.back; v.up = c.up; v.share_back = c.share_back; v.share_up = c.share_up;
+        if (is_view ? v.view(m, chase_share("PS3_CHASE_DIST"), chase_share("PS3_CHASE_HEIGHT"))
+                    : v.projection(m, kind == kKindInCar ? s_fov_extra : s_out_extra)) return 1;
+    }
+    return 0;
+}
+
 // [chasecam] The build-time hook (src/native/ppu_natives.txt, hook:chase_mount): runs after the game's function that
 // copies a car's numbers for one view into a camera state (r3 the CameraOnboard, r4 the state, r5 the mount; the
 // values they had on entry).
-extern "C" void gt5_hook_chase_mount(ppu_context*, uint64_t, uint64_t r4, uint64_t r5, uint64_t)
+extern "C" void gt5_hook_chase_mount(ppu_context*, uint64_t r3, uint64_t r4, uint64_t r5, uint64_t)
 {
+    if (r3) step_note((uint32_t)r3, (uint32_t)r4, (int32_t)(uint32_t)r5);
     chase_fix((uint32_t)r4, (int32_t)(uint32_t)r5);
 }
 

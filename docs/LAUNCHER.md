@@ -33,7 +33,8 @@ The desktop shortcut (or `GT5Launcher.exe` in the install folder) opens it. It h
 **Test builds**, **Folders** (screenshots, photos, music, mods, backups, logs) and **Reset settings**.
 
 What each setting does: [SETTINGS.md](SETTINGS.md). The same settings are in the game's own menu: **F1**, or hold **Select +
-Start** on a controller. Both write `GT5\settings.bat`, which `play.bat` reads, so `play.bat` works without the launcher.
+Start** on a controller. Both write `GT5\settings.bat`, which `play.bat` reads, so `play.bat` works without the launcher. A
+running game reads the file again when it changes; settings that need a restart count from the next start.
 
 The launcher and the F1 menu are in English, Spanish, Portuguese (Brazil), French, Italian, German, Russian and Chinese, and follow
 **Language** under Game when the game has it, else Windows. The game's own text comes from your disc. The translations are in

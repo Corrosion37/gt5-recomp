@@ -34,6 +34,18 @@ void shutdown();                 // the caller has let the GPU finish
 // was recorded and back_buffer is still in the PRESENT state.
 bool record(ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv,
             DXGI_FORMAT view_format, const Params& p);
+
+// [own] The look without that copy: two pictures of the window's size that are ours. The renderer draws the frame into the first,
+// the look goes from there into the second, and own_show draws the finished one into the window. record()'s copy of the back
+// buffer comes out empty on some PCs (#231, an NVIDIA driver 596.49: with a look on, the game's picture was gone), and nothing
+// else in the game is made as that copy is. Both rest in the PRESENT state.
+// own_picture: the first one and a target view of it, made when needed. False: not here, take the back buffer and record().
+// own_look: *pic (the first one) and *rtv become the second one's, with the look, in the RENDER_TARGET state. False: nothing done.
+// own_show: pic, one of the two, in `state`, is drawn into the back buffer (in the PRESENT state, and left in it).
+bool own_picture(unsigned w, unsigned h, DXGI_FORMAT view_format, ID3D12Resource** pic, D3D12_CPU_DESCRIPTOR_HANDLE* rtv);
+bool own_look(ID3D12GraphicsCommandList* l, const Params& p, ID3D12Resource** pic, D3D12_CPU_DESCRIPTOR_HANDLE* rtv);
+bool own_show(ID3D12GraphicsCommandList* l, ID3D12Resource* pic, D3D12_RESOURCE_STATES state, ID3D12Resource* back_buffer,
+              D3D12_CPU_DESCRIPTOR_HANDLE rtv);
 #endif
 
 // The player's settings as the shader's numbers: GT5_LOOK ("", vivid, warm, cool, soft, mono, and since [looks2]

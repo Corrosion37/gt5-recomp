@@ -194,3 +194,4 @@ Camera path: loaded	Путь камеры: загружен
 Camera path: can't write the file	Путь камеры: не удалось записать файл
 Best	Рекорд
 Spun	Разворот
+Next song: only with music from a folder	Следующая песня: только для музыки из папки

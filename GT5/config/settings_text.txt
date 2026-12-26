@@ -59,6 +59,9 @@ Throttle and brake | 油门和刹车 | Acelerador y freno | Acelerador e freio |
 Button symbols | 按键图标 | Símbolos de botones | Símbolos dos botões | Symboles des boutons | Simboli dei tasti | Tastensymbole | Значки кнопок
 Keyboard | 键盘 | Teclado | Teclado | Clavier | Tastiera | Tastatur | Клавиатура
 Vibration | 振动 | Vibración | Vibração | Vibration | Vibrazione | Vibration | Вибрация
+Long vibration | 长时间振动 | Vibración prolongada | Vibração prolongada | Vibration prolongée | Vibrazione prolungata | Lange Vibration | Долгая вибрация
+Fades | 减弱 | Se atenúa | Enfraquece | S'atténue | Si attenua | Wird schwächer | Ослабевает
+Stays strong | 保持强度 | Sigue fuerte | Continua forte | Reste forte | Resta forte | Bleibt stark | Остаётся сильной
 Wheel force | 方向盘力度 | Fuerza del volante | Força do volante | Force du volant | Forza del volante | Lenkradkraft | Усилие на руле
 Keyboard keys | 键盘按键 | Teclas | Teclas | Touches du clavier | Tasti | Tastenbelegung | Назначение клавиш
 Controller buttons | 手柄按键 | Botones del mando | Botões do controle | Boutons de la manette | Tasti del controller | Controllertasten | Кнопки геймпада
@@ -134,6 +137,7 @@ Speedometer | 车速表 | Velocímetro | Velocímetro | Compteur de vitesse | Ta
 Round | 圆形 | Redondo | Redondo | Rond | Rotondo | Rund | Круглый
 Digital | 数字 | Digital | Digital | Numérique | Digitale | Digital | Цифровой
 HUD width | HUD 宽度 | Ancho del HUD | Largura do HUD | Largeur du HUD | Larghezza HUD | HUD-Breite | Ширина HUD
+Menu width | 菜单宽度 | Ancho de los menús | Largura dos menus | Largeur des menus | Larghezza menu | Menübreite | Ширина меню
 Between | 折中 | Intermedio | Intermediário | Intermédiaire | Intermedia | Dazwischen | Средняя
 Screen | 屏幕 | Pantalla | Tela | Écran | Schermo | Bildschirm | По экрану
 Move HUD parts | 移动 HUD 部件 | Mover partes del HUD | Mover partes do HUD | Déplacer le HUD | Sposta parti HUD | HUD anordnen | Расположение HUD
@@ -226,6 +230,9 @@ OutGauge | | | | | | |
 Gran Turismo 7 | | | | | | |
 L3 + R3 | | | | | | |
 Automatic | 自动 | Automático | Automático | Automatique | Automatico | Automatisch | Автоматически
+Play page picture | “开始”页图片 | Imagen de la página Jugar | Imagem da página Jogar | Image de la page Jouer | Immagine della pagina Gioca | Bild der Seite Spielen | Картинка на странице «Играть»
+Own picture... | 自选图片... | Imagen propia... | Imagem própria... | Image perso... | Immagine propria... | Eigenes Bild... | Своя картинка...
+None | 无 | Ninguna | Nenhuma | Aucune | Nessuna | Keins | Нет
 Country | 国家/地区 | País | País | Pays | Paese | Land | Страна
 Headlights | 车灯 | Faros | Faróis | Phares | Fari | Scheinwerfer | Фары
 On, your car | 开，自己的车 | Sí, tu coche | Ligado, seu carro | Oui, votre voiture | Sì, la tua auto | Ein, eigenes Auto | Вкл., своя машина

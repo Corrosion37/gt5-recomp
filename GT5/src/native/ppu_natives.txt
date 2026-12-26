@@ -220,6 +220,11 @@
 002BA06C wrap:cabin_joints elf:12:5c90fef600af90e579fef79551a8f5ade031ca27   # Europe and North America 2.11
 002BA778 wrap:cabin_joints elf:12:5c90fef600af90e579fef79551a8f5ade031ca27   # Europe and North America 2.17
 00371A84 wrap:cabin_joints elf:12:5c90fef600af90e579fef79551a8f5ade031ca27   # Asia 2.01
+# The same option's door mirrors: the function that draws one model of a model file (r3 the file, r4 the model's number). For the
+# cockpit view's call for the body's model 6 gt5_pre_model_draw puts another number in. NOT RUN YET. Asia 2.01 has other words.
+008CBF4C wrap:model_draw elf:27:8cbcfb3b524b46c60b2c52497e2274c3d4091724   # Europe and North America 2.11
+008CE090 wrap:model_draw elf:27:8cbcfb3b524b46c60b2c52497e2274c3d4091724   # Europe and North America 2.17
+00AC133C wrap:model_draw elf:27:8ec5f0886d821bf0d679612023531e6508d20876   # Asia 2.01
 
 # A car's headlights whatever the light on the track (src/gt5_headlamps.cpp, PS3_HEADLIGHTS): the captured car's "which light
 # mode" (lwz r9,0x14(r3); ld r3,D(r9); rldicl; blr; reached through the class's table only): races and replays are drawn from it.
@@ -588,3 +593,14 @@
 002C62C8 wrap:replay_step elf:40:b0820f7a6deb583c23e93b3249b77e921f78fcf0
 0023634C wrap:replay_step elf:40:d6761db33475d42839319927e1447d04dd963a77
 002364AC wrap:replay_step elf:40:69f19cd2eb5c3d13927979ad71e10416dd3024fa
+
+# "Cut what may take the focus to this box" (src/gt5_menufill.cpp; only in a picture wider than 16:9 with the menus out at
+# its edges): the menus' search for the next button, on a direction key, once for each holder of a button that cuts its
+# content; r3 the search, r4 -> the box. Where the holder is: at gt5_pre_menu_nav_cut, which makes the page's box as wide
+# as the picture. The whole function. Europe 1.00; Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North
+# America 2.17:
+00749A00 wrap:menu_nav_cut elf:104:94285740a8de319af39082af4e308f6307116a1a
+00749A04 wrap:menu_nav_cut elf:104:9acdf91c444485a201b6cafd3248e8b5c28cf25b
+007EE5AC wrap:menu_nav_cut elf:104:f2396ee6ae3e1e84f945b21d85d6dc849bb73733
+0068E10C wrap:menu_nav_cut elf:84:ab3b88df8953ae15c760e0ebb4548fe53b9a8d0b
+0068FCE0 wrap:menu_nav_cut elf:84:63b06182d9987e385838b2a974f1de179a4aa14f

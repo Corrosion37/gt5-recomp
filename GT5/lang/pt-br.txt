@@ -194,3 +194,4 @@ Recording saved	Gravação salva
 Recording failed	Falha na gravação
 This save needs a game update.	Este save precisa de uma atualização do jogo.
 Photo not saved	Foto não salva
+Next song: only with music from a folder	Próxima música: só com música de uma pasta

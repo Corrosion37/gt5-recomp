@@ -194,3 +194,4 @@ Recording saved	Enregistrement sauvegardé
 Recording failed	Échec de l'enregistrement
 This save needs a game update.	Cette partie demande une mise à jour du jeu.
 Photo not saved	Photo non enregistrée
+Next song: only with music from a folder	Morceau suivant : uniquement avec la musique d'un dossier

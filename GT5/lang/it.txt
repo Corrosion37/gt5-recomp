@@ -194,3 +194,4 @@ Recording saved	Registrazione salvata
 Recording failed	Registrazione non riuscita
 This save needs a game update.	Questo salvataggio richiede un aggiornamento del gioco.
 Photo not saved	Foto non salvata
+Next song: only with music from a folder	Brano successivo: solo con musica da una cartella

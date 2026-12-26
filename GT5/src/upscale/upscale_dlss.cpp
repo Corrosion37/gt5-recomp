@@ -95,6 +95,20 @@ void find_dirs()
 }
 
 // Is NVIDIA's file there (in one of those folders or in the game's)? Its version, when it is.
+/* An add-on of the player's own beside gt5.exe that lets DLSS Frame Generation run on an RTX 20 or 30 (dlssg_sm86, github.com/sdli1995/dlssg_for_sm86;
+ * KDBNR78, 26 Dec 2026). It isn't ours and never comes with the port. It answers NGX's question itself, so there is nothing to do for it but to say
+ * that it is there: 0 no, 1 its files are, 2 it runs in this process. */
+int fg_addon()
+{
+    if (GetModuleHandleW(L"sm86_backend.dll")) return 2;
+    wchar_t path[MAX_PATH + 48] = L"";
+    const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    wchar_t* const cut = n && n < MAX_PATH ? wcsrchr(path, L'\\') : nullptr;
+    if (!cut) return 0;
+    wcscpy(cut + 1, L"dlssg_sm86\\backend\\sm86_backend.dll");
+    return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+}
+
 bool find_ngx_file(const wchar_t* name, char* version, size_t cap)
 {
     if (version && cap) version[0] = 0;
@@ -304,11 +318,16 @@ int dlss_fg_caps(gt5_fg_caps* caps)
     caps->needs_driver = need != 0;
     caps->min_driver_major = major; caps->min_driver_minor = minor;
     caps->init_result = init_result;
+    const int addon = fg_addon();
+    if (avail && addon == 2) snprintf(caps->name, sizeof caps->name, "NVIDIA DLSS Frame Generation (dlssg_sm86)");
     if (!avail) {
         if (need)
             snprintf(caps->message, sizeof caps->message, "DLSS Frame Generation needs NVIDIA driver %u.%u or newer", major, minor);
         else if ((NVSDK_NGX_Result)init_result == NVSDK_NGX_Result_FAIL_FeatureNotSupported)
-            snprintf(caps->message, sizeof caps->message, "this graphics card does not support DLSS Frame Generation (it needs an RTX 40 series card or newer)");
+            snprintf(caps->message, sizeof caps->message, "%s",
+                     addon == 2 ? "the dlssg_sm86 add-on runs but gave no frame generation: its own log says why" :
+                     addon ? "the dlssg_sm86 add-on is here but was not loaded: version.dll belongs beside gt5.exe" :
+                     "this graphics card does not support DLSS Frame Generation (it needs an RTX 40 series card or newer)");
         else if (gpu_scheduling_on() == 0)
             snprintf(caps->message, sizeof caps->message, "turn on Hardware-accelerated GPU scheduling in Windows' graphics settings, then restart the PC");
         else {

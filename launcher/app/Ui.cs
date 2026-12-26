@@ -307,6 +307,7 @@ namespace Gt5Launcher
             foreach (string n in names) { var t = Ui.Bold(n, 13.5, Ui.Text); t.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); w = Math.Max(w, t.DesiredSize.Width); }
             return names.Count <= 5 && (w + 12) * names.Count + 6 <= Ui.Col;
         }
+        // (A name with "..." asks for something, such as a file: picked again, it asks again.)
         public int Count { get { return names.Length; } }
         public string[] Names { get { return names; } }
         public int Chosen { get { return at; } set { at = value; Show(); } }
@@ -318,7 +319,7 @@ namespace Gt5Launcher
                 cells[i].Background = on ? Ui.Red : Ui.None; t.Foreground = on ? Ui.Text : Ui.Dim; t.FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal;
             }
         }
-        void Pick(int i) { if (i == at || i < 0 || i >= names.Length) return; at = i; Show(); var c = Changed; if (c != null) c(i); }
+        void Pick(int i) { if (i < 0 || i >= names.Length || (i == at && !names[i].EndsWith("..."))) return; at = i; Show(); var c = Changed; if (c != null) c(i); }
         public override bool On(NavKey k)
         {
             if (k == NavKey.Left) { if (at > 0) Pick(at - 1); else if (at < 0) Pick(0); return true; }
@@ -353,7 +354,7 @@ namespace Gt5Launcher
         public string[] Names { get { return names; } }
         public void Set(string[] n, int chosen) { names = n; at = chosen; Show(); }
         void Show() { text.Text = at >= 0 && at < names.Length ? names[at] : Empty; }
-        void Pick(int i) { if (i == at || i < 0 || i >= names.Length) return; at = i; Show(); var c = Changed; if (c != null) c(i); }
+        void Pick(int i) { if (i < 0 || i >= names.Length || (i == at && !names[i].EndsWith("..."))) return; at = i; Show(); var c = Changed; if (c != null) c(i); }
         public void Open()
         {
             var s = Ui.Above<Shell>(this);

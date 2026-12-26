@@ -171,7 +171,7 @@ static int ck_store_new(uint32_t size, uint64_t k0, uint32_t now, uint32_t* at, 
 }
 #ifdef CK_TEST
 static int gt5_setting_int(const char* key, int unset) { const char* const e = getenv(key); return e && *e ? atoi(e) : unset; }
-static int g_ck_blind, g_ck_big;
+static int g_ck_blind, g_ck_big, g_ck_bend, g_ck_moving, g_ck_soon;
 #else
 extern int gt5_setting_int(const char* key, int if_unset);
 #endif
@@ -181,7 +181,11 @@ static __attribute__((noinline)) void ck_store_set(void)
     const int e = gt5_setting_int("GT5_CAR_STORE", -1);
     g_ck_blind = gt5_setting_int("GT5_CAR_KEEP_BLIND", 1) != 0;
     g_ck_big = gt5_setting_int("GT5_CAR_KEEP_BIG", 1) != 0;
+    g_ck_soon = gt5_setting_int("GT5_CAR_KEEP_SOON", 0) != 0;
+    g_ck_bend = gt5_setting_int("GT5_CAR_KEEP_BEND", 1) != 0;
+    g_ck_moving = gt5_setting_int("GT5_CAR_MOVING", 1) != 0;
     int on = e != 0;
+    if (g_ck_ring[1].open <= (int)CK_MPIECES_LITTLE && rsx_kept_most() < 256u) g_ck_ring[1].count = CK_MPIECES_LITTLE;
     if (on && !g_ck_pg) {
         const uint32_t room = (RSX_KEPT_SIZE - CK_BIG_AT) >> 20;
         uint32_t mb = e > 0 ? (uint32_t)e : rsx_kept_most();

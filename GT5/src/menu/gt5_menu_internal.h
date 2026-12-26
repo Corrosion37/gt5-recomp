@@ -125,6 +125,7 @@ void         core_shot_no_driver();                  // Vulkan: the driver doesn
 // menu's core what happened, which is where the log lines and the notice are (core_rec_started, ...).
 bool         core_rec_wanted();
 void         core_rec_taken();
+bool         core_rec_held();                                 // the menu is open, or the game still stands in the pause made for it
 void         core_rec_set_on(bool on);
 void         core_rec_folder(wchar_t* out, size_t n);   // GT5_REC_DIR, or "screenshots\replays"
 int          core_rec_fps();

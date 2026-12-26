@@ -48,6 +48,7 @@ struct RowFacts {
     std::string language = "en";       // the system's, as PS3_LANG names it
     std::string units;                 // the game's own now, "km/h, PS"; "" = not known
     std::vector<std::pair<std::string, std::string>> in_use;   // what nobody chose, as it is now (gt5_auto.cpp: a race may have taken it down)
+    int own_lines = 0;                 // Resolution left alone: how many lines that gives now, 0 = the screen's
     std::vector<std::string> looks, tables, huds;   // the player's files
     int lang = 0;                      // the menu's language: a column of the names
 };
@@ -75,7 +76,7 @@ const char* word_custom(int lang);
 // The rows that are there now, in the order of the list.
 std::vector<RowView> rows_now(const RowFacts& f);
 bool row_view(const ListRow& r, const RowFacts& f, RowView* out);   // false: it isn't there
-// Left or right of what is shown: choices go round, numbers stop at their ends. -1: nothing there.
+// Left or right of what is shown: choices go round, numbers and sizes stop at their ends. -1: nothing there.
 int  row_next(const RowView& v, int dir);
 void row_pick(const RowView& v, int pick);
 void row_reset(const RowView& v);

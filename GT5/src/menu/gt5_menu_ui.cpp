@@ -505,7 +505,8 @@ Press tab_page(ImDrawList* dl, const ImRect& box, const Keys& k)
             if (g_page.wait != v.row) { g_page.wait = v.row; g_page.wait_view = v; g_page.wait_pick = v.at; }
             RowView now = g_page.wait_view;
             now.at = g_page.wait_pick;
-            g_page.wait_pick = row_next(now, p.dir);
+            const int to = row_next(now, p.dir);
+            if (to >= 0) g_page.wait_pick = to;
             g_page.wait_at = now_s();
         } else if (p.line >= 0 && p.dir) row_pick(v, row_next(v, p.dir));
     }

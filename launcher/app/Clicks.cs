@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Gt5Launcher
 {
@@ -25,6 +26,8 @@ namespace Gt5Launcher
         {
             var p = new Paths();
             string file = p.Settings, was = File.Exists(file) ? File.ReadAllText(file) : null;
+            string own = Path.Combine(p.Gt5, "scratch", "launcher_own.jpg"); byte[] ownWas = File.Exists(own) ? File.ReadAllBytes(own) : null;
+            Outside.Test = delegate (string what, string which) { return what == "open" && which.Contains("*.png") ? Some(dir) : null; };      // no window of Windows' opens
             HwndSource src = null;
             try
             {
@@ -49,13 +52,15 @@ namespace Gt5Launcher
                 Reach();
                 Windows1();
                 Tabs();
-                if (File.ReadAllText(file) != start) Bad("settings.bat isn't as before at the end:\r\n" + File.ReadAllText(file));
+                if (File.ReadAllText(file) != start) Bad("settings.bat isn't as before at the end:\r\n" + File.ReadAllText(file) + "it was:\r\n" + start);
             }
             catch (Exception e) { Bad(e.ToString()); }
             finally
             {
                 try { if (src != null) src.Dispose(); } catch { }
                 if (was == null) File.Delete(file); else File.WriteAllText(file, was);
+                Outside.Test = null;
+                if (ownWas != null) File.WriteAllBytes(own, ownWas); else File.Delete(own);
             }
             File.WriteAllText(Path.Combine(dir, "clicks.txt"), clicked + " clicks, " + changed + " values changed and changed back, " + bad + " wrong\r\n" + log, new UTF8Encoding(false));
             return bad == 0 ? 0 : 5;
@@ -82,6 +87,16 @@ namespace Gt5Launcher
             return true;
         }
         static List<T1> In<T1>(DependencyObject at) where T1 : class { var l = new List<T1>(); Shots.Collect(at, l); return l; }
+
+        // A picture as a player could choose it.
+        static string Some(string dir)
+        {
+            string f = Path.Combine(dir, "own.png");
+            var px = new byte[4000 * 100 * 3]; for (int i = 0; i < px.Length; i++) px[i] = (byte)(i / 12000 * 2);
+            var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(BitmapSource.Create(4000, 100, 96, 96, PixelFormats.Bgr24, null, px, 12000)));
+            using (var s = File.Create(f)) e.Save(s);
+            return f;
+        }
 
         // -- the settings --
         static Row RowOf(string id) { foreach (var r in In<Row>(S.Now)) if (r.Id == id) return r; return null; }

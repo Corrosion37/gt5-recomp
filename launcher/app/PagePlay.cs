@@ -35,7 +35,7 @@ namespace Gt5Launcher
         }
         // The game writes this file at every start (play.bat).
         public static bool? Started;             // tests and pictures: as if it had been started, or not
-        bool First1() { return Started.HasValue ? !Started.Value : !File.Exists(Path.Combine(A.P.Logs, "play.err")) && Own() == ""; }
+        bool First1() { return Started.HasValue ? !Started.Value : !File.Exists(Path.Combine(A.P.Logs, "play.err")) && There(A, "launcher.jpg") == ""; }
         void Basics()
         {
             card.Visibility = First1() ? Visibility.Visible : Visibility.Collapsed; basics.Children.Clear();
@@ -124,10 +124,48 @@ namespace Gt5Launcher
         public static double Updates = -1;      // pictures: as if it were that far
 
         // -- the picture --
-        // The one the game writes of the last race, without its display. A player's screenshots can have the display in them: never used.
-        string Own()
+        // The one the game writes of the last race, without its display, unless the player chose another or none (All > PC). A player's
+        // screenshots can have the display in them: never used by itself.
+        const string OwnFile = "launcher_own.jpg";
+        static string There(Hub a, string name)
         {
-            try { string f = Path.Combine(A.P.Gt5, "scratch", "launcher.jpg"); return File.Exists(f) && new FileInfo(f).Length > 10000 ? f : ""; } catch { return ""; }
+            try { string f = Path.Combine(a.P.Gt5, "scratch", name); return File.Exists(f) && new FileInfo(f).Length > (name == OwnFile ? 100 : 10000) ? f : ""; } catch { return ""; }
+        }
+        public static string Which(Hub a)
+        {
+            string how = a.S.Get("GT5_LAUNCHER_PICTURE").Trim().ToLowerInvariant();
+            if (how == "none") return "";
+            string own = how == "own" ? There(a, OwnFile) : "";
+            return own != "" ? own : There(a, "launcher.jpg");
+        }
+        // The player's own: asked for, and a copy kept in the install, upright and no larger than any screen needs it. false: none was taken.
+        public static bool TakeOwn(Hub a)
+        {
+            string from = Files2.One(T.Get("op.picture") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp");
+            if (from == null) return false;
+            try
+            {
+                BitmapSource b; object held = null;
+                using (var st = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    var f = BitmapFrame.Create(st, BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad);
+                    try { var m = f.Metadata as BitmapMetadata; if (m != null) held = m.GetQuery("System.Photo.Orientation"); } catch { }
+                    b = f;
+                }
+                int way = held is ushort ? (ushort)held : 1;                 // how the camera was held
+                int turn = way == 3 ? 180 : way == 6 ? 90 : way == 8 ? 270 : 0;
+                double small = Math.Min(1, 3840.0 / (turn % 180 == 0 ? b.PixelWidth : b.PixelHeight));
+                var how = new TransformGroup(); how.Children.Add(new ScaleTransform(small, small)); how.Children.Add(new RotateTransform(turn));
+                if (small < 1 || turn != 0) b = new TransformedBitmap(b, how);
+                var e = new JpegBitmapEncoder { QualityLevel = 92 }; e.Frames.Add(BitmapFrame.Create(b, null, null, null));      // (nothing of what the camera wrote about the place and time)
+                string to = Path.Combine(a.P.Gt5, "scratch", OwnFile), half = to + ".new";
+                Directory.CreateDirectory(Path.GetDirectoryName(to));
+                using (var st = File.Create(half)) e.Save(st);
+                if (File.Exists(to)) File.Delete(to);
+                File.Move(half, to);
+                return true;
+            }
+            catch (Exception e) { ProblemReport.Log(a.P, "Play page picture: " + e.Message); a.Say(T.Get("sv.f.file")); return false; }
         }
         static BitmapSource Load(string f, int wide)
         {
@@ -152,7 +190,7 @@ namespace Gt5Launcher
         }
         void Picture()
         {
-            string f = Own(), sig = f;
+            string f = Which(A), sig = f;
             try { if (f != "") sig += File.GetLastWriteTimeUtc(f).Ticks; } catch { }
             if (sig == shown && back.Children.Count > 0) return;
             shown = sig;

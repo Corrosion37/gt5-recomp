@@ -1,5 +1,6 @@
-// gt5_cover.h - [cover] the picture on the launcher's first page: once a session, out of a replay, the demo before the title or
-// Photo Mode, the game's own 3D picture without its display (runtime/libs/video/rsx_cover.h), 1600 wide, as scratch\launcher.jpg.
+// gt5_cover.h - [cover] the picture on the launcher's first page: out of a replay, the pages before and after a race, the demo before
+// the title or Photo Mode, a new one every five minutes at most; the game's own 3D picture without its display
+// (runtime/libs/video/rsx_cover.h), 1600 wide, as scratch\launcher.jpg.
 #pragma once
 
 namespace gt5m {
