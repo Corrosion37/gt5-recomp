@@ -174,6 +174,9 @@ extern "C" void music_host_shop_wait_more(int wait_ms);   // [shops2]
 extern "C" int music_host_shop(int sit, int keep);
 extern "C" void music_host_shop_end(void);
 extern "C" int music_host_shop_return(int sit);
+extern "C" int music_host_nonstop(void);            // [flow] GT5_MUSIC_NONSTOP: the player's music never stops
+extern "C" int music_host_nonstop_live(void);
+extern "C" void music_host_nonstop_quiet(int quiet);
 // gt5_freecam.cpp: milliseconds since the game last drew a race view (-1 = not known).
 extern "C" long long gt5_race_view_age_ms(void);
 enum {
@@ -846,6 +849,10 @@ extern "C" int gt5_pre_music_play(ppu_context* ctx)
         guest_str(ea, what, sizeof what);
         own_music_seen(what);
         own_music_starts("play", false);
+        if (music_host_nonstop_live()) {          // [flow] the game's own choice of music: no two at once
+            fprintf(stderr, "[music] nonstop: the game plays its own ('%s'), yours waits\n", what);
+            music_host_nonstop_quiet(1);
+        }
         if (s_own_live && (s_shop_hold || s_shop_cur >= 0)) {   // [shops] other music: the player's fades out
             s_shop_hold = false;
             s_watch.store(0);
@@ -867,6 +874,7 @@ extern "C" int gt5_pre_music_fadeout(ppu_context* ctx)
     if (!music_on()) return 0;
     const uint32_t self = (uint32_t)ctx->gpr[3];
     if (!self || self != s_own_obj) return 0;
+    if (music_host_nonstop()) return 0;           // [flow] it fades silence
     if (s_finish_held || s_hold) return 1;        // a second fade of the same finish (or of the one held)
     if (!s_in_play && shops_any()) {              // [shops] play() fading its last song out is never held
         if (s_shop_hold) return 1;                // a second fade of the one held
@@ -925,6 +933,11 @@ extern "C" int gt5_pre_music_fadein(ppu_context* ctx)
     char code[32];
     guest_str((uint32_t)ctx->gpr[4], code, sizeof code);
     own_music_seen(code);
+    if (music_host_nonstop_live()) {              // [flow] a shop's song, a fanfare, a jingle: yours plays on
+        static int lines;
+        if (lines++ < 20) fprintf(stderr, "[music] nonstop: the game's own music ('%s') is left out\n", code);
+        return 1;
+    }
     if (s_hold) {                                 // [bspec] the game's music right after the held fade: its fanfare
         s_hold = false;
         if (!music_host_finish_fanfare()) return 0;   // the runtime had let go of it already: the game's music plays

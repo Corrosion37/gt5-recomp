@@ -581,6 +581,11 @@ folder each one took.
 | `set "GT5_MUSIC=1"` | Your own music is on |
 | `set "GT5_MUSIC_DIR=<folder>"` | The folder, with its full path (unset = `music` beside the game) |
 | `set "GT5_MUSIC_SHUFFLE=1"` | Mixed order |
+| `set "GT5_MUSIC_NONSTOP=1"` | Your music never stops: it goes on while the game loads and from one screen to the next. The finish and a kept shop change nothing then; a folder of their own for races or menus still counts |
+| `set "GT5_MUSIC_NONSTOP_VOLUME=70"` | How loud that is, 0 to 100. In the game: Ctrl + Page Up and Ctrl + Page Down |
+| `set "GT5_SONG_CARD=1"` | Shows title and artist when a song starts |
+| `set "GT5_SONG_CARD_STAY=0"`, `set "GT5_SONG_CARD_STAY_RACE=1"` | With nonstop music the card stays in the menus and goes after some seconds in a race; these two turn it round |
+| `set "GT5_SONG_CARD_SECONDS=6"` | For how long it is there otherwise, 2 to 30 |
 | `GT5_MUSIC_MENU_DIR`, `GT5_MUSIC_RACE_DIR`, `GT5_MUSIC_SLIDESHOW_DIR` | A folder for menus, races or slideshows (unset = the music folder) |
 | `GT5_MUSIC_PRERACE_DIR`, `GT5_MUSIC_POSTRACE_DIR` | A folder for the screens just before or after a race (unset = the menu one) |
 | `GT5_MUSIC_FINISH_DIR` | Played once your car has finished a race, in B-Spec too (unset = the race music plays on) |

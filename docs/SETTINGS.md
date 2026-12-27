@@ -150,6 +150,11 @@ A setting that isn't in the file is chosen for this PC.
 | Speakers | `PS3_AUDIO_CHANNELS` | empty Stereo, `6` 5.1, `8` 7.1 |
 | Sound in the background | `GT5_MUTE_BACKGROUND` | empty On, `1` Off |
 | Shuffle music | `GT5_MUSIC_SHUFFLE` | `1` On, empty Off |
+| Nonstop music | `GT5_MUSIC_NONSTOP` | `1` On, empty Off |
+| Nonstop music volume | `GT5_MUSIC_NONSTOP_VOLUME` | `0` to `100` % |
+| Song card | `GT5_SONG_CARD` | `1` On, empty Off |
+| Song card in menus | `GT5_SONG_CARD_STAY` | empty Stays on screen, `0` Fades away |
+| Song card in races | `GT5_SONG_CARD_STAY_RACE` | empty Fades away, `1` Stays on screen |
 | Spotter | `GT5_SPOTTER` | empty Off, `voice` Voice, `beep` Beeps |
 | Spotter volume | `GT5_SPOTTER_VOLUME` | `0` to `100` % |
 

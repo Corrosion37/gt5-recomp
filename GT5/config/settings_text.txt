@@ -188,6 +188,13 @@ Speakers | 扬声器 | Altavoces | Alto-falantes | Haut-parleurs | Altoparlanti 
 Stereo | 立体声 | Estéreo | Estéreo | Stéréo | Stereo | Stereo | Стерео
 Sound in the background | 后台声音 | Sonido en segundo plano | Som em segundo plano | Son en arrière-plan | Audio in background | Ton im Hintergrund | Звук в фоне
 Shuffle music | 随机播放音乐 | Música aleatoria | Música aleatória | Musique aléatoire | Musica casuale | Zufällige Musik | Перемешивать музыку
+Nonstop music | 音乐不间断 | Música sin pausas | Música sem pausas | Musique continue | Musica continua | Musik ohne Pausen | Музыка без пауз
+Nonstop music volume | 不间断音乐音量 | Volumen de música sin pausas | Volume da música sem pausas | Volume de la musique continue | Volume musica continua | Lautstärke ohne Pausen | Громкость музыки без пауз
+Song card | 歌曲卡片 | Tarjeta de canción | Cartão da música | Carte du morceau | Scheda del brano | Titelanzeige | Карточка песни
+Song card in menus | 菜单中的歌曲卡片 | Tarjeta en los menús | Cartão nos menus | Carte dans les menus | Scheda nei menu | Titelanzeige in Menüs | Карточка песни в меню
+Song card in races | 比赛中的歌曲卡片 | Tarjeta en carrera | Cartão na corrida | Carte en course | Scheda in gara | Titelanzeige im Rennen | Карточка песни в заезде
+Stays on screen | 一直显示 | Siempre visible | Sempre visível | Toujours visible | Sempre visibile | Bleibt stehen | Всегда на экране
+Fades away | 自动消失 | Desaparece | Desaparece | Disparaît | Scompare | Blendet aus | Исчезает
 Spotter | 语音提示 | Observador | Observador | Spotter | Spotter | Spotter | Споттер
 Voice | 语音 | Voz | Voz | Voix | Voce | Stimme | Голос
 Beeps | 提示音 | Pitidos | Bipes | Bips | Bip | Pieptöne | Сигналы

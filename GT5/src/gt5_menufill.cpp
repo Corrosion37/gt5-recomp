@@ -448,6 +448,7 @@ struct Drawing {                          // what is found out about the page on
     uint32_t side[2] = {0, 0};            // shades at the sides
     uint32_t fill = 0;                    // a picture whose sides go on to the edges (fill_sides)
     bool replay = false;
+    bool home = false;                    // GT Life with its columns out at the edge
     int by_x = -1;                        // push_slid moves widgets by their x: not found out yet, no, yes
     size_t unseen = 0;                    // values asked for that can't be seen: strips above or below the picture
 };
@@ -621,6 +622,197 @@ void status_row()
         if (!near(b.w, kWide, 8.0f) || !near(b.x, 0.0f, was_shifted(w) ? 1000.0f : 4.0f) || !shows_row(w, b, &left)) continue;
         shift(w, s_beyond);
         SAY(0, "status row: to the right edge\n");
+    }
+}
+
+// [song] Where the status row begins, for the song's tab beside it (gt5_menu_ui.cpp). In every menu that has the row it is the
+// group HBox, 80 high, ending 40 from the right, in a box of the page as wide as the middle. Reads only.
+std::atomic<float> s_row_left{0.0f}, s_row_seen{0.0f}, s_load_black{0.0f};               // from the middle of the canvas; how solid it is
+std::atomic<int64_t> s_row_ms{0}, s_load_ms{0};
+std::atomic<bool> s_row_gone{false};   // the pages were all drawn again without it
+extern bool s_log;
+uint32_t s_row_page;
+std::chrono::steady_clock::time_point s_row_at;
+
+// What lies over the row: something as big as the whole middle that the row's page draws after it, or another page after that
+// page (the black a menu goes out with, a message's dark ground, a picture). How solid it is; the row shows through the rest.
+// Kept until the row is drawn again, then it counts anew: at once when it gets darker, with the next picture when it gets lighter.
+std::atomic<float> s_over{0.0f};
+float s_over_now;
+uint32_t s_since[16];                                               // the pages drawn since the row was
+int s_n_since;
+
+// w, in a group at y and gw x gh (many boxes are parts of their group's: the home button's picture is "1 x 1"), o solid.
+float big_over(uint32_t w, float o, int* left, int depth = 0, float y = 0.0f, float gw = kWide, float gh = kHigh)
+{
+    if (!shown(w)) return 0.0f;
+    o *= rdf(w + s_f.opacity);
+    if (!(o > 0.004f)) return 0.0f;
+    const Box b = box(w, gw, gh);
+    y += b.y;
+    if (!(b.w >= 1700.0f && b.h >= 700.0f && y <= 12.0f && y + b.h >= 80.0f)) return 0.0f;   // it, or the group, must be over the row
+    const Kind k = kind(w);
+    if (k == K_COLOR || k == K_IMAGE || k == K_BLUR) return fminf(o, 1.0f);
+    float most = 0.0f;
+    if (depth < 2 && holds(w)) for (const uint32_t c : Held{w, left}) most = fmaxf(most, big_over(c, o, left, depth + 1, y, b.w, b.h));
+    return most;
+}
+void over_is(float o)
+{
+    if (o <= s_over_now) return;
+    s_over_now = o;
+    if (o > s_over.load(std::memory_order_relaxed)) s_over.store(o, std::memory_order_relaxed);
+}
+
+void note_over()
+{
+    if (!s_row_page || s_page == s_row_page) return;
+    if (std::chrono::steady_clock::now() - s_row_at <= std::chrono::milliseconds(3)) {
+        const float o = rdf(s_page + s_f.opacity);
+        int left = 300;
+        float most = 0.0f;
+        for (const uint32_t w : Held{s_page, &left}) most = fmaxf(most, big_over(w, o, &left));
+        over_is(most);
+    }
+}
+// Called for every page. One that comes a second time since the row was drawn: a whole picture went by without the row.
+void note_since()
+{
+    for (int i = 0; i < s_n_since; i++) {
+        if (s_since[i] != s_page) continue;                         // (a page may be drawn twice in one picture: not that)
+        if (std::chrono::steady_clock::now() - s_row_at > std::chrono::milliseconds(20)) s_row_gone.store(true, std::memory_order_relaxed);
+        return;
+    }
+    if (s_n_since < 16) s_since[s_n_since++] = s_page;
+}
+
+// [song] The race display's gauges at the bottom (tyres, fuel, speed: boxes 152 x 108 at 944) are in one group, which the game
+// fades: a pause, the end of a race. How solid it is, for the song's card above them. True: this page is the race display's.
+std::atomic<float> s_gauges{0.0f};
+std::atomic<int64_t> s_gauges_ms{0};
+bool note_gauges()
+{
+    int left = 3;
+    bool race = false;
+    for (const uint32_t w : Held{s_page, &left}) race |= kind(w) == K_RACE;
+    if (!race) return false;
+    left = 400;
+    for (const uint32_t w : Held{s_page, &left}) {
+        if (kind(w) != K_GROUP || !holds(w)) continue;
+        const Box g = box(w);
+        if (!near(g.w, kWide, 4.0f) || !near(g.h, kHigh, 4.0f)) continue;
+        for (const uint32_t c : Held{w, &left}) {
+            const Box b = box(c, g.w, g.h);
+            if (!near(b.w, 152.0f) || !near(b.h, 108.0f) || !near(b.y, 944.0f)) continue;
+            const float solid = shown(w) ? rdf(s_page + s_f.opacity) * rdf(w + s_f.opacity) : 0.0f;
+            s_gauges.store(solid > 0.0f ? fminf(solid, 1.0f) : 0.0f, std::memory_order_relaxed);
+            s_gauges_ms.store(now_ms(), std::memory_order_release);
+            return true;
+        }
+    }
+    return true;
+}
+
+// [song] A replay's data at the left (the car, its tyres and forces: a group 444 x 278 at 120, two groups down), which slides out
+// at that side when the player hides the display. Where it is, and how solid. True: this page is the replay's.
+std::atomic<float> s_replay_x{0.0f}, s_replay_solid{0.0f};
+std::atomic<int64_t> s_replay_ms{0};
+bool note_replay()
+{
+    const auto full = [](uint32_t w, Box* b) {
+        *b = box(w);
+        return kind(w) == K_GROUP && holds(w) && near(b->x, 0.0f) && near(b->y, 0.0f) && near(b->w, kWide, 4.0f) && near(b->h, kHigh, 4.0f);
+    };
+    int left = 80;
+    Box a, b;
+    for (const uint32_t w : Held{s_page, &left}) {
+        if (!shown(w) || !full(w, &a)) continue;
+        for (const uint32_t g : Held{w, &left}) {
+            if (!shown(g) || !full(g, &b)) continue;
+            bool race = false;
+            for (const uint32_t c : Held{g, &left}) {
+                race |= kind(c) == K_RACE;
+                if (!race || kind(c) != K_GROUP) continue;
+                const Box p = box(c, b.w, b.h);
+                if (!near(p.w, 444.0f) || !near(p.h, 278.0f) || !near(p.y, 120.0f)) continue;
+                const float o = shown(c) ? rdf(s_page + s_f.opacity) * rdf(w + s_f.opacity) * rdf(g + s_f.opacity) * rdf(c + s_f.opacity) : 0.0f;
+                const float x = p.x + rdf(c + s_p.shift);
+                if (!(fabsf(x) < 4000.0f)) return true;
+                s_replay_x.store(x, std::memory_order_relaxed);
+                s_replay_solid.store(o > 0.0f ? fminf(o, 1.0f) : 0.0f, std::memory_order_relaxed);
+                s_replay_ms.store(now_ms(), std::memory_order_release);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// The game's short loading picture between two menus: a page with little but its sign, 256 x 160 in the middle, on a black
+// ground. black: how solid that is.
+bool loading_page(float* black)
+{
+    int left = 12, seen = 0;
+    bool sign = false;
+    *black = 0.0f;
+    for (const uint32_t w : Held{s_page, &left}) {
+        if (++seen > 8) return false;
+        if (!shown(w)) continue;
+        sign |= kind(w) == K_GROUP && is(box(w), 832.0f, 460.0f, 256.0f, 160.0f);
+        if (kind(w) == K_COLOR && whole(box(w))) *black = fmaxf(*black, rdf(s_page + s_f.opacity) * rdf(w + s_f.opacity));
+    }
+    return sign;
+}
+
+void note_row()
+{
+    note_since();
+    float black;
+    if (loading_page(&black)) {
+        s_load_black.store(black >= 0.0f && black < 1.0f ? black : 1.0f, std::memory_order_relaxed);
+        s_load_ms.store(now_ms(), std::memory_order_relaxed);
+        return;
+    }
+    int left = 300;
+    bool found = false;
+    for (const uint32_t w : Held{s_page, &left}) {
+        if (found) {
+            over_is(big_over(w, rdf(s_page + s_f.opacity), &left));
+            continue;
+        }
+        if (!shown(w) || !holds(w) || kind(w) != K_SBOX) continue;
+        const Box g = box(w);
+        if (!near(g.y, 0.0f) || !near(g.w, kWide, 8.0f) || !(g.h >= 78.0f)) continue;   // (1080 high, 280 in the dealerships)
+        for (const uint32_t c : Held{w, &left}) {
+            if (!shown(c) || kind(c) != K_HBOX) continue;
+            const Box b = box(c, g.w, g.h);
+            if (!(b.w >= 150.0f && b.w <= 1400.0f) || !near(b.y, 0.0f) || !near(b.h, 80.0f, 4.0f) || !near(b.x + b.w, 1880.0f, 6.0f)) continue;
+            const float solid = rdf(s_page + s_f.opacity) * rdf(w + s_f.opacity) * rdf(c + s_f.opacity);
+            const float at = g.x + rdf(w + s_p.shift) + b.x + rdf(c + s_p.shift) - kWide * 0.5f;
+            if (!(solid >= 0.0f && solid <= 1.01f) || !(fabsf(at) < 4000.0f)) continue;
+            // two menus over each other while one goes and one comes: the more solid row counts
+            const bool other = s_page != s_row_page;
+            if (other && solid < 0.02f) continue;
+            if (other && solid < s_row_seen.load(std::memory_order_relaxed) && std::chrono::steady_clock::now() - s_row_at <= std::chrono::milliseconds(3)) continue;
+            s_over.store(s_over_now, std::memory_order_relaxed);
+            s_over_now = 0.0f;
+            s_n_since = 0;
+            s_row_gone.store(false, std::memory_order_relaxed);
+            s_row_left.store(at, std::memory_order_relaxed);
+            s_row_seen.store(solid, std::memory_order_relaxed);
+            s_row_ms.store(now_ms(), std::memory_order_release);
+            s_row_page = s_page;
+            s_row_at = std::chrono::steady_clock::now();
+            found = true;
+            break;
+        }
+    }
+    if (!found) note_over();
+    if (s_log) {
+        static float was[4];
+        const float is[4] = {found ? s_row_seen.load(std::memory_order_relaxed) : -1.0f, s_over_now, rdf(s_page + s_f.opacity), (float)(s_page & 0xFFFFFu)};
+        if (memcmp(was, is, sizeof was)) fprintf(stderr, "[song] %lld page %08X (%.2f): row %.2f, over it %.2f\n", (long long)now_ms(), s_page, is[2], is[0], is[1]);
+        memcpy(was, is, sizeof was);
     }
 }
 
@@ -1635,7 +1827,7 @@ Lifted lifted(uint32_t code)
 
 // ---- GT5_MENU_FILL_LOG ----------------------------------------------------------------------------------------------
 
-bool s_log;
+bool s_log = false;
 void log_cost(double us)
 {
     static double sum, most;
@@ -1710,6 +1902,44 @@ extern "C" void gt5_hook_menu_nav_cut(ppu_context*, uint64_t, uint64_t, uint64_t
 // 1: the menus of this executable can go out to the edges.
 extern "C" int gt5_menufill_found(void) { return s_known; }
 
+// [song] The menus' status row was drawn in the last moments: where it begins, in pixels of the 1080 high canvas from the
+// middle of the picture, and how solid it is there (0 to 1), with what lies over it.
+extern "C" int gt5_menu_status_row(float* left, float* solid)
+{
+    const int64_t ms = s_row_ms.load(std::memory_order_acquire);
+    if (!ms || now_ms() - ms > 100 || s_row_gone.load(std::memory_order_relaxed)) return 0;
+    *left = s_row_left.load(std::memory_order_relaxed);
+    *solid = fminf(s_row_seen.load(std::memory_order_relaxed), 1.0f) * (1.0f - s_over.load(std::memory_order_relaxed));
+    return 1;
+}
+
+// [song] How solid the race display's gauges are (0 to 1); 1 where they were never found.
+extern "C" float gt5_race_gauges(void)
+{
+    const int64_t ms = s_gauges_ms.load(std::memory_order_acquire);
+    return !ms ? 1.0f : now_ms() - ms > 100 ? 0.0f : s_gauges.load(std::memory_order_relaxed);
+}
+
+// [song] A replay's data at the left is drawn: where it ends, in pixels of the 1080 high canvas from the middle of the picture,
+// and how solid it is. (It may have slid out of the picture.)
+extern "C" int gt5_replay_panel(float* right, float* solid)
+{
+    const int64_t ms = s_replay_ms.load(std::memory_order_acquire);
+    if (!ms || now_ms() - ms > 100) return 0;
+    *right = s_replay_x.load(std::memory_order_relaxed) + 444.0f - kWide * 0.5f;
+    *solid = s_replay_solid.load(std::memory_order_relaxed);
+    return 1;
+}
+
+// [song] The loading picture between two menus is on the screen; black: how solid its ground is (0 to 1).
+extern "C" int gt5_menu_loading(float* black)
+{
+    const int64_t ms = s_load_ms.load(std::memory_order_relaxed);
+    if (!ms || now_ms() - ms > 40) return 0;
+    *black = s_load_black.load(std::memory_order_relaxed);
+    return 1;
+}
+
 bool gt5_menufill_draw(ppu_context* ctx, bool race)
 {
     const uint32_t page = (uint32_t)ctx->gpr[3];
@@ -1724,7 +1954,11 @@ bool gt5_menufill_draw(ppu_context* ctx, bool race)
         std::lock_guard<std::mutex> hold(s_lock);
         const float b = s_on.load(std::memory_order_relaxed) ? beyond() : 0.0f;
         auto m = s_menus.find(page);
-        if (!(b > 0.0f) && (m == s_menus.end() || m->second.kept.empty())) return false;   // as the game has it
+        if (!(b > 0.0f) && (m == s_menus.end() || m->second.kept.empty())) {               // as the game has it
+            s_page = page;
+            if (!note_gauges() && !note_replay() && !race) note_row();                // [song]
+            return false;
+        }
         const auto begun = s_log ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point();
         s_now++;
         if (m == s_menus.end()) {
@@ -1752,6 +1986,7 @@ bool gt5_menufill_draw(ppu_context* ctx, bool race)
         s_m->last = s_now;
         if (b > 0.0f) look(race);
         settle();
+        if (!note_gauges() && !note_replay() && !race) note_row();                    // [song] where it is drawn now
         if (s_m->kept.size() > d.unseen) uncut(page);
         s_m->n_open = d.n_uncut;
         memcpy(s_m->open, d.uncut, sizeof d.uncut);

@@ -70,6 +70,8 @@ extern "C" int  gt5_autopilot_set(int on);    // 1 on, 0 off, -1 not possible (L
 extern "C" int  gt5_music_on(void);
 extern "C" int  gt5_music_next_song(void);         // 0: none of it plays
 extern "C" int  gt5_music_prev_song(void);
+extern "C" int  music_host_nonstop(void);           // [flow] libs/codec/music_host.c
+namespace gt5m { bool ui_song(bool can, bool race, bool display); bool ui_song_beyond_latin(); void ui_build_song(bool driving); void ui_song_volume(); }   // [song] gt5_menu_ui.cpp
 
 // What the rows ask about this PC (gt5_menu_rows.h RowFacts)
 extern "C" int  gt5_auto_in_use(const char* key, char* out, size_t n);                             // gt5_auto.cpp
@@ -1282,14 +1284,15 @@ int build_frame(bool held)
     const bool photo = photo_up && !ui.open && !ui.quit;
     cover_frame(!ui.open && !ui.quit && !gt5_freecam_on(), photo);   // [cover]
     const bool drift = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && drift_hud_on();   // [drift] gt5_drift_ui.cpp
-    const bool nothing = !ui.open && !ui.quit && !s.osd && !notes && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f;
+    const bool song = ui_song(!ui.open && !ui.quit && !photo, race, !g_gt5_hud_hidden && !s.hud_off && rsx_replay_on() != 1);     // [song] one of the player's own songs starts
+    const bool nothing = !ui.open && !ui.quit && !s.osd && !notes && !song && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f;
     if (nothing && gt5_passcard_beyond_latin()) fonts_fallback();   // [passcard] while the race loads, not at the first card
     const bool warm = !ui.open && !ui.quit && ready_due(driving);
     if (nothing && !warm) return FRAME_NONE;
     // [keep] The counter and the notices, nothing else, and as they stand in the renderer's overlay already: laying them out and drawing
     // them anew was a fifth of all that follows a picture's last draw. GT5_OVERLAY_KEEP=0: anew with every picture, as before.
     State::Still now;
-    if (!warm && !ui.open && !ui.quit && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f)
+    if (!warm && !ui.open && !ui.quit && !song && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f)
         now = { true, s.osd, notes ? notices_now() : 0ull, s.gen, s.w, s.h, s.client_w, s.client_h, text_px() };
     const bool as_before = now.still && now == s.laid;
     if (as_before && held && core_keep() && (!s.osd || ui_osd_same(s.osd == 2))) return FRAME_SAME;
@@ -1299,7 +1302,7 @@ int build_frame(bool held)
 
     ImGuiIO& io = ImGui::GetIO();
     // Text beyond Latin is on its way: the menu in Chinese, the languages' own names, a message in the game's language.
-    if (ui.zh || ui.ask || ui.open || warm || gt5_passcard_beyond_latin()) fonts_fallback();
+    if (ui.zh || ui.ask || ui.open || warm || gt5_passcard_beyond_latin() || (song && ui_song_beyond_latin())) fonts_fallback();
     if (s.client_w <= 0 || s.client_h <= 0) client_refresh();
     const float px = text_px();
     if (px != s.applied_scale) {
@@ -1344,6 +1347,7 @@ int build_frame(bool held)
         if (radar) ui_build_radar(s.radar);          // [radar] left, right, bottom or top middle, or the player's own place
         if (pass) ui_build_passcard();               // [passcard] right, above the middle
         if (drift) ui_build_drift();                 // [drift] top centre, under the lap time difference
+        if (song) ui_build_song(race);               // [song] bottom left
         if (hint > 0.0f) ui_build_hint(hint);        // bottom right
         if (photo) ui_build_photo();                 // [photo] bottom middle
     }
@@ -2002,6 +2006,15 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             // music plays). Only reaches here with the window in front and the menu closed.
             if (plain && s.music_vk && (int)wp == s.music_vk) {
                 if (!repeat) song_key(GetKeyState(VK_SHIFT) < 0);
+                s.swallow_up_vk = (int)wp;
+                return 1;
+            }
+            // [flow] Ctrl with Page Up / Page Down: the player's nonstop music louder and quieter.
+            if (msg == WM_KEYDOWN && (wp == VK_PRIOR || wp == VK_NEXT) && GetKeyState(VK_CONTROL) < 0 && music_host_nonstop()) {
+                int v = gt5_setting_int("GT5_MUSIC_NONSTOP_VOLUME", 70) + (wp == VK_PRIOR ? 5 : -5);
+                v = v < 0 ? 0 : v > 100 ? 100 : v;
+                gt5_setting_set_int("GT5_MUSIC_NONSTOP_VOLUME", v);
+                ui_song_volume();                    // on the song's card
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }

@@ -184,6 +184,18 @@ int main(int argc, char** argv)
     check("... to what an install writes, where it writes something", stored("GT5_LAUNCH_WINDOW") == "borderless" && !row("window").changed, stored("GT5_LAUNCH_WINDOW"));
     put("LD_RES_TARGET", "");
 
+    // [song] the player's own music: its rows come with what they need
+    put("GT5_MUSIC", "");
+    check("no music of the player's own: no rows of it", !row("gt5_music_nonstop").row && !row("gt5_song_card").row && !row("gt5_music_nonstop_volume").row);
+    put("GT5_MUSIC", "1");
+    check("nonstop music and the song card are off", says("gt5_music_nonstop") == "Off" && says("gt5_song_card") == "Off" && !row("gt5_music_nonstop_volume").row && !row("gt5_song_card_stay").row);
+    press("gt5_music_nonstop", 1);
+    press("gt5_song_card", 1);
+    check("both on: the volume and where the card stays", says("gt5_music_nonstop_volume") == "70 %" && says("gt5_song_card_stay") == "Stays on screen" && says("gt5_song_card_stay_race") == "Fades away", says("gt5_music_nonstop_volume"));
+    press("gt5_music_nonstop", -1);
+    press("gt5_song_card", -1);
+    put("GT5_MUSIC", "");
+
     // Units
     check("Units: English is miles", says("units") == "mph, hp" && row("units").picks.size() == 4, list("units"));
     s_f.language = "de";

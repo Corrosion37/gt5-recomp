@@ -30,6 +30,15 @@ int ps3_display_wide(void);
 int cellPad_symbol_device(void);                             // libs/input/cellPad.h: what was used last: 1 keys, 2 Xbox, 3 PlayStation
 int gt5_radar_read(struct Gt5Radar* out, float range_m);
 long long ps3_savedata_since_ms(void);                       // libs/system/cellSaveData.c
+int music_host_song(char* title, int title_cap, char* artist, int artist_cap, unsigned* age_ms);   // [song] libs/codec/music_host.c
+float ps3_display_aspect(void);                               // [song] the shape of the game's picture
+int gt5_menu_status_row(float* left, float* solid);           // [song] gt5_menufill.cpp: the menus' row at the top right
+int gt5_menu_loading(float* black);                            // [song] gt5_menufill.cpp: the short loading picture between two menus
+float gt5_race_gauges(void);                                  // [song] gt5_menufill.cpp: how solid the race display's gauges are
+int gt5_replay_panel(float* right, float* solid);              // [song] gt5_menufill.cpp: a replay's data at the left
+int music_host_levels(float* level, int n);                  // [song] music_host.c: how loud six parts of the sound are now
+int music_host_nonstop_live(void);                           // [song] music_host.c: the nonstop music plays now
+int music_host_nonstop(void);                                 // [flow] GT5_MUSIC_NONSTOP: that music has a volume of its own
 void rsx_card_time_read(unsigned long long* us, unsigned* pictures);   // libs/video/rsx_frame_rate.h
 }
 
@@ -1174,6 +1183,473 @@ void ui_build_notices()
     const float w = fminf(wide_of(plain(), px, text.c_str()), (mid - g_count.wide - pad * 2.0f) * 2.0f);
     dl->AddRectFilled(ImVec2(mid - w * 0.5f - pad, 0.0f), ImVec2(mid + w * 0.5f + pad, P(30)), kBox, P(6), ImDrawFlags_RoundBottom);
     put(dl, plain(), px, mid, P(16), c32(kText), text.c_str(), 1, w + 1.0f, false);
+}
+
+// ---- [song] the song that starts, one of the player's own (GT5_MUSIC) --------------------------------------
+
+// GT5_SONG_CARD=1: which song it is, for GT5_SONG_CARD_SECONDS (2 to 30, 6): title and artist, from the file's tags or its name.
+// In the menus it is a tab beside the game's own row at the top right (levels, credits, car, clock), in a menu without that row a
+// box like the Tuning Shop's at the bottom left; in a race panels like the race display's, above its gauges; in a replay the same
+// beside the course map. It comes and goes with what it stands beside.
+// With GT5_MUSIC_NONSTOP the volume of that music is on it, a change of it brings it up (ui_song_volume), and the tab stays for as
+// long as a song plays (GT5_SONG_CARD_STAY=0: it goes like the others). GT5_SONG_CARD_STAY_RACE=1: in a race it stays, too.
+namespace {
+struct { int seen = 0; bool on = false; double from = 0.0, last = 0.0; float stay = 6.0f; char title[192] = "", artist[128] = ""; bool pinned = false; double turned = -10.0, drawn = -10.0, raced = -10.0; bool anew = false; float out = 1.0f, at_x = -1.0f, at_y = 0.0f; } g_song;
+const float kSongIn = 0.45f, kSongOut = 0.35f;
+volatile LONG g_song_poke = 0;
+const int kSongVolume = 70, kSongVolumeMost = 100;              // as cellAudio.c has them
+}
+
+void ui_song_volume() { InterlockedExchange(&g_song_poke, 1); }  // the volume was changed (the window's thread)
+
+bool ui_song(bool can, bool race, bool display)      // race: the player drives; display: with the race's display on the screen
+{
+    unsigned age = 0;
+    const int id = music_host_song(nullptr, 0, nullptr, 0, &age);
+    const bool poke = can && InterlockedExchange(&g_song_poke, 0) != 0;
+    // The tab beside the menus' own row stays while the row is there, and from one menu to the next (ui_build_song has it go
+    // dark with the row).
+    float left = 0.0f, solid = 0.0f, black = 0.0f;
+    static int titled = 0;
+    static double row_at = -10.0, pinned_at = -10.0;
+    const double at = now_s();
+    static double asked = -10.0;
+    if (asked > 0.0 && at - asked > 0.1) {                                      // the picture stood still: that doesn't count
+        row_at += at - asked;
+        g_song.drawn += at - asked;
+        g_song.raced += at - asked;
+    }
+    asked = at;
+    const int row = gt5_menu_status_row(&left, &solid);
+    if (row && solid > 0.02f) row_at = at;
+    const bool held = at - row_at < 0.6 || (at - row_at < 10.0 && gt5_menu_loading(&black));
+    // In a race (GT5_SONG_CARD_STAY_RACE=1) the card stays for as long as the race's display is there.
+    const bool wanted = gt5_setting_bool("GT5_SONG_CARD", 0) != 0, live = can && id && wanted && music_host_nonstop_live();
+    const bool in_menu = live && !race && gt5_setting_bool("GT5_SONG_CARD_STAY", 1) &&
+                         (row && solid > 0.02f ? true : g_song.pinned && held);
+    g_song.pinned = in_menu || (live && race && display && gt5_setting_bool("GT5_SONG_CARD_STAY_RACE", 0));
+    if (gt5_replay_panel(&left, &solid)) g_song.pinned = false;  // in a replay it always goes after its seconds
+    if (g_song.pinned) {
+        if (titled != id) {                                      // (a song that began in a race, too)
+            char title[sizeof g_song.title] = "", artist[sizeof g_song.artist] = "";
+            if (music_host_song(title, sizeof title, artist, sizeof artist, nullptr) == id && title[0]) {
+                memcpy(g_song.title, title, sizeof title);
+                memcpy(g_song.artist, artist, sizeof artist);
+                g_song.turned = now_s();
+                titled = id;
+            }
+        }
+        g_song.pinned = titled == id;
+        pinned_at = at;
+    }
+    if (!id && !poke && !g_song.on) return false;
+    const double t = now_s();
+    if (g_song.on && t - g_song.last > 0.25) g_song.from += t - g_song.last;     // the picture stood still (a load): that doesn't count
+    g_song.last = t;
+    if (id && id != g_song.seen && can) {
+        g_song.seen = id;
+        g_song.on = wanted && age < 15000 &&
+                    music_host_song(g_song.title, sizeof g_song.title, g_song.artist, sizeof g_song.artist, nullptr) == id && g_song.title[0];
+        g_song.stay = clampf((float)gt5_setting_int("GT5_SONG_CARD_SECONDS", 6), 2.0f, 30.0f);
+        g_song.from = t;
+        g_song.anew = true;
+    }
+    if (poke) {
+        const bool up = g_song.on && g_song.stay - (t - g_song.from) > kSongOut;
+        if (!id || music_host_song(g_song.title, sizeof g_song.title, g_song.artist, sizeof g_song.artist, nullptr) != id || !g_song.title[0]) {
+            snprintf(g_song.title, sizeof g_song.title, "%s", T("Music", "\xE9\x9F\xB3\xE4\xB9\x90"));
+            g_song.artist[0] = 0;
+            titled = 0;
+        }
+        if (!up) { g_song.from = t; g_song.stay = 3.5f; g_song.anew = false; }        // it comes in, or stays a while longer
+        else if (g_song.stay - (float)(t - g_song.from) < 3.0f) g_song.stay = (float)(t - g_song.from) + 3.0f;
+        g_song.on = true;
+    }
+    if (g_song.on && (!wanted || t - g_song.from >= g_song.stay)) g_song.on = false;
+    return (g_song.on || at - pinned_at < 0.45) && can;          // (when it no longer stays it goes back first)
+}
+
+bool ui_song_beyond_latin()                       // (Latin with its accents ends below U+0250)
+{
+    for (const char* p : { g_song.title, g_song.artist }) for (; *p; p++) if ((unsigned char)*p >= 0xC9) return true;
+    return false;
+}
+
+namespace {
+
+int song_volume() { return (int)clampf((float)gt5_setting_int("GT5_MUSIC_NONSTOP_VOLUME", kSongVolume), 0.0f, (float)kSongVolumeMost); }
+
+float song_volume_shown(int v, float t)                          // it glides to a new volume
+{
+    static float shown = -1.0f;
+    const float dt = ImGui::GetIO().DeltaTime;
+    shown = shown < 0.0f || t < 0.05f ? (float)v : shown + ((float)v - shown) * (dt / (dt + 0.05f));
+    return shown;
+}
+
+void song_horn(ImDrawList* dl, float x, float y, float m, int v, ImU32 col)      // a loudspeaker, y its middle
+{
+    const ImVec2 horn[4] = { ImVec2(x + 5 * m, y - 4 * m), ImVec2(x + 12 * m, y - 9 * m), ImVec2(x + 12 * m, y + 9 * m), ImVec2(x + 5 * m, y + 4 * m) };
+    dl->AddRectFilled(ImVec2(x, y - 4 * m), ImVec2(x + 6 * m, y + 4 * m), col);
+    dl->AddConvexPolyFilled(horn, 4, col);
+    if (v > 0) { dl->PathArcTo(ImVec2(x + 12 * m, y), 7 * m, -0.8f, 0.8f, 8); dl->PathStroke(col, 2 * m); }
+    if (v > 60) { dl->PathArcTo(ImVec2(x + 12 * m, y), 12 * m, -0.8f, 0.8f, 10); dl->PathStroke(col, 2 * m); }
+}
+
+const char* song_head() { return T("Now Playing", "\xE6\xAD\xA3\xE5\x9C\xA8\xE6\x92\xAD\xE6\x94\xBE"); }
+
+ImU32 grey(int v, float a) { return IM_COL32(v, v, v, (int)(255.0f * a)); }
+
+// Six columns of eight lamps that dance.
+// The bars: what is heard now, from the kick drum to the hi-hats; without nonstop music that isn't known and they only dance.
+void song_lamps(ImDrawList* dl, float x, float y, float w, float h, float t, ImU32 lit, ImU32 unlit)
+{
+    static const float speed[6] = { 7.3f, 9.7f, 6.1f, 8.6f, 10.4f, 6.8f };
+    const float step = w / 5.69f, wide = step * 0.69f, high = h / 8.0f;
+    float level[6];
+    const bool heard = music_host_levels(level, 6) != 0;
+    for (int i = 0; i < 6; i++) {
+        const float lvl = heard ? level[i] : 0.22f + 0.78f * fabsf(sinf(t * speed[i] * 0.5f + (float)i * 1.7f) * cosf(t * speed[5 - i] * 0.23f + (float)i));
+        const int on = (int)(lvl * 8.0f + 0.5f);
+        for (int s = 0; s < 8; s++) {
+            const float bx = floorf(x + (float)i * step + 0.5f), by = floorf(y + h - (float)(s + 1) * high + 0.5f);
+            dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + floorf(wide + 0.5f), by + fmaxf(floorf(high * 0.68f + 0.5f), 1.0f)), s < on ? lit : unlit);
+        }
+    }
+}
+
+void song_canvas(float* u, float* top)                           // a pixel of the 1080 high canvas, and where the picture begins
+{
+    const ImVec2 all = ImGui::GetIO().DisplaySize;
+    const float aspect = ps3_display_aspect(), high = aspect > 0.5f ? fminf(all.y, all.x / aspect) : all.y;
+    *u = high / 1080.0f;
+    *top = floorf((all.y - high) * 0.5f);
+}
+
+float song_left(bool driving, float u)                           // the race display's left gauge: 33 in from the picture's edge
+{
+    const ImVec2 all = ImGui::GetIO().DisplaySize;
+    const float aspect = ps3_display_aspect(), pic = aspect > 0.5f ? fminf(aspect * all.y, all.x) : all.x;
+    float x = (all.x - pic) * 0.5f + 33.0f * u;
+    if (driving && pic > 1921.0f * u) {                          // wider than 16:9 the gauges are there only with GT5_HUD_WIDE
+        const float gone = gt5_setting_is("GT5_HUD_WIDE", "1") ? 1.0f : gt5_setting_is("GT5_HUD_WIDE", "half") ? 0.5f : 0.0f;
+        x += (pic - 1920.0f * u) * 0.5f * (1.0f - gone);
+    }
+    return x;
+}
+
+// One of the race display's panels: dark glass with a thin bright edge.
+void song_glass(ImDrawList* dl, float x, float y, float w, float h, float u, float k)
+{
+    const float px = fmaxf(floorf(u + 0.5f), 1.0f), r = 2.5f * u;
+    dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), IM_COL32(18, 18, 18, (int)(176.0f * k)), r);
+    dl->AddRect(ImVec2(x + px * 0.5f, y + px * 0.5f), ImVec2(x + w - px * 0.5f, y + h - px * 0.5f), IM_COL32(16, 16, 16, (int)(190.0f * k)), r, px);
+    const float i = px, e = fmaxf(floorf(1.4f * u + 0.5f), 1.0f);
+    const ImU32 top = grey(255, 0.34f * k), side = grey(255, 0.13f * k), low = grey(255, 0.17f * k), none = grey(255, 0.0f);
+    dl->AddRectFilled(ImVec2(x + i, y + i), ImVec2(x + w - i, y + i + e), top);
+    dl->AddRectFilled(ImVec2(x + i, y + h - i - e), ImVec2(x + w - i, y + h - i), low);
+    for (const float sx : { x + i, x + w - i - e }) {
+        dl->AddRectFilledMultiColor(ImVec2(sx, y + i + e), ImVec2(sx + e, floorf(y + h * 0.3f)), top, top, side, side);
+        dl->AddRectFilled(ImVec2(sx, floorf(y + h * 0.3f)), ImVec2(sx + e, y + h - i - e), side);
+    }
+    const ImU32 shine = grey(255, 0.10f * k);
+    dl->AddRectFilledMultiColor(ImVec2(x + i + e, y + i + e), ImVec2(x + w - i - e, y + h * 0.2f), shine, shine, none, none);
+}
+
+// A text in a room of its own: one too long for it stands for 2 seconds, slides by to the left with itself behind it, and
+// stands for 5 before it does so again. gone: the seconds since it began. How long the first round takes; 0 for one that fits.
+float song_slide(ImDrawList* dl, float px, float x, float y, float room, ImU32 col, const char* s, float gone, float u)
+{
+    const float w = wide_of(plain(), px, s);
+    if (w <= room + 1.0f) {
+        put(dl, plain(), px, x, y, col, s, 0, 0.0f, false);
+        return 0.0f;
+    }
+    const float speed = 49.0f * u, all = w + 48.0f * u, slide = all / speed, round = 2.0f + slide;
+    const float off = fmaxf(gone < round ? gone - 2.0f : fmodf(gone - round, 5.0f + slide) - 5.0f, 0.0f) * speed, soft = 14.0f * u, in = clampf(fminf(off, all - off) / soft, 0.0f, 1.0f);
+    const int first = dl->VtxBuffer.Size;
+    dl->PushClipRect(ImVec2(x, y - px), ImVec2(x + room, y + px), true);
+    put(dl, plain(), px, x - off, y, col, s, 0, 0.0f, false);
+    put(dl, plain(), px, x - off + all, y, col, s, 0, 0.0f, false);
+    dl->PopClipRect();
+    for (int i = first; i < dl->VtxBuffer.Size; i++) {           // it fades at both ends; standing, not at the left
+        ImDrawVert& v = dl->VtxBuffer[i];
+        const float l = clampf((v.pos.x - x) / soft, 0.0f, 1.0f), r = clampf((x + room - v.pos.x) / soft, 0.0f, 1.0f), a = (1.0f - in + in * l) * r;
+        v.col = (v.col & ~IM_COL32_A_MASK) | (ImU32)((float)(v.col >> IM_COL32_A_SHIFT) * a) << IM_COL32_A_SHIFT;
+    }
+    return round;
+}
+
+// Panels in line with the race display's own, above them; the volume is its fuel gauge.
+void song_race(float k, float t)
+{
+    float u, top;
+    song_canvas(&u, &top);
+    ImDrawList* const dl = ImGui::GetForegroundDrawList();
+    const auto lav = [k](float a) { return IM_COL32(208, 218, 255, (int)(255.0f * a * k)); };
+    const ImU32 dull = IM_COL32(128, 123, 138, (int)(255.0f * k)), soft = IM_COL32(172, 170, 184, (int)(255.0f * k));
+    const bool two = g_song.artist[0] != 0, own = music_host_nonstop() != 0;
+    const float h = floorf(76.5f * u + 0.5f), pad = 13.5f * u;
+    const float big = 25.0f * u, minor = 16.5f * u, head = 15.0f * u;
+    const bool placed = g_song.at_y > 0.0f;                      // [replay] beside the course map at the left
+    const float left = placed ? g_song.at_x : song_left(true, u);
+    const float x0 = floorf(left + 0.5f) - floorf((1.0f - g_song.out) * 40.0f * u), y = placed ? g_song.at_y : floorf(top + 942.0f * u - h);
+    // As wide as three of the gauges, which come every 152 and are 149 wide: the song ends where the second one does, the volume
+    // stands over the third, however the picture's size rounds. (A panel's bright edge is a pixel inside it.)
+    const float px = fmaxf(floorf(u + 0.5f), 1.0f);
+    const auto edge = [&](float v) { return floorf(left + v * u + 0.5f) - floorf(left + 0.5f); };
+    const float end2 = edge(301.0f) + px, to3 = edge(304.0f) - px, end3 = edge(453.0f) + px, gap = to3 - end2;
+    const float c1 = floorf(82.5f * u), c2 = end2 - gap - c1, room = c2 - 2.0f * pad;
+    song_glass(dl, x0, y, c1, h, u, k);
+    song_lamps(dl, x0 + (c1 - 50.0f * u) * 0.5f, y + (h - 42.0f * u) * 0.5f, 50.0f * u, 42.0f * u, t, lav(1.0f), grey(255, 0.07f * k));
+    const float x1 = x0 + c1 + gap, tx = x1 + pad;
+    song_glass(dl, x1, y, c2, h, u, k);
+    put(dl, plain(), head, tx, y + h * (two ? 0.22f : 0.30f), dull, song_head());
+    static char shown[sizeof g_song.title] = "";
+    static double since = 0.0, last = -10.0;
+    const double now = now_s();
+    if (now - last > 0.3 || strcmp(shown, g_song.title)) { snprintf(shown, sizeof shown, "%s", g_song.title); since = now; }
+    last = now;
+    const float gone = (float)(now - since);
+    const float round = song_slide(dl, big, tx, y + h * (two ? 0.49f : 0.60f), room, lav(1.0f), g_song.title, gone, u);
+    if (two) put(dl, plain(), minor, tx, y + h * 0.77f, soft, g_song.artist, 0, room + 1.0f, false);
+    // a card that goes again waits until the whole name went by once
+    if (g_song.anew && round > 0.0f) g_song.stay = fminf(fmaxf(g_song.stay, (float)(since - g_song.from) + round + 0.8f), 30.0f);
+    if (!own) return;
+    const float x2 = x0 + to3, c3 = end3 - to3, l = floorf(x2 + 19.0f * u), r = floorf(x2 + c3 - 19.0f * u), wide = r - l;
+    song_glass(dl, x2, y, c3, h, u, k);
+    const int v = song_volume();
+    const float full = song_volume_shown(v, t) / (float)kSongVolumeMost;
+    song_horn(dl, l, y + 18.5f * u, 0.8f * u, v, dull);
+    char num[8];
+    snprintf(num, sizeof num, "%d", v);
+    put(dl, plain(), 22.0f * u, r, y + 18.5f * u, lav(1.0f), num, 2);
+    const float g0 = floorf(y + 34.0f * u), g1 = floorf(y + 65.0f * u), f0 = floorf(g0 + (g1 - g0) * 0.17f + 0.5f), f1 = floorf(g0 + (g1 - g0) * 0.68f + 0.5f), at = l + wide * full;
+    dl->AddRectFilled(ImVec2(l, g0), ImVec2(r, g1), IM_COL32(0, 0, 0, (int)(118.0f * k)));
+    if (at > l + 0.5f) {
+        dl->AddRectFilledMultiColor(ImVec2(l, f0), ImVec2(at, f1), lav(0.0f), lav(0.0f), lav(1.0f), lav(1.0f));
+        dl->AddRectFilled(ImVec2(l, f1), ImVec2(at, g1), lav(1.0f));
+    }
+    const ImU32 mark = grey(146, k);
+    for (int i = 0; i < 5; i++) {
+        const float mx = l + wide * (float)i / 4.0f, half = 1.1f * u;
+        if (i & 1) dl->AddCircleFilled(ImVec2(mx, g0 + 4.0f * u), 1.6f * u, mark);
+        else dl->AddRectFilled(ImVec2(mx - half, g0), ImVec2(mx + half, g0 + 9.5f * u), mark);
+    }
+}
+
+// A box as the Tuning Shop's: a grey bar with what it is, under it the thing and, in blue, a number.
+void song_shop(float k, float t)
+{
+    float u, top;
+    song_canvas(&u, &top);
+    ImDrawList* const dl = ImGui::GetForegroundDrawList();
+    const bool two = g_song.artist[0] != 0, own = music_host_nonstop() != 0;
+    const float big = 25.0f * u, minor = 16.5f * u, side = 75.0f * u, pad = 15.0f * u, px = fmaxf(floorf(1.6f * u + 0.5f), 1.0f);
+    const float need = fmaxf(wide_of(plain(), big, g_song.title), two ? wide_of(plain(), minor, g_song.artist) : 0.0f) + side + pad;
+    const float w = floorf(fmaxf(330.0f * u, fminf(need, 620.0f * u))), hb = floorf(27.0f * u), gap = floorf(7.0f * u);
+    const float hm = floorf((two ? 60.0f : 44.0f) * u + (own ? 22.0f * u : 0.0f));
+    const float x = floorf(song_left(false, u) + 0.5f) - floorf((1.0f - g_song.out) * 40.0f * u), b = floorf(top + 930.0f * u) - hm, y = b - gap - hb;
+    const auto a = [k](int r, int g, int bl, float al) { return IM_COL32(r, g, bl, (int)(255.0f * al * k)); };
+    const ImU32 shade = a(0, 0, 0, 0.75f), white = a(255, 255, 255, 1.0f), dull = a(180, 180, 184, 1.0f);
+    const auto text = [&](float px_, float tx, float ty, ImU32 col, const char* s, int where, float room) {
+        put(dl, plain(), px_, tx + 1.3f * u, ty + 1.6f * u, shade, s, where, room, false);
+        put(dl, plain(), px_, tx, ty, col, s, where, room, false);
+    };
+    dl->AddRectFilled(ImVec2(x + 2.0f * u, y + 2.0f * u), ImVec2(x + w + 2.0f * u, y + hb + 2.0f * u), a(0, 0, 0, 0.45f));
+    dl->AddRectFilledMultiColor(ImVec2(x, y), ImVec2(x + w, y + hb * 0.5f), a(92, 92, 92, 0.97f), a(92, 92, 92, 0.97f), a(72, 72, 72, 0.97f), a(72, 72, 72, 0.97f));
+    dl->AddRectFilledMultiColor(ImVec2(x, y + hb * 0.5f), ImVec2(x + w, y + hb), a(58, 58, 58, 0.97f), a(58, 58, 58, 0.97f), a(70, 70, 70, 0.97f), a(70, 70, 70, 0.97f));
+    dl->AddRect(ImVec2(x, y), ImVec2(x + w, y + hb), a(98, 98, 98, 1.0f), 0.0f, px);
+    text(17.5f * u, x + w * 0.5f, y + hb * 0.5f, white, song_head(), 1, 0.0f);
+    dl->AddRectFilledMultiColor(ImVec2(x, b), ImVec2(x + w, b + hm), a(50, 51, 58, 0.93f), a(50, 51, 58, 0.93f), a(11, 11, 14, 0.93f), a(11, 11, 14, 0.93f));
+    dl->AddRect(ImVec2(x, b), ImVec2(x + w, b + hm), a(80, 80, 84, 1.0f), 0.0f, px);
+    dl->AddRectFilled(ImVec2(x, b), ImVec2(x + w, b + px), a(216, 216, 220, 0.8f));
+    const ImU32 blue = a(0, 189, 247, 1.0f);
+    song_lamps(dl, x + pad, b + (hm - 36.0f * u) * 0.5f, 43.0f * u, 36.0f * u, t, blue, a(255, 255, 255, 0.07f));
+    const float tx = x + side, room = w - side - pad + 1.0f;
+    text(big, tx, b + 22.0f * u, white, g_song.title, 0, room);
+    if (two) text(minor, tx, b + 44.0f * u, dull, g_song.artist, 0, room);
+    if (!own) return;
+    const int v = song_volume();
+    const float vy = floorf(b + hm - 13.0f * u), l = tx + 25.0f * u, r = x + w - pad - 44.0f * u, at = l + (r - l) * song_volume_shown(v, t) / (float)kSongVolumeMost;
+    song_horn(dl, tx, vy, 0.7f * u, v, dull);
+    dl->AddRectFilled(ImVec2(l, vy - 2.5f * u), ImVec2(r, vy + 2.5f * u), a(0, 0, 0, 0.9f));
+    dl->AddRect(ImVec2(l, vy - 2.5f * u), ImVec2(r, vy + 2.5f * u), a(86, 86, 91, 1.0f), 0.0f, fmaxf(0.8f * u, 1.0f));
+    if (at > l + 1.0f) dl->AddRectFilled(ImVec2(l + 0.8f * u, vy - 1.7f * u), ImVec2(at, vy + 1.7f * u), blue);
+    dl->AddRectFilled(ImVec2(at - 1.8f * u, vy - 6.0f * u), ImVec2(at + 1.8f * u, vy + 6.0f * u), a(232, 232, 236, 1.0f));
+    char num[8];
+    snprintf(num, sizeof num, "%d", v);
+    text(20.0f * u, x + w - pad, vy, blue, num, 2, 0.0f);
+}
+
+// One of the tabs in the menus' status row, x and w as the game has them (its edge stands 1.3 inside): the sides come out of
+// nothing on the way down, the glass turns light at the bottom.
+void song_tab(ImDrawList* dl, float x, float y, float w, float u, float k)
+{
+    const float e = fmaxf(floorf(2.2f * u + 0.5f), 1.0f), x0 = floorf(x + 1.3f * u + 0.5f), x1 = floorf(x + w - 1.3f * u + 0.5f);
+    const float top = floorf(y + 14.0f * u), mid = floorf(y + 50.0f * u), low = floorf(y + 78.6f * u + 0.5f);
+    const ImU32 none = IM_COL32(0, 0, 0, 0), dark = IM_COL32(0, 0, 0, (int)(88.0f * k)), light = IM_COL32(200, 204, 190, (int)(62.0f * k)), clear = IM_COL32(200, 204, 190, 0);
+    dl->AddRectFilledMultiColor(ImVec2(x0, top), ImVec2(x1, mid), none, none, dark, dark);
+    dl->AddRectFilled(ImVec2(x0, mid), ImVec2(x1, low), dark);
+    dl->AddRectFilledMultiColor(ImVec2(x0 + e, mid), ImVec2(x1 - e, low - e), clear, clear, light, light);
+    const ImU32 line = IM_COL32(190, 194, 182, (int)(118.0f * k)), gone = IM_COL32(190, 194, 182, 0);
+    dl->AddRectFilled(ImVec2(x0 + 1.0f, low - e), ImVec2(x1 - 1.0f, low), line);
+    for (const float sx : { x0, x1 - e }) dl->AddRectFilledMultiColor(ImVec2(sx, top + 6.0f * u), ImVec2(sx + e, low - e), gone, gone, line, line);
+}
+
+// The song as one more tab of the menus' status row, left of its first one; the volume is a gauge like the levels' there.
+// left: where the row begins, from the middle of the picture. out: how far it is out from behind the row (0 to 1).
+void song_bar(float k, float out, float t, float left)
+{
+    const ImVec2 all = ImGui::GetIO().DisplaySize;
+    const float aspect = ps3_display_aspect() > 0.5f ? ps3_display_aspect() : all.x / all.y;
+    const float high = fminf(all.y, all.x / aspect), u = high / 1080.0f, y = floorf((all.y - high) * 0.5f + 0.5f);
+    const float edge = all.x * 0.5f - aspect * high * 0.5f, row = floorf(all.x * 0.5f + left * u + 0.5f);
+    static float at = 0.0f;                                      // the row moves when the car or the menu changes: this glides along
+    static double last = -10.0;
+    const double now = now_s();
+    const bool anew = now - last > 0.1;                          // (from one menu to the next nothing glides)
+    last = now;
+    if (anew || t < 0.05f || fabsf(row - at) < 1.0f) at = row;
+    else at += (row - at) * fminf(ImGui::GetIO().DeltaTime / 0.06f, 1.0f);
+    const bool own = music_host_nonstop() != 0;
+    const char* const second = g_song.artist;
+    const float big = 33.0f * u, minor = 24.0f * u, pad = 15.0f * u, lamps = 38.0f * u, next = 4.0f * u, vol = 176.0f * u;
+    const float room = at - next - edge - 440.0f * u;            // what the menu's title leaves
+    const float base = pad + lamps + 12.0f * u + pad;            // the tab without its texts
+    const float wt = wide_of(plain(), big, g_song.title), wa = second[0] ? wide_of(plain(), minor, second) + 14.0f * u : 0.0f;
+    const bool gauge = own && room >= vol + next + base + fminf(wt, 150.0f * u);
+    const float most = fminf(room - (gauge ? vol + next : 0.0f), 860.0f * u) - base;
+    if (most < 60.0f * u) return;                                // no room for a name at all
+    float title = fminf(wt, second[0] ? fmaxf(most * 0.66f, most - wa) : most);
+    const float rest = most - title;
+    const bool two = second[0] && rest >= fminf(wa, 90.0f * u);
+    if (!two) title = fminf(wt, most);
+    const float full = ceilf(base + title + (two ? fminf(wa, rest) : 0.0f));
+    static float w = 0.0f;                                       // the next song's name: the tab glides to its width, the name fades in
+    if (anew || fabsf(full - w) < 1.0f) w = full;
+    else w += (full - w) * fminf(ImGui::GetIO().DeltaTime / 0.07f, 1.0f);
+    const float fresh = clampf((float)(now - g_song.turned) / 0.35f, 0.0f, 1.0f);
+    ImDrawList* const dl = ImGui::GetForegroundDrawList();
+    dl->PushClipRect(ImVec2(0.0f, 0.0f), ImVec2(floorf(at - 1.0f * u), all.y), false);
+    const float right = floorf(at - next + (1.0f - out) * 90.0f * u), cy = y + 51.7f * u;
+    const ImU32 white = IM_COL32(182, 183, 181, (int)(255.0f * k)), soft = IM_COL32(140, 141, 140, (int)(255.0f * k)), shade = IM_COL32(0, 0, 0, (int)(205.0f * k));
+    ImU32 shade_now = shade;
+    const auto text = [&](ImFont* f, float px, float tx, ImU32 col, const char* s, int where, float space) {
+        put(dl, f, px, tx + 1.6f * u, cy + 0.4f * u, shade_now, s, where, space, false);
+        put(dl, f, px, tx, cy - 1.2f * u, col, s, where, space, false);
+    };
+    float x = right;
+    if (gauge) {
+        x = floorf(right - vol);
+        song_tab(dl, x, y, vol, u, k);
+        const int v = song_volume();
+        song_horn(dl, x + 14.0f * u, cy, 1.15f * u, v, IM_COL32(150, 152, 148, (int)(255.0f * k)));
+        const float g0 = floorf(x + 48.0f * u), g1 = g0 + floorf(114.0f * u), t0 = floorf(y + 35.0f * u), t1 = t0 + floorf(33.0f * u), in = 4.2f * u;
+        dl->AddRectFilled(ImVec2(g0, t0), ImVec2(g1, t1), IM_COL32(6, 6, 7, (int)(245.0f * k)), (t1 - t0) * 0.5f);
+        const float f0 = g0 + in, f1 = f0 + (g1 - g0 - 2.0f * in) * song_volume_shown(v, t) / (float)kSongVolumeMost;
+        if (f1 > f0 + 0.5f) {                                    // the filled part: round where the gauge is, cut straight at its end
+            for (int i = 0; i < 8; i++) {                        // darker on the way down, as the levels' gauges
+                const float c0 = floorf(t0 + (t1 - t0) * (float)i / 8.0f), c1 = floorf(t0 + (t1 - t0) * (float)(i + 1) / 8.0f);
+                dl->PushClipRect(ImVec2(f0 - 1.0f, c0), ImVec2(f1, c1), true);
+                dl->AddRectFilled(ImVec2(f0, t0 + in), ImVec2(g1 - in, t1 - in), IM_COL32(44 - i * 3, 104 - i * 6, 246 - i * 13, (int)(255.0f * k)), (t1 - t0) * 0.5f - in);
+                dl->PopClipRect();
+            }
+        }
+        const float ln = 1.8f * u;
+        dl->AddRect(ImVec2(g0 + ln * 0.5f, t0 + ln * 0.5f), ImVec2(g1 - ln * 0.5f, t1 - ln * 0.5f), IM_COL32(138, 141, 134, (int)(235.0f * k)), (t1 - t0) * 0.5f, ln);
+        char num[8];
+        snprintf(num, sizeof num, "%d", v);
+        const float px = 26.0f * u, nx = (g0 + g1) * 0.5f, ny = cy - 1.0f * u;
+        const ImU32 pale = IM_COL32(205, 206, 204, (int)(255.0f * k));
+        for (int i = 0; i < 3; i++) put(dl, strong(), px, nx + (1.6f + 0.8f * (float)(i - 1)) * u, ny + 1.6f * u, shade, num, 1);
+        for (int i = 0; i < 3; i++) put(dl, strong(), px, nx + 0.8f * (float)(i - 1) * u, ny, pale, num, 1);   // as heavy as the levels'
+        x -= next;
+    }
+    const float end = x;
+    x = floorf(x - w);
+    song_tab(dl, x, y, end - x, u, k);
+    dl->PushClipRect(ImVec2(x, 0.0f), ImVec2(end - 4.0f * u, all.y), true);
+    song_lamps(dl, x + pad, cy - 15.0f * u, lamps, 30.0f * u, t, IM_COL32(52, 110, 255, (int)(255.0f * k)), IM_COL32(120, 140, 200, (int)(34.0f * k)));
+    const float tx = x + pad + lamps + 12.0f * u;
+    const auto faded = [fresh](ImU32 c) { return (c & ~IM_COL32_A_MASK) | (ImU32)((float)(c >> IM_COL32_A_SHIFT) * fresh) << IM_COL32_A_SHIFT; };
+    shade_now = faded(shade);
+    text(plain(), big, tx, faded(white), g_song.title, 0, title + 1.0f);
+    if (two) text(plain(), minor, tx + title + 14.0f * u, faded(soft), second, 0, fminf(wa, rest) - 14.0f * u + 1.0f);
+    dl->PopClipRect();
+    dl->PopClipRect();
+}
+
+// In the menus: the tab where the menu has the row, the box where it hasn't. While the next menu loads there is no row for a
+// moment: the tab goes with it and comes back; only when none came after a while the box takes over, for what is
+// left of the card's seconds.
+void song_menu(float k, float t)
+{
+    static bool bar = false;
+    static float fade = 1.0f, left = 0.0f, hold = 0.0f;
+    static double seen = -10.0;
+    double& last = g_song.drawn;
+    float solid = 0.0f;
+    const double now = now_s();
+    const float dt = ImGui::GetIO().DeltaTime, card = g_song.on ? k : 0.0f;
+    const int row_is = gt5_menu_status_row(&left, &solid);
+    // As solid as the row is on the screen: it goes with it when the picture turns black for the next menu or something
+    // lies over it, and comes back with it. Never for longer than the row, not by a picture.
+    static float level = 1.0f;
+    float black = 0.0f;
+    const float lit = (row_is ? solid : 0.0f) * (gt5_menu_loading(&black) ? 1.0f - black : 1.0f);
+    level = fminf(lit, level + dt / 0.1f);
+    const bool row = row_is != 0 && solid > 0.02f;
+    if (row) seen = now;
+    const bool want = g_song.pinned || row || (bar && now - seen < 0.7);
+    if (now - last > 0.1) { bar = want; fade = 1.0f; hold = g_song.pinned && now - g_song.turned > 1.0 ? 1.0f : 0.0f; level = 0.0f; }
+    last = now;
+    const bool there = want == bar && (g_song.pinned || row || !bar);
+    fade = clampf(fade + (there ? 1.0f : -1.0f) * dt / 0.18f, 0.0f, 1.0f);
+    if (want != bar && fade <= 0.0f) bar = want;
+    if (row || g_song.pinned) hold = clampf(hold + (g_song.pinned ? dt / kSongIn : -dt / kSongOut), 0.0f, 1.0f);
+    const float f = fade * fade * (3.0f - 2.0f * fade);
+    const float held = 1.0f - (1.0f - hold) * (1.0f - hold) * (1.0f - hold), out = fmaxf(card, held);
+    if (bar) { if (f * out * level > 0.002f) song_bar(f * out * level, out, t, left); }
+    else if (f * card > 0.002f) song_shop(f * card, t);
+}
+}
+
+void ui_build_song(bool driving)
+{
+    const float t = (float)(now_s() - g_song.from), rest = g_song.stay - t;
+    const float in = clampf(t / kSongIn, 0.0f, 1.0f), out = clampf(rest / kSongOut, 0.0f, 1.0f);
+    const float k = (1.0f - (1.0f - in) * (1.0f - in) * (1.0f - in)) * out * out * (3.0f - 2.0f * out);
+    float edge = 0.0f, lit = 0.0f;
+    const bool replay = gt5_replay_panel(&edge, &lit) != 0;
+    g_song.at_y = 0.0f;
+    if (driving || replay) {
+        static float hold = 0.0f;                                // it stays: in and out as the card
+        const double now = now_s();
+        if (now - g_song.raced > 0.3) hold = 0.0f;
+        g_song.raced = now;
+        hold = clampf(hold + ImGui::GetIO().DeltaTime / (g_song.pinned ? kSongIn : -kSongOut), 0.0f, 1.0f);
+        // it goes with the gauges below it, and comes back with them: a pause, the end of a race
+        const float q = fmaxf(g_song.on ? k : 0.0f, 1.0f - (1.0f - hold) * (1.0f - hold) * (1.0f - hold));
+        if (!replay) lit = gt5_race_gauges();
+        else {
+            // Low at the left: beside the course map (as wide as the data above it), over the pedals' display and the player's
+            // buttons. It slides out with them, gone by the time they have left the picture.
+            const ImVec2 all = ImGui::GetIO().DisplaySize;
+            const float aspect = ps3_display_aspect() > 0.5f ? ps3_display_aspect() : all.x / all.y;
+            const float high = fminf(all.y, all.x / aspect), u = high / 1080.0f;
+            const float there = clampf((edge + aspect * 540.0f) / 464.0f, 0.0f, 1.0f);
+            lit *= there * there;
+            g_song.at_x = floorf(all.x * 0.5f + (edge + 16.0f) * u);
+            g_song.at_y = floorf((all.y - high) * 0.5f + 790.0f * u);
+        }
+        g_song.out = q;
+        if (q * lit <= 0.002f) return;
+        song_race(q * lit, t);
+        return;
+    }
+    g_song.out = k;
+    song_menu(k, t);
 }
 
 // ---- [passcard] the car just overtaken ---------------------------------------------------------------------

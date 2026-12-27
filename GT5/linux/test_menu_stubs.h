@@ -28,6 +28,14 @@ void gt5_freecam_reset(void) {}
 void gt5_freecam_pad(int, unsigned, int, int, int, int, int, int) {}
 int gt5_music_next_song(void) { return 0; }
 int gt5_music_prev_song(void) { return 0; }
+int music_host_song(char*, int, char*, int, unsigned*) { return 0; }      // [song] no music of the player's own
+int music_host_nonstop(void) { return 0; }
+int music_host_nonstop_live(void) { return 0; }
+int music_host_levels(float*, int) { return 0; }
+int gt5_menu_status_row(float*, float*) { return 0; }
+int gt5_menu_loading(float*) { return 0; }
+int gt5_replay_panel(float*, float*) { return 0; }
+float gt5_race_gauges(void) { return 1.0f; }
 void gt5_spotter_try(int) {}
 int gt5_telemetry_found(void) { return 1; }
 int gt5_car_state_fresh(void) { return s_driving; }

@@ -63924,7 +63924,7 @@ index 1fb1b1207c0bf03d00f340f673eb463df1164ac7..215468c4751586590b86f7457c0ee7f1
          cellSaveDataAutoSave(version, dir, errDialog,
                               (CellSaveDataSetBuf*)setBuf,
 diff --git a/libs/audio/cellAudio.c b/libs/audio/cellAudio.c
-index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b41770bff8 100644
+index 02b751b2859aa80ae96bbed25fd0733523d6f667..92be355ac401598acf81fa2863eb164319a1e0ce 100644
 --- a/libs/audio/cellAudio.c
 +++ b/libs/audio/cellAudio.c
 @@ -10,10 +10,17 @@
@@ -65322,7 +65322,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
          for (u32 s = 0; s < CELL_AUDIO_BLOCK_SAMPLES; s++) {
              float left, right;
              if (nch >= 2) {
-@@ -527,23 +1468,185 @@ static void audio_mix_one_block(void)
+@@ -527,23 +1468,215 @@ static void audio_mix_one_block(void)
           * ring slot to the guest. SurMixer multiplies this value by the block
           * size directly; an unbounded counter walks beyond the audio buffer. */
          port->read_index++;
@@ -65473,6 +65473,36 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
 +    return out;
 +}
 +
++/* [flow] The player's own music when it never stops (GT5_MUSIC_NONSTOP, libs/codec/music_host.c), laid over the finished
++ * mix: with every block that goes to the device, also while the game loads or its sound is late. GT5_MUSIC_NONSTOP_VOLUME
++ * (0-100, 70) by its square, like GT5_VOLUME, which counts for it too. */
++extern int music_host_nonstop_take(float* out, unsigned frames);
++static void audio_add_music(float* mix)
++{
++    static float m[CELL_AUDIO_BLOCK_SAMPLES * 2];
++    static unsigned gen = ~0u;
++    static float vol, gain;
++    if (!music_host_nonstop_take(m, CELL_AUDIO_BLOCK_SAMPLES)) return;
++    const int first = gen == ~0u;
++    if (gen != gt5_settings_gen()) {
++        gen = gt5_settings_gen();
++        int v = gt5_setting_int("GT5_MUSIC_NONSTOP_VOLUME", 70);
++        if (v < 0) v = 0;
++        if (v > 100) v = 100;
++        vol = (float)(v * v) / 10000.0f;
++        if (first) gain = vol;
++    }
++    const u32 ch = (u32)s_mix_ch;
++    const float step = (vol - gain) / (float)CELL_AUDIO_BLOCK_SAMPLES;
++    for (u32 i = 0; i < CELL_AUDIO_BLOCK_SAMPLES; i++) {
++        gain += step;
++        mix[i * ch] += m[2 * i] * gain;
++        mix[i * ch + 1] += m[2 * i + 1] * gain;
++    }
++    gain = vol;
++    audio_soft_limit(mix, CELL_AUDIO_BLOCK_SAMPLES * ch);
++}
++
 +/* The tap: whoever wants the sound as it goes to the device (GT5's video recorder) gets every block here, in stereo and
 + * before the player's volume, with how long from now it will be heard: what is still queued in front of it, and the 10 ms
 + * Windows' mixer holds on its own. On the mixing thread: it may copy the block and nothing else. */
@@ -65515,7 +65545,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
  static void audio_notify_event_queues(void)
  {
      /* Push the audio-period event (data1 = CELL_AUDIO_EVENT_MIX = 0) to each
-@@ -553,18 +1656,60 @@ static void audio_notify_event_queues(void)
+@@ -553,18 +1686,60 @@ static void audio_notify_event_queues(void)
      for (int i = 0; i < CELL_AUDIO_MAX_NOTIFY_EVENT_QUEUES; i++) {
          if (!s_notify_queues[i].in_use) continue;
          uint32_t qid = sys_event_find_queue_by_key(s_notify_queues[i].key);
@@ -65579,7 +65609,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
      printf("[cellAudio] Mixing thread started\n");
  
      /* The device deadline is every few ms and the guest threads keep every
-@@ -587,84 +1732,192 @@ static unsigned __stdcall audio_mix_thread_func(void* arg)
+@@ -587,84 +1762,194 @@ static unsigned __stdcall audio_mix_thread_func(void* arg)
       * With no device, pace on the performance counter instead. */
      LARGE_INTEGER qf, q0; QueryPerformanceFrequency(&qf); QueryPerformanceCounter(&q0);
      unsigned long long blocks = 0;
@@ -65693,6 +65723,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
 +        /* AUDIO_LEAD_ADAPT: a period spent waiting may put nothing in the device (it plays on from what it holds) */
 +        if (!audio_late_period(held, queued, lead_target)) {
 +            audio_conceal(s_mix_buffer, s_mix_ch, held);
++            audio_add_music(s_mix_buffer);         /* [flow] */
 +            /* AUDIO_PEAK=1: report the mixed block's peak amplitude periodically so
 +             * "is any port producing sound" is answerable (LBP Bink movie audio). */
 +            { static int _ap = -1; if (_ap < 0) _ap = getenv("AUDIO_PEAK") ? 1 : 0;
@@ -65799,6 +65830,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
 +        const int held = audio_mix_one_block();
 +        if (!audio_late_period(held, device ? queued : -1, tgt)) {   /* AUDIO_LEAD_ADAPT: may put nothing in */
 +            audio_conceal(s_mix_buffer, s_mix_ch, held);
++            audio_add_music(s_mix_buffer);         /* [flow] */
 +            audio_tap(s_mix_buffer, queued);
 +            audio_backend_submit(audio_apply_volume(s_mix_buffer, CELL_AUDIO_BLOCK_SAMPLES), CELL_AUDIO_BLOCK_SAMPLES);
 +        }
@@ -65815,7 +65847,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
      }
  
      printf("[cellAudio] Mixing thread stopped\n");
-@@ -738,11 +1991,16 @@ s32 cellAudioInit(void)
+@@ -738,11 +2023,16 @@ s32 cellAudioInit(void)
      memset(s_ports, 0, sizeof(s_ports));
      memset(s_notify_queues, 0, sizeof(s_notify_queues));
      mutex_init(&s_audio_mutex);
@@ -65832,7 +65864,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
  
  
  #ifdef _WIN32
-@@ -759,6 +2017,8 @@ s32 cellAudioInit(void)
+@@ -759,6 +2049,8 @@ s32 cellAudioInit(void)
      }
  
      s_audio_initialized = 1;
@@ -65841,7 +65873,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
      return CELL_OK;
  }
  
-@@ -769,6 +2029,7 @@ s32 cellAudioQuit(void)
+@@ -769,6 +2061,7 @@ s32 cellAudioQuit(void)
      if (!s_audio_initialized)
          return CELL_AUDIO_ERROR_NOT_INIT;
  
@@ -65849,7 +65881,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
      audio_stop_mix_thread();
      audio_backend_shutdown();
  
-@@ -832,6 +2093,9 @@ s32 cellAudioPortOpen(const CellAudioPortParam* param, u32* portNum)
+@@ -832,6 +2125,9 @@ s32 cellAudioPortOpen(const CellAudioPortParam* param, u32* portNum)
      port->param.nBlock   = nblk;
      port->read_index  = 0;
      port->write_index = 0;
@@ -65859,7 +65891,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
  
      /* Allocate the audio buffer in GUEST memory so portAddr/readIndexAddr are
       * real guest addresses (the game's mixer -- FMOD here -- writes PCM there
-@@ -862,6 +2126,11 @@ s32 cellAudioPortOpen(const CellAudioPortParam* param, u32* portNum)
+@@ -862,6 +2158,11 @@ s32 cellAudioPortOpen(const CellAudioPortParam* param, u32* portNum)
      vm_write32(portNum_ea, (u32)found);   /* guest out-param */
  
      mutex_unlock(&s_audio_mutex);
@@ -65871,7 +65903,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
      return CELL_OK;
  }
  
-@@ -889,11 +2158,39 @@ s32 cellAudioPortClose(u32 portNum)
+@@ -889,11 +2190,39 @@ s32 cellAudioPortClose(u32 portNum)
  
      s_ports[portNum].in_use  = 0;
      s_ports[portNum].running = 0;
@@ -65911,7 +65943,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
  s32 cellAudioPortStart(u32 portNum)
  {
      printf("[cellAudio] PortStart(port=%u)\n", portNum);
-@@ -909,6 +2206,8 @@ s32 cellAudioPortStart(u32 portNum)
+@@ -909,6 +2238,8 @@ s32 cellAudioPortStart(u32 portNum)
  
      mutex_lock(&s_audio_mutex);
      s_ports[portNum].running = 1;
@@ -65920,7 +65952,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
      mutex_unlock(&s_audio_mutex);
  
      return CELL_OK;
-@@ -975,11 +2274,14 @@ s32 cellAudioGetPortTimestamp(u32 portNum, u64 tag, u64* stamp)
+@@ -975,11 +2306,14 @@ s32 cellAudioGetPortTimestamp(u32 portNum, u64 tag, u64* stamp)
  
      mutex_lock(&s_audio_mutex);
      u64 global_counter = s_ports[portNum].read_index;
@@ -65936,7 +65968,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
      vm_write64(stamp_ea, t);
      return CELL_OK;
  }
-@@ -1026,6 +2328,7 @@ s32 cellAudioCreateNotifyEventQueue(u32* id, u64* key)
+@@ -1026,6 +2360,7 @@ s32 cellAudioCreateNotifyEventQueue(u32* id, u64* key)
          if (!s_notify_queues[i].in_use) { slot = i; break; }
      }
      if (slot < 0) { mutex_unlock(&s_audio_mutex); return CELL_AUDIO_ERROR_PARAM; }
@@ -65944,7 +65976,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
      s_notify_queues[slot].in_use = 1;
      s_notify_queues[slot].key    = k;
      mutex_unlock(&s_audio_mutex);
-@@ -1049,6 +2352,7 @@ s32 cellAudioSetNotifyEventQueue(u64 key)
+@@ -1049,6 +2384,7 @@ s32 cellAudioSetNotifyEventQueue(u64 key)
  
      for (int i = 0; i < CELL_AUDIO_MAX_NOTIFY_EVENT_QUEUES; i++) {
          if (!s_notify_queues[i].in_use) {
@@ -65952,7 +65984,7 @@ index 02b751b2859aa80ae96bbed25fd0733523d6f667..f34f5278af3e5d744f1ba219f682c2b4
              s_notify_queues[i].in_use = 1;
              s_notify_queues[i].key = key;
              mutex_unlock(&s_audio_mutex);
-@@ -1072,6 +2376,13 @@ s32 cellAudioRemoveNotifyEventQueue(u64 key)
+@@ -1072,6 +2408,13 @@ s32 cellAudioRemoveNotifyEventQueue(u64 key)
  
      for (int i = 0; i < CELL_AUDIO_MAX_NOTIFY_EVENT_QUEUES; i++) {
          if (s_notify_queues[i].in_use && s_notify_queues[i].key == key) {
@@ -69626,10 +69658,10 @@ index 0000000000000000000000000000000000000000..7da37a526f88b54b8c79039681fc914e
 +#endif /* GT5_MENU_H */
 diff --git a/runtime/settings/gt5_settings_table.h b/runtime/settings/gt5_settings_table.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..15199c13295f5a0d33b0705ac9e7bf5a38d2b367
+index 0000000000000000000000000000000000000000..1c8fd5cccad9581d866a77f4f1246f95b222b20e
 --- /dev/null
 +++ b/runtime/settings/gt5_settings_table.h
-@@ -0,0 +1,399 @@
+@@ -0,0 +1,408 @@
 +/* Made by GT5's scripts/settings_gen.py from its config/settings.toml. Change that file, not this one.
 + * Included by gt5_settings.c: every setting that is in a menu or in docs/SETTINGS.md, what it takes and whether a change
 + * counts at once. What a player reads is in the menus' own lists. */
@@ -69684,106 +69716,110 @@ index 0000000000000000000000000000000000000000..15199c13295f5a0d33b0705ac9e7bf5a
 +static const gt5_choice k_c75[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_DEALER_KEEP */
 +static const gt5_choice k_c77[] = { { "line", 0 } };   /* GT5_MUSIC_FINISH_AT */
 +static const gt5_choice k_c80[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_GTAUTO_KEEP */
-+static const gt5_choice k_c88[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_REWARD_KEEP */
-+static const gt5_choice k_c89[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_SHUFFLE */
-+static const gt5_choice k_c92[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_TUNING_KEEP */
-+static const gt5_choice k_c94[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_USEDCAR_KEEP */
-+static const gt5_choice k_c95[] = { { "", 0 }, { "1", 0 } };   /* GT5_MUTE_BACKGROUND */
-+static const gt5_choice k_c96[] = { { "1", 0 }, { "", 0 } };   /* GT5_ORBIT_CAM */
-+static const gt5_choice k_c97[] = { { "", 0 }, { "0", 0 }, { "1", 0 }, { "2", 0 } };   /* GT5_OSD */
-+static const gt5_choice k_c98[] = { { "1", 0 }, { "", 0 } };   /* GT5_PARTIES */
-+static const gt5_choice k_c99[] = { { "", 0 }, { "0", 0 }, { "1.4", 0 }, { "2", 0 }, { "2.8", 0 }, { "4", 0 }, { "5.6", 0 }, { "8", 0 }, { "11", 0 }, { "16", 0 } };   /* GT5_PHOTO_APERTURE */
-+static const gt5_choice k_c100[] = { { "", 0 }, { "white", 0 }, { "black", 0 }, { "gallery", 0 } };   /* GT5_PHOTO_BORDER */
-+static const gt5_choice k_c102[] = { { "", 0 }, { "4:5", 0 }, { "1:1", 0 }, { "3:2", 0 }, { "16:9", 0 }, { "21:9", 0 }, { "9:16", 0 } };   /* GT5_PHOTO_CROP */
-+static const gt5_choice k_c104[] = { { "16", 0 }, { "32", 0 }, { "128", 0 }, { "256", 0 } };   /* GT5_PHOTO_SAMPLES */
-+static const gt5_choice k_c105[] = { { "", 0 }, { "0", 0 } };   /* GT5_PREPARE_SHADERS */
-+static const gt5_choice k_c106[] = { { "1", 0 }, { "3", 0 }, { "5", 0 }, { "x0.5", 0 }, { "", 0 }, { "x2", 0 } };   /* GT5_RACE_LAPS */
-+static const gt5_choice k_c108[] = { { "", 0 }, { "dx12", 0 }, { "vulkan", 0 } };   /* GT5_RENDERER */
-+static const gt5_choice k_c111[] = { { "30", 0 }, { "60", 0 }, { "120", 0 }, { "144", 0 }, { "165", 0 }, { "240", 0 }, { "display", 0 }, { "max", 0 } };   /* GT5_SPEED */
-+static const gt5_choice k_c112[] = { { "", 0 }, { "voice", 0 }, { "beep", 0 } };   /* GT5_SPOTTER */
-+static const gt5_choice k_c114[] = { { "1", 0 }, { "", 0 } };   /* GT5_STD_COCKPIT */
-+static const gt5_choice k_c115[] = { { "", 0 }, { "dirt", 0 }, { "outgauge", 0 }, { "gt7", 0 } };   /* GT5_TELEMETRY */
-+static const gt5_choice k_c117[] = { { "hp", 0 }, { "ps", 0 }, { "cv", 0 }, { "ch", 0 }, { "kw", 0 } };   /* GT5_UNIT_POWER */
-+static const gt5_choice k_c118[] = { { "kmh", 0 }, { "mph", 0 } };   /* GT5_UNIT_SPEED */
-+static const gt5_choice k_c119[] = { { "ftlb", 0 }, { "kgfm", 0 }, { "nm", 0 } };   /* GT5_UNIT_TORQUE */
-+static const gt5_choice k_c121[] = { { "", 0 }, { "0", 0 }, { "1", 0 } };   /* GT5_VIBRATION_STEADY */
-+static const gt5_choice k_c123[] = { { "", 0 }, { "smaa", 0 }, { "off", 0 }, { "0", 0 }, { "fxaa", 0 }, { "msaa4", 0 }, { "dlaa", GT5_CF_UNAVAILABLE }, { "dlss_q", GT5_CF_UNAVAILABLE }, { "dlss_b", GT5_CF_UNAVAILABLE }, { "dlss_p", GT5_CF_UNAVAILABLE }, { "dlss_u", GT5_CF_UNAVAILABLE }, { "dlss_c", 0 }, { "fsr_aa", GT5_CF_UNAVAILABLE }, { "fsr_q", GT5_CF_UNAVAILABLE }, { "fsr_b", GT5_CF_UNAVAILABLE }, { "fsr_p", GT5_CF_UNAVAILABLE }, { "xess_aa", GT5_CF_UNAVAILABLE }, { "xess_q", GT5_CF_UNAVAILABLE }, { "xess_b", GT5_CF_UNAVAILABLE }, { "xess_p", GT5_CF_UNAVAILABLE } };   /* LD_AA */
-+static const gt5_choice k_c125[] = { { "1", 0 }, { "2", 0 }, { "4", 0 }, { "8", 0 }, { "", 0 }, { "16", 0 } };   /* LD_ANISO */
-+static const gt5_choice k_c126[] = { { "point", 0 }, { "", 0 } };   /* LD_CONV_FILTER */
-+static const gt5_choice k_c127[] = { { "K", 0 }, { "M", 0 }, { "J", 0 }, { "L", 0 } };   /* LD_DLSS_PRESET */
-+static const gt5_choice k_c129[] = { { "dlss", 0 }, { "fsr", 0 }, { "2", 0 } };   /* LD_FG_METHOD */
-+static const gt5_choice k_c130[] = { { "", 0 }, { "0", 0 } };   /* LD_FILL */
-+static const gt5_choice k_c131[] = { { "1", 0 }, { "replay", 0 } };   /* LD_FRAMEGEN */
-+static const gt5_choice k_c133[] = { { "2", 0 }, { "3", 0 }, { "4", 0 } };   /* LD_FRAMEGEN_MULT */
-+static const gt5_choice k_c134[] = { { "1", 0 }, { "", 0 } };   /* LD_HDR */
-+static const gt5_choice k_c136[] = { { "400", 0 }, { "600", 0 }, { "1000", 0 }, { "1500", 0 }, { "2000", 0 }, { "4000", 0 } };   /* LD_HDR_PEAK */
-+static const gt5_choice k_c137[] = { { "", 0 }, { "0", 0 } };   /* LD_PRESENT_SYNC */
-+static const gt5_choice k_c138[] = { { "1", 0 }, { "2", 0 }, { "4", 0 } };   /* LD_REFLECTIONS */
-+static const gt5_choice k_c139[] = { { "1", 0 }, { "0", 0 } };   /* LD_RES_FILL */
-+static const gt5_choice k_c142[] = { { "wait", 0 } };   /* LD_SHADERS */
-+static const gt5_choice k_c143[] = { { "standard", 0 }, { "high", 0 }, { "2", 0 }, { "ultra", 0 }, { "4", 0 } };   /* LD_SHADOWS */
-+static const gt5_choice k_c144[] = { { "quarter", 0 }, { "half", 0 }, { "", 0 }, { "eighth", 0 } };   /* LD_TEX_DETAIL */
-+static const gt5_choice k_c145[] = { { "sharp", 0 } };   /* LD_TEX_FILTER */
-+static const gt5_choice k_c149[] = { { "1", 0 }, { "", 0 } };   /* PAD_BACKGROUND */
-+static const gt5_choice k_c150[] = { { "1", 0 }, { "", 0 } };   /* PAD_CURSOR_CLIP */
-+static const gt5_choice k_c151[] = { { "1", 0 }, { "", 0 } };   /* PAD_DS_HAPTICS */
-+static const gt5_choice k_c152[] = { { "", 0 }, { "light", 0 }, { "strong", 0 } };   /* PAD_DS_TRIGGERS */
-+static const gt5_choice k_c153[] = { { "1", 0 }, { "", 0 } };   /* PAD_RUMBLE_BOTH */
-+static const gt5_choice k_c155[] = { { "", 0 }, { "drive", 0 } };   /* PAD_TRIGGERS */
-+static const gt5_choice k_c156[] = { { "auto", 0 }, { "16:9", 0 }, { "21:9", 0 }, { "32:9", 0 } };   /* PS3_ASPECT */
-+static const gt5_choice k_c157[] = { { "", 0 }, { "2", 0 }, { "6", 0 }, { "8", 0 } };   /* PS3_AUDIO_CHANNELS */
-+static const gt5_choice k_c158[] = { { "10", 0 }, { "20", 0 }, { "35", 0 }, { "50", 0 }, { "70", 0 }, { "", 0 }, { "100", 0 }, { "140", 0 }, { "200", 0 } };   /* PS3_CAR_DETAIL */
-+static const gt5_choice k_c159[] = { { "1", 0 }, { "", 0 } };   /* PS3_CAR_NO_REFLECT */
-+static const gt5_choice k_c160[] = { { "", 0 }, { "1", 0 } };   /* PS3_CAR_NO_SHADOW */
-+static const gt5_choice k_c161[] = { { "80", 0 }, { "50", 0 }, { "30", 0 }, { "15", 0 } };   /* PS3_CAR_SHADOW_DIST */
-+static const gt5_choice k_c162[] = { { "1", 0 }, { "2", 0 } };   /* PS3_CAR_SHADOW_FADE */
-+static const gt5_choice k_c163[] = { { "5", 0 }, { "3", 0 }, { "1", 0 }, { "0", 0 } };   /* PS3_CAR_SHADOW_NEAR */
-+static const gt5_choice k_c164[] = { { "1", 0 }, { "", 0 } };   /* PS3_CAR_SHADOW_ROUGH */
-+static const gt5_choice k_c165[] = { { "50", 0 }, { "60", 0 }, { "70", 0 }, { "80", 0 }, { "90", 0 }, { "", 0 }, { "100", 0 }, { "110", 0 }, { "125", 0 }, { "150", 0 }, { "200", 0 } };   /* PS3_CHASE_DIST */
-+static const gt5_choice k_c166[] = { { "50", 0 }, { "60", 0 }, { "70", 0 }, { "80", 0 }, { "90", 0 }, { "", 0 }, { "100", 0 }, { "110", 0 }, { "125", 0 }, { "150", 0 }, { "200", 0 } };   /* PS3_CHASE_HEIGHT */
-+static const gt5_choice k_c167[] = { { "", 0 }, { "0", 0 }, { "1", 0 }, { "2", 0 } };   /* PS3_CHASE_MOVE */
-+static const gt5_choice k_c168[] = { { "-10", 0 }, { "-5", 0 }, { "", 0 }, { "0", 0 }, { "5", 0 }, { "10", 0 }, { "15", 0 }, { "20", 0 }, { "25", 0 }, { "30", 0 }, { "40", 0 } };   /* PS3_COCKPIT_FOV */
-+static const gt5_choice k_c169[] = { { "0", 0 }, { "25", 0 }, { "50", 0 }, { "75", 0 }, { "", 0 }, { "100", 0 } };   /* PS3_COCKPIT_HEAD */
-+static const gt5_choice k_c170[] = { { "-10", 0 }, { "-5", 0 }, { "", 0 }, { "0", 0 }, { "5", 0 }, { "10", 0 } };   /* PS3_COCKPIT_HEIGHT */
-+static const gt5_choice k_c171[] = { { "1", 0 }, { "", 0 } };   /* PS3_COCKPIT_LEVEL */
-+static const gt5_choice k_c172[] = { { "", 0 }, { "0", 0 }, { "10", 0 }, { "20", 0 }, { "30", 0 }, { "45", 0 }, { "60", 0 } };   /* PS3_COCKPIT_LOOK */
-+static const gt5_choice k_c173[] = { { "-30", 0 }, { "-20", 0 }, { "-10", 0 }, { "-5", 0 }, { "", 0 }, { "0", 0 }, { "5", 0 }, { "10", 0 }, { "20", 0 }, { "30", 0 } };   /* PS3_COCKPIT_SEAT */
-+static const gt5_choice k_c174[] = { { "", 0 }, { "0", 0 }, { "1", 0 }, { "2", 0 }, { "3", 0 } };   /* PS3_COCKPIT_STEADY */
-+static const gt5_choice k_c175[] = { { "auto", 0 }, { "150", 0 }, { "200", 0 }, { "300", 0 } };   /* PS3_DETAIL_DIST */
-+static const gt5_choice k_c176[] = { { "25", 0 }, { "50", 0 }, { "75", 0 }, { "", 0 }, { "100", 0 } };   /* PS3_DRAW_DIST */
-+static const gt5_choice k_c177[] = { { "2", 0 }, { "4", 0 }, { "8", 0 } };   /* PS3_ENVMAP_RATE */
-+static const gt5_choice k_c178[] = { { "", 0 }, { "0", 0 }, { "1", 0 }, { "2", 0 } };   /* PS3_HEADLIGHTS */
-+static const gt5_choice k_c179[] = { { "", 0 }, { "1", 0 }, { "2", 0 } };   /* PS3_HEADTRACK */
-+static const gt5_choice k_c182[] = { { "1", 0 }, { "", 0 } };   /* PS3_KEYS_STEER */
-+static const gt5_choice k_c183[] = { { "500", 0 }, { "", 0 }, { "120", 0 } };   /* PS3_KEYS_STEER_MS */
-+static const gt5_choice k_c185[] = { { "", 0 }, { "0", 0 } };   /* PS3_LIGHT_SHADOWS */
-+static const gt5_choice k_c187[] = { { "1", 0 }, { "", 0 } };   /* PS3_MOUSE_STEER */
-+static const gt5_choice k_c188[] = { { "", 0 }, { "0", 0 }, { "50", 0 }, { "100", 0 }, { "200", 0 } };   /* PS3_MOUSE_STEER_CENTER */
-+static const gt5_choice k_c190[] = { { "", 0 }, { "1", 0 } };   /* PS3_NO_CROWD */
-+static const gt5_choice k_c191[] = { { "1", 0 }, { "", 0 } };   /* PS3_NO_INTERIOR */
-+static const gt5_choice k_c192[] = { { "", 0 }, { "1", 0 } };   /* PS3_NO_MIRROR */
-+static const gt5_choice k_c193[] = { { "", 0 }, { "1", 0 } };   /* PS3_NO_WINDOW_FX */
-+static const gt5_choice k_c194[] = { { "", 0 }, { "ae", 0 }, { "ar", 0 }, { "at", 0 }, { "au", 0 }, { "be", 0 }, { "bg", 0 }, { "bh", 0 }, { "br", 0 }, { "ca", 0 }, { "ch", 0 }, { "cl", 0 }, { "co", 0 }, { "cy", 0 }, { "cz", 0 }, { "de", 0 }, { "dk", 0 }, { "es", 0 }, { "fi", 0 }, { "fr", 0 }, { "gb", 0 }, { "gr", 0 }, { "hk", 0 }, { "hr", 0 }, { "hu", 0 }, { "id", 0 }, { "ie", 0 }, { "il", 0 }, { "in", 0 }, { "is", 0 }, { "it", 0 }, { "jp", 0 }, { "kr", 0 }, { "kw", 0 }, { "lb", 0 }, { "lu", 0 }, { "mc", 0 }, { "mt", 0 }, { "mx", 0 }, { "my", 0 }, { "nl", 0 }, { "no", 0 }, { "nz", 0 }, { "om", 0 }, { "pe", 0 }, { "ph", 0 }, { "pl", 0 }, { "pt", 0 }, { "qa", 0 }, { "ro", 0 }, { "ru", 0 }, { "sa", 0 }, { "se", 0 }, { "sg", 0 }, { "si", 0 }, { "sk", 0 }, { "th", 0 }, { "tr", 0 }, { "tw", 0 }, { "us", 0 }, { "vn", 0 }, { "za", 0 } };   /* PS3_NP_COUNTRY */
-+static const gt5_choice k_c195[] = { { "-10", 0 }, { "-5", 0 }, { "", 0 }, { "0", 0 }, { "5", 0 }, { "10", 0 }, { "15", 0 }, { "20", 0 }, { "25", 0 }, { "30", 0 }, { "40", 0 } };   /* PS3_OUTSIDE_FOV */
-+static const gt5_choice k_c196[] = { { "1", 0 }, { "", 0 } };   /* PS3_PAD_STEER */
-+static const gt5_choice k_c198[] = { { "4", 0 }, { "6", 0 }, { "8", 0 }, { "12", 0 }, { "", 0 } };   /* PS3_RACE_CARS */
-+static const gt5_choice k_c199[] = { { "2", 0 }, { "1", 0 }, { "0", 0 } };   /* PS3_SHADOW_CASCADES */
-+static const gt5_choice k_c200[] = { { "10", 0 }, { "25", 0 }, { "50", 0 }, { "75", 0 }, { "100", 0 } };   /* PS3_SHADOW_DIST */
-+static const gt5_choice k_c201[] = { { "2", 0 }, { "3", 0 }, { "4", 0 } };   /* PS3_SHADOW_FAR_RATE */
-+static const gt5_choice k_c202[] = { { "2", 0 }, { "4", 0 }, { "8", 0 } };   /* PS3_SHADOW_RATE */
-+static const gt5_choice k_c203[] = { { "sharp", 0 }, { "long", 0 }, { "longer2", 0 } };   /* PS3_SHADOW_REACH */
-+static const gt5_choice k_c204[] = { { "once", 0 }, { "", 0 }, { "1", 0 } };   /* PS3_SKIP_INTRO */
-+static const gt5_choice k_c206[] = { { "0", 0 }, { "25", 0 }, { "50", 0 }, { "75", 0 }, { "", 0 }, { "100", 0 } };   /* PS3_SUN_GLARE */
-+static const gt5_choice k_c207[] = { { "1", 0 }, { "", 0 } };   /* PS3_TEX_DUMP */
-+static const gt5_choice k_c208[] = { { "1", 0 }, { "", 0 } };   /* PS3_TILT_STEER */
-+static const gt5_choice k_c210[] = { { "1", 0 }, { "0", 0 } };   /* PS3_TRACK_SHADOWS */
-+static const gt5_choice k_c212[] = { { "1080", 0 }, { "720", 0 } };   /* PS3_VIDEO_MODE */
-+static const gt5_choice k_c219[] = { { "1", 0 }, { "", 0 } };   /* PS3_WHEEL_FFB_INVERT */
-+static const gt5_choice k_c220[] = { { "", 0 }, { "dfgt", 0 } };   /* PS3_WHEEL_MODEL */
-+static const gt5_choice k_c224[] = { { "270", 0 }, { "540", 0 }, { "720", 0 }, { "", 0 }, { "900", 0 }, { "1080", 0 } };   /* PS3_WHEEL_RANGE */
-+static const gt5_choice k_c228[] = { { "10", 0 }, { "20", 0 }, { "35", 0 }, { "50", 0 }, { "70", 0 }, { "", 0 }, { "100", 0 }, { "140", 0 }, { "200", 0 } };   /* PS3_WORLD_DETAIL */
-+static const gt5_choice k_c229[] = { { "1", 0 }, { "", 0 } };   /* PS3_WORLD_ROUGHEST */
-+static const gt5_choice k_c231[] = { { "", 0 }, { "1", 0 }, { "2", 0 }, { "3", 0 }, { "0", 0 } };   /* RSX_SCENE */
++static const gt5_choice k_c83[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_NONSTOP */
++static const gt5_choice k_c90[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_REWARD_KEEP */
++static const gt5_choice k_c91[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_SHUFFLE */
++static const gt5_choice k_c94[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_TUNING_KEEP */
++static const gt5_choice k_c96[] = { { "1", 0 }, { "", 0 } };   /* GT5_MUSIC_USEDCAR_KEEP */
++static const gt5_choice k_c97[] = { { "", 0 }, { "1", 0 } };   /* GT5_MUTE_BACKGROUND */
++static const gt5_choice k_c98[] = { { "1", 0 }, { "", 0 } };   /* GT5_ORBIT_CAM */
++static const gt5_choice k_c99[] = { { "", 0 }, { "0", 0 }, { "1", 0 }, { "2", 0 } };   /* GT5_OSD */
++static const gt5_choice k_c100[] = { { "1", 0 }, { "", 0 } };   /* GT5_PARTIES */
++static const gt5_choice k_c101[] = { { "", 0 }, { "0", 0 }, { "1.4", 0 }, { "2", 0 }, { "2.8", 0 }, { "4", 0 }, { "5.6", 0 }, { "8", 0 }, { "11", 0 }, { "16", 0 } };   /* GT5_PHOTO_APERTURE */
++static const gt5_choice k_c102[] = { { "", 0 }, { "white", 0 }, { "black", 0 }, { "gallery", 0 } };   /* GT5_PHOTO_BORDER */
++static const gt5_choice k_c104[] = { { "", 0 }, { "4:5", 0 }, { "1:1", 0 }, { "3:2", 0 }, { "16:9", 0 }, { "21:9", 0 }, { "9:16", 0 } };   /* GT5_PHOTO_CROP */
++static const gt5_choice k_c106[] = { { "16", 0 }, { "32", 0 }, { "128", 0 }, { "256", 0 } };   /* GT5_PHOTO_SAMPLES */
++static const gt5_choice k_c107[] = { { "", 0 }, { "0", 0 } };   /* GT5_PREPARE_SHADERS */
++static const gt5_choice k_c108[] = { { "1", 0 }, { "3", 0 }, { "5", 0 }, { "x0.5", 0 }, { "", 0 }, { "x2", 0 } };   /* GT5_RACE_LAPS */
++static const gt5_choice k_c110[] = { { "", 0 }, { "dx12", 0 }, { "vulkan", 0 } };   /* GT5_RENDERER */
++static const gt5_choice k_c112[] = { { "1", 0 }, { "", 0 } };   /* GT5_SONG_CARD */
++static const gt5_choice k_c113[] = { { "", 0 }, { "0", 0 } };   /* GT5_SONG_CARD_STAY */
++static const gt5_choice k_c114[] = { { "", 0 }, { "1", 0 } };   /* GT5_SONG_CARD_STAY_RACE */
++static const gt5_choice k_c116[] = { { "30", 0 }, { "60", 0 }, { "120", 0 }, { "144", 0 }, { "165", 0 }, { "240", 0 }, { "display", 0 }, { "max", 0 } };   /* GT5_SPEED */
++static const gt5_choice k_c117[] = { { "", 0 }, { "voice", 0 }, { "beep", 0 } };   /* GT5_SPOTTER */
++static const gt5_choice k_c119[] = { { "1", 0 }, { "", 0 } };   /* GT5_STD_COCKPIT */
++static const gt5_choice k_c120[] = { { "", 0 }, { "dirt", 0 }, { "outgauge", 0 }, { "gt7", 0 } };   /* GT5_TELEMETRY */
++static const gt5_choice k_c122[] = { { "hp", 0 }, { "ps", 0 }, { "cv", 0 }, { "ch", 0 }, { "kw", 0 } };   /* GT5_UNIT_POWER */
++static const gt5_choice k_c123[] = { { "kmh", 0 }, { "mph", 0 } };   /* GT5_UNIT_SPEED */
++static const gt5_choice k_c124[] = { { "ftlb", 0 }, { "kgfm", 0 }, { "nm", 0 } };   /* GT5_UNIT_TORQUE */
++static const gt5_choice k_c126[] = { { "", 0 }, { "0", 0 }, { "1", 0 } };   /* GT5_VIBRATION_STEADY */
++static const gt5_choice k_c128[] = { { "", 0 }, { "smaa", 0 }, { "off", 0 }, { "0", 0 }, { "fxaa", 0 }, { "msaa4", 0 }, { "dlaa", GT5_CF_UNAVAILABLE }, { "dlss_q", GT5_CF_UNAVAILABLE }, { "dlss_b", GT5_CF_UNAVAILABLE }, { "dlss_p", GT5_CF_UNAVAILABLE }, { "dlss_u", GT5_CF_UNAVAILABLE }, { "dlss_c", 0 }, { "fsr_aa", GT5_CF_UNAVAILABLE }, { "fsr_q", GT5_CF_UNAVAILABLE }, { "fsr_b", GT5_CF_UNAVAILABLE }, { "fsr_p", GT5_CF_UNAVAILABLE }, { "xess_aa", GT5_CF_UNAVAILABLE }, { "xess_q", GT5_CF_UNAVAILABLE }, { "xess_b", GT5_CF_UNAVAILABLE }, { "xess_p", GT5_CF_UNAVAILABLE } };   /* LD_AA */
++static const gt5_choice k_c130[] = { { "1", 0 }, { "2", 0 }, { "4", 0 }, { "8", 0 }, { "", 0 }, { "16", 0 } };   /* LD_ANISO */
++static const gt5_choice k_c131[] = { { "point", 0 }, { "", 0 } };   /* LD_CONV_FILTER */
++static const gt5_choice k_c132[] = { { "K", 0 }, { "M", 0 }, { "J", 0 }, { "L", 0 } };   /* LD_DLSS_PRESET */
++static const gt5_choice k_c134[] = { { "dlss", 0 }, { "fsr", 0 }, { "2", 0 } };   /* LD_FG_METHOD */
++static const gt5_choice k_c135[] = { { "", 0 }, { "0", 0 } };   /* LD_FILL */
++static const gt5_choice k_c136[] = { { "1", 0 }, { "replay", 0 } };   /* LD_FRAMEGEN */
++static const gt5_choice k_c138[] = { { "2", 0 }, { "3", 0 }, { "4", 0 } };   /* LD_FRAMEGEN_MULT */
++static const gt5_choice k_c139[] = { { "1", 0 }, { "", 0 } };   /* LD_HDR */
++static const gt5_choice k_c141[] = { { "400", 0 }, { "600", 0 }, { "1000", 0 }, { "1500", 0 }, { "2000", 0 }, { "4000", 0 } };   /* LD_HDR_PEAK */
++static const gt5_choice k_c142[] = { { "", 0 }, { "0", 0 } };   /* LD_PRESENT_SYNC */
++static const gt5_choice k_c143[] = { { "1", 0 }, { "2", 0 }, { "4", 0 } };   /* LD_REFLECTIONS */
++static const gt5_choice k_c144[] = { { "1", 0 }, { "0", 0 } };   /* LD_RES_FILL */
++static const gt5_choice k_c147[] = { { "wait", 0 } };   /* LD_SHADERS */
++static const gt5_choice k_c148[] = { { "standard", 0 }, { "high", 0 }, { "2", 0 }, { "ultra", 0 }, { "4", 0 } };   /* LD_SHADOWS */
++static const gt5_choice k_c149[] = { { "quarter", 0 }, { "half", 0 }, { "", 0 }, { "eighth", 0 } };   /* LD_TEX_DETAIL */
++static const gt5_choice k_c150[] = { { "sharp", 0 } };   /* LD_TEX_FILTER */
++static const gt5_choice k_c154[] = { { "1", 0 }, { "", 0 } };   /* PAD_BACKGROUND */
++static const gt5_choice k_c155[] = { { "1", 0 }, { "", 0 } };   /* PAD_CURSOR_CLIP */
++static const gt5_choice k_c156[] = { { "1", 0 }, { "", 0 } };   /* PAD_DS_HAPTICS */
++static const gt5_choice k_c157[] = { { "", 0 }, { "light", 0 }, { "strong", 0 } };   /* PAD_DS_TRIGGERS */
++static const gt5_choice k_c158[] = { { "1", 0 }, { "", 0 } };   /* PAD_RUMBLE_BOTH */
++static const gt5_choice k_c160[] = { { "", 0 }, { "drive", 0 } };   /* PAD_TRIGGERS */
++static const gt5_choice k_c161[] = { { "auto", 0 }, { "16:9", 0 }, { "21:9", 0 }, { "32:9", 0 } };   /* PS3_ASPECT */
++static const gt5_choice k_c162[] = { { "", 0 }, { "2", 0 }, { "6", 0 }, { "8", 0 } };   /* PS3_AUDIO_CHANNELS */
++static const gt5_choice k_c163[] = { { "10", 0 }, { "20", 0 }, { "35", 0 }, { "50", 0 }, { "70", 0 }, { "", 0 }, { "100", 0 }, { "140", 0 }, { "200", 0 } };   /* PS3_CAR_DETAIL */
++static const gt5_choice k_c164[] = { { "1", 0 }, { "", 0 } };   /* PS3_CAR_NO_REFLECT */
++static const gt5_choice k_c165[] = { { "", 0 }, { "1", 0 } };   /* PS3_CAR_NO_SHADOW */
++static const gt5_choice k_c166[] = { { "80", 0 }, { "50", 0 }, { "30", 0 }, { "15", 0 } };   /* PS3_CAR_SHADOW_DIST */
++static const gt5_choice k_c167[] = { { "1", 0 }, { "2", 0 } };   /* PS3_CAR_SHADOW_FADE */
++static const gt5_choice k_c168[] = { { "5", 0 }, { "3", 0 }, { "1", 0 }, { "0", 0 } };   /* PS3_CAR_SHADOW_NEAR */
++static const gt5_choice k_c169[] = { { "1", 0 }, { "", 0 } };   /* PS3_CAR_SHADOW_ROUGH */
++static const gt5_choice k_c170[] = { { "50", 0 }, { "60", 0 }, { "70", 0 }, { "80", 0 }, { "90", 0 }, { "", 0 }, { "100", 0 }, { "110", 0 }, { "125", 0 }, { "150", 0 }, { "200", 0 } };   /* PS3_CHASE_DIST */
++static const gt5_choice k_c171[] = { { "50", 0 }, { "60", 0 }, { "70", 0 }, { "80", 0 }, { "90", 0 }, { "", 0 }, { "100", 0 }, { "110", 0 }, { "125", 0 }, { "150", 0 }, { "200", 0 } };   /* PS3_CHASE_HEIGHT */
++static const gt5_choice k_c172[] = { { "", 0 }, { "0", 0 }, { "1", 0 }, { "2", 0 } };   /* PS3_CHASE_MOVE */
++static const gt5_choice k_c173[] = { { "-10", 0 }, { "-5", 0 }, { "", 0 }, { "0", 0 }, { "5", 0 }, { "10", 0 }, { "15", 0 }, { "20", 0 }, { "25", 0 }, { "30", 0 }, { "40", 0 } };   /* PS3_COCKPIT_FOV */
++static const gt5_choice k_c174[] = { { "0", 0 }, { "25", 0 }, { "50", 0 }, { "75", 0 }, { "", 0 }, { "100", 0 } };   /* PS3_COCKPIT_HEAD */
++static const gt5_choice k_c175[] = { { "-10", 0 }, { "-5", 0 }, { "", 0 }, { "0", 0 }, { "5", 0 }, { "10", 0 } };   /* PS3_COCKPIT_HEIGHT */
++static const gt5_choice k_c176[] = { { "1", 0 }, { "", 0 } };   /* PS3_COCKPIT_LEVEL */
++static const gt5_choice k_c177[] = { { "", 0 }, { "0", 0 }, { "10", 0 }, { "20", 0 }, { "30", 0 }, { "45", 0 }, { "60", 0 } };   /* PS3_COCKPIT_LOOK */
++static const gt5_choice k_c178[] = { { "-30", 0 }, { "-20", 0 }, { "-10", 0 }, { "-5", 0 }, { "", 0 }, { "0", 0 }, { "5", 0 }, { "10", 0 }, { "20", 0 }, { "30", 0 } };   /* PS3_COCKPIT_SEAT */
++static const gt5_choice k_c179[] = { { "", 0 }, { "0", 0 }, { "1", 0 }, { "2", 0 }, { "3", 0 } };   /* PS3_COCKPIT_STEADY */
++static const gt5_choice k_c180[] = { { "auto", 0 }, { "150", 0 }, { "200", 0 }, { "300", 0 } };   /* PS3_DETAIL_DIST */
++static const gt5_choice k_c181[] = { { "25", 0 }, { "50", 0 }, { "75", 0 }, { "", 0 }, { "100", 0 } };   /* PS3_DRAW_DIST */
++static const gt5_choice k_c182[] = { { "2", 0 }, { "4", 0 }, { "8", 0 } };   /* PS3_ENVMAP_RATE */
++static const gt5_choice k_c183[] = { { "", 0 }, { "0", 0 }, { "1", 0 }, { "2", 0 } };   /* PS3_HEADLIGHTS */
++static const gt5_choice k_c184[] = { { "", 0 }, { "1", 0 }, { "2", 0 } };   /* PS3_HEADTRACK */
++static const gt5_choice k_c187[] = { { "1", 0 }, { "", 0 } };   /* PS3_KEYS_STEER */
++static const gt5_choice k_c188[] = { { "500", 0 }, { "", 0 }, { "120", 0 } };   /* PS3_KEYS_STEER_MS */
++static const gt5_choice k_c190[] = { { "", 0 }, { "0", 0 } };   /* PS3_LIGHT_SHADOWS */
++static const gt5_choice k_c192[] = { { "1", 0 }, { "", 0 } };   /* PS3_MOUSE_STEER */
++static const gt5_choice k_c193[] = { { "", 0 }, { "0", 0 }, { "50", 0 }, { "100", 0 }, { "200", 0 } };   /* PS3_MOUSE_STEER_CENTER */
++static const gt5_choice k_c195[] = { { "", 0 }, { "1", 0 } };   /* PS3_NO_CROWD */
++static const gt5_choice k_c196[] = { { "1", 0 }, { "", 0 } };   /* PS3_NO_INTERIOR */
++static const gt5_choice k_c197[] = { { "", 0 }, { "1", 0 } };   /* PS3_NO_MIRROR */
++static const gt5_choice k_c198[] = { { "", 0 }, { "1", 0 } };   /* PS3_NO_WINDOW_FX */
++static const gt5_choice k_c199[] = { { "", 0 }, { "ae", 0 }, { "ar", 0 }, { "at", 0 }, { "au", 0 }, { "be", 0 }, { "bg", 0 }, { "bh", 0 }, { "br", 0 }, { "ca", 0 }, { "ch", 0 }, { "cl", 0 }, { "co", 0 }, { "cy", 0 }, { "cz", 0 }, { "de", 0 }, { "dk", 0 }, { "es", 0 }, { "fi", 0 }, { "fr", 0 }, { "gb", 0 }, { "gr", 0 }, { "hk", 0 }, { "hr", 0 }, { "hu", 0 }, { "id", 0 }, { "ie", 0 }, { "il", 0 }, { "in", 0 }, { "is", 0 }, { "it", 0 }, { "jp", 0 }, { "kr", 0 }, { "kw", 0 }, { "lb", 0 }, { "lu", 0 }, { "mc", 0 }, { "mt", 0 }, { "mx", 0 }, { "my", 0 }, { "nl", 0 }, { "no", 0 }, { "nz", 0 }, { "om", 0 }, { "pe", 0 }, { "ph", 0 }, { "pl", 0 }, { "pt", 0 }, { "qa", 0 }, { "ro", 0 }, { "ru", 0 }, { "sa", 0 }, { "se", 0 }, { "sg", 0 }, { "si", 0 }, { "sk", 0 }, { "th", 0 }, { "tr", 0 }, { "tw", 0 }, { "us", 0 }, { "vn", 0 }, { "za", 0 } };   /* PS3_NP_COUNTRY */
++static const gt5_choice k_c200[] = { { "-10", 0 }, { "-5", 0 }, { "", 0 }, { "0", 0 }, { "5", 0 }, { "10", 0 }, { "15", 0 }, { "20", 0 }, { "25", 0 }, { "30", 0 }, { "40", 0 } };   /* PS3_OUTSIDE_FOV */
++static const gt5_choice k_c201[] = { { "1", 0 }, { "", 0 } };   /* PS3_PAD_STEER */
++static const gt5_choice k_c203[] = { { "4", 0 }, { "6", 0 }, { "8", 0 }, { "12", 0 }, { "", 0 } };   /* PS3_RACE_CARS */
++static const gt5_choice k_c204[] = { { "2", 0 }, { "1", 0 }, { "0", 0 } };   /* PS3_SHADOW_CASCADES */
++static const gt5_choice k_c205[] = { { "10", 0 }, { "25", 0 }, { "50", 0 }, { "75", 0 }, { "100", 0 } };   /* PS3_SHADOW_DIST */
++static const gt5_choice k_c206[] = { { "2", 0 }, { "3", 0 }, { "4", 0 } };   /* PS3_SHADOW_FAR_RATE */
++static const gt5_choice k_c207[] = { { "2", 0 }, { "4", 0 }, { "8", 0 } };   /* PS3_SHADOW_RATE */
++static const gt5_choice k_c208[] = { { "sharp", 0 }, { "long", 0 }, { "longer2", 0 } };   /* PS3_SHADOW_REACH */
++static const gt5_choice k_c209[] = { { "once", 0 }, { "", 0 }, { "1", 0 } };   /* PS3_SKIP_INTRO */
++static const gt5_choice k_c211[] = { { "0", 0 }, { "25", 0 }, { "50", 0 }, { "75", 0 }, { "", 0 }, { "100", 0 } };   /* PS3_SUN_GLARE */
++static const gt5_choice k_c212[] = { { "1", 0 }, { "", 0 } };   /* PS3_TEX_DUMP */
++static const gt5_choice k_c213[] = { { "1", 0 }, { "", 0 } };   /* PS3_TILT_STEER */
++static const gt5_choice k_c215[] = { { "1", 0 }, { "0", 0 } };   /* PS3_TRACK_SHADOWS */
++static const gt5_choice k_c217[] = { { "1080", 0 }, { "720", 0 } };   /* PS3_VIDEO_MODE */
++static const gt5_choice k_c224[] = { { "1", 0 }, { "", 0 } };   /* PS3_WHEEL_FFB_INVERT */
++static const gt5_choice k_c225[] = { { "", 0 }, { "dfgt", 0 } };   /* PS3_WHEEL_MODEL */
++static const gt5_choice k_c229[] = { { "270", 0 }, { "540", 0 }, { "720", 0 }, { "", 0 }, { "900", 0 }, { "1080", 0 } };   /* PS3_WHEEL_RANGE */
++static const gt5_choice k_c233[] = { { "10", 0 }, { "20", 0 }, { "35", 0 }, { "50", 0 }, { "70", 0 }, { "", 0 }, { "100", 0 }, { "140", 0 }, { "200", 0 } };   /* PS3_WORLD_DETAIL */
++static const gt5_choice k_c234[] = { { "1", 0 }, { "", 0 } };   /* PS3_WORLD_ROUGHEST */
++static const gt5_choice k_c236[] = { { "", 0 }, { "1", 0 }, { "2", 0 }, { "3", 0 }, { "0", 0 } };   /* RSX_SCENE */
 +
 +static const gt5_setting_def k_defs[] = {
 +    { "GT5_AUTOPILOT", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c0, 2 },
@@ -69869,155 +69905,160 @@ index 0000000000000000000000000000000000000000..15199c13295f5a0d33b0705ac9e7bf5a
 +    { "GT5_MUSIC_GTAUTO_KEEP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c80, 2 },
 +    { "GT5_MUSIC_MENU_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "GT5_MUSIC_NEXT_KEY", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
++    { "GT5_MUSIC_NONSTOP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c83, 2 },
++    { "GT5_MUSIC_NONSTOP_VOLUME", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 100, 5, 70, 0, 0 },
 +    { "GT5_MUSIC_POSTRACE_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "GT5_MUSIC_PRERACE_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "GT5_MUSIC_PREV_KEY", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "GT5_MUSIC_RACE_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "GT5_MUSIC_REWARD_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_MUSIC_REWARD_KEEP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c88, 2 },
-+    { "GT5_MUSIC_SHUFFLE", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c89, 2 },
++    { "GT5_MUSIC_REWARD_KEEP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c90, 2 },
++    { "GT5_MUSIC_SHUFFLE", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c91, 2 },
 +    { "GT5_MUSIC_SLIDESHOW_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "GT5_MUSIC_TUNING_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_MUSIC_TUNING_KEEP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c92, 2 },
++    { "GT5_MUSIC_TUNING_KEEP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c94, 2 },
 +    { "GT5_MUSIC_USEDCAR_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_MUSIC_USEDCAR_KEEP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c94, 2 },
-+    { "GT5_MUTE_BACKGROUND", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c95, 2 },
-+    { "GT5_ORBIT_CAM", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c96, 2 },
-+    { "GT5_OSD", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c97, 4 },
-+    { "GT5_PARTIES", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c98, 2 },
-+    { "GT5_PHOTO_APERTURE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c99, 10 },
-+    { "GT5_PHOTO_BORDER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c100, 4 },
++    { "GT5_MUSIC_USEDCAR_KEEP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c96, 2 },
++    { "GT5_MUTE_BACKGROUND", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c97, 2 },
++    { "GT5_ORBIT_CAM", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c98, 2 },
++    { "GT5_OSD", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c99, 4 },
++    { "GT5_PARTIES", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c100, 2 },
++    { "GT5_PHOTO_APERTURE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c101, 10 },
++    { "GT5_PHOTO_BORDER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c102, 4 },
 +    { "GT5_PHOTO_CAPTION", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_PHOTO_CROP", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c102, 7 },
++    { "GT5_PHOTO_CROP", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c104, 7 },
 +    { "GT5_PHOTO_DIR", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_PHOTO_SAMPLES", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c104, 4 },
-+    { "GT5_PREPARE_SHADERS", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "", "0", 0, 0, 0, 0, k_c105, 2 },
-+    { "GT5_RACE_LAPS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c106, 6 },
++    { "GT5_PHOTO_SAMPLES", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c106, 4 },
++    { "GT5_PREPARE_SHADERS", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "", "0", 0, 0, 0, 0, k_c107, 2 },
++    { "GT5_RACE_LAPS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c108, 6 },
 +    { "GT5_REC_KEY", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_RENDERER", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c108, 3 },
++    { "GT5_RENDERER", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c110, 3 },
 +    { "GT5_SHOT_KEY", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
++    { "GT5_SONG_CARD", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c112, 2 },
++    { "GT5_SONG_CARD_STAY", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c113, 2 },
++    { "GT5_SONG_CARD_STAY_RACE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c114, 2 },
 +    { "GT5_SOUND_ORIGINAL", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_SPEED", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c111, 8 },
-+    { "GT5_SPOTTER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c112, 3 },
++    { "GT5_SPEED", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c116, 8 },
++    { "GT5_SPOTTER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c117, 3 },
 +    { "GT5_SPOTTER_VOLUME", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 100, 5, 50, 0, 0 },
-+    { "GT5_STD_COCKPIT", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c114, 2 },
-+    { "GT5_TELEMETRY", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c115, 4 },
++    { "GT5_STD_COCKPIT", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c119, 2 },
++    { "GT5_TELEMETRY", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c120, 4 },
 +    { "GT5_TELEMETRY_ADDR", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_UNIT_POWER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c117, 5 },
-+    { "GT5_UNIT_SPEED", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c118, 2 },
-+    { "GT5_UNIT_TORQUE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c119, 3 },
++    { "GT5_UNIT_POWER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c122, 5 },
++    { "GT5_UNIT_SPEED", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c123, 2 },
++    { "GT5_UNIT_TORQUE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c124, 3 },
 +    { "GT5_UPDATE_NEWS", GT5_SET_STRING, GT5_APPLY_LIVE, GT5_SF_NOT_ENV, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "GT5_VIBRATION_STEADY", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c121, 3 },
++    { "GT5_VIBRATION_STEADY", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c126, 3 },
 +    { "GT5_VOLUME", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 100, 5, 100, 0, 0 },
-+    { "LD_AA", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c123, 20 },
++    { "LD_AA", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c128, 20 },
 +    { "LD_AA_PLAIN", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "LD_ANISO", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c125, 6 },
-+    { "LD_CONV_FILTER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "point", "", 0, 0, 0, 0, k_c126, 2 },
-+    { "LD_DLSS_PRESET", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c127, 4 },
++    { "LD_ANISO", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c130, 6 },
++    { "LD_CONV_FILTER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "point", "", 0, 0, 0, 0, k_c131, 2 },
++    { "LD_DLSS_PRESET", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c132, 4 },
 +    { "LD_DLSS_SCALE", GT5_SET_INT, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 33, 100, 1, 67, 0, 0 },
-+    { "LD_FG_METHOD", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c129, 3 },
-+    { "LD_FILL", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "0", 0, 0, 0, 0, k_c130, 2 },
-+    { "LD_FRAMEGEN", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c131, 2 },
++    { "LD_FG_METHOD", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c134, 3 },
++    { "LD_FILL", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "0", 0, 0, 0, 0, k_c135, 2 },
++    { "LD_FRAMEGEN", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c136, 2 },
 +    { "LD_FRAMEGEN_FILL", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "LD_FRAMEGEN_MULT", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c133, 3 },
-+    { "LD_HDR", GT5_SET_BOOL, GT5_APPLY_RESTART, GT5_SF_NEEDS_HOST, "", "1", "", 0, 0, 0, 0, k_c134, 2 },
++    { "LD_FRAMEGEN_MULT", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c138, 3 },
++    { "LD_HDR", GT5_SET_BOOL, GT5_APPLY_RESTART, GT5_SF_NEEDS_HOST, "", "1", "", 0, 0, 0, 0, k_c139, 2 },
 +    { "LD_HDR_PAPER", GT5_SET_INT, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 80, 500, 10, 200, 0, 0 },
-+    { "LD_HDR_PEAK", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c136, 6 },
-+    { "LD_PRESENT_SYNC", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "0", 0, 0, 0, 0, k_c137, 2 },
-+    { "LD_REFLECTIONS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c138, 3 },
-+    { "LD_RES_FILL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c139, 2 },
++    { "LD_HDR_PEAK", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c141, 6 },
++    { "LD_PRESENT_SYNC", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "0", 0, 0, 0, 0, k_c142, 2 },
++    { "LD_REFLECTIONS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c143, 3 },
++    { "LD_RES_FILL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c144, 2 },
 +    { "LD_RES_FIRST", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "LD_RES_TARGET", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "LD_SHADERS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c142, 1 },
-+    { "LD_SHADOWS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c143, 5 },
-+    { "LD_TEX_DETAIL", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c144, 4 },
-+    { "LD_TEX_FILTER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c145, 1 },
++    { "LD_SHADERS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c147, 1 },
++    { "LD_SHADOWS", GT5_SET_CHOICE, GT5_APPLY_LIVE, GT5_SF_NEEDS_HOST, "", 0, 0, 0, 0, 0, 0, k_c148, 5 },
++    { "LD_TEX_DETAIL", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c149, 4 },
++    { "LD_TEX_FILTER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c150, 1 },
 +    { "LD_WATCH", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "LD_WATCH_DRAW", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "LD_WATCH_PRIORITY", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "PAD_BACKGROUND", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_SF_LAUNCHER, "1", "1", "", 0, 0, 0, 0, k_c149, 2 },
-+    { "PAD_CURSOR_CLIP", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c150, 2 },
-+    { "PAD_DS_HAPTICS", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c151, 2 },
-+    { "PAD_DS_TRIGGERS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c152, 3 },
-+    { "PAD_RUMBLE_BOTH", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c153, 2 },
++    { "PAD_BACKGROUND", GT5_SET_BOOL, GT5_APPLY_LIVE, GT5_SF_LAUNCHER, "1", "1", "", 0, 0, 0, 0, k_c154, 2 },
++    { "PAD_CURSOR_CLIP", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c155, 2 },
++    { "PAD_DS_HAPTICS", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c156, 2 },
++    { "PAD_DS_TRIGGERS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c157, 3 },
++    { "PAD_RUMBLE_BOTH", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c158, 2 },
 +    { "PAD_RUMBLE_STRENGTH", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 200, 10, 100, 0, 0 },
-+    { "PAD_TRIGGERS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c155, 2 },
-+    { "PS3_ASPECT", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_LAUNCHER, "auto", 0, 0, 0, 0, 0, 0, k_c156, 4 },
-+    { "PS3_AUDIO_CHANNELS", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c157, 4 },
-+    { "PS3_CAR_DETAIL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c158, 9 },
-+    { "PS3_CAR_NO_REFLECT", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c159, 2 },
-+    { "PS3_CAR_NO_SHADOW", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c160, 2 },
-+    { "PS3_CAR_SHADOW_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c161, 4 },
-+    { "PS3_CAR_SHADOW_FADE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c162, 2 },
-+    { "PS3_CAR_SHADOW_NEAR", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c163, 4 },
-+    { "PS3_CAR_SHADOW_ROUGH", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c164, 2 },
-+    { "PS3_CHASE_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c165, 11 },
-+    { "PS3_CHASE_HEIGHT", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c166, 11 },
-+    { "PS3_CHASE_MOVE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c167, 4 },
-+    { "PS3_COCKPIT_FOV", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c168, 11 },
-+    { "PS3_COCKPIT_HEAD", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c169, 6 },
-+    { "PS3_COCKPIT_HEIGHT", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c170, 6 },
-+    { "PS3_COCKPIT_LEVEL", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c171, 2 },
-+    { "PS3_COCKPIT_LOOK", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c172, 7 },
-+    { "PS3_COCKPIT_SEAT", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c173, 10 },
-+    { "PS3_COCKPIT_STEADY", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c174, 5 },
-+    { "PS3_DETAIL_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c175, 4 },
-+    { "PS3_DRAW_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c176, 5 },
-+    { "PS3_ENVMAP_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c177, 3 },
-+    { "PS3_HEADLIGHTS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c178, 4 },
-+    { "PS3_HEADTRACK", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c179, 3 },
++    { "PAD_TRIGGERS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c160, 2 },
++    { "PS3_ASPECT", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_LAUNCHER, "auto", 0, 0, 0, 0, 0, 0, k_c161, 4 },
++    { "PS3_AUDIO_CHANNELS", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c162, 4 },
++    { "PS3_CAR_DETAIL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c163, 9 },
++    { "PS3_CAR_NO_REFLECT", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c164, 2 },
++    { "PS3_CAR_NO_SHADOW", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c165, 2 },
++    { "PS3_CAR_SHADOW_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c166, 4 },
++    { "PS3_CAR_SHADOW_FADE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c167, 2 },
++    { "PS3_CAR_SHADOW_NEAR", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c168, 4 },
++    { "PS3_CAR_SHADOW_ROUGH", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c169, 2 },
++    { "PS3_CHASE_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c170, 11 },
++    { "PS3_CHASE_HEIGHT", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c171, 11 },
++    { "PS3_CHASE_MOVE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c172, 4 },
++    { "PS3_COCKPIT_FOV", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c173, 11 },
++    { "PS3_COCKPIT_HEAD", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c174, 6 },
++    { "PS3_COCKPIT_HEIGHT", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c175, 6 },
++    { "PS3_COCKPIT_LEVEL", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c176, 2 },
++    { "PS3_COCKPIT_LOOK", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c177, 7 },
++    { "PS3_COCKPIT_SEAT", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c178, 10 },
++    { "PS3_COCKPIT_STEADY", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c179, 5 },
++    { "PS3_DETAIL_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c180, 4 },
++    { "PS3_DRAW_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c181, 5 },
++    { "PS3_ENVMAP_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c182, 3 },
++    { "PS3_HEADLIGHTS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c183, 4 },
++    { "PS3_HEADTRACK", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c184, 3 },
 +    { "PS3_HEADTRACK_PORT", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 1024, 65535, 1, 4242, 0, 0 },
 +    { "PS3_KEYS", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "PS3_KEYS_STEER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c182, 2 },
-+    { "PS3_KEYS_STEER_MS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c183, 3 },
++    { "PS3_KEYS_STEER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c187, 2 },
++    { "PS3_KEYS_STEER_MS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c188, 3 },
 +    { "PS3_LANG", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "PS3_LIGHT_SHADOWS", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "0", 0, 0, 0, 0, k_c185, 2 },
++    { "PS3_LIGHT_SHADOWS", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "0", 0, 0, 0, 0, k_c190, 2 },
 +    { "PS3_MONITOR", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "PS3_MOUSE_STEER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c187, 2 },
-+    { "PS3_MOUSE_STEER_CENTER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c188, 5 },
++    { "PS3_MOUSE_STEER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c192, 2 },
++    { "PS3_MOUSE_STEER_CENTER", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c193, 5 },
 +    { "PS3_MOUSE_STEER_SENS", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 5, 1000, 5, 100, 0, 0 },
-+    { "PS3_NO_CROWD", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c190, 2 },
-+    { "PS3_NO_INTERIOR", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c191, 2 },
-+    { "PS3_NO_MIRROR", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c192, 2 },
-+    { "PS3_NO_WINDOW_FX", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c193, 2 },
-+    { "PS3_NP_COUNTRY", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c194, 62 },
-+    { "PS3_OUTSIDE_FOV", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c195, 11 },
-+    { "PS3_PAD_STEER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c196, 2 },
++    { "PS3_NO_CROWD", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c195, 2 },
++    { "PS3_NO_INTERIOR", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c196, 2 },
++    { "PS3_NO_MIRROR", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c197, 2 },
++    { "PS3_NO_WINDOW_FX", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "", "1", 0, 0, 0, 0, k_c198, 2 },
++    { "PS3_NP_COUNTRY", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c199, 62 },
++    { "PS3_OUTSIDE_FOV", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c200, 11 },
++    { "PS3_PAD_STEER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c201, 2 },
 +    { "PS3_PAD_STEER_LOCK", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 10, 100, 5, 100, 0, 0 },
-+    { "PS3_RACE_CARS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c198, 5 },
-+    { "PS3_SHADOW_CASCADES", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c199, 3 },
-+    { "PS3_SHADOW_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c200, 5 },
-+    { "PS3_SHADOW_FAR_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c201, 3 },
-+    { "PS3_SHADOW_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c202, 3 },
-+    { "PS3_SHADOW_REACH", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c203, 3 },
-+    { "PS3_SKIP_INTRO", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_LAUNCHER, "once", 0, 0, 0, 0, 0, 0, k_c204, 3 },
++    { "PS3_RACE_CARS", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c203, 5 },
++    { "PS3_SHADOW_CASCADES", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c204, 3 },
++    { "PS3_SHADOW_DIST", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c205, 5 },
++    { "PS3_SHADOW_FAR_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c206, 3 },
++    { "PS3_SHADOW_RATE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c207, 3 },
++    { "PS3_SHADOW_REACH", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c208, 3 },
++    { "PS3_SKIP_INTRO", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_LAUNCHER, "once", 0, 0, 0, 0, 0, 0, k_c209, 3 },
 +    { "PS3_SPIN_SLEEP", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "PS3_SUN_GLARE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c206, 6 },
-+    { "PS3_TEX_DUMP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c207, 2 },
-+    { "PS3_TILT_STEER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c208, 2 },
++    { "PS3_SUN_GLARE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c211, 6 },
++    { "PS3_TEX_DUMP", GT5_SET_BOOL, GT5_APPLY_RESTART, 0, "", "1", "", 0, 0, 0, 0, k_c212, 2 },
++    { "PS3_TILT_STEER", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c213, 2 },
 +    { "PS3_TILT_STEER_ANGLE", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 10, 120, 5, 40, 0, 0 },
-+    { "PS3_TRACK_SHADOWS", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "0", 0, 0, 0, 0, k_c210, 2 },
++    { "PS3_TRACK_SHADOWS", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "0", 0, 0, 0, 0, k_c215, 2 },
 +    { "PS3_USER_NAME", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "PS3_VIDEO_MODE", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_LAUNCHER, "1080", 0, 0, 0, 0, 0, 0, k_c212, 2 },
++    { "PS3_VIDEO_MODE", GT5_SET_CHOICE, GT5_APPLY_RESTART, GT5_SF_LAUNCHER, "1080", 0, 0, 0, 0, 0, 0, k_c217, 2 },
 +    { "PS3_WHEEL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "PS3_WHEEL_BRAKE_DEVICE", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "PS3_WHEEL_BUTTONS", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "PS3_WHEEL_BUTTON_DEVICE", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "PS3_WHEEL_CLUTCH_DEVICE", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "PS3_WHEEL_FFB", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 100, 10, 100, 0, 0 },
-+    { "PS3_WHEEL_FFB_INVERT", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c219, 2 },
-+    { "PS3_WHEEL_MODEL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c220, 2 },
++    { "PS3_WHEEL_FFB_INVERT", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c224, 2 },
++    { "PS3_WHEEL_MODEL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c225, 2 },
 +    { "PS3_WHEEL_PEDALS", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "PS3_WHEEL_PEDAL_DEADZONE", GT5_SET_INT, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 30, 1, 2, 0, 0 },
 +    { "PS3_WHEEL_PEDAL_DEVICE", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "PS3_WHEEL_RANGE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c224, 6 },
++    { "PS3_WHEEL_RANGE", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c229, 6 },
 +    { "PS3_WHEEL_SHIFTER_DEVICE", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "PS3_WHEEL_THROTTLE_DEVICE", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
 +    { "PS3_WINDOW_SIZE", GT5_SET_STRING, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "PS3_WORLD_DETAIL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c228, 9 },
-+    { "PS3_WORLD_ROUGHEST", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c229, 2 },
++    { "PS3_WORLD_DETAIL", GT5_SET_CHOICE, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, k_c233, 9 },
++    { "PS3_WORLD_ROUGHEST", GT5_SET_BOOL, GT5_APPLY_LIVE, 0, "", "1", "", 0, 0, 0, 0, k_c234, 2 },
 +    { "PS3_YIELD_NAP", GT5_SET_STRING, GT5_APPLY_LIVE, 0, "", 0, 0, 0, 0, 0, 0, 0, 0 },
-+    { "RSX_SCENE", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c231, 5 },
++    { "RSX_SCENE", GT5_SET_CHOICE, GT5_APPLY_RESTART, 0, "", 0, 0, 0, 0, 0, 0, k_c236, 5 },
 +    { "SPURS_EXTRA_SPUS", GT5_SET_STRING, GT5_APPLY_RESTART, GT5_SF_LAUNCHER, "2", 0, 0, 0, 0, 0, 0, 0, 0 },
 +};
 +
@@ -121762,10 +121803,10 @@ index 5242fb29f7c24c8896b3268c44bee2ca8164306f..2e0e2832767ef55258b939be98014b10
  }
 diff --git a/libs/codec/music_host.c b/libs/codec/music_host.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad23638498d39816
+index 0000000000000000000000000000000000000000..a38255c0b187b9f2df1b6432732462245c585efa
 --- /dev/null
 +++ b/libs/codec/music_host.c
-@@ -0,0 +1,2130 @@
+@@ -0,0 +1,2544 @@
 +/*
 + * ps3recomp - the player's own music, decoded on the host (see music_host.h)
 + */
@@ -121813,6 +121854,7 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +/* ------------------------------------------------------------------------- */
 +/* lock                                                                       */
 +/* ------------------------------------------------------------------------- */
++int music_host_nonstop(void);          /* [flow] below */
 +#ifdef _WIN32
 +static SRWLOCK s_lock = SRWLOCK_INIT;
 +static void mh_lock(void)   { AcquireSRWLockExclusive(&s_lock); }
@@ -122615,6 +122657,119 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +    }
 +}
 +
++/* [song] The song that starts, for the card on the picture (gt5_menu_ui.cpp): what it is called, and when it is
++ * heard. A lock of its own: the picture never waits for a file that opens. */
++#include <libavutil/dict.h>
++static struct {
++    int      serial;                     /* counts the songs announced */
++    uint64_t heard_ms;                   /* song_ms() when it is heard */
++    char     title[192], artist[128];
++} s_song;
++static struct { char title[192], artist[128]; } s_tag;   /* of the open file, under s_lock */
++static int      s_song_queued;           /* the song before it ended by itself: the title still plays what it has queued */
++static char     s_song_path[MUSIC_PATH_CAP];
++static uint64_t s_song_path_ms;
++static AVDictionaryEntry* (*s_dict_get)(const AVDictionary*, const char*, const AVDictionaryEntry*, int);
++#ifdef _WIN32
++#define MF_AVUTIL_NAME "avutil-" AV_STRINGIFY(LIBAVUTIL_VERSION_MAJOR) ".dll"
++static SRWLOCK s_song_lock = SRWLOCK_INIT;
++static void song_lock(void)   { AcquireSRWLockExclusive(&s_song_lock); }
++static void song_unlock(void) { ReleaseSRWLockExclusive(&s_song_lock); }
++static uint64_t song_ms(void) { return GetTickCount64(); }
++#else
++#define MF_AVUTIL_NAME "libavutil.so." AV_STRINGIFY(LIBAVUTIL_VERSION_MAJOR)
++static pthread_mutex_t s_song_lock = PTHREAD_MUTEX_INITIALIZER;
++static void song_lock(void)   { pthread_mutex_lock(&s_song_lock); }
++static void song_unlock(void) { pthread_mutex_unlock(&s_song_lock); }
++static uint64_t song_ms(void)
++{
++    struct timespec t;
++    clock_gettime(CLOCK_MONOTONIC, &t);
++    return (uint64_t)t.tv_sec * 1000u + (uint64_t)t.tv_nsec / 1000000u;
++}
++#endif
++
++/* src as one trimmed line of at most cap bytes, cut after a whole character. 0: empty or not UTF-8. */
++static int song_text(char* dst, size_t cap, const char* src, size_t len)
++{
++    size_t n = 0;
++    while (len && (unsigned char)*src <= ' ') { src++; len--; }
++    while (len && (unsigned char)src[len - 1] <= ' ') len--;
++    for (size_t i = 0; i < len;) {
++        const unsigned char c = (unsigned char)src[i];
++        const size_t k = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 0;
++        if (!k || i + k > len) { dst[0] = 0; return 0; }
++        for (size_t j = 1; j < k; j++) if (((unsigned char)src[i + j] & 0xC0) != 0x80) { dst[0] = 0; return 0; }
++        if (n + k + 1 > cap) break;
++        if (c < ' ') dst[n] = ' '; else memcpy(dst + n, src + i, k);
++        n += k;
++        i += k;
++    }
++    dst[n] = 0;
++    return n > 0;
++}
++
++/* Title and artist of the open file: its tags, else its name ("03 - Artist - Title.mp3"). */
++static void song_name(const Track* t, const char* path)
++{
++    static int tried;
++    s_tag.title[0] = s_tag.artist[0] = 0;
++    if (!tried) {
++        tried = 1;
++        void* u = mf_open(MF_AVUTIL_NAME);                          /* loaded already: this only finds it */
++        if (u) *(void**)&s_dict_get = mf_sym(u, "av_dict_get");
++    }
++    if (s_dict_get) {
++        const AVDictionary* const d[2] = { t->fmt->metadata, t->fmt->streams[t->stream]->metadata };   /* ogg: the stream's */
++        for (int i = 0; i < 2; i++) {
++            const AVDictionaryEntry* e;
++            if (!s_tag.title[0] && (e = s_dict_get(d[i], "title", NULL, 0)) != NULL) song_text(s_tag.title, sizeof s_tag.title, e->value, strlen(e->value));
++            if (!s_tag.artist[0] && (e = s_dict_get(d[i], "artist", NULL, 0)) != NULL) song_text(s_tag.artist, sizeof s_tag.artist, e->value, strlen(e->value));
++        }
++    }
++    if (s_tag.title[0]) return;
++    const char* a = path;
++    for (const char* p = path; *p; p++) if (*p == '/' || *p == '\\') a = p + 1;
++    const char* end = strrchr(a, '.');
++    if (!end || end == a) end = a + strlen(a);
++    const char* p = a;
++    while (p < end && p < a + 3 && *p >= '0' && *p <= '9') p++;      /* a track number: up to three figures and then . - _ or ) */
++    if (p > a) {
++        const char* q = p;
++        while (q < end && *q == ' ') q++;
++        const int mark = q < end && (*q == '.' || *q == '-' || *q == '_' || *q == ')');
++        if (mark || (q > p && p - a == 2 && *a == '0')) {
++            while (q < end && (*q == '.' || *q == '-' || *q == '_' || *q == ')' || *q == ' ')) q++;
++            if (q < end) a = q;
++        }
++    }
++    const char* dash = NULL;
++    for (p = a; p + 2 < end; p++) if (p[0] == ' ' && p[1] == '-' && p[2] == ' ') { dash = p; break; }
++    if (dash && dash > a && dash + 3 < end) {
++        if (!s_tag.artist[0]) song_text(s_tag.artist, sizeof s_tag.artist, a, (size_t)(dash - a));
++        a = dash + 3;
++    }
++    song_text(s_tag.title, sizeof s_tag.title, a, (size_t)(end - a));
++}
++
++/* The open file's first sound went to the title. Under s_lock. */
++static void song_starts(const char* path)
++{
++    const uint64_t now = song_ms();
++    const int queued = s_song_queued;
++    s_song_queued = 0;
++    const int again = !strcmp(path, s_song_path) && now - s_song_path_ms < 30000;   /* a screen started it over */
++    snprintf(s_song_path, sizeof s_song_path, "%s", path);
++    s_song_path_ms = now;
++    if (again || !s_tag.title[0]) return;
++    song_lock();
++    s_song.serial++;
++    s_song.heard_ms = now + (queued && !music_host_nonstop() ? 2500u : 300u);
++    memcpy(s_song.title, s_tag.title, sizeof s_song.title);
++    memcpy(s_song.artist, s_tag.artist, sizeof s_song.artist);
++    song_unlock();
++}
++
 +static int track_open(Track* t, const char* path, char* info, size_t info_cap)
 +{
 +    memset(t, 0, sizeof *t);
@@ -122952,6 +123107,231 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +    return n;
 +}
 +
++#ifdef MUSIC_HAVE_AVFORMAT
++static void fade_to(int sit);
++#endif
++
++/* ---- [flow] GT5_MUSIC_NONSTOP=1: the player's music never stops -------------------------------------------------------
++ * A game stops its music on the way into every screen, race and replay, loads, and starts it again. Here it goes on: a
++ * thread of its own decodes the songs into a ring, and the sound output (cellAudio.c) lays them over the finished mix,
++ * where no loading reaches. The title gets silence for its own stream, which it starts and stops as it always did. It
++ * begins with the title's first start of the player's music, and is quiet only while the title plays music of its own
++ * by the player's choice (music_host_situation without a saved selection, music_host_nonstop_quiet). */
++int music_host_nonstop(void)
++{
++#ifdef MUSIC_HAVE_AVFORMAT
++    static int v = -1;
++    if (v < 0) { const char* e = getenv("GT5_MUSIC_NONSTOP"); v = e && *e && strcmp(e, "0") != 0; }
++    return v;
++#else
++    return 0;
++#endif
++}
++#ifdef MUSIC_HAVE_AVFORMAT
++#ifdef _WIN32
++#define FL_GET(v)    ((uint32_t)InterlockedCompareExchange(&(v), 0, 0))
++#define FL_SET(v, x) InterlockedExchange(&(v), (LONG)(x))
++typedef volatile LONG fl_word;
++#else
++#define FL_GET(v)    __atomic_load_n(&(v), __ATOMIC_SEQ_CST)
++#define FL_SET(v, x) __atomic_exchange_n(&(v), (uint32_t)(x), __ATOMIC_SEQ_CST)
++typedef volatile uint32_t fl_word;
++#endif
++#define FL_RING   32768u                 /* frames; a power of 2 */
++#define FL_AHEAD  16384u                 /* what is kept decoded: a third of a second */
++#define FL_CHUNK  2048u
++static float   s_fl_ring[FL_RING * 2];
++static fl_word s_fl_w, s_fl_r;           /* frames written (the decoding thread) and taken (the mixing thread) */
++static fl_word s_fl_drop, s_fl_drop_to;  /* a skip: what lies before drop_to is not wanted any more */
++static fl_word s_fl_on, s_fl_quiet;      /* it runs; the title's own music plays instead */
++static fl_word s_fl_title;               /* what the title thinks: 0 stopped, 1 just started, 2 playing */
++static int read_locked(void* dst, int max_frames, int* frames, int* position, uint32_t* start_ms);
++
++/* One look of the decoding thread. 1: something was decoded. */
++static int flow_step(void)
++{
++    static uint8_t be[FL_CHUNK * 8];
++    int did = 0;
++    mh_lock();                           /* a skip (under the lock too) never lands between a chunk and its place */
++    const uint32_t w = FL_GET(s_fl_w);
++    if (P.playing && w - FL_GET(s_fl_r) < FL_AHEAD) {
++        int n = 0, position = 0;
++        uint32_t ms = 0;
++        if (read_locked(be, (int)FL_CHUNK, &n, &position, &ms) == MUSIC_HOST_OK) {
++            for (int i = 0; i < 2 * n; i++) {
++                const uint8_t* b = be + 4 * i;
++                const uint32_t u = (uint32_t)b[0] << 24 | (uint32_t)b[1] << 16 | (uint32_t)b[2] << 8 | b[3];
++                float f;
++                memcpy(&f, &u, 4);
++                s_fl_ring[((w + (uint32_t)(i >> 1)) & (FL_RING - 1)) * 2 + (uint32_t)(i & 1)] = f;
++            }
++            FL_SET(s_fl_w, w + (uint32_t)n);
++            did = 1;
++        }
++    }
++    mh_unlock();
++    return did;
++}
++#ifdef _WIN32
++static DWORD WINAPI flow_thread(LPVOID unused)
++{
++    (void)unused;
++    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
++    for (;;) if (!flow_step()) Sleep(15);
++}
++#else
++static void* flow_thread(void* unused)
++{
++    (void)unused;
++    for (;;) if (!flow_step()) { const struct timespec t = { 0, 15000000 }; nanosleep(&t, NULL); }
++    return NULL;
++}
++#endif
++/* The title starts the player's music. Under s_lock. */
++static void flow_start(void)
++{
++    if (!P.playing) {
++        P.fresh = 0;
++        P.reopen = 1;
++        P.frames_out = 0;
++        P.end_pending = 0;
++        P.playing = 1;
++    }
++    if (FL_SET(s_fl_on, 1)) return;
++#ifdef _WIN32
++    HANDLE t = CreateThread(NULL, 0, flow_thread, NULL, 0, NULL);
++    const int ok = t != NULL;
++    if (t) CloseHandle(t);
++#else
++    pthread_t t;
++    const int ok = pthread_create(&t, NULL, flow_thread, NULL) == 0;
++    if (ok) pthread_detach(t);
++#endif
++    fprintf(stderr, "[music] nonstop (GT5_MUSIC_NONSTOP): %s\n", ok ? "your music goes on through loading, races and shops"
++                                                                    : "no thread for it, so there is no music");
++}
++#endif
++
++/* The title's own music plays by the player's choice (1), or the player's again (0). */
++void music_host_nonstop_quiet(int quiet)
++{
++#ifdef MUSIC_HAVE_AVFORMAT
++    if (music_host_nonstop()) FL_SET(s_fl_quiet, quiet != 0);
++#else
++    (void)quiet;
++#endif
++}
++/* 1: the player's music plays now, whatever the title does. */
++int music_host_nonstop_live(void)
++{
++#ifdef MUSIC_HAVE_AVFORMAT
++    return music_host_nonstop() && FL_GET(s_fl_on) && !FL_GET(s_fl_quiet);
++#else
++    return 0;
++#endif
++}
++/* [song] What is heard, for the bars on the song's card: six parts of the sound from the kick drum to the hi-hats, 0 to 1000.
++ * Each is measured against the loudest it was lately, so a quiet song moves them as a loud one does. The mixing thread calls
++ * this with every block (some 20 microseconds of its 5333); out NULL: silence. */
++#define FL_BANDS  6
++#ifdef MUSIC_HAVE_AVFORMAT
++static fl_word s_fl_level[FL_BANDS];
++static void flow_listen(const float* out, unsigned frames)
++{
++    static const float hz[FL_BANDS] = { 60.0f, 150.0f, 400.0f, 1100.0f, 3000.0f, 8500.0f };
++    static struct { float b, a1, a2, up, x1, x2, y1, y2, e, top; } f[FL_BANDS];
++    static float down;
++    if (!out) {
++        for (int k = 0; k < FL_BANDS; k++) { FL_SET(s_fl_level[k], 0); f[k].e = 0.0f; }
++        return;
++    }
++    if (down == 0.0f) {
++        for (int k = 0; k < FL_BANDS; k++) {
++            const float w = 6.2831853f * hz[k] / MUSIC_HOST_RATE, al = sinf(w) / (2.0f * 1.2f), a0 = 1.0f + al;
++            f[k].b = al / a0;
++            f[k].a1 = -2.0f * cosf(w) / a0;
++            f[k].a2 = (1.0f - al) / a0;
++            f[k].up = 1.0f - expf(-1.0f / (MUSIC_HOST_RATE * (k < 2 ? 0.006f : 0.003f)));
++            f[k].top = -50.0f;
++        }
++        down = 1.0f - expf(-1.0f / (MUSIC_HOST_RATE * 0.075f));
++    }
++    float db[FL_BANDS], most = -50.0f;
++    for (int k = 0; k < FL_BANDS; k++) {
++        float x1 = f[k].x1, x2 = f[k].x2, y1 = f[k].y1, y2 = f[k].y2, e = f[k].e;
++        const float b = f[k].b, a1 = f[k].a1, a2 = f[k].a2, up = f[k].up;
++        for (unsigned i = 0; i < frames; i++) {
++            const float x = 0.5f * (out[2 * i] + out[2 * i + 1]) + 1e-9f, y = b * (x - x2) - a1 * y1 - a2 * y2;
++            x2 = x1; x1 = x; y2 = y1; y1 = y;
++            const float p = y * y;
++            e += (p - e) * (p > e ? up : down);
++        }
++        if (!(e < 1e6f)) { x1 = x2 = y1 = y2 = e = 0.0f; }           /* not a number in a file */
++        f[k].x1 = x1; f[k].x2 = x2; f[k].y1 = y1; f[k].y2 = y2; f[k].e = e;
++        db[k] = 10.0f * log10f(e + 1e-9f);
++        const float top = f[k].top - 1.5f * (float)frames / MUSIC_HOST_RATE;   /* forgets 1.5 dB in a second */
++        f[k].top = db[k] > top ? db[k] : top;
++        if (f[k].top > most) most = f[k].top;
++    }
++    for (int k = 0; k < FL_BANDS; k++) {
++        float top = f[k].top;
++        if (top < most - 36.0f) top = most - 36.0f;                  /* a part that isn't in the song stays down */
++        if (top < -50.0f) top = -50.0f;
++        const float v = 1.0f + (db[k] - top) / 21.0f;
++        FL_SET(s_fl_level[k], (int)(1000.0f * (v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v)));
++    }
++}
++#endif
++/* Those bars now, 0 to 1. 0: not known, the title plays the player's music itself (GT5_MUSIC_NONSTOP is off). Any thread. */
++int music_host_levels(float* level, int n)
++{
++#ifdef MUSIC_HAVE_AVFORMAT
++    if (!music_host_nonstop() || !FL_GET(s_fl_on)) return 0;
++    for (int k = 0; k < n; k++) level[k] = k < FL_BANDS ? (float)FL_GET(s_fl_level[k]) * 0.001f : 0.0f;
++    return 1;
++#else
++    (void)level; (void)n;
++    return 0;
++#endif
++}
++/* The next `frames` of it, 48 kHz stereo, for the mixing thread; never waits. 0: nothing to lay over the mix. */
++int music_host_nonstop_take(float* out, unsigned frames)
++{
++#ifdef MUSIC_HAVE_AVFORMAT
++    static float gain, rise = 1.0f;
++    if (!FL_GET(s_fl_on)) return 0;
++    const float to = FL_GET(s_fl_quiet) ? 0.0f : 1.0f;
++    if (to == 0.0f && gain == 0.0f) { flow_listen(NULL, 0); return 0; }   /* the song waits where it is */
++    uint32_t r = FL_GET(s_fl_r);
++    const uint32_t have = FL_GET(s_fl_w) - r, n = have < frames ? have : frames;
++    const int drop = (int)FL_SET(s_fl_drop, 0);
++    const float step = 1.0f / (0.5f * MUSIC_HOST_RATE);              /* half a second to quiet and back */
++    for (uint32_t i = 0; i < frames; i++) {
++        if (gain < to) { gain += step; if (gain > 1.0f) gain = 1.0f; }
++        else if (gain > to) { gain -= step; if (gain < 0.0f) gain = 0.0f; }
++        float g = i < n ? gain * rise : 0.0f;
++        if (drop) g *= 1.0f - (float)(i + 1) / (float)frames;        /* a skip: out in one block, no click */
++        else if (i < n && rise < 1.0f) { rise += 1.0f / 480.0f; if (rise > 1.0f) rise = 1.0f; }
++        const float* f = s_fl_ring + ((r + i) & (FL_RING - 1)) * 2;
++        out[2 * i] = i < n ? f[0] * g : 0.0f;
++        out[2 * i + 1] = i < n ? f[1] * g : 0.0f;
++    }
++    flow_listen(out, frames);
++    if (n < frames) rise = 0.0f;                                     /* a gap: in again softly */
++    r += n;
++    if (drop) {
++        const uint32_t past = FL_GET(s_fl_drop_to);
++        if ((int32_t)(past - r) > 0) r = past;
++        rise = 0.0f;
++    }
++    FL_SET(s_fl_r, r);
++    return 1;
++#else
++    (void)out; (void)frames;
++    return 0;
++#endif
++}
++
 +int music_host_select(void)
 +{
 +    if (!music_host_decoder_ready()) {
@@ -122963,6 +123343,13 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +    }
 +    mh_lock();
 +    cfg_load();
++#ifdef MUSIC_HAVE_AVFORMAT
++    if (music_host_nonstop() && P.list.n > 0) {       /* [flow] chosen already, and playing: nothing is dealt anew */
++        const int all = P.list.n;
++        mh_unlock();
++        return all;
++    }
++#endif
 +    if ((s_shop.kept || s_shop.sit >= 0) && P.playing && P.list.n > 0 &&
 +        (P.switch_to == -1 || P.switch_to >= MUSIC_SIT_DEALER)) {
 +        /* [shops] Back from a shop where the menu music played on, or where a shop's folder plays (or is being
@@ -123015,6 +123402,7 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +            fprintf(stderr, "[music] the game starts '%s' without your own music: left to the game\n", what);
 +        }
 +        mh_unlock();
++        music_host_nonstop_quiet(1);         /* [flow] */
 +        return 0;
 +    }
 +    s_ctx_pending = 0;
@@ -123022,6 +123410,13 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +    s_sit_seen = 1;
 +    fin_reset();
 +    shop_reset();
++    music_host_nonstop_quiet(0);             /* [flow] */
++#ifdef MUSIC_HAVE_AVFORMAT
++    if (music_host_nonstop() && P.playing && P.list.n > 0) {
++        if (chain_eq(&P.chain, &s_chain[sit])) P.sit = sit;
++        else fade_to(sit);                   /* a folder of its own: over to it, no cut */
++    } else
++#endif
 +    if (P.list.n > 0 && chain_eq(&P.chain, &s_chain[sit])) {
 +        P.sit = sit;                         /* the folder selected for it already */
 +        P.switch_to = -1;
@@ -123056,6 +123451,7 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +
 +int music_host_finish_wanted(void)
 +{
++    if (music_host_nonstop()) return 0;      /* [flow] the finish changes nothing */
 +    mh_lock();
 +    cfg_load();
 +    int v = s_chain[MUSIC_SIT_FINISH].n > 0;
@@ -123610,6 +124006,15 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +    static int said_no_sit;
 +    mh_lock();
 +    int ok = 0;
++#ifdef MUSIC_HAVE_AVFORMAT
++    if (music_host_nonstop()) {              /* [flow] the title's stream is silence: only its first start counts */
++        if (P.list.n <= 0) ok = cmd == MUSIC_HOST_CMD_STOP ? 0 : -1;
++        else if (cmd == MUSIC_HOST_CMD_START) { FL_SET(s_fl_title, 1); flow_start(); }
++        else if (cmd == MUSIC_HOST_CMD_STOP) FL_SET(s_fl_title, 0);
++        mh_unlock();
++        return ok;
++    }
++#endif
 +    if (cmd == MUSIC_HOST_CMD_START && s_any_sit_key && !s_sit_seen && !said_no_sit) {
 +        /* GT5 says the situation just before each START (gt5_music.cpp); a
 +         * game version without that hook never does. */
@@ -123627,6 +124032,9 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +        P.playing = 0;
 +        break;
 +    case MUSIC_HOST_CMD_START:
++#ifdef MUSIC_HAVE_AVFORMAT
++        s_song_queued = 0;          /* [song] */
++#endif
 +        if (P.fresh) {
 +            P.fresh = 0;
 +            P.pos = 0;
@@ -123684,11 +124092,18 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +    } else {
 +        P.fresh = 0;
 +        player_move(dir < 0 ? -1 : 1);                /* the shuffled order too, dealt again at its end */
++#ifdef MUSIC_HAVE_AVFORMAT
++        s_song_queued = !s_flush_hw && !music_host_nonstop();   /* [song] */
++        if (music_host_nonstop()) {                   /* [flow] what is decoded ahead is dropped: heard at once */
++            FL_SET(s_fl_drop_to, FL_GET(s_fl_w));
++            FL_SET(s_fl_drop, 1);
++        } else
++#endif
 +        if (s_flush_hw) s_skip_flush = 1;             /* the decode layer drops the queued music at its next read */
 +        ok = 1;
 +        fprintf(stderr, "[music] %s song (key): %d/%d in %s (%s): %s%s\n", what, P.pos + 1, P.list.n, s_f[P.folder].root,
 +                k_sit_name[P.sit], rel_name(P.list.v[P.order[P.pos]]),
-+                s_flush_hw ? "" : " (heard once the music the game has queued has played, about 2.5 s)");
++                s_flush_hw || music_host_nonstop() ? "" : " (heard once the music the game has queued has played, about 2.5 s)");
 +    }
 +    mh_unlock();
 +    return ok;
@@ -123729,6 +124144,7 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +        *start_ms = (uint32_t)(P.frames_out * 1000 / MUSIC_HOST_RATE);
 +        player_close_file();
 +        player_move(1);
++        s_song_queued = 1;
 +        return MUSIC_HOST_OK;
 +    }
 +
@@ -123776,6 +124192,7 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +            }
 +            P.is_open = 1;
 +            P.frames_out = 0;
++            song_name(&P.t, path);
 +            fprintf(stderr, "[music] playing %d/%d: %s (%s)\n", P.pos + 1, P.list.n, rel_name(path), info);
 +        }
 +
@@ -123798,6 +124215,7 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +            *start_ms = (uint32_t)(P.frames_out * 1000 / MUSIC_HOST_RATE);
 +            player_close_file();
 +            player_move(1);
++            s_song_queued = 1;
 +            return MUSIC_HOST_OK;
 +        }
 +
@@ -123832,6 +124250,7 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +        if (first) {
 +            if (P.bad) P.bad[P.order[P.pos]] = 0;
 +            P.last_played = P.order[P.pos];
++            song_starts(P.list.v[P.last_played]);
 +        }
 +        *frames = n;
 +        *start_ms = (uint32_t)(P.frames_out * 1000 / MUSIC_HOST_RATE);
@@ -123843,6 +124262,7 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +            *position = MUSIC_HOST_POS_END;
 +            player_close_file();
 +            player_move(1);
++            s_song_queued = 1;
 +        } else {
 +            *position = first ? MUSIC_HOST_POS_START : MUSIC_HOST_POS_MID;
 +        }
@@ -123865,6 +124285,18 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +#else
 +    if (max_frames <= 0) return MUSIC_HOST_NO_DATA;
 +    if (max_frames > MUSIC_READ_MAX_FRAMES) max_frames = MUSIC_READ_MAX_FRAMES;
++    if (music_host_nonstop()) {              /* [flow] one endless silent song */
++        static uint64_t out;
++        const uint32_t t = FL_GET(s_fl_title);
++        if (!t) return MUSIC_HOST_NO_DATA;
++        if (t == 1) { out = 0; FL_SET(s_fl_title, 2); }
++        memset(dst, 0, (size_t)max_frames * 8u);
++        *frames = max_frames;
++        *position = t == 1 ? MUSIC_HOST_POS_START : MUSIC_HOST_POS_MID;
++        *start_ms = (uint32_t)(out * 1000 / MUSIC_HOST_RATE);
++        out += (uint64_t)max_frames;
++        return MUSIC_HOST_OK;
++    }
 +    /* Race finished: the probe is the title's and takes its own lock, so it
 +     * is asked outside ours, only while the race folder plays with a finish
 +     * folder set. */
@@ -123891,10 +124323,33 @@ index 0000000000000000000000000000000000000000..59632df92ac5cc1e52a8c5bfad236384
 +
 +void music_host_release(void)
 +{
++    if (music_host_nonstop_live()) return;   /* [flow] */
 +    mh_lock();
 +    player_forget();
 +    shop_reset();
 +    mh_unlock();
++}
++
++/* [song] The song heard now, for the card on the picture: its number, counting up (0: none so far); *age_ms since
++ * it is heard. title and artist (may be empty) in UTF-8. Any thread, never waits for a file. */
++int music_host_song(char* title, int title_cap, char* artist, int artist_cap, uint32_t* age_ms)
++{
++#ifndef MUSIC_HAVE_AVFORMAT
++    (void)title; (void)title_cap; (void)artist; (void)artist_cap; (void)age_ms;
++    return 0;
++#else
++    int n = 0;
++    song_lock();
++    const uint64_t now = song_ms();
++    if (s_song.serial && now >= s_song.heard_ms) {
++        n = s_song.serial;
++        if (age_ms) *age_ms = now - s_song.heard_ms > 0xFFFFFFFFu ? 0xFFFFFFFFu : (uint32_t)(now - s_song.heard_ms);
++        if (title) snprintf(title, (size_t)title_cap, "%s", s_song.title);
++        if (artist) snprintf(artist, (size_t)artist_cap, "%s", s_song.artist);
++    }
++    song_unlock();
++    return n;
++#endif
 +}
 diff --git a/libs/codec/music_host.h b/libs/codec/music_host.h
 new file mode 100644
