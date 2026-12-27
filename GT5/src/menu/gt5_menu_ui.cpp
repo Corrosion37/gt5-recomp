@@ -1194,7 +1194,7 @@ void ui_build_notices()
 // With GT5_MUSIC_NONSTOP the volume of that music is on it, a change of it brings it up (ui_song_volume), and the tab stays for as
 // long as a song plays (GT5_SONG_CARD_STAY=0: it goes like the others). GT5_SONG_CARD_STAY_RACE=1: in a race it stays, too.
 namespace {
-struct { int seen = 0; bool on = false; double from = 0.0, last = 0.0; float stay = 6.0f; char title[192] = "", artist[128] = ""; bool pinned = false; double turned = -10.0, drawn = -10.0, raced = -10.0; bool anew = false; float out = 1.0f, at_x = -1.0f, at_y = 0.0f; } g_song;
+struct { int seen = 0; bool on = false; double from = 0.0, last = 0.0; float stay = 6.0f; char title[192] = "", artist[128] = ""; bool pinned = false; double turned = -10.0, drawn = -10.0, raced = -10.0; bool anew = false; double louder = -10.0; float out = 1.0f, at_x = -1.0f, at_y = 0.0f; } g_song;
 const float kSongIn = 0.45f, kSongOut = 0.35f;
 volatile LONG g_song_poke = 0;
 const int kSongVolume = 70, kSongVolumeMost = 100;              // as cellAudio.c has them
@@ -1255,6 +1255,7 @@ bool ui_song(bool can, bool race, bool display)      // race: the player drives;
         g_song.anew = true;
     }
     if (poke) {
+        g_song.louder = t;
         const bool up = g_song.on && g_song.stay - (t - g_song.from) > kSongOut;
         if (!id || music_host_song(g_song.title, sizeof g_song.title, g_song.artist, sizeof g_song.artist, nullptr) != id || !g_song.title[0]) {
             snprintf(g_song.title, sizeof g_song.title, "%s", T("Music", "\xE9\x9F\xB3\xE4\xB9\x90"));
@@ -1518,9 +1519,12 @@ void song_bar(float k, float out, float t, float left)
     const float room = at - next - edge - 440.0f * u;            // what the menu's title leaves
     const float base = pad + lamps + 12.0f * u + pad;            // the tab without its texts
     const float wt = wide_of(plain(), big, g_song.title), wa = second[0] ? wide_of(plain(), minor, second) + 14.0f * u : 0.0f;
-    const bool gauge = own && room >= vol + next + base + fminf(wt, 150.0f * u);
+    // The volume stays and a name too long for the rest slides by. Without room for both (a car with a long name) there is the
+    // song, and for a moment the volume alone when it was changed.
+    const bool both = own && room >= vol + next + base + fminf(wt, 90.0f * u);
+    const bool alone = own && !both && now - g_song.louder < 2.5 && room >= vol + next, gauge = both || alone;
     const float most = fminf(room - (gauge ? vol + next : 0.0f), 860.0f * u) - base;
-    if (most < 60.0f * u) return;                                // no room for a name at all
+    if (most < 60.0f * u && !alone) return;                      // no room for a name at all
     float title = fminf(wt, second[0] ? fmaxf(most * 0.66f, most - wa) : most);
     const float rest = most - title;
     const bool two = second[0] && rest >= fminf(wa, 90.0f * u);
@@ -1566,6 +1570,7 @@ void song_bar(float k, float out, float t, float left)
         for (int i = 0; i < 3; i++) put(dl, strong(), px, nx + 0.8f * (float)(i - 1) * u, ny, pale, num, 1);   // as heavy as the levels'
         x -= next;
     }
+    if (alone) { dl->PopClipRect(); return; }
     const float end = x;
     x = floorf(x - w);
     song_tab(dl, x, y, end - x, u, k);
@@ -1574,7 +1579,12 @@ void song_bar(float k, float out, float t, float left)
     const float tx = x + pad + lamps + 12.0f * u;
     const auto faded = [fresh](ImU32 c) { return (c & ~IM_COL32_A_MASK) | (ImU32)((float)(c >> IM_COL32_A_SHIFT) * fresh) << IM_COL32_A_SHIFT; };
     shade_now = faded(shade);
-    text(plain(), big, tx, faded(white), g_song.title, 0, title + 1.0f);
+    static char shown[sizeof g_song.title] = "";
+    static double since = 0.0;
+    if (anew || strcmp(shown, g_song.title)) { snprintf(shown, sizeof shown, "%s", g_song.title); since = now; }
+    song_slide(dl, big, tx + 1.6f * u, cy + 0.4f * u, title, shade_now, g_song.title, (float)(now - since), u);
+    const float round = song_slide(dl, big, tx, cy - 1.2f * u, title, faded(white), g_song.title, (float)(now - since), u);
+    if (g_song.anew && round > 0.0f) g_song.stay = fminf(fmaxf(g_song.stay, (float)(since - g_song.from) + round + 0.8f), 30.0f);
     if (two) text(plain(), minor, tx + title + 14.0f * u, faded(soft), second, 0, fminf(wa, rest) - 14.0f * u + 1.0f);
     dl->PopClipRect();
     dl->PopClipRect();
