@@ -7,6 +7,13 @@
 Windows 10 和 11，另有原生 [Linux 版](LINUX.md)。请不要与另一个 GT5 移植
 [Project Tourline 5](https://github.com/mathewdouglas/Project-Tourline-5) 或 GT5 Prologue 的移植混淆。
 
+<a id="master-mod"></a>
+
+## 支持 GT5 Master Mod
+
+欧版和美版支持 [GT5 Master Mod](https://gt5mm.gt-mod.site/)（作者 Nenkai 和 ddm）。在启动器中：**模组** > **浏览** > **GT5 Master Mod** >
+**安装**。这一个按钮会把游戏更新到 2.11，从该模组自己的网站下载最新版，并重新构建游戏。[更多（英文）](GAME-VERSIONS.md#game-mods)
+
 <a id="what-this-is"></a>
 
 ## 它是什么，不是什么

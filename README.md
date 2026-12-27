@@ -6,12 +6,14 @@
   <a href="https://github.com/MormonFTP-hub/gt5-recomp/releases"><img src="https://img.shields.io/github/v/release/MormonFTP-hub/gt5-recomp?style=for-the-badge&color=34C759&label=version" alt="Newest version"></a>
   <img src="https://img.shields.io/badge/Windows_x64-Direct3D_12_/_Vulkan-5CC8FF?style=for-the-badge" alt="Windows x64, Direct3D 12 or Vulkan">
   <img src="https://img.shields.io/badge/Linux_x64-Vulkan-5CC8FF?style=for-the-badge" alt="Linux x64, Vulkan">
+  <a href="#master-mod"><img src="https://img.shields.io/badge/GT5_Master_Mod-supported-34C759?style=for-the-badge" alt="The GT5 Master Mod is supported"></a>
   <img src="https://img.shields.io/badge/license-MIT-E8312F?style=for-the-badge" alt="MIT license">
   <a href="https://discord.gg/xvhGcuD7Kk"><img src="https://img.shields.io/badge/Discord-join_the_Workshop-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord: join the Workshop"></a>
 </p>
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
   <a href="docs/LAUNCHER.md"><b>Launcher</b></a> ·
+  <a href="#master-mod"><b>Master Mod</b></a> ·
   <a href="docs/UPDATING.md"><b>Updating</b></a> ·
   <a href="#faq"><b>FAQ</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a> ·
@@ -31,6 +33,15 @@ An unofficial PC port of **Gran Turismo 5** (PS3), built on your PC from your ow
 Windows 10 and 11, and a native [Linux build](docs/LINUX.md) is available. Not to be confused with
 [Project Tourline 5](https://github.com/mathewdouglas/Project-Tourline-5), another GT5 port, or with the
 GT5 Prologue ports.
+
+<a id="master-mod"></a>
+
+## The GT5 Master Mod works
+
+The [GT5 Master Mod](https://gt5mm.gt-mod.site/) (by Nenkai and ddm) is supported on the European and North American
+copies. In the launcher: **Mods** > **Browse** > **GT5 Master Mod** > **Install**. That one button brings the game to
+update 2.11, downloads the newest Master Mod from its own site and builds the game again. **Installed** > **⋯** >
+**Remove** takes it off. LAN play and online parties need it ([more](docs/GAME-VERSIONS.md#game-mods)).
 
 <a id="what-this-is"></a>
 
@@ -140,7 +151,7 @@ installer. This repository and RecompLauncher are the only official places to ge
 
 ## Contents
 
-- **Start here:** [What this is](#what-this-is) · [What you need](#what-you-need) · [Install](#install) · [Help](#help) · [The launcher](#launcher) · [Updating](#updating) · [Feedback](#feedback) · [FAQ](#faq)
+- **Start here:** [What this is](#what-this-is) · [What you need](#what-you-need) · [The Master Mod](#master-mod) · [Install](#install) · [Help](#help) · [The launcher](#launcher) · [Updating](#updating) · [Feedback](#feedback) · [FAQ](#faq)
 - **Before you install:** [Will it run on my PC?](docs/WILL-IT-RUN.md) · [Is it safe?](docs/SAFETY.md) · [Game versions, mods, wheels and pads](docs/COMPATIBILITY.md) · [Where it is going](docs/ROADMAP.md)
 - **Pages:** [The launcher](docs/LAUNCHER.md) · [Updating](docs/UPDATING.md) · [Controls and steering wheels](docs/CONTROLS.md) · [LAN play, online parties and ghost laps](docs/LAN.md) · [Questions and answers](docs/FAQ.md) · [Linux and the Steam Deck](docs/LINUX.md) · [Game versions, game updates and DLC](docs/GAME-VERSIONS.md) · [Mods and saves](docs/MODS-AND-SAVES.md) · [Requirements and setup by hand](docs/SETUP.md) · [Switches](docs/SETTINGS.md) · [Untested parts](docs/TESTING.md)
 - **More:** [Status](STATUS.md) · [Changelog](CHANGELOG.md) · [Version history](VERSIONS.md) · [Modding guide](MODDING.md) · [Contributing](CONTRIBUTING.md)
@@ -320,7 +331,8 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | Photo Mode export? | Yes: the picture is saved as a file ([more](docs/FAQ.md#photo-export)). |
 | Trophies? | Yes: kept on this PC and listed in the launcher ([more](docs/FAQ.md#trophies)). |
 | US or Asian copy? | Yes. Japanese untried. What each release has: [STATUS.md](STATUS.md#releases). |
-| Game updates (2.xx), DLC, Master Mod? | Yes: the launcher installs them ([more](docs/GAME-VERSIONS.md#game-updates)). |
+| The GT5 Master Mod? | Yes, on the European and North American copies: launcher, Mods, Browse ([more](#master-mod)). |
+| Game updates (2.xx), DLC? | Yes: the launcher installs them ([more](docs/GAME-VERSIONS.md#game-updates)). |
 | Vulkan? | Yes, as an option. DirectX 12 is the default and faster ([more](docs/FAQ.md#vulkan)). |
 | Linux, Steam Deck? | Yes, native build ([Linux](docs/LINUX.md), [Steam Deck](docs/LINUX.md#steam-deck)). Proton and Wine untried. |
 | Online? | LAN play, and online parties as a test version ([more](docs/LAN.md#lan-play)). Sony's online services: no. |

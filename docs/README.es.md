@@ -9,6 +9,14 @@ del juego. Funciona en Windows 10 y 11, y hay una versión nativa para [Linux](L
 [Project Tourline 5](https://github.com/mathewdouglas/Project-Tourline-5), otra adaptación de GT5, ni con las
 adaptaciones de GT5 Prologue.
 
+<a id="master-mod"></a>
+
+## El GT5 Master Mod funciona
+
+El [GT5 Master Mod](https://gt5mm.gt-mod.site/) (de Nenkai y ddm) es compatible con las copias europea y norteamericana. En el launcher:
+**Mods** > **Explorar** > **GT5 Master Mod** > **Instalar**. Ese botón lleva el juego a la actualización 2.11, descarga
+el Master Mod más nuevo de su propia página y vuelve a compilar el juego. [Más (en inglés)](GAME-VERSIONS.md#game-mods)
+
 <a id="what-this-is"></a>
 
 ## Qué es y qué no es

@@ -9,6 +9,14 @@ Spiels gebaut wird. Sie läuft unter Windows 10 und 11, und es gibt eine native 
 verwechseln mit [Project Tourline 5](https://github.com/mathewdouglas/Project-Tourline-5), einer anderen
 GT5-Portierung, oder mit den Portierungen von GT5 Prologue.
 
+<a id="master-mod"></a>
+
+## Der GT5 Master Mod funktioniert
+
+Der [GT5 Master Mod](https://gt5mm.gt-mod.site/) (von Nenkai und ddm) läuft auf der europäischen und der nordamerikanischen Kopie. Im
+Launcher: **Mods** > **Entdecken** > **GT5 Master Mod** > **Installieren**. Dieser eine Knopf bringt das Spiel auf
+Update 2.11, lädt den neuesten Master Mod von dessen eigener Seite und baut das Spiel neu. [Mehr (auf Englisch)](GAME-VERSIONS.md#game-mods)
+
 <a id="what-this-is"></a>
 
 ## Was es ist, und was nicht

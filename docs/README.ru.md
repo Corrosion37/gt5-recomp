@@ -8,6 +8,14 @@
 [Project Tourline 5](https://github.com/mathewdouglas/Project-Tourline-5), другим портом GT5, и с портами
 GT5 Prologue.
 
+<a id="master-mod"></a>
+
+## GT5 Master Mod работает
+
+[GT5 Master Mod](https://gt5mm.gt-mod.site/) (Nenkai и ddm) поддерживается на европейской и североамериканской копиях. В лаунчере:
+**Моды** > **Каталог** > **GT5 Master Mod** > **Установить**. Эта кнопка обновляет игру до 2.11, скачивает новейший
+Master Mod с его собственного сайта и собирает игру заново. [Подробнее (на английском)](GAME-VERSIONS.md#game-mods)
+
 <a id="what-this-is"></a>
 
 ## Что это такое и чем не является
