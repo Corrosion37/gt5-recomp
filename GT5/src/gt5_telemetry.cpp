@@ -109,6 +109,7 @@ extern "C" const uint64_t function_table_count;
 extern "C" size_t gt5_setting_str(const char* key, char* buf, size_t cap);
 extern "C" int gt5_setting_bool(const char* key, int if_unset);
 extern "C" void cellPad_drive_feel(int brake_slip, int wheelspin);   // [dstrig] the DualSense's triggers
+extern "C" void pad_drive_speed(float mps);   // [keysteer] the lock for the keyboard's steering
 // [dshaptics] the DualSense's haptics: one update of the car (cellPad.c)
 extern "C" void pad_drive_haptics(int theirs, float speed, float throttle, float brake, int gear, const float* road,
                                   const float* rim, const float* corners, const float* vel);
@@ -1258,6 +1259,7 @@ void snapshot(uint32_t driver)
     }
     read_race(vehicle, &st);
     if (wheel_host_car_wanted()) wheel_host_car_speed(st.speed_ms);
+    pad_drive_speed(st.speed_ms);   // [keysteer]
     const bool trig = s_trig_want.load(std::memory_order_relaxed);
     const bool hap = s_hap_want.load(std::memory_order_relaxed);
     if (trig || hap || s_wheels_want.load(std::memory_order_relaxed)) {   // [dstrig] [wheels] [dshaptics]
@@ -1854,7 +1856,7 @@ void refresh()
     s_hap_want.store(hap);
     s_wheels_want.store(fmt == FMT_DIRT);   // [wheels]
     const bool want = trig || hap || fmt != FMT_OFF || hud || ((radar || spot || drift) && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] [spotter] [drift]
-                      gt5_music_wanted() != 0 || wheel_host_car_wanted() != 0   // [guard] does the car stand
+                      gt5_music_wanted() != 0 || wheel_host_car_wanted() != 0 || gt5_setting_bool("PS3_KEYS_STEER", 0) != 0   // [guard] does the car stand
                       || (lapf && s_race_ok)          // [lapfile]
                       || gt5_passcard_wanted() != 0   // [passcard]
 #if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)
@@ -1924,6 +1926,7 @@ extern "C" void gt5_telemetry_start(void)
     refresh();
     gt5_settings_on_change("GT5_TELEMETRY", setting_changed, nullptr);
     gt5_settings_on_change("PAD_DS_HAPTICS", setting_changed, nullptr);   // [dshaptics] (refresh asks only on Windows)
+    gt5_settings_on_change("PS3_KEYS_STEER", setting_changed, nullptr);   // [keysteer]
     gt5_settings_on_change("GT5_TELEMETRY_ADDR", setting_changed, nullptr);
     gt5_settings_on_change("GT5_TELEMETRY_ANY", setting_changed, nullptr);   // [gt7]
     gt5_settings_on_change("GT5_HUD_INPUTS", setting_changed, nullptr);

@@ -149,7 +149,7 @@ namespace Gt5Launcher
         {
             string mode = (w.Wheel ?? "").Trim().ToLowerInvariant();
             if (mode == "off" || mode == "0" || mode == "no" || mode == "virtual") return null;
-            if (On(get("PS3_PAD_STEER")) || On(get("PS3_TILT_STEER")) || On(get("PS3_MOUSE_STEER"))) return null;
+            if (On(get("PS3_PAD_STEER")) || On(get("PS3_TILT_STEER")) || On(get("PS3_KEYS_STEER")) || On(get("PS3_MOUSE_STEER"))) return null;
             bool auto = mode == "" || mode == "auto" || mode == "1" || mode == "on" || mode == "list";
             string[] extra = { w.PedalsFrom, w.ButtonsFrom, w.PedalFrom[0], w.PedalFrom[1], w.PedalFrom[2], w.ShifterFrom };
             DiDevice best = null; int bestScore = 0;

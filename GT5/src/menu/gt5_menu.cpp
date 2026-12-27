@@ -266,19 +266,19 @@ bool key_in_game_map(const char* name)
 
 void look_say()   // [look] one line in the log when the colour look goes on or off
 {
-    if (s.look_on) fprintf(stderr, "[look] colour look on: colour %.2f, contrast %.2f, brightness %+.2f, red %.2f, blue %.2f, old-console lines %d\n",
-                           s.look.sat, s.look.contrast, s.look.bright, s.look.gain[0], s.look.gain[2], (int)s.look.rows);
+    if (s.look_on) fprintf(stderr, "[look] colour look on: colour %.2f, contrast %.2f, brightness %+.2f, red %.2f, green %.2f, blue %.2f, curve %.2f, old-console lines %d\n",
+                           s.look.sat, s.look.contrast, s.look.bright, s.look.gain[0], s.look.gain[1], s.look.gain[2], s.look.gamma,
+                           (int)s.look.rows);
     else fprintf(stderr, "[look] colour look off\n");
 }
-// [look] A look chosen where the renderer in use can't draw it (Vulkan, or Direct3D 12 drawing the menu itself): one
-// line, once, so a look set in the launcher isn't silently missing.
+// [look] A look chosen where it can't be drawn (Direct3D 12 drawing the menu itself, a Vulkan window it can't write to, or none of
+// its shaders works here): one line, once, so a look set in the launcher isn't silently missing.
 void look_not_here()
 {
     static bool said;
     if (said || !s.inited || s.look_can || !s.look_on) return;
     said = true;
-    fprintf(stderr, "[look] the colour look (and its grain, darker corners, sharpen and colour table) is drawn only by the"
-                    " DirectX 12 renderer: not in this run\n");
+    fprintf(stderr, "[look] the colour look (with its grain, darker corners, sharpening and colour table) can't be drawn in this run\n");
 }
 
 void refresh_settings()

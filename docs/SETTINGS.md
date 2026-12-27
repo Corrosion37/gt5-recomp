@@ -169,6 +169,8 @@ A setting that isn't in the file is chosen for this PC.
 | Long vibration | `GT5_VIBRATION_STEADY` | empty Fades, `1` Stays strong |
 | Direct stick steering | `PS3_PAD_STEER` | `1` On, empty Off |
 | Stick steering lock | `PS3_PAD_STEER_LOCK` | `10` to `100` % |
+| Direct keyboard steering | `PS3_KEYS_STEER` | `1` On, empty Off |
+| Keyboard steering speed | `PS3_KEYS_STEER_MS` | `500` Slow, empty Normal, `120` Fast |
 | Trigger resistance | `PAD_DS_TRIGGERS` | empty Off, `light` Light, `strong` Strong |
 | DualSense haptics | `PAD_DS_HAPTICS` | `1` On, empty Off |
 | Tilt for full lock | `PS3_TILT_STEER_ANGLE` | `10` to `120`° |

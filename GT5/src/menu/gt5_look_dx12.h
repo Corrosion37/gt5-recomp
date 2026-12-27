@@ -36,9 +36,8 @@ bool record(ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_CPU
             DXGI_FORMAT view_format, const Params& p);
 
 // [own] The look without that copy: two pictures of the window's size that are ours. The renderer draws the frame into the first,
-// the look goes from there into the second, and own_show draws the finished one into the window. record()'s copy of the back
-// buffer comes out empty on some PCs (#231, an NVIDIA driver 596.49: with a look on, the game's picture was gone), and nothing
-// else in the game is made as that copy is. Both rest in the PRESENT state.
+// the look goes from there into the second, and own_show draws the finished one into the window. No copy of the window's buffer is
+// needed. Both rest in the PRESENT state.
 // own_picture: the first one and a target view of it, made when needed. False: not here, take the back buffer and record().
 // own_look: *pic (the first one) and *rtv become the second one's, with the look, in the RENDER_TARGET state. False: nothing done.
 // own_show: pic, one of the two, in `state`, is drawn into the back buffer (in the PRESENT state, and left in it).
@@ -46,6 +45,12 @@ bool own_picture(unsigned w, unsigned h, DXGI_FORMAT view_format, ID3D12Resource
 bool own_look(ID3D12GraphicsCommandList* l, const Params& p, ID3D12Resource** pic, D3D12_CPU_DESCRIPTOR_HANDLE* rtv);
 bool own_show(ID3D12GraphicsCommandList* l, ID3D12Resource* pic, D3D12_RESOURCE_STATES state, ID3D12Resource* back_buffer,
               D3D12_CPU_DESCRIPTOR_HANDLE rtv);
+// [look-check] A look's first frames are looked at: a few pixels of the frame and of the frame with the look come back from the card, and
+// a shader that makes the picture black (#231) is left for another one, at last for no look at all. own_sent: the caller's list is on its
+// way, and fence will reach value after it (null: the list was not sent).
+// usable: false when no look can be drawn in this run (any more).
+void own_sent(ID3D12Fence* fence, UINT64 value);
+bool usable();
 #endif
 
 // The player's settings as the shader's numbers: GT5_LOOK ("", vivid, warm, cool, soft, mono, and since [looks2]

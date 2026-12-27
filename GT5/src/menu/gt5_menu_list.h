@@ -439,32 +439,37 @@ const ListValue k_v94[] = {
     { "|0", { "Fades", "减弱", "Se atenúa", "Enfraquece", "S'atténue", "Si attenua", "Wird schwächer", "Ослабевает" }, 0, 0, false },
     { "1", { "Stays strong", "保持强度", "Sigue fuerte", "Continua forte", "Reste forte", "Resta forte", "Bleibt stark", "Остаётся сильной" }, 0, 0, false },
 };
-const ListValue k_v97[] = {
+const ListValue k_v98[] = {
+    { "500", { "Slow", "慢", "Lento", "Lento", "Lent", "Lento", "Langsam", "Медленное" }, 0, 0, false },
+    { "", { "Normal", "普通", 0, 0, 0, "Normale", 0, "Обычное" }, 0, 0, false },
+    { "120", { "Fast", "快", "Rápido", "Rápido", "Rapide", "Veloce", "Schnell", "Быстрое" }, 0, 0, false },
+};
+const ListValue k_v99[] = {
     { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "light", { "Light", "轻", "Ligera", "Leve", "Légère", "Leggera", "Leicht", "Слабое" }, 0, 0, false },
     { "strong", { "Strong", "强", "Fuerte", "Forte", "Forte", "Forte", "Stark", "Сильное" }, 0, 0, false },
 };
-const ListValue k_v101[] = {
+const ListValue k_v103[] = {
     { "|0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "50", { "Slow", "慢", "Lento", "Lento", "Lent", "Lento", "Langsam", "Медленное" }, 0, 0, false },
     { "100", { "Medium", "中", "Media", "Média", "Moyenne", "Media", "Mittel", "Среднее" }, 0, 0, false },
     { "200", { "Fast", "快", "Rápido", "Rápido", "Rapide", "Veloce", "Schnell", "Быстрое" }, 0, 0, false },
 };
-const ListValue k_v104[] = {
+const ListValue k_v106[] = {
     { "", { "Select + Start" }, 0, 0, false },
     { "l3r3", { "L3 + R3" }, 0, 0, false },
     { "guide", { "PS or Xbox button", "PS 键或 Xbox 键", "Botón PS o Xbox", "Botão PS ou Xbox", "Bouton PS ou Xbox", "Tasto PS o Xbox", "PS- oder Xbox-Taste", "Кнопка PS или Xbox" }, 0, 0, false },
     { "off", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
 };
-const ListValue k_v105[] = {
+const ListValue k_v107[] = {
     { "|dx12", { "DirectX 12" }, 0, 0, false },
     { "vulkan", { "Vulkan" }, 0, 0, false },
 };
-const ListValue k_v106[] = {
+const ListValue k_v108[] = {
     { "|1|2|3", { "On", "开", "Sí", "Ligado", "Oui", "Sì", "Ein", "Вкл." }, 0, 0, false },
     { "0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
 };
-const ListValue k_v107[] = {
+const ListValue k_v109[] = {
     { "", { "Automatic", "自动", "Automático", "Automático", "Automatique", "Automatico", "Automatisch", "Автоматически" }, 0, 0, false },
     { "ae", { "AE" }, 0, 0, false },
     { "ar", { "AR" }, 0, 0, false },
@@ -528,7 +533,7 @@ const ListValue k_v107[] = {
     { "vn", { "VN" }, 0, 0, false },
     { "za", { "ZA" }, 0, 0, false },
 };
-const ListValue k_v108[] = {
+const ListValue k_v110[] = {
     { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "dirt", { "DiRT Rally" }, 0, 0, false },
     { "outgauge", { "OutGauge" }, 0, 0, false },
@@ -633,18 +638,20 @@ const ListRow k_rows[] = {
     { "gt5_vibration_steady", "GT5_VIBRATION_STEADY", P_ALL, 9, K_CHOICE, S_LIST, true, { "Long vibration", "长时间振动", "Vibración prolongada", "Vibração prolongada", "Vibration prolongée", "Vibrazione prolungata", "Lange Vibration", "Долгая вибрация" }, 0, [] { return (bool)(gt5_vibration_found()); }, "", "", 0, 0, 0, 0, 0, k_v94, 2 },
     { "ps3_pad_steer", "PS3_PAD_STEER", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Direct stick steering", "摇杆直接转向", "Dirección directa del stick", "Direção direta no analógico", "Direction directe au stick", "Sterzo diretto levetta", "Direkte Stick-Lenkung", "Прямое руление стиком" }, 0, 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "ps3_pad_steer_lock", "PS3_PAD_STEER_LOCK", P_ALL, 9, K_NUMBER, S_LIST, true, { "Stick steering lock", "摇杆转向幅度", "Giro máximo del stick", "Giro máximo do analógico", "Braquage max du stick", "Sterzata massima levetta", "Lenkeinschlag am Stick", "Предел руления стиком" }, "PS3_PAD_STEER=1", 0, "", "", 10, 100, 5, 100, " %", 0, 0 },
-    { "pad_ds_triggers", "PAD_DS_TRIGGERS", P_ALL, 9, K_CHOICE, S_LIST, true, { "Trigger resistance", "扳机阻力", "Resistencia de gatillos", "Resistência dos gatilhos", "Résistance des gâchettes", "Resistenza grilletti", "Triggerwiderstand", "Сопротивление триггеров" }, "sony", 0, "", "", 0, 0, 0, 0, 0, k_v97, 3 },
+    { "ps3_keys_steer", "PS3_KEYS_STEER", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Direct keyboard steering", "键盘直接转向", "Dirección directa del teclado", "Direção direta no teclado", "Direction directe au clavier", "Sterzo diretto da tastiera", "Direkte Tastaturlenkung", "Прямое руление с клавиатуры" }, 0, 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "ps3_keys_steer_ms", "PS3_KEYS_STEER_MS", P_ALL, 9, K_CHOICE, S_LIST, true, { "Keyboard steering speed", "键盘转向速度", "Velocidad de giro del teclado", "Velocidade da direção no teclado", "Vitesse de direction au clavier", "Velocità sterzo da tastiera", "Lenktempo der Tastatur", "Скорость руления с клавиатуры" }, "PS3_KEYS_STEER=1", 0, "", "", 0, 0, 0, 0, 0, k_v98, 3 },
+    { "pad_ds_triggers", "PAD_DS_TRIGGERS", P_ALL, 9, K_CHOICE, S_LIST, true, { "Trigger resistance", "扳机阻力", "Resistencia de gatillos", "Resistência dos gatilhos", "Résistance des gâchettes", "Resistenza grilletti", "Triggerwiderstand", "Сопротивление триггеров" }, "sony", 0, "", "", 0, 0, 0, 0, 0, k_v99, 3 },
     { "pad_ds_haptics", "PAD_DS_HAPTICS", P_ALL, 9, K_TOGGLE, S_LIST, true, { "DualSense haptics", "DualSense 触觉反馈", "Vibración háptica DualSense", "Resposta tátil DualSense", "Retour haptique DualSense", "Feedback aptico DualSense", "DualSense-Haptik", "Тактильная отдача DualSense" }, "sony", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "ps3_tilt_steer_angle", "PS3_TILT_STEER_ANGLE", P_ALL, 9, K_NUMBER, S_LIST, true, { "Tilt for full lock", "满舵倾斜角度", "Inclinación máxima", "Inclinação máxima", "Inclinaison maximale", "Inclinazione massima", "Neigung für Vollausschlag", "Наклон для полного поворота" }, "sony PS3_TILT_STEER=1", 0, "", "", 10, 120, 5, 40, "°", 0, 0 },
     { "ps3_mouse_steer_sens", "PS3_MOUSE_STEER_SENS", P_ALL, 9, K_NUMBER, S_LIST, true, { "Mouse sensitivity", "鼠标灵敏度", "Sensibilidad del ratón", "Sensibilidade do mouse", "Sensibilité de la souris", "Sensibilità mouse", "Mausempfindlichkeit", "Чувствительность мыши" }, "PS3_MOUSE_STEER=1", 0, "", "", 5, 1000, 5, 100, " %", 0, 0 },
-    { "ps3_mouse_steer_center", "PS3_MOUSE_STEER_CENTER", P_ALL, 9, K_CHOICE, S_LIST, true, { "Mouse returns to centre", "鼠标自动回正", "Centrado del ratón", "Mouse volta ao centro", "Retour de la souris au centre", "Ritorno al centro del mouse", "Maus kehrt zur Mitte zurück", "Возвращение мыши в центр" }, "PS3_MOUSE_STEER=1", 0, "", "", 0, 0, 0, 0, 0, k_v101, 4 },
+    { "ps3_mouse_steer_center", "PS3_MOUSE_STEER_CENTER", P_ALL, 9, K_CHOICE, S_LIST, true, { "Mouse returns to centre", "鼠标自动回正", "Centrado del ratón", "Mouse volta ao centro", "Retour de la souris au centre", "Ritorno al centro del mouse", "Maus kehrt zur Mitte zurück", "Возвращение мыши в центр" }, "PS3_MOUSE_STEER=1", 0, "", "", 0, 0, 0, 0, 0, k_v103, 4 },
     { "pad_cursor_clip", "PAD_CURSOR_CLIP", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Keep mouse in window", "鼠标限制在窗口内", "Ratón dentro de la ventana", "Mouse preso na janela", "Souris dans la fenêtre", "Mouse nella finestra", "Maus im Fenster halten", "Удерживать мышь в окне" }, "windows", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "pad_background", "PAD_BACKGROUND", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Controller in the background", "后台使用手柄", "Mando en segundo plano", "Controle em segundo plano", "Manette en arrière-plan", "Controller in background", "Controller im Hintergrund", "Геймпад в фоне" }, 0, 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "gt5_menu_pad", "GT5_MENU_PAD", P_ALL, 9, K_CHOICE, S_LIST, true, { "Menu buttons", "菜单按键", "Botones del menú", "Botões do menu", "Boutons du menu", "Tasti del menu", "Menütasten", "Кнопки меню" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v104, 4 },
-    { "renderer", "GT5_RENDERER", P_ALL, 10, K_CHOICE, S_LIST, false, { "Renderer", "渲染器", "Renderizador", "Renderizador", "Moteur de rendu", 0, 0, "Рендерер" }, "windows", 0, "", "", 0, 0, 0, 0, 0, k_v105, 2 },
-    { "rsx_scene", "RSX_SCENE", P_ALL, 10, K_CHOICE, S_LIST, false, { "Fast drawing", "快速绘制", "Dibujado rápido", "Desenho rápido", "Rendu rapide", "Rendering veloce", "Schnelles Zeichnen", "Быстрая отрисовка" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v106, 2 },
-    { "country", "PS3_NP_COUNTRY", P_ALL, 10, K_CHOICE, S_LIST, false, { "Country", "国家/地区", "País", "País", "Pays", "Paese", "Land", "Страна" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v107, 62 },
-    { "gt5_telemetry", "GT5_TELEMETRY", P_ALL, 10, K_CHOICE, S_LIST, true, { "Telemetry", "遥测", "Telemetría", "Telemetria", "Télémétrie", "Telemetria", "Telemetrie", "Телеметрия" }, 0, [] { return (bool)(gt5_telemetry_found()); }, "", "", 0, 0, 0, 0, 0, k_v108, 4 },
+    { "gt5_menu_pad", "GT5_MENU_PAD", P_ALL, 9, K_CHOICE, S_LIST, true, { "Menu buttons", "菜单按键", "Botones del menú", "Botões do menu", "Boutons du menu", "Tasti del menu", "Menütasten", "Кнопки меню" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v106, 4 },
+    { "renderer", "GT5_RENDERER", P_ALL, 10, K_CHOICE, S_LIST, false, { "Renderer", "渲染器", "Renderizador", "Renderizador", "Moteur de rendu", 0, 0, "Рендерер" }, "windows", 0, "", "", 0, 0, 0, 0, 0, k_v107, 2 },
+    { "rsx_scene", "RSX_SCENE", P_ALL, 10, K_CHOICE, S_LIST, false, { "Fast drawing", "快速绘制", "Dibujado rápido", "Desenho rápido", "Rendu rapide", "Rendering veloce", "Schnelles Zeichnen", "Быстрая отрисовка" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v108, 2 },
+    { "country", "PS3_NP_COUNTRY", P_ALL, 10, K_CHOICE, S_LIST, false, { "Country", "国家/地区", "País", "País", "Pays", "Paese", "Land", "Страна" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v109, 62 },
+    { "gt5_telemetry", "GT5_TELEMETRY", P_ALL, 10, K_CHOICE, S_LIST, true, { "Telemetry", "遥测", "Telemetría", "Telemetria", "Télémétrie", "Telemetria", "Telemetrie", "Телеметрия" }, 0, [] { return (bool)(gt5_telemetry_found()); }, "", "", 0, 0, 0, 0, 0, k_v110, 4 },
     { "shot", "", P_ALL, 10, K_ACTION, S_LIST, true, { "Screenshot", "截图", "Captura de pantalla", "Captura de tela", "Capture d'écran", "Cattura schermo", "Bildschirmfoto", "Скриншот" }, 0, 0, "", "", 0, 0, 0, 0, 0, 0, 0 },
     { "record", "", P_ALL, 10, K_ACTION, S_LIST, true, { "Record video", "录制视频", "Grabar vídeo", "Gravar vídeo", "Enregistrer une vidéo", "Registra video", "Video aufnehmen", "Запись видео" }, 0, 0, "", "", 0, 0, 0, 0, 0, 0, 0 },
 };

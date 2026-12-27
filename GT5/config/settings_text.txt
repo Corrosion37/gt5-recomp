@@ -198,6 +198,8 @@ Pedal dead zone | 踏板死区 | Zona muerta de pedales | Zona morta dos pedais 
 Wheel type | 方向盘型号 | Tipo de volante | Tipo de volante | Type de volant | Tipo di volante | Lenkradtyp | Тип руля
 Direct stick steering | 摇杆直接转向 | Dirección directa del stick | Direção direta no analógico | Direction directe au stick | Sterzo diretto levetta | Direkte Stick-Lenkung | Прямое руление стиком
 Stick steering lock | 摇杆转向幅度 | Giro máximo del stick | Giro máximo do analógico | Braquage max du stick | Sterzata massima levetta | Lenkeinschlag am Stick | Предел руления стиком
+Direct keyboard steering | 键盘直接转向 | Dirección directa del teclado | Direção direta no teclado | Direction directe au clavier | Sterzo diretto da tastiera | Direkte Tastaturlenkung | Прямое руление с клавиатуры
+Keyboard steering speed | 键盘转向速度 | Velocidad de giro del teclado | Velocidade da direção no teclado | Vitesse de direction au clavier | Velocità sterzo da tastiera | Lenktempo der Tastatur | Скорость руления с клавиатуры
 Trigger resistance | 扳机阻力 | Resistencia de gatillos | Resistência dos gatilhos | Résistance des gâchettes | Resistenza grilletti | Triggerwiderstand | Сопротивление триггеров
 Light | 轻 | Ligera | Leve | Légère | Leggera | Leicht | Слабое
 Strong | 强 | Fuerte | Forte | Forte | Forte | Stark | Сильное

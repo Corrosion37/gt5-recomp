@@ -342,6 +342,7 @@ extern "C" int gt5_menu_frame(void)
     if (!s.inited || s.no_overlay || !s.overlay) return 0;
     t_window = true;
     const int built = core_build_frame(s.held && s.overlay_visible);
+    if (s.look_ok && !gt5look::usable()) { s.look_ok = false; core_look_available(false); }   // [look-check] its rows are greyed then
     InterlockedExchange(&s.look_on, s.look_ok && core_look(&s.look_p) ? 1 : 0);   // [look] after the settings were read
     if (built == FRAME_NONE) { InterlockedExchange(&s.overlay_visible, 0); return 0; }
     if (built == FRAME_SAME) return 1;
@@ -493,6 +494,7 @@ static void overlay_blit(ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDL
     }
     else if (state != D3D12_RESOURCE_STATE_PRESENT) barrier(l, back_buffer, state, D3D12_RESOURCE_STATE_PRESENT);
     const bool sent = list_end();
+    if (look) gt5look::own_sent(sent ? s.fence : nullptr, s.fence_v);   // [look-check]
     if (copied) {
         if (sent) {
             wchar_t folder[520];

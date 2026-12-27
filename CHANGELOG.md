@@ -9,6 +9,15 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 26 Dec 2026
 
+🏷️ Released as **v1.4.1**
+
+🎛️ **New**
+- **Direct keyboard steering** (LeshaSche): GT5 turns the wheel slowly for a keyboard, a second or more to full lock. With **All settings > Controller > Direct keyboard steering** on, your left and right keys turn it as a steering wheel would: a quarter of a second to the lock, back to the middle in half of that. The faster the car, the smaller the lock, close to what the front tyres can use. **Keyboard steering speed** has *Slow*, *Normal* and *Fast*. Off by default.
+
+🔧 **Fixes**
+- **A long stop as a race loads** (KDBNR78): a picture could wait 8 to 17 seconds for the graphics driver to prepare a shadow. In a test with the driver held up for eight seconds, the longest picture takes 0.13 seconds now instead of 8. A shadow that isn't ready is left out until it is. DirectX 12 only.
+- **A black picture with *Brightness*, *Warmth* or another look** (mrprzyjemny-creator, [#231](https://github.com/MormonFTP-hub/gt5-recomp/issues/231)): what v1.4.0 changed wasn't the cause. It never happened on our PCs, so the game now looks at its own picture: if a look makes it black, it draws the look another way, and if that is black too, it leaves the look out and says so in the log. The game stays visible either way.
+
 🏷️ Released as **v1.4.0**
 
 🎛️ **New**

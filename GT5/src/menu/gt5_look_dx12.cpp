@@ -14,6 +14,8 @@
 #include <mutex>
 #include <vector>
 
+extern "C" int gt5_menu_is_open(void);   // gt5_menu.cpp
+
 namespace gt5look {
 namespace {
 
@@ -28,6 +30,32 @@ enum { OLD_SLOTS = 8, OLD_FRAMES = 6 };
 // written that a list still on its way uses.
 enum { OWN_VIEWS = 8, HEAP_VIEWS = 4 + 2 * OWN_VIEWS };
 
+// [look-check] The look's shader comes in three kinds: the small one for brightness, contrast, colour, warmth and sharpness; the full one
+// (k_ps, Vulkan's too) for grain, vignette, table and blocks as well; and one more written another way. On a player's PC (#231, an RTX 4070
+// Ti SUPER with driver 596.49) the game's picture is black with any look on, drawn from a copy of the window's buffer or from a picture of
+// our own; it was never seen here. So the picture is looked at in a kind's first frames, and one that makes it black is not used again.
+enum { SMALL, FULL, OTHER, KINDS };
+enum { CK_ROWS = 32, CK_WIDE = 64, CK_PITCH = CK_WIDE * 4, CK_PARTS = 3 };   // the frame, the frame with the look, the window
+struct Check {
+    ID3D12Resource* buf = nullptr;
+    ID3D12Fence* fence = nullptr;             // the caller's
+    UINT64 value = 0;
+    int state = 0;                            // 0 none, 1 on the list, 2 sent
+    bool window = false, off = false;         // window: part 2 is what the window got
+    bool raw = false;                         // part 2 is the window before the look (the look's source is a copy of it)
+    bool nowin = false;                       // the window can't be compared (another size or format)
+    int nocopy = 0;                           // looks at a copy that was black while the window was not
+    unsigned said = 0;
+    int kind = 0, good = 0, black = 0, dark = 0, tries = 0;
+    unsigned wait = 0;                        // frames until the next one
+    unsigned done = 0;                        // kinds seen to be right, a bit each
+    Params p = {};
+    unsigned w = 0, h = 0;                    // the pictures' size and format
+    DXGI_FORMAT fmt = DXGI_FORMAT_UNKNOWN;
+    int empty = 0;                            // looks in a row at a frame that was black itself
+    int probe = 0;                            // 1 the next frame goes the old way (a copy of the window's), 2 it was drawn, to be read
+};
+
 struct Look {
     ID3D12Device* dev = nullptr;
     ID3D12DescriptorHeap* heap = nullptr;     // HEAP_VIEWS views: {copy, table} twice
@@ -35,9 +63,10 @@ struct Look {
     unsigned table = 0;                       // 0 or 1: the pair the shader reads
     ID3D12RootSignature* rs = nullptr;
     ID3DBlob* vs = nullptr;
-    ID3DBlob* ps = nullptr;
-    ID3D12PipelineState* pso = nullptr;
-    DXGI_FORMAT pso_fmt = DXGI_FORMAT_UNKNOWN;
+    ID3DBlob* ps[KINDS] = {};
+    ID3D12PipelineState* pso[KINDS] = {};
+    DXGI_FORMAT pso_fmt[KINDS] = {};
+    unsigned bad = 0;                         // [look-check] kinds that can't be used here, a bit each
     ID3D12Resource* copy = nullptr;
     UINT64 copy_w = 0;
     UINT copy_h = 0;
@@ -62,6 +91,7 @@ struct Look {
     unsigned own_w = 0, own_h = 0, own_k = 0; // its size and its views' place
     DXGI_FORMAT own_fmt = DXGI_FORMAT_UNKNOWN;
     bool own_failed = false;
+    Check ck;
 };
 Look s;
 
@@ -132,15 +162,49 @@ const char k_ps[] =
     "    return float4(c, 1.0);\n"
     "}\n";
 
+// [look-check] The everyday looks, with nothing in it that they don't need (no table, no constant array, no size asked of the texture:
+// f.zw is it). The same arithmetic as above.
+const char k_small_ps[] =
+    "Texture2D<float4> Src : register(t0);\n"
+    "cbuffer P : register(b0) { float4 a; float4 g; float4 e; float4 f; };\n"
+    "float3 at(int2 q) { return Src.Load(int3(clamp(q, int2(0, 0), int2(f.zw) - 1), 0)).rgb; }\n"
+    "float4 main(float4 pos : SV_Position) : SV_Target {\n"
+    "    int2 q = int2(pos.xy);\n"
+    "    float3 c = Src.Load(int3(q, 0)).rgb;\n"
+    "    if (e.z > 0.0) {\n"
+    "        float3 n0 = at(q + int2(0, -1)), n1 = at(q + int2(0, 1)), n2 = at(q + int2(-1, 0)), n3 = at(q + int2(1, 0));\n"
+    "        float3 mn = min(c, min(min(n0, n1), min(n2, n3)));\n"
+    "        float3 mx = max(c, max(max(n0, n1), max(n2, n3)));\n"
+    "        c = clamp(c + e.z * (c - (n0 + n1 + n2 + n3) * 0.25), mn, mx);\n"
+    "    }\n"
+    "    c *= g.rgb;\n"
+    "    float l = dot(c, float3(0.2126, 0.7152, 0.0722));\n"
+    "    c = lerp(float3(l, l, l), c, a.z);\n"
+    "    c = saturate((c - 0.5) * a.y + 0.5 + a.x);\n"
+    "    if (a.w != 1.0) c = pow(c, a.w);\n"
+    "    return float4(c, 1.0);\n"
+    "}\n";
+// The last one: sampled instead of loaded, one line of sums, no sharpening and no curve.
+const char k_other_ps[] =
+    "Texture2D<float4> Src : register(t0);\n"
+    "SamplerState LutS : register(s0);\n"
+    "cbuffer P : register(b0) { float4 a; float4 g; float4 e; float4 f; };\n"
+    "float4 main(float4 pos : SV_Position) : SV_Target {\n"
+    "    float3 c = Src.SampleLevel(LutS, pos.xy / f.zw, 0).rgb * g.rgb;\n"
+    "    float l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;\n"
+    "    return float4(saturate((l + (c - l) * a.z) * a.y + (0.5 - 0.5 * a.y + a.x)), 1.0);\n"
+    "}\n";
+const char k_black_ps[] = "float4 main(float4 pos : SV_Position) : SV_Target { return float4(0.0, 0.0, 0.0, 1.0); }\n";   // GT5_LOOK_TEST_BLACK
+
 // [own] The own picture into the window, pixel for pixel.
 const char k_own_ps[] =
     "Texture2D<float4> Src : register(t0);\n"
     "float4 main(float4 pos : SV_Position) : SV_Target { return float4(Src.Load(int3(pos.xy, 0)).rgb, 1.0); }\n";
 
-// What the shader gets: Params' twelve floats, then the frame and the table's size (record() fills those).
+// What the shader gets: Params' twelve floats, then the frame, the table's size and the picture's (look_constants fills those).
 struct Consts {
     Params p;
-    float frame, lut_n, pad[2];
+    float frame, lut_n, w, h;
 };
 static_assert(sizeof(Consts) == 16 * 4, "sixteen root constants");
 
@@ -211,14 +275,46 @@ ID3D12PipelineState* make_pso(ID3DBlob* ps, DXGI_FORMAT fmt)
     return SUCCEEDED(s.dev->CreateGraphicsPipelineState(&pd, IID_PPV_ARGS(&p))) ? p : nullptr;
 }
 
-bool pso_for(DXGI_FORMAT fmt)
+// GT5_LOOK_TEST_BLACK, for tests: the first so many kinds of shader draw black; 9 = nothing arrives in the look's own picture.
+int test_black()
 {
-    if (s.pso && s.pso_fmt == fmt) return true;
+    static const int n = [] { const char* e = getenv("GT5_LOOK_TEST_BLACK"); return e ? atoi(e) : 0; }();
+    return n;
+}
+
+bool kind_ready(int k, DXGI_FORMAT fmt)
+{
+    if (s.pso[k] && s.pso_fmt[k] == fmt) return true;
+    if (!s.ps[k]) {
+        static const char* const text[KINDS] = { k_small_ps, k_ps, k_other_ps };
+        const char* const t = k < test_black() && test_black() < 8 ? k_black_ps : text[k];
+        ID3DBlob* err = nullptr;
+        if (FAILED(D3DCompile(t, strlen(t), "gt5_look_ps", nullptr, nullptr, "main", "ps_5_0", 0, 0, &s.ps[k], &err)) || !s.ps[k]) {
+            fprintf(stderr, "[look] shader %d could not be made: %.300s\n", k + 1, err ? (const char*)err->GetBufferPointer() : "");
+            s.ps[k] = nullptr;
+        }
+        if (err) err->Release();
+        if (!s.ps[k]) return false;
+    }
     // A new target format in the same run does not happen today; if it ever does, the old pipeline may
     // still be on a list in flight, so it is kept (one object, once) and not released here.
-    s.pso = make_pso(s.ps, fmt);
-    if (s.pso) s.pso_fmt = fmt;
-    return s.pso != nullptr;
+    s.pso[k] = make_pso(s.ps[k], fmt);
+    if (s.pso[k]) s.pso_fmt[k] = fmt;
+    return s.pso[k] != nullptr;
+}
+
+// [look-check] The kind of shader for these settings, its pipeline made; -1 = none left, and the look is off in this run.
+int kind_for(const Params& p, DXGI_FORMAT fmt)
+{
+    const bool more = p.rows > 0.0f || p.grain > 0.0f || p.vignette > 0.0f || p.lut_mix > 0.0f;
+    const int order[KINDS] = { more ? FULL : SMALL, more ? SMALL : FULL, OTHER };
+    for (int k : order) {
+        if (s.bad & (1u << k)) continue;
+        if (kind_ready(k, fmt)) return k;
+        s.bad |= 1u << k;
+    }
+    fail("none of its shaders works on this PC");
+    return -1;
 }
 
 void old_tick()
@@ -259,8 +355,7 @@ bool copy_for(const D3D12_RESOURCE_DESC& bb, DXGI_FORMAT view)
     D3D12_RESOURCE_DESC rd = {};
     rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
     rd.Width = bb.Width; rd.Height = bb.Height; rd.DepthOrArraySize = 1; rd.MipLevels = 1;
-    // Of the picture's own format where that can be, and a target like every other picture here: a typeless copy that is no target
-    // comes out empty on some PCs (#231).
+    // Of the picture's own format where that can be, and a target like every other picture here.
     rd.Format = bb.Format == view ? view : tl; rd.SampleDesc.Count = 1;
     rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
     if (FAILED(s.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
@@ -390,7 +485,7 @@ void pass(ID3D12GraphicsCommandList* l, ID3D12PipelineState* pso, unsigned from,
     l->SetGraphicsRootDescriptorTable(2, view_gpu(2 * s.table + 1));
 }
 
-void look_constants(ID3D12GraphicsCommandList* l, const Params& p, unsigned h)
+void look_constants(ID3D12GraphicsCommandList* l, const Params& p, unsigned w, unsigned h)
 {
     Consts q = {};
     q.p = p;
@@ -398,7 +493,143 @@ void look_constants(ID3D12GraphicsCommandList* l, const Params& p, unsigned h)
     if (!s.lut_n) q.p.lut_mix = 0.0f;
     q.frame = (float)(s.frame++ & 0xFFFFu);
     q.lut_n = (float)s.lut_n;
+    q.w = (float)w; q.h = (float)h;
     l->SetGraphicsRoot32BitConstants(1, 16, &q, 0);
+}
+
+// ---- [look-check] A few pixels of the frame, of the frame with the look and of the window, copied back and compared -------------------
+
+bool ck_format(DXGI_FORMAT f)
+{
+    return f == DXGI_FORMAT_R8G8B8A8_UNORM || f == DXGI_FORMAT_B8G8R8A8_UNORM;
+}
+
+// Part 0..2 of the buffer: CK_ROWS runs of CK_WIDE pixels all over the picture (in the COPY_SOURCE state).
+void ck_copy(ID3D12GraphicsCommandList* l, ID3D12Resource* from, int part)
+{
+    D3D12_TEXTURE_COPY_LOCATION dst = {}, src = {};
+    dst.pResource = s.ck.buf;
+    dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+    dst.PlacedFootprint.Footprint = { s.ck.fmt, CK_WIDE, CK_ROWS * CK_PARTS, 1, CK_PITCH };
+    src.pResource = from;
+    src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+    for (unsigned i = 0; i < CK_ROWS; i++) {
+        D3D12_BOX b = {};
+        b.left = (s.ck.w - CK_WIDE) * (i * 7 % CK_ROWS) / (CK_ROWS - 1);
+        b.top = (UINT)(((UINT64)i * 2 + 1) * s.ck.h / (2 * CK_ROWS));
+        b.right = b.left + CK_WIDE; b.bottom = b.top + 1; b.back = 1;
+        l->CopyTextureRegion(&dst, 0, (UINT)part * CK_ROWS + i, 0, &src, &b);
+    }
+}
+
+// Whether this frame is one to look at; its buffer is there then.
+bool ck_due(int kind, const Params& p, unsigned w, unsigned h, DXGI_FORMAT fmt)
+{
+    Check& c = s.ck;
+    if (c.off || c.state || (c.done & (1u << kind)) || w < 4 * CK_WIDE || h < 2 * CK_ROWS) return false;
+    if (kind != c.kind) { c.kind = kind; c.good = c.black = c.dark = c.tries = c.empty = 0; c.wait = 0; }
+    if (c.wait && c.probe != 2) { c.wait--; return false; }
+    if (!ck_format(fmt)) { c.off = true; return false; }
+    c.w = w; c.h = h; c.fmt = fmt;
+    if (!c.buf) {
+        D3D12_HEAP_PROPERTIES hp = {};
+        hp.Type = D3D12_HEAP_TYPE_READBACK;
+        D3D12_RESOURCE_DESC bd = {};
+        bd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+        bd.Width = CK_PITCH * CK_ROWS * CK_PARTS; bd.Height = 1; bd.DepthOrArraySize = 1; bd.MipLevels = 1;
+        bd.Format = DXGI_FORMAT_UNKNOWN; bd.SampleDesc.Count = 1; bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+        if (FAILED(s.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+                                                  IID_PPV_ARGS(&c.buf)))) { c.buf = nullptr; c.off = true; return false; }
+    }
+    c.p = p;
+    c.window = c.raw = c.nowin = false;
+    return true;
+}
+
+// The one that was sent, when the card is through with it.
+void ck_read()
+{
+    Check& c = s.ck;
+    if (c.state != 2 || !c.fence || c.fence->GetCompletedValue() < c.value) return;
+    c.state = 0;
+    c.tries++;
+    c.wait = c.tries < 60 ? 10 : 120;
+    unsigned char* m = nullptr;
+    const D3D12_RANGE all = { 0, CK_PITCH * CK_ROWS * CK_PARTS }, none = { 0, 0 };
+    if (FAILED(c.buf->Map(0, &all, reinterpret_cast<void**>(&m))) || !m) { c.off = true; return; }
+    double sum[CK_PARTS + 1] = {};                        // the frame, with the look, the window, and what the look should be
+    for (unsigned i = 0; i < CK_ROWS * CK_WIDE; i++) {
+        for (int k = 0; k < CK_PARTS; k++) {
+            const unsigned char* q = m + (size_t)k * CK_PITCH * CK_ROWS + (size_t)i * 4;
+            sum[k] += (q[0] + q[1] + q[2]) / 765.0;
+            if (k) continue;
+            const bool bgr = c.fmt == DXGI_FORMAT_B8G8R8A8_UNORM;
+            const float in[3] = { q[bgr ? 2 : 0] / 255.0f, q[1] / 255.0f, q[bgr ? 0 : 2] / 255.0f };
+            float out[3];
+            model(c.p, in, out);
+            sum[CK_PARTS] += (out[0] + out[1] + out[2]) / 3.0;
+        }
+    }
+    c.buf->Unmap(0, &none);
+    for (double& v : sum) v /= CK_ROWS * CK_WIDE;
+    const double want = sum[CK_PARTS];
+    if (c.raw && sum[2] >= 0.03 && sum[0] < 0.004) {      // the window has a picture, the copy of it none: no look without a source
+        if (++c.nocopy < 2) {
+            if (c.probe == 2) c.probe = 1;
+            c.wait = 2;
+            return;
+        }
+        fprintf(stderr, "[look] the copy of the window's picture is black on this PC (the window %.3f bright, the copy %.3f)%s\n", sum[2], sum[0],
+                s.own_failed ? "" : ", and the look's own picture too");
+        fail("the look gets no picture to work on");
+        return;
+    }
+    if (c.raw) c.nocopy = 0;
+    if (c.probe == 2) {                                   // the frame that went the old way, after a row of black ones in our own picture
+        c.probe = 0;
+        c.empty = 0;
+        if (sum[0] < 0.03 && c.said < 6) {
+            c.said++;
+            fprintf(stderr, "[look] looked at: the game's picture is dark just now, in the window too (%.3f): nothing to compare yet\n", sum[2]);
+        }
+        if (sum[0] >= 0.03) {
+            s.own_failed = true;
+            fprintf(stderr, "[look] the frame doesn't get into the look's own picture on this PC (black there, %.3f bright in the window): the"
+                            " look takes a copy of the window's\n", sum[0]);
+        } else { c.wait = 120; return; }                  // the game's picture is black (a load)
+    }
+    if (sum[0] < 0.004 && !s.own_failed) {                // nothing at all in it, ten looks in a row: does the window get it?
+        if (++c.empty >= 10) c.probe = 1;
+        return;
+    }
+    c.empty = 0;
+    if (sum[0] < 0.03 || want < 0.03) return;             // a dark picture says nothing
+    char line[200];
+    snprintf(line, sizeof line, "the frame %.3f bright, with the look %.3f (it should be about %.3f), in the window %.3f", sum[0], sum[1],
+             want, c.window || c.raw ? sum[2] : -1.0);
+    // (a colour table isn't in `want`, and one may make a picture dark: only all black counts with it)
+    const double black = c.p.lut_mix > 0.0f && s.lut_n ? 0.002 : want * 0.15;
+    if (sum[1] < black) {                                 // black where there is a picture
+        c.good = 0;
+        if (++c.black < 2) { c.wait = 2; return; }
+        s.bad |= 1u << c.kind;
+        fprintf(stderr, "[look] shader %d of the colour look makes the picture black on this PC: another one is used. %s\n", c.kind + 1, line);
+        c.black = 0;
+        return;
+    }
+    c.black = 0;
+    if (c.window && sum[2] < black) {
+        c.good = 0;
+        if (++c.dark < 4) { c.wait = 2; return; }
+        fprintf(stderr, "[look] the picture with the colour look doesn't reach the window: %s\n", line);
+        fail("the picture with it stays black");
+        return;
+    }
+    c.dark = 0;
+    if (!c.raw && !c.window && !c.nowin) { c.wait = 30; return; }   // the F1 menu stands in the window: again when it is closed
+    if (++c.good < 3) return;
+    c.done |= 1u << c.kind;
+    fprintf(stderr, "[look] looked at: shader %d is right here, %s\n", c.kind + 1, line);
 }
 
 }  // namespace
@@ -409,8 +640,7 @@ bool init(ID3D12Device* dev)
     if (!dev) return false;
     s.dev = dev;
     ID3DBlob *err = nullptr, *sig = nullptr;
-    bool ok = SUCCEEDED(D3DCompile(k_vs, sizeof k_vs - 1, "gt5_look_vs", nullptr, nullptr, "main", "vs_5_0", 0, 0, &s.vs, &err)) &&
-              SUCCEEDED(D3DCompile(k_ps, sizeof k_ps - 1, "gt5_look_ps", nullptr, nullptr, "main", "ps_5_0", 0, 0, &s.ps, &err));
+    bool ok = SUCCEEDED(D3DCompile(k_vs, sizeof k_vs - 1, "gt5_look_vs", nullptr, nullptr, "main", "vs_5_0", 0, 0, &s.vs, &err));
     if (ok) {
         D3D12_DESCRIPTOR_RANGE range[2] = {};      // t0 the picture, t1 the colour table
         D3D12_ROOT_PARAMETER param[3] = {};
@@ -478,7 +708,7 @@ void shutdown()
     for (int i = 0; i < OLD_SLOTS; i++) if (s.old[i]) s.old[i]->Release();
     if (s.copy) s.copy->Release();
     if (s.lut) s.lut->Release();
-    if (s.pso) s.pso->Release();
+    for (ID3D12PipelineState* p : s.pso) if (p) p->Release();
     if (s.rs) s.rs->Release();
     if (s.heap) s.heap->Release();
     for (ID3D12Resource* r : s.own) if (r) r->Release();
@@ -487,7 +717,8 @@ void shutdown()
     if (s.own_rtvs) s.own_rtvs->Release();
     if (s.own_ps) s.own_ps->Release();
     if (s.vs) s.vs->Release();
-    if (s.ps) s.ps->Release();
+    for (ID3DBlob* b : s.ps) if (b) b->Release();
+    if (s.ck.buf) s.ck.buf->Release();
     s = Look();
 }
 
@@ -497,21 +728,40 @@ bool record(ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_CPU
     if (!s.dev || s.failed || !l || !back_buffer) return false;
     if (!s.ticked) old_tick();
     s.ticked = false;
+    ck_read();                                 // [look-check]
+    if (s.failed) return false;
     const D3D12_RESOURCE_DESC bb = back_buffer->GetDesc();
-    if (!pso_for(view_format)) { fail("its pipeline could not be made"); return false; }
+    const int kind = kind_for(p, view_format);
+    if (kind < 0) return false;
     if (!copy_for(bb, view_format)) return false;
     lut_update(l);                             // [looks2] a new colour table, before it is read
     D3D12_RESOURCE_BARRIER b[2];
     trans(&b[0], back_buffer, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_COPY_SOURCE);
     trans(&b[1], s.copy, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST);
     l->ResourceBarrier(2, b);
-    l->CopyResource(s.copy, back_buffer);
+    if (test_black() != 8) l->CopyResource(s.copy, back_buffer);   // (8, a test: neither way gives the look a picture)
+    const bool due = ck_due(kind, p, (unsigned)bb.Width, bb.Height, bb.Format);   // [look-check]
+    if (due) {
+        ck_copy(l, back_buffer, 2);
+        s.ck.raw = true;
+    }
     trans(&b[0], back_buffer, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
     trans(&b[1], s.copy, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     l->ResourceBarrier(2, b);
-    pass(l, s.pso, 2 * s.table, rtv, (unsigned)bb.Width, bb.Height);
-    look_constants(l, p, bb.Height);
+    pass(l, s.pso[kind], 2 * s.table, rtv, (unsigned)bb.Width, bb.Height);
+    look_constants(l, p, (unsigned)bb.Width, bb.Height);
     l->DrawInstanced(3, 1, 0, 0);
+    if (due) {
+        trans(&b[0], back_buffer, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        trans(&b[1], s.copy, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        l->ResourceBarrier(2, b);
+        ck_copy(l, s.copy, 0);
+        ck_copy(l, back_buffer, 1);
+        trans(&b[0], back_buffer, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        trans(&b[1], s.copy, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        l->ResourceBarrier(2, b);
+        s.ck.state = 1;
+    }
     return true;
 }
 
@@ -540,7 +790,7 @@ static bool own_ready(DXGI_FORMAT fmt)
     }
     if (ok) s.own_pso = make_pso(s.own_ps, fmt);
     s.own_fmt = fmt;
-    return s.own_pso && pso_for(fmt);
+    return s.own_pso != nullptr;
 }
 
 bool own_picture(unsigned w, unsigned h, DXGI_FORMAT fmt, ID3D12Resource** pic, D3D12_CPU_DESCRIPTOR_HANDLE* rtv)
@@ -548,6 +798,7 @@ bool own_picture(unsigned w, unsigned h, DXGI_FORMAT fmt, ID3D12Resource** pic, 
     if (!s.dev || s.failed || s.own_failed || !w || !h) return false;
     old_tick();
     s.ticked = true;
+    if (s.ck.probe == 1 && !s.ck.state) { s.ck.probe = 2; return false; }   // [look-check] this frame goes the old way
     if (!s.own[0] || s.own_w != w || s.own_h != h) {
         if (!own_ready(fmt)) {
             s.own_failed = true;
@@ -599,18 +850,41 @@ bool own_picture(unsigned w, unsigned h, DXGI_FORMAT fmt, ID3D12Resource** pic, 
 
 bool own_look(ID3D12GraphicsCommandList* l, const Params& p, ID3D12Resource** pic, D3D12_CPU_DESCRIPTOR_HANDLE* rtv)
 {
-    if (!s.own[0] || !s.pso || !l || *pic != s.own[0]) return false;
+    if (!s.own[0] || !l || *pic != s.own[0]) return false;
+    ck_read();                                 // [look-check]
+    const int kind = s.failed ? -1 : kind_for(p, s.own_fmt);
+    if (kind < 0) return false;
     lut_update(l);
     D3D12_RESOURCE_BARRIER b[2];
+    if (test_black() >= 8) {                   // [look-check] a test: nothing arrives in it
+        const float none[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+        trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        l->ResourceBarrier(1, b);
+        l->ClearRenderTargetView(own_rtv(0), none, 0, nullptr);
+        trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+        l->ResourceBarrier(1, b);
+    }
     trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     trans(&b[1], s.own[1], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
     l->ResourceBarrier(2, b);
     const D3D12_CPU_DESCRIPTOR_HANDLE to = own_rtv(1);
-    pass(l, s.pso, 4 + 2 * s.own_k, to, s.own_w, s.own_h);
-    look_constants(l, p, s.own_h);
+    pass(l, s.pso[kind], 4 + 2 * s.own_k, to, s.own_w, s.own_h);
+    look_constants(l, p, s.own_w, s.own_h);
     l->DrawInstanced(3, 1, 0, 0);
-    trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_PRESENT);
-    l->ResourceBarrier(1, b);
+    if (ck_due(kind, p, s.own_w, s.own_h, s.own_fmt)) {                     // [look-check]
+        trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        trans(&b[1], s.own[1], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        l->ResourceBarrier(2, b);
+        ck_copy(l, s.own[0], 0);
+        ck_copy(l, s.own[1], 1);
+        trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_PRESENT);
+        trans(&b[1], s.own[1], D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        l->ResourceBarrier(2, b);
+        s.ck.state = 1;
+    } else {
+        trans(&b[0], s.own[0], D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_PRESENT);
+        l->ResourceBarrier(1, b);
+    }
     *pic = s.own[1];
     *rtv = to;
     return true;
@@ -626,10 +900,33 @@ bool own_show(ID3D12GraphicsCommandList* l, ID3D12Resource* pic, D3D12_RESOURCE_
     l->ResourceBarrier(2, b);
     pass(l, s.own_pso, 4 + 2 * s.own_k + (pic == s.own[1] ? 1 : 0), rtv, s.own_w, s.own_h);
     l->DrawInstanced(3, 1, 0, 0);
-    trans(&b[0], back_buffer, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+    D3D12_RESOURCE_STATES is = D3D12_RESOURCE_STATE_RENDER_TARGET;
+    if (s.ck.state == 1 && !gt5_menu_is_open()) {   // [look-check] and what the window got (the F1 menu would stand in it)
+        const D3D12_RESOURCE_DESC bb = back_buffer->GetDesc();
+        if (bb.Format == s.own_fmt && bb.Width == s.own_w && bb.Height == s.own_h) {
+            D3D12_RESOURCE_BARRIER r;
+            trans(&r, back_buffer, is, D3D12_RESOURCE_STATE_COPY_SOURCE);
+            l->ResourceBarrier(1, &r);
+            is = D3D12_RESOURCE_STATE_COPY_SOURCE;
+            ck_copy(l, back_buffer, 2);
+            s.ck.window = true;
+        } else s.ck.nowin = true;
+    }
+    trans(&b[0], back_buffer, is, D3D12_RESOURCE_STATE_PRESENT);
     trans(&b[1], pic, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_PRESENT);
     l->ResourceBarrier(2, b);
     return true;
 }
+
+// [look-check]
+void own_sent(ID3D12Fence* fence, UINT64 value)
+{
+    if (s.ck.state != 1) return;
+    s.ck.fence = fence;
+    s.ck.value = value;
+    s.ck.state = fence ? 2 : 0;
+}
+
+bool usable() { return s.dev && !s.failed; }
 
 }  // namespace gt5look
