@@ -171,6 +171,11 @@ int main(int argc, char** argv)
         press(1 << 15); wait_ms(100); shoot("quit"); press(1 << 13);
         gt5_setting_set("LD_AA", "dlss_q"); gt5_setting_set("LD_FRAMEGEN", "1"); gt5_setting_set("PS3_CAR_DETAIL", "150"); wait_ms(100);
         shoot("graphics_changed");
+        gt5_menu_stats full;                                   // frame generation on, and a screen the drawn frames fill
+        gt5_menu_stats_clear(&full);
+        full.fg_full = 1; full.display_hz = 60; gt5_menu_set_stats(&full); wait_ms(40);
+        shoot("graphics_full");
+        full.fg_full = 0; gt5_menu_set_stats(&full);
         gt5_setting_set("LD_AA", ""); gt5_setting_set("LD_FRAMEGEN", ""); gt5_setting_set("PS3_CAR_DETAIL", "");
         // the counter, over the game and over the menu
         s_card_busy = 63;

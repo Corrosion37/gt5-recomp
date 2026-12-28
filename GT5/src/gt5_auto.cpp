@@ -342,7 +342,7 @@ int gt5_auto_beat(void)
         fprintf(stderr, "[auto] the loading of tracks wasn't found in this executable: everything stays as it starts\n");
     }
     const float shown = rsx_full_size_share();
-    if (shown > 0.0f && fabsf(shown - s_shown) > 0.001f) { s_shown = shown; s_unsaved = true; }
+    if (shown > 0.0f && fabsf(shown - s_shown) > 0.0001f) { s_shown = shown; s_unsaved = true; }
     const unsigned loads = s_loads.load(std::memory_order_relaxed);
     if (loads != seen) { seen = loads; waits = 300; }
     const long long view = gt5_race_view_age_ms();

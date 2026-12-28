@@ -86,6 +86,8 @@ Yes, in two ways, both under **Settings** > **Graphics**:
   can. The race always runs at its normal speed.
 - **Frame generation** makes a picture between each two, so 60 drawn become 120 shown. 3x and 4x work with the built-in
   generator, and with NVIDIA's on an RTX 50 series card. AMD's files, an RTX 40 with NVIDIA's and Vulkan make 2x.
+  It needs a screen that shows more than the game draws: at 60 Hz and 60 drawn there is nothing to add. With DirectX 12 the
+  row in the F1 menu says so then (*no room at 60 Hz*).
 
 <a id="get-the-game"></a>
 **Q: Where do I get the game?**
@@ -404,18 +406,18 @@ drive and sends it over UDP in a format those programs already know:
 
 | Choice | What is sent | Set the other program to |
 |---|---|---|
-| DiRT Rally | 264 bytes, the "extradata 3" packet, to port 20777 | DiRT Rally 2.0 (in SimHub: that game, UDP port 20777) |
+| DiRT Rally | 264 bytes, the "extradata 3" packet, to port 20777 | DiRT Rally 2.0, UDP port 20777 (works with the HF8 haptic pad; for SimHub take the last row) |
 | OutGauge | 92 bytes, Live for Speed's OutGauge packet, to port 4444 | Live for Speed / OutGauge |
-| Gran Turismo 7 | GT7's own packet (296, 316 or 344 bytes, encrypted as GT7's is), to each program that asks | Gran Turismo 7, with this PC's address as the PlayStation's |
+| Gran Turismo 7 | GT7's own packet (296, 316 or 344 bytes, encrypted as GT7's is), to each program that asks | Gran Turismo 7, with this PC's address as the PlayStation's: `127.0.0.1` (works with SimHub) |
 
 It carries revs, speed, gear, the pedals, steering, sideways and forward acceleration, the shift light and
-its revs, fuel, and in a race the lap, lap times and position. In the DiRT Rally format it also carries the
+its revs, fuel, and in a race the lap, lap times and position. In the DiRT Rally and Gran Turismo 7 formats it also carries the
 four wheels' speeds (for wheel-slip effects on a haptic pad or shaker) once the port has checked them against
 the car's speed: found on Europe 1.00, and the log's `[telemetry] the wheels' speeds are read` line says
-whether your version has them. The suspension in that format is an estimate: the game keeps no plain number
+whether your version has them. The suspension in those formats is an estimate: the game keeps no plain number
 for it, so the port takes how the car's body moves up and down over bumps and kerbs (hills left out) and sends
 it for all four wheels alike. The game keeps no plain numbers for the car's place on the track or the road
-surface, so those stay zero: motion rigs have only the accelerations and that estimate. Nothing is sent outside a
+surface, so those stay zero: motion rigs have only the accelerations and that estimate. Nothing about a car is sent outside a
 race, in a replay or in B-Spec, and with the setting off nothing is read and no socket is opened.
 
 It goes to this PC unless `GT5_TELEMETRY_ADDR` in `settings.bat` names another address on your network (a second PC, a phone or
@@ -429,12 +431,13 @@ are answered; `0.0.0.0` answers programs anywhere on your network (Windows may t
 may use the network): addresses of your own networks such as `192.168.x` or `10.x`, and Tailscale's `100.x`.
 A program at any other address (a VPN like Hamachi's `25.x`) needs `GT5_TELEMETRY_ANY=1` as well; without it
 the log says once that one was not answered. The packet carries what GT5 has: revs, speed, gear, the pedals, boost, oil pressure,
-fuel, the shift light and its revs, the handbrake, the lap and lap count, best and last lap times, and the
-car's speed in each direction. GT7's other fields (the car's place and rotation, tyre temperatures, the
-suspension, the gear ratios, the car's GT7 number) are zero, and fuel shows a full tank when the race uses no
-fuel, as GT7 sends it. The layout and its encryption follow what the GT7 community published (MacManley's
-gt7-udp and the GTPlanet thread "Overview of GT7 Telemetry Software"); the port's code is its own. Checked
-here with a test that decodes the packets as those programs do; not tried with a real GT7 program yet.
+fuel, the shift light and its revs, the handbrake, the lap and lap count, best and last lap times, the
+car's speed in each direction, how fast each wheel turns, and one estimate of the springs' travel for all
+four wheels. GT7's other fields (the car's place and rotation, tyre temperatures, the gear ratios, the car's
+GT7 number) are zero, and fuel shows a full tank when the race uses no fuel, as GT7 sends it. In menus, the
+pause and replays the packets go on with a standing car. The layout and its encryption follow what the GT7
+community published (MacManley's gt7-udp and the GTPlanet thread "Overview of GT7 Telemetry Software"); the
+port's code is its own.
 
 | `settings.bat` | Effect |
 |---|---|
@@ -443,8 +446,8 @@ here with a test that decodes the packets as those programs do; not tried with a
 | `set "GT5_TELEMETRY_ANY=1"` | With `gt7`: answer programs at any address, not only those of your own networks (private, link-local, this PC, `100.64.x`-`100.127.x`) |
 
 `logs\play.err` has `[telemetry]` lines: whether the car's data was found in your game version, where it
-goes, and the first packet. Lap times and position are not there on the Asian 2.01 game. Not tried with
-SimHub or a real device here yet: say in the
+goes, and the first packet. Lap times and position are not there on the Asian 2.01 game. There is no such
+device here to try it with, so if an effect feels wrong, say in the
 [discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions) what yours shows.
 
 <a id="race-displays"></a>
@@ -532,7 +535,7 @@ Yes: **Settings** > **All settings** > **Picture**, or the same place in the F1 
 **Saturation**, **Warmth** and **Sharpness**.
 
 It is one pass over the finished picture, so the game's HUD and menus change with it; the F1 menu does
-not. With DirectX 12 it doesn't work together with frame generation, so the rows aren't there then.
+not.
 Screenshots the game saves itself (Photo Mode) keep the game's own colours. In `settings.bat` the
 keys are `GT5_LOOK` (`vivid`, `warm`, `cool`, `soft`, `mono`, `film`, `dramatic`, `faded`, `vintage`, `bleach`),
 `GT5_LOOK_COLOUR`, `GT5_LOOK_CONTRAST`, `GT5_LOOK_BRIGHT`, `GT5_LOOK_WARM` and `GT5_LOOK_SHARPEN`.
@@ -564,8 +567,8 @@ the port gives it a folder of your files instead.
 Files play in name order (`2 - song` before `10 - song`), or mixed with **Shuffle music** (All settings > Sound), and begin
 again after the last one. MP3, M4A and AAC, FLAC, OGG, Opus, WAV, WMA and most other kinds FFmpeg reads
 work; a file that can't be read is skipped and named in the log. Surround files are mixed down to
-stereo. **F5** goes to the next song, Shift+F5 to the one before; **Keyboard keys** (Settings > Controls) has other keys, and
-a wheel can have a button for each. Both keys are for music from a folder: the game's own songs can't be skipped.
+stereo. **F5** goes to the next song (with the game's own music too), Shift+F5 to the one before; **Keyboard keys** (Settings > Controls) has other keys, and
+a wheel can have a button for each. Shift+F5 is only for music from a folder; in the Asian 2.01 release F5 is too.
 
 **Folders** gives races, menus, slideshows, the time before and after a race, the finish, the dealerships, GT Auto, the
 tuning shop and the prize car screen a folder of their own. The shops can also keep the music of the menus. A folder plays only

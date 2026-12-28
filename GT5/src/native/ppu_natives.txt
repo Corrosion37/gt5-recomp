@@ -604,3 +604,11 @@
 007EE5AC wrap:menu_nav_cut elf:104:f2396ee6ae3e1e84f945b21d85d6dc849bb73733
 0068E10C wrap:menu_nav_cut elf:84:ab3b88df8953ae15c760e0ebb4548fe53b9a8d0b
 0068FCE0 wrap:menu_nav_cut elf:84:63b06182d9987e385838b2a974f1de179a4aa14f
+
+# "A path once round the road", for the grid (src/gt5_courseroom.cpp): r5 the road. For tracks whose start line lies behind the road's
+# first piece, as GT5 Course Maker's do. The first 100 words. Europe 1.00; Asia 1.00; Asia 2.01; Europe and North America 2.11; 2.17:
+0034F054 wrap:course_strip1 elf:100:cc6fc0ff30c4a6a735c08f80fbd639aa8fc1a3f0
+0034F058 wrap:course_strip1 elf:100:e26dedeb0445b9f2dd9ecfbd87bdf5d288ccf2b0
+003B9508 wrap:course_strip2 elf:100:88563b7a19d2b86da67db095ddb5d23313340532
+002E9F00 wrap:course_strip elf:100:0aeec0ceb7ee1db653cb1a3430000d98278dcb20
+002EA604 wrap:course_strip elf:100:e23a5ebb28298136659480fadd0eec14c655d89d

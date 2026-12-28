@@ -46,7 +46,7 @@ namespace {
     { "Camera path: finished", "镜头路径：播放完毕" },
     { "Camera path: add two points with K", "镜头路径：请用 K 添加两个点" },
     { "Camera path: loaded", "镜头路径：已载入" },
-    { "Camera path: can't write the file", "镜头路径：无法写入文件" },
+    { "Couldn't save the camera path", "无法保存镜头路径" },
 };
 
 struct CamPath {
@@ -242,7 +242,7 @@ bool campath_key(unsigned vk, bool repeat, bool shift)
     }
     if (!ok) {
         fprintf(stderr, "[campath] %s can't be written\n", narrow(c.file).c_str());
-        say("Camera path: can't write the file", "镜头路径：无法写入文件", nullptr);
+        say("Couldn't save the camera path", "无法保存镜头路径", nullptr);
     }
     return true;
 }

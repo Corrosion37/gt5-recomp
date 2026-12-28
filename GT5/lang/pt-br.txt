@@ -90,18 +90,18 @@ Pedals	Pedais
 Press the pedal...	Pise no pedal...
 No	Não
 An error has occurred.	Ocorreu um erro.
-Not enough free space on the drive. %u MB more are needed.	Não há espaço livre suficiente no disco. Faltam %u MB.
+Not enough free space on the drive. You need %u MB more.	Não há espaço livre suficiente no disco. Faltam %u MB.
 Not enough free space on the drive.	Não há espaço livre suficiente no disco.
 The game's data on the drive is damaged.	Os dados do jogo no disco estão danificados.
 The game could not be saved.	Não foi possível salvar o jogo.
 Settings	Configurações
 Trophy earned	Troféu conquistado
 Screenshot saved	Captura salva
-Screenshots: not with this graphics driver	Capturas: não com este driver de vídeo
+Screenshots don't work with this graphics driver	As capturas não funcionam com este driver de vídeo
 Recording	Gravando
 Video saved	Vídeo salvo
-Video: not with this graphics driver	Vídeo: não com este driver de vídeo
-Video: Windows only	Vídeo: só no Windows
+Video recording doesn't work with this graphics driver	A gravação de vídeo não funciona com este driver de vídeo
+Video recording only works on Windows	A gravação de vídeo só funciona no Windows
 Wheel not found	Volante não encontrado
 Wheel not responding	O volante não responde
 Force feedback is off: it pushed the wrong way	Force feedback desligado: empurrava ao contrário
@@ -113,8 +113,8 @@ PSP found: choose Yes when Windows asks	PSP encontrado: escolha Sim quando o Win
 PSP found, but its driver isn't set up	PSP encontrado, mas o driver dele não está instalado
 PSP found, but this user can't open it	PSP encontrado, mas este usuário não pode abri-lo
 PSP in USB mode: start the transfer in its game	PSP em modo USB: inicie a transferência no jogo dele
-Autopilot: not in LAN play	Piloto automático: não no jogo em LAN
-Free camera: only in races and replays	Câmera livre: só em corridas e replays
+No autopilot in LAN play	Sem piloto automático em partidas LAN
+The free camera only works in races and replays	A câmera livre só funciona em corridas e replays
 R1 (right paddle)	R1 (borboleta direita)
 L1 (left paddle)	L1 (borboleta esquerda)
 1st gear	1ª marcha
@@ -175,7 +175,7 @@ Camera path: stopped	Trajeto da câmera: parado
 Camera path: finished	Trajeto da câmera: terminado
 Camera path: add two points with K	Trajeto da câmera: adicione dois pontos com K
 Camera path: loaded	Trajeto da câmera: carregado
-Camera path: can't write the file	Trajeto da câmera: não dá para gravar o arquivo
+Couldn't save the camera path	Não foi possível salvar o trajeto da câmera
 Best	Melhor
 Spun	Rodou
 Overtaken, now P%d	Ultrapassado, agora P%d
@@ -194,4 +194,10 @@ Recording saved	Gravação salva
 Recording failed	Falha na gravação
 This save needs a game update.	Este save precisa de uma atualização do jogo.
 Photo not saved	Foto não salva
-Next song: only with music from a folder	Próxima música: só com música de uma pasta
+no room at %d Hz	sem espaço a %d Hz
+No song to skip	Nenhuma música para pular
+Previous song only works with music from a folder	Música anterior só funciona com música de uma pasta
+Radar on	Radar ligado
+Radar off	Radar desligado
+Spotter on	Observador ligado
+Spotter off	Observador desligado

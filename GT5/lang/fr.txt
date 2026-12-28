@@ -90,18 +90,18 @@ Pedals	Pédales
 Press the pedal...	Enfoncez la pédale...
 No	Non
 An error has occurred.	Une erreur s'est produite.
-Not enough free space on the drive. %u MB more are needed.	Pas assez d'espace libre sur le disque. Il manque %u Mo.
+Not enough free space on the drive. You need %u MB more.	Pas assez d'espace libre sur le disque. Il manque %u Mo.
 Not enough free space on the drive.	Pas assez d'espace libre sur le disque.
 The game's data on the drive is damaged.	Les données du jeu sur le disque sont endommagées.
 The game could not be saved.	La partie n'a pas pu être sauvegardée.
 Settings	Paramètres
 Trophy earned	Trophée obtenu
 Screenshot saved	Capture enregistrée
-Screenshots: not with this graphics driver	Captures : pas avec ce pilote graphique
+Screenshots don't work with this graphics driver	Les captures ne fonctionnent pas avec ce pilote graphique
 Recording	Enregistrement
 Video saved	Vidéo enregistrée
-Video: not with this graphics driver	Vidéo : pas avec ce pilote graphique
-Video: Windows only	Vidéo : Windows seulement
+Video recording doesn't work with this graphics driver	L'enregistrement vidéo ne fonctionne pas avec ce pilote graphique
+Video recording only works on Windows	L'enregistrement vidéo ne fonctionne que sous Windows
 Wheel not found	Volant introuvable
 Wheel not responding	Le volant ne répond pas
 Force feedback is off: it pushed the wrong way	Retour de force coupé : il poussait à l’envers
@@ -113,8 +113,8 @@ PSP found: choose Yes when Windows asks	PSP trouvée : choisissez Oui quand Wind
 PSP found, but its driver isn't set up	PSP trouvée, mais son pilote n'est pas installé
 PSP found, but this user can't open it	PSP trouvée, mais cet utilisateur ne peut pas l'ouvrir
 PSP in USB mode: start the transfer in its game	PSP en mode USB : lancez le transfert dans son jeu
-Autopilot: not in LAN play	Pilote automatique : pas en jeu LAN
-Free camera: only in races and replays	Caméra libre : seulement en course et en replay
+No autopilot in LAN play	Pas de pilote automatique en LAN
+The free camera only works in races and replays	La caméra libre ne fonctionne qu'en course et en replay
 R1 (right paddle)	R1 (palette droite)
 L1 (left paddle)	L1 (palette gauche)
 1st gear	1re vitesse
@@ -175,7 +175,7 @@ Camera path: stopped	Trajet de caméra : arrêté
 Camera path: finished	Trajet de caméra : terminé
 Camera path: add two points with K	Trajet de caméra : ajoutez deux points avec K
 Camera path: loaded	Trajet de caméra : chargé
-Camera path: can't write the file	Trajet de caméra : impossible d'écrire le fichier
+Couldn't save the camera path	Impossible d'enregistrer le trajet de caméra
 Best	Meilleur
 Spun	Tête-à-queue
 Overtaken, now P%d	Dépassée, maintenant P%d
@@ -194,4 +194,10 @@ Recording saved	Enregistrement sauvegardé
 Recording failed	Échec de l'enregistrement
 This save needs a game update.	Cette partie demande une mise à jour du jeu.
 Photo not saved	Photo non enregistrée
-Next song: only with music from a folder	Morceau suivant : uniquement avec la musique d'un dossier
+no room at %d Hz	pas de place à %d Hz
+No song to skip	Aucun morceau à passer
+Previous song only works with music from a folder	Le morceau précédent ne marche qu'avec la musique d'un dossier
+Radar on	Radar activé
+Radar off	Radar désactivé
+Spotter on	Spotter activé
+Spotter off	Spotter désactivé

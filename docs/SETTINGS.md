@@ -55,7 +55,7 @@ A setting that isn't in the file is chosen for this PC.
 | | `settings.bat` | |
 |---|---|---|
 | Anti-aliasing | `LD_AA` | empty SMAA, `off` Off |
-| Anisotropic filtering | `LD_ANISO` | `1` Off, `2`, `4`, `8`, empty 16x |
+| Anisotropic filtering | `LD_ANISO` | `1` Off, `2`, `4`, `8`, `16` |
 | Textures | `LD_TEX_DETAIL` | `quarter` Low, `half` Medium, empty High |
 | HDR | `LD_HDR` | `1` On, empty Off |
 | HDR brightness | `LD_HDR_PAPER` | `80` to `500` nits |
@@ -92,6 +92,7 @@ A setting that isn't in the file is chosen for this PC.
 | | `settings.bat` | |
 |---|---|---|
 | Track detail | `PS3_WORLD_DETAIL` | `10`, `20`, `35`, `50`, `70`, empty 100 %, `140`, `200` |
+| Less detail in cities | `GT5_HEAVY_TRACKS` | empty Off, `1` Low, `2` Medium, `3` High |
 | View distance | `PS3_DRAW_DIST` | `25`, `50`, `75`, empty 100 % |
 | Spectators | `PS3_NO_CROWD` | empty On, `1` Off |
 
@@ -170,7 +171,7 @@ A setting that isn't in the file is chosen for this PC.
 | Direct stick steering | `PS3_PAD_STEER` | `1` On, empty Off |
 | Stick steering lock | `PS3_PAD_STEER_LOCK` | `10` to `100` % |
 | Direct keyboard steering | `PS3_KEYS_STEER` | `1` On, empty Off |
-| Keyboard steering speed | `PS3_KEYS_STEER_MS` | `500` Slow, empty Normal, `120` Fast |
+| Keyboard sensitivity | `PS3_KEYS_STEER_SENS` | `50` 50 %, empty 75 %, `100` 100 % |
 | Trigger resistance | `PAD_DS_TRIGGERS` | empty Off, `light` Light, `strong` Strong |
 | DualSense haptics | `PAD_DS_HAPTICS` | `1` On, empty Off |
 | Tilt for full lock | `PS3_TILT_STEER_ANGLE` | `10` to `120`° |
@@ -189,7 +190,7 @@ A setting that isn't in the file is chosen for this PC.
 | Country | `PS3_NP_COUNTRY` | empty Automatic, `ae` AE, `ar` AR, `at` AT, `au` AU, `be` BE, `bg` BG, `bh` BH, `br` BR, `ca` CA, `ch` CH, `cl` CL, `co` CO, `cy` CY, `cz` CZ, `de` DE, `dk` DK, `es` ES, `fi` FI, `fr` FR, `gb` GB, `gr` GR, `hk` HK, `hr` HR, `hu` HU, `id` ID, `ie` IE, `il` IL, `in` IN, `is` IS, `it` IT, `jp` JP, `kr` KR, `kw` KW, `lb` LB, `lu` LU, `mc` MC, `mt` MT, `mx` MX, `my` MY, `nl` NL, `no` NO, `nz` NZ, `om` OM, `pe` PE, `ph` PH, `pl` PL, `pt` PT, `qa` QA, `ro` RO, `ru` RU, `sa` SA, `se` SE, `sg` SG, `si` SI, `sk` SK, `th` TH, `tr` TR, `tw` TW, `us` US, `vn` VN, `za` ZA |
 | Telemetry | `GT5_TELEMETRY` | empty Off, `dirt` DiRT Rally, `outgauge` OutGauge, `gt7` Gran Turismo 7 |
 | Check for updates | `GT5_LAUNCHER_AUTOCHECK` | `1` On, empty Off |
-| Play page picture | `GT5_LAUNCHER_PICTURE` | empty Automatic, `own` Own picture..., `none` None |
+| Play page picture | `GT5_LAUNCHER_PICTURE` | empty Automatic, `own` Custom picture..., `none` None |
 
 ## In no menu
 
@@ -209,7 +210,6 @@ A setting that isn't in the file is chosen for this PC.
 | `GT5_GRIP_COMFORT` | `50` to `200` % | Grip of the comfort tyres in percent, 50 to 200. Tyre grip in the menus sets all three. |
 | `GT5_GRIP_RACING` | `50` to `200` % | The same for the racing tyres. |
 | `GT5_GRIP_SPORTS` | `50` to `200` % | The same for the sports tyres. |
-| `GT5_HEAVY_TRACKS` | `1`, `2`, `3` | Less detail on the city tracks. |
 | `GT5_HUD_HIDDEN` | `1` | HUD off until the game ends (F7). |
 | `GT5_HUD_KEY` | text | Key that hides the HUD. Not set: F7. |
 | `GT5_HUD_LAYOUT` | text | Places of the HUD parts, as Move HUD parts writes them. |
@@ -265,9 +265,13 @@ A setting that isn't in the file is chosen for this PC.
 | `GT5_PHOTO_DIR` | text | Folder for photos. Not set: GT5\photos. |
 | `GT5_PHOTO_SAMPLES` | `16`, `32`, `128`, `256` | Pictures a photo with an aperture is made of. Not set: 64. |
 | `GT5_PREPARE_SHADERS` | `0` | Shaders are made before the first start. |
+| `GT5_RADAR_KEY` | text | Key that switches the radar off and on. Not set: none. |
+| `GT5_RADAR_WAS` | text | Written by the radar's key: how the radar comes back on. |
 | `GT5_REC_KEY` | text | Key of the video recorder. Not set: none. |
 | `GT5_SHOT_KEY` | text | Key of the screenshot. Not set: F8. |
 | `GT5_SOUND_ORIGINAL` | text | Cars that keep their own engine sound with a sound mod. |
+| `GT5_SPOTTER_KEY` | text | Key that switches the spotter off and on. Not set: none. |
+| `GT5_SPOTTER_WAS` | text | Written by the spotter's key: how the spotter comes back on. |
 | `GT5_TELEMETRY_ADDR` | text | Address and port the telemetry goes to. Not set: this PC. |
 | `GT5_UNIT_POWER` | `hp`, `ps`, `cv`, `ch`, `kw` | hp, ps, cv, ch or kw. |
 | `GT5_UNIT_SPEED` | `kmh`, `mph` | kmh or mph. Units in the menus sets all three. |

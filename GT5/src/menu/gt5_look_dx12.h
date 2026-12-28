@@ -27,6 +27,7 @@ struct Params {
 #if defined(_WIN32) && !defined(GT5_MENU_SDL)
 bool init(ID3D12Device* dev);    // false: no look in this run
 void shutdown();                 // the caller has let the GPU finish
+void presenter_thread();         // [fglook] the calling thread is frame generation's presenter: init(), record() and own_sent() are its own
 
 // The picture in back_buffer (in the PRESENT state) is replaced by the same picture with the look, drawn
 // through rtv (a view of it in view_format). True: done, back_buffer is left in the RENDER_TARGET state and
@@ -50,6 +51,7 @@ bool own_show(ID3D12GraphicsCommandList* l, ID3D12Resource* pic, D3D12_RESOURCE_
 // way, and fence will reach value after it (null: the list was not sent).
 // usable: false when no look can be drawn in this run (any more).
 void own_sent(ID3D12Fence* fence, UINT64 value);
+void own_file();                 // after own_look(): its picture goes into a file, no window gets it
 bool usable();
 #endif
 

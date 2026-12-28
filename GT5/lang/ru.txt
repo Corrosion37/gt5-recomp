@@ -31,7 +31,7 @@ Saved %d min ago	Сохранено %d мин назад
 Quit	Выйти
 Quit game?	Выйти из игры?
 An error has occurred.	Произошла ошибка.
-Not enough free space on the drive. %u MB more are needed.	Недостаточно места на диске. Нужно ещё %u МБ.
+Not enough free space on the drive. You need %u MB more.	Недостаточно места на диске. Нужно ещё %u МБ.
 Not enough free space on the drive.	Недостаточно места на диске.
 The game's data on the drive is damaged.	Данные игры на диске повреждены.
 The game could not be saved.	Не удалось сохранить игру.
@@ -44,15 +44,15 @@ HUD hidden	HUD скрыт
 Autopilot on	Автопилот включён
 Screenshot saved	Скриншот сохранён
 Screenshot failed	Не удалось сделать скриншот
-Screenshots: not with this graphics driver	Скриншоты: недоступны с этим драйвером видеокарты
+Screenshots don't work with this graphics driver	Скриншоты не работают с этим драйвером видеокарты
 Recording	Идёт запись
 Recording saved	Запись сохранена
 Video saved	Видео сохранено
 Recording failed	Не удалось записать
 The last video is still being saved	Прошлое видео ещё сохраняется
 Disk almost full: recording paused	Диск почти заполнен: запись на паузе
-Video: not with this graphics driver	Видео: недоступно с этим драйвером видеокарты
-Video: Windows only	Видео: только в Windows
+Video recording doesn't work with this graphics driver	Запись видео не работает с этим драйвером видеокарты
+Video recording only works on Windows	Запись видео работает только в Windows
 Wheel not found	Руль не найден
 Wheel not responding	Руль не отвечает
 Force feedback is off: it pushed the wrong way	Обратная связь отключена: усилие шло не в ту сторону
@@ -65,9 +65,9 @@ PSP found, but its driver isn't set up	PSP найдена, но её драйв�
 PSP found, but this user can't open it	PSP найдена, но этот пользователь не может её открыть
 PSP in USB mode: start the transfer in its game	PSP в режиме USB: начните передачу в её игре
 This save needs a game update.	Этому сохранению нужно обновление игры.
-Autopilot: not in LAN play	Автопилот: недоступен в игре по LAN
+No autopilot in LAN play	Автопилот не работает в игре по LAN
 Autopilot off	Автопилот выключен
-Free camera: only in races and replays	Свободная камера: только в заездах и повторах
+The free camera only works in races and replays	Свободная камера работает только в заездах и повторах
 Accelerate, OK	Газ, ОК
 Brake	Тормоз
 Shift up	Передача выше
@@ -191,7 +191,13 @@ Camera path: stopped	Путь камеры: остановлен
 Camera path: finished	Путь камеры: завершён
 Camera path: add two points with K	Путь камеры: нужны две точки, клавиша K
 Camera path: loaded	Путь камеры: загружен
-Camera path: can't write the file	Путь камеры: не удалось записать файл
+Couldn't save the camera path	Не удалось сохранить путь камеры
 Best	Рекорд
 Spun	Разворот
-Next song: only with music from a folder	Следующая песня: только для музыки из папки
+no room at %d Hz	нет места при %d Гц
+No song to skip	Нет песни, которую можно пропустить
+Previous song only works with music from a folder	Предыдущая песня работает только с музыкой из папки
+Radar on	Радар включён
+Radar off	Радар выключен
+Spotter on	Споттер включён
+Spotter off	Споттер выключен

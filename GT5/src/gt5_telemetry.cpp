@@ -393,7 +393,7 @@ std::atomic<uint32_t> s_org{0};     // the Organizer seen last
 bool s_wrapped;
 std::atomic<bool> s_trig_want{false};   // [dstrig] PAD_DS_TRIGGERS is on: the wheels' slip is read and handed to cellPad.c
 std::atomic<bool> s_hap_want{false};    // [dshaptics] PAD_DS_HAPTICS is on: every update of the car goes to cellPad.c
-std::atomic<bool> s_wheels_want{false}; // [wheels] the DiRT output is on: the wheels' speeds go in its packet
+std::atomic<bool> s_wheels_want{false}; // [wheels] the DiRT or the GT7 output is on: the wheels' speeds go in the packet
 const float kSlipPulse = 0.11f;         // [dstrig] from here on a trigger pulses (read_wheels)
 std::atomic<bool> s_wheel_asked{false}; // [guard] the wheel's side wants to know whether the car stands, or no longer
 std::atomic<bool> s_want{false};    // something asks for the data (an output or one of the menu's displays)
@@ -1576,10 +1576,19 @@ int build_outgauge(const Gt5CarState& st, double session_s, unsigned char* out)
 }
 
 // [gt7] The car in Gran Turismo 7's terms (gt5_gt7.h): what GT5 doesn't have stays zero there.
-gt7::Car gt7_car(const Gt5CarState& st)
+gt7::Car gt7_car(const Gt5CarState& st, BodyBounce& bounce)
 {
     gt7::Car c;
     memset(&c, 0, sizeof c);
+    c.on_track = true;
+    float travel_mm, speed_mms;
+    body_bounce(bounce, st, &travel_mm, &speed_mms);
+    c.spring_m = travel_mm / 1000.0f;
+    // Until the wheels' own speeds are known (read_wheels needs a straight first), each rolls as fast as the car: no slip.
+    for (int i = 0; i < 4; i++) {
+        const float v = (st.valid & GT5T_WHEELS) ? fabsf(st.wheel_ms[i]) : fabsf(st.speed_ms);
+        c.wheel_ms[i] = st.gear == 0 ? -v : v;
+    }
     if (st.valid & GT5T_VELOCITY) { c.vel[0] = st.vel[0]; c.vel[1] = st.vel[1]; c.vel[2] = st.vel[2]; }
     c.rpm = st.rpm; c.speed_ms = st.speed_ms; c.boost = st.boost; c.oil_pressure = st.oil_pressure;
     c.fuel_pct = (st.valid & GT5T_FUEL) && st.fuel_capacity > 0.0f ? 100.0f * st.fuel / st.fuel_capacity : 100.0f;
@@ -1598,6 +1607,31 @@ gt7::Car gt7_car(const Gt5CarState& st)
 
 // [gt7] The programs that sent a heartbeat: their address, the packet they asked for, when.
 struct Gt7Client { in_addr ip; int beat; double last; bool said; };
+struct Gt7Out {
+    Gt7Client c[4];
+    int n = 0;
+    uint32_t id = 0, seed = 0x9E3779B9u;
+    // To each program whose last heartbeat is less than 30 s old, port 33740.
+    bool send(tm_socket s, const gt7::Car& car, double now)
+    {
+        unsigned char pkt[gt7::SIZE_T];
+        bool sent = false;
+        id++;
+        for (int i = 0; i < n; i++) {
+            if (now - c[i].last > 30.0) continue;
+            seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+            const int len = gt7::build(car, gt7::size_for(c[i].beat), id, seed, pkt);
+            sockaddr_in dst;
+            memset(&dst, 0, sizeof dst);
+            dst.sin_family = AF_INET;
+            dst.sin_addr = c[i].ip;
+            dst.sin_port = htons(33740);
+            sendto(s, (const char*)pkt, len, 0, (const sockaddr*)&dst, sizeof dst);
+            sent = true;
+        }
+        return sent;
+    }
+};
 
 // "address" or "address:port" (IPv4). Returns false when it can't be read.
 bool parse_addr(const char* text, int default_port, sockaddr_in* out, char* shown, size_t shown_cap)
@@ -1632,9 +1666,10 @@ void sender()
     int top_gear = 0;
     bool said_first = false, said_fail = false;
     char to_shown[112] = "";
-    Gt7Client gt7c[4];                  // [gt7]
-    int gt7n = 0;
-    uint32_t gt7_id = 0, gt7_seed = 0x9E3779B9u;
+    Gt7Out gt7o;                        // [gt7]
+    Gt7Client* const gt7c = gt7o.c;
+    int& gt7n = gt7o.n;
+    double gt7_idle = 0.0;
     for (;;) {
         const unsigned g = s_out_gen.load();
         if (g != gen) {
@@ -1742,7 +1777,17 @@ void sender()
         static BodyBounce bounce;   // [bounce] this thread's only
         Gt5CarState st;
         if (!gt5_car_state_read(&st)) {
-            if (last_seq && now_seconds() - last_sent > 5.0) { last_seq = 0; top_gear = 0; }   // the next drive starts at 0
+            const double t = now_seconds();
+            if (last_seq && t - last_sent > 5.0) { last_seq = 0; top_gear = 0; }   // the next drive starts at 0
+            // [gt7] GT7 goes on sending on its pages: with nothing more coming, a program kept shaking to the last packet, or said
+            // that it waits for the game. A car that stands, not on the track.
+            if (fmt == FMT_GT7 && t - gt7_idle >= 0.016 && t - last_sent >= 0.05) {
+                gt7_idle = t;
+                gt7::Car none;
+                memset(&none, 0, sizeof none);
+                none.fuel_pct = 100.0f; none.best_ms = none.last_ms = -1;
+                gt7o.send(s, none, t);
+            }
             continue;
         }
         if (st.seq == last_seq) continue;
@@ -1754,21 +1799,8 @@ void sender()
         if (st.gear > top_gear) top_gear = st.gear;
         unsigned char pkt[gt7::SIZE_T];
         bool sent = fmt != FMT_GT7;
-        if (fmt == FMT_GT7) {   // [gt7] to each program whose last heartbeat is less than 30 s old, port 33740
-            const gt7::Car car = gt7_car(st);
-            gt7_id++;
-            for (int i = 0; i < gt7n; i++) {
-                if (now - gt7c[i].last > 30.0) continue;
-                gt7_seed ^= gt7_seed << 13; gt7_seed ^= gt7_seed >> 17; gt7_seed ^= gt7_seed << 5;
-                const int n = gt7::build(car, gt7::size_for(gt7c[i].beat), gt7_id, gt7_seed, pkt);
-                sockaddr_in dst;
-                memset(&dst, 0, sizeof dst);
-                dst.sin_family = AF_INET;
-                dst.sin_addr = gt7c[i].ip;
-                dst.sin_port = htons(33740);
-                sendto(s, (const char*)pkt, n, 0, (const sockaddr*)&dst, sizeof dst);
-                sent = true;
-            }
+        if (fmt == FMT_GT7) {   // [gt7]
+            sent = gt7o.send(s, gt7_car(st, bounce), now);
         } else {
             const int n = fmt == FMT_DIRT ? build_dirt(st, now - session_start, top_gear, bounce, pkt)
                                           : build_outgauge(st, now - session_start, pkt);
@@ -1854,7 +1886,7 @@ void refresh()
 #endif
     s_trig_want.store(trig);
     s_hap_want.store(hap);
-    s_wheels_want.store(fmt == FMT_DIRT);   // [wheels]
+    s_wheels_want.store(fmt == FMT_DIRT || fmt == FMT_GT7);   // [wheels]
     const bool want = trig || hap || fmt != FMT_OFF || hud || ((radar || spot || drift) && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] [spotter] [drift]
                       gt5_music_wanted() != 0 || wheel_host_car_wanted() != 0 || gt5_setting_bool("PS3_KEYS_STEER", 0) != 0   // [guard] does the car stand
                       || (lapf && s_race_ok)          // [lapfile]

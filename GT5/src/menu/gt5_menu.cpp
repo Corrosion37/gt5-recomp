@@ -42,6 +42,7 @@
 #endif
 
 volatile long g_gt5_menu_captured;   // gt5_menu.h; `long` there so that plain C on any platform can read it
+extern "C" int cellPad_race_pause_state(void);   // cellPad.c: 1 = the race is paused
 volatile long g_gt5_menu_pause_on;   // gt5_menu.h: the game stands in that pause (libs/input/cellPad.c)
 volatile long g_gt5_menu_pause_want; // gt5_menu.h: the menu or the quit question is open ([win] GT5_MENU_PAUSE)
 volatile long g_gt5_menu_times;      // gt5_menu.h: [ftimes] the renderers say when they show a picture
@@ -67,7 +68,6 @@ extern "C" int  gt5_autopilot_on(void);
 extern "C" int  gt5_autopilot_set(int on);    // 1 on, 0 off, -1 not possible (LAN play)
 
 // [musicnext] Your own music (GT5/src/gt5_music.cpp): its key for the next song.
-extern "C" int  gt5_music_on(void);
 extern "C" int  gt5_music_next_song(void);         // 0: none of it plays
 extern "C" int  gt5_music_prev_song(void);
 
@@ -123,6 +123,10 @@ struct State {
     double pad_hold_until = 0;            // [wheelbind] now_s(): everything pressed before then is left out too
     volatile LONG toggle_req = 0, chord_hold = 0, release_wait = 0;
     ULONGLONG chord_t0 = 0, release_until = 0;
+    int answer_vk = 0;                        // [quickback] the key pressed last in the menu, and a controller's buttons
+    unsigned short answer_pad = 0, pad_was = 0;
+    bool answer_mouse = false;                // ... or it was the mouse
+    bool answer_all = false;                  // the free camera ended: every key and button that flew it
     bool chord_fired = false;
     int buttons_down = 0;
     int swallow_up_vk = 0;
@@ -186,6 +190,7 @@ struct State {
     int hud_vk = VK_F7;                   // GT5_HUD_KEY, 0 = none
     char hud_key[32] = "F7";              // its name, for the notice
     int ap_vk = 0;                        // [autopilot] GT5_AUTOPILOT_KEY, no key unless set
+    int radar_vk = 0, spotter_vk = 0;     // [radarkey] GT5_RADAR_KEY, GT5_SPOTTER_KEY, no key unless set
     char ap_key[32] = "";                 //             its name, for the notice
     int shot_vk = VK_F8;                  // [shot] GT5_SHOT_KEY, 0 = none
     volatile LONG shot_want = 0;          //        asked for: the renderer takes it with its next picture
@@ -236,6 +241,7 @@ void update_captured()
 {
     const LONG fc = gt5_freecam_on() ? 1 : 0;
     if (InterlockedExchange(&s_fc_was_on, fc) && !fc) {
+        s.answer_all = true;
         s.release_until = GetTickCount64() + 150;
         InterlockedExchange(&s.release_wait, 1);
     }
@@ -361,8 +367,7 @@ void refresh_settings()
         s.ap_vk = ak;
         snprintf(s.ap_key, sizeof s.ap_key, "%s", ak ? b : "");
     }
-    // [musicnext] GT5_MUSIC_NEXT_KEY: F5 unless set; "none" or "0" = no key. Without your own music on
-    // (GT5_MUSIC=1) it says that it is for that. Never one of the keys above, F11, Esc, or a key the player drives with (PS3_KEYS). The log
+    // [musicnext] GT5_MUSIC_NEXT_KEY: F5 unless set; "none" or "0" = no key. Never one of the keys above, F11, Esc, or a key the player drives with (PS3_KEYS). The log
     // says which key it is at the start and whenever that changes.
     gt5_setting_str("GT5_MUSIC_NEXT_KEY", b, sizeof b);
     {
@@ -374,9 +379,9 @@ void refresh_settings()
         const bool taken = mk && (mk == s.menu_vk || mk == s.freecam_vk || mk == s.hud_vk || mk == s.shot_vk ||
                                   mk == s.rec_vk || mk == s.ap_vk || mk == VK_F11 || mk == VK_ESCAPE || key_in_game_map(name));
         if (taken) mk = 0;
-        if ((mk != s.music_vk || !s.music_key_said) && gt5_music_on()) {
-            if (mk) fprintf(stderr, "[music] next song key: %s (GT5_MUSIC_NEXT_KEY): it skips to the next song of your "
-                                    "own music; with Shift, back to the one before\n", name);
+        if ((mk != s.music_vk || !s.music_key_said)) {
+            if (mk) fprintf(stderr, "[music] next song key: %s (GT5_MUSIC_NEXT_KEY); with Shift, back to the one before "
+                                    "(your own music only)\n", name);
             else if (taken) fprintf(stderr, "[music] no next song key: %s is taken (another of the port's keys, or one "
                                             "you drive with in PS3_KEYS); GT5_MUSIC_NEXT_KEY can name another\n", name);
             else fprintf(stderr, "[music] no next song key (GT5_MUSIC_NEXT_KEY=%s)\n", b);
@@ -393,6 +398,17 @@ void refresh_settings()
             pk = 0;
         }
         s.musicprev_vk = pk;
+        // [radarkey] GT5_RADAR_KEY and GT5_SPOTTER_KEY: no key unless set, by the same rules (LeshaSche, 27 Dec 2026)
+        const auto own = [&](const char* key, int other) {
+            gt5_setting_str(key, b, sizeof b);
+            const int v = b[0] && _stricmp(b, "none") && strcmp(b, "0") && gt5_radar_found() ? gt5_kb_vk(b) : 0;
+            if (!v) return 0;
+            for (const int t : { s.menu_vk, s.freecam_vk, s.hud_vk, s.shot_vk, s.rec_vk, s.ap_vk, s.music_vk, s.musicprev_vk, other, (int)VK_F11, (int)VK_ESCAPE })
+                if (v == t) return 0;
+            return key_in_game_map(b) ? 0 : v;
+        };
+        s.radar_vk = own("GT5_RADAR_KEY", 0);
+        s.spotter_vk = own("GT5_SPOTTER_KEY", s.radar_vk);
         snprintf(s.music_key, sizeof s.music_key, "%s", mk ? name : "");
     }
     s.rec_max_min = gt5_setting_int("GT5_REC_MAX_MIN", 0);
@@ -599,16 +615,36 @@ void mouse_pos_event(ImGuiIO& io, LPARAM lp)
     ui.keyboard_last = ui.pad_last = false;
 }
 
-// [win] No key and no mouse button held: the game reads the keyboard by polling (cellPad.c), so a key
-// that answered the menu (Enter on No) must be up before the game gets the input back. Waited for 1.5 s
-// at most (a key some driver reports held for good must not keep the game from its input).
-bool keys_up()
+// [win] The game reads the keyboard by polling (cellPad.c), so what answered the menu (Enter on No, a click, a controller's
+// button) must be up before the game gets the input back. [quickback] That one key only: every key had to be up, so the gas,
+// pressed right after the menu closed, kept the car from the player for 1.65 s (LeshaSche, 27 Dec 2026), and on a controller
+// for as long as it was held. The game must also have left the pause the menu asked for (a held Cross is OK on its pause
+// screen). Waited for 1.5 s at most (a key some driver reports held for good must not keep the game from its input).
+bool answer_up(unsigned short pad)
 {
-    for (int vk = 1; vk < 0xFF; vk++) {
-        if (vk == VK_F1 || vk == VK_F11) continue;     // never game keys (and the menu's own key goes up swallowed)
-        if (GetAsyncKeyState(vk) & 0x8000) return false;
+    if (s.answer_all) {
+        for (int k = 1; k < 0xFF; k++) if (k != VK_F1 && k != VK_F11 && (GetAsyncKeyState(k) & 0x8000)) return false;
+        return pad == 0;
     }
-    return true;
+    const int vk = s.answer_vk;
+    if (vk && vk != VK_F1 && vk != VK_F11 && (GetAsyncKeyState(vk) & 0x8000)) return false;
+    if (s.answer_mouse)
+        for (int b = VK_LBUTTON; b <= VK_XBUTTON2; b++)
+            if (b != VK_CANCEL && (GetAsyncKeyState(b) & 0x8000)) return false;
+    return !(pad & s.answer_pad);
+}
+// What was pressed last in the menu, a key, the mouse or a controller's buttons: one of them, the others may be the gas.
+void answer_with(int vk, bool mouse, unsigned short pad)
+{
+    s.answer_vk = vk;
+    s.answer_mouse = mouse;
+    s.answer_pad = pad;
+}
+bool input_back(unsigned short pad, ULONGLONG now)
+{
+    // closed again at once: GT5 may still be on its way into the pause, but not every moment of a race has one (the countdown)
+    const bool paused = g_gt5_menu_pause_on && (now < s.release_until + 450 || cellPad_race_pause_state() == 1);
+    return now >= s.release_until && ((answer_up(pad) && !paused) || now >= s.release_until + 1500);
 }
 
 // ---- [freecam] the free camera's keys and mouse ---------------------------------------------------------
@@ -628,16 +664,17 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
     { "Autopilot on", "自动驾驶已开启" },
     { "Screenshot saved", "截图已保存" },
     { "Screenshot failed", "截图失败" },
-    { "Screenshots: not with this graphics driver", "截图：此显卡驱动不支持" },
+    { "Screenshots don't work with this graphics driver", "此显卡驱动不支持截图" },
     { "Recording", "录像中" },
     { "Recording saved", "录像已保存" },
     { "Video saved", "视频已保存" },
     { "Recording failed", "录像失败" },
     { "The last video is still being saved", "上一段视频仍在保存" },
     { "Disk almost full: recording paused", "磁盘将满：录像已暂停" },
-    { "Video: not with this graphics driver", "录像：此显卡驱动不支持" },
-    { "Video: Windows only", "录像：仅限 Windows" },
-    { "Next song: only with music from a folder", "下一首：仅限文件夹中的音乐" },
+    { "Video recording doesn't work with this graphics driver", "此显卡驱动不支持录像" },
+    { "Video recording only works on Windows", "录像仅限 Windows" },
+    { "No song to skip", "没有可跳过的歌曲" },
+    { "Previous song only works with music from a folder", "上一首仅适用于文件夹中的音乐" },
     { "Wheel not found", "未找到方向盘" },
     { "Wheel not responding", "方向盘无响应" },
     { "Force feedback is off: it pushed the wrong way", "力反馈已关闭：方向相反" },
@@ -730,7 +767,9 @@ namespace {
 // [musicnext] The song keys.
 void song_key(bool back)
 {
-    if (!(back ? gt5_music_prev_song() : gt5_music_next_song())) gt5_menu_notice(GT5_NOTICE_HUD, "Next song: only with music from a folder", "下一首：仅限文件夹中的音乐", 4000);
+    if (back ? gt5_music_prev_song() : gt5_music_next_song()) return;
+    if (back) gt5_menu_notice(GT5_NOTICE_HUD, "Previous song only works with music from a folder", "上一首仅适用于文件夹中的音乐", 4000);
+    else gt5_menu_notice(GT5_NOTICE_HUD, "No song to skip", "没有可跳过的歌曲", 4000);
 }
 
 // ---- [rec] the video recorder's key -----------------------------------------------------------------------
@@ -790,7 +829,7 @@ void ap_switch(bool on)
 {
     const int r = gt5_autopilot_set(on ? 1 : 0);
     if (r < 0) {
-        gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot: not in LAN play", "自动驾驶：局域网联机时不可用", 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "No autopilot in LAN play", "局域网联机时不能使用自动驾驶", 4000);
     } else if (r > 0) {
         char en[128], zh[128];
         snprintf(en, sizeof en, s.ap_key[0] ? "Autopilot on\n%s" : "Autopilot on", s.ap_key);
@@ -799,6 +838,29 @@ void ap_switch(bool on)
     } else {
         gt5_menu_notice(GT5_NOTICE_HUD, "Autopilot off", "自动驾驶已关闭", 3000);
     }
+}
+
+// ---- [radarkey] the radar and the spotter off and on, each by a key of its own ------------------------------
+// On again means the way it was chosen before (near cars only, beeps), kept in a setting of its own, or the first way there is.
+bool setting_switch(const char* key, const char* was_key, const char* first)
+{
+    char now[16], was[16];
+    gt5_setting_str(key, now, sizeof now);
+    const bool on = !now[0] || !strcmp(now, "0");
+    if (on) gt5_setting_str(was_key, was, sizeof was);
+    else gt5_setting_set(was_key, strcmp(now, first) ? now : "");
+    gt5_setting_set(key, on ? was[0] ? was : first : "");
+    return on;
+}
+void radar_switch()
+{
+    if (setting_switch("GT5_HUD_RADAR", "GT5_RADAR_WAS", "1")) gt5_menu_notice(GT5_NOTICE_HUD, "Radar on", "雷达已开启", 2000);
+    else gt5_menu_notice(GT5_NOTICE_HUD, "Radar off", "雷达已关闭", 2000);
+}
+void spotter_switch()
+{
+    if (setting_switch("GT5_SPOTTER", "GT5_SPOTTER_WAS", "voice")) gt5_menu_notice(GT5_NOTICE_HUD, "Spotter on", "语音提示已开启", 2000);
+    else gt5_menu_notice(GT5_NOTICE_HUD, "Spotter off", "语音提示已关闭", 2000);
 }
 
 // Each frame, on the window's thread: the cursor let go when the free camera is off (or the menu has the
@@ -811,8 +873,8 @@ void fc_frame()
         // It went off by itself: no race view to fly in (asked for at a menu), or the race ended.
         gt5_menu_notice(kNoticeFreecam, nullptr, nullptr, 0);
         if (s.fc_shown == 1)
-            gt5_menu_notice(kNoticeFreecam, "Free camera: only in races and replays",
-                            "自由视角：仅限比赛和回放", 4000);
+            gt5_menu_notice(kNoticeFreecam, "The free camera only works in races and replays",
+                            "自由镜头仅可用于比赛和回放", 4000);
         s.fc_shown = 0;
         s.fc_keys = 0;
         gt5_freecam_keys(0);
@@ -841,6 +903,7 @@ void set_open(bool open)
         if (gt5_settings_dirty()) InterlockedExchange64(&s.save_due, (LONG64)GetTickCount64());
         // The press that closed the menu must not reach the game: it stays shut out until the
         // controller's buttons are up again.
+        s.answer_all = false;
         s.release_until = GetTickCount64() + 150;
         InterlockedExchange(&s.release_wait, 1);
         if (GetCapture() == s.hwnd) ReleaseCapture();
@@ -1244,11 +1307,12 @@ int build_frame(bool held)
     if (InterlockedExchange(&s.apply_monitor, 0)) window_apply(false, true);
     if (InterlockedExchange(&s.apply_mode, 0)) window_apply(true, false);
     if (InterlockedExchange(&s.apply_size, 0)) window_apply(false, false);
-    if (s.release_wait && GetTickCount64() >= s.release_until) {
+    if (s.release_wait) {
         AcquireSRWLockShared(&s.feed_lock);
-        const bool idle = !s.pad.connected || s.pad.buttons == 0 || GetTickCount64() - s.pad_at > 500;
+        const ULONGLONG now = GetTickCount64();
+        const unsigned short held = s.pad.connected && now - s.pad_at <= 500 ? (unsigned short)s.pad.buttons : 0;
         ReleaseSRWLockShared(&s.feed_lock);
-        if (idle && (keys_up() || GetTickCount64() >= s.release_until + 1500)) { InterlockedExchange(&s.release_wait, 0); update_captured(); }
+        if (input_back(held, now)) { InterlockedExchange(&s.release_wait, 0); update_captured(); }
     }
     fc_frame();
     campath_frame();                      // [campath] the end of a path that played
@@ -1413,6 +1477,7 @@ void quit_close()
     s.buttons_down = 0;
     if (!ui.open) {
         // back to the game: the key or button that said No must be up before the game reads input again
+        s.answer_all = false;
         s.release_until = GetTickCount64() + 150;
         InterlockedExchange(&s.release_wait, 1);
     }
@@ -1711,7 +1776,7 @@ void core_shot_folder(wchar_t* out, size_t n)
 #endif
 void core_shot_no_driver()              // Vulkan: the window's pictures can't be copied
 {
-    gt5_menu_notice(GT5_NOTICE_HUD, "Screenshots: not with this graphics driver", "截图：此显卡驱动不支持", 4000);
+    gt5_menu_notice(GT5_NOTICE_HUD, "Screenshots don't work with this graphics driver", "此显卡驱动不支持截图", 4000);
     fprintf(stderr, "[shot] no screenshot: this driver doesn't let the window's pictures be copied\n");
 }
 void core_shot_done(const char* name)   // any thread
@@ -1867,9 +1932,9 @@ int core_build_frame(bool held)
     if (s.rec_want && !s.rec_on && s.last_frame_tick - s.rec_tick > 1500) {
         InterlockedExchange(&s.rec_want, 0);
 #ifdef GT5_MENU_IS_SDL
-        gt5_menu_notice(GT5_NOTICE_HUD, "Video: Windows only", "录像：仅限 Windows", 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Video recording only works on Windows", "录像仅限 Windows", 4000);
 #else
-        gt5_menu_notice(GT5_NOTICE_HUD, "Video: not with this graphics driver", "录像：此显卡驱动不支持", 4000);
+        gt5_menu_notice(GT5_NOTICE_HUD, "Video recording doesn't work with this graphics driver", "此显卡驱动不支持录像", 4000);
 #endif
         fprintf(stderr, "[rec] no video: the window's pictures can't be had here\n");
     }
@@ -2005,6 +2070,16 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }
+            if (plain && s.radar_vk && (int)wp == s.radar_vk) {           // [radarkey]
+                if (!repeat) radar_switch();
+                s.swallow_up_vk = (int)wp;
+                return 1;
+            }
+            if (plain && s.spotter_vk && (int)wp == s.spotter_vk) {
+                if (!repeat) spotter_switch();
+                s.swallow_up_vk = (int)wp;
+                return 1;
+            }
             if (plain && s.musicprev_vk && (int)wp == s.musicprev_vk) {   // [musicprev]
                 if (!repeat) song_key(true);
                 s.swallow_up_vk = (int)wp;
@@ -2025,6 +2100,7 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
         }
         ui.keyboard_last = true;
         ui.pad_last = false;
+        if (!repeat) answer_with((int)wp, false, 0);   // [quickback] if this one closes the menu, the game waits for its release
         if (ui.quit) {                         // [win] the quit question has the keys (Esc is its No)
             if (msg == WM_SYSKEYDOWN && wp == VK_F4) return 0;        // Alt+F4 again: the window's (it quits)
             if ((int)wp == s.menu_vk) return 1;
@@ -2092,6 +2168,7 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             if (gt5_freecam_on() && (msg == WM_MBUTTONDOWN || msg == WM_MBUTTONDBLCLK)) { gt5_freecam_reset(); return 1; }
             return 0;
         }
+        answer_with(0, true, 0);               // [quickback]
         if ((msg == WM_XBUTTONDOWN || msg == WM_XBUTTONDBLCLK) && ui.bind == BIND_KEY_ROW) {
             ui_key_taken(GET_XBUTTON_WPARAM(wp) == XBUTTON1 ? "Mouse4" : "Mouse5");
             if (result) *result = TRUE;
@@ -2179,13 +2256,15 @@ extern "C" void gt5_menu_feed_pad(const gt5_menu_pad* pad)
         s.chord_t0 = 0;
         InterlockedExchange(&s.chord_hold, 0);
         // let go: if the menu didn't open, the game gets the controller back once the buttons are up
-        if (!ui.open) { s.release_until = now + 100; InterlockedExchange(&s.release_wait, 1); }
+        if (!ui.open) { s.answer_all = false; answer_with(0, false, mask); s.release_until = now + 100; InterlockedExchange(&s.release_wait, 1); }
     }
-    if (s.release_wait && !down && pad->buttons == 0 && now >= s.release_until && (keys_up() || now >= s.release_until + 1500)) InterlockedExchange(&s.release_wait, 0);
+    if (ui.open || ui.quit) { if (const unsigned short fresh = (unsigned short)(pad->buttons & ~s.pad_was)) answer_with(0, false, fresh); }   // [quickback]
+    s.pad_was = pad->buttons;
+    if (s.release_wait && !down && input_back(pad->buttons, now)) InterlockedExchange(&s.release_wait, 0);
     // [guide] GT5_MENU_PAD=guide: one press of the Xbox button (a PlayStation pad's PS button) opens or closes the
     // menu. The game never sees that button, so nothing needs shutting out.
     const bool guide = s.inited && s.guide_mode && pad->connected && pad->guide;
-    if (guide && !s.guide_prev) InterlockedExchange(&s.toggle_req, 1);
+    if (guide && !s.guide_prev) { answer_with(0, false, 0); InterlockedExchange(&s.toggle_req, 1); }
     s.guide_prev = guide;
     ReleaseSRWLockExclusive(&s.feed_lock);
     // [freecam] the controller flies it (sticks, triggers, L1 / R1 slower / faster, the d-pad zooms, R3 puts

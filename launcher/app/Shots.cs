@@ -193,7 +193,7 @@ namespace Gt5Launcher
             foreach (string p in w.Side.Tabs.ConvertAll(delegate (Tab t) { return t.Id; }))
             {
                 w.Side.Open(p); Shot(s, "edit_" + p);
-                if (p == "trophies") { Find<Segments>(s.Over, 0).On(NavKey.Right); Shot(s, "edit_trophies_2"); }
+                if (p == "trophies") { var g = Find<Segments>(s.Over, 0); if (g != null) { g.On(NavKey.Right); Shot(s, "edit_trophies_2"); } }
                 if (p != "cars") continue;
                 for (int i = 1; ; i++)
                 {
@@ -206,7 +206,7 @@ namespace Gt5Launcher
                     }
                     if (i == 3 && l != null) { l.On(NavKey.Down); l.On(NavKey.Down); l.On(NavKey.Down); l.On(NavKey.Down); l.On(NavKey.Ok); Shot(s, "edit_cars_3w"); s.Close(s.Last); }
                     if (i == 4) break;
-                    Find<Segments>(s.Over, i == 3 ? 1 : 0).On(NavKey.Right); Wait(100, delegate { return false; }); Shot(s, "edit_cars_" + (i + 1));
+                    var g = Find<Segments>(s.Over, i == 3 ? 1 : 0); if (g == null) break; g.On(NavKey.Right); Wait(100, delegate { return false; }); Shot(s, "edit_cars_" + (i + 1));
                 }
             }
             s.CloseAll();

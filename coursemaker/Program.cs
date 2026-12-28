@@ -454,6 +454,19 @@ namespace Gt5CourseMaker
         }
 
         // Saving into the game: over a track, and into a new place (with the install's helper). On a copy (UseCopy).
+        // The helper joins a loop's pieces up to the start line when the game needs it (course_tracks.py start_in_first_piece).
+        static TrackProject AsSaved(TrackProject p, TrackProject back)
+        {
+            int less = p.Road.Segments.Count - back.Road.Segments.Count;
+            if (less <= 0) return p;
+            var q = p.Clone();
+            q.Road = p.Road.Copy();
+            var last = q.Road.Segments[less];
+            q.Road.Segments.RemoveRange(0, less + 1);
+            q.Road.Segments.Insert(0, new RoadSegment { Start = 0, Points = last.Start + last.Points, Radius = 0 });
+            return q;
+        }
+
         static void WriteTests()
         {
             var folders = GameStore.Folders();
@@ -473,7 +486,7 @@ namespace Gt5CourseMaker
                     int listed; string backups;
                     GameSave.Replace(outP, f, t.Slot, out listed, out backups);
                     var back = PwyFormat.Read(t.Pwy);
-                    Line("write: " + t.Name + " replaced and read back the same", Same(PwyFormat.BuildPlain(back), PwyFormat.BuildPlain(outP)));
+                    Line("write: " + t.Name + " replaced and read back the same", Same(PwyFormat.BuildPlain(back), PwyFormat.BuildPlain(AsSaved(outP, back))));
                     Line("write: a copy of the old " + t.Name + " kept", backups != null && Directory.GetFiles(backups, t.Name + "-*.pwy").Length > 0);
                     Line("write: both pictures written", File.Exists(GameStore.ThumbPath(f, t.Slot, "L")) && File.Exists(GameStore.ThumbPath(f, t.Slot, "M")));
                     if (listed == 0) Info("write: " + t.Name + " has no entry in this save's track list");
@@ -494,7 +507,7 @@ namespace Gt5CourseMaker
                     if (slot > 0)
                     {
                         var nb = PwyFormat.Read(GameStore.PwyPath(f, slot));
-                        Line("write: the new track reads back the same", Same(PwyFormat.BuildPlain(nb), PwyFormat.BuildPlain(outQ)));
+                        Line("write: the new track reads back the same", Same(PwyFormat.BuildPlain(nb), PwyFormat.BuildPlain(AsSaved(outQ, nb))));
                     }
                 }
                 catch (Exception ex) { Line("write: adding a track: " + ex.GetType().Name + " " + ex.Message, false); }

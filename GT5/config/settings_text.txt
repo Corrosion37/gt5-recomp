@@ -121,6 +121,7 @@ Cars in a race | 比赛车辆数 | Coches por carrera | Carros por corrida | Voi
 Standard car cockpits | 标准车驾驶舱 | Interiores de coches estándar | Cockpits dos carros padrão | Cockpits des voitures standard | Abitacoli delle auto standard | Cockpits der Standardautos | Кокпиты стандартных машин
 Autopilot | 自动驾驶 | Piloto automático | Piloto automático | Pilote automatique | Pilota automatico | Autopilot | Автопилот
 Track detail | 赛道细节 | Detalle del circuito | Detalhe da pista | Détail du circuit | Dettaglio pista | Streckendetails | Детализация трассы
+Less detail in cities | 城市赛道降低细节 | Menos detalle en ciudades | Menos detalhe nas cidades | Moins de détails en ville | Meno dettagli nelle città | Weniger Details in Städten | Меньше деталей в городах
 View distance | 可视距离 | Distancia de visión | Distância de visão | Distance de vue | Distanza visiva | Sichtweite | Дальность прорисовки
 Spectators | 观众 | Espectadores | Espectadores | Spectateurs | Spettatori | Zuschauer | Зрители
 Laps in a race | 比赛圈数 | Vueltas por carrera | Voltas por corrida | Tours par course | Giri per gara | Runden im Rennen | Кругов в заезде
@@ -199,7 +200,7 @@ Wheel type | 方向盘型号 | Tipo de volante | Tipo de volante | Type de volan
 Direct stick steering | 摇杆直接转向 | Dirección directa del stick | Direção direta no analógico | Direction directe au stick | Sterzo diretto levetta | Direkte Stick-Lenkung | Прямое руление стиком
 Stick steering lock | 摇杆转向幅度 | Giro máximo del stick | Giro máximo do analógico | Braquage max du stick | Sterzata massima levetta | Lenkeinschlag am Stick | Предел руления стиком
 Direct keyboard steering | 键盘直接转向 | Dirección directa del teclado | Direção direta no teclado | Direction directe au clavier | Sterzo diretto da tastiera | Direkte Tastaturlenkung | Прямое руление с клавиатуры
-Keyboard steering speed | 键盘转向速度 | Velocidad de giro del teclado | Velocidade da direção no teclado | Vitesse de direction au clavier | Velocità sterzo da tastiera | Lenktempo der Tastatur | Скорость руления с клавиатуры
+Keyboard sensitivity | 键盘灵敏度 | Sensibilidad del teclado | Sensibilidade do teclado | Sensibilité du clavier | Sensibilità della tastiera | Tastaturempfindlichkeit | Чувствительность клавиатуры
 Trigger resistance | 扳机阻力 | Resistencia de gatillos | Resistência dos gatilhos | Résistance des gâchettes | Resistenza grilletti | Triggerwiderstand | Сопротивление триггеров
 Light | 轻 | Ligera | Leve | Légère | Leggera | Leicht | Слабое
 Strong | 强 | Fuerte | Forte | Forte | Forte | Stark | Сильное
@@ -233,7 +234,7 @@ Gran Turismo 7 | | | | | | |
 L3 + R3 | | | | | | |
 Automatic | 自动 | Automático | Automático | Automatique | Automatico | Automatisch | Автоматически
 Play page picture | “开始”页图片 | Imagen de la página Jugar | Imagem da página Jogar | Image de la page Jouer | Immagine della pagina Gioca | Bild der Seite Spielen | Картинка на странице «Играть»
-Own picture... | 自选图片... | Imagen propia... | Imagem própria... | Image perso... | Immagine propria... | Eigenes Bild... | Своя картинка...
+Custom picture... | 自选图片... | Imagen propia... | Imagem própria... | Image perso... | Immagine propria... | Eigenes Bild... | Своя картинка...
 None | 无 | Ninguna | Nenhuma | Aucune | Nessuna | Keins | Нет
 Country | 国家/地区 | País | País | Pays | Paese | Land | Страна
 Headlights | 车灯 | Faros | Faróis | Phares | Fari | Scheinwerfer | Фары

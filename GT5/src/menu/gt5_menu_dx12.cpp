@@ -48,6 +48,7 @@ struct Dx12 {
     bool look_ok = false;                     // [look] the colour look's objects exist
     volatile LONG look_on = 0;                //        a look is chosen: the back buffer is redrawn with it
     gt5look::Params look_p = {};
+    SRWLOCK look_lock = SRWLOCK_INIT;         // [fglook] look_p, and the presenter's look against the end of the device
     bool photo_ok = false;                    // [photo] Photo Mode's objects exist
 };
 Dx12 s;
@@ -304,7 +305,10 @@ extern "C" void gt5_menu_shutdown(void)
     wait_gpu();
     gt5shot::shutdown();   // [shot] a picture being written is finished first: its last words go to the menu's core
     gt5rec::shutdown();    // [rec] a recording being written is finished first: its last words go to the log
+    AcquireSRWLockExclusive(&s.look_lock);   // [fglook] never between the presenter's look and its end
+    s.look_ok = false;
     gt5look::shutdown();
+    ReleaseSRWLockExclusive(&s.look_lock);
     photo_renderer(false);   // [photo]
     gt5photogpu::shutdown();
     ImGui_ImplDX12_Shutdown();
@@ -343,7 +347,10 @@ extern "C" int gt5_menu_frame(void)
     t_window = true;
     const int built = core_build_frame(s.held && s.overlay_visible);
     if (s.look_ok && !gt5look::usable()) { s.look_ok = false; core_look_available(false); }   // [look-check] its rows are greyed then
-    InterlockedExchange(&s.look_on, s.look_ok && core_look(&s.look_p) ? 1 : 0);   // [look] after the settings were read
+    gt5look::Params look = {};
+    const bool look_on = s.look_ok && core_look(&look);                           // [look] after the settings were read
+    if (look_on) { AcquireSRWLockExclusive(&s.look_lock); s.look_p = look; ReleaseSRWLockExclusive(&s.look_lock); }
+    InterlockedExchange(&s.look_on, look_on ? 1 : 0);
     if (built == FRAME_NONE) { InterlockedExchange(&s.overlay_visible, 0); return 0; }
     if (built == FRAME_SAME) return 1;
     s.held = false;
@@ -364,8 +371,7 @@ extern "C" int gt5_menu_frame(void)
 }
 
 // [look] Also true while a colour look is on with nothing of the menu to show: the renderer then calls
-// gt5_menu_overlay_blit, which is where the look is drawn. (Frame generation's presenter calls
-// gt5_menu_overlay_composite, which draws the menu only: no look with frame generation.)
+// gt5_menu_overlay_blit, which is where the look is drawn. (Frame generation's presenter calls gt5_menu_fg_look for it.)
 // [shot] And while a screenshot is wanted: gt5_menu_overlay_blit is where it is taken.
 // [rec] And while a recording is wanted or under way: gt5_menu_overlay_blit takes its pictures, and the
 // start and stop of one are taken up there too.
@@ -392,28 +398,74 @@ extern "C" void gt5_menu_overlay_composite(ID3D12GraphicsCommandList* list, D3D1
     ReleaseSRWLockShared(&s.overlay_lock);
 }
 
+// [fglook] (mrprzyjemny-creator, #231, 27 Dec: the look with frame generation too.) Frame generation's presenter: the picture it is
+// about to show, a drawn or a made one, gets the look here, and then the menu. On its thread and its list.
+static bool s_fg_look;
+extern "C" int gt5_menu_look_on(void) { return s.inited && s.look_on != 0; }
+extern "C" int gt5_menu_fg_look(ID3D12GraphicsCommandList* list, ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv)
+{
+    s_fg_look = false;
+    if (!s.inited || !s.look_on || !list || !back_buffer) return 0;
+    AcquireSRWLockExclusive(&s.look_lock);
+    if (s.inited && s.look_ok) {
+        gt5look::presenter_thread();
+        s_fg_look = gt5look::init(s.dev) && gt5look::record(list, back_buffer, rtv, s.fmt, s.look_p);
+    }
+    ReleaseSRWLockExclusive(&s.look_lock);
+    return s_fg_look ? 1 : 0;
+}
+
+extern "C" void gt5_menu_fg_look_sent(ID3D12Fence* fence, UINT64 value)
+{
+    if (!s_fg_look) return;
+    s_fg_look = false;
+    AcquireSRWLockExclusive(&s.look_lock);
+    if (s.inited && s.look_ok) gt5look::own_sent(fence, value);
+    ReleaseSRWLockExclusive(&s.look_lock);
+}
+
 // [rec] gt5_rec_key.h: whether a recording runs, after its key's wish was taken up.
 static bool rec_now() { return s.inited && !s.no_overlay && rec_key(); }
 
-static bool s_cap_shot, s_cap_rec;     // what gt5_menu_capture recorded, for gt5_menu_capture_sent
+static bool s_cap_shot, s_cap_rec, s_cap_look;     // what gt5_menu_capture recorded, for gt5_menu_capture_sent
 
 extern "C" int gt5_menu_capture(ID3D12GraphicsCommandList* list, ID3D12Resource* src, unsigned w, unsigned h)
 {
-    s_cap_shot = s_cap_rec = false;
+    s_cap_shot = s_cap_rec = s_cap_look = false;
     if (!s.inited || s.no_overlay || !list || !src) return 0;
+    const bool rec = rec_now();
+    // [fglook] With a look the picture for the file goes through pictures of our own first, as the window's does without frame generation.
+    ID3D12Resource *from = src, *pic = nullptr;
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv = {};
+    const D3D12_RESOURCE_DESC sd = src->GetDesc();
+    if (s.look_on && s.look_ok && (rec || core_shot_wanted()) && gt5look::own_picture(w, h, s.fmt, &pic, &rtv)) {
+        D3D12_TEXTURE_COPY_LOCATION a = {}, b = {};
+        a.pResource = pic; a.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+        b.pResource = src; b.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+        const D3D12_BOX box = { 0, 0, 0, sd.Width < w ? (UINT)sd.Width : w, sd.Height < h ? sd.Height : h, 1 };
+        barrier(list, src, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        barrier(list, pic, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_COPY_DEST);
+        list->CopyTextureRegion(&a, 0, 0, 0, &b, &box);
+        barrier(list, src, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        barrier(list, pic, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PRESENT);
+        ID3D12Resource* const first = pic;
+        if (gt5look::own_look(list, s.look_p, &pic, &rtv) && pic != first) { from = pic; s_cap_look = true; gt5look::own_file(); }
+    }
     if (core_shot_wanted()) {
         core_shot_taken();
         if (!gt5shot::busy()) {        // (the last one is still being written)
-            s_cap_shot = gt5shot::record(s.dev, list, src, D3D12_RESOURCE_STATE_RENDER_TARGET, w, h);
+            s_cap_shot = gt5shot::record(s.dev, list, from, D3D12_RESOURCE_STATE_RENDER_TARGET, w, h);
             if (!s_cap_shot) core_shot_done(nullptr);
         }
     }
-    s_cap_rec = rec_now() && gt5rec::record(s.dev, list, src, D3D12_RESOURCE_STATE_RENDER_TARGET, w, h);
-    return s_cap_shot || s_cap_rec;
+    s_cap_rec = rec && gt5rec::record(s.dev, list, from, D3D12_RESOURCE_STATE_RENDER_TARGET, w, h);
+    if (s_cap_look) barrier(list, from, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);   // as it rests
+    return s_cap_shot || s_cap_rec || s_cap_look;
 }
 
 extern "C" void gt5_menu_capture_sent(ID3D12Fence* fence, UINT64 value)
 {
+    if (s_cap_look) gt5look::own_sent(fence, value);
     if (s_cap_shot) {
         if (fence) {
             wchar_t folder[520];
@@ -428,7 +480,7 @@ extern "C" void gt5_menu_capture_sent(ID3D12Fence* fence, UINT64 value)
         if (fence) gt5rec::submitted(fence, value);
         else gt5rec::cancel();
     }
-    s_cap_shot = s_cap_rec = false;
+    s_cap_shot = s_cap_rec = s_cap_look = false;
 }
 
 // [own] back_buffer: the picture everything here reads and draws on. window: the window's buffer it is drawn into at the end (the

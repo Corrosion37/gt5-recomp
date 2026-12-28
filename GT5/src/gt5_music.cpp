@@ -76,6 +76,15 @@
 // [musicnext] (KDBNR78, 8 Dec: change the song during a race or practice.) gt5_menu.cpp's key (GT5_MUSIC_NEXT_KEY,
 // F5 unless set) calls gt5_music_next_song: the folder that plays goes on with its next song.
 //
+// [gameskip] (TacticalTurtleneck, 26 Dec: skip a song of the game's own soundtrack.) The game's scripts choose the next
+// song when one has ended: MMusic keeps a finish callback (+0x64 its function, +0x68 its argument; both hold the same
+// empty value while there is none) and clears it before every stop, fade and new start of its own. So the song's voice
+// (+0x4C) is stopped through the sound library with the callback left standing, and the scripts go on as after a song
+// that ran out. Only while a callback stands (a jingle has none) and nothing is paused (+0x60). There is no way back:
+// the scripts have no call for the song before. The library's stop is read out of MMusic::stop's own code, on the
+// releases whose music calls are wrapped. The key's thread only asks; gt5_ticks.cpp's pass, a thread of the game's own
+// that runs in menus and races alike, makes the call.
+//
 // [shops] (Keroppi, 9 Dec: his own music for the GT Mode shops, and a switch per shop that keeps the music that
 // plays.) Four GT Mode screens change the music: the new car dealerships, the used car dealership (with the
 // Master Mod its Online Collector's Dealership too, the same music), GT Auto and the tuning shop. Their music is
@@ -157,6 +166,8 @@
 #include "gt5_telemetry.h"
 
 extern "C" unsigned char* vm_base;
+extern "C" uint64_t ppu_guest_call_ct(uint32_t code, uint32_t toc, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                      uint64_t a5, uint64_t a6, uint64_t a7);
 
 // ps3recomp libs/codec/music_host.h (the values must stay as there).
 extern "C" int music_host_situation(int sit, const char* what);
@@ -169,6 +180,7 @@ extern "C" int music_host_finish_hold(void);       // [bspec]
 extern "C" int music_host_finish_fanfare(void);
 extern "C" void music_host_hold_end(void);
 extern "C" int music_host_skip_song(int dir);      // [musicnext] 1 the next song, [musicprev] -1 the one before; 0: nothing of the player's plays
+extern "C" void music_host_set_game_skip(int (*fn)(void));   // [gameskip] asked where none of the player's plays
 extern "C" int music_host_shop_hold(int wait_ms);  // [shops]
 extern "C" void music_host_shop_wait_more(int wait_ms);   // [shops2]
 extern "C" int music_host_shop(int sit, int keep);
@@ -598,6 +610,53 @@ void own_music_seen(const char* what)
     s_last_sit = kSitMenu;
 }
 
+// [gameskip] The game's own music: its MMusic object, the code's TOC, the library's stop; and the key's wish.
+std::atomic<uint32_t> s_game_obj{0}, s_game_kind{0};      // its address, and its first word (the class), to know it is still one
+std::atomic<int> s_skip_want{0};
+uint32_t s_game_toc, s_voice_stop;
+uint32_t be32(uint32_t ea)
+{
+    const unsigned char* p = vm_base + ea;
+    return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3];
+}
+// The song that plays, when the scripts wait to hear of its end; else 0.
+uint32_t game_song()
+{
+    const uint32_t o = s_game_obj.load();
+    if (!o || !s_voice_stop || be32(o) != s_game_kind.load() || vm_base[o + 0x60] || be32(o + 0x64) == be32(o + 0x68)) return 0;
+    return be32(o + 0x4C);
+}
+// Asked by a key, a pad's or a wheel's button (any thread): 1 = it will be done.
+int game_skip_ask()
+{
+    if (!game_song()) return 0;
+    s_skip_want.store(1);
+    return 1;
+}
+void game_music_seen(ppu_context* ctx)
+{
+    const uint32_t o = (uint32_t)ctx->gpr[3];
+    if (o < 0x10000u || o > 0xFFFFFF00u || o == s_game_obj.load()) return;
+    static bool looked;
+    if (!looked) {
+        looked = true;
+        // MMusic::stop: "stw r0, 0x4C(r30)" and then its call of the library (1.00; 2.11; 2.17).
+        static const uint32_t kStops[] = {0x00AA7924, 0x00971308, 0x0097344C};
+        for (const uint32_t at : kStops) {
+            const uint32_t w = be32(at);
+            if (be32(at - 4) != 0x901E004Cu || (w & 0xFC000003u) != 0x48000001u) continue;
+            s_voice_stop = at + (uint32_t)((int32_t)(w << 6) >> 6 & ~3);
+            break;
+        }
+        s_game_toc = (uint32_t)ctx->gpr[2];
+        fprintf(stderr, s_voice_stop ? "[music] the game's own songs can be skipped (%08X)\n"
+                                     : "[music] the game's own songs can't be skipped on this version\n", s_voice_stop);
+        if (s_voice_stop) music_host_set_game_skip(game_skip_ask);
+    }
+    s_game_kind.store(be32(o));
+    s_game_obj.store(o);
+}
+
 // [bspec] The held fade (gt5_pre_music_fadeout) was not the finish's: the runtime stops the music as the game's fade
 // would have.
 void hold_drop()
@@ -912,6 +971,7 @@ extern "C" void gt5_hook_music_fadeout(ppu_context* ctx, uint64_t r3, uint64_t r
 // game's own music (__BGMFadeinGroup), its finish fanfare too. Returns nothing its caller uses.
 extern "C" int gt5_pre_music_fadein(ppu_context* ctx)
 {
+    if ((uint32_t)ctx->gpr[3] != s_own_obj) game_music_seen(ctx);   // [gameskip]
     if (!music_on()) {
         if (shops_any()) {                        // [shops] the settings need the player's own music
             char c[32];
@@ -959,19 +1019,35 @@ extern "C" void gt5_hook_music_play(ppu_context* ctx, uint64_t r3, uint64_t r4, 
     s_in_play = false;
 }
 
-// [musicnext] For gt5_menu.cpp's key (GT5_MUSIC_NEXT_KEY): 1 = your own music is on (GT5_MUSIC=1), so the key is
-// taken at all. Any thread.
-extern "C" int gt5_music_on(void)
+// [gameskip] Once a pass of the game's vblank thread (gt5_ticks.cpp).
+extern "C" void gt5_music_tick(void)
 {
-    return music_on() ? 1 : 0;
+    static uint32_t s_gone;                       // the voice stopped here, until the next song's is seen
+    static int s_passes;
+    if (s_gone) {
+        const uint32_t v = be32(s_game_obj.load() + 0x4C);
+        if (v && v != s_gone) {
+            fprintf(stderr, "[music] next song (key): the game's list went on after %d passes\n", s_passes);
+            s_gone = 0;
+        } else if (++s_passes > 600) {
+            fprintf(stderr, "[music] next song (key): the game started no other song\n");
+            s_gone = 0;
+        }
+    }
+    if (!s_skip_want.load(std::memory_order_relaxed)) return;
+    s_skip_want.store(0);
+    const uint32_t voice = s_gone ? 0 : game_song();
+    if (!voice) return;
+    s_gone = voice;
+    s_passes = 0;
+    ppu_guest_call_ct(s_voice_stop, s_game_toc, voice, 0, 0, 0, 0, 0, 0, 0);
 }
 
-// [musicnext] The key was pressed (the window's thread): the folder that plays goes on with its next song. 0: none of
-// the player's music plays, so there was nothing to do. The game's own songs can't be told: the game's scripts choose
-// the next one when a song has ended (MMusic::playDirect from their finish callback), and no call of theirs skips one.
+// [musicnext] The key was pressed (the window's thread): the folder that plays goes on with its next song, or the
+// game's own list does. 0: no song that can be skipped.
 extern "C" int gt5_music_next_song(void)
 {
-    return music_on() ? music_host_skip_song(1) : 0;
+    return music_host_skip_song(1);
 }
 // [musicprev] (Keroppi, 16 Dec) Shift with that key, or GT5_MUSIC_PREV_KEY: the song before, as a wheel's songprev=.
 extern "C" int gt5_music_prev_song(void)

@@ -221,7 +221,7 @@ function Get-GameInfo([string]$pick) {
         if (-not (Test-Path -LiteralPath $pick)) { return @{ Ok = $false; Text = "File not found." } }
         $iso = $pick; $m = Mount-Iso $pick
         if ($m) { $folder = $m.Root }
-        if (-not $m) { return @{ Ok = $false; Text = "This .iso doesn't open. Use a folder." } }
+        if (-not $m) { return @{ Ok = $false; Text = "Can't open this .iso. Choose a folder instead." } }
     }
     $g = Find-Ps3Game $folder
     $info = @{ Ok = $false; Iso = $iso; Ps3Game = $g }
@@ -391,8 +391,8 @@ function Get-Preflight($st) {
     if ($env:GT5_INSTALL_WINVER) { try { $ver = [version]"$env:GT5_INSTALL_WINVER" } catch {} }
     $script:PfFacts += "Windows $ver$(if ([Environment]::Is64BitOperatingSystem) { ' 64-bit' } else { ' 32-bit' })"
     try { $script:PfFacts += "code pages ANSI $([Text.Encoding]::Default.CodePage), OEM $([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)" } catch {}
-    if ($ver.Major -lt 10) { return "Windows 10 or 11, 64-bit, is needed." }
-    if (-not [Environment]::Is64BitOperatingSystem) { return "Windows 10 or 11, 64-bit, is needed." }
+    if ($ver.Major -lt 10) { return "You need 64-bit Windows 10 or 11." }
+    if (-not [Environment]::Is64BitOperatingSystem) { return "You need 64-bit Windows 10 or 11." }
     # Windows' own programs the install runs: robocopy copies the game, cmd.exe runs the build.
     $gone = @("$env:GT5_INSTALL_NOTOOL" -split '[,;\s]+' | Where-Object { $_ })
     # They are in System32, which a PATH somebody edited may have lost.
@@ -794,15 +794,15 @@ $FixTable = @(
     @{ Re = 'dubious ownership'
        Fix = "This folder can't be used. Choose one on an NTFS drive." }
     @{ Re = 'trust anchors|SSL certificate|certificate verify|CRYPT_E_|SEC_E_|unable to get local issuer|schannel'
-       Fix = "No secure connection to github.com." }
+       Fix = "Can't connect securely to github.com." }
     @{ Re = 'Connection (was )?reset|Recv failure|early EOF|unexpected disconnect|IncompleteRead'
-       Fix = "The connection broke off." }
+       Fix = "Connection lost." }
     @{ Re = 'Could not resolve host|Failed to connect|Connection (timed out|refused)|Operation timed out|getaddrinfo|No such host|remote name could not be resolved|Unable to connect|unable to access|couldn''t reach GitHub'
        Fix = "github.com can't be reached." }
     @{ Re = 'contains a virus|potentially unwanted|WinError 225|0x800700E1'
        Fix = "The antivirus blocked a file. Allow the install folder." }
     @{ Re = 'Access is denied|Permission denied|PermissionError|WinError 5\b|being used by another process|WinError 32\b|EBUSY|EACCES|Unlink of file|LNK1104: cannot open file ''[^'']*\.(exe|pdb|dll)'''
-       Fix = "A file can't be written. Close the game and the launcher." }
+       Fix = "Couldn't write a file. Close the game and the launcher." }
     @{ Re = 'MemoryError|out of memory|bad_alloc|not enough memory|\bC1060\b|\bC1076\b|\bC3859\b|paging file|0xC0000017'
        Fix = "Not enough memory. Close other programs." }
     @{ Re = 'filename or extension is too long|path too long|WinError 206|ENAMETOOLONG|exceeds the maximum path'
@@ -810,15 +810,15 @@ $FixTable = @(
     @{ Re = 'kernel32\.lib|user32\.lib|has no Windows SDK|windows\.h.{0,20}not found'
        Fix = "Visual Studio has no Windows SDK. Add it in the Visual Studio Installer." }
     @{ Re = 'portable tools .* missing or unfinished'
-       Fix = "The build tools aren't complete. Delete the folder tools\toolchain." }
+       Fix = "The build tools are incomplete. Delete the folder tools\toolchain." }
     @{ Re = 'vcvars64|Visual Studio with .Desktop development with C\+\+. and .C\+\+ Clang tools'
        Fix = "Visual Studio's C++ tools don't start. Repair Visual Studio." }
     @{ Re = 'UnicodeEncodeError|UnicodeDecodeError|codec can''t (en|de)code'
-       Fix = "A tool met text it can't read." }
+       Fix = "A build tool couldn't read a text." }
     @{ Re = 'too old for the game'
        Fix = "This processor is too old." }
     @{ Re = 'Illegal instruction|0xC000001D'
-       Fix = "A tool stopped at an instruction this processor refused." }
+       Fix = "This processor can't run one of the build tools." }
 )
 function Get-FixFor([string]$key, [string[]]$lines) {
     if ($key) { foreach ($e in $FixTable) { if ($key -match "(?i)$($e.Re)") { return $e.Fix } } }
@@ -1134,7 +1134,7 @@ function Get-History([string[]]$at) {
     if ($code -ne 0 -and (Test-DamagedDownload $seen.ToArray())) {
         # Git found what arrived damaged: this PC calculating wrongly, not the connection. The processor check needs
         # the Python that comes with this code (step 3), so here only a second try.
-        Note "Download damaged. Trying once more."
+        Note "Download damaged. Trying again."
         $seen.Clear()
         $code = Invoke-Tool $git ($at + @("fetch", "--progress", "--tags", "origin")) -OnLine { param($l) $seen.Add($l); Read-GitProgress $l }
         if ($code -ne 0 -and (Test-DamagedDownload $seen.ToArray())) {
@@ -1553,14 +1553,14 @@ function Invoke-Install {
             if ($code -ne 0) {
                 if ($up.Fail -match 'close the game') { Stop-Install "The game is running. Close it." }
                 # The code is switched already then, so "the one here" would be a mix.
-                if ($up.Fail -match 'GitHub for ps3recomp') { Stop-Install "The download broke off. Run the installer again." }
+                if ($up.Fail -match 'GitHub for ps3recomp') { Stop-Install "The download was interrupted. Run the installer again." }
                 # Only a newer version that couldn't be fetched lets the install carry on with the one already here: an
                 # update that stopped part way could leave a mix of two versions to build.
                 # (a download git found damaged on this PC leaves the version here as it was: update.ps1 says so)
                 if ($up.Fail -notmatch "couldn't reach GitHub|isn't out yet|no releases yet|came out damaged") {
                     Stop-Install "the update didn't finish ($(if ($up.Fail) { $up.Fail } else { "code $code" }))."
                 }
-                Note "No newer version downloaded. Using the one here."; Say "  Updating the code didn't work ($(if ($up.Fail) { $up.Fail } else { "code $code" })): carrying on with the version already here."
+                Note "Couldn't download a newer version. Using this one."; Say "  Updating the code didn't work ($(if ($up.Fail) { $up.Fail } else { "code $code" })): carrying on with the version already here."
                 Step-End "done" "Not updated"
             } else { Step-End "done" $(if ($up.Label) { "$($up.Label)" } else { "Up to date" }) }
         } else { Step-End "skip" "Already here" }

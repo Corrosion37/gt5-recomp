@@ -430,6 +430,35 @@ def check_pathway(pw):
             raise ValueError("the road has a point that is not a number")
 
 
+START_ROOM = 30.0            # metres the first piece goes on behind the start line
+JOIN_FOR = ("BCUS98114", "BCJS30001")      # discs whose version 1.00 the port has no help for (src/gt5_courseroom.cpp course_strip)
+
+
+def start_in_first_piece(pw):
+    """Join a loop's pieces up to the start line into one when the line lies behind the first.
+
+    The game lays a path once round the road, from the line to the end of the first piece and on, and puts the cars
+    on the grid by it. Its own tracks have the line in the first piece. With the line behind it the cars stand beside
+    the road, and with more than 100 m between them the game stops while loading the track. The port sees to that
+    while the game runs, for every version whose code it knows. This is for the others. The road's shape stays as it
+    is. True when something was joined.
+    """
+    segs, c, line = pw["segments"], [r[6:9] for r in pw["cross_sections"]], pw["start_distance"]
+    if not pw["flags"] & 1 or len(segs) < 2 or not c:
+        return False
+    run = [0.0]
+    for i in range(len(c) - 1):
+        run.append(run[-1] + math.dist(c[i], c[i + 1]))
+
+    def end():
+        return run[max(0, min(len(run) - 1, segs[0]["start_index"] + segs[0]["points"] - 1))]
+    if end() >= line:
+        return False
+    while len(segs) > 1 and end() < line + START_ROOM:
+        segs[0:2] = [{"points": segs[0]["points"] + segs[1]["points"] - 1, "start_index": segs[0]["start_index"], "radius": 0.0}]
+    return True
+
+
 def f32r(v):
     return struct.unpack(">f", struct.pack(">f", v))[0]
 
@@ -441,8 +470,11 @@ def list_values(pw):
     for i in range(len(c) - 1):
         run.append(run[-1] + math.dist(c[i], c[i + 1]))
     ys = [p[1] for p in c] or [0.0]
-    straights = [run[min(s["start_index"] + s["points"] - 1, len(c) - 1)] - run[min(s["start_index"], len(c) - 1)]
-                 for s in pw["segments"] if s["radius"] == 0.0] if c else []
+    straights = []
+    for s in pw["segments"] if c else []:
+        a, b = min(s["start_index"], len(c) - 1), min(s["start_index"] + s["points"] - 1, len(c) - 1)
+        if s["radius"] == 0.0 and math.dist(c[a], c[b]) >= 0.98 * (run[b] - run[a]):      # not pieces joined into one
+            straights.append(run[b] - run[a])
     gp = pw.get("generate_param") or {}
     return {"length": f32r(pw["length"]), "elevation": f32r(max(ys) - min(ys)),
             "straight": f32r(max(straights) if straights else 0.0),
@@ -613,6 +645,18 @@ class SystemDb:
                 return [dict(zip(cols, r)) for r in cur.fetchall()]
             except sqlite3.OperationalError:
                 return []
+            finally:
+                con.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def columns(self):
+        """The track list's columns: 2.xx has five more, online_race among them."""
+        tmp, p = self._copy()
+        try:
+            con = sqlite3.connect(p)
+            try:
+                return {r[1] for r in con.execute("PRAGMA table_info(t_course_files)")}
             finally:
                 con.close()
         finally:
@@ -1117,7 +1161,9 @@ def cmd_import(args):
         slot += 1
     if slot > 9999:
         raise Fail("There is no free track slot left.")
-    v = list_values(pw)
+    v = list_values(pw)          # as the player made it; then what the game needs
+    if joins(save, db):
+        start_in_first_piece(pw)
 
     def num(name, default):
         x = info.get(name, default)
@@ -1174,6 +1220,11 @@ def stage_row(save, slot, values):
     except sqlite3.Error as e:
         raise Fail("The game's track list could not take the change (%s); nothing was changed." % e)
     return db
+
+
+def joins(save, db):
+    """Whether this save is of a game version that needs start_in_first_piece."""
+    return save.title_id in JOIN_FOR and "online_race" not in db.columns()
 
 
 def track_data(save, fr, pw):
@@ -1240,11 +1291,13 @@ def cmd_write(args):
     reshaped = (old is None or centre_line(old) != centre_line(pw2) or (old["flags"] & 1) != (pw2["flags"] & 1)
                 or not all(os.path.isfile(save.thumb_path(slot, s)) for s, _, _ in THUMB_SIZES))
     pictures = track_thumbs(pw2) if reshaped else None
+    v = list_values(pw2)         # as the player made it; then what the game needs
+    if joins(save, save.db()):
+        start_in_first_piece(pw2)
     files = [(save.track_path(slot), track_data(save, fr2, pw2), True)]
     if pictures:
         files += [(save.thumb_path(slot, size), png, True) for size, png in pictures.items()]
     # The list's change first (in memory), then the files, then the list: write_all keeps that all or nothing.
-    v = list_values(pw2)
     db = stage_row(save, slot, {"title": clean_text(pw2["title"]), "author": clean_text(pw2["author"]),
                                 "length": v["length"], "elevation": v["elevation"], "straight": v["straight"],
                                 "corner": v["corner"], "start_datetime": db_time_from_packed(pw2["datetime"])})

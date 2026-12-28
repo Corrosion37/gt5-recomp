@@ -90,18 +90,18 @@ Pedals	Pedali
 Press the pedal...	Premi il pedale...
 No	No
 An error has occurred.	Si è verificato un errore.
-Not enough free space on the drive. %u MB more are needed.	Spazio libero sul disco insufficiente. Mancano %u MB.
+Not enough free space on the drive. You need %u MB more.	Spazio libero sul disco insufficiente. Mancano %u MB.
 Not enough free space on the drive.	Spazio libero sul disco insufficiente.
 The game's data on the drive is damaged.	I dati del gioco sul disco sono danneggiati.
 The game could not be saved.	Impossibile salvare la partita.
 Settings	Impostazioni
 Trophy earned	Trofeo ottenuto
 Screenshot saved	Screenshot salvato
-Screenshots: not with this graphics driver	Screenshot: non con questo driver grafico
+Screenshots don't work with this graphics driver	Gli screenshot non funzionano con questo driver grafico
 Recording	Registrazione
 Video saved	Video salvato
-Video: not with this graphics driver	Video: non con questo driver grafico
-Video: Windows only	Video: solo su Windows
+Video recording doesn't work with this graphics driver	La registrazione video non funziona con questo driver grafico
+Video recording only works on Windows	La registrazione video funziona solo su Windows
 Wheel not found	Volante non trovato
 Wheel not responding	Il volante non risponde
 Force feedback is off: it pushed the wrong way	Force feedback spento: spingeva al contrario
@@ -113,8 +113,8 @@ PSP found: choose Yes when Windows asks	PSP trovata: scegli Sì quando Windows c
 PSP found, but its driver isn't set up	PSP trovata, ma il suo driver non è installato
 PSP found, but this user can't open it	PSP trovata, ma questo utente non può aprirla
 PSP in USB mode: start the transfer in its game	PSP in modalità USB: avvia il trasferimento nel suo gioco
-Autopilot: not in LAN play	Pilota automatico: non nel gioco in LAN
-Free camera: only in races and replays	Telecamera libera: solo in gare e replay
+No autopilot in LAN play	Nessun pilota automatico in LAN
+The free camera only works in races and replays	La telecamera libera funziona solo in gare e replay
 R1 (right paddle)	R1 (paletta destra)
 L1 (left paddle)	L1 (paletta sinistra)
 1st gear	1ª marcia
@@ -175,7 +175,7 @@ Camera path: stopped	Percorso della telecamera: fermato
 Camera path: finished	Percorso della telecamera: finito
 Camera path: add two points with K	Percorso della telecamera: aggiungi due punti con K
 Camera path: loaded	Percorso della telecamera: caricato
-Camera path: can't write the file	Percorso della telecamera: impossibile scrivere il file
+Couldn't save the camera path	Impossibile salvare il percorso della telecamera
 Best	Migliore
 Spun	Testacoda
 Overtaken, now P%d	Superata, ora P%d
@@ -194,4 +194,10 @@ Recording saved	Registrazione salvata
 Recording failed	Registrazione non riuscita
 This save needs a game update.	Questo salvataggio richiede un aggiornamento del gioco.
 Photo not saved	Foto non salvata
-Next song: only with music from a folder	Brano successivo: solo con musica da una cartella
+no room at %d Hz	al limite a %d Hz
+No song to skip	Nessun brano da saltare
+Previous song only works with music from a folder	Il brano precedente funziona solo con musica da una cartella
+Radar on	Radar attivato
+Radar off	Radar disattivato
+Spotter on	Spotter attivato
+Spotter off	Spotter disattivato

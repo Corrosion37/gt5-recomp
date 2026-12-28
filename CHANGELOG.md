@@ -7,6 +7,34 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 28 Dec 2026
+
+🏷️ Released as **v1.4.2**
+
+🎛️ **New**
+- **Skip the game's own songs** (TacticalTurtleneck): **F5**, or the button you gave *Next song* on a wheel or controller, goes on to the next song of the game's own list as well, in the race, in the pause and in the menus. Until now it only worked with music from your own folder. Going back a song still needs your own music. Not in the Asian 2.01 release.
+- **Brightness, Sharpness and the other *Picture* settings work with frame generation** (mrprzyjemny-creator, [#231](https://github.com/MormonFTP-hub/gt5-recomp/issues/231)): with DirectX 12 they were left out while it was on. Drawn and made pictures get the same colours now, and so do screenshots and videos.
+- **Frame generation says when it has nothing to do** (caiofreita2019-coder, [#232](https://github.com/MormonFTP-hub/gt5-recomp/issues/232)): on a 60 Hz screen the 60 frames the game draws already fill it, so nothing can be added. The row in the F1 menu shows *no room at 60 Hz* then. DirectX 12 only.
+- **Keyboard sensitivity** (LeshaSche): **Direct keyboard steering** was too much on a straight, where two short presses put the car off the road. Above 60 km/h it turns the wheels less now, and more slowly; tight bends are as before. **All settings > Controller > Keyboard sensitivity**: 50, 75 (the default) or 100 %. It replaces *Keyboard steering speed*.
+- **Keys for the radar and the spotter** (LeshaSche): **Settings > Controls > Keyboard keys > Shortcuts**. No key unless you choose one.
+- **Less detail in cities** is back (LeshaSche, [#239](https://github.com/MormonFTP-hub/gt5-recomp/issues/239)): **All settings > Track**, Low to High. It draws less on Rome, London, Madrid, Tokyo and other heavy tracks, and leaves the rest alone.
+- **Plainer messages**: about 170 messages and hints in the launcher, the F1 menu, the installer and GT5 Course Maker are reworded, in every language. They say what happened and what to do, in fewer words.
+
+⚡ **Speed**
+- **Drawing in crowded corners**: models the game keeps from one picture to the next no longer lose that when they show a shadow, a mirror or a reflection. In a race with 12 cars the thread that draws needs about 11 % less time for a picture (4.75 ms before, 4.24 ms now).
+
+🔧 **Fixes**
+- **Circuits from GT5 Course Maker stopped the game while loading** (Eva, RevStreak, [#240](https://github.com/MormonFTP-hub/gt5-recomp/issues/240), and most likely DomPro1593164, [#183](https://github.com/MormonFTP-hub/gt5-recomp/issues/183)), or put cars beside the road at the start, where the others drove into them. The game works out its starting grid from the first piece of road. It expects a straight with the start line on it, as on its own circuits, and many made with *New track* have a bend there or the line further on. The port works out the grid from the road itself for these now, so the circuits you already have work too. With an American or Japanese disc without a game update, save them once more in GT5 Course Maker; a first car beside the road is still possible there.
+- **The ending movie stopped every 10 seconds** (TacticalTurtleneck, [#241](https://github.com/MormonFTP-hub/gt5-recomp/issues/241), and JohnnyGusta) until you skipped ahead. In parts of it the picture's data lies far ahead of the sound's: the port waited for room for more picture, and the game waited for the sound behind it. It reads on now.
+- **A soft picture with game version 2.17 at the screen's own resolution** (daijingwen477-byte, [#69](https://github.com/MormonFTP-hub/gt5-recomp/issues/69)): 2.17 draws its picture a little larger than 1.00, and since the port draws at exactly the screen's size, every row of the 3D picture came out mixed with the next one. Each row has its own again. The same goes for 2.11 without the Master Mod. If you added `LD_RES_FILL=0` to `settings.bat` because of this, take it out.
+- **No gas and no steering for up to 1.65 seconds after closing the F1 menu** (LeshaSche): the game got its keys back only when every key was up, so the gas pressed right away kept them away. Now it waits only for the key or button that closed the menu, and until the race runs again. The same goes for controllers.
+- **Anisotropic filtering went back from 16x to 4x** (LeshaSche, [#239](https://github.com/MormonFTP-hub/gt5-recomp/issues/239)): choosing 16x was saved as *automatic*, and there the game lowers it by itself when the graphics card is at its limit. 16x stays 16x now. If you chose it before, please choose it once more.
+- **One press of an arrow key moved two places in the menus** (LeshaSche): with **Direct keyboard steering** on, the arrows pressed the d-pad and the stick at once, and some menus took both. In GT Mode, one press to the right went from *GT Universe* past *A-Spec* to *B-Spec*. Outside a race the arrows press only the d-pad now.
+- **Linux: the race slowed down while new shaders were made** (AlexWooz, [#44](https://github.com/MormonFTP-hub/gt5-recomp/pull/44)): the threads that make them ran at the raised priority of the game's own. They now run below it.
+- **Bringing cars over from the PSP game** (Awii, moonphase): with a real PSP the transfer stopped before it began. The PSP's answer got lost on Windows, and two steps it waits for were missing. Both are in now, but only tested against a made-up PSP. If it still fails, try up to three times without closing GT5 (each try is a different one) and send a report.
+- **SimHub, shakers and motion seats** (TacticalTurtleneck): with the data in Gran Turismo 7's format, SimHub took every wheel for locked or spinning and shook all the time. The speed of each wheel wasn't in it. It is now, with the springs' travel, and a car that stands still while nobody drives.
+- **What made the picture black in [#231](https://github.com/MormonFTP-hub/gt5-recomp/issues/231)**: the player's report from v1.4.1 shows it. NVIDIA driver 596.49 draws the old, larger program for these colours black and the smaller one from v1.4.1 right. Nothing to do on your side.
+
 ## 26 Dec 2026
 
 🏷️ Released as **v1.4.1**

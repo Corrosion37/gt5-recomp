@@ -267,8 +267,9 @@ needs a real PSP with that game and a USB cable to the PC:
    Arcade Mode's car list too. Cars that Gran Turismo 5 doesn't have (three at most) are named and left out.
 5. Leave Options the normal way and let the game save before you close it.
 
-**Nobody has tried it with a real PSP yet.** The PC's side was tested with a made-up PSP only, and not everything a real one expects is
-publicly known. If it stops, please send the launcher's report (**?** > **Save report**): the lines with `[psp]` in its
+**It hasn't worked with a real PSP yet.** The first one that was tried was found by the PC, then the transfer stopped before it began. The
+steps that were missing are in since v1.4.2, tested with a made-up PSP only, and not everything a real one expects is publicly known. If it
+stops, start it again on both sides without closing GT5, up to three times: each try is a different one. Then please send the launcher's report (**?** > **Save report**): the lines with `[psp]` in its
 log show each step. They hold no serial number and no name.
 
 To take the driver away again: Device Manager, "WinUsb Device" (while the PSP is connected), Uninstall device.

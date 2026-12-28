@@ -4,392 +4,404 @@
 # menu gt5_menu_ui.cpp
 1	On
 # menu gt5_menu_ui.cpp
-2	Reset
+2	no room at %d Hz
 # menu gt5_menu_ui.cpp
-3	Press a key...
+3	Reset
 # menu gt5_menu_ui.cpp
-4	Pedals from
+4	Press a key...
 # menu gt5_menu_ui.cpp
-5	Buttons from
+5	Pedals from
 # menu gt5_menu_ui.cpp
-6	Shifter from
+6	Buttons from
 # menu gt5_menu_ui.cpp
-7	Wheel
+7	Shifter from
 # menu gt5_menu_ui.cpp
-8	Pedals
+8	Wheel
 # menu gt5_menu_ui.cpp
-9	Default
+9	Pedals
 # menu gt5_menu_ui.cpp
-10	None
+10	Default
 # menu gt5_menu_ui.cpp
-11	Axis
+11	None
 # menu gt5_menu_ui.cpp
-12	, reversed
+12	Axis
 # menu gt5_menu_ui.cpp
-13	Press the pedal...
+13	, reversed
 # menu gt5_menu_ui.cpp
-14	Buttons
+14	Press the pedal...
 # menu gt5_menu_ui.cpp
-15	Shifter button %d
+15	Buttons
 # menu gt5_menu_ui.cpp
-16	Button %d
+16	Shifter button %d
 # menu gt5_menu_ui.cpp
-17	Shift into the gear...
+17	Button %d
 # menu gt5_menu_ui.cpp
-18	Press a button...
+18	Shift into the gear...
 # menu gt5_menu_ui.cpp
-19	Keyboard keys
+19	Press a button...
 # menu gt5_menu_ui.cpp
-20	Tab
+20	Keyboard keys
 # menu gt5_menu_ui.cpp
-21	Change
+21	Tab
 # menu gt5_menu_ui.cpp
-22	Close
+22	Change
 # menu gt5_menu_ui.cpp
-23	Quit game
+23	Close
 # menu gt5_menu_ui.cpp
-24	Add
+24	Quit game
 # menu gt5_menu_ui.cpp
-25	Reverse direction
+25	Add
 # menu gt5_menu_ui.cpp
-26	Clear
+26	Reverse direction
 # menu gt5_menu_ui.cpp
-27	Cancel
+27	Clear
 # menu gt5_menu_ui.cpp
-28	Back
+28	Cancel
 # menu gt5_menu_ui.cpp
-29	Saved %d min ago
+29	Back
 # menu gt5_menu_ui.cpp
-30	Quit
+30	Saved %d min ago
 # menu gt5_menu_ui.cpp
-31	Quit game?
+31	Quit
 # menu gt5_menu_ui.cpp
-32	An error has occurred.
+32	Quit game?
 # menu gt5_menu_ui.cpp
-33	Not enough free space on the drive. %u MB more are needed.
+33	An error has occurred.
 # menu gt5_menu_ui.cpp
-34	Not enough free space on the drive.
+34	Not enough free space on the drive. You need %u MB more.
 # menu gt5_menu_ui.cpp
-35	The game's data on the drive is damaged.
+35	Not enough free space on the drive.
 # menu gt5_menu_ui.cpp
-36	The game could not be saved.
+36	The game's data on the drive is damaged.
 # menu gt5_menu_ui.cpp
-37	Yes
+37	The game could not be saved.
 # menu gt5_menu_ui.cpp
-38	No
+38	Yes
 # menu gt5_menu_ui.cpp
-39	Settings
+39	No
 # menu gt5_menu_ui.cpp
-40	Overtaken, now P%d
+40	Settings
+# menu gt5_menu_ui.cpp
+41	Overtaken, now P%d
 # menu gt5_menu.cpp
-41	Trophy earned
+42	Trophy earned
 # menu gt5_menu.cpp
-42	HUD hidden
+43	HUD hidden
 # menu gt5_menu.cpp
-43	Autopilot on
+44	Autopilot on
 # menu gt5_menu.cpp
-44	Screenshot saved
+45	Screenshot saved
 # menu gt5_menu.cpp
-45	Screenshot failed
+46	Screenshot failed
 # menu gt5_menu.cpp
-46	Screenshots: not with this graphics driver
+47	Screenshots don't work with this graphics driver
 # menu gt5_menu.cpp
-47	Recording
+48	Recording
 # menu gt5_menu.cpp
-48	Recording saved
+49	Recording saved
 # menu gt5_menu.cpp
-49	Video saved
+50	Video saved
 # menu gt5_menu.cpp
-50	Recording failed
+51	Recording failed
 # menu gt5_menu.cpp
-51	The last video is still being saved
+52	The last video is still being saved
 # menu gt5_menu.cpp
-52	Disk almost full: recording paused
+53	Disk almost full: recording paused
 # menu gt5_menu.cpp
-53	Video: not with this graphics driver
+54	Video recording doesn't work with this graphics driver
 # menu gt5_menu.cpp
-54	Video: Windows only
+55	Video recording only works on Windows
 # menu gt5_menu.cpp
-55	Next song: only with music from a folder
+56	No song to skip
 # menu gt5_menu.cpp
-56	Wheel not found
+57	Previous song only works with music from a folder
 # menu gt5_menu.cpp
-57	Wheel not responding
+58	Wheel not found
 # menu gt5_menu.cpp
-58	Force feedback is off: it pushed the wrong way
+59	Wheel not responding
 # menu gt5_menu.cpp
-59	Turn the wheel a little
+60	Force feedback is off: it pushed the wrong way
 # menu gt5_menu.cpp
-60	Pedals not found
+61	Turn the wheel a little
 # menu gt5_menu.cpp
-61	Wheel buttons not found
+62	Pedals not found
 # menu gt5_menu.cpp
-62	Shifter not found
+63	Wheel buttons not found
 # menu gt5_menu.cpp
-63	PSP found: choose Yes when Windows asks
+64	Shifter not found
 # menu gt5_menu.cpp
-64	PSP found, but its driver isn't set up
+65	PSP found: choose Yes when Windows asks
 # menu gt5_menu.cpp
-65	PSP found, but this user can't open it
+66	PSP found, but its driver isn't set up
 # menu gt5_menu.cpp
-66	PSP in USB mode: start the transfer in its game
+67	PSP found, but this user can't open it
 # menu gt5_menu.cpp
-67	This save needs a game update.
+68	PSP in USB mode: start the transfer in its game
 # menu gt5_menu.cpp
-68	Autopilot: not in LAN play
+69	This save needs a game update.
 # menu gt5_menu.cpp
-69	Autopilot off
+70	No autopilot in LAN play
 # menu gt5_menu.cpp
-70	Free camera: only in races and replays
+71	Autopilot off
+# menu gt5_menu.cpp
+72	Radar on
+# menu gt5_menu.cpp
+73	Radar off
+# menu gt5_menu.cpp
+74	Spotter on
+# menu gt5_menu.cpp
+75	Spotter off
+# menu gt5_menu.cpp
+76	The free camera only works in races and replays
 # menu gt5_binds.c
-71	Accelerate, OK
+77	Accelerate, OK
 # menu gt5_binds.c
-72	Brake
+78	Brake
 # menu gt5_binds.c
-73	Shift up
+79	Shift up
 # menu gt5_binds.c
-74	Shift down
+80	Shift down
 # menu gt5_binds.c
-75	Handbrake, Back
+81	Handbrake, Back
 # menu gt5_binds.c
-76	Reverse
+82	Reverse
 # menu gt5_binds.c
-77	Look back
+83	Look back
 # menu gt5_binds.c
-78	Headlights
+84	Headlights
 # menu gt5_binds.c
-79	Horn
+85	Horn
 # menu gt5_binds.c
-80	Wipers
+86	Wipers
 # menu gt5_binds.c
-81	Change view
+87	Change view
 # menu gt5_binds.c
-82	Pause
+88	Pause
 # menu gt5_binds.c
-83	Ghost, menu up
+89	Ghost, menu up
 # menu gt5_binds.c
-84	D-pad up
+90	D-pad up
 # menu gt5_binds.c
-85	Menu down
+91	Menu down
 # menu gt5_binds.c
-86	D-pad down
+92	D-pad down
 # menu gt5_binds.c
-87	Steer left, menu left
+93	Steer left, menu left
 # menu gt5_binds.c
-88	D-pad left
+94	D-pad left
 # menu gt5_binds.c
-89	Steer right, menu right
+95	Steer right, menu right
 # menu gt5_binds.c
-90	D-pad right
+96	D-pad right
 # menu gt5_binds.c
-91	(none)
+97	(none)
 # menu gt5_binds.c
-92	Left stick up
+98	Left stick up
 # menu gt5_binds.c
-93	Left stick down
+99	Left stick down
 # menu gt5_binds.c
-94	Steer left
+100	Steer left
 # menu gt5_binds.c
-95	Left stick left
+101	Left stick left
 # menu gt5_binds.c
-96	Steer right
+102	Steer right
 # menu gt5_binds.c
-97	Left stick right
+103	Left stick right
 # menu gt5_binds.c
-98	Accelerate
+104	Accelerate
 # menu gt5_binds.c
-99	Right stick up
+105	Right stick up
 # menu gt5_binds.c
-100	Right stick down
+106	Right stick down
 # menu gt5_binds.c
-101	Right stick left
+107	Right stick left
 # menu gt5_binds.c
-102	Right stick right
+108	Right stick right
 # menu gt5_binds.c
-103	Race car settings +
+109	Race car settings +
 # menu gt5_binds.c
-104	Wheel +
+110	Wheel +
 # menu gt5_binds.c
-105	Race car settings -
+111	Race car settings -
 # menu gt5_binds.c
-106	Wheel -
+112	Wheel -
 # menu gt5_binds.c
-107	Race car settings: dial right
+113	Race car settings: dial right
 # menu gt5_binds.c
-108	Wheel dial right
+114	Wheel dial right
 # menu gt5_binds.c
-109	Race car settings: dial left
+115	Race car settings: dial left
 # menu gt5_binds.c
-110	Wheel dial left
+116	Wheel dial left
 # menu gt5_binds.c
-111	Race car settings: Enter
+117	Race car settings: Enter
 # menu gt5_binds.c
-112	Wheel Enter
+118	Wheel Enter
 # menu gt5_binds.c
-113	R1 (right paddle)
+119	R1 (right paddle)
 # menu gt5_binds.c
-114	L1 (left paddle)
+120	L1 (left paddle)
 # menu gt5_binds.c
-115	1st gear
+121	1st gear
 # menu gt5_binds.c
-116	2nd gear
+122	2nd gear
 # menu gt5_binds.c
-117	3rd gear
+123	3rd gear
 # menu gt5_binds.c
-118	4th gear
+124	4th gear
 # menu gt5_binds.c
-119	5th gear
+125	5th gear
 # menu gt5_binds.c
-120	6th gear
+126	6th gear
 # menu gt5_binds.c
-121	Reverse gear
+127	Reverse gear
 # menu gt5_binds.c
-122	+ button
+128	+ button
 # menu gt5_binds.c
-123	- button
+129	- button
 # menu gt5_binds.c
-124	Dial right
+130	Dial right
 # menu gt5_binds.c
-125	Dial left
+131	Dial left
 # menu gt5_binds.c
-126	Dial Enter
+132	Dial Enter
 # menu gt5_binds.c
-127	PS button
+133	PS button
 # menu gt5_binds.c
-128	Throttle button
+134	Throttle button
 # menu gt5_binds.c
-129	Brake button
+135	Brake button
 # menu gt5_binds.c
-130	Clutch button
+136	Clutch button
 # menu gt5_binds.c
-131	Next song
+137	Next song
 # menu gt5_binds.c
-132	Previous song
+138	Previous song
 # menu gt5_binds.c
-133	Throttle
+139	Throttle
 # menu gt5_binds.c
-134	Clutch
+140	Clutch
 # menu gt5_hud_edit_ui.h
-135	Fuel %.0f %%
+141	Fuel %.0f %%
 # menu gt5_hud_edit_ui.h
-136	%.1f %% a lap
+142	%.1f %% a lap
 # menu gt5_hud_edit_ui.h
-137	about %d laps
+143	about %d laps
 # menu gt5_hud_edit_ui.h
-138	Position and lap
+144	Position and lap
 # menu gt5_hud_edit_ui.h
-139	Race and lap times
+145	Race and lap times
 # menu gt5_hud_edit_ui.h
-140	Driver list
+146	Driver list
 # menu gt5_hud_edit_ui.h
-141	Centre lap time
+147	Centre lap time
 # menu gt5_hud_edit_ui.h
-142	Track map
+148	Track map
 # menu gt5_hud_edit_ui.h
-143	Round dials
+149	Round dials
 # menu gt5_hud_edit_ui.h
-144	Digital row
+150	Digital row
 # menu gt5_hud_edit_ui.h
-145	Tyres
+151	Tyres
 # menu gt5_hud_edit_ui.h
-146	Fuel
+152	Fuel
 # menu gt5_hud_edit_ui.h
-147	Digital pedals
+153	Digital pedals
 # menu gt5_hud_edit_ui.h
-148	Speed
+154	Speed
 # menu gt5_hud_edit_ui.h
-149	Gear and warnings
+155	Gear and warnings
 # menu gt5_hud_edit_ui.h
-150	Digital rev counter
+156	Digital rev counter
 # menu gt5_hud_edit_ui.h
-151	Boost
+157	Boost
 # menu gt5_hud_edit_ui.h
-152	G bar
+158	G bar
 # menu gt5_hud_edit_ui.h
-153	Wrong-way sign
+159	Wrong-way sign
 # menu gt5_hud_edit_ui.h
-154	Radar
+160	Radar
 # menu gt5_hud_edit_ui.h
-155	Pedals and steering
+161	Pedals and steering
 # menu gt5_hud_edit_ui.h
-156	Lap time difference
+162	Lap time difference
 # menu gt5_hud_edit_ui.h
-157	Sector times
+163	Sector times
 # menu gt5_hud_edit_ui.h
-158	Fuel per lap
+164	Fuel per lap
 # menu gt5_hud_edit_ui.h
-159	 (hidden)
+165	 (hidden)
 # menu gt5_hud_edit_ui.h
-160	Piece
+166	Piece
 # menu gt5_hud_edit_ui.h
-161	Position
+167	Position
 # menu gt5_hud_edit_ui.h
-162	Size
+168	Size
 # menu gt5_hud_edit_ui.h
-163	Opacity
+169	Opacity
 # menu gt5_hud_edit_ui.h
-164	Shown
+170	Shown
 # menu gt5_hud_edit_ui.h
-165	Off
+171	Off
 # menu gt5_hud_edit_ui.h
-166	Reset all
+172	Reset all
 # menu gt5_hud_edit_ui.h
-167	Move
+173	Move
 # menu gt5_hud_edit_ui.h
-168	Done
+174	Done
 # menu gt5_photo.cpp
-169	Photo saved
+175	Photo saved
 # menu gt5_photo.cpp
-170	Photo not saved
+176	Photo not saved
 # menu gt5_photo.cpp
-171	Photo Mode
+177	Photo Mode
 # menu gt5_photo.cpp
-172	Focus
+178	Focus
 # menu gt5_photo.cpp
-173	no blur
+179	no blur
 # menu gt5_photo.cpp
-174	Needs DirectX 12, no frame generation.
+180	Needs DirectX 12, no frame generation.
 # menu gt5_photo.cpp
-175	Saving...
+181	Saving...
 # menu gt5_photo.cpp
-176	Saved
+182	Saved
 # menu gt5_photo.cpp
-177	Photo not saved. See the log.
+183	Photo not saved. See the log.
 # menu gt5_photo.cpp
-178	Saving when complete
+184	Saving when complete
 # menu gt5_photo.cpp
-179	Pause the race first
+185	Pause the race first
 # menu gt5_photo.cpp
-180	Ready. Enter, F8 or Cross: save
+186	Ready. Enter, F8 or Cross: save
 # menu gt5_photo.cpp
-181	Hold the camera still
+187	Hold the camera still
 # menu gt5_photo.cpp
-182	1 2 focus   3 4 blur   Z C tilt   Enter save   P close
+188	1 2 focus   3 4 blur   Z C tilt   Enter save   P close
 # menu gt5_photo.cpp
-183	Square Circle focus   Select blur   Left Right tilt   Cross save   Triangle close
+189	Square Circle focus   Select blur   Left Right tilt   Cross save   Triangle close
 # menu gt5_camera_path.cpp
-184	Camera path: point added
+190	Camera path: point added
 # menu gt5_camera_path.cpp
-185	Camera path: cut added
+191	Camera path: cut added
 # menu gt5_camera_path.cpp
-186	Camera path: point removed
+192	Camera path: point removed
 # menu gt5_camera_path.cpp
-187	Camera path: new path
+193	Camera path: new path
 # menu gt5_camera_path.cpp
-188	Camera path: playing
+194	Camera path: playing
 # menu gt5_camera_path.cpp
-189	Camera path: playing and recording
+195	Camera path: playing and recording
 # menu gt5_camera_path.cpp
-190	Camera path: stopped
+196	Camera path: stopped
 # menu gt5_camera_path.cpp
-191	Camera path: finished
+197	Camera path: finished
 # menu gt5_camera_path.cpp
-192	Camera path: add two points with K
+198	Camera path: add two points with K
 # menu gt5_camera_path.cpp
-193	Camera path: loaded
+199	Camera path: loaded
 # menu gt5_camera_path.cpp
-194	Camera path: can't write the file
+200	Couldn't save the camera path
 # menu gt5_drift_ui.cpp
-195	Best
+201	Best
 # menu gt5_drift_ui.cpp
-196	Spun
+202	Spun

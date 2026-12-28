@@ -88,7 +88,11 @@ struct Car {
     int gear;                      // 0 = reverse, 1.. forward (as GT5 keeps it)
     float throttle, accel, brake;  // 0..1
     bool shift_light, handbrake;
+    bool on_track;                 // the player drives; false: a page, the pause, a replay
+    float wheel_ms[4];             // how fast each tyre's tread runs, front left, front right, rear left, rear right; forwards = positive
+    float spring_m;                // the springs' travel from where they rest, one value for all four
 };
+enum { TYRE_CM = 33 };             // GT5 has the tread's speed, GT7's packet the wheel's turning and its radius: any radius gives the speed back
 
 // Fills and seals one packet of size SIZE_A, SIZE_B or SIZE_T; returns its size.
 inline int build(const Car& c, int size, uint32_t packet_id, uint32_t seed, unsigned char* p)
@@ -111,8 +115,15 @@ inline int build(const Car& c, int size, uint32_t packet_id, uint32_t seed, unsi
     wr16(p + 0x86, -1);
     wr16(p + 0x88, c.alert_rpm);
     wr16(p + 0x8A, c.alert_rpm);
-    unsigned flags = 1u;                      // on the track
-    if (c.gear > 0) flags |= 1u << 3;         // in gear
+    // A program works out each wheel's slip from these: left at zero, a moving car had four locked wheels (TacticalTurtleneck, 27 Dec 2026).
+    // GT7's wheels turn the other way than the car goes.
+    for (int i = 0; i < 4; i++) {
+        wrf(p + 0xA4 + 4 * i, c.wheel_ms[i] * (-100.0f / TYRE_CM));
+        wrf(p + 0xB4 + 4 * i, TYRE_CM / 100.0f);
+        wrf(p + 0xC4 + 4 * i, 0.25f + c.spring_m);
+    }
+    unsigned flags = c.on_track ? 1u : 0u;
+    if (c.gear > 0 && c.on_track) flags |= 1u << 3;   // in gear
     if (c.shift_light) flags |= 1u << 5;      // the rev alert
     if (c.handbrake) flags |= 1u << 6;
     wr16(p + 0x8E, (int)flags);

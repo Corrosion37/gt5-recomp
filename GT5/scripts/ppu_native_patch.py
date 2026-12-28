@@ -256,7 +256,7 @@ def where(listing, gdir):
     elf = elf_for(gdir)
     want = {f"func_{a}": (a, pins) for a, pins in by_address(read_list(listing))}
     heads = re.compile(r"^void (func_[0-9A-F]{8})\(ppu_context\* ctx\) \{", re.M)
-    files = []
+    files, seen = [], set()
     for fn in sorted(os.listdir(gdir)):
         if not re.fullmatch(r"ppu_recomp_\d+\.cpp", fn):
             continue
@@ -264,6 +264,7 @@ def where(listing, gdir):
         hit = False
         for m in heads.finditer(text):
             if m.group(1) in want:
+                seen.add(m.group(1))
                 span = gen.find_function(text, m.group(1))
                 addr, pins = want[m.group(1)]
                 if span and any(unpinned(gen, text[span[0]:span[1]], addr, p, elf) is None for k, p in pins):
@@ -271,6 +272,14 @@ def where(listing, gdir):
         if hit:
             files.append(fn)
     sys.stdout.write(";".join(files))
+    # Code of this release a pin fits, but no function starts there in the lift (the address is a word off): said, or nobody would know.
+    for name, (addr, pins) in want.items():
+        if name in seen:
+            continue
+        for kind, p in pins:
+            m = ELF_PIN.fullmatch(p)
+            if m and elf_sha1(elf, int(addr, 16), int(m.group(1))) == m.group(2):
+                print(f"ppu_native_patch: {addr} ({kind}) fits this executable, but no function starts there: left out", file=sys.stderr)
 
 
 def elf_pins(elf, specs):

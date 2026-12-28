@@ -467,6 +467,8 @@ Press tab_page(ImDrawList* dl, const ImRect& box, const Keys& k)
     ListView& view = g_page.view[page];
     int group = -1;
     if (ui.focus_key[0]) { g_page.sel[page] = ui.focus_key; ui.focus_key[0] = 0; view.at = -1.0f; view.still = false; }
+    gt5_menu_stats now;
+    const int room_hz = stats_get(&now) && now.fg_full == 1 ? now.display_hz : 0;
     for (const RowView& v : g_page.rows) {
         const ListRow& r = *v.row;
         if (r.place != page) continue;
@@ -482,6 +484,11 @@ Press tab_page(ImDrawList* dl, const ImRect& box, const Keys& k)
         l.name = v.name;
         l.value = r.kind == K_ACTION ? key_of(r.id) : v.value;
         if (g_page.wait == &r) l.value = v.picks.size() > (size_t)g_page.wait_pick ? v.picks[(size_t)g_page.wait_pick].name : l.value;
+        else if (room_hz > 0 && !strcmp(r.id, "framegen")) {                // on, and the screen shows no more than the game draws already
+            char no[96];
+            snprintf(no, sizeof no, T("no room at %d Hz", "%d Hz 下无空间"), room_hz);
+            l.value += std::string(" (") + no + ")";
+        }
         l.arrows = r.kind == K_NUMBER || r.kind == K_TOGGLE || (r.kind == K_CHOICE && v.picks.size() > 1);
         l.opens = r.kind == K_ACTION;
         l.changed = v.changed;
@@ -989,7 +996,7 @@ void ui_build_ask(const PadEdges& pad)
     const ps3_ask& q = ui.ask_q;
     char said[1100];
     if (q.what == PS3_ASK_ERROR) snprintf(said, sizeof said, "%s\n(%08X)", T("An error has occurred.", "发生错误。"), q.number);
-    else if (q.what == PS3_ASK_NO_SPACE && q.number) snprintf(said, sizeof said, T("Not enough free space on the drive. %u MB more are needed.", "磁盘空间不足，还需要 %u MB。"), q.number);
+    else if (q.what == PS3_ASK_NO_SPACE && q.number) snprintf(said, sizeof said, T("Not enough free space on the drive. You need %u MB more.", "磁盘空间不足，还需要 %u MB。"), q.number);
     else if (q.what == PS3_ASK_NO_SPACE) snprintf(said, sizeof said, "%s", T("Not enough free space on the drive.", "磁盘空间不足。"));
     else if (q.what == PS3_ASK_BROKEN) snprintf(said, sizeof said, "%s", T("The game's data on the drive is damaged.", "磁盘上的游戏数据已损坏。"));
     else if (q.what == PS3_ASK_SAVE) snprintf(said, sizeof said, "%s", T("The game could not be saved.", "游戏未能存档。"));

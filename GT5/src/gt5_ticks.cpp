@@ -82,6 +82,7 @@ extern "C" void gt5_settings_on_change(const char* key,
                                        void* user);
 extern "C" unsigned cellGcm_refresh_us(void);   // 16683 unless PS3_REFRESH_HZ (cellGcmSys.c)
 extern "C" int ps3_ab_on(const char* what);      // PS3_AB_PERIOD / PS3_AB_WHAT (sys_ppu_thread.c): -1 = not listed
+extern "C" void gt5_music_tick(void);                    // gt5_music.cpp: the next-song key [gameskip]
 extern "C" void gt5_telemetry_org_seen(uint32_t self);   // gt5_telemetry.cpp: the race data's Organizer [radar-org]
 #if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)   // GT5_HAVE_GOVERNOR: a Linux build with the Detail settings
 extern "C" void gt5_governor_pass(double now_us, double beat_us, int held);   // gt5_governor.cpp: automatic detail [gov]
@@ -442,6 +443,7 @@ void org_update(ppu_context* ctx)
     const double t0 = now_us();
     s_update(ctx);                  // the game's own pass, as always
     drain(ctx);
+    gt5_music_tick();               // [gameskip] the next-song key, for the game's own music
 
     const double beat = (double)cellGcm_refresh_us();
     const bool held = s_holder && rd32(self + s_holder) != 0;   // menu/transition mode: the vblank pass

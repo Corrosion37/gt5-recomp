@@ -38,12 +38,13 @@ enum { SMALL, FULL, OTHER, KINDS };
 enum { CK_ROWS = 32, CK_WIDE = 64, CK_PITCH = CK_WIDE * 4, CK_PARTS = 3 };   // the frame, the frame with the look, the window
 struct Check {
     ID3D12Resource* buf = nullptr;
-    ID3D12Fence* fence = nullptr;             // the caller's
+    ID3D12Fence* fence = nullptr;             // the caller's, held (frame generation's goes with each new window size)
     UINT64 value = 0;
     int state = 0;                            // 0 none, 1 on the list, 2 sent
     bool window = false, off = false;         // window: part 2 is what the window got
     bool raw = false;                         // part 2 is the window before the look (the look's source is a copy of it)
     bool nowin = false;                       // the window can't be compared (another size or format)
+    bool file = false;                        // the picture is for a file, no window gets it
     int nocopy = 0;                           // looks at a copy that was black while the window was not
     unsigned said = 0;
     int kind = 0, good = 0, black = 0, dark = 0, tries = 0;
@@ -93,7 +94,11 @@ struct Look {
     bool own_failed = false;
     Check ck;
 };
-Look s;
+// [fglook] Two of them: the renderer's thread has the first, frame generation's presenter the second, with pictures, views and checks of
+// its own, as the two draw at the same time on queues of their own. `s` is the calling thread's.
+Look s_looks[2];
+thread_local Look* t_look = &s_looks[0];
+#define s (*t_look)
 
 // The picture is read and written in the same format, so whatever curve that format has cancels out and
 // the arithmetic below is on the values the screen gets.
@@ -542,7 +547,7 @@ bool ck_due(int kind, const Params& p, unsigned w, unsigned h, DXGI_FORMAT fmt)
                                                   IID_PPV_ARGS(&c.buf)))) { c.buf = nullptr; c.off = true; return false; }
     }
     c.p = p;
-    c.window = c.raw = c.nowin = false;
+    c.window = c.raw = c.nowin = c.file = false;
     return true;
 }
 
@@ -551,6 +556,8 @@ void ck_read()
 {
     Check& c = s.ck;
     if (c.state != 2 || !c.fence || c.fence->GetCompletedValue() < c.value) return;
+    c.fence->Release();
+    c.fence = nullptr;
     c.state = 0;
     c.tries++;
     c.wait = c.tries < 60 ? 10 : 120;
@@ -599,14 +606,14 @@ void ck_read()
         } else { c.wait = 120; return; }                  // the game's picture is black (a load)
     }
     if (sum[0] < 0.004 && !s.own_failed) {                // nothing at all in it, ten looks in a row: does the window get it?
-        if (++c.empty >= 10) c.probe = 1;
+        if (!c.file && ++c.empty >= 10) c.probe = 1;
         return;
     }
     c.empty = 0;
     if (sum[0] < 0.03 || want < 0.03) return;             // a dark picture says nothing
     char line[200];
     snprintf(line, sizeof line, "the frame %.3f bright, with the look %.3f (it should be about %.3f), in the window %.3f", sum[0], sum[1],
-             want, c.window || c.raw ? sum[2] : -1.0);
+             want, c.raw ? sum[1] : c.window ? sum[2] : -1.0);     // raw: the look was drawn into the window itself
     // (a colour table isn't in `want`, and one may make a picture dark: only all black counts with it)
     const double black = c.p.lut_mix > 0.0f && s.lut_n ? 0.002 : want * 0.15;
     if (sum[1] < black) {                                 // black where there is a picture
@@ -626,7 +633,7 @@ void ck_read()
         return;
     }
     c.dark = 0;
-    if (!c.raw && !c.window && !c.nowin) { c.wait = 30; return; }   // the F1 menu stands in the window: again when it is closed
+    if (!c.raw && !c.window && !c.nowin && !c.file) { c.wait = 30; return; }   // the F1 menu stands in the window: again when it is closed
     if (++c.good < 3) return;
     c.done |= 1u << c.kind;
     fprintf(stderr, "[look] looked at: shader %d is right here, %s\n", c.kind + 1, line);
@@ -703,7 +710,7 @@ bool init(ID3D12Device* dev)
     return ok;
 }
 
-void shutdown()
+static void shut_one()
 {
     for (int i = 0; i < OLD_SLOTS; i++) if (s.old[i]) s.old[i]->Release();
     if (s.copy) s.copy->Release();
@@ -719,8 +726,18 @@ void shutdown()
     if (s.vs) s.vs->Release();
     for (ID3DBlob* b : s.ps) if (b) b->Release();
     if (s.ck.buf) s.ck.buf->Release();
+    if (s.ck.fence) s.ck.fence->Release();
     s = Look();
 }
+
+void shutdown()
+{
+    Look* const mine = t_look;
+    for (Look& l : s_looks) { t_look = &l; shut_one(); }
+    t_look = mine;
+}
+
+void presenter_thread() { t_look = &s_looks[1]; }
 
 bool record(ID3D12GraphicsCommandList* l, ID3D12Resource* back_buffer, D3D12_CPU_DESCRIPTOR_HANDLE rtv,
             DXGI_FORMAT view_format, const Params& p)
@@ -922,11 +939,16 @@ bool own_show(ID3D12GraphicsCommandList* l, ID3D12Resource* pic, D3D12_RESOURCE_
 void own_sent(ID3D12Fence* fence, UINT64 value)
 {
     if (s.ck.state != 1) return;
+    if (fence) fence->AddRef();
+    if (s.ck.fence) s.ck.fence->Release();
     s.ck.fence = fence;
     s.ck.value = value;
     s.ck.state = fence ? 2 : 0;
 }
 
+void own_file() { if (s.ck.state == 1) s.ck.file = true; }
+
 bool usable() { return s.dev && !s.failed; }
 
+#undef s
 }  // namespace gt5look

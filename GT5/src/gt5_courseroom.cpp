@@ -26,16 +26,29 @@
 //                  for the disc. 20 s at the most.
 //   course_pieces  its memory for the pieces, as the game found it: when there is none, there are no pieces, and nothing is written
 //
+//   course_strip   a track from the Course Maker (27 Dec 2026). On a loop the game lays a path once round the road, as a strip of points:
+//   course_strip1  from the start line to the end of the road's first piece (a straight or a corner), the other pieces, then from the
+//   course_strip2  road's row 0 to the line. The cars on the grid stand by it. Its own tracks have the line in the first piece. With
+//                  the line behind it, as on most tracks GT5 Course Maker makes, the path begins backwards and the cars stand beside
+//                  the road; with more than 100 m between them the number of parts there (one for each 100 m) is below nothing, only
+//                  "none" is looked at, and over four thousand million records of 56 bytes went over the heap: the game stopped. For
+//                  such a track the game lays its path with the line at the first piece's end, and the port then lays it again from
+//                  the road's rows, a point wherever the road has bent by 30 cm. So it does when the line is in the first piece but
+//                  that one bends: the game takes it for a straight, and the first car stood beside the road, the others drove into
+//                  it. course_strip1 is 1.00, course_strip2 Asia's 2.01.
+//
 //   GT5_COURSE_WAIT=0   neither of the first two (tests: what a track without its pieces looks like); 1: only course_build's
 //
 // All by the game's code (src/native/ppu_natives.txt). Log: [course] lines: each time a track is let go, and why; each wait, each lack.
 #include <chrono>
+#include <math.h>
 #include <mutex>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <thread>
+#include <vector>
 
 #include "ppu_context.h"
 
@@ -223,3 +236,159 @@ extern "C" int gt5_pre_course_pieces(ppu_context* ctx)
     return 0;
 }
 extern "C" void gt5_hook_course_pieces(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t) {}
+
+// The path round a loop: r3 the course's part it goes to, r5 the road: {.., bit 0 of its flags: a loop; the line's place; the pointers
+// to its pieces and behind them, each {how many rows, the first row, ..}; the same for its rows, 0x60 bytes each: the left edge, the
+// middle and the right edge of the road at +0, +0x20 and +0x40, the distance from row 0 at +0x50}.
+namespace {
+struct RoadAt { uint32_t flags, line, pieces, rows, out, mesh; };     // out, mesh: from r3 to what the path was put into, mesh 0 = there
+constexpr RoadAt kRoad100 = {0x08u, 0x7Cu, 0xB8u, 0xC8u, 0x08u, 0x0Cu}, kRoad201 = {0x9Cu, 0x20u, 0x118u, 0x128u, 0x08u, 0x1Cu},
+                 kRoad2xx = {0x9Cu, 0x20u, 0x118u, 0x128u, 0x14u, 0u};
+constexpr uint32_t kRow = 0x60u, kPoint = 0x38u;                      // a point of the path: {left, middle, how far from the line, middle, right, the same}
+struct RoadWas { uint32_t line_at, line, rows, n; };
+thread_local RoadWas s_road_was;
+struct RoadRow { float p[9], at; };
+
+float rdf(uint32_t ea)
+{
+    const uint32_t v = rd32(ea);
+    float f;
+    memcpy(&f, &v, 4);
+    return f;
+}
+void wr32(uint32_t ea, uint32_t v)
+{
+    v = __builtin_bswap32(v);
+    memcpy(vm_base + ea, &v, 4);
+}
+void wrf(uint32_t ea, float f)
+{
+    uint32_t v;
+    memcpy(&v, &f, 4);
+    wr32(ea, v);
+}
+
+// How far the road's middle goes from the straight way between two rows, seen from above.
+float bend(uint32_t rows, uint32_t from, uint32_t to)
+{
+    const auto mid = [&](uint32_t i, uint32_t k) { return rdf(rows + i * kRow + 0x20u + k * 4u); };
+    const float ax = mid(from, 0), az = mid(from, 2), vx = mid(to, 0) - ax, vz = mid(to, 2) - az, vv = vx * vx + vz * vz;
+    float most = 0.0f;
+    for (uint32_t i = from + 1u; i < to; i++) {
+        const float wx = mid(i, 0) - ax, wz = mid(i, 2) - az, along = vv > 0.0f ? fminf(fmaxf((vx * wx + vz * wz) / vv, 0.0f), 1.0f) : 0.0f;
+        most = fmaxf(most, hypotf(wx - along * vx, wz - along * vz));
+    }
+    return most;
+}
+
+int strip_pre(ppu_context* ctx, const RoadAt& at)
+{
+    s_road_was.line_at = 0;
+    const uint32_t road = (uint32_t)ctx->gpr[5];
+    if (!object(road) || !(rd32(road + at.flags) & 1u)) return 0;
+    const uint32_t first = rd32(road + at.pieces), end = rd32(road + at.pieces + 4u), rows = rd32(road + at.rows), rows_end = rd32(road + at.rows + 4u);
+    if (!object(first) || !object(rows) || end <= first || rows_end <= rows) return 0;
+    const uint32_t n = (rows_end - rows) / kRow, last = rd32(first) + rd32(first + 4u) - 1u;
+    if (n < 3u || n > 60000u || last >= n) return 0;
+    const float line = rdf(road + at.line), ends = rdf(rows + last * kRow + 0x50u);
+    if (!(line >= 0.0f) || !(line < rdf(rows + (n - 1u) * kRow + 0x50u))) return 0;
+    const bool behind = line > ends;
+    const float off = behind ? 0.0f : bend(rows, 0u, last);
+    if (!behind && !(off > 1.0f)) return 0;                           // as on the game's own tracks: a straight with the line in it
+    s_road_was = {road + at.line, rd32(road + at.line), rows, n};
+    if (behind) {
+        wrf(road + at.line, ends);
+        fprintf(stderr, "[course] the start line (%.0f m) lies behind the road's first piece (it ends at %.0f m): the port lays the path for the grid\n", line, ends);
+    } else fprintf(stderr, "[course] the road's first piece (to %.0f m, the start line at %.0f m) bends by %.1f m: the port lays the path for the grid\n", ends, line, off);
+    return 0;
+}
+
+// The path once more, from the road's rows; into the game's own memory for it, which has room for a point for each row and one more.
+void strip_post(uint32_t part, const RoadAt& at)
+{
+    const RoadWas was = s_road_was;
+    if (!was.line_at) return;
+    s_road_was.line_at = 0;
+    wr32(was.line_at, was.line);
+    const float line = rdf(was.line_at);
+    uint32_t mesh = object(part) ? rd32(part + at.out) : 0u;
+    if (object(mesh)) mesh = rd32(mesh);
+    if (at.mesh && object(mesh)) mesh = rd32(mesh + at.mesh);
+    if (!object(mesh)) return;
+    const uint32_t had = rd32(mesh + 0x54u), points = rd32(mesh + 0x58u), order = rd32(mesh + 0x60u);
+    if (!had || had != rd32(mesh + 0x5Cu) || had > was.n + 1u || !object(points) || !order || (order & 1u)) return;
+
+    const auto row = [&](uint32_t i) {
+        RoadRow r;
+        for (uint32_t k = 0; k < 9u; k++) r.p[k] = rdf(was.rows + i * kRow + k / 3u * 0x20u + k % 3u * 4u);
+        r.at = rdf(was.rows + i * kRow + 0x50u);
+        return r;
+    };
+    uint32_t j = 0;                                                  // the line lies between the rows j and j + 1
+    while (j + 2u < was.n && row(j + 1u).at <= line) j++;
+    const RoadRow a = row(j), b = row(j + 1u);
+    RoadRow start;
+    const float f = b.at > a.at ? fminf(fmaxf((line - a.at) / (b.at - a.at), 0.0f), 1.0f) : 0.0f;
+    for (int k = 0; k < 9; k++) start.p[k] = a.p[k] + (b.p[k] - a.p[k]) * f;
+    start.at = line;
+
+    std::vector<RoadRow> path{start};
+    // Rows from first to last, behind the point `from`: each as far on as the road stays within 30 cm of the straight way there, 100 m at most.
+    const auto lay = [&](RoadRow from, uint32_t first, uint32_t last, const RoadRow* end) {
+        const auto get = [&](uint32_t i) { return i > last ? *end : row(i); };
+        const uint32_t stop = end ? last + 1u : last;
+        for (uint32_t i = first; i <= stop;) {
+            uint32_t to = i;
+            for (uint32_t t = i + 1u; t <= stop; t++) {
+                const RoadRow far = get(t);
+                if (far.at - from.at > 100.0f) break;
+                bool near = true;
+                for (uint32_t m = i; m < t && near; m++) {
+                    const RoadRow r = row(m);
+                    for (int e = 0; e < 9 && near; e += 3) {
+                        const float vx = far.p[e] - from.p[e], vy = far.p[e + 1] - from.p[e + 1], vz = far.p[e + 2] - from.p[e + 2];
+                        const float wx = r.p[e] - from.p[e], wy = r.p[e + 1] - from.p[e + 1], wz = r.p[e + 2] - from.p[e + 2];
+                        const float vv = vx * vx + vy * vy + vz * vz, along = vv > 0.0f ? fminf(fmaxf((vx * wx + vy * wy + vz * wz) / vv, 0.0f), 1.0f) : 0.0f;
+                        const float dx = wx - along * vx, dy = wy - along * vy, dz = wz - along * vz;
+                        near = dx * dx + dy * dy + dz * dz <= 0.3f * 0.3f;
+                    }
+                }
+                if (!near) break;
+                to = t;
+            }
+            from = get(to);
+            path.push_back(from);
+            i = to + 1u;
+        }
+    };
+    if (j + 1u < was.n) lay(start, j + 1u, was.n - 1u, nullptr);
+    lay(row(0), 1u, j, &start);
+    if (path.size() > was.n + 1u || path.size() > 65535u) {
+        fprintf(stderr, "[course] the path for the grid has %zu points, the game's memory %u: left as the game laid it\n", path.size(), was.n + 1u);
+        return;
+    }
+    for (uint32_t i = 0; i < (uint32_t)path.size(); i++) {
+        const RoadRow& r = path[i];
+        const uint32_t to = points + i * kPoint;
+        for (uint32_t k = 0; k < 3u; k++) {
+            wrf(to + k * 4u, r.p[k]);
+            wrf(to + 0x0Cu + k * 4u, r.p[3u + k]);
+            wrf(to + 0x1Cu + k * 4u, r.p[3u + k]);
+            wrf(to + 0x28u + k * 4u, r.p[6u + k]);
+        }
+        wrf(to + 0x18u, r.at - line);
+        wrf(to + 0x34u, r.at - line);
+        const uint16_t v = __builtin_bswap16((uint16_t)i);
+        memcpy(vm_base + order + i * 2u, &v, 2);
+    }
+    wr32(mesh + 0x54u, (uint32_t)path.size());
+    wr32(mesh + 0x5Cu, (uint32_t)path.size());
+    fprintf(stderr, "[course] the path for the grid: %zu points from %u rows (the game's had %u)\n", path.size(), was.n, had);
+}
+}  // namespace
+extern "C" int gt5_pre_course_strip(ppu_context* ctx) { return strip_pre(ctx, kRoad2xx); }
+extern "C" void gt5_hook_course_strip(ppu_context*, uint64_t r3, uint64_t, uint64_t, uint64_t) { strip_post((uint32_t)r3, kRoad2xx); }
+extern "C" int gt5_pre_course_strip1(ppu_context* ctx) { return strip_pre(ctx, kRoad100); }
+extern "C" void gt5_hook_course_strip1(ppu_context*, uint64_t r3, uint64_t, uint64_t, uint64_t) { strip_post((uint32_t)r3, kRoad100); }
+extern "C" int gt5_pre_course_strip2(ppu_context* ctx) { return strip_pre(ctx, kRoad201); }
+extern "C" void gt5_hook_course_strip2(ppu_context*, uint64_t r3, uint64_t, uint64_t, uint64_t) { strip_post((uint32_t)r3, kRoad201); }
