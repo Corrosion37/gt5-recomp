@@ -1,0 +1,43 @@
+# Track Day 1: four short races and a wet one, any car up to 500 PP. Written by smugg.
+# For GT Mode's own Seasonal Events page: scripts\seasonal_page.py add track-day-1
+pack: track-day-1
+number: 1
+title: Track Day 1
+author: smugg
+text: Four quick races and a wet one to finish. Any car up to 500 PP. Win all five for an R32 GT-R!
+rules: max_pp 500
+field: count 12, skill 80, grid back
+cars: rx7_spiritr_a_02 s15_silvia_specr_aero_02 supra_rz_97 s2000_06 _350z_03 altezza_rs200_98 s14_silvia_ks_aero_93 roadster_rs_07
+prize-car: r32_gtr_v2_94
+
+race: autumn
+name: Autumn Warm-Up
+text: Five laps to get the tires warm. Short straights and lots of corners, so grip beats power.
+laps: 5
+prize: 40,000 24,000 18,000
+
+race: tsukuba
+name: Tsukuba Sprint
+text: Tight, busy and never a quiet lap. Brake late and keep your elbows out.
+laps: 8
+prize: 40,000 24,000 18,000
+
+race: laguna
+name: Corkscrew Run
+text: Laguna Seca. Everyone looks good until they get to the Corkscrew.
+laps: 6
+prize: 40,000 24,000 18,000
+
+race: deepforest
+name: Deep Forest, Backwards
+text: You know this track. Now drive it the other way around.
+reverse: yes
+laps: 6
+prize: 40,000 24,000 18,000
+
+race: suzuka_wet
+name: Rainy Day at Suzuka
+text: The big one. It is raining, the tires are cold and the prize is the biggest. Take it easy on the throttle.
+weather: rain
+laps: 6
+prize: 100,000 60,000 40,000

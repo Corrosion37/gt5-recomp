@@ -357,3 +357,21 @@ a new one each Monday), and you can play any of them whenever you like.
 - Without the launcher: `seasonal.py list`, `week`, `show <pack>`, `install <pack> [--places 106,203]`,
   `remove <pack>`, `results`, `mark <pack> <race> won`, `claim <pack>`.
 - Versions and checks as for [Your own races](#own-races): not tried in the game yet.
+
+**On GT Mode's real Seasonal Events page.** `GT5\scripts\seasonal_page.py` puts events on the game's own page, offline: a
+card with a picture and text, prize money, trophies and stars the game keeps in your save, and the prize car when you
+have won every race.
+
+1. Close the game. In the `GT5` folder: `..\venv\Scripts\python.exe scripts\seasonal_page.py add track-day-1`
+2. Without the GT5 Master Mod, once: the same with `setup`. The game starts by itself; quit it at the title screen.
+3. Start the game: GT Mode > **Seasonal Events**. You need a car in your garage.
+
+`list` shows what is on the page and `remove track-day-1` takes an event off (your trophies stay). `add track-day-1
+--test` makes every race one lap from pole.
+
+*Your own event:* copy `GT5\seasonal\page\track-day-1.txt`, give it another name and `pack:` line, take its `number:`
+line out, and change the tracks, cars, rules, prizes and texts. `add my-event` puts it on the page or says which line is
+wrong. A `picture:` line names a PNG (480 x 270) beside the text file. The packs in `GT5\seasonal` work too.
+
+Tried on North America 2.11, with and without the Master Mod. Before you put the Master Mod in later, run `setup --off`
+(this changed page would take the place of the mod's); `add` and `list` see to it by themselves too.
