@@ -38,7 +38,12 @@ namespace Gt5Launcher
             var A = S.A; var l = new RowList(); bool on = A.S.Get(Key) == "1"; var nets = Networks(A.Look);
             var sw = new Switch(on);
             sw.Changed += delegate (bool now) { A.S.Set(Key, now ? "1" : ""); A.Saved(Key); Fill(); };
-            l.Add(T.Get("ph"), null, sw);
+            if (on) l.Add(T.Get("ph"), null, sw);
+            else
+            {
+                l.Children.Add(new Border { Child = Phone(Miles(A)), Margin = new Thickness(0, 4, 0, 22) });
+                l.Children.Add(new Btn(T.Get("cl.turn"), Look2.Main, delegate { A.S.Set(Key, "1"); A.Saved(Key); Fill(); }) { MinWidth = 150, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 8) });
+            }
             if (on)
             {
                 if (door != Door.Asking) l.Add(T.Get("ph.fire"), null, door == Door.Open ? (Value)new Word(T.Get("ph.in")) : new Buttons(new Btn(T.Get("ph.let"), Look2.Plain, LetIn)));
@@ -150,6 +155,27 @@ namespace Gt5Launcher
             });
         }
 
+        static bool Miles(Hub A) { string u = A.S.Get("GT5_UNIT_SPEED"); return u == "mph" || (u != "kmh" && !System.Globalization.RegionInfo.CurrentRegion.IsMetric); }
+        // What the phone shows, drawn: the same places and colours as the page's own (gt5_dashboard_page.h).
+        static FrameworkElement Phone(bool miles)
+        {
+            var c = new Canvas { Width = 440, Height = 214 };
+            Action<FrameworkElement, double, double> put = delegate (FrameworkElement e, double x, double y) { Canvas.SetLeft(e, x); Canvas.SetTop(e, y); c.Children.Add(e); };
+            Action<string, double, double, double, Brush> word = delegate (string t, double size, double x, double y, Brush b) { put(Ui.Bold(t, size, b), x, y); };
+            Func<int, SolidColorBrush> of = delegate (int rgb) { var b = new SolidColorBrush(Ui.Rgb(rgb)); b.Freeze(); return b; };
+            Brush white = of(0xF3F4F6), grey = of(0x9197A3), dark = of(0x1F222A), red = of(0xE1222B), amber = of(0xF2A72E), green = of(0x45C878);
+            for (int i = 0; i < 30; i++) put(new Border { Width = 11, Height = 20, CornerRadius = new CornerRadius(2), Background = i >= 23 ? dark : i < 19 ? white : amber }, 20 + i * 13.4, 18);
+            word(T.Get("ph.lap"), 11, 20, 56, grey); word("3 / 5", 25, 20, 69, white);
+            word("1:24.3", 30, 20, 112, white); word("\u22120.21", 17, 20, 150, green);
+            put(new Border { Width = 7, Height = 92, CornerRadius = new CornerRadius(2), Background = dark }, 158, 56);
+            var g = Ui.Bold("4", 80, white); g.Width = 100; g.TextAlignment = TextAlignment.Center; put(g, 170, 45);
+            put(new Border { Width = 7, Height = 92, CornerRadius = new CornerRadius(2), Background = dark }, 275, 56); put(new Border { Width = 7, Height = 74, CornerRadius = new CornerRadius(2), Background = green }, 275, 74);
+            var v = new StackPanel { Orientation = Orientation.Horizontal, Width = 140 }; v.Children.Add(Ui.Bold(miles ? "116" : "187", 34, white)); v.Children.Add(new Border { Child = Ui.Label(miles ? "mph" : "km/h", 12, grey), Margin = new Thickness(6, 20, 0, 0) }); put(v, 168, 153);
+            word("P2", 25, 372, 69, white);
+            for (int i = 0; i < 4; i++) { put(new Border { Width = 15, Height = 27, CornerRadius = new CornerRadius(3), Background = dark }, 366 + i % 2 * 22, 112 + i / 2 * 32); double h = i < 2 ? 21 : 24; put(new Border { Width = 15, Height = h, CornerRadius = new CornerRadius(3), Background = i == 0 ? amber : white }, 366 + i % 2 * 22, 112 + i / 2 * 32 + 27 - h); }
+            put(new Border { Width = 96, Height = 7, CornerRadius = new CornerRadius(2), Background = dark }, 324, 188); put(new Border { Width = 62, Height = 7, CornerRadius = new CornerRadius(2), Background = white }, 324, 188);
+            return new Border { Child = c, Background = of(0x0F1013), BorderBrush = of(0x3A3F4B), BorderThickness = new Thickness(5), CornerRadius = new CornerRadius(22), HorizontalAlignment = HorizontalAlignment.Center, IsHitTestVisible = false };
+        }
         static FrameworkElement Code(string text, double size)
         {
             var m = Qr.Make(text); int n = m.GetLength(0); var g = new StreamGeometry();

@@ -190,7 +190,8 @@ Yes, in the cockpit view: your own head turns and moves the driver's. **Settings
 1. Install [OpenTrack](https://github.com/opentrack/opentrack) and pick your tracker as its input (a webcam
    with its neuralnet tracker, TrackIR, a phone app such as SmoothTrack, AITrack).
 2. Set OpenTrack's output to **UDP over network**, address `127.0.0.1`, port `4242`, and press Start.
-3. Set **Head tracking** to **This PC**, start a race and pick the cockpit view.
+3. Set **Head tracking** to **This PC**, start a race and pick the cockpit view. **Mods** > **Head tracking** in the
+   launcher shows it before that: the view there turns with your head as soon as OpenTrack sends it.
 
 A phone app that sends OpenTrack's UDP data itself can skip OpenTrack: choose **Network**
 and give the app this PC's address and port 4242. Windows asks once whether the game may use the network.
@@ -217,6 +218,10 @@ for it.
 | Zoom | Mouse wheel, `+` / `-` | D-pad up / down |
 | Reset zoom and tilt | Middle button, `R` | R3 |
 | Tilt | `Z` / `C` | D-pad left / right |
+| Go along with the car, or stay | `F` | Square |
+
+**F** has the camera go along with the game's own view from where you put it: beside the car, in front of it or
+above it, in a race or a replay. Use a view that follows the car (in a replay, not the trackside cameras).
 
 In the free camera, **P** opens [Photo Mode](#photo-mode), and **K** and **L** make and play a
 [camera path](#camera-path).
@@ -241,13 +246,13 @@ As in the game's own Photo Mode, a photo is many pictures added up, each seen fr
 the focus stays in the same place in all of them and stays sharp; what is nearer or farther moves a little and
 blurs. With the lens **Off** the pictures move by less than a pixel, which only smooths the edges. Anything
 that moves while the photo builds up (cars in a race that is not paused, smoke) comes out as several faint
-copies, so pause first: the panel says so. There is no autofocus: the focus starts at 6 m and the keys move it.
+copies, so pause first: the panel says so. The focus starts at about your car (as seen from the view behind it), and the keys
+move it from there.
 
 The photo is saved as a 16-bit PNG in the `screenshots` folder (`GT5_<date>_<time>_photo.png`), for photo
 editors that keep the extra shades. It is the finished picture, with the colour look if you use one. DLSS, FSR
 and frame generation can soften or smear it: turn them off for photos. The lens is also in the F1 menu while the free camera
-is on (**All settings** > **Camera** > **Photo aperture**, `GT5_PHOTO_APERTURE`). Not tried in the game yet: say in the
-[discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions) how it does.
+is on (**All settings** > **Camera** > **Photo aperture**, `GT5_PHOTO_APERTURE`).
 
 **Lights, steering, driver, doors.** The port changes nothing on the car for photos; this is what the game
 itself allows:
@@ -372,8 +377,8 @@ the made ones between them.
 
 **Highlights** (`set "GT5_HIGHLIGHTS=1"`): after a race against other cars, up to five short clips of it are in
 `GT5\screenshots\clips`: overtakes, close fights, contacts, the fastest corner, the finish. A race you restart leaves none.
-They need a graphics card that can record. Windows only. **Vertical video** in the launcher makes one of them, or a video you
-recorded, into a tall one for phones (1080 x 1920) in `GT5\screenshots\vertical`.
+They need a graphics card that can record. Windows only. The launcher shows them under **Mods > Vertical video** together with the
+videos you recorded: a press plays one, its menu makes a tall one of it for phones (1080 x 1920) in `GT5\screenshots\vertical`.
 
 **Career card** in the launcher makes a picture of your career from your save: levels, wins, golds, cars, distance. Copy it, or keep
 it in `GT5\screenshots\cards`. The save is only read.
@@ -431,6 +436,9 @@ drive and sends it over UDP in a format those programs already know:
 | OutGauge | 92 bytes, Live for Speed's OutGauge packet, to port 4444 | Live for Speed / OutGauge |
 | Gran Turismo 7 | GT7's own packet (296, 316 or 344 bytes, encrypted as GT7's is), to each program that asks | Gran Turismo 7, with this PC's address as the PlayStation's: `127.0.0.1` (works with SimHub) |
 
+**Mods** > **Telemetry** in the launcher tries it without the game: **Send a test drive** sends two minutes of a made-up drive,
+and says whether a program on this PC is listening.
+
 It carries revs, speed, gear, the pedals, steering, sideways and forward acceleration, the shift light and
 its revs, fuel, and in a race the lap, lap times and position. In the DiRT Rally and Gran Turismo 7 formats it also carries the
 four wheels' speeds (for wheel-slip effects on a haptic pad or shaker) once the port has checked them against
@@ -480,8 +488,8 @@ device here to try it with, so if an effect feels wrong, say in the
 Yes: **Mods** > **Phone dashboard**, or the F1 menu's **All settings** > **Mods**. The window has a code to scan; the game itself
 shows the address when you turn it on while it runs, and on Linux at each start (`http://`, this PC's address, `:5505`).
 The phone has to be in the same network. Only addresses of a home network are answered, nothing can be changed from
-the page, and nothing leaves the network. If the phone finds nothing, press **Let the phone in** in the same window: Windows'
-firewall keeps it out until then. `GT5_DASHBOARD_PORT` is the port.
+the page, and nothing leaves the network. If the phone finds nothing, press **Allow** beside
+**Windows Firewall** in the same window: it keeps the phone out until then. `GT5_DASHBOARD_PORT` is the port.
 
 <a id="lap-comparison"></a>
 **Q: Where do I lose time against my best lap, or against a friend?**
@@ -507,30 +515,31 @@ Yes: **Settings** > **All settings** > **HUD**, or the same place in the F1 menu
 - **Pedals and steering** (`GT5_HUD_INPUTS`): bottom right, two bars that grow from the middle: the steering above, brake
   and accelerator under it. They show what the car got, after the game's own assists and smoothing. The steering bar's end
   is the most the wheel has turned in this race, so turn fully each way once before judging it.
-- **Lap time difference** (`GT5_HUD_DELTA`): top centre, this lap against your best whole lap of this drive at the same
+- **Lap time difference** (`GT5_HUD_DELTA`): under the lap time, this lap against your best whole lap of this drive at the same
   place on the track; green when ahead, amber when behind. It shows after one whole lap.
-- **Sector times** (`GT5_HUD_SECTORS`): top left, the lap cut in three by distance; green for your best in this drive, amber
+- **Sector times** (`GT5_HUD_SECTORS`): bottom left, the lap cut in three by distance; green for your best in this drive, amber
   when slower. These are the port's own thirds, not the track's official sectors. They start after one whole lap.
 - **Fuel per lap** (`GT5_HUD_FUEL`): bottom left, in a race where the car uses fuel: what is left in percent of the tank,
   what your last whole lap took and about how many laps that is.
 - **Names of overtaken cars** (`GT5_HUD_OVERTAKE`): right, for 4 seconds: the maker and model of the car you have just
   passed, and your new place. Cars in the pits don't count. Not in replays.
 - **Names in the running order** (`GT5_HUD_NAMES`): the game's own list of drivers in a race can name their cars instead.
-- **Drift score** (`GT5_HUD_DRIFT`): top centre: the angle between where the car points and where it goes, the points of the
-  drift going on and your best since the game started. A spin (past 100°) loses the points. They are not the game's own
+- **Drift score** (`GT5_HUD_DRIFT`): beside the mirror: the angle between where the car points and where it goes, the points
+  of the drift going on and your best on this track, kept from one day to the next. Each change from one side to the other
+  makes what follows count more, up to three times as much. A spin (past 100°) loses the points. They are not the game's own
   drift trial score.
 - **Radar** (`GT5_HUD_RADAR`): the cars around you, seen from above, always or only while a car is near. **Radar position**,
   **Radar size** and **Radar range** come with it. The cars are drawn to scale: a range of 10 or 15 m makes them large
-  enough to see how far one overlaps yours. In `settings.bat` also `GT5_HUD_RADAR_STYLE=cross` or `minimal` and, with
-  `GT5_HUD_RADAR_POS=custom`, `GT5_HUD_RADAR_X` and `GT5_HUD_RADAR_Y` in percent of the picture. Cars more than about 6 m above or below the road you're on (a bridge) are left out, and so are ghosts. **Radar with the HUD hidden**
+  enough to see how far one overlaps yours. The launcher's **Mods** page has two more looks (`GT5_HUD_RADAR_STYLE=cross` or
+  `minimal`). In `settings.bat` also, with `GT5_HUD_RADAR_POS=custom`, `GT5_HUD_RADAR_X` and `GT5_HUD_RADAR_Y` in percent of the picture. Cars more than about 6 m above or below the road you're on (a bridge) are left out, and so are ghosts. **Radar with the HUD hidden**
   (`GT5_HUD_RADAR_KEEP=1`) keeps it on the picture when F7 hides the rest.
-- **Spotter** (`GT5_SPOTTER=voice` or `beep`, under **Sound**): says "car left", "car right", "three wide" and "clear"
-  when a car comes alongside or leaves. **Voice** uses Windows' own voice, **Beeps** plays two short beeps on the side the
-  car is on and one lower beep for clear. **Voice volume** is its own. Linux: beeps only.
-- **Race engineer** (`GT5_ENGINEER=important` or `talkative`): says the final lap, how many laps the fuel lasts, "box this
-  lap", worn tyres, your position and the finish; **Talkative** adds lap times and the gaps to the car ahead and behind. It
-  waits until you are off the brakes. It speaks the menus' language if Windows has a voice for it, else English. Linux: a
-  beep and a line of text. Not on the Asian 2.01 game.
+- **Spotter** (`GT5_SPOTTER`, under **Sound**) tells you when a car comes alongside. **Lights** (`light`) marks the edge of the
+  picture on the side it is on. **Notes** (`beep`) plays two soft notes on that side, and two going down when it's clear. **Voice**
+  (`voice`) says "car left", "car right", "three wide" and "clear", at its own **Voice volume**. Linux has no voice.
+- **Race engineer** (`GT5_ENGINEER`): a card with the laps to go, how long the fuel lasts, "box this lap", worn tyres, your
+  position and the finish. **Everything** (`talkative`) adds lap times and the gaps to the cars around you. **Engineer's messages**
+  (`GT5_ENGINEER_VOICE=voice` or `both`) has them spoken, in the menus' language if Windows has a voice for it, else in
+  English. They wait until you are off the brakes. Linux: on screen only. Not on the Asian 2.01 game.
 
 **Rain on any track** (All settings > Mods; `GT5_RAIN=rain` or `changing`): from the next race on it rains on the tracks GT5 keeps dry, with
 drops on the glass and less grip for everybody. **May rain** starts on a dry road and rain comes and goes. The sky and the road's look
@@ -580,8 +589,8 @@ and down; size and opacity in percent), for example `dials = 555, 5, 80, 100` or
 and lap times), `drivers` (the list of drivers), `laptime` (the lap time in the middle), `map`,
 `dials` (the round dials), `row` (the whole digital row) and its parts `tyres`, `fuel`, `pedals`,
 `speed`, `gear` (with the warning lights), `revs`, `boost` and `gbar`, and `messages` (the
-wrong-way sign); the port's own `radar`, `inputs` (pedals and steering), `delta` (lap time
-difference), `sectors` and `fuelinfo`.
+wrong-way sign); the port's own `radar`, `inputs` (pedals and steering), `lapdiff` (lap time
+difference), `drift`, `splits` (sector times) and `fuelinfo`.
 
 GT5's own pieces can be moved, sized, faded and hidden on Europe 1.00, 2.11 and 2.17, US 2.11 with Master
 Mod, and Asia 1.00 and 2.01; the port's own pieces wherever the F1 menu is. The
@@ -619,11 +628,13 @@ the port gives it a folder of your files instead.
 1. **Settings** > **Game** > **Music from a folder** > **On**.
 2. Put music in the folder named `music` beside the game. Folders inside it are played too. **Folders**, the button
    beside the switch in the launcher, opens the folder or names another.
-3. In the game's options, open the sound page (game version 1.00: **Hardware** > **Audio Settings**, further down). Later
-   game versions have a row for your own music for menus, races and slideshows each, 1.00 only for races. Press its
-   button to pick the music (the port takes the whole folder at once), then tick its box and choose **OK**. The game keeps
-   both in your save. Until this is done the game plays its own music, and the log has no `[music] selected` or
-   `[music] saved selection` line.
+3. Start the game. Your music plays in place of the game's from its first song on, and goes on through loading, races and
+   shops without starting over. Nothing has to be chosen in the game.
+
+**Your music plays** (All settings > Sound) > **As the game's options say** has it only where the game's own sound options
+use your music: open their sound page (game version 1.00: **Hardware** > **Audio Settings**, further down), press the button of
+the row for your own music, then tick its box and choose **OK**. Later game versions have such a row for menus, races and
+slideshows each, 1.00 only for races. The Asian releases always need this step.
 
 Files play in name order (`2 - song` before `10 - song`), or mixed with **Shuffle music** (All settings > Sound), and begin
 again after the last one. MP3, M4A and AAC, FLAC, OGG, Opus, WAV, WMA and most other kinds FFmpeg reads
@@ -632,8 +643,7 @@ stereo. **F5** goes to the next song (with the game's own music too), Shift+F5 t
 a wheel can have a button for each. Shift+F5 is only for music from a folder; in the Asian 2.01 release F5 is too.
 
 **Folders** gives races, menus, slideshows, the time before and after a race, the finish, the dealerships, GT Auto, the
-tuning shop and the prize car screen a folder of their own. The shops can also keep the music of the menus. A folder plays only
-where the game's own options use your own music. Races, finish and shops need Europe 1.00 or 2.11 or the American 2.11;
+tuning shop and the prize car screen a folder of their own. Without one, a shop plays on with your menu music. Races, finish and shops need Europe 1.00 or 2.11 or the American 2.11;
 on other releases the menu folder plays everywhere. The log's `[music] the game starts its music for ...` lines say which
 folder each one took.
 
@@ -652,7 +662,7 @@ folder each one took.
 | `GT5_MUSIC_DEALER_DIR`, `GT5_MUSIC_USEDCAR_DIR`, `GT5_MUSIC_GTAUTO_DIR`, `GT5_MUSIC_TUNING_DIR`, `GT5_MUSIC_REWARD_DIR` | A folder for that shop or screen (unset = the game's own music there) |
 | `GT5_MUSIC_DEALER_KEEP`, `GT5_MUSIC_USEDCAR_KEEP`, `GT5_MUSIC_GTAUTO_KEEP`, `GT5_MUSIC_TUNING_KEEP`, `GT5_MUSIC_REWARD_KEEP` = `1` | The menu music goes on there. Only your own music can be kept, not the game's |
 | `GT5_MUSIC_NEXT_KEY`, `GT5_MUSIC_PREV_KEY` | The keys for the next and the previous song; `none` = no key |
-| `set "GT5_MUSIC_NONSTOP=1"` | Your music goes on through loading, races and shops, without starting over |
+| `set "GT5_MUSIC_NONSTOP=0"` | Your music only where the game's own sound options say so |
 | `set "GT5_MUSIC_NONSTOP_VOLUME=70"` | How loud that is, 0 to 100. In the game: Ctrl + Page Up and Ctrl + Page Down |
 | `set "GT5_SONG_CARD=1"` | Title and artist when a song starts. `stay` = the card stays on screen, with nonstop music |
 

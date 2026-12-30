@@ -1,25 +1,35 @@
 // gt5_drift_ui.cpp - [drift] the drift display (GT5_HUD_DRIFT): the drift angle and the port's own drift points,
-// over the game while the player drives, top centre under the lap time difference. Off unless switched on; not
-// drawn with the HUD hidden or the menu open. Job wlook, item 42 of the 17 Dec list.
+// over the game while the player drives, beside the mirror (a piece of the HUD layout: "drift").
+// Off unless switched on; not drawn with the HUD hidden or the menu open. While nothing drifts it stands back.
+//
+// The best run of every track is kept in laps\drift.txt (from the GT5 folder), one line a track: its number and the points.
+// The launcher shows them (Live.cs).
 //
 // Where the numbers come from: gt5_telemetry.cpp's update of the player's car (its velocity, Gt5CarState.vel) and
 // the radar's read of the same update (gt5_radar_world: the car's front and right in the world). The telemetry
 // reads the radar's part while this display is on (GT5_HUD_DRIFT in its refresh), also with the radar off; the
 // radar's checks run as they do for the radar (gt5_telemetry.cpp, [radar]). Where the radar can't read the race's
 // car list (no race organizer seen) there is no angle and nothing is drawn. The points: gt5_drift.h.
-// Every renderer the menu draws on (DirectX 12, Vulkan). Never seen in a race when written.
+// Every renderer the menu draws on (DirectX 12, Vulkan).
 #include "gt5_menu_internal.h"
 #include "gt5_drift.h"
+#include "imgui_internal.h"
 #include "gt5_lang_data.h"
 #include "../gt5_telemetry.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <filesystem>
+#include <map>
 #include <string>
 #include <unordered_map>
 
+extern "C" unsigned gt5_race_course(void);       // gt5_telemetry.cpp: the race's track, 0 not known
+
 namespace gt5m {
+ImRect drift_box(float W, float H);       // gt5_hud_edit_ui.h: as the HUD layout has it
+
 namespace {
 
 const ImVec4 kDriftText(232 / 255.f, 234 / 255.f, 240 / 255.f, 1.0f);   // as gt5_menu_ui.cpp's kText
@@ -54,8 +64,55 @@ struct Drift {
     uint32_t last_seq = 0;
     float shown = 0.0f;          // the angle shown, a little smoothed
     bool said = false;
+    unsigned course = 0;         // the track the best run is of
+    double course_at = -10.0;    // when it was looked at last
+    std::map<unsigned, float> best;
+    bool read = false;
+    int banked = 0;
+    double banked_at = -10.0;    // the last run was banked then
+    double busy_at = -10.0;      // it drifted last
+    double here_at = -10.0;      // a race began, or it was switched on: it is there for a moment without a drift, too
+    float bright = 0.0f;         // 0 gone .. 1 all there
 };
 Drift d;
+
+const char* const k_file = "laps/drift.txt";
+
+void bests_read()
+{
+    if (d.read) return;
+    d.read = true;
+    if (FILE* f = fopen(k_file, "r")) {
+        unsigned c;
+        float v;
+        while (fscanf(f, "%u %f", &c, &v) == 2) if (v > 0.0f && v < 1e9f) d.best[c] = v;
+        fclose(f);
+    }
+}
+// Written beside it first: a full disk or a stop in the middle leaves the old one.
+void bests_write()
+{
+    std::error_code ec;
+    std::filesystem::create_directories("laps", ec);
+    const std::string tmp = std::string(k_file) + ".new";
+    FILE* f = fopen(tmp.c_str(), "w");
+    if (!f) return;
+    for (const auto& b : d.best) fprintf(f, "%u %.0f\n", b.first, b.second);
+    if (fclose(f) == 0) std::filesystem::rename(tmp, k_file, ec);
+}
+// The best run belongs to the track; on one that isn't known it is this drive's.
+void track(double now)
+{
+    if (now - d.course_at < 1.0) return;
+    d.course_at = now;
+    const unsigned c = gt5_race_course();
+    if (c == d.course) return;
+    bests_read();
+    d.course = c;
+    d.score = gt5drift::Score();
+    const auto it = d.best.find(c);
+    if (c && it != d.best.end()) d.score.best = it->second;
+}
 
 void refresh()
 {
@@ -105,76 +162,85 @@ void ui_build_drift()
     const float a = gt5drift::angle_deg(v, w.fwd, w.right);
     const float abs_a = fabsf(a);
     if (st.seq != d.last_seq) {                         // the points move on with the game's updates only
+        track(st.host_time);
+        if (d.last_t <= 0.0 || st.host_time - d.last_t > 3.0) d.here_at = st.host_time;
         const float dt = d.last_t > 0.0 ? (float)(st.host_time - d.last_t) : 0.0f;
-        gt5drift::step(d.score, abs_a, st.speed_ms, dt, st.host_time);
+        gt5drift::step(d.score, a, st.speed_ms, dt, st.host_time);
         d.last_t = st.host_time;
         d.last_seq = st.seq;
+        if (d.score.drifting || d.score.run > 0.0f) d.busy_at = st.host_time;
+        if (d.score.banked != d.banked) {
+            d.banked = d.score.banked;
+            d.banked_at = st.host_time;
+            if (d.score.record && d.course) { d.best[d.course] = d.score.best; bests_write(); }
+        }
         if (!d.said) {
             d.said = true;
-            fprintf(stderr, "[drift] first reading: angle %.1f degrees at %.0f km/h\n", a, st.speed_ms * 3.6f);
+            fprintf(stderr, "[drift] first reading: angle %.1f degrees at %.0f km/h, track %u, best %.0f\n", a, st.speed_ms * 3.6f, d.course, d.score.best);
         }
     }
     d.shown += (abs_a - d.shown) * 0.35f;
+    const bool busy = st.host_time - d.busy_at < 4.0 || st.host_time - d.here_at < 6.0;
+    d.bright += ((busy ? 1.0f : 0.0f) - d.bright) * fminf(ImGui::GetIO().DeltaTime * (busy ? 12.0f : 3.0f), 1.0f);
 
     const ImGuiIO& io = ImGui::GetIO();
     const float W = io.DisplaySize.x, H = io.DisplaySize.y;
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
-    const float b = ImGui::GetStyle().FontSizeBase;
-    // Top centre, under where the lap time difference is (gt5_menu_ui.cpp: H * 0.2 and one line of 1.5x text).
-    const float y0 = floorf(H * 0.2f + b * 1.5f + DS(12) + DS(10));
-    const float bw = DS(260), pad = DS(12);
-    char angle[16], run[32], best[64];
-    snprintf(angle, sizeof angle, "%.0f\xC2\xB0", d.shown);                  // "32°"
-    const float run_v = d.score.run > 0.0f ? d.score.run : d.score.last;
-    points_text(run, sizeof run, run_v);
-    char bp[24];
-    points_text(bp, sizeof bp, d.score.best);
-    snprintf(best, sizeof best, "%s %s", DT("Best", "最佳"), bp);
-    ImGui::PushFont(nullptr, floorf(b * 1.6f));
-    const ImVec2 as = ImGui::CalcTextSize(angle);
-    ImGui::PopFont();
-    ImGui::PushFont(nullptr, floorf(b * 1.15f));
-    const ImVec2 rs = ImGui::CalcTextSize(run);
-    ImGui::PopFont();
-    const float small_px = floorf(b * 0.9f);
-    ImGui::PushFont(nullptr, small_px);
-    const char* note = d.score.spun ? DT("Spun", "打滑失控") : nullptr;
-    const ImVec2 bs = ImGui::CalcTextSize(best);
-    const ImVec2 ns = note ? ImGui::CalcTextSize(note) : ImVec2(0, 0);
-    ImGui::PopFont();
-    const float h = pad + as.y + DS(6) + DS(6) + DS(6) + rs.y + DS(2) + bs.y + pad;
-    const ImVec2 p0(floorf((W - bw) * 0.5f), y0), p1(p0.x + bw, p0.y + h);
-    dl->AddRectFilled(p0, p1, IM_COL32(8, 10, 14, 165), DS(6));
-    float y = p0.y + pad;
-    // The angle, big, in the middle: white below 10 degrees, green in a drift, amber past 60.
-    const ImVec4 acol = abs_a < gt5drift::kMinAngle || st.speed_ms < gt5drift::kMinSpeed ? kDriftDim
-                      : abs_a > 60.0f ? kDriftNext : kDriftLive;
-    ImGui::PushFont(nullptr, floorf(b * 1.6f));
-    dl->AddText(ImVec2(floorf((W - as.x) * 0.5f), y), ImGui::GetColorU32(acol), angle);
-    ImGui::PopFont();
-    y += as.y + DS(6);
-    // A bar from the middle toward the side the car slides to, full at 90 degrees.
-    const float x0 = p0.x + pad, x1 = p1.x - pad, xc = floorf((x0 + x1) * 0.5f), half = xc - x0;
-    dl->AddRectFilled(ImVec2(x0, y), ImVec2(x1, y + DS(6)), IM_COL32(255, 255, 255, 34), DS(3));
-    const float f = fminf(abs_a / 90.0f, 1.0f) * (a < 0.0f ? -1.0f : 1.0f);
-    if (fabsf(f) * half >= 1.0f)
-        dl->AddRectFilled(ImVec2(fminf(xc, xc + f * half), y), ImVec2(fmaxf(xc, xc + f * half), y + DS(6)), ImGui::GetColorU32(acol), DS(3));
-    dl->AddRectFilled(ImVec2(xc - DS(1), y - DS(2)), ImVec2(xc + DS(1), y + DS(8)), IM_COL32(255, 255, 255, 150));
-    y += DS(6) + DS(6);
-    // The run going on (or the last one, dimmed), then the best and a word after a spin.
-    ImGui::PushFont(nullptr, floorf(b * 1.15f));
-    dl->AddText(ImVec2(floorf((W - rs.x) * 0.5f), y), ImGui::GetColorU32(d.score.run > 0.0f ? kDriftText : kDriftDim), run);
-    ImGui::PopFont();
-    y += rs.y + DS(2);
-    ImGui::PushFont(nullptr, small_px);
-    if (note) {
-        const float gap = DS(14), tw = bs.x + gap + ns.x, tx = floorf((W - tw) * 0.5f);
-        dl->AddText(ImVec2(tx, y), ImGui::GetColorU32(kDriftDim), best);
-        dl->AddText(ImVec2(tx + bs.x + gap, y), ImGui::GetColorU32(kDriftRed), note);
-    } else {
-        dl->AddText(ImVec2(floorf((W - bs.x) * 0.5f), y), ImGui::GetColorU32(kDriftDim), best);
+    const ImRect box = drift_box(W, H);
+    float k, alpha;
+    if (!drift_placed(&k, &alpha)) return;
+    const float see = alpha * d.bright;
+    if (see < 0.01f) return;                                 // nobody drifts: the picture is free
+    const auto ink = [&](ImVec4 c, float more = 1.0f) { c.w *= see * more; return ImGui::ColorConvertFloat4ToU32(c); };
+    const auto dark = [&](int of255) { return IM_COL32(8, 10, 14, (int)((float)of255 * see)); };
+    const auto light = [&](int of255) { return IM_COL32(255, 255, 255, (int)((float)of255 * see)); };
+    ImFont* const f = ImGui::GetFont();
+    const auto mid = [&](float px, float x, float y, ImU32 c, const char* s) {
+        dl->AddText(f, px, ImVec2(floorf(x - f->CalcTextSizeA(px, FLT_MAX, 0.0f, s).x * 0.5f), y), c, s);
+    };
+    const float b = ImGui::GetStyle().FontSizeBase * k, u = ui.scale * k;
+    dl->AddRectFilled(box.Min, box.Max, dark(172), 7.0f * u);
+    const float xc = floorf((box.Min.x + box.Max.x) * 0.5f);
+    const bool spin = abs_a > gt5drift::kSpinAngle && st.speed_ms >= gt5drift::kMinSpeed, in = d.score.drifting;
+    const ImVec4 acol = spin ? kDriftRed : !in ? kDriftDim : abs_a > 60.0f ? kDriftNext : kDriftLive;
+    // The angle on an arc: straight on in the middle, 90 degrees to each side; the needle to the side the car slides to.
+    const ImVec2 c(xc, box.Min.y + 82.0f * u);
+    const float R = 66.0f * u, up = -IM_PI * 0.5f, wide = 7.0f * u;
+    dl->PathArcTo(c, R, up - IM_PI * 0.5f, up + IM_PI * 0.5f, 40);
+    dl->PathStroke(light(38), wide);
+    const float at = fminf(d.shown, 90.0f) / 90.0f * IM_PI * 0.5f * (a < 0.0f ? -1.0f : 1.0f);
+    if (fabsf(at) > 0.02f) {
+        dl->PathArcTo(c, R, fminf(up, up + at), fmaxf(up, up + at), 28);
+        dl->PathStroke(ink(acol), wide);
     }
-    ImGui::PopFont();
+    for (int i = -3; i <= 3; i++) {                          // a mark every 30 degrees
+        const float th = up + IM_PI / 6.0f * (float)i, r0 = R - 9.0f * u, r1 = R - (i ? 13.0f : 16.0f) * u;
+        dl->AddLine(ImVec2(c.x + cosf(th) * r0, c.y + sinf(th) * r0), ImVec2(c.x + cosf(th) * r1, c.y + sinf(th) * r1), light(i ? 90 : 170), 1.5f * u);
+    }
+    char text[48];
+    snprintf(text, sizeof text, "%.0f\xC2\xB0", d.shown);
+    mid(b * 1.9f, xc + b * 0.16f, c.y - b * 1.95f, ink(in || spin ? kDriftText : kDriftDim), text);
+    // The run: its points, and how much more they count for the changes of side. Banked: lit for two seconds.
+    const float y = c.y + 7.0f * u, since = (float)(st.host_time - d.banked_at);
+    const bool running = d.score.run > 0.0f, fresh = !running && since < 2.0f;
+    points_text(text, sizeof text, running ? d.score.run : d.score.last);
+    if (running || d.score.last > 0.0f)
+        mid(b * 1.9f, xc, y, ink(running ? kDriftText : fresh ? (d.score.record ? kDriftLive : kDriftNext) : kDriftDim), text);
+    if (running && d.score.chain > 0) {
+        char x[16];
+        snprintf(x, sizeof x, "\xC3\x97%.4g", gt5drift::times(d.score));
+        const float w0 = f->CalcTextSizeA(b * 1.9f, FLT_MAX, 0.0f, text).x;
+        dl->AddText(f, b * 0.95f, ImVec2(floorf(xc + w0 * 0.5f + 7.0f * u), y + b * 0.18f), ink(kDriftNext), x);
+    }
+    const float yb = y + b * 1.9f + 5.0f * u;
+    if (d.score.spun) mid(b * 0.95f, xc, yb, ink(kDriftRed), DT("Spun", "打滑失控"));
+    else if (fresh && d.score.record) mid(b * 0.95f, xc, yb, ink(kDriftLive), DT("New best", "新纪录"));
+    else if (d.score.best > 0.0f) {
+        char p[24];
+        points_text(p, sizeof p, d.score.best);
+        snprintf(text, sizeof text, "%s %s", DT("Best", "最佳"), p);
+        mid(b * 0.95f, xc, yb, ink(kDriftDim), text);
+    }
 }
 
 }  // namespace gt5m

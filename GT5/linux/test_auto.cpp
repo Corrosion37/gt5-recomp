@@ -120,7 +120,7 @@ static void rules()
         for (int i = 0; i < 100; i++) still = !race(r, 4.0, 5.0, 240.0) && still;
         check("a card that makes 100 of 240 a second: the picture stays as it began, 100 races", still && r.p == first, r.p.lines);
         for (int i = 0; i < 100; i++) race(r, 1.0, 2.5, 120.0);
-        check("one that shows all of 120 with time to spare: extras", r.p.distance == 3 && r.p.reflections == 2 && r.p.lines == 1440, r.p.distance);
+        check("one that shows all of 120 with time to spare: extras", r.p.distance == 3 && r.p.reflections == 3 && r.p.lines == 1440, r.p.reflections);
         const R::plan most = r.p;
         race(r, 4.4, 2.5, 120.0); race(r, 4.4, 2.5, 120.0);
         check("... which go at once when they cost pictures", !(r.p == most) && r.p.distance == 0 && r.p.reflections == 1 && r.p.shadows == 2, r.p.distance);
@@ -198,7 +198,7 @@ static void rules()
             e.opt = a.opt;
             if (!e.read(v, 7, 9)) continue;
             took++;
-            if (e.p.lines < 240 || e.p.lines > 2160 || e.p.shadows < 0 || e.p.shadows > 2 || e.p.reflections < 0 || e.p.reflections > 2 || e.p.distance < 0 || e.p.distance > 3 ||
+            if (e.p.lines < 240 || e.p.lines > 2160 || e.p.shadows < 0 || e.p.shadows > 2 || e.p.reflections < 0 || e.p.reflections > 3 || e.p.distance < 0 || e.p.distance > 3 ||
                 e.p.filter < 0 || e.p.filter > 2 || e.p.smoke < 0 || e.p.smoke > 1 || e.p.finer < 0 || e.p.finer > 2 ||
                 e.failed.races < 0 || e.failed.races > R::kRaces) took = -1000000;
             race(e, 9.0, 8.0, 60.0);

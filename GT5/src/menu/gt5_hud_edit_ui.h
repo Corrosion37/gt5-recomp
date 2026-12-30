@@ -52,7 +52,7 @@ struct PortFade {
 };
 
 // The boxes the port's pieces take (window pixels), as they are drawn. pedals: bottom right; delta: top centre, under
-// where the mirror is; sectors: top left, under GT5's position and lap; fuel: bottom left, above GT5's digital row.
+// the lap time; drift: beside the mirror; sectors and fuel: bottom left, above GT5's digital row.
 // Moved as far as the player likes, but kept on the picture.
 ImRect kept_on(float x, float y, float w, float h, float W, float H)
 {
@@ -72,18 +72,25 @@ ImRect delta_box(const PortPlace& p, float W, float H, const char* text)
     const ImVec2 ts = ImGui::CalcTextSize(text);
     ImGui::PopFont();
     const ImVec2 pd(S(14) * p.k, S(6) * p.k);
-    return kept_on((W - ts.x) * 0.5f - pd.x + p.dx, H * 0.2f + p.dy, ts.x + pd.x * 2.0f, ts.y + pd.y * 2.0f, W, H);
+    return kept_on((W - ts.x) * 0.5f - pd.x + p.dx, H * 0.25f + p.dy, ts.x + pd.x * 2.0f, ts.y + pd.y * 2.0f, W, H);
+}
+// The drift display: beside the mirror, on the right, where it hides nothing of the road.
+ImRect drift_box_at(const PortPlace& p, float W, float H)
+{
+    const float w = S(196) * p.k, h = S(89) * p.k + base_px() * (1.9f + 0.95f) * p.k + S(16) * p.k;
+    return kept_on(W * 0.5f + H * 0.327f + p.dx, H * 0.058f + p.dy, w, h, W, H);
 }
 float laps_px(const PortPlace& p) { return floorf(base_px() * 1.05f * p.k); }
 const char* const k_sectors_sample = "S1 0:00.00   S2 0:00.00   S3 0:00.00";
-ImRect laps_box(const PortPlace& p, float W, float H, const char* sample, bool bottom)
+// low: the lower of the two lines at the left, just above GT5's digital row; the other one above it.
+ImRect laps_box(const PortPlace& p, float W, float H, const char* sample, bool low)
 {
     ImGui::PushFont(nullptr, laps_px(p));
     const ImVec2 ts = ImGui::CalcTextSize(sample);
     ImGui::PopFont();
     const ImVec2 pd(S(12) * p.k, S(6) * p.k);
     const float w = ts.x + pd.x * 2.0f, h = ts.y + pd.y * 2.0f;
-    return kept_on(S(24) + p.dx, (bottom ? H * 0.84f - h : H * 0.2f) + p.dy, w, h, W, H);
+    return kept_on(S(24) + p.dx, H * 0.84f - h - (low ? 0.0f : S(39)) + p.dy, w, h, W, H);
 }
 
 // The radar as the settings have it now (gt5_menu.cpp reads the same for drawing it).
@@ -93,8 +100,8 @@ RadarLook radar_look_now()
     char b[32];
     gt5_setting_str("GT5_HUD_RADAR", b, sizeof b);
     l.near_only = !_stricmp(b, "near");
-    const double r = gt5_setting_float("GT5_HUD_RADAR_RANGE", 30.0);
-    l.range_m = r == r ? (float)(r < 10.0 ? 10.0 : r > 200.0 ? 200.0 : r) : 30.0f;
+    const double r = gt5_setting_float("GT5_HUD_RADAR_RANGE", 20.0);
+    l.range_m = r == r ? (float)(r < 10.0 ? 10.0 : r > 200.0 ? 200.0 : r) : 20.0f;
     gt5_setting_str("GT5_HUD_RADAR_POS", b, sizeof b);
     l.pos = !_stricmp(b, "right") ? 1 : !_stricmp(b, "bottom") ? 2 : !_stricmp(b, "top") ? 3 : !_stricmp(b, "custom") ? 4 : 0;
     const double x = gt5_setting_float("GT5_HUD_RADAR_X", -1.0), y = gt5_setting_float("GT5_HUD_RADAR_Y", -1.0);
@@ -206,7 +213,17 @@ void sector_text(uint32_t ms, char* out, size_t cap)
 
 }  // namespace
 
-// [hudlay] Sector times (top left) and fuel per lap (bottom left), while the player drives; GT5_HUD_SECTORS,
+// [drift] For gt5_drift_ui.cpp: the box, and its size and opacity. False: it is left out.
+ImRect drift_box(float W, float H) { return drift_box_at(port_place("drift"), W, H); }
+bool drift_placed(float* k, float* alpha)
+{
+    const PortPlace p = port_place("drift");
+    *k = p.k;
+    *alpha = p.alpha;
+    return !p.hidden;
+}
+
+// [hudlay] Sector times (bottom left) and fuel per lap (bottom left), while the player drives; GT5_HUD_SECTORS,
 // GT5_HUD_FUEL. The lap's numbers are followed whenever either is on.
 void ui_build_laps(bool sectors, bool fuel)
 {
@@ -218,7 +235,7 @@ void ui_build_laps(bool sectors, bool fuel)
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
     const LapWatch& w = g_lw;
     if (sectors && (st.valid & GT5T_LAP)) {
-        const PortPlace p = port_place("sectors");
+        const PortPlace p = port_place("splits");
         if (!p.hidden) {
             PortFade fade(dl, p.alpha);
             const ImRect r = laps_box(p, W, H, k_sectors_sample, false);
@@ -304,8 +321,9 @@ const char* piece_label(int i)
         { "messages", "Wrong-way sign", "逆行提示" },
         { "radar", "Radar", "雷达" },
         { "inputs", "Pedals and steering", "踏板和转向" },
-        { "delta", "Lap time difference", "圈速差" },
-        { "sectors", "Sector times", "分段时间" },
+        { "lapdiff", "Lap time difference", "圈速差" },
+        { "drift", "Drift score", "漂移得分" },
+        { "splits", "Sector times", "分段时间" },
         { "fuelinfo", "Fuel per lap", "每圈油耗" },
     };
     const Gt5HudPieceInfo* in = gt5_hudlay_info(i);
@@ -375,8 +393,9 @@ bool piece_box(int i, ImRect* out)
     if (in->kind == GT5_HUDP_PORT) {
         const PortPlace p = port_place(in->key);
         if (!strcmp(in->key, "inputs")) *out = inputs_box(p, W, H);
-        else if (!strcmp(in->key, "delta")) *out = delta_box(p, W, H, "+0.00");
-        else if (!strcmp(in->key, "sectors")) *out = laps_box(p, W, H, k_sectors_sample, false);
+        else if (!strcmp(in->key, "drift")) *out = drift_box_at(p, W, H);
+        else if (!strcmp(in->key, "lapdiff")) *out = delta_box(p, W, H, "+0.00");
+        else if (!strcmp(in->key, "splits")) *out = laps_box(p, W, H, k_sectors_sample, false);
         else if (!strcmp(in->key, "fuelinfo")) *out = laps_box(p, W, H, "Fuel 100 %   9.9 % a lap   about 99 laps", true);
         else if (!strcmp(in->key, "radar")) {
             ImVec2 c; float R;

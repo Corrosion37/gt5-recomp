@@ -1,0 +1,20 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: night-shift-280
+title: Night Shift 280
+rules: max_power 290, drive FR, year_from 1989, countries JP, tyres sports_hard
+field: count 12, skill 100, grid back
+cars: rx7_spiritr_a_02 supra_rz_97 fairlady_z_s_02 z32_s_2seat_tt_98 soarer_25gtt_97 _350z_03 nismo270r_94 skyline_350gt8_02 opera_s2000_04 rx7_rs_98 v35_skyline_coupe_350gt_03 z32_300zx_2seat_tt_89
+prize-car: amemiya_fd3s_rx7_xx
+choice: everything
+
+race: route5_club
+laps: 5
+prize: 96,000 52,800 38,400
+
+race: route5
+laps: 3
+prize: 110,000 60,500 44,000
+
+race: route7
+laps: 2
+prize: 150,000 82,500 60,000

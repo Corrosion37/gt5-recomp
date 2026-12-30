@@ -41,7 +41,7 @@ Commands:
               Gifts. In GT Mode, with the car you want it on as your car, pick it in Gifts: the game plays the horn
               and fits it, as with a horn you won (cars that have no horn can't take one).
   colours     --id N: the colours car N can have, as the game lists them (from GT5\mods\car_colours.txt, which the
-              game writes with GT5_CAR_LIST=1), and the one it has.
+              game writes at its first start), and the one it has.
   set-colour  --id N --colour C [--any]: give car N colour C (a number from `colours`), as if it came in that colour.
               Not the car you drive (pick another car in the game first). --any also takes a number the game does
               not list for that car (0 to 30); what the game shows then is not known.
@@ -755,7 +755,7 @@ def cmd_colours(a):
          "colours": [{"n": n, "name": nm} for n, nm in sorted(cols)], "any_max": ANY_COLOURS - 1}
     lines = ["Car %d %s: colour %s" % (a.id, r["name"], row["color"])]
     if known is None:
-        lines.append("The game's list of colours isn't there yet: start the game once with GT5_CAR_LIST=1.")
+        lines.append("The game's list of colours isn't there yet: start the game once.")
     elif not cols:
         lines.append("The game's list of colours has none for this car.")
     for c in r["colours"]:
@@ -768,7 +768,7 @@ def cmd_set_colour(a):
         raise Fail("nothing", "Name the car with --id and the colour with --colour (save_edit.py colours --id N)")
     known = car_colours(a.gt5)
     if not a.any and known is None:
-        raise Fail("nolist", "The game's list of colours isn't there yet: start the game once with GT5_CAR_LIST=1 "
+        raise Fail("nolist", "The game's list of colours isn't there yet: start the game once "
                              "(or use --any); nothing was changed")
     if not 0 <= a.colour < ANY_COLOURS:
         raise Fail("range", "colour has to be between 0 and %d; nothing was changed" % (ANY_COLOURS - 1))

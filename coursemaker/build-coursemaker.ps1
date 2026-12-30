@@ -21,10 +21,14 @@ Get-ChildItem -LiteralPath (Split-Path $exe) -Filter "GT5CourseMaker.new-*.exe" 
 # 8.3 name (NAME~1), and Windows PowerShell's -LiteralPath commands can refuse it ("An object at the specified
 # path ...\NAME~1 does not exist"), so the new exe never took its place and the install stopped.
 $tmp = Join-Path (Split-Path $exe) ("GT5CourseMaker.new-" + [guid]::NewGuid().ToString("N") + ".exe")
-$cscArgs = @("/nologo", "/target:winexe", "/optimize+", "/codepage:65001", "/out:$tmp",
+$cscArgs = @("/nologo", "/target:winexe", "/optimize+", "/codepage:65001", "/nowarn:0649,0169,0414,0618", "/out:$tmp",
              "/r:System.dll", "/r:System.Core.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll",
-             "/r:System.Web.Extensions.dll", "/r:System.IO.Compression.dll")
+             "/r:System.Web.Extensions.dll", "/r:System.IO.Compression.dll", "/r:System.Xaml.dll")
+$fw = Split-Path $csc
+foreach ($n in @("WindowsBase", "PresentationCore", "PresentationFramework", "UIAutomationProvider", "UIAutomationTypes")) { $cscArgs += "/r:$fw\WPF\$n.dll" }
 if (Test-Path $icon) { $cscArgs += "/win32icon:$icon" }
+# the drawings (art\<name>.jpg) go inside the exe as art.<name>.jpg
+foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot "art") -Filter "*.jpg" -File -ErrorAction SilentlyContinue)) { $cscArgs += "/resource:$($f.FullName),art.$($f.Name)" }
 # translations (lang\<code>.txt) go inside the exe as cm.<code>.txt
 Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot "lang") -Filter "*.txt" -File -ErrorAction SilentlyContinue |
     ForEach-Object { $cscArgs += ("/resource:" + $_.FullName + ",cm." + $_.Name) }

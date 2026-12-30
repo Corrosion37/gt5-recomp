@@ -7,6 +7,7 @@ using System.IO;
 using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace Gt5Launcher
@@ -127,18 +128,25 @@ namespace Gt5Launcher
             var others = members.FindAll(delegate (Dictionary<string, object> m) { return Js.Int(m, "slot", 0) != me; });
             if (id == "" || Picked == null) { string was = Noted("car"); id = was; if (Picked == null) id = ""; }
             // Against whom: fixed once a race is on.
-            if (live) rows.Add(T.Get("slip.who"), null, new Word(NameOf(other)));
-            else
+            if (!live)
             {
                 if (others.Find(delegate (Dictionary<string, object> m) { return Js.Int(m, "slot", 0) == to; }) == null) to = others.Count > 0 ? Js.Int(others[0], "slot", 0) : 0;
                 var d = new Drop(others.ConvertAll(delegate (Dictionary<string, object> m) { return Str(m, "name"); }).ToArray(), others.FindIndex(delegate (Dictionary<string, object> m) { return Js.Int(m, "slot", 0) == to; }), "");
-                d.Changed += delegate (int i) { to = Js.Int(others[i], "slot", 0); }; rows.Add(T.Get("slip.who"), null, d);
+                d.Changed += delegate (int i) { to = Js.Int(others[i], "slot", 0); }; rows.Add(T.Get("slip.who"), null, d); rows.Margin = new Thickness(12, 0, 12, 16);
             }
             bool choose = !old && (Finished || (live && (st == "offered" || st == "set")));
-            if (choose) rows.Add(T.Get("slip.mine"), Picked != null ? Words(Picked) : live && Car(me) != null ? Words(Car(me)) : null, new Buttons(new Btn(T.Get("slip.choose"), Look2.Plain, delegate { Choose(s); })));
-            else rows.Add(T.Get("slip.mine"), null, new Word(Words(Car(me))));
-            if (live) rows.Add(T.Get("slip.theirs"), null, new Word(Car(other) == null ? T.Get("slip.none") : Words(Car(other))));
             box.Children.Add(rows);
+            var mine = choose && Picked != null ? Picked : Mine ? Car(me) : null; bool this1 = live || (Mine && to == other), over = this1 && (St == "decided" || St == "handed" || St == "done");
+            var two = new Grid { Margin = new Thickness(12, 0, 12, 0) };
+            two.ColumnDefinitions.Add(new ColumnDefinition()); two.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); two.ColumnDefinitions.Add(new ColumnDefinition());
+            var left = Corner(T.Get("on.you"), mine, choose && Picked != null ? id : Noted("car"), T.Get("slip.none")); two.Children.Add(left);
+            if (choose) { var b1 = new CardBtn(T.Get(mine == null ? "slip.choose" : "b.change"), delegate { Choose(s); }) { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 9, 9, 0), Height = 34 }; left.Children.Add(b1); }
+            var vs = Ui.Bold("VS", 17, Ui.Dim); vs.FontFamily = Ui.Wide; vs.Margin = new Thickness(15, 0, 15, 48); Grid.SetColumn(vs, 1); two.Children.Add(vs);
+            int rival = live ? other : to; string rivals = rival == 0 ? "" : NameOf(rival);
+            var right = Corner(rivals, this1 ? Car(other) : null, "", T.Get("slip.none")); Grid.SetColumn(right, 2); two.Children.Add(right);
+            // Who lost it stands in the shade.
+            if (over && winner != 0) (winner == me ? right : left).Opacity = 0.45;
+            box.Children.Add(two);
 
             var b = new List<Btn>(); string say = "";
             Action<string, Look2, Action> add = delegate (string k, Look2 how, Action a) { b.Add(new Btn(k, how, a)); };
@@ -183,19 +191,38 @@ namespace Gt5Launcher
                     else { say = string.Format(T.Get("slip.wait"), NameOf(winner)); string c = Noted("given"); if (c.Length == 6) add(T.Get("slip.code"), Look2.Plain, delegate { Sheets.Code(s, Str(Car(me), "name"), c, c); }); }
                 }
             }
+            if (!live && !old && others.Count == 0) say = T.Get("slip.alone");
             if (Error != "") say = Error;
             var foot = new DockPanel { Margin = new Thickness(12, 22, 10, 0), MinHeight = 38 }; var p = new StackPanel { Orientation = Orientation.Horizontal }; DockPanel.SetDock(p, Dock.Right); foot.Children.Add(p);
             foreach (var x in b) { x.Margin = new Thickness(p.Children.Count == 0 ? 0 : 8, 0, 0, 0); x.VerticalAlignment = VerticalAlignment.Top; p.Children.Add(x); }
             var t = Ui.Label(say, 14, Ui.Dim); t.TextWrapping = TextWrapping.Wrap; t.TextTrimming = TextTrimming.None; t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(0, 0, 18, 0); foot.Children.Add(t);
             box.Children.Add(foot);
         }
+        // One of the two: who, and the car put up. id: a car of this garage, which has the game's own picture.
+        Grid Corner(string who, Dictionary<string, object> car, string id, string none)
+        {
+            var g = new Grid(); g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(148) }); g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(62) });
+            var stage = new Grid(); BitmapSource had; pictures.TryGetValue(id, out had); stage.Children.Add(new Stage(car == null ? null : had, new CornerRadius(9)) { Opacity = car == null ? 0.5 : 1 }); g.Children.Add(stage);
+            var n = Ui.Bold(who, 14, Ui.Text); n.VerticalAlignment = VerticalAlignment.Top; n.Margin = new Thickness(13, 16, 0, 0); g.Children.Add(n);
+            var p = new StackPanel { Margin = new Thickness(2, 9, 2, 0) }; Grid.SetRow(p, 1); g.Children.Add(p);
+            var t = Ui.Label(car == null ? none : Str(car, "name"), 14.5, car == null ? Ui.Dim : Ui.Text); t.TextWrapping = TextWrapping.Wrap; t.MaxHeight = 40; t.VerticalAlignment = VerticalAlignment.Top;
+            if (car != null && Str(car, "pp") != "") { var pp = Ui.Label(Str(car, "pp") + " PP", 13, Ui.Dim); pp.Margin = new Thickness(10, 1, 0, 0); pp.VerticalAlignment = VerticalAlignment.Top; var line = new DockPanel(); DockPanel.SetDock(pp, Dock.Right); line.Children.Add(pp); line.Children.Add(t); p.Children.Add(line); }
+            else p.Children.Add(t);
+            if (car != null && id != "" && !pictures.ContainsKey(id))
+            {
+                pictures[id] = null;
+                A.Saves.Ask("career_card.py", new[] { "picture", "--id", id }, delegate (Answer a) { var pic = a.Ok ? SaveLook.Picture(Str(a.R, "picture")) : null; if (pic == null) return; pictures[id] = pic; stage.Children.Clear(); stage.Children.Add(new Stage(pic, new CornerRadius(9))); });
+            }
+            return g;
+        }
+        readonly Dictionary<string, BitmapSource> pictures = new Dictionary<string, BitmapSource>();
         // Only what can be given away.
         void Choose(Shell s)
         {
             var give = cars.FindAll(delegate (Dictionary<string, object> c) { return ModTools.True(c, "can_give"); });
             if (give.Count == 0) { if (read) s.Say(T.Get("slip.nocar")); return; }
             Layer l = null; var t = new Table();
-            t.List.Set(give.ConvertAll(delegate (Dictionary<string, object> c) { return new Line { Id = Str(c, "id"), Name = Str(c, "name"), Right = Str(c, "pp") + " PP" }; }));
+            t.List.Set(give.ConvertAll(delegate (Dictionary<string, object> c) { return new Line { Id = Str(c, "id"), Car = s.A.Cars.LabelOf(Js.Int(c, "code", 0)), Colour = Js.Int(c, "colour", -1), Name = Str(c, "name"), Right = Str(c, "pp") + " PP" }; }));
             t.List.Pick += delegate (Line x) { id = x.Id; s.Close(l); Changed(); };
             l = s.Sheet2(T.Get("slip.mine"), t, 660, 560, null);
         }

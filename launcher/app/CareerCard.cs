@@ -31,7 +31,7 @@ namespace Gt5Launcher
         }
 
         // The game's picture isn't quite clear around the car: what is nearly nothing becomes nothing, or its edge shows on the paper.
-        static BitmapSource Clear(BitmapSource s)
+        public static BitmapSource Clear(BitmapSource s)
         {
             int w = s.PixelWidth, h = s.PixelHeight; var p = new byte[w * h * 4]; new FormatConvertedBitmap(s, PixelFormats.Bgra32, null, 0).CopyPixels(p, w * 4, 0);
             for (int i = 3; i < p.Length; i += 4) p[i] = (byte)Math.Max(0, (p[i] - 40) * 255 / 215);
@@ -100,7 +100,7 @@ namespace Gt5Launcher
 
     static class CareerCard
     {
-        static BitmapSource Read(string b64)
+        public static BitmapSource Read(string b64)
         {
             if (b64 == "") return null;
             try { using (var m = new MemoryStream(Convert.FromBase64String(b64))) { var d = BitmapDecoder.Create(m, BitmapCreateOptions.None, BitmapCacheOption.OnLoad); d.Frames[0].Freeze(); return d.Frames[0]; } } catch { return null; }

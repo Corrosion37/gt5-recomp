@@ -21,7 +21,7 @@ struct Params {
     float grain;       // film grain: the noise's size (0..0.1 of full white), 0 = none; new each frame
     float vignette;    // how much darker the corners get (0..0.7), 0 = none
     float sharpen;     // 0 = none .. 1 = strong (limited by the pixel's neighbours: no bright or dark rims)
-    float lut_mix;     // the player's own .cube colour table: 0 = not used, 1 = all of it (needs lut_set)
+    float lut_mix;     // the colour table, of a named look (gt5_look_grades.h) or the player's own .cube: 0 = not used, 1 = all of it (needs lut_set)
 };
 
 #if defined(_WIN32) && !defined(GT5_MENU_SDL)
@@ -55,11 +55,10 @@ void own_file();                 // after own_look(): its picture goes into a fi
 bool usable();
 #endif
 
-// The player's settings as the shader's numbers: GT5_LOOK ("", vivid, warm, cool, soft, mono, and since [looks2]
-// film, dramatic, faded, vintage, bleach), then on top of it Colour (percent, 100 = as it is, 0..200), Contrast
+// The player's settings as the shader's numbers: Colour (percent, 100 = as it is, 0..200), Contrast
 // (percent, 50..150), Brightness and Warmth (-20..20, 0 = as it is). The [looks2] numbers are set to none.
 // True: the picture changes, so the pass is worth running.
-bool from_settings(const char* look, double colour_pct, double contrast_pct, double bright, double warmth, Params* out);
+bool from_settings(double colour_pct, double contrast_pct, double bright, double warmth, Params* out);
 
 // The same arithmetic as the pixel shader, on one colour (0..1 each): the test's reference.
 void model(const Params& p, const float in[3], float out[3]);

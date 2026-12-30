@@ -5,6 +5,7 @@ Every release of the port, newest first. The details of each are on the
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.6.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.6.0) | 30 Dec 2026 | A new launcher look, a new Course Maker, films to the end |
 | [v1.5.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.5.0) | 29 Dec 2026 | every mod in one gallery, career races, online extras, highlights |
 | [v1.4.2](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.4.2) | 28 Dec 2026 | keyboard steering, Course Maker tracks, the ending movie, a sharper 2.17 |
 | [v1.4.1](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.4.1) | 26 Dec 2026 | Keyboard steering, no long stop as a race loads, a check for black pictures |

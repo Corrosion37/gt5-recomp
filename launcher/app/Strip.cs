@@ -10,8 +10,10 @@ namespace Gt5Launcher
     class Foot : Grid
     {
         // PLAY's place, from the right and the bottom edge; High: what the pages leave free for it.
-        public const double Right = 60, Low = 28, Tall = 64, High = Low + Tall + 8;
-        readonly Shell shell;
+        public const double Right = 44, Low = 15, Tall = 54, High = 84;
+        readonly Shell shell; readonly Border back;
+        public const double Wide1 = 300, Tall1 = 76, Low1 = 26;            // PLAY on its own page
+        public bool Clear { set { Height = value ? Tall1 + Low1 + 8 : High; back.Visibility = value ? Visibility.Collapsed : Visibility.Visible; Play.Width = value ? Wide1 : 250; Play.Height = value ? Tall1 : Tall; Play.Margin = new Thickness(0, 0, Right, value ? Low1 : Low); Play.Large = value; } }      // the Play page's picture shows through
         public readonly PlayBtn Play;
         public readonly Strip Strip;
         Hub A { get { return shell.A; } }
@@ -19,8 +21,9 @@ namespace Gt5Launcher
         {
             shell = s; Height = High; VerticalAlignment = VerticalAlignment.Bottom;
             Play = new PlayBtn { Height = Tall, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, Right, Low) };
-            Strip = new Strip(s) { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(28, 0, Right + Play.Width + 24, Low) };
-            Children.Add(Strip); Children.Add(Play);
+            Strip = new Strip(s) { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(44, 0, Right + Play.Width + 24, Low) };
+            back = new Border { Background = Ui.Foot, BorderBrush = Ui.Line, BorderThickness = new Thickness(0, 1, 0, 0) };
+            Children.Add(back); Children.Add(Strip); Children.Add(Play);
             Play.Click += Press;
             A.Game.Changed += Refresh; A.Up.Changed += Refresh; A.Work.Changed += Refresh;
         }
@@ -96,11 +99,12 @@ namespace Gt5Launcher
         readonly TextBlock text;
         readonly Border fill;
         readonly Grid g;
-        double part = -1; bool works, dead;
+        double part = -1; bool works, dead, large;
+        public bool Large { set { large = value; if (text.Text != "") Show(Say, part, works); } }
         public PlayBtn()
         {
-            Width = 260; Height = 68; CornerRadius = new CornerRadius(8); Cursor = Cursors.Hand; BorderThickness = new Thickness(2); ClipToBounds = true;
-            text = Ui.Label("", 22, Ui.Text); text.FontWeight = FontWeights.Bold; text.FontFamily = Ui.Wide; text.HorizontalAlignment = HorizontalAlignment.Center;
+            Width = 250; Height = 54; CornerRadius = new CornerRadius(8); Cursor = Cursors.Hand; BorderThickness = new Thickness(2); ClipToBounds = true;
+            text = Ui.Big("", 27, Ui.Text); text.HorizontalAlignment = HorizontalAlignment.Center;
             fill = new Border { Background = Ui.Red, HorizontalAlignment = HorizontalAlignment.Left, Width = 0, CornerRadius = new CornerRadius(6) };
             g = new Grid(); g.Children.Add(fill); g.Children.Add(text); Child = g;
             Look();
@@ -110,7 +114,7 @@ namespace Gt5Launcher
         {
             part = p; works = working;
             text.Text = !working ? word : p >= 0 ? Math.Floor(p * 100) + " %" : T.Get("play.prep");
-            text.FontSize = text.Text.Length > 12 ? 17 : 22;
+            text.FontSize = (text.Text.Length > 14 ? 19 : 27) * (large ? 1.3 : 1);
             Say = text.Text;
             Look();
         }

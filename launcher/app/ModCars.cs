@@ -1,4 +1,4 @@
-// Mods > Create: a car's figures, another car's engine, cars that keep the game's own engine sound, and changes to the events.
+// The mods about cars: a car's figures, another car's engine, cars that keep the game's own engine sound; and changes to the events.
 // Each writes its own mod (car-stats, engine-swap, event-changes) or setting as soon as something is changed.
 using System;
 using System.Collections.Generic;
@@ -10,52 +10,53 @@ using System.Windows.Controls;
 
 namespace Gt5Launcher
 {
-    // Every car of the game, the changed ones first, for a mod with a "cars" part.
+    // The cars a mod changes, as cards; ideas, where there are none or few yet; and the way to all the others.
     class CarMod
     {
-        public Shell S; public ModFile M; public string Title;
-        public string Every;                                    // the name of the line for all cars at once; null: there is none
-        public Func<string, string> Sum;                        // what is changed about a car, in a few words
-        public Action<string, Action> Edit;                     // a car's own window; the second thing: the table once more
+        public Shell S; public ModFile M; public string Title, New;     // New: the button that picks another car
+        public string Every;                                    // the name of the card for all cars at once; null: there is none
+        public string Head;                                     // over the changed ones
+        public Func<string, CarGrid.Item> Card;                 // a changed car: what its card says
+        public Action<string, Action> Edit;                     // a car's own window; the second thing: this one once more
+        public Func<List<CarCard>> Ideas; public string IdeasHead;
         Hub A { get { return S.A; } }
         public string NameOf(string label) { return label == "*" ? Every ?? "*" : A.Cars.Name(label); }
 
         public void Open()
         {
             if (M.Bad) { A.Say(T.Get("mods.in.f.badjson")); return; }
-            A.Cars.Want();
-            if (A.Cars.List().Count == 0 && M.Part.Count == 0) { S.Sheet2(Title, A.Cars.None(S), 1000, 620, null); return; }
-            var t = new Table();
-            Action fill = delegate
+            A.Cars.Want(); Layer l = null;
+            if (A.Cars.List().Count == 0 && M.Part.Count == 0) { l = S.Sheet2(Title, A.Cars.None(S, delegate { S.Close(l); Open(); }), 1048, 640, null); return; }
+            var p = new StackPanel { Margin = new Thickness(4, 0, 12, 20) }; var scroll = new Scroll(p); Action fill = null;
+            fill = delegate
             {
-                var l = new List<Line>(); var changed = new List<string>(M.Part.Keys);
+                double off = scroll.View.VerticalOffset; var cur = S.Current as CarCard; string at = cur == null ? null : cur.Say;
+                int mark = Kept.Of(S, p); p.Children.Clear(); var changed = new List<string>(M.Part.Keys);
                 changed.Sort(delegate (string a, string b) { return a == "*" ? -1 : b == "*" ? 1 : string.Compare(NameOf(a), NameOf(b), StringComparison.CurrentCultureIgnoreCase); });
-                if (changed.Count > 0) l.Add(new Line { Head = true, Name = T.Get("mk.changed") });
-                foreach (string c in changed) l.Add(LineOf(c));
-                if (changed.Count > 0) l.Add(new Line { Head = true, Name = T.Get("mk.all") });
-                if (Every != null && !M.Has("*")) l.Add(LineOf("*"));
-                foreach (var c in A.Cars.List()) if (!M.Part.ContainsKey(c.Label)) l.Add(LineOf(c.Label));
-                t.List.Set(l);
+                var add = new Btn(New, Look2.Main, delegate { Pick(fill); }) { HorizontalAlignment = HorizontalAlignment.Right };
+                var top = new Grid { Margin = new Thickness(0, 0, 0, 14) }; top.Children.Add(CarCard.Head(changed.Count > 0 || Every != null ? Head : IdeasHead)); top.Children.Add(add); p.Children.Add(top);
+                if (changed.Count > 0 || Every != null)
+                {
+                    var w = new WrapPanel(); if (Every != null && !M.Has("*")) w.Children.Add(Made("*", fill)); foreach (string c in changed) w.Children.Add(Made(c, fill)); p.Children.Add(w);
+                    if (Ideas != null) { var h = CarCard.Head(IdeasHead); h.Margin = new Thickness(0, 12, 0, 14); p.Children.Add(h); }
+                }
+                if (Ideas != null) { var w = new WrapPanel(); foreach (var c in Ideas()) w.Children.Add(c); p.Children.Add(w); }
+                S.Settle(); scroll.View.ScrollToVerticalOffset(off);
+                if (at != null) foreach (var x in S.All()) if (x is CarCard && x.Say == at) { S.Put(x, S.ByKeys); return; }
+                Kept.Back(S, p, mark);
             };
             fill(); A.Cars.Changed += fill;
-            t.List.Pick += delegate (Line x) { Edit(x.Id, fill); };
-            t.List.Menu = delegate (Line x) { return new[] { new Entry(T.Get("b.remove"), delegate { M.Remove(x.Id); Save(); fill(); }) }; };
-            S.Sheet2(Title, t, 1000, 620, delegate { A.Cars.Changed -= fill; });
+            l = S.Sheet2(Title, scroll, 1048, 640, delegate { A.Cars.Changed -= fill; });
         }
-        Line LineOf(string label)
+        CarCard Made(string label, Action again)
         {
-            var c = A.Cars.Of(label); var x = c != null ? Cars.LineOf(c) : new Line { Id = label, Name = NameOf(label) };
-            x.Plain = !M.Part.ContainsKey(label);
-            if (!x.Plain) x.Right = Sum(label);
-            return x;
+            var x = Card(label); x.C = A.Cars.Of(label); if (x.Name == null) x.Name = NameOf(label);
+            var c = new CarCard(A.P, x, delegate { Edit(label, again); });
+            if (M.Part.ContainsKey(label)) c.Menu = delegate { return new[] { new Entry(T.Get("b.remove"), delegate { M.Remove(label); Save(); again(); }) }; };
+            return c;
         }
+        public void Pick(Action again) { CarBook.Open(S, T.Get("cm.which"), null, delegate (Car c) { Edit(c.Label, again); }); }
         public void Save() { string why = M.Save(); if (why != null) A.Say(why); }
-        // A line for a number of the game: empty is the game's own (figure: what that is, when it is known).
-        public Row Number(RowList p, string key, string field, string name, double figure)
-        {
-            string hint = figure > 0 ? figure.ToString("0.##", CultureInfo.CurrentCulture) : T.Get("original");
-            return p.Add(T.Get(name), null, Typed(A, M.Get(key, field), hint, delegate (string v) { M.Set(key, field, v, false); Save(); }, field == "power" ? 65535 : 0));
-        }
         public static FieldValue Typed(Hub A, string now, string hint, Action<string> take, double most = 0)       // most: the game holds no more (a car's power has 16 bits)
         {
             FieldValue f = null;
@@ -70,90 +71,204 @@ namespace Gt5Launcher
             return f;
         }
         public static string Short(string key) { return Regex.Replace(T.Get(key), @"\s*[(（].*$", ""); }
+        // What a figure becomes: "900" sets, "x1.5" multiplies, "+20" and "-20" add.
+        public static double After(double was, string v)
+        {
+            double n; if (string.IsNullOrEmpty(v) || !double.TryParse(v.TrimStart('x', '+'), NumberStyles.Float, CultureInfo.InvariantCulture, out n)) return was;
+            return v[0] == 'x' ? was * n : v[0] == '+' || v[0] == '-' ? Math.Max(0, was + n) : n;
+        }
+        // The car of the game that is about as strong for its weight: "like a ...". null: none is as strong.
+        public static Car Like(Hub A, double strength, string but)
+        {
+            Car best = null; double d = double.MaxValue, top = 0;
+            foreach (var c in A.Cars.List()) { double s = c.Strength; if (s <= 0 || c.Label == but || c.Label.StartsWith("gt5_", StringComparison.Ordinal) || c.Maker == "Gran Turismo") continue; top = Math.Max(top, s); double e = Math.Abs(Math.Log(s / strength)); if (e < d) { d = e; best = c; } }
+            return strength > top * 1.08 ? null : best;
+        }
+        // "About as fast as a", with that car's photo.
+        public static FrameworkElement LikeRow(Hub A, double strength, string but)
+        {
+            if (strength <= 0) return new Border();
+            var like = Like(A, strength, but); var p = new DockPanel { Margin = new Thickness(0, 14, 0, 0) };
+            if (like == null) { p.Children.Add(Ui.Label(T.Get("cm.top"), 13.5, Ui.Text)); return p; }
+            var pic = CarLook.Photo(A.P, like, 107, 60); DockPanel.SetDock(pic, Dock.Left); p.Children.Add(pic);
+            var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) }; t.Children.Add(Ui.Label(T.Get("cm.like"), 12.5, Ui.Dim)); var n = Ui.Bold(like.Full, 14, Ui.Text); n.Margin = new Thickness(0, 2, 0, 0); t.Children.Add(n); p.Children.Add(t);
+            return p;
+        }
+    }
+
+    // A car's own window: its photo at the left with what belongs under it, its figures and what can be changed at the right. Drawn again after each change;
+    // the row one was in stays.
+    class CarFile
+    {
+        public readonly StackPanel Left = new StackPanel { Width = 336 }, Right = new StackPanel { Margin = new Thickness(0, 0, 14, 12) }; readonly Shell S; readonly Hub A; readonly Car car; public Action Fill = delegate { };
+        public RowList Rows; readonly Scroll scroll;
+        public CarFile(Shell s, Car c) { S = s; A = s.A; car = c; scroll = new Scroll(Right); }
+        public void Open(string title, Action closed)
+        {
+            var d = new DockPanel(); Left.Margin = new Thickness(0, 0, 32, 0); DockPanel.SetDock(Left, Dock.Left); d.Children.Add(Left); d.Children.Add(scroll);
+            Again(); S.Sheet2(title, d, 1048, 640, closed);
+        }
+        public void Again()
+        {
+            var was = S.Current as Row; string at = was != null && Rows != null && Rows.Children.Contains(was) ? was.Say : null; double off = scroll.View.VerticalOffset;
+            Left.Children.Clear(); Right.Children.Clear(); Rows = new RowList { Margin = new Thickness(0, 8, 0, 0) };
+            Left.Children.Add(CarLook.Photo(A.P, car, 336, 189));
+            if (car != null) { var n = Ui.Label(CarLook.Line(car), 13.5, Ui.Dim); n.Margin = new Thickness(2, 10, 0, 0); Left.Children.Add(n); if (car.Engine != "") { var e = Ui.Label(car.Engine, 13.5, Ui.Dim); e.Margin = new Thickness(2, 3, 0, 0); Left.Children.Add(e); } }
+            Fill(); Right.Children.Add(Rows); S.Settle(); scroll.View.ScrollToVerticalOffset(off);
+            if (at != null) foreach (var u in Rows.Children) { var r = u as Row; if (r != null && r.Say == at) { S.Put(r, S.ByKeys); return; } }
+            if (S.Current == null || PresentationSource.FromVisual(S.Current) == null) S.PutFirst(Right);
+        }
+        // The two charts beside each other: the car as it is, and as it becomes. The game's curves lie some percent off the figures it shows (a car
+        // of 700 PS has 803 at the top of its curve): drawn at the figures it shows.
+        static double At(Car c, bool power)
+        {
+            double top = 0, shown = power ? c.Ps : c.Kgfm; for (int i = 0; i < c.At.Length; i++) top = Math.Max(top, power ? c.Torque[i] * c.At[i] / 716.2 : c.Torque[i]);
+            return top > 0 && shown > 0 ? shown / top : 1;
+        }
+        public void Charts(Car a, double fa, Car b, double fb, string nameB)
+        {
+            if (a == null || b == null || a.At == null || b.At == null) return;
+            var g = new Grid { Margin = new Thickness(0, 18, 0, 6) }; g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) }); g.ColumnDefinitions.Add(new ColumnDefinition());
+            for (int i = 0; i < 2; i++) { var c = new Curve(i == 0); c.Set(0, nameB == null ? "" : T.Get("cm.before"), a.At, a.Torque, fa * At(a, i == 0)); if (nameB != null) c.Set(1, nameB, b.At, b.Torque, fb * At(b, i == 0)); Grid.SetColumn(c, i * 2); g.Children.Add(c); }
+            Right.Children.Add(g);
+        }
+        public WrapPanel Figures() { var w = new WrapPanel(); Right.Children.Add(w); return w; }
+        public void Under(string text) { var t = Ui.Label(text, 12.5, Ui.Dim); t.Margin = new Thickness(2, 20, 0, 8); Left.Children.Add(t); }
     }
 
     static class CarStats
     {
+        // Ready ones to begin with: the car, its new weight and power ("": as it is).
+        static readonly string[][] Some = {
+            new[] { "mx5_eu_89", "650", "" }, new[] { "prius_g_02", "", "500" }, new[] { "veyron_16_4_09", "1200", "" }, new[] { "_360_58", "", "200" },
+            new[] { "typ2_t1_sambabus_62", "", "450" }, new[] { "stratos_73", "800", "350" }, new[] { "city_turbo2_83", "600", "250" }, new[] { "tank_car_03", "1500", "" } };
+        public static void Show(Shell s, Action<string> shot)
+        {
+            Open(s); shot("car_edit"); var c = Shots.Find<CarCard>(s.Over, 1); if (c != null) { c.Press(); shot("car_edit_one"); } s.CloseAll();
+        }
         static readonly string[] Fields = { "weight", "power", "torque", "rev_limit", "drag", "front_weight", "price", "final_drive", "gear_max_speed" };
         static readonly string[] Names = { "cs.weight", "cs.power", "cs.torque", "cs.revlimit", "cs.drag", "cs.frontw", "cs.price", "cs.finaldrive", "cs.gearmax" };
         public static void Open(Shell s)
         {
-            var m = new CarMod { S = s, M = new ModFile(s.A, "car-stats", "cars", true), Title = T.Get("mk.cars"), Every = T.Get("car.every") };
-            m.Sum = delegate (string car)
+            var A = s.A; var m = new CarMod { S = s, M = new ModFile(A, "car-stats", "cars", true), Title = T.Get("mk.cars"), New = T.Get("cm.pick"), Every = T.Get("car.every"), Head = T.Get("mk.changed"), IdeasHead = T.Get("cm.ideas") };
+            m.Ideas = delegate
             {
-                var l = new List<string>();
-                for (int i = 0; i < Fields.Length; i++) { string v = m.M.Get(car, Fields[i]); if (v != "") l.Add(CarMod.Short(Names[i]) + " " + v); }
-                return l.Count > 3 ? string.Join("  ·  ", l.GetRange(0, 3).ToArray()) + "  ·  ..." : string.Join("  ·  ", l.ToArray());
+                var l = new List<CarCard>();
+                foreach (var x in Some)
+                {
+                    var c = A.Cars.Of(x[0]); if (c == null || m.M.Has(x[0])) continue; string[] y = x; var says = new List<string>(); double kg = x[1] == "" ? c.Kg : CarMod.After(c.Kg, x[1]), ps = x[2] == "" ? c.Ps : CarMod.After(c.Ps, x[2]);
+                    if (x[2] != "") says.Add(CarLook.Num(c.Ps) + " \u2192 " + CarLook.Num(ps) + " PS"); if (x[1] != "") says.Add(CarLook.Num(c.Kg) + " \u2192 " + CarLook.Num(kg) + " kg");
+                    l.Add(new CarCard(A.P, new CarGrid.Item { C = c, Under = string.Join("  \u00b7  ", says.ToArray()) }, delegate { m.M.Set(y[0], "weight", y[1], false); m.M.Set(y[0], "power", y[2], false); m.Save(); m.Edit(y[0], delegate { s.CloseAll(); Open(s); }); }));
+                }
+                return l;
+            };
+            m.Card = delegate (string car)
+            {
+                var l = new List<string>(); for (int i = 0; i < Fields.Length; i++) { string v = m.M.Get(car, Fields[i]); if (v != "") l.Add(CarMod.Short(Names[i]) + " " + v); }
+                var c = A.Cars.Of(car); return new CarGrid.Item { Row = car == "*" ? new[] { A.Cars.Of("copen_activetop_02"), A.Cars.Of("enzo_ferrari_02"), A.Cars.Of("mini_cooper_s_07") } : null, Under = l.Count == 0 ? T.Get("original") : string.Join("  ·  ", l.ToArray()), Corner = c != null && m.M.Get(car, "power") != "" ? CarLook.Num(CarMod.After(c.Ps, m.M.Get(car, "power"))) + " PS" : "" };
             };
             m.Edit = delegate (string car, Action again)
             {
-                var c = s.A.Cars.Of(car); var p = new RowList();
-                for (int i = 0; i < Fields.Length; i++) m.Number(p, car, Fields[i], Names[i], c == null ? 0 : i == 0 ? c.Kg : i == 1 ? c.Ps : i == 2 ? c.Kgfm : i == 3 ? c.Rpm : 0);
-                s.Sheet2(m.NameOf(car), new Scroll(p), 760, -596, again);
+                var c = A.Cars.Of(car); var w = new CarFile(s, c); Action<string, string> set = delegate (string f, string v) { m.M.Set(car, f, v, false); m.Save(); };
+                w.Fill = delegate
+                {
+                    string kg = m.M.Get(car, "weight"), ps = m.M.Get(car, "power"), nm = m.M.Get(car, "torque");
+                    if (c != null && c.Ps > 0)
+                    {
+                        double p1 = CarMod.After(c.Ps, ps), f = p1 / c.Ps, t1 = CarMod.After(c.Kgfm * f, nm), k1 = CarMod.After(c.Kg, kg); if (c.Kgfm > 0 && nm != "") { f = t1 / c.Kgfm; p1 = c.Ps * f; }
+                        var g = w.Figures(); g.Children.Add(CarLook.Change(c.Ps, p1, "PS", CarMod.Short("cs.power"), false)); g.Children.Add(CarLook.Change(c.Kgfm, t1, "kgfm", CarMod.Short("cs.torque"), false)); g.Children.Add(CarLook.Change(c.Kg, k1, "kg", CarMod.Short("cs.weight"), true));
+                        if (k1 > 0 && c.Kg > 0) g.Children.Add(CarLook.Change(c.Strength, p1 * 1000 / k1, "", T.Get("es.ppt"), false));
+                        w.Charts(c, 1, c, f, Math.Abs(f - 1) < 0.001 ? null : T.Get("cm.after"));
+                        w.Left.Children.Add(CarMod.LikeRow(A, k1 > 0 ? p1 * 1000 / k1 : 0, Math.Abs(f - 1) < 0.001 && k1 == c.Kg ? "" : car));
+                    }
+                    // three ways to begin, for whoever has no number in mind
+                    var b = new Btn[] { new Btn(T.Get("cm.light"), Look2.Plain, delegate { set("weight", "x0.8"); w.Again(); }), new Btn(T.Get("cm.strong"), Look2.Plain, delegate { set("power", "x1.3"); w.Again(); }), new Btn(T.Get("original"), Look2.Plain, delegate { m.M.Remove(car); m.Save(); w.Again(); }) { Active = m.M.Has(car) } };
+                    w.Rows.Add(T.Get("cm.quick"), null, new Buttons(b));
+                    for (int i = 0; i < Fields.Length; i++)
+                    {
+                        string f = Fields[i]; double fig = c == null ? 0 : i == 0 ? c.Kg : i == 1 ? c.Ps : i == 2 ? c.Kgfm : i == 3 ? c.Rpm : i == 6 ? c.Price : 0;
+                        w.Rows.Add(T.Get(Names[i]), null, CarMod.Typed(A, m.M.Get(car, f), fig > 0 ? fig.ToString("#,0.##", CultureInfo.CurrentCulture) : T.Get("original"), delegate (string v) { if (v == m.M.Get(car, f)) return; set(f, v); A.Later(w.Again); }, f == "power" ? 65535 : 0));
+                    }
+                };
+                w.Open(m.NameOf(car), again);
             };
             m.Open();
         }
     }
 
-    // A car with another car's engine: "engine" is that car, "engine_sound" the car itself when it keeps its sound, "weight" in kg.
+    // A car with another car's engine: "engine" and "gearbox" are that car, "engine_sound" the car itself when it keeps its sound, "weight" in kg.
     static class EngineSwaps
     {
+        public static void Show(Shell s, Action<string> shot)
+        {
+            Open(s); shot("swap"); var c = Shots.Find<CarCard>(s.Over, 0); if (c != null) { c.Press(); shot("swap_one"); } s.CloseAll();
+            CarBook.Open(s, T.Get("es.whose"), delegate (Car x) { return x.Ps > 0; }, delegate { }, Engine); shot("swap_pick"); s.CloseAll();
+        }
+        // Small cars with big hearts, by the game's own names for them: the car, the engine.
+        static readonly string[][] Some = {
+            new[] { "_500_f_68", "enzo_ferrari_02" }, new[] { "mx5_eu_89", "_787b_91" }, new[] { "dmc12_stage2_04", "tesla_roadster_08" }, new[] { "_240zg_71", "r34_gtr_v2_nur_02" },
+            new[] { "prius_g_02", "supra_rz_97" }, new[] { "midget2_d_type_98", "corvette_zr1_09" }, new[] { "kubelwagen_typ82_44", "ctr_87" }, new[] { "_2cv_typea_54", "f2007_07" } };
         public static void Open(Shell s)
         {
-            var m = new CarMod { S = s, M = new ModFile(s.A, "engine-swap", "cars", true), Title = T.Get("mk.engines") };
-            m.Sum = delegate (string car)
+            var A = s.A; var m = new CarMod { S = s, M = new ModFile(A, "engine-swap", "cars", true), Title = T.Get("mk.engines"), New = T.Get("es.new"), Head = T.Get("es.yours"), IdeasHead = T.Get("es.ideas") };
+            m.Card = delegate (string car)
             {
-                string e = m.M.Get(car, "engine"), w = m.M.Get(car, "weight");
-                return (e != "" ? s.A.Cars.Name(e) : "") + (e != "" && w != "" ? "  ·  " : "") + (w != "" ? CarMod.Short("cs.weight") + " " + w : "");
+                string e = m.M.Get(car, "engine"), w = m.M.Get(car, "weight"); var c = A.Cars.Of(e != "" ? e : car);
+                return new CarGrid.Item { Corner = c != null && c.Ps > 0 ? CarLook.Num(c.Ps) + " PS" : "", Under = e != "" ? string.Format(T.Get("es.with"), A.Cars.Name(e)) : CarMod.Short("cs.weight") + " " + w };
             };
-            m.Edit = delegate (string car, Action again) { new Swap(m, car).Open(again); };
+            m.Edit = delegate (string car, Action again)
+            {
+                if (m.M.Get(car, "engine") != "" || m.M.Has(car)) Sheet(m, car, again);
+                else CarBook.Open(s, T.Get("es.whose"), delegate (Car c) { return c.Label != car && c.Ps > 0; }, delegate (Car c) { Put(m, car, c.Label); again(); Sheet(m, car, again); }, Engine);
+            };
+            m.Ideas = delegate
+            {
+                var l = new List<CarCard>();
+                foreach (var x in Some)
+                {
+                    var c = A.Cars.Of(x[0]); var e = A.Cars.Of(x[1]); if (c == null || e == null || m.M.Has(x[0])) continue; string[] y = x;
+                    l.Add(new CarCard(A.P, new CarGrid.Item { C = c, Corner = CarLook.Num(e.Ps) + " PS", Under = string.Format(T.Get("es.with"), e.Full) }, delegate { Put(m, y[0], y[1]); Sheet(m, y[0], delegate { s.CloseAll(); Open(s); }); }));
+                }
+                return l;
+            };
             m.Open();
         }
-        class Swap
+        static CarGrid.Item Engine(Car c) { return new CarGrid.Item { C = c, Corner = CarLook.Num(c.Ps) + " PS", Under = c.Engine }; }
+        static void Put(CarMod m, string car, string engine) { m.M.Set(car, "engine", engine, true); m.M.Set(car, "gearbox", engine, true); m.Save(); }
+        static void Sheet(CarMod m, string car, Action again)
         {
-            readonly CarMod m; readonly string car; readonly Hub A; readonly RowList p = new RowList();
-            public Swap(CarMod m, string car) { this.m = m; this.car = car; A = m.S.A; }
-            public void Open(Action again) { Fill(); m.S.Sheet2(m.NameOf(car), new Scroll(p), 760, 540, again); }
-            void Set(string field, string v, bool text) { m.M.Set(car, field, v, text); m.Save(); Fill(); m.S.Settle(); }
-            static string Now(double a, double b, string f) { string x = a > 0 ? a.ToString(f, CultureInfo.CurrentCulture) : "?", y = b > 0 ? b.ToString(f, CultureInfo.CurrentCulture) : "?"; return x == y ? x : x + "  \u2192  " + y; }
-            void Fill()
+            var A = m.S.A; var a = A.Cars.Of(car); var w = new CarFile(m.S, a); Layer l = null;
+            w.Fill = delegate
             {
-                var was = m.S.Current as Row; string at = was != null && p.Children.Contains(was) ? was.Say : null;
-                p.Children.Clear();
-                string engine = m.M.Get(car, "engine"), weight = m.M.Get(car, "weight"); bool own = engine != "" && m.M.Get(car, "engine_sound") == car;
-                var pick = new Btn(engine == "" ? T.Get("original") : A.Cars.Name(engine), Look2.Plain, delegate { A.Cars.Pick(m.S, T.Get("es.donor"), delegate (Car c) { Set("engine", c.Label == car ? "" : c.Label, true); if (c.Label == car) Set("engine_sound", "", true); }); }) { Width = Ui.Col };
-                p.Add(T.Get("es.donor"), null, new Buttons(pick));
+                string engine = m.M.Get(car, "engine"), weight = m.M.Get(car, "weight"); var b = A.Cars.Of(engine) ?? a;
+                w.Under(T.Get("es.donor")); var d = new DockPanel(); var pic = CarLook.Photo(A.P, b, 124, 70); DockPanel.SetDock(pic, Dock.Left); d.Children.Add(pic);
+                var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) }; var n = Ui.Bold(engine == "" ? T.Get("original") : b != null ? b.Full : engine, 14, Ui.Text); n.TextWrapping = TextWrapping.Wrap; n.MaxHeight = 40; t.Children.Add(n); if (b != null) { var e = Ui.Label(b.Engine, 12.5, Ui.Dim); e.Margin = new Thickness(0, 3, 0, 0); t.Children.Add(e); } d.Children.Add(t); w.Left.Children.Add(d);
+                w.Left.Children.Add(new Btn(T.Get("es.other"), Look2.Plain, delegate { CarBook.Open(m.S, T.Get("es.whose"), delegate (Car c) { return c.Label != car && c.Ps > 0; }, delegate (Car c) { bool box = engine == "" || m.M.Get(car, "gearbox") != ""; Put(m, car, c.Label); if (!box) { m.M.Set(car, "gearbox", "", true); m.Save(); } w.Again(); }, Engine); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 14, 0, 0) });
+                if (a != null && b != null && a.Ps > 0)
+                {
+                    double kg = CarMod.After(a.Kg, weight); var g = w.Figures();
+                    g.Children.Add(CarLook.Change(a.Ps, b.Ps, "PS", CarMod.Short("cs.power"), false)); g.Children.Add(CarLook.Change(a.Kgfm, b.Kgfm, "kgfm", CarMod.Short("cs.torque"), false)); g.Children.Add(CarLook.Change(a.Rpm, b.Rpm, "rpm", CarMod.Short("cs.revlimit"), false));
+                    if (a.Kg > 0 && kg > 0) g.Children.Add(CarLook.Change(a.Strength, b.Ps * 1000 / kg, "", T.Get("es.ppt"), false));
+                    w.Charts(a, 1, b, 1, T.Get("cm.after")); if (kg > 0) w.Left.Children.Add(CarMod.LikeRow(A, b.Ps * 1000 / kg, car));
+                }
                 if (engine != "")
                 {
-                    var seg = new Segments(new[] { T.Get("es.sound.donor"), T.Get("es.sound.own") }, own ? 1 : 0);
-                    seg.Changed += delegate (int i) { Set("engine_sound", i == 1 ? car : "", true); };
-                    p.Add(T.Get("es.sound"), null, seg);
+                    var box = new Segments(new[] { T.Get("es.sound.donor"), T.Get("es.sound.own") }, m.M.Get(car, "gearbox") != "" ? 0 : 1); box.Changed += delegate (int i) { m.M.Set(car, "gearbox", i == 0 ? engine : "", true); m.Save(); };
+                    w.Rows.Add(T.Get("es.box"), null, box);
+                    var seg = new Segments(new[] { T.Get("es.sound.donor"), T.Get("es.sound.own") }, m.M.Get(car, "engine_sound") == car ? 1 : 0); seg.Changed += delegate (int i) { m.M.Set(car, "engine_sound", i == 1 ? car : "", true); m.Save(); };
+                    w.Rows.Add(T.Get("es.sound"), null, seg);
                 }
-                var a = A.Cars.Of(car); var b = A.Cars.Of(engine) ?? a;
-                p.Add(T.Get("cs.weight"), null, CarMod.Typed(A, weight, a != null && a.Kg > 0 ? a.Kg.ToString("0", CultureInfo.CurrentCulture) : T.Get("original"), delegate (string v) { m.M.Set(car, "weight", v, false); m.Save(); A.Later(Fill); }));
-                if (a != null && a.Ps > 0)
-                {
-                    double kg = After(a.Kg, weight);
-                    p.Add(T.Get("cs.power"), null, new Fact(Now(a.Ps, b.Ps, "0")));
-                    p.Add(T.Get("cs.torque"), null, new Fact(Now(a.Kgfm, b.Kgfm, "0.0")));
-                    p.Add(T.Get("cs.revlimit"), null, new Fact(Now(a.Rpm, b.Rpm, "0")));
-                    if (a.Kg > 0 && kg > 0) p.Add(T.Get("es.ppt"), null, new Fact(Now(a.Ps * 1000 / a.Kg, b.Ps * 1000 / kg, "0")));
-                }
-                m.S.Settle();
-                if (at != null) foreach (var u in p.Children) { var r = u as Row; if (r != null && r.Say == at) { m.S.Put(r, m.S.ByKeys); break; } }
-            }
-            static double After(double kg, string v)
-            {
-                double n; if (v == "") return kg;
-                if (!double.TryParse(v.TrimStart('x', '+'), NumberStyles.Float, CultureInfo.InvariantCulture, out n)) return kg;
-                return v[0] == 'x' ? kg * n : v[0] == '+' || v[0] == '-' ? kg + n : n;
-            }
+                w.Rows.Add(T.Get("cs.weight"), null, CarMod.Typed(A, weight, a != null && a.Kg > 0 ? CarLook.Num(a.Kg) : T.Get("original"), delegate (string v) { if (v == m.M.Get(car, "weight")) return; m.M.Set(car, "weight", v, false); m.Save(); A.Later(w.Again); }));
+                w.Rows.Add(T.Get("es.out"), null, new Buttons(new Btn(T.Get("b.remove"), Look2.Plain, delegate { m.M.Remove(car); m.Save(); m.S.Close(l); }) { Width = Ui.Col }));
+            };
+            w.Open(m.NameOf(car), again); l = m.S.TopLayer;
         }
     }
 
     // The cars that keep the game's own engine sound while the Sound mod is on. A sound has a number (car_specs.txt); cars with the same one go together.
     static class EngineSounds
     {
+        public static void Show(Shell s, Action<string> shot) { Open(s); shot("sounds"); s.CloseAll(); }
         const string Key = "GT5_SOUND_ORIGINAL";
         public static SortedDictionary<int, bool> Chosen(string v)
         {
@@ -161,53 +276,34 @@ namespace Gt5Launcher
             foreach (string x in (v ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries)) if (int.TryParse(x, NumberStyles.None, CultureInfo.InvariantCulture, out n) && n >= 1 && n <= 99999) d[n] = true;
             return d;
         }
+        static int Of(Car c) { int n; return int.TryParse(c.Sound, NumberStyles.None, CultureInfo.InvariantCulture, out n) ? n : 0; }
         public static void Open(Shell s)
         {
-            var A = s.A; A.Cars.Want();
-            var on = Chosen(A.S.Get(Key)); var t = new Table(); int n;
-            Action fill = delegate
-            {
-                var l = new List<Line>();
-                foreach (var c in A.Cars.List()) if (int.TryParse(c.Sound, NumberStyles.None, CultureInfo.InvariantCulture, out n) && n > 0) { var x = Cars.LineOf(c); x.Tick = on.ContainsKey(n); l.Add(x); }
-                t.List.Set(l);
-            };
-            fill();
-            if (t.List.Lines.Count == 0) { s.Sheet2(T.Get("mk.sounds"), A.Cars.None(s), 1000, 620, null); return; }
-            A.Cars.Changed += fill;
-            t.List.Pick += delegate (Line x)
-            {
-                int k = int.Parse(((Car)x.Tag).Sound, CultureInfo.InvariantCulture);
-                if (on.ContainsKey(k)) on.Remove(k); else on[k] = true;
-                var l = new List<string>(); foreach (int i in on.Keys) l.Add(i.ToString(CultureInfo.InvariantCulture));
-                A.S.Set(Key, string.Join(",", l.ToArray())); A.Save();
-                foreach (var y in t.List.Lines) y.Tick = on.ContainsKey(int.Parse(((Car)y.Tag).Sound, CultureInfo.InvariantCulture));
-                t.List.Again();
-            };
-            s.Sheet2(T.Get("mk.sounds"), t, 1000, 620, delegate { A.Cars.Changed -= fill; });
+            var A = s.A; Layer l = null; A.Cars.Want(); var on = Chosen(A.S.Get(Key)); Predicate<Car> has = delegate (Car c) { return Of(c) > 0; };
+            if (!A.Cars.List().Exists(has)) { l = s.Sheet2(T.Get("mk.sounds"), A.Cars.None(s, delegate { s.Close(l); Open(s); }), 1048, 640, null); return; }
+            CarBook b = null; Btn none = null; Action count = delegate { int n = A.Cars.List().FindAll(delegate (Car c) { return on.ContainsKey(Of(c)); }).Count; none.Words = n == 0 ? T.Get("so.none") : string.Format(T.Get("so.back"), n); none.Active = n > 0; };
+            Action keep = delegate { var x = new List<string>(); foreach (int i in on.Keys) x.Add(i.ToString(CultureInfo.InvariantCulture)); A.S.Set(Key, string.Join(",", x.ToArray())); A.Save(); b.Fill(false); count(); };
+            none = new Btn("", Look2.Plain, delegate { on.Clear(); keep(); }) { Margin = new Thickness(12, 0, 0, 0) };
+            b = new CarBook(A, delegate (Car c) { return Of(c) > 0; }, none); b.Made = delegate (Car c) { return new CarGrid.Item { C = c, Tick = on.ContainsKey(Of(c)), Under = c.Engine }; }; b.Fill(true); count();
+            b.Grid.Pick += delegate (CarGrid.Item x) { int k = Of(x.C); if (!on.Remove(k)) on[k] = true; keep(); };
+            l = s.Sheet2(T.Get("mk.sounds"), b, 1048, 640, null); s.Put(b.Grid, s.ByKeys);
         }
     }
 
-    // Changes to every event at once: "*" has the numbers, "aspec_race/*" the start. Entries for single files, written by hand, stay.
-    static class EventChanges
+    // The mark of the keys and the pad while a window is written anew: it stays in the same place of it, and is on the first one when it
+    // was nowhere.
+    static class Kept
     {
-        const string Name = "event-changes", Start = "aspec_race/*";
-        static readonly string[] Fields = { "prize", "experience", "opponents", "catch_up" }, Names = { "ev.prize", "ev.exp", "ev.opp", "ev.catch" };
-        public static void Open(Shell s)
+        public static int Of(Shell s, FrameworkElement place) { var l = new List<Stop>(); Ui.Stops(place, l); return s.Current == null ? -1 : l.IndexOf(s.Current); }
+        public static void Back(Shell s, FrameworkElement place, int at)
         {
-            var A = s.A; var m = new ModFile(A, Name, "events", true); var p = new RowList();
-            if (m.Bad) { A.Say(T.Get("mods.in.f.badjson")); return; }
-            Action save = delegate { string why = m.Save(); if (why != null) A.Say(why); };
-            for (int i = 0; i < Fields.Length; i++) { string f = Fields[i]; p.Add(T.Get(Names[i]), null, CarMod.Typed(A, m.Get("*", f), T.Get("original"), delegate (string v) { m.Set("*", f, v, false); save(); })); }
-            string field = m.Get(Start, "start") == "" && m.Get(Start, "start_type") != "" ? "start_type" : "start", now = m.Get(Start, field).ToLowerInvariant();
-            string[] vals = { "", "grid", "rolling" }, names = { T.Get("original"), T.Get("ev.start.grid"), T.Get("ev.start.rolling") };
-            int at = now.StartsWith("rolling") ? 2 : now == "grid" ? 1 : 0;
-            Action<int> pick = delegate (int i) { m.Set(Start, "start_type", "", true); m.Set(Start, "start", vals[i], true); save(); };
-            Value v2;
-            if (Segments.Fit(names)) { var seg = new Segments(names, at); seg.Changed += pick; v2 = seg; } else { var d = new Drop(names, at, ""); d.Changed += pick; v2 = d; }
-            p.Add(T.Get("ev.start"), null, v2);
-            s.Sheet2(T.Get("mk.events"), new Scroll(p), 760, -500, null);
+            if (at < 0 && s.Current != null && PresentationSource.FromVisual(s.Current) != null) return;
+            if (at <= 0) { s.PutFirst(place); return; } var l = new List<Stop>(); Ui.Stops(place, l); if (l.Count > 0) s.Put(l[Math.Min(at, l.Count - 1)], s.ByKeys);
         }
-
+    }
+    // The event editor's window is in EventHome.cs.
+    static partial class EventChanges
+    {
         static readonly Regex Value = new Regex(@"^\s*((x|X|\*)?\d+(\.\d+)?|[+-]\d+(\.\d+)?)\s*$");
         // The laps were in this mod until 23 Dec 2026 and are the setting GT5_RACE_LAPS now: an old value is brought over. True when the setting
         // changed. Only when the mod is on (off, its laps don't count either) and nothing is chosen yet. The mod's file goes when nothing else is in it.

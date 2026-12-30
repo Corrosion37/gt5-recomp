@@ -106,19 +106,22 @@ namespace Gt5Launcher
 
         public static bool Ready(Paths P, string script) { return File.Exists(script) && File.Exists(Py(P)); }
 
-        // The JSON object a tool printed with --json (its last line that is one), or null.
+        // The JSON object a tool printed: over several lines (everything from the first line that opens one), or its last line that is one. Else null.
         public static Dictionary<string, object> Json(string output)
         {
             if (string.IsNullOrEmpty(output)) return null;
             var lines = output.Replace("\r", "").Split('\n');
+            int first = Array.FindIndex(lines, delegate (string l) { return l.StartsWith("{"); });
+            if (first >= 0) { var all = Object1(string.Join("\n", lines, first, lines.Length - first)); if (all != null) return all; }
             for (int i = lines.Length - 1; i >= 0; i--)
             {
                 string l = lines[i].Trim();
                 if (!l.StartsWith("{")) continue;
-                try { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(l); } catch { }
+                var one = Object1(l); if (one != null) return one;
             }
             return null;
         }
+        static Dictionary<string, object> Object1(string s) { try { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(s); } catch { return null; } }
 
         // What a tool said went wrong, as the words for "why" (prefix + why) when the launcher has them, else its own sentence.
         public static string Why(Dictionary<string, object> r, string prefix, string otherKey, string o, string e)

@@ -23,9 +23,9 @@ namespace Gt5Launcher
 
         void Make()
         {
-            side = Side.OfPage(); Children.Add(side);
+            side = Side.OfPage("online", T.Get("tab.online")); Children.Add(side);
             foreach (string p in new[] { "parties", "lan", "player" }) side.Part(p, T.Get("on." + p));
-            side.Whole = delegate (string id) { return id == "player" || A.Lan.Ready() ? null : A.Busy ? new Nothing(T.Get("st.install"), null) : new Nothing(T.Get("on.need"), new Btn(T.Get("b.install"), Look2.Main, A.Mods.GetMaster)); };
+            side.Whole = delegate (string id) { return id == "player" || A.Lan.Ready() ? null : A.Busy ? new Nothing(T.Get("st.install"), null) : new Nothing(T.Get("on.need"), new Btn(T.Get("b.install"), Look2.Main, A.Mods.GetMaster), "master"); };
             side.Fill = delegate (string id) { if (id == "lan") LanRows(); else if (id == "player") PlayerRows(); else if (P.In) Members(); else Parties(); };
             side.Top = delegate (string id) { return id != "parties" ? null : P.In ? InTop() : ListTop(); };
             foreach (var t in side.Tabs) t.Click += Look;
@@ -61,19 +61,39 @@ namespace Gt5Launcher
         }
 
         // -- the open ones --
-        FrameworkElement ListTop() { return Bar(P.Error, false, null, new Btn(T.Get("on.code"), Look2.Plain, ByCode), new Btn(T.Get("on.new"), Look2.Main, delegate { Named(New); })); }
+        FrameworkElement ListTop()
+        {
+            if (P.Open.Count > 0) return Bar(P.Error, false, null, new Btn(T.Get("on.code"), Look2.Plain, ByCode), new Btn(T.Get("on.new"), Look2.Main, delegate { Named(New); }));
+            return P.Error == "" ? null : Bar(P.Error, false, null);
+        }
+        // Nobody there: a table with one's own seat taken, and what fills the others.
+        FrameworkElement Nobody()
+        {
+            bool off = P.State == T.Get("on.offline"), look = !off && P.State != T.Get("on.none"); var p = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 112, 0, 0) };
+            if (look) { p.Children.Add(Ui.Label(P.State, 15, Ui.Dim)); return p; }
+            string me = A.S.Get("PS3_USER_NAME").Trim(); var seats = People.Table(me == "" ? "User" : me, 6, 44); if (off) seats.Opacity = 0.35; p.Children.Add(seats);
+            var t = Ui.Bold(P.State, 19, Ui.Text); t.HorizontalAlignment = HorizontalAlignment.Center; t.Margin = new Thickness(0, 20, 0, 0); p.Children.Add(t);
+            var u = Ui.Label(T.Get(off ? "on.off.text" : "on.none.text"), 14, Ui.Dim); u.HorizontalAlignment = HorizontalAlignment.Center; u.Margin = new Thickness(0, 6, 0, 22); p.Children.Add(u);
+            var b = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            if (off) b.Children.Add(new Btn(T.Get("on.lan"), Look2.Plain, delegate { Open("lan"); }));
+            else { b.Children.Add(new Btn(T.Get("on.code"), Look2.Plain, ByCode) { Margin = new Thickness(0, 0, 10, 0) }); b.Children.Add(new Btn(T.Get("on.new"), Look2.Main, delegate { Named(New); })); }
+            p.Children.Add(b); return p;
+        }
         void Parties()
         {
-            if (P.State != "") { side.List.Children.Add(new Nothing(P.State, null) { Margin = new Thickness(0, 150, 0, 0) }); return; }
-            string region, mine = P.Game(out region);
+            if (P.State != "") { side.List.Children.Add(Nobody()); return; }
+            string region, mine = P.Game(out region); bool others = false;
             foreach (var x in P.Open)
             {
+                if (!others && Party.Other(x, mine)) { others = true; side.Head(T.Get("on.others")); }
                 string code = ModTools.Str(x, "code"); bool locked = ModTools.True(x, "locked"), other = Party.Other(x, mine), full = Party.Full(x);
-                var who = new List<string>(); foreach (var m in ModTools.Rows(x, "members")) who.Add(ModTools.True(m, "hidden") ? T.Get("on.hidden") : ModTools.Str(m, "name"));
-                if (who.Count == 0) who.Add(ModTools.True(x, "host_hidden") ? T.Get("on.hidden") : ModTools.Str(x, "host"));
+                var who = new List<string>(); foreach (var m in ModTools.Rows(x, "members")) who.Add(ModTools.True(m, "hidden") ? "" : ModTools.Str(m, "name"));
+                if (who.Count == 0) who.Add(ModTools.True(x, "host_hidden") ? "" : ModTools.Str(x, "host"));
+                while (who.Count < Js.Int(x, "players", 0) && who.Count < 16) who.Add("");
                 Value v = other ? (Value)new Word(string.Format(T.Get("on.needs"), ModTools.Str(x, "game"))) : full ? (Value)new Word(T.Get("on.full")) : new Buttons(new Btn(T.Get("on.join"), Look2.Plain, delegate { Named(delegate { Into(code, locked); }); }));
-                side.Add(code, ModTools.Str(x, "name"), PageMods.Under(ModTools.Str(x, "players") + " / " + ModTools.Str(x, "slots"), ModTools.Str(x, "kind") == "cruise" ? T.Get("on.cruise") : "",
-                         string.Join(", ", who.ToArray()), ModTools.Str(x, "region"), ModTools.Str(x, "note")), v);
+                var seats = People.Seats(who, other || full ? 0 : Js.Int(x, "slots", 0), 26, 7); seats.Margin = new Thickness(0, 0, 18, 0); if (other || full) seats.Opacity = 0.5;
+                side.Add(code, ModTools.Str(x, "name"), PageMods.Under(ModTools.True(x, "room") ? T.Get("on.open") : ModTools.True(x, "play") ? T.Get("on.noroom") : "", ModTools.Str(x, "note"), ModTools.Str(x, "kind") == "cruise" ? T.Get("on.cruise") : "", string.Join(", ", who.FindAll(delegate (string n) { return n != ""; }).ToArray()), ModTools.Str(x, "region")),
+                         new Beside(seats, v));
             }
         }
         void Into(string code, bool locked)
@@ -126,7 +146,7 @@ namespace Gt5Launcher
                 Rect r = Ui.Where(more, Shell); Shell.OpenMenu(new Rect(r.Right - 220, r.Top, 220, r.Height), 220, m);
             });
             return Bar(P.Name, true, PageMods.Under(P.Code, P.Cruise ? T.Get("on.cruise") : "", P.Checking >= 0 ? string.Format(T.Get("on.checking"), P.Checking) : ""),
-                       more, new Btn(T.Get("on.invite"), Look2.Plain, Invite));
+                       more, new Btn(T.Get("on.invite"), P.Members.Count < 2 ? Look2.Main : Look2.Plain, Invite));
         }
         void Invite() { Sheets.Code(Shell, T.Get("on.invite"), P.Code, P.Invite()); }
         void Members()
@@ -139,9 +159,29 @@ namespace Gt5Launcher
                 Value v = new Word(up && ms >= 0 ? ms + " " + T.Get("unit.ms") : "");
                 if (P.CanKick && st != "you" && !host && slot > 0)
                     v = new WithMenu(v, delegate { return new[] { new Entry(T.Get("b.remove"), delegate { Shell.Ask(string.Format(T.Get("sure.remove"), name), T.Get("on.kick.text"), T.Get("b.remove"), T.Get("b.cancel"), delegate { P.Kick(slot); }, null); }) }; });
-                side.Add("m" + slot, name, PageMods.Under(st == "you" ? T.Get("on.you") : "", host ? T.Get("on.host") : slot == best ? T.Get("on.best") : "", P.Way(m)), v);
+                side.Add(new PersonRow(name, PageMods.Under(st == "you" ? T.Get("on.you") : "", host ? T.Get("on.host") : slot == best ? T.Get("on.best") : "", Party.Place(m), P.Way(m)), v) { Id = "m" + slot });
             }
-            side.Add("where", T.Get("on.where"), null, new Word(!P.Host ? Where : P.Cruise ? Where + "  ›  Create New  ›  Free Run" : Where + "  ›  Create New"));
+            if (P.Members.Count < 2) Alone();
+            side.Head(T.Get("on.where"));
+            side.Add("where", T.Get("on.room"), P.Apart ? T.Get("on.outside") : !P.Host && P.Room == 0 ? T.Get("on.noroom") : null, new Word(!P.Host ? Where : P.Cruise ? Where + "  ›  Create New  ›  Free Run" : Where + "  ›  Create New"));
+            if (P.Host) Games();
+        }
+        // The host's choice; the others play along with it.
+        void Games()
+        {
+            var r = Gallery.Row("GT5_PARTY"); if (r == null) return;
+            var keys = new List<string> { "" }; var names = new List<string> { T.Get("off") };
+            foreach (var c in r.Choices) if (c.Value != "" && c.Value != "off") { keys.Add(c.Value); names.Add(T.Of(c.Name)); }
+            var d = new Drop(names.ToArray(), Math.Max(0, keys.IndexOf(A.S.Get(r.Key).Trim())), ""); d.Changed += delegate (int i) { A.S.Set(r.Key, keys[i]); A.Saved(r.Key); };
+            side.Add("game", T.Of(r.Name), null, d);
+        }
+        // Nobody else yet: the code, large, for a friend to type in.
+        void Alone()
+        {
+            var p = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 26, 0, 8) };
+            var c = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            foreach (char x in P.Code) { var t = Ui.Bold(x.ToString(), 24, Ui.Text); t.FontFamily = Ui.Wide; t.HorizontalAlignment = HorizontalAlignment.Center; c.Children.Add(new Border { Width = 44, Height = 52, CornerRadius = new CornerRadius(7), Background = Ui.Card, Margin = new Thickness(4, 0, 4, 0), Child = t }); }
+            p.Children.Add(c); var u = Ui.Label(T.Get("on.alone"), 14, Ui.Dim); u.HorizontalAlignment = HorizontalAlignment.Center; u.Margin = new Thickness(0, 14, 0, 0); p.Children.Add(u); side.List.Children.Add(p);
         }
 
         // -- LAN --
@@ -150,7 +190,7 @@ namespace Gt5Launcher
             var S = A.S; bool on = S.Get("GT5_LAN") == "1"; var sw = new OnOff(on, T.Get("on"), T.Get("off"));
             sw.S.Changed += delegate (bool b) { S.Set("GT5_LAN", b ? "1" : ""); A.Lan.Prepare(); A.Saved("GT5_LAN"); A.Later(delegate { if (side.At == "lan") side.Again(); }); };
             side.Add("lan", T.Get("on.lan"), null, sw);
-            if (!on) return;
+            if (!on) { side.List.Children.Add(new Nothing(T.Get("on.lan.text"), null) { Margin = new Thickness(0, 110, 0, 0) }); return; }
             var nets = A.Lan.Addresses(); string ip = S.Get("GT5_LAN_IP");
             if (nets.Count <= 1) side.Add("ip", T.Get("on.ip"), nets.Count == 0 ? T.Get("on.nonet") : nets[0].Key, nets.Count == 0 ? null : new Buttons(new Btn(T.Get("b.copy"), Look2.Plain, delegate { Copy(nets[0].Key); })));
             else
@@ -169,6 +209,12 @@ namespace Gt5Launcher
 
         // -- the player --
         void PlayerRows()
+        {
+            if (card == null) { card = new PlayerCard.Card(Shell, delegate { A.Later(delegate { if (Shell.At == "online" && side.At == "player") side.Again(); }); }); card.Levels(); }
+            card.Into(side.List, PlayerMore);
+        }
+        PlayerCard.Card card;
+        void PlayerMore()
         {
             var S = A.S;
             var show = new OnOff(!P.Hidden, T.Get("on"), T.Get("off")); show.S.Changed += delegate (bool b) { S.Set("GT5_PARTY_HIDE_NAME", b ? "" : "1"); A.Saved("GT5_PARTY_HIDE_NAME"); };

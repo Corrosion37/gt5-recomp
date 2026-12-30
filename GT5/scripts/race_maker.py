@@ -725,9 +725,35 @@ def cars(gt5):
     return [], ""
 
 
+FACTS = ("code", "name", "short", "maker", "year", "level", "price", "power", "torque", "rev", "weight", "drive", "sound", "size", "cylinders",
+         "valves", "breath", "curve")
+
+
+def car_facts(gt5):
+    """{label: {FACTS}} from mods\\car_facts.txt, which the game writes from the player's own disc (gt5_carstats.cpp: write_facts): every car
+    by its name, its maker and its figures. {} when it isn't there."""
+    out = {}
+    try:
+        text = (Path(gt5) / "mods" / "car_facts.txt").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return out
+    for line in text.splitlines():
+        p = line.split("\t")
+        if line.startswith("#") or len(p) < 18 or not LABEL.fullmatch(p[0]):
+            continue
+        r = dict(zip(FACTS, p[1:] + [""]))
+        for k in ("code", "year", "level", "price", "power", "rev", "weight", "sound"):
+            r[k] = int(r[k]) if r[k].isdigit() else 0
+        out[p[0]] = r
+    return out
+
+
 def car_names(gt5, title=None):
-    """{label: (the game's own name, its maker)} from db\\system.db, tied to the labels by mods\\car_codes.txt.
-    {} when one of the two isn't there: a list without names is still a list."""
+    """{label: (the game's own name, its maker)} from mods\\car_facts.txt; without it from db\\system.db (236 cars on 1.00), tied to the
+    labels by mods\\car_codes.txt. {} when none of them is there: a list without names is still a list."""
+    facts = {k: (r["short"] or r["name"], r["maker"]) for k, r in car_facts(gt5).items() if r["name"]}
+    if facts:
+        return facts
     try:
         import save_tracker as st
         codes = st.car_codes(gt5)
@@ -840,10 +866,9 @@ def problems(desc, track_list=None, car_list=None, version="01.00"):
             if c not in known:
                 stop.append("%s is not a car of this game" % c)
     else:
-        notes.append("The cars' labels were not checked: this game hasn't written its list of cars yet "
-                     "(GT5\\mods\\car_labels.txt; Car collection's \"Let the game write its list of cars when it "
-                     "starts\", then start the game once). Make sure each label is right: the event file names them "
-                     "as they are")
+        notes.append("The cars' labels were not checked: the game hasn't written its list of cars yet "
+                     "(GT5\\mods\\car_labels.txt: it does at its first start). Make sure each label is right: the "
+                     "event file names them as they are")
     if desc["rules"]["max_pp"] and version == "01.00":
         notes.append("PP came with update 2.0: on this 1.00 game the PP limit is left out" +
                      ("" if desc["rules"]["max_power"] else " (add a power limit for a rule that counts here)"))
@@ -1102,6 +1127,7 @@ def cmd_places(a):
         p["save_rows"] = rows.get(p["place"]) if rows else None
         p["ok"] = rows is None or p["save_rows"] in (None, p["races"] + (1 if p["championship"] else 0))
         p["taken_by"] = taken.get(p["place"], "")
+        p["names"] = [track_name(t[2:] if t.startswith("r_") else t) for t in p["tracks"]]
     lines = ["A-Spec places (%s; game %s%s):" % ("from mods_dump" if src == "mods_dump" else "the Europe 1.00 list",
                                                 version, ", Master Mod" if mm else "")]
     for p in pl:

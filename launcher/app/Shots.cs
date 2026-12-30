@@ -1,6 +1,6 @@
 // --screenshot <folder>: every page and state as a picture, without a window: the same Shell, laid out and drawn in memory.
 //   more words: "online" asks GitHub first (an update shows as it would), "all" draws every language, "check" looks each picture over for
-//   text that is cut off or lies on other text and writes what it finds to check.txt, "150" / "200" draw at that Windows scale, "click"
+//   text that is cut off or lies on other text and writes what it finds to check.txt, "only=mods_,card_" just those whose names begin so, "150" / "200" draw at that Windows scale, "click"
 //   uses everything once instead (Clicks.cs).
 using System;
 using System.Collections.Generic;
@@ -20,6 +20,7 @@ namespace Gt5Launcher
         static string dir, lang;
         static double scale = 1;
         static bool check;
+        static string[] only = new string[0];    // "only=mods_,card_": just the pictures whose names begin so
         static readonly StringBuilder found = new StringBuilder();
         public static int Count, Bad;
 
@@ -29,6 +30,7 @@ namespace Gt5Launcher
             dir = words.Count > 0 ? words[0] : "."; if (words.Count > 0) words.RemoveAt(0);
             Directory.CreateDirectory(dir);
             check = words.Contains("check");
+            foreach (string w in words) if (w.StartsWith("only=")) only = w.Substring(5).Split(',');
             foreach (string w in words) { int p; if (int.TryParse(w, out p) && p >= 100 && p <= 400) scale = p / 100.0; }
             Ui.Still = true;
             if (words.Contains("click")) return Clicks.Run(dir);
@@ -41,6 +43,7 @@ namespace Gt5Launcher
                 if (l != "") T.Use(l);
                 if (words.Contains("online")) { hub.Up.Check(); Wait(8000, delegate { return hub.Up.Latest != "" || hub.Up.Error != ""; }); }
                 if (words.Contains("share")) { Share(New(hub)); continue; }
+                if (words.Contains("cars")) { CarWindows(New(hub)); continue; }
                 if (words.Contains("pc")) Pc(New(hub)); else Pages(hub);
             }
             if (check) foreach (string k in T.Missing) { Bad++; found.Append("no text: " + k + "\r\n"); }
@@ -70,8 +73,9 @@ namespace Gt5Launcher
         {
             var s = New(hub);
             s.Go("settings"); s.Go("play"); Shot(s, "play_here");                    // as this install would show it now
-            PagePlay.Started = false; s.Go("settings"); s.Go("play"); Shot(s, "play_first"); s.Do(NavKey.Up); s.Do(NavKey.Up); Shot(s, "play_first_keys"); s.MouseTakesOver();
-            PagePlay.Started = true; s.Go("settings"); s.Go("play"); Shot(s, "play");
+            PagePlay.Clock = 7; PagePlay.Started = false; s.Go("settings"); s.Go("play"); Shot(s, "play_first"); s.Do(NavKey.Up); s.Do(NavKey.Up); Shot(s, "play_first_keys"); s.MouseTakesOver();
+            PagePlay.Clock = 12; PagePlay.Started = true; s.Go("settings"); s.Go("play"); Shot(s, "play");
+            foreach (int h in new[] { 7, 19, 23 }) { PagePlay.Clock = h; s.Go("settings"); s.Go("play"); Shot(s, "play_" + h); } PagePlay.Clock = 19;
             hub.Game.ShowTest(RunEnd.Crash); Shot(s, "play_crash"); hub.Game.Forget();
             hub.Game.ShowStaysTest(); Shot(s, "play_stays"); hub.Game.Forget();
             hub.Up.ShowAside(null, ""); Shot(s, "play_aside"); hub.Up.Aside = null; s.RefreshAll();
@@ -82,6 +86,8 @@ namespace Gt5Launcher
             HelpMenu.Open(s); Shot(s, "help"); s.CloseAll();
             VersionPart.Open(hub); Shot(s, "version"); Find<Segments>(s.Over, 0).On(NavKey.Right); Shot(s, "version_ask"); s.CloseAll();
             s.Ask(string.Format(T.Get("move.to"), "F:\\Games\\GT5-PC"), string.Format(T.Get("move.gb"), 41), T.Get("b.move"), T.Get("b.cancel"), null, null); Shot(s, "move"); s.CloseAll();
+            Sizes(hub);
+            hub.Shell = s;
             var set = (PageSettings)s.PageOf("settings");
             s.Go("settings");
             foreach (string p in new[] { "graphics", "controls", "game", "all" }) { set.Open(p); Shot(s, "settings_" + p); }
@@ -94,10 +100,13 @@ namespace Gt5Launcher
             var mods = (PageMods)s.PageOf("mods");
             foreach (string p in mods.Side.Tabs.ConvertAll(delegate (Tab t) { return t.Id; })) { mods.Side.Open(p); Shot(s, "mods_" + p); }
             mods.Side.Open("all"); foreach (var c in Gallery.Of(s.A, "all", "")) { Gallery.Show(mods, c, null); Shot(s, "card_" + c.Id); s.CloseAll(); }
+            Live.Show(s, mods, delegate (string n) { Shot(s, n); });
             mods.Side.Open("installed");
             foreach (var t in Tools.All(mods)) { t.Open(); Inside(s, "tool_" + t.Id); s.CloseAll(); }
             ModSets.Open(s); Shot(s, "mods_sets"); s.CloseAll();
+            mods.Sound(); Shot(s, "mods_sound"); s.CloseAll();
             PspCars.Open(s); Inside(s, "mods_psp_cars"); s.CloseAll();
+            CarWindows(s);
             GhostRace.Open(s); Inside(s, "mods_ghost_race"); s.CloseAll();
             PlayerCard.Open(s); Shot(s, "mods_playercard"); s.CloseAll();
             Livery(s);
@@ -110,6 +119,24 @@ namespace Gt5Launcher
             Edit(s);
             s.Go("online"); Online(s);
             Pc(s);
+        }
+        // The pages in the smallest window, on a large screen, and the Mods page gone down.
+        static void Sizes(Hub hub)
+        {
+            foreach (var z in new[] { new[] { 960.0, 492 }, new[] { 1080.0, 640 }, new[] { 1920.0, 1040 }, new[] { 2560.0, 1400 } })
+            {
+                string n = "size_" + z[0] + "_"; if (only.Length > 0 && !Array.Exists(only, delegate (string o) { return n.StartsWith(o) || o.StartsWith("size"); })) continue;
+                double zoom = Ui.ZoomFor(z[0], z[1]), was = scale; Ui.Zoom = scale = zoom; var s = New(hub, z[0] / zoom, z[1] / zoom); PagePlay.Clock = 19; s.Go("play"); Shot(s, n + "play"); s.Go("settings"); Shot(s, n + "settings"); s.Go("mods"); Shot(s, n + "mods");
+                var m = (PageMods)s.PageOf("mods"); m.Side.Scroll.View.ScrollToVerticalOffset(170); Lay(s); Shot(s, n + "mods_down"); m.Side.Scroll.View.ScrollToVerticalOffset(900); Lay(s); Shot(s, n + "mods_down2");
+                Gallery.Show(m, Gallery.Liked(hub)[2], null); Shot(s, n + "card"); s.CloseAll(); s.Go("save"); Shot(s, n + "save"); s.Go("online"); Shot(s, n + "online"); scale = was; Ui.Zoom = 1;
+            }
+        }
+        // The windows of the career's and the cars' mods, with what lies behind their first page (the word "cars": only these).
+        static void CarWindows(Shell s)
+        {
+            s.Go("mods"); var mods = (PageMods)s.PageOf("mods");
+            Action<string> shot = delegate (string n) { Shot(s, n); };
+            CarStats.Show(s, shot); EngineSwaps.Show(s, shot); EngineSounds.Show(s, shot); Rivals.Show(s, shot); RaceHome.Show(s, shot); PspCars.Show(s, shot); Liveries.Show(s, shot, Sheet); Seasonal.Show(s, shot); OneCarRun.Show(s, shot); Traffic.Show(s, shot); Collections.Show(s, shot); EventChanges.Show(s, shot); ShuffledCareer.Show(s, shot); NewCareer.Show(s, shot);
         }
         // The windows behind the cards for this PC (the word "pc": only these).
         static void Pc(Shell s)
@@ -180,8 +207,8 @@ namespace Gt5Launcher
         {
             string region, game = party.Game(out region);
             party.Take(D("{\"parties\":[" +
-                "{\"code\":\"ABCDEF\",\"name\":\"Sunday endurance\",\"host\":\"Marta\",\"game\":\"" + game + "\",\"region\":\"Europe\",\"players\":3,\"slots\":8,\"since\":5,\"note\":\"Super GT only, 20 laps, no ramming\",\"members\":[{\"name\":\"Marta\"},{\"name\":\"Kenji_88\"},{\"hidden\":true}]}," +
-                "{\"code\":\"GHJKLM\",\"name\":\"Night cruise\",\"host\":\"Luc\",\"game\":\"" + game + "\",\"region\":\"Europe\",\"players\":5,\"slots\":16,\"since\":4,\"locked\":true,\"kind\":\"cruise\",\"members\":[{\"name\":\"Luc\"},{\"name\":\"Anna\"},{\"name\":\"Tomasz\"},{\"name\":\"Ines\"},{\"name\":\"Bo\"}]}," +
+                "{\"code\":\"ABCDEF\",\"name\":\"Sunday endurance\",\"host\":\"Marta\",\"game\":\"" + game + "\",\"region\":\"Europe\",\"players\":3,\"slots\":8,\"play\":true,\"room\":true,\"since\":5,\"note\":\"Super GT only, 20 laps, no ramming\",\"members\":[{\"name\":\"Marta\"},{\"name\":\"Kenji_88\"},{\"hidden\":true}]}," +
+                "{\"code\":\"GHJKLM\",\"name\":\"Night cruise\",\"host\":\"Luc\",\"game\":\"" + game + "\",\"region\":\"Europe\",\"players\":5,\"slots\":16,\"play\":true,\"since\":4,\"locked\":true,\"kind\":\"cruise\",\"members\":[{\"name\":\"Luc\"},{\"name\":\"Anna\"},{\"name\":\"Tomasz\"},{\"name\":\"Ines\"},{\"name\":\"Bo\"}]}," +
                 "{\"code\":\"NPQRST\",\"name\":\"Karts\",\"host\":\"Rui\",\"game\":\"" + game + "\",\"region\":\"Europe\",\"players\":2,\"slots\":2,\"since\":3,\"members\":[{\"name\":\"Rui\"},{\"name\":\"Sofia\"}]}," +
                 "{\"code\":\"UVWXYZ\",\"name\":\"US 450 PP\",\"host_hidden\":true,\"game\":\"US 2.17 + Master Mod 2.0.0\",\"region\":\"Americas\",\"players\":1,\"slots\":8,\"since\":2}]}"));
         }
@@ -197,11 +224,13 @@ namespace Gt5Launcher
             Some(party);
             Shot(s, "online_parties"); string was = s.A.S.Get("PS3_USER_NAME"); s.A.S.Set("PS3_USER_NAME", "Marta");
             p.New(); Shot(s, "online_new"); s.CloseAll(); p.ByCode(); Shot(s, "online_code"); s.CloseAll();
-            const string two = "{\"slot\":2,\"name\":\"Kenji_88\",\"state\":\"direct\",\"rtt_ms\":38},{\"slot\":3,\"name\":\"Tomasz\",\"state\":\"relayed\",\"route\":\"lobby\",\"rtt_ms\":96},{\"slot\":4,\"name\":\"Ines\",\"state\":\"unreachable\",\"rtt_ms\":-1}";
+            const string two = "{\"slot\":2,\"name\":\"Kenji_88\",\"state\":\"direct\",\"play\":2,\"rtt_ms\":38},{\"slot\":3,\"name\":\"Tomasz\",\"state\":\"relayed\",\"route\":\"lobby\",\"rtt_ms\":96},{\"slot\":4,\"name\":\"Ines\",\"state\":\"unreachable\",\"rtt_ms\":-1}";
             party.Status = D("{\"state\":\"running\",\"party\":\"Sunday endurance\",\"code\":\"ABCDEF\",\"slot\":1,\"can_kick\":true,\"address\":\"127.77.0.1\",\"hostcheck\":{\"state\":\"\"},\"members\":[{\"slot\":1,\"name\":\"Marta\",\"state\":\"you\",\"host\":true}," + two + "]}");
             s.RefreshAll(); Shot(s, "online_host");
-            party.Status = D("{\"state\":\"running\",\"party\":\"Night cruise\",\"code\":\"GHJKLM\",\"slot\":1,\"kind\":\"cruise\",\"advice\":{\"best\":2,\"suggestion\":\"x\"},\"members\":[{\"slot\":1,\"name\":\"Marta\",\"state\":\"you\"},{\"slot\":5,\"name\":\"Luc\",\"state\":\"direct\",\"host\":true,\"rtt_ms\":61}," + two + "]}");
-            s.RefreshAll(); Shot(s, "online_guest");
+            party.Status = D("{\"state\":\"running\",\"party\":\"Night cruise\",\"code\":\"GHJKLM\",\"slot\":1,\"kind\":\"cruise\",\"advice\":{\"best\":2,\"suggestion\":\"x\"},\"members\":[{\"slot\":1,\"name\":\"Marta\",\"state\":\"you\"},{\"slot\":5,\"name\":\"Luc\",\"state\":\"direct\",\"host\":true,\"play\":0,\"rtt_ms\":61}," + two + "]}");
+            s.RefreshAll(); Shot(s, "online_guest"); var full = party.Status;
+            party.Status = D("{\"state\":\"running\",\"party\":\"Marta's party\",\"code\":\"K7MPQ2\",\"slot\":1,\"can_kick\":true,\"members\":[{\"slot\":1,\"name\":\"Marta\",\"state\":\"you\",\"host\":true}]}");
+            s.RefreshAll(); Shot(s, "online_alone"); party.Status = full; s.RefreshAll();
             var slip = PinkSlip.Open(s); Wait(200, delegate { return false; });
             var who = ModTools.Rows(D("{\"m\":[{\"slot\":1,\"name\":\"Marta\"},{\"slot\":2,\"name\":\"Kenji_88\"},{\"slot\":3,\"name\":\"Tomasz\"}]}"), "m");
             slip.Stand(null, who, 1); Shot(s, "online_slip");
@@ -250,6 +279,7 @@ namespace Gt5Launcher
                 w.Side.Open(p); Shot(s, "edit_" + p);
                 if (p == "trophies") { var g = Find<Segments>(s.Over, 0); if (g != null) { g.On(NavKey.Right); Shot(s, "edit_trophies_2"); } }
                 if (p != "cars") continue;
+                var one = Find<BigList>(s.Over, 0); if (one != null) { one.On(NavKey.Down); one.On(NavKey.Ok); Wait(100, delegate { return false; }); Shot(s, "edit_car"); s.Close(s.Last); }
                 for (int i = 1; ; i++)
                 {
                     var l = Find<BigList>(s.Over, 0);
@@ -293,6 +323,7 @@ namespace Gt5Launcher
 
         public static void Shot(Shell s, string name)
         {
+            if (only.Length > 0 && !Array.Exists(only, delegate (string o) { return name.StartsWith(o); })) return;
             Lay(s);
             string file = Path.Combine(dir, "launcher_" + name + (lang == "" ? "" : "." + lang) + ".png");
             Save(s, file);
@@ -319,9 +350,9 @@ namespace Gt5Launcher
             foreach (var w in words)
             {
                 var t = w.By as TextBlock;
-                if (t != null && t.TextWrapping == TextWrapping.NoWrap)
+                if (t != null && t.TextWrapping == TextWrapping.NoWrap && !(t.ToolTip is string && (string)t.ToolTip == t.Text))      // (a car's long name: whole in its tip)
                 {
-                    var m = new TextBlock { Text = t.Text, FontSize = t.FontSize, FontFamily = t.FontFamily, FontWeight = t.FontWeight };
+                    var m = new TextBlock { Text = t.Text, FontSize = t.FontSize, FontFamily = t.FontFamily, FontWeight = t.FontWeight, FontStretch = t.FontStretch };
                     m.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                     if (m.DesiredSize.Width > t.ActualWidth + 1) l.Add("cut off: \"" + t.Text + "\" needs " + m.DesiredSize.Width.ToString("0") + ", has " + t.ActualWidth.ToString("0"));
                 }
@@ -342,7 +373,7 @@ namespace Gt5Launcher
             if (u != null && (u.Visibility != Visibility.Visible || u.Opacity < 0.05)) return;
             if (at == root.Over) layer = 1;
             var fe = at as FrameworkElement;
-            if (at is ScrollViewer) { Rect r = Ui.Where(fe, root); if (!r.IsEmpty) clip = Rect.Intersect(clip, r); }
+            if (at is ScrollViewer || (fe != null && fe.ClipToBounds && fe is Grid)) { Rect r = Ui.Where(fe, root); var over = VisualTreeHelper.GetParent(at) as Scroll; if (over != null && over.Above > 0 && over.Above < r.Height) r = new Rect(r.X, r.Y + over.Above, r.Width, r.Height - over.Above); if (!r.IsEmpty) clip = Rect.Intersect(clip, r); }
             var t = at as TextBlock; var b = at as TextBox;
             if ((t != null && t.Text != "") || (b != null && b.Text != ""))
             {

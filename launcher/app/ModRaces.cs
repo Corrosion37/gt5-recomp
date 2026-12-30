@@ -110,7 +110,8 @@ namespace Gt5Launcher
         bool master; int place = -1; string mine = "";          // mine: the race this window put in; put in again it is no question
         Side side; Layer layer; StackPanel ends;
 
-        public static void Open(Shell s) { new RaceMaker(s).Show(null); }
+        public static void Open(Shell s) { RaceHome.Open(s); }
+        public static void New(Shell s, RaceDoc d) { new RaceMaker(s).Show(d); }
         // A race mod that is there, to be changed: its mod.json has the race.
         public static bool Edit(Shell s, ModInfo m)
         {
@@ -137,7 +138,7 @@ namespace Gt5Launcher
             box.Children.Add(line);
             side = new Side(196, new Thickness(-14, 0, 28, 0), new Thickness(0, -6, 0, 0)); box.Children.Add(side);
             side.Fill = Fill;
-            layer = s.Sheet2(T.Get("rm.title"), box, 1000, 644, delegate { layer = null; });
+            layer = s.Sheet2(T.Get("rm.title"), box, 1048, 640, delegate { layer = null; });
             if (tracks.Count > 0) { Ready(); return; }
             Js.Ask(A, "race_maker.py", new List<string> { "tracks" }, delegate (Dictionary<string, object> r)
             {
@@ -173,8 +174,22 @@ namespace Gt5Launcher
         }
         static string[] Names(string pre, string[] vals) { var l = new string[vals.Length]; for (int i = 0; i < l.Length; i++) l[i] = vals[i] == "" ? T.Get("rm.any") : pre == "" ? vals[i] : T.Get(pre + vals[i]); return l; }
 
+        // The cars of the field beside each other, and how strong they are.
+        FrameworkElement Strip()
+        {
+            var g = new Grid { Height = 96, Margin = new Thickness(0, 6, 0, 10) }; g.Children.Add(new Border { CornerRadius = new CornerRadius(8), Background = CarLook.Floor }); var cars = new List<Car>(); double lo = 0, hi = 0;
+            foreach (string l in doc.Cars) { var c = A.Cars.Of(l); if (c == null) continue; cars.Add(c); if (c.Ps > 0) { hi = Math.Max(hi, c.Ps); lo = lo == 0 ? c.Ps : Math.Min(lo, c.Ps); } }
+            if (cars.Count == 0) { var t = Ui.Label(T.Get("rm.nocars"), 14, Ui.Dim); t.HorizontalAlignment = HorizontalAlignment.Center; g.Children.Add(t); return g; }
+            var row = new Canvas { ClipToBounds = true, Margin = new Thickness(4, 0, 4, 0) }; g.Children.Add(row); int n = Math.Min(cars.Count, 9); double wide = 770, one = 142, step = n < 2 ? 0 : Math.Min(one, (wide - one) / (n - 1));
+            for (int i = 0; i < n; i++) { var pic = GamePics.Car(A.P, cars[i].Label); if (pic == null) continue; var m = new Image { Source = pic, Width = one }; System.Windows.Media.RenderOptions.SetBitmapScalingMode(m, System.Windows.Media.BitmapScalingMode.HighQuality); Canvas.SetLeft(m, i * step); Canvas.SetTop(m, 6); row.Children.Add(m); }
+            if (row.Children.Count == 0) { var t = Ui.Label(cars[0].Full + (cars.Count > 1 ? "  +" + (cars.Count - 1) : ""), 14, Ui.Text); t.HorizontalAlignment = HorizontalAlignment.Center; g.Children.Add(t); }
+            if (hi > 0) { var t = Ui.Bold(lo == hi ? CarLook.Num(hi) + " PS" : CarLook.Num(lo) + " \u2013 " + CarLook.Num(hi) + " PS", 12.5, Ui.Text); t.VerticalAlignment = VerticalAlignment.Top; t.Margin = new Thickness(12, 8, 0, 0); g.Children.Add(t); }
+            return g;
+        }
+
         void Event()
         {
+            side.List.Children.Add(Strip());
             var name = new Field(doc.Name, T.Get("rm.name"), 40); name.Typed += delegate (string v) { doc.Name = v; }; side.Add("name", T.Get("rm.name"), null, new FieldValue(name, Ui.Col));
             var fit = Fits(); var words = new List<string>(); foreach (var p in fit) words.Add(PlaceName(p));
             int at = fit.FindIndex(delegate (Dictionary<string, object> p) { return Js.Int(p, "place", 0) == place; });
@@ -210,38 +225,31 @@ namespace Gt5Launcher
         {
             string title = T.Get("rm.cars"); A.Cars.Want();
             if (A.Cars.List().Count == 0) { s.Sheet2(title, A.Cars.None(s), 960, 600, null); return; }
-            Table t = null;
-            Action fill = delegate
-            {
-                var l = new List<Line>(); var rest = new List<Line>();
-                foreach (var c in A.Cars.List()) { var x = Cars.LineOf(c); x.Tick = doc.Cars.Contains(c.Label); if (c.Ps > 0) x.Right = c.Ps.ToString("0") + " PS" + (c.Drive != "" ? "  ·  " + c.Drive : ""); (x.Tick.Value ? l : rest).Add(x); }
-                l.AddRange(rest); t.List.Set(l);
-            };
+            CarBook b = null; Layer l = null; var count = new TextBlock(); Action fill = delegate { b.Fill(false); count.Text = string.Format(T.Get("rm.ncars"), doc.Cars.Count); };
             var by = new Btn(T.Get("rm.pick"), Look2.Plain, delegate
             {
-                var l = RaceDoc.ByPower(A.Cars.List(), Js.Int(doc.Rules, "max_power", 0), ModTools.Str(doc.Rules, "drive"));
-                if (l.Count == 0) A.Say(T.Get("rm.nopick")); else { doc.Cars = l; fill(); }
-            }) { Height = 38, Margin = new Thickness(12, 0, 0, 0) };
-            t = new Table(by); fill(); A.Cars.Changed += fill;
-            t.List.Pick += delegate (Line x)
-            {
-                if (!doc.Cars.Remove(x.Id)) { if (doc.Cars.Count >= 32) return; doc.Cars.Add(x.Id); }
-                x.Tick = doc.Cars.Contains(x.Id); t.List.Again();
-            };
-            s.Sheet2(title, t, 960, 600, delegate { A.Cars.Changed -= fill; side.Again(); });
+                var c = RaceDoc.ByPower(A.Cars.List(), Js.Int(doc.Rules, "max_power", 0), ModTools.Str(doc.Rules, "drive"));
+                if (c.Count == 0) A.Say(T.Get("rm.nopick")); else { doc.Cars = c; fill(); }
+            }) { Margin = new Thickness(12, 0, 0, 0) };
+            b = new CarBook(A, delegate (Car c) { return c.Kg == 0 || c.Kg > 300; }, by); b.First = delegate (Car c) { return doc.Cars.Contains(c.Label); };
+            b.Made = delegate (Car c) { return new CarGrid.Item { C = c, Tick = doc.Cars.Contains(c.Label), Corner = c.Ps > 0 ? CarLook.Num(c.Ps) + " PS" : "" }; }; b.Fill(true);
+            b.Grid.Pick += delegate (CarGrid.Item x) { if (!doc.Cars.Remove(x.C.Label)) { if (doc.Cars.Count >= 32) { A.Say(string.Format(T.Get("rm.full"), 32)); return; } doc.Cars.Add(x.C.Label); } b.Mark(); };
+            l = s.Sheet2(title, b, 1048, 640, delegate { side.Again(); }); s.Put(b.Grid, s.ByKeys);
         }
 
         void Race(int k)
         {
             var r = doc.Races[k]; var t = TrackOf(ModTools.Str(r, "track"));
-            var names = new List<string>(); foreach (var x in tracks) names.Add(ModTools.Str(x, "name"));
-            var d = new Drop(names.ToArray(), t == null ? -1 : tracks.IndexOf(t), ModTools.Str(r, "track")); d.Changed += delegate (int i)
+            var pic = RaceLook.Scene(A.P, ModTools.Str(r, "track"), null, 770, 190); pic.HorizontalAlignment = HorizontalAlignment.Left; pic.Margin = new Thickness(0, 6, 0, 10); side.List.Children.Add(pic);
+            side.Add("track", T.Get("rm.track"), null, new Goes(delegate
             {
-                var n = tracks[i]; r["track"] = ModTools.Str(n, "label");
-                if (!ModTools.True(n, "reverse")) r["reverse"] = false; if (!ModTools.True(n, "rain")) r["weather"] = "dry"; if (!ModTools.True(n, "night")) r["time"] = "12:00";
-                A.Later(side.Again);
-            };
-            side.Add("track", T.Get("rm.track"), null, d);
+                PickTrack(s, tracks, ModTools.Str(r, "track"), delegate (Dictionary<string, object> n)
+                {
+                    r["track"] = ModTools.Str(n, "label");
+                    if (!ModTools.True(n, "reverse")) r["reverse"] = false; if (!ModTools.True(n, "rain")) r["weather"] = "dry"; if (!ModTools.True(n, "night")) r["time"] = "12:00";
+                    A.Later(side.Again);
+                });
+            }, TrackName(ModTools.Str(r, "track"))));
             if (ModTools.True(t, "reverse")) { var v = new OnOff(ModTools.True(r, "reverse"), T.Get("on"), T.Get("off")); v.S.Changed += delegate (bool on) { r["reverse"] = on; }; side.Add("reverse", T.Get("rm.reverse"), null, v); }
             int laps = Js.Int(r, "laps", 0), mins = Js.Int(r, "minutes", 0);
             if (laps <= 0 && mins > 0) side.Add("laps", T.Get("rm.laps"), null, new Fact(string.Format(T.Get("rm.nmin"), mins)));
@@ -264,6 +272,19 @@ namespace Gt5Launcher
             };
             side.Add("prize", T.Get("rm.prize"), null, pd);
             if (doc.Races.Count > 1) side.List.Children.Add(new Btn(T.Get("b.remove"), Look2.Plain, delegate { doc.Races.RemoveAt(k); Parts("r" + Math.Min(k, doc.Races.Count - 1)); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 18, 0, 0) });
+        }
+
+        // Every track of the game with its picture.
+        public static void PickTrack(Shell s, List<Dictionary<string, object>> tracks, string now, Action<Dictionary<string, object>> take)
+        {
+            Layer l = null; var g = new CarGrid(s.A.P, 220); var items = new List<CarGrid.Item>();
+            foreach (var t in tracks)
+            {
+                var u = new List<string>(); if (ModTools.True(t, "night")) u.Add(T.Get("cr.night")); if (ModTools.True(t, "rain")) u.Add(T.Get("rm.w.rain")); u.Add(string.Format(T.Get("rm.ncars"), Js.Int(t, "grid", 12)));
+                items.Add(new CarGrid.Item { Track = ModTools.Str(t, "label"), Name = ModTools.Str(t, "name"), Under = string.Join("  \u00b7  ", u.ToArray()), Tag = t, Tick = ModTools.Str(t, "label") == now ? (bool?)true : null });
+            }
+            g.Set(items, true); g.Pick += delegate (CarGrid.Item x) { s.Close(l); take((Dictionary<string, object>)x.Tag); };
+            l = s.Sheet2(T.Get("rm.track"), g, 1048, 640, null); s.Put(g, s.ByKeys);
         }
 
         string Temp()
@@ -294,7 +315,7 @@ namespace Gt5Launcher
             if (!Whole()) return;
             string called = doc.Name.Trim();
             var args = new List<string> { "install", Temp(), "--place", place.ToString(CultureInfo.InvariantCulture) }; if (over) args.Add("--replace");
-            Js.Ask(A, "race_maker.py", args, delegate (Dictionary<string, object> r) { mine = called; Switches(A, r); s.CloseAll(); A.Say(string.Format(T.Get("rm.done"), called)); },
+            Js.Ask(A, "race_maker.py", args, delegate (Dictionary<string, object> r) { mine = called; Switches(A, r); if (layer != null) s.Close(layer); A.Say(string.Format(T.Get("rm.done"), called)); },
                 delegate (Dictionary<string, object> r)
                 {
                     if (over || ModTools.Str(r, "why") != "exists") return false;
@@ -324,75 +345,9 @@ namespace Gt5Launcher
                 string f = Files2.Save(T.Get("rm.filter") + "|*.gt5race", doc.Name.Trim() + ".gt5race"), tmp = Temp(); if (f == null) return;
                 Js.Ask(A, "race_maker.py", new List<string> { "check", tmp }, delegate { try { File.Copy(tmp, f, true); Files2.Show(f); } catch (Exception e) { A.Say(e.Message); } }, null);
             }));
-            if (mine != "" || master) { l.Add(null); l.Add(new Entry(T.Get("b.remove"), delegate { Js.Ask(A, "race_maker.py", new List<string> { "remove", mine != "" ? mine : doc.Name.Trim() }, delegate (Dictionary<string, object> r) { Switches(A, r); s.CloseAll(); }, null); })); }
+            if (mine != "" || master) { l.Add(null); string gone = mine != "" ? mine : doc.Name.Trim(); l.Add(new Entry(T.Get("b.remove"), delegate { s.Ask(string.Format(T.Get("sure.remove"), gone), null, T.Get("b.remove"), T.Get("b.cancel"), delegate { Js.Ask(A, "race_maker.py", new List<string> { "remove", gone }, delegate (Dictionary<string, object> r) { Switches(A, r); s.CloseAll(); }, null); }, null); })); }
             return l;
         }
-    }
-
-    // The Seasonal Events of GT5\seasonal, one pack each: in the game or not, what is won, and the prize car.
-    static class Seasonal
-    {
-        public static void Open(Shell s)
-        {
-            var A = s.A; var p = new RowList(); Layer l = null; bool open = true;
-            List<Dictionary<string, object>> packs = new List<Dictionary<string, object>>(), results = new List<Dictionary<string, object>>(); string week = "";
-            Action fill = null; Action read = null; Action<string> pack = null; Action showPack = null;
-            fill = delegate
-            {
-                p.Children.Clear();
-                foreach (var x in packs)
-                {
-                    string id = ModTools.Str(x, "id"); var r = Of(results, id); var under = new List<string>();
-                    if (id == week) under.Add(T.Get("sea.now"));
-                    if (ModTools.Str(x, "prize_car") != "") under.Add(string.Format(T.Get("sea.car"), A.Cars.Name(ModTools.Str(x, "prize_car"))));
-                    p.Add(ModTools.Str(x, "title"), string.Join("  ·  ", under.ToArray()), new Goes(delegate { pack(id); }, ModTools.True(r, "in_game") ? T.Get("on") : ""));
-                }
-                s.Settle();
-            };
-            pack = delegate (string id)
-            {
-                var q = new RowList(); var x = Of(packs, id, "id"); Layer k = null;
-                showPack = delegate
-                {
-                    var r = Of(results, id); q.Children.Clear(); bool page = ModTools.True(r, "page");   // on the game's own page: it keeps the wins and gives the car
-                    var on = new OnOff(ModTools.True(r, "in_game"), T.Get("on"), T.Get("off")); on.S.Changed += delegate (bool v) { Do(A, v ? "install" : "remove", id, read); }; q.Add(T.Get("sea.ingame"), null, on);
-                    var tr = Js.Strings(x, "tracks"); var rr = ModTools.Rows(r, "races");
-                    for (int i = 0; i < tr.Count; i++)
-                    {
-                        int n = i; bool won = i < rr.Count && ModTools.True(rr[i], "won"); string lap = i < rr.Count ? Js.Lap(Js.Int(rr[i], "best_lap_ms", 0)) : "";
-                        if (page) { q.Add(tr[i], (won ? T.Get("sea.won") : "") + (won && lap != "" ? "  \u00b7  " : "") + lap, null); continue; }
-                        var w = new OnOff(won, T.Get("sea.won"), T.Get("sea.notwon")); w.S.Changed += delegate (bool v) { Js.Ask(A, "seasonal.py", new List<string> { "mark", id, (n + 1).ToString(CultureInfo.InvariantCulture), v ? "won" : "clear" }, delegate { read(); }, delegate (Dictionary<string, object> f) { A.Say(Js.Why(f, "", "")); read(); return true; }); };
-                        q.Add(tr[i], lap, ModTools.True(r, "in_game") ? w : null);
-                    }
-                    string car = ModTools.Str(x, "prize_car");
-                    if (car != "" && !page)
-                    {
-                        var b = new Btn(T.Get(ModTools.True(r, "claimed") ? "sea.got" : "sea.claim"), Look2.Plain, delegate { Do(A, "claim", id, delegate { A.Say(T.Get("sea.gift")); read(); }); }) { Width = Ui.Col, Active = ModTools.True(r, "all_won") && !ModTools.True(r, "claimed") };
-                        q.Add(A.Cars.Name(car), null, new Buttons(b));
-                    }
-                    s.Settle();
-                };
-                showPack();
-                k = s.Sheet2(ModTools.Str(x, "title"), new Scroll(q), 800, 560, delegate { showPack = null; });
-            };
-            read = delegate
-            {
-                Js.Ask(A, "seasonal.py", new List<string> { "list" }, delegate (Dictionary<string, object> r)
-                {
-                    packs = ModTools.Rows(r, "packs"); week = ModTools.Str(r, "this_week");
-                    packs.Sort(delegate (Dictionary<string, object> a, Dictionary<string, object> b) { return (ModTools.Str(a, "id") == week ? 0 : 1) - (ModTools.Str(b, "id") == week ? 0 : 1); });
-                    Js.Ask(A, "seasonal.py", new List<string> { "results" }, delegate (Dictionary<string, object> q) { if (!open) return; results = ModTools.Rows(q, "packs"); fill(); if (showPack != null) showPack(); }, null);
-                }, null);
-            };
-            string test = Environment.GetEnvironmentVariable("GT5_LAUNCHER_SEASONAL_FILE");
-            if (!string.IsNullOrEmpty(test)) { var r = ModTools.Json(File.ReadAllText(test)); packs = ModTools.Rows(r, "packs"); results = ModTools.Rows(r, "results"); week = ModTools.Str(r, "this_week"); fill(); }
-            A.Cars.Want();
-            l = s.Sheet2(T.Get("mk.seasonal"), new Scroll(p), 860, 600, delegate { open = false; });
-            read();
-        }
-        static Dictionary<string, object> Of(List<Dictionary<string, object>> l, string id) { return Of(l, id, "pack"); }
-        static Dictionary<string, object> Of(List<Dictionary<string, object>> l, string id, string key) { return l.Find(delegate (Dictionary<string, object> r) { return ModTools.Str(r, key) == id; }); }
-        static void Do(Hub A, string what, string id, Action then) { Js.Ask(A, "seasonal.py", new List<string> { what, id }, delegate (Dictionary<string, object> r) { RaceMaker.Switches(A, r); then(); }, delegate (Dictionary<string, object> r) { A.Say(Js.Why(r, "", "")); then(); return true; }); }
     }
 
     // The Course Maker's tracks in the save: with their pictures, as files for others, and others' put in.
@@ -444,7 +399,7 @@ namespace Gt5Launcher
                     var row = p.Add(title, string.Join("  ·  ", under.ToArray()), new Buttons(new Btn(T.Get("b.share"), Look2.Plain, delegate { string z = Files2.Save("Zip|*.zip", "GT5 track " + (safe != "" ? safe : file) + ".zip"); if (z != null) run(new List<string> { "export", slot, z }, delegate { Files2.Show(z); }); })));
                     row.Picture(usr == null ? null : Pic(Path.Combine(usr, "course", "M", file + ".png")) ?? Pic(Path.Combine(usr, "course", "L", file + ".png"))); n++;
                 }
-                if (n == 0) p.Children.Add(new Nothing(T.Get("trk.none"), null) { Margin = new Thickness(0, 120, 0, 0) });
+                if (n == 0) p.Children.Add(new Nothing(T.Get("trk.none"), null, "empty") { Margin = new Thickness(0, 40, 0, 0) });
                 s.Settle();
             };
             read = delegate { run(new List<string> { "list" }, show); };

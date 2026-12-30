@@ -179,7 +179,7 @@ namespace Gt5CourseMaker
         // The game keeps its track list in memory and writes it back, so the save is changed only while it is closed.
         public static bool GameRunning()
         {
-            try { return System.Diagnostics.Process.GetProcessesByName("gt5").Length > 0; }
+            try { foreach (var p in System.Diagnostics.Process.GetProcessesByName("gt5")) if (p.Id != LandPass.Id) return true; return false; }      // (that one only reads the disc)
             catch { return false; }
         }
 
@@ -197,29 +197,14 @@ namespace Gt5CourseMaker
     // Writing a track into the game's save.
     static class GameSave
     {
-        // The track as it goes to the game: with a road (made from the preview when it has none, taking the unknown
-        // parts of a game track), the section boundaries matching the sections, and the start time from the settings.
-        public static TrackProject ForGame(TrackProject project, TrackGeometry geo, GameFolder f, string replacing)
+        // The track as it goes to the game: the section boundaries match the sections, the parts nobody knows come from a
+        // track the game made (when there is one).
+        public static TrackProject ForGame(TrackProject project, GameFolder f)
         {
-            var p = project.Clone();
-            var road = p.Road ?? RoadEdit.FromPreview(geo, p);
-            if (road.FromPreview && f != null)
-            {
-                StoredRoad theirs = null;
-                try { if (replacing != null && File.Exists(replacing)) theirs = PwyFormat.Read(replacing).Road; } catch { }
-                bool replaced = theirs != null;
-                if (theirs == null)
-                    foreach (var t in GameStore.Tracks(f))
-                    {
-                        try { theirs = PwyFormat.Read(t.Pwy).Road; } catch { }
-                        if (theirs != null) break;
-                    }
-                if (theirs != null) road = RoadEdit.Adopt(road, theirs);
-                // the scenery: the replaced track's; a new track's comes from the preview's look, not another track
-                if (!replaced) road.TemplateCode = Scenery.Find(p.Theme).TemplateCode;
-            }
-            p.Road = RoadEdit.ForSave(road, p);
-            return p;
+            var p = project.Clone(); var road = p.Road;
+            if (road.Edited && f != null)
+                foreach (var t in GameStore.Tracks(f)) { try { road = RoadEdit.Adopt(road, PwyFormat.Read(t.Pwy).Road); break; } catch { } }
+            p.Road = RoadEdit.ForSave(road, p); return p;
         }
 
         // Over an existing place: a copy of what is there first, then the track and its two pictures, then its entry
@@ -238,7 +223,7 @@ namespace Gt5CourseMaker
                 backups = GameStore.Backup(f, slot);
                 Directory.CreateDirectory(f.CourseDir);
                 PwyFormat.Write(pwy, p, key);
-                Thumbs.Save(Generator.Build(p), f.CourseDir, "course" + slot.ToString("0000"));
+                Thumbs.Save(p.Road, f.CourseDir, "course" + slot.ToString("0000"));
                 listed = RefreshListEntry(f, slot);
             }
         }
@@ -252,8 +237,8 @@ namespace Gt5CourseMaker
             string zip = Path.Combine(Path.GetTempPath(), "gt5coursemaker-" + Guid.NewGuid().ToString("N") + ".zip");
             try
             {
-                TrackZip.Write(zip, p, Generator.Build(p));
-                if (CourseHelper.Run(f, out said, "import", zip) != 0) return -1;
+                TrackZip.Write(zip, p);
+                int code = CourseHelper.Run(f, out said, "import", zip); if (code != 0) { if (code > 0) said = CourseHelper.Words(said); return -1; }
                 var m = Regex.Match(said, "course([0-9]{4})\\.pwy");
                 return m.Success ? int.Parse(m.Groups[1].Value) : GameStore.FreeSlot(f) - 1;
             }
@@ -290,9 +275,9 @@ namespace Gt5CourseMaker
     // unencrypted, the two pictures, and a short course.json).
     static class TrackZip
     {
-        public static void Write(string path, TrackProject p, TrackGeometry g)
+        public static void Write(string path, TrackProject p)
         {
-            if (p.Road != null) RoadEdit.Require(p.Road);
+            RoadEdit.Require(p.Road);
             byte[] plain = PwyFormat.BuildPlain(p);
             var w = new JsonWriter();
             w.Begin();
@@ -308,7 +293,7 @@ namespace Gt5CourseMaker
                 Put(z, "course.json", new System.Text.UTF8Encoding(false).GetBytes(w.ToString()));
                 Put(z, "course.pwy", plain);
                 foreach (var s in new[] { new object[] { "thumb_M.png", Thumbs.MW, Thumbs.MH }, new object[] { "thumb_L.png", Thumbs.LW, Thumbs.LH } })
-                    using (var b = Thumbs.Render(g, (int)s[1], (int)s[2]))
+                    using (var b = Thumbs.Render(p.Road, (int)s[1], (int)s[2]))
                     using (var ms = new MemoryStream())
                     {
                         b.Save(ms, ImageFormat.Png);
@@ -397,6 +382,12 @@ namespace Gt5CourseMaker
         }
 
         // Runs the helper for one game folder; the answer is what it printed (its own plain sentences).
+        // What the helper's no means, in the player's language (course_tracks.py says it in English).
+        public static string Words(string said)
+        {
+            return S.Get(said.Contains("no free track slot") ? "sg.full" : said.Contains("GT5 is running") ? "sg.running" : said.Contains("changing this save") ? "err.savebusy" : said.Contains("Start the game once") ? "sg.first" : said.Contains("half changed") ? "sg.half" : "sg.failed");
+        }
+
         public static int Run(GameFolder f, out string said, params string[] args)
         {
             Look();
@@ -404,6 +395,7 @@ namespace Gt5CourseMaker
             if (script == null) return -1;
             var all = new List<string> { "-I", script, "--save", f.UsrDir };
             if (f.TitleId != "BCES00569" && f.TitleId != "BCAS20108" && GameStore.Eboot() != null) { all.Add("--eboot"); all.Add(GameStore.Eboot()); }
+            if (SelfTest.WriteToo && f.UsrDir.IndexOf("gt5coursemaker-writetest-", StringComparison.Ordinal) > 0) all.Add("--force");   // on its copy only: a game that runs meanwhile has another save
             all.AddRange(args);
             var parts = new List<string>();
             foreach (var a in all) parts.Add(Quote(a));
@@ -419,9 +411,9 @@ namespace Gt5CourseMaker
             using (var p = System.Diagnostics.Process.Start(psi))
             {
                 var err = p.StandardError.ReadToEndAsync();
-                string o = p.StandardOutput.ReadToEnd();
+                var ot = p.StandardOutput.ReadToEndAsync();
                 if (!p.WaitForExit(120000)) { try { p.Kill(); } catch { } said = S.Get("err.helperslow"); return -2; }
-                string e = err.Result;
+                string o = ot.Result, e = err.Result;
                 said = (o + "\n" + e).Trim();
                 if (said.StartsWith("course_tracks: ")) said = said.Substring(15);
                 return p.ExitCode;
@@ -444,19 +436,19 @@ namespace Gt5CourseMaker
 
         static double Clamp01(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-        public static Bitmap Render(TrackGeometry g, int w, int h)
+        public static Bitmap Render(StoredRoad g, int w, int h)
         {
             var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
             var px = new int[w * h];                                   // all clear to start with
-            if (g != null && g.N >= 2)
+            if (g != null && g.Rows != null && g.N >= 2)
             {
                 bool small = h <= (MH + LH) / 2;                       // the M look up to halfway to the L size
                 double k = h / (double)(small ? MH : LH);              // line widths follow the picture size
                 double x0 = double.MaxValue, x1 = double.MinValue, y0 = double.MaxValue, y1 = double.MinValue;
                 for (int i = 0; i < g.N; i++)
                 {
-                    x0 = Math.Min(x0, g.X[i]); x1 = Math.Max(x1, g.X[i]);
-                    y0 = Math.Min(y0, g.Y[i]); y1 = Math.Max(y1, g.Y[i]);
+                    x0 = Math.Min(x0, g.Rows[i][6]); x1 = Math.Max(x1, g.Rows[i][6]);
+                    y0 = Math.Min(y0, -g.Rows[i][8]); y1 = Math.Max(y1, -g.Rows[i][8]);
                 }
                 double half = 0.5 * Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
                 double s = Fill * (h / 2.0) / Math.Max(1, half);
@@ -465,7 +457,7 @@ namespace Gt5CourseMaker
                 var lx = new List<double>(); var ly = new List<double>();
                 for (int i = 0; i < g.N; i++)
                 {
-                    double qx = (g.X[i] - cx) * s + w / 2.0, qy = -(g.Y[i] - cy) * s + h / 2.0;
+                    double qx = (g.Rows[i][6] - cx) * s + w / 2.0, qy = (g.Rows[i][8] + cy) * s + h / 2.0;
                     int m = lx.Count;
                     if (m > 0 && i < g.N - 1 && Math.Abs(qx - lx[m - 1]) + Math.Abs(qy - ly[m - 1]) < 0.33) continue;
                     lx.Add(qx); ly.Add(qy);
@@ -515,7 +507,7 @@ namespace Gt5CourseMaker
         }
 
         // Both pictures, as courseNNNN.png in course\L and course\M.
-        public static void Save(TrackGeometry g, string courseDir, string baseName)
+        public static void Save(StoredRoad g, string courseDir, string baseName)
         {
             foreach (var size in new[] { new[] { LW, LH }, new[] { MW, MH } })
             {

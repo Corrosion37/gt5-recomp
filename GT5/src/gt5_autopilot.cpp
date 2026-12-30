@@ -345,6 +345,16 @@ extern "C" int gt5_race_hands(void)
     return s_hands.hands(now_s()) ? 1 : 0;
 }
 
+// How many players drive on this PC right now: two with split screen (gt5_courselive.cpp asks before it changes the track).
+extern "C" int gt5_drivers_here(void)
+{
+    const double now = now_s();
+    int n = 0;
+    std::lock_guard<std::mutex> lk(s_mx);
+    for (const Driver& d : s_drv) if (d.self && now - d.seen < 0.5) n++;
+    return n;
+}
+
 extern "C" int gt5_autopilot_found(void) { return s_found ? 1 : 0; }
 extern "C" int gt5_autopilot_lan(void) { return s_lan ? 1 : 0; }     // LAN play: not there
 extern "C" int gt5_autopilot_on(void) { return s_want.load(std::memory_order_relaxed); }

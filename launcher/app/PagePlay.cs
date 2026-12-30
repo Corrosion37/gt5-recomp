@@ -24,6 +24,7 @@ namespace Gt5Launcher
         Grid back;
         RowList basics;                          // null: the game was started here before
         Border card;
+        Driver driver; StackPanel pins; Grid low; Image scene; readonly TranslateTransform drift = new TranslateTransform();
 
         public override void Shown()
         {
@@ -32,6 +33,7 @@ namespace Gt5Launcher
             Picture();
             Basics();
             Refresh();
+            driver.Fresh(); Pins();
         }
         // The game writes this file at every start (play.bat).
         public static bool? Started;             // tests and pictures: as if it had been started, or not
@@ -54,41 +56,59 @@ namespace Gt5Launcher
         void Make()
         {
             back = new Grid();
-            var low = new Grid { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(40, 0, Foot.Right, Foot.Low) };
-            var left = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left };
-            version = Ui.Label("", 14, Ui.Text); version.HorizontalAlignment = HorizontalAlignment.Left; left.Children.Add(version);
-            update = new Btn("", Look2.Light) { Height = 44, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-1.5, 12, 0, 0) };
+            low = new Grid { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(40, 0, Foot.Right, Foot.Low1) };
+            // At the left who drives, then a few of the well-liked mods; above PLAY the version, or the button for a newer one.
+            var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, -6) };
+            driver = new Driver(Shell) { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(2, 0, 26, 8) }; pins = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
+            driver.Came = Pins; row.Children.Add(driver); row.Children.Add(pins); low.Children.Add(row);
+            var left = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 0, Foot.Tall1 + 12) };
+            version = Ui.Label("", 13.5, Ui.Text); version.HorizontalAlignment = HorizontalAlignment.Right; version.Opacity = 0.8; left.Children.Add(version);
+            update = new Btn("", Look2.Light) { Height = 44, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, -1.5, 0) };
             update.Click += delegate { string x; if (A.Up.Offer(out x) != "") A.Up.Run(x); };
             left.Children.Add(update);
             // While it updates: how far, in the button's place and of its size.
             nowText = Ui.Label("", 15, Ui.Text); nowText.FontWeight = FontWeights.SemiBold; nowText.Margin = new Thickness(22, 0, 22, 1); nowText.HorizontalAlignment = HorizontalAlignment.Center;
             nowFill = new Border { Height = 3, Background = Ui.Red, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Width = 0 };
             var ng = new Grid(); ng.Children.Add(nowText); ng.Children.Add(nowFill);
-            now = new Border { Height = 41, MinWidth = 180, Background = Ui.Glass, CornerRadius = new CornerRadius(6), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 13.5, 0, 1.5), Child = ng, ClipToBounds = true };
+            now = new Border { Height = 41, MinWidth = 180, Background = Ui.Glass, CornerRadius = new CornerRadius(6), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 11.5, 0, 1.5), Child = ng, ClipToBounds = true };
             left.Children.Add(now);
-            low.Children.Add(left);
 
             // Above PLAY: what is being done, what stands in the way, or what was just finished.
             big = Ui.Label("", 15, Ui.Text); doing = Ui.Label("", 15, Ui.Dim); doing.Margin = new Thickness(12, 0, 0, 0);
-            var over = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, Foot.Tall + 14) };
-            over.Children.Add(big); over.Children.Add(doing); low.Children.Add(over);
+            var over = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 0, 8) };
+            over.Children.Add(big); over.Children.Add(doing); left.Children.Insert(0, over); low.Children.Add(left);
             Children.Add(low);
 
             basics = new RowList();
-            card = new Border { Background = Ui.Glass, CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Width = 680, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-                                Margin = new Thickness(0, 0, 0, Foot.High), Child = basics };
+            card = new Border { Background = Ui.Bg, CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Width = 700, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                                Margin = new Thickness(0, 0, 0, 120), Child = basics };
             Children.Add(card);
 
             // The last run ended by itself: a line at the top, one button, a cross.
             bar = new Border { Background = Ui.Glass, CornerRadius = new CornerRadius(8), Padding = new Thickness(18, 6, 8, 6), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
-                               Margin = new Thickness(28, 8, 28, 0) };
+                               Margin = new Thickness(44, 20, 28, 0) };
             var d = new StackPanel { Orientation = Orientation.Horizontal };
             line = Ui.Label("", 14, Ui.Text); line.Margin = new Thickness(0, 0, 16, 0); d.Children.Add(line);
             fix = new Btn("", Look2.Plain); fix.Click += delegate { var t = A.Game.Now(); if (t != null && t.Do != null) t.Do(); }; d.Children.Add(fix);
             away = new IconBtn(Ui.Cross, T.Get("w.close"), 34, delegate { var t = A.Game.Now(); if (t != null && t.Away != null) t.Away(); }) { Margin = new Thickness(4, 0, 0, 0) }; d.Children.Add(away);
             bar.Child = d; Children.Add(bar);
 
+            SizeChanged += delegate { Pins(); }; MouseMove += Drift; Background = Ui.None;
             A.Game.Changed += Again; A.Up.Changed += Again; A.Work.Changed += Again;
+        }
+        // As many of the liked ones as have room; another four every day.
+        void Pins()
+        {
+            if (pins == null || ActualWidth < 100) return; bool first = card.Visibility == Visibility.Visible; low.Children[0].Visibility = first ? Visibility.Collapsed : Visibility.Visible;
+            double room = ActualWidth - 40 - Foot.Right - Foot.Wide1 - 30 - (driver.Visibility == Visibility.Visible ? 366 : 0); int n = Math.Max(0, Math.Min(4, (int)(room / 164)));
+            if (first) n = 0; if (pins.Children.Count == n) return; pins.Children.Clear(); var all = Gallery.Liked(A); double[] turn = { -2.5, 1.8, -1.4, 2.6 };
+            int day = Ui.Still ? 0 : DateTime.Now.DayOfYear; for (int i = 0; i < n && i < all.Count; i++) pins.Children.Add(new Pinned(this, all[(day * 4 + i) % all.Count], 148, turn[i]) { Margin = new Thickness(4, 0, 4, 0) });
+        }
+        // The picture goes a little with the mouse.
+        void Drift(object s, MouseEventArgs e)
+        {
+            if (Ui.Still || scene == null) return; Point p = e.GetPosition(this); var d = TimeSpan.FromMilliseconds(420); var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
+            drift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation((0.5 - p.X / Math.Max(1, ActualWidth)) * 22, d) { EasingFunction = ease }); drift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation((0.5 - p.Y / Math.Max(1, ActualHeight)) * 10, d) { EasingFunction = ease });
         }
         void Again() { if (Shell.At == "play" && Shell.PageOf("play") == this) Refresh(); }
 
@@ -99,7 +119,7 @@ namespace Gt5Launcher
         public override void Refresh()
         {
             if (back == null) return;
-            if (A.Game.State == GameState.Running) card.Visibility = Visibility.Collapsed;
+            if (A.Game.State == GameState.Running) card.Visibility = Visibility.Collapsed; Pins();
             version.Text = Updater.Say(A.Up.Busy ? A.Up.From : A.P.InstalledVersion());
             bool updates = A.Up.Busy || Updates >= 0;
             offer = A.Game.State == GameState.Idle && !A.Busy && !updates && !Updater.Pending(A.P) ? A.Up.Offer() : "";     // an unfinished one is finished first
@@ -192,12 +212,13 @@ namespace Gt5Launcher
         {
             string f = Which(A), sig = f;
             try { if (f != "") sig += File.GetLastWriteTimeUtc(f).Ticks; } catch { }
+            if (f == "") sig = Hour();
             if (sig == shown && back.Children.Count > 0) return;
             shown = sig;
             back.Children.Clear();
             var plain = new LinearGradientBrush(Ui.Rgb(0x1B1F28), Ui.Rgb(0x0B0C0F), new Point(0.2, 0), new Point(0.8, 1)); plain.Freeze();
             back.Children.Add(new Border { Background = plain });
-            if (f == "") return;
+            if (f == "") { Put(Art.Picture("home" + sig), true); return; }
             if (Ui.Still) { Put(Load(f, 1680)); return; }
             var ui = Dispatcher;
             var th = new Thread(delegate ()
@@ -207,18 +228,23 @@ namespace Gt5Launcher
             });
             th.IsBackground = true; th.Start();
         }
-        void Put(BitmapSource b)
+        // Without a picture of the player's: a drawn road, at the time of day it is.
+        public static int Clock = -1;
+        static string Hour() { int h = Clock >= 0 ? Clock : DateTime.Now.Hour; return h < 5 || h >= 21 ? "night" : h < 10 ? "morning" : h < 17 ? "day" : "evening"; }
+        void Put(BitmapSource b) { Put(b, false); }
+        void Put(BitmapSource b, bool drawn)
         {
             if (b == null) return;
-            var im = new Image { Source = b, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var im = new Image { Source = b, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = drawn ? VerticalAlignment.Bottom : VerticalAlignment.Center, RenderTransformOrigin = new Point(0.5, 1) };
+            var big1 = new ScaleTransform(1.03, 1.03); var moves = new TransformGroup(); moves.Children.Add(big1); moves.Children.Add(drift); im.RenderTransform = moves; scene = im;
             RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.HighQuality);
             var all = new Grid();
             all.Children.Add(im);
-            all.Children.Add(new Border { Background = Down1(0.0, 0, 0.55, 0, 0.8, 170, 1.0, 240) });
-            // The tabs' text never lies on something bright, whatever the picture and however tall the window.
-            all.Children.Add(new Border { Height = 132, VerticalAlignment = VerticalAlignment.Top, Background = Down1(0.0, 246, 0.42, 238, 0.56, 190, 0.78, 70, 1.0, 0) });
+            all.Children.Add(new Border { Background = drawn ? Down1(0.0, 0, 0.7, 0, 1.0, 120) : Down1(0.0, 0, 0.55, 0, 0.8, 150, 1.0, 225) });
             back.Children.Add(all);
-            if (!Ui.Still) { all.Opacity = 0; Ui.Fade(all, 1, 260); }
+            if (Ui.Still) return;
+            all.Opacity = 0; Ui.Fade(all, 1, 320); var come = new DoubleAnimation(1.09, 1.03, TimeSpan.FromMilliseconds(1100)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+            big1.BeginAnimation(ScaleTransform.ScaleXProperty, come); big1.BeginAnimation(ScaleTransform.ScaleYProperty, come);
         }
     }
 }

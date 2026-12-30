@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -29,6 +30,7 @@ namespace Gt5Launcher
     {
         public Grid Root;
         public FrameworkElement Box;
+        public ModCard Card;                         // the mod whose window it is
         public Stop Was;                             // where the focus goes back to
         public Action Closed;
         public bool Stays;                           // only its own buttons close it
@@ -60,15 +62,14 @@ namespace Gt5Launcher
             TextElement2.SetFont(this, Ui.Font);
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
             Children.Add(Backdrop);
-            var d = new DockPanel();
-            Title.Height = 60; Title.Background = Ui.None; DockPanel.SetDock(Title, Dock.Top); d.Children.Add(Title);
-            d.Children.Add(Body); Children.Add(d);
+            Children.Add(Body);
+            Title.Height = 60; Title.Background = Ui.Foot; Title.VerticalAlignment = VerticalAlignment.Top; Children.Add(Title);
             Foot = new Foot(this); Children.Add(Foot);
             Children.Add(Over);
-            var logo = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, Margin = new Thickness(28, 0, 28, 0) };
-            var w = Ui.Label("GRAN TURISMO", 14.5, Ui.Text); w.FontWeight = FontWeights.Bold; w.FontFamily = Ui.Wide;
-            word5 = Ui.Label(" 5", 14.5, Ui.Red); word5.FontWeight = FontWeights.Bold; word5.FontFamily = Ui.Wide;
-            logo.Children.Add(w); logo.Children.Add(word5);
+            var logo = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, Margin = new Thickness(44, 0, 26, 0) };
+            logo.Children.Add(Ui.Big("GRAN TURISMO", 21, Ui.Text));
+            word5 = Ui.Big("5", 18, Paper.Ink); word5.HorizontalAlignment = HorizontalAlignment.Center;
+            logo.Children.Add(new Border { Width = 25, Height = 25, CornerRadius = new CornerRadius(12.5), Background = Paper.Cream, Margin = new Thickness(8, 0, 0, 0), Child = word5 });      // a start number
             var left = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
             Tabs.VerticalAlignment = VerticalAlignment.Center;
             left.Children.Add(logo); left.Children.Add(Tabs); Title.Children.Add(left);
@@ -76,7 +77,7 @@ namespace Gt5Launcher
             toast = new Border { Background = Ui.Hot, CornerRadius = new CornerRadius(8), Padding = new Thickness(18, 10, 18, 11), MaxWidth = 620, HorizontalAlignment = HorizontalAlignment.Center,
                                  VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, Foot.High + 4), Child = toastText, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
             Children.Add(toast);
-            Ends.HorizontalAlignment = HorizontalAlignment.Right; Ends.VerticalAlignment = VerticalAlignment.Center; Ends.Margin = new Thickness(0, 0, 18, 0);
+            Ends.HorizontalAlignment = HorizontalAlignment.Right; Ends.VerticalAlignment = VerticalAlignment.Center; Ends.Margin = new Thickness(0, 0, 20, 0);
             Title.Children.Add(Ends);
         }
 
@@ -116,10 +117,10 @@ namespace Gt5Launcher
                 var p = Make(id); p.Shell = this; pages[id] = p;
             }
             Foot.Refresh();
-            HelpBtn = new IconBtn("M5.6,6 A2.4,2.4 0 1 1 8.9,8.3 C8.2,8.6 8,9 8,9.8 M8,12.3 L8,12.31", "?", 40, delegate { HelpMenu.Open(this); });
+            HelpBtn = new IconBtn("M5.6,6 A2.4,2.4 0 1 1 8.9,8.3 C8.2,8.6 8,9 8,9.8 M8,12.3 L8,12.31", "?", 40, delegate { HelpMenu.Open(this); }) { Paper = Gt5Launcher.Paper.Cream };
             Ends.Children.Add(HelpBtn);
-            var min = new IconBtn(Ui.Min, T.Get("w.small"), 40, delegate { Small(); }); Ends.Children.Add(min);
-            var x = new IconBtn(Ui.Cross, T.Get("w.close"), 40, delegate { Quit(); }) { HotBack = Ui.Red }; Ends.Children.Add(x);
+            var min = new IconBtn(Ui.Min, T.Get("w.small"), 40, delegate { Small(); }) { Paper = Gt5Launcher.Paper.Cream }; Ends.Children.Add(min);
+            var x = new IconBtn(Ui.Cross, T.Get("w.close"), 40, delegate { Quit(); }) { Paper = Gt5Launcher.Paper.Cream, HotBack = Ui.Veil2 }; Ends.Children.Add(x);
         }
         public Page PageOf(string id) { Page p; return pages.TryGetValue(id, out p) ? p : null; }
         public Page Now { get { return PageOf(At); } }
@@ -137,9 +138,9 @@ namespace Gt5Launcher
                 Body.Children.Clear(); Backdrop.Children.Clear();
                 foreach (var t in tabs) t.Selected = t.Id == id;
                 Body.Children.Add(to);
-                Body.Margin = new Thickness(0, 0, 0, id == "play" ? 0 : Foot.High);       // (its picture goes to the bottom)
+                bool play = id == "play"; Body.Margin = new Thickness(0, 60, 0, play ? 0 : Foot.High); Foot.Clear = play; Title.Background = play ? Ui.Glass : Ui.Foot;       // (its picture goes to the bottom)
                 to.Shown(); Foot.Refresh();
-                if (!Ui.Still) { to.Opacity = 0; Ui.Fade(to, 1, 140); }
+                if (!Ui.Still) { to.Opacity = 0; Ui.Fade(to, 1, 160); }
             }
             Settle();
             Put(to.First(), ByKeys);
@@ -179,7 +180,7 @@ namespace Gt5Launcher
             s.Mark(draw);
             var f = Keyboard.FocusedElement as DependencyObject;
             if (PresentationSource.FromVisual(s) != null && !(f is TextBox && Holds(s, (Visual)f))) s.Focus();
-            if (draw) { var sc = Ui.Above<Scroll>(s); while (sc != null) { sc.Show(s); sc = Ui.Above<Scroll>(VisualTreeHelper.GetParent(sc)); } }
+            if (draw) { var sc = Ui.Above<Scroll>(s); if (sc == null) { var of = Ui.Above<Side>(s); if (of != null) of.ToTop(); } while (sc != null) { sc.Show(s); sc = Ui.Above<Scroll>(VisualTreeHelper.GetParent(sc)); } }
         }
         // Set while a key for the game is being picked: it gets every key first, by the name the game has for it (null: one it hasn't).
         public Action<string> Taker;
@@ -454,20 +455,38 @@ namespace Gt5Launcher
 
         // A window inside the window: a title, a cross, and whatever it holds.
         // h below 0: as high as what is in it, up to that.
+        public string Of = "";                          // whose window the next one is, where its title isn't the mod's name
         public Layer Sheet2(string title, FrameworkElement inside, double w, double h, Action closed)
         {
-            var g = new DockPanel { Margin = new Thickness(28, 18, 28, 22) };
-            var top = new Grid { Height = 44, Margin = new Thickness(0, 0, -10, 10) }; DockPanel.SetDock(top, Dock.Top);
+            // The title lies on paper: a mod's window has its page's colour and its print, the others a dark one.
+            var g = new DockPanel(); var card = Of != "" ? Gallery.By(Of) : Gallery.Called(title); Of = "";
+            if (card == null && layers.Count > 0) card = layers[layers.Count - 1].Card;                        // a window out of a mod's window
+            string of = card != null ? card.Page : At == "settings" || At == "save" || At == "online" ? At : "browse"; var ink = Paper.On(of);
+            var top = new Grid { Height = 64, Background = Paper.Sheet(of) }; DockPanel.SetDock(top, Dock.Top);
             Layer l = null;
-            top.Children.Add(Ui.Bold(title, 19, Ui.Text));
-            top.Children.Add(new IconBtn(Ui.Cross, T.Get("w.close"), 36, delegate { Close(l); }) { HorizontalAlignment = HorizontalAlignment.Right });
-            g.Children.Add(top); g.Children.Add(inside);
-            var box = Sheet(g, 10); box.Background = Ui.Bg; box.MaxWidth = w; box.MaxHeight = Math.Abs(h); box.Margin = new Thickness(36, 28, 36, 28);
+            var its = Ui.Big(title, 31, ink); its.Margin = new Thickness(28, 0, card == null ? 64 : 190, 2); top.Children.Add(its);
+            if (card != null) top.Children.Add(new Print(card.Id, 94, 4, 3.5, this) { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 76, 0) });
+            top.Children.Add(new IconBtn(Ui.Cross, T.Get("w.close"), 38, delegate { Close(l); }) { Paper = ink, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 14, 0) });
+            g.Children.Add(top); g.Children.Add(new Border { Padding = new Thickness(28, 18, 28, 22), Child = inside });
+            g.SizeChanged += delegate { g.Clip = new RectangleGeometry(new Rect(0, 0, g.ActualWidth, g.ActualHeight), 9, 9); };
+            var box = Sheet(g, 10); box.Background = Ui.Bg; box.BorderThickness = new Thickness(0); box.MaxWidth = w; box.MaxHeight = Math.Abs(h) + 12; box.Margin = new Thickness(36, 24, 36, 24);
             box.HorizontalAlignment = HorizontalAlignment.Stretch; box.VerticalAlignment = h < 0 ? VerticalAlignment.Center : VerticalAlignment.Stretch;
             bool keys = ByKeys;
-            l = Open(box, true, false, closed);
+            l = Open(box, true, false, closed); l.Card = card;
             var stops = new List<Stop>(); Ui.Stops(inside, stops);
             Put(FirstOf(stops) ?? FirstOf(All()), keys);
+            return l;
+        }
+        // One without a line of its own: what is in it goes up to the edges (a mod's sheet with its printed head).
+        public Layer Sheet3(string title, FrameworkElement inside, Brush ink, double w, double h, Action closed)
+        {
+            var g = new Grid(); Layer l = null; g.Children.Add(inside);
+            g.Children.Add(new IconBtn(Ui.Cross, T.Get("w.close"), 38, delegate { Close(l); }) { Paper = ink, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 12, 12, 0) });
+            g.SizeChanged += delegate { g.Clip = new RectangleGeometry(new Rect(0, 0, g.ActualWidth, g.ActualHeight), 9, 9); };
+            var box = Sheet(g, 10); box.Background = Ui.Bg; box.BorderThickness = new Thickness(0); box.MaxWidth = w; box.MaxHeight = h; box.Margin = new Thickness(36, 28, 36, 28);
+            box.HorizontalAlignment = HorizontalAlignment.Stretch; box.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(box, title);
+            bool keys = ByKeys; l = Open(box, true, false, closed);
+            var stops = new List<Stop>(); Ui.Stops(inside, stops); Put(FirstOf(stops) ?? FirstOf(All()), keys);
             return l;
         }
     }

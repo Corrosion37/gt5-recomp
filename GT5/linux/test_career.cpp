@@ -35,6 +35,11 @@ struct Drive {
 
 int main()
 {
+    const std::string said = "1\tstart\tNora Vance\tI know this road.\n1\twon\tNora Vance\tTake it.\r\n12\tstart\t\tRace 12 of 12\n2\tlost\tMilo\t\n3\tstart\tbroken";
+    check("a rival's line", career::say(said, 1, "start") == "Nora Vance\nI know this road." && career::say(said, 1, "won") == "Nora Vance\nTake it.");
+    check("a line without a name", career::say(said, 12, "start") == "Race 12 of 12");
+    check("nothing to say", career::say(said, 1, "lost").empty() && career::say(said, 2, "lost").empty() && career::say(said, 2, "start").empty() &&
+                                career::say(said, 3, "start").empty() && career::say("", 1, "start").empty());
     uint32_t a, b;
     career::Mark m;
     words(180, 60, 120, &a, &b);

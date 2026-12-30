@@ -34,7 +34,7 @@ namespace Gt5Launcher
         public Dictionary<string, object> Status;                // link_status.json, as GT5Link writes it every second
         public string Error = "";                                // why the last one ended, or didn't begin
         Process link; bool leaving, hosting; int resumes, kicked = -1; string drawn = "";
-        DispatcherTimer timer;
+        DispatcherTimer timer; HashSet<string> here;              // the others in the party, as last seen
         readonly Dictionary<int, DateTime> waits = new Dictionary<int, DateTime>();       // since when each member has been "connecting"
 
         static string Str(Dictionary<string, object> d, string k) { return ModTools.Str(d, k); }
@@ -107,10 +107,11 @@ namespace Gt5Launcher
         {
             if (d == null) { if (Open.Count == 0) State = T.Get("on.offline"); Changed(); return; }
             string region, mine = Game(out region); Open = ModTools.Rows(d, "parties");
-            // This game's version first, then the ones with a seat left, then the newest.
+            // This game's version first, then the ones with a race room open, then those with a seat left, then the newest.
             Open.Sort(delegate (Dictionary<string, object> a, Dictionary<string, object> b)
             {
                 int c = (Str(b, "game") == mine).CompareTo(Str(a, "game") == mine); if (c != 0) return c;
+                c = Yes(b, "room").CompareTo(Yes(a, "room")); if (c != 0) return c;
                 c = Full(a).CompareTo(Full(b)); if (c != 0) return c;
                 return Num(b, "since", 0).CompareTo(Num(a, "since", 0));
             });
@@ -119,6 +120,16 @@ namespace Gt5Launcher
         }
         public static bool Full(Dictionary<string, object> p) { int s = Num(p, "slots", 0); return Yes(p, "full") || (s > 0 && Num(p, "players", 0) >= s); }
         public static bool Other(Dictionary<string, object> p, string mine) { string g = Str(p, "game"); return g != "" && mine != "" && g != mine; }
+
+        // -- who is where --
+        // A member's "play" from GT5Link: 3 in a race room, 2 in LAN Battle, 1 in the game, 0 not in it; an older link says nothing.
+        static int Play(Dictionary<string, object> m) { return Num(m, "play", -1); }
+        public static string Place(Dictionary<string, object> m) { int p = Play(m); return p == 3 ? T.Get("on.inroom") : p == 2 ? "LAN Battle" : p == 1 ? T.Get("on.where") : p == 0 ? T.Get("on.notin") : ""; }
+        // 1: somebody here has a room open, 0: nobody has, -1: not known.
+        public int Room { get { int r = -1; foreach (var m in Members) if (Num(m, "slot", 0) != Slot) { int p = Play(m); if (p == 3) return 1; if (p >= 0) r = 0; } return r; } }
+        // The game was started before this party (or in another one): it plays without it, and finds no room here.
+        string Mine { get { return Code + " " + Slot; } }
+        public bool Apart { get { if (A.Look || !Ready || !A.Game.Up) return false; try { return File.ReadAllText(At("played.txt")).Trim() != Mine; } catch { return true; } } }
 
         // -- into one --
         public void Join(string code, string password)
@@ -208,6 +219,14 @@ namespace Gt5Launcher
             Dictionary<string, object> st = null;
             try { st = ModTools.Json(File.ReadAllText(At("link_status.json"))); } catch { }
             if (st != null) Status = st;
+            // Somebody new: said, and the taskbar's button lights up when the launcher is out of sight.
+            if (Ready)
+            {
+                var now1 = new HashSet<string>(); foreach (var m in Members) if (Str(m, "state") != "you") now1.Add(Str(m, "name"));
+                if (here != null) foreach (string x in now1) if (!here.Contains(x)) { A.Say(string.Format(T.Get("on.joined"), x)); Gt5Launcher.Outside.Light(A.Shell); break; }
+                here = now1;
+            }
+            else here = null;
             // The answer to a removal: the list changes by itself, only a no is said.
             var kick = Sub(Status, "kick"); int n = Num(kick, "n", -1);
             if (kick != null && n != kicked) { if (!Yes(kick, "ok") && (kicked >= 0 || n > 0)) A.Say(Words(Str(kick, "error"))); kicked = n; }
@@ -330,6 +349,7 @@ namespace Gt5Launcher
                 if (lines == null) return null;
                 Directory.CreateDirectory(Dir); string path = At("play-party.bat");
                 File.WriteAllLines(path, lines.ToArray(), enc);
+                File.WriteAllText(At("played.txt"), Mine);
                 return path;
             }
             catch { return null; }

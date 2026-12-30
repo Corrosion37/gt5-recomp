@@ -71,7 +71,7 @@ int ps3net_side_recv(void* out, int max, uint32_t* ip, int wait_ms)
     }
     return 0;
 }
-int ps3net_title_listens(unsigned short) { return 0; }
+int ps3net_title_bound(unsigned short) { return 0; }
 uint32_t ps3net_title_connected_to(unsigned short) { return 77; }
 int gt5_pre_user_profile_ask(ppu_context*);
 void gt5_hook_user_profile_ask(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t);
@@ -84,6 +84,7 @@ int gt5_pre_photo_path(ppu_context*);
 void gt5_party_run(double, const Here&) {}                                   // test_party_room.cpp
 void gt5_party_packet(int, In&, uint32_t, const char*, double) {}
 extern "C" int gt5_party_wanted(void) { return 0; }
+extern "C" int gt5_party_listens(void) { return 0; }
 
 static int s_bad;
 static void ok(bool good, const char* what) { printf("  %s %s\n", good ? "ok   " : "WRONG", what); s_bad += !good; }

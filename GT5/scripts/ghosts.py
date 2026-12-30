@@ -156,8 +156,12 @@ def query(save, sql, params=()):
             cur = con.execute(sql, params)
             cols = [c[0] for c in cur.description]
             return [dict(zip(cols, r)) for r in cur.fetchall()]
-        except sqlite3.OperationalError:
-            return []
+        except sqlite3.OperationalError as e:
+            if "no such table" in str(e):          # the game makes it when it needs it
+                return []
+            raise Fail("The save's system.db can't be read (%s)." % e)
+        except sqlite3.DatabaseError as e:
+            raise Fail("The save's system.db can't be read (%s)." % e)
         finally:
             con.close()
     finally:
@@ -349,11 +353,10 @@ def clean_row(row):
 # ------------------------------------------------------------------ commands
 def cmd_list(args):
     save = open_save(args)
-    try:
+    rows, courses, cars = [], {}, {}
+    if os.path.isfile(os.path.join(save.usrdir, "db", "system.db")):   # none before the game's first start; any other trouble is said
         rows = ghost_rows(save)
         courses, cars = names(save)
-    except Fail:
-        rows, courses, cars = [], {}, {}
     out = []
     for r in rows:
         path = local_path(save, r.get("filename"))

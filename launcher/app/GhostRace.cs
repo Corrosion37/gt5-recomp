@@ -31,7 +31,7 @@ namespace Gt5Launcher
                 if (closed) return;
                 if (!a.Ok) { Put(new Nothing(a.Why == "look" ? "" : SaveWork.Line(a), null)); return; }
                 var l = ModTools.Rows(a.R, "laps"); laps = l.Count;
-                if (laps == 0) Put(new Nothing(T.Get("gr.none"), Add(Look2.Main))); else Show(l);
+                if (laps == 0) Put(new Nothing(T.Get("gr.none"), Add(Look2.Main), "empty")); else Show(l);
             });
         }
         // By track, the fastest first; those that don't drive say so.

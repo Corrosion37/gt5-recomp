@@ -55,12 +55,17 @@ namespace Gt5Launcher
             {
                 foreach (var pr in Process.GetProcessesByName("gt5"))
                 {
-                    if (not != null && not.Contains(pr.Id)) continue;
+                    if (not != null && not.Contains(pr.Id) || pr.Id == A.Cars.Pass.Child || Lands(pr)) continue;      // (the one that only makes the lists of the cars has no save open)
                     try { if (string.Equals(pr.MainModule.FileName, P.Exe, StringComparison.OrdinalIgnoreCase)) return pr; } catch { }
                 }
             }
             catch { }
             return null;
+        }
+        // The Course Maker's own reading of the disc (coursemaker\Land.cs), a few seconds: not the game either.
+        bool Lands(Process pr)
+        {
+            try { string f = Path.Combine(P.Gt5, "coursemaker", "land", "work", "pass.txt"); return File.Exists(f) && File.ReadAllText(f) == pr.Id + " " + pr.StartTime.ToFileTimeUtc(); } catch { return false; }
         }
         // The game runs, or its start is on the way: nothing may change its files now.
         public bool Up { get { return State == GameState.Running || Running() != null; } }
@@ -101,6 +106,7 @@ namespace Gt5Launcher
         public void Play()
         {
             if (A.Busy) { A.Say(T.Get("e.busy")); return; }
+            A.Cars.Pass.Stop();                                      // the lists of the cars are being made without a window: the game itself makes them too
             if (State == GameState.Running) { Old(); return; }
             if (prep != null) StopPrepare();                         // pressed again while it prepares: start now
             if (Running() != null) { Old(); return; }

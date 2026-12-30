@@ -10,8 +10,9 @@
 //     weight handicap use;
 //   - tyres one or two compounds softer, chosen by the game's own function for "tyres the event allows", up to Racing Soft.
 //     Rain, dirt and snow tyres stay;
-//   - skill 100 for braking, corners and accelerating, where an event has less;
+//   - nearly full skill for braking, corners and accelerating, where an event has less;
 //   - the room they leave other cars ("roughness" 0..10; 2.01 and later only, 1.00's drivers have no such number).
+// The career's races pay more for it (gt5_modevents.cpp, [hard]).
 // The player's car is never touched, nor a B-Spec driver's (the game marks both as the player's own, "target"), nor a
 // person's in a room (an online ID, or a driver who isn't the computer's), nor anything outside races against opponents:
 // licence tests, special events, time trials and rally stages set their own cars (the event's game mode tells).
@@ -172,7 +173,12 @@ extern "C" int gt5_pre_race_reserve(ppu_context* ctx)
 
     uint32_t drv[5];
     int n = 0;
-    auto add = [&](uint32_t h) { if (guest(h) && guest(rd32(h))) drv[n++] = rd32(h); };
+    auto add = [&](uint32_t h) {                      // the main one is among the four as well: each driver once
+        const uint32_t x = guest(h) ? rd32(h) : 0;
+        if (!guest(x)) return;
+        for (int i = 0; i < n; i++) if (drv[i] == x) return;
+        drv[n++] = x;
+    };
     add(main);
     if (guest(list)) for (uint32_t i = 0; i < 4; i++) add(rd32(list + 4 * i));
     if (!n) return 0;

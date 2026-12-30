@@ -67,6 +67,7 @@ extern "C" void gt5_freecam_keys(unsigned keys);
 extern "C" void gt5_freecam_mouse(int dx, int dy);
 extern "C" void gt5_freecam_wheel(int notches);
 extern "C" void gt5_freecam_reset(void);
+extern "C" int gt5_freecam_follow(int on);
 extern "C" void gt5_freecam_pad(int connected, unsigned buttons, int lx, int ly, int rx, int ry, int l2, int r2);
 
 // [autopilot] The game's AI drives the player's car (GT5/src/gt5_autopilot.cpp): its key.
@@ -178,6 +179,12 @@ struct State {
     SRWLOCK notice_lock = SRWLOCK_INIT;
     struct Notice { char en[192]; char zh[192]; unsigned ms; ULONGLONG until; bool on; } notice[GT5_NOTICE_COUNT] = {};
     volatile LONG notices_on = 0;          // any notice is waiting or showing
+    // [shortcuts] Select held and a button: gt5_shortcuts.h. The hand is the controller's thread's alone.
+    ShortcutMap sc_map;
+    ShortcutHand sc_hand[8];                     // a controller each
+    unsigned short sc_hide[8] = {}, sc_press[8] = {};
+    unsigned sc_lists = 0;                       // which of them hold Select long enough for the list
+    volatile LONG sc_act = 0, sc_list = 0;
     bool notices_allowed = true;           // GT5_NOTICES
     // time
     LARGE_INTEGER qpf = {}, last = {};
@@ -448,6 +455,14 @@ void refresh_settings()
     s.guide_mode = !_stricmp(b, "guide");
     s.chord_mask = !_stricmp(b, "off") || s.guide_mode ? 0 : !_stricmp(b, "l3r3") ? (unsigned short)((1 << 1) | (1 << 2))
                                                                                 : (unsigned short)((1 << 0) | (1 << 3));
+    {   // [shortcuts]
+        char list[256];
+        gt5_setting_str("GT5_PAD_SHORTCUTS", list, sizeof list);
+        const ShortcutMap m = shortcut_map(list);
+        AcquireSRWLockExclusive(&s.feed_lock);
+        s.sc_map = m;
+        ReleaseSRWLockExclusive(&s.feed_lock);
+    }
     gt5_setting_str("GT5_OSD", b, sizeof b);
     s.osd = !strcmp(b, "2") ? 2 : gt5_setting_bool("GT5_OSD", 0) != 0;
     times_on(s.osd != 0);
@@ -465,8 +480,8 @@ void refresh_settings()
         s.hud_radar = gt5_setting_bool("GT5_HUD_RADAR", 0) != 0;
         s.radar_keep = gt5_setting_bool("GT5_HUD_RADAR_KEEP", 0) != 0;
         s.radar.near_only = !_stricmp(b, "near");
-        const double r = gt5_setting_float("GT5_HUD_RADAR_RANGE", 30.0);
-        s.radar.range_m = r == r ? (float)(r < 10.0 ? 10.0 : r > 200.0 ? 200.0 : r) : 30.0f;
+        const double r = gt5_setting_float("GT5_HUD_RADAR_RANGE", 20.0);
+        s.radar.range_m = r == r ? (float)(r < 10.0 ? 10.0 : r > 200.0 ? 200.0 : r) : 20.0f;
         gt5_setting_str("GT5_HUD_RADAR_POS", b, sizeof b);
         s.radar.pos = !_stricmp(b, "right") ? 1 : !_stricmp(b, "bottom") ? 2 : !_stricmp(b, "top") ? 3 : !_stricmp(b, "custom") ? 4 : 0;
         // The player's own place: X and Y in percent of the picture (its middle). Both set, they win over the position;
@@ -681,7 +696,7 @@ bool input_back(unsigned short pad, ULONGLONG now)
 // middle button (or R) puts the zoom and the horizon back. Its own key switches it on and off. Everything
 // else (F1, F11, Esc, Alt+F4) is left to the window.
 
-const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
+const int kNoticeFreecam = GT5_NOTICE_FREECAM;
 
 // The notices the runtime's own code sends (the wheel's, a trophy's first line), listed here for the
 // language files: lang/gen_lang.py collects this file's ("English", "中文") pairs, and ui_build_notices
@@ -839,6 +854,14 @@ void fc_switch()
     update_captured();
 }
 
+// [ride] F, or the controller's Square: it goes along with the game's own view, or stands on its own.
+void fc_follow()
+{
+    if (gt5_freecam_state() != 2) return;
+    if (gt5_freecam_follow(-1)) gt5_menu_notice(GT5_NOTICE_HUD, "Camera follows", "镜头跟随", 2000);
+    else gt5_menu_notice(GT5_NOTICE_HUD, "Camera stays here", "镜头停留", 2000);
+}
+
 // ---- [hudoff] the HUD off and on, for videos and screenshots ---------------------------------------------
 // The renderer reads g_gt5_hud_hidden at the start of each frame and then draws nothing over the 3D picture.
 // The key that gets it back is said in the corner for three seconds (a recording waits them out).
@@ -892,8 +915,44 @@ void radar_switch()
 }
 void spotter_switch()
 {
-    if (setting_switch("GT5_SPOTTER", "GT5_SPOTTER_WAS", "voice")) gt5_menu_notice(GT5_NOTICE_HUD, "Spotter on", "语音提示已开启", 2000);
+    if (setting_switch("GT5_SPOTTER", "GT5_SPOTTER_WAS", "light")) gt5_menu_notice(GT5_NOTICE_HUD, "Spotter on", "语音提示已开启", 2000);
     else gt5_menu_notice(GT5_NOTICE_HUD, "Spotter off", "语音提示已关闭", 2000);
+}
+
+// ---- [shortcuts] what Select and a button ask for ------------------------------------------------------------
+void lights_step(int dir)
+{
+    static const int k_power[] = { 100, 300, 600, 1000 };
+    if (!gt5_headlamps_power_found()) return;
+    const int now = gt5_setting_int("PS3_HEADLIGHT_POWER", 100);
+    int i = 0;
+    while (i < 3 && k_power[i] < now) i++;
+    i += dir;
+    i = i < 0 ? 0 : i > 3 ? 3 : i;
+    if (i) gt5_setting_set_int("PS3_HEADLIGHT_POWER", k_power[i]);
+    else gt5_setting_set("PS3_HEADLIGHT_POWER", "");
+    char en[96], zh[96];
+    snprintf(en, sizeof en, "Headlight strength\n%d %%", k_power[i]);
+    snprintf(zh, sizeof zh, "车灯亮度\n%d %%", k_power[i]);
+    gt5_menu_notice(GT5_NOTICE_HUD, en, zh, 2000);
+}
+void shortcut_do(int act)
+{
+    switch (act) {
+    case SC_SONG_NEXT:   song_key(false); break;
+    case SC_SONG_PREV:   song_key(true); break;
+    case SC_LIGHTS_UP:   lights_step(1); break;
+    case SC_LIGHTS_DOWN: lights_step(-1); break;
+    case SC_FREECAM:     fc_switch(); break;
+    case SC_HUD:         hud_switch(!g_gt5_hud_hidden); break;
+    case SC_RADAR:       if (gt5_radar_found()) radar_switch(); break;
+    case SC_SPOTTER:     if (gt5_radar_found()) spotter_switch(); break;
+    case SC_SHOT:        if (!photo_take_key()) shot_ask(); break;
+    case SC_REC:         rec_toggle(false); break;
+    case SC_AUTOPILOT:   ap_switch(!gt5_autopilot_on()); break;
+    default: return;
+    }
+    fprintf(stderr, "[shortcuts] %s\n", k_sc_word[act]);
 }
 
 // Each frame, on the window's thread: the cursor let go when the free camera is off (or the menu has the
@@ -1326,7 +1385,10 @@ unsigned long long notices_now()
     char lines[GT5_NOTICE_COUNT][192];
     const int n = notices_get(lines, GT5_NOTICE_COUNT);
     unsigned long long h = 14695981039346656037ull;
-    for (int i = 0; i < n; i++) for (const char* c = lines[i]; ; c++) { h = (h ^ (unsigned char)*c) * 1099511628211ull; if (!*c) break; }
+    for (int i = 0; i < n; i++) {
+        for (const char* c = lines[i]; ; c++) { h = (h ^ (unsigned char)*c) * 1099511628211ull; if (!*c) break; }
+        if ((lines[i][0] == 1 || lines[i][0] == 2) && ui_spoken_moves()) h = (h ^ GetTickCount64()) * 1099511628211ull ^ (unsigned long long)ImGui::GetFrameCount();   // a card that is still coming in
+    }
     return h;
 }
 
@@ -1338,6 +1400,7 @@ int build_frame(bool held)
     ask_look();                                      // [ask] a message of the PS3's system
     if (InterlockedExchange(&s.toggle_req, 0) && !ui.quit) set_open(!ui.open);   // [win] not while the quit question asks
     if (ui.shot_after && !ui.open) { ui.shot_after = false; if (!photo_take_key()) shot_ask(); }   // this picture is the first without the menu
+    if (const LONG act = InterlockedExchange(&s.sc_act, 0)) if (!ui.open && !ui.quit) shortcut_do((int)act);   // [shortcuts]
     if (InterlockedExchange(&s.apply_monitor, 0)) window_apply(false, true);
     if (InterlockedExchange(&s.apply_mode, 0)) window_apply(true, false);
     if (InterlockedExchange(&s.apply_size, 0)) window_apply(false, false);
@@ -1385,18 +1448,21 @@ int build_frame(bool held)
     const bool photo_up = photo_panel_shown();                     // [photo] Photo Mode's panel (over the game only)
     const bool photo = photo_up && !ui.open && !ui.quit;
     cover_frame(!ui.open && !ui.quit && !gt5_freecam_on(), photo);   // [cover]
-    const bool drift = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && drift_hud_on();   // [drift] gt5_drift_ui.cpp
+    const bool drift = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && rsx_replay_on() != 1 && drift_hud_on();   // [drift] gt5_drift_ui.cpp (its best is kept: a replay's isn't the player's)
+    const bool calls = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && rsx_replay_on() != 1 && ui_calls_due();   // [spotter] [engineer] gt5_spotter_ui.h
     const bool ghosts = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && gt5_ghostrace_wanted() && rsx_replay_on() != 1;   // [ghosts] gt5_ghostrace_ui.cpp
     const bool party = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && party_hud_on();   // gt5_party_ui.cpp
     const bool song = ui_song(!ui.open && !ui.quit && !photo, race, !g_gt5_hud_hidden && !s.hud_off && rsx_replay_on() != 1);     // [song] one of the player's own songs starts
-    const bool nothing = !ui.open && !ui.quit && !s.osd && !notes && !song && !car && !laps && !radar && !ghosts && !drift && !party && !pass && !chat && !photo && hint <= 0.0f;
+    const bool road = !ui.open && !ui.quit && ui_road_due();       // [road] the track editor's road comes into the running game
+    const bool cuts = !ui.open && !ui.quit && s.sc_list != 0;      // [shortcuts] what the buttons do, while Select is held
+    const bool nothing = !ui.open && !ui.quit && !s.osd && !cuts && !notes && !road && !song && !car && !laps && !radar && !ghosts && !drift && !party && !pass && !chat && !calls && !photo && hint <= 0.0f;
     if (nothing && gt5_passcard_beyond_latin()) fonts_fallback();   // [passcard] while the race loads, not at the first card
     const bool warm = !ui.open && !ui.quit && ready_due(driving);
     if (nothing && !warm) return FRAME_NONE;
     // [keep] The counter and the notices, nothing else, and as they stand in the renderer's overlay already: laying them out and drawing
     // them anew was a fifth of all that follows a picture's last draw. GT5_OVERLAY_KEEP=0: anew with every picture, as before.
     State::Still now;
-    if (!warm && !ui.open && !ui.quit && !song && !car && !laps && !radar && !ghosts && !drift && !party && !pass && !chat && !photo && hint <= 0.0f)
+    if (!warm && !ui.open && !ui.quit && !cuts && !road && !song && !car && !laps && !radar && !ghosts && !drift && !party && !pass && !chat && !calls && !photo && hint <= 0.0f)
         now = { true, s.osd, notes ? notices_now() : 0ull, s.gen, s.w, s.h, s.client_w, s.client_h, text_px() };
     const bool as_before = now.still && now == s.laid;
     if (as_before && held && core_keep() && (!s.osd || ui_osd_same(s.osd == 2))) return FRAME_SAME;
@@ -1445,13 +1511,16 @@ int build_frame(bool held)
     else if (ui.open) ui_build(edges);
     if (s.osd && !ui.quit) ui_build_osd(s.osd == 2);     // top right, over the menu too: a change shows at once
     if (!ui.open && !ui.quit) {
+        if (road) ui_build_road();                   // [road] instead of the black picture
         if (ghosts) ui_build_ghosts();               // [ghosts] first: they are part of the picture, everything else lies over them
         if (notes) ui_build_notices();               // the top line, in the middle
+        if (cuts) ui_build_shortcuts(s.sc_map.at);   // [shortcuts] left, in the middle
         if (car) ui_build_car(s.hud_inputs, s.hud_delta);   // [carhud] bottom right, top centre
         if (laps) ui_build_laps(s.hud_sectors, s.hud_fuel);   // [hudlay] top left, bottom left
         if (radar) ui_build_radar(s.radar, radar_on);          // [radar] left, right, bottom or top middle, or the player's own place
         if (pass) ui_build_passcard();               // [passcard] right, above the middle
         if (chat) ui_build_chat(chat_now);           // [chat] right, in the middle
+        if (calls) ui_build_calls();                 // [spotter] [engineer] the edges; right, under the middle
         if (drift) ui_build_drift();                 // [drift] top centre, under the lap time difference
         if (party) ui_build_party();                 // left, above the middle
         if (song) ui_build_song(race);               // [song] bottom left
@@ -2152,6 +2221,7 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
                 if (wp == VK_ADD || wp == VK_OEM_PLUS) { gt5_freecam_wheel(1); return 1; }
                 if (wp == VK_SUBTRACT || wp == VK_OEM_MINUS) { gt5_freecam_wheel(-1); return 1; }
                 if (wp == 'R') { if (!repeat) gt5_freecam_reset(); return 1; }
+                if (wp == 'F') { if (!repeat) fc_follow(); return 1; }
             }
             return 0;
         }
@@ -2295,6 +2365,25 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
     }
 }
 
+// [shortcuts] The controllers' buttons, before the game has them: which it doesn't get, and which it gets besides. cellPad.c, each
+// time it has read them.
+extern "C" void gt5_menu_shortcuts(int port, unsigned short buttons, unsigned short* hide, unsigned short* press)
+{
+    *hide = *press = 0;
+    if (port < 0 || port >= 8) return;
+    AcquireSRWLockExclusive(&s.feed_lock);
+    const bool can = s.inited && !ui.open && !ui.quit && !s.release_wait && !(s.chord_hold && !(s.chord_mask & SC_SELECT)) && !g_pad_intercept;
+    const ShortcutStep r = shortcut_step(s.sc_hand[port], s.sc_map, buttons, GetTickCount64(), can);
+    s.sc_hide[port] = r.hide;
+    s.sc_press[port] = r.press;
+    s.sc_lists = (s.sc_lists & ~(1u << port)) | (r.list && !(buttons & SC_START) ? 1u << port : 0u);
+    InterlockedExchange(&s.sc_list, s.sc_lists ? 1 : 0);
+    ReleaseSRWLockExclusive(&s.feed_lock);
+    if (r.act) InterlockedExchange(&s.sc_act, r.act);
+    *hide = r.hide;
+    *press = r.press;
+}
+
 extern "C" void gt5_menu_feed_pad(const gt5_menu_pad* pad)
 {
     if (!pad) return;
@@ -2327,8 +2416,14 @@ extern "C" void gt5_menu_feed_pad(const gt5_menu_pad* pad)
     // [freecam] the controller flies it (sticks, triggers, L1 / R1 slower / faster, the d-pad zooms, R3 puts
     // the zoom back), but not while the menu has it or the menu's button pair is being held
     const bool fc_pad = pad->connected && !ui.open && !ui.quit && !s.chord_hold;
-    gt5_freecam_pad(fc_pad ? 1 : 0, pad->buttons, pad->lx, pad->ly, pad->rx, pad->ry, pad->l2, pad->r2);
-    photo_pad(fc_pad, pad->buttons);   // [photo] Triangle, Cross, Square and Circle, Select in Photo Mode
+    unsigned short hide = 0, press = 0;   // [shortcuts]
+    for (int i = 0; i < 8; i++) { hide |= s.sc_hide[i]; press |= s.sc_press[i]; }
+    const unsigned short got = (unsigned short)((pad->buttons & ~hide) | press);
+    gt5_freecam_pad(fc_pad ? 1 : 0, got, pad->lx, pad->ly, pad->rx, pad->ry, pad->l2, pad->r2);
+    static unsigned fc_was;            // [ride] Square, which is Photo Mode's while its panel is up
+    if (fc_pad && gt5_freecam_on() && !photo_panel_shown() && (got & ~fc_was & (1u << 15))) fc_follow();
+    fc_was = got;
+    photo_pad(fc_pad, got);   // [photo] Triangle, Cross, Square and Circle, Select in Photo Mode
     update_captured();
 }
 

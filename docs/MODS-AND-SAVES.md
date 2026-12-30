@@ -14,15 +14,15 @@ Each is a card on the launcher's **Mods** page. All are off until you switch the
 - **Race maker:** Your own races, in the game's menus
 - **Seasonal Events:** The online events, back and offline
 - **Rivals:** Beat twelve drivers, win their cars
-- **One-car run:** Ten races, one car, one loss ends it
-- **Collections:** 25 garage goals, each with a prize
+- **One-car run:** Ten wins in a row with one car
+- **Collections:** 33 garage goals, each with a prize
 - **Traffic:** A Nürburgring lap through slow cars
 - **Hard mode:** Opponents push harder in faster cars
 - **Hardcore career:** ABS only, no restarts, no selling
 - **Event editor:** Prizes, opponents and rules
 - **Shuffled career:** Every event in a new place
 - **New Game+:** Start over and keep your garage
-- **Race length:** Fewer laps and smaller grids
+- **Race length:** Shorter or longer, with fewer cars
 
 **Cars**
 
@@ -31,21 +31,22 @@ Each is a card on the launcher's **Mods** page. All are off until you switch the
 - **Livery editor:** Paint numbers, stripes and shapes on cars
 - **Original engine sounds:** Pick cars that keep their old sound
 - **PSP cars:** Drive your PSP cars in GT Mode
-- **Standard car cockpits:** Drive every car from the inside
+- **Standard car cockpits:** A real cabin for 250 standard cars
 - **Headlights:** On whenever you like, and brighter
 - **Tyre grip:** More grip, or much less
 
 **Driving**
 
 - **Radar:** See the cars around you
-- **Spotter:** A voice tells you who's beside you
-- **Race engineer:** A voice calls fuel, tyres and gaps
+- **Spotter:** Lights show who is beside you
+- **Race engineer:** Fuel, tyres, gaps and laps to go
 - **Race the ghosts:** Seven ghost laps drive along with you
 - **Lap comparison:** See where you win or lose time
 - **HUD extras:** Pedals, lap difference, sectors and fuel
 - **Drift score:** Angle and points on any track
 - **Rain anywhere:** Drops and less grip on dry tracks
 - **Stronger bumps:** Feel kerbs, bumps and hits more
+- **Detailed vibration:** Feel front and rear wheels, gears and hits
 - **Autopilot:** The AI drives your car
 - **Head tracking:** Look around by turning your head
 - **Telemetry:** For dashboards, shakers and motion seats
@@ -94,19 +95,21 @@ Each is a card on the launcher's **Mods** page. All are off until you switch the
 A mod for `GT5\mods` (a game-code, data, car-stats or events mod; [MODDING.md](../MODDING.md#3-game-code-mods-gt5mods)
 says how to make one) travels as a zip with its `mod.json` in it. Two pages of the launcher's **Mods** are for them:
 
-- **Installed:** each mod has a switch; it counts from the next start of the game. A mod that changes the game's code has a
+- **Installed:** the Master Mod with its add-ons, your mods, textures and themes, and under **Switched on** the cards you turned on.
+  Each mod has a switch; it counts from the next start of the game. A mod that changes the game's code has a
   **Build** button first. A mod for another game version, or a damaged one, says so under its name.
   - **Add file** installs a zip and switches the mod on. It is checked against your copy of the game first. Only the `mod.json`, text files and a
     preview picture are taken out of a zip, and nothing in it is ever run. A mod with a mistake that would stop the game being
     built is refused with the reason.
   - **Mod sets** keeps sets of mods under names of your own.
+  - **⋯** at the top has **Rebuild the game**, for after you changed a mod's code by hand.
   - **⋯** beside a mod has **Edit** (for mods made here), **Move up** and **Move down**, **Share** (a zip for someone else),
     **Open folder** and **Remove**. RPCS3 patches aren't shared this way: anyone can add the same patch.
   - When two mods that are on change the same thing (the same car value, event value, file or piece of the game's data), the
     higher one wins. The order is kept in `GT5\mods\order.txt` (one folder a line, top first). For the game's code the name
     first in the alphabet wins instead, whatever the order.
-- **Downloads:** the mods other players have shared ([`mods-index.json`](../mods-index.json) in this repository), the
-  [GT5 Master Mod](GAME-VERSIONS.md#game-mods) and [RPCS3's patches](#rpcs3-patches). **Install** downloads one mod's zip
+- **Downloads:** the [GT5 Master Mod](GAME-VERSIONS.md#game-mods), the GT5 Sound Mod (**Get** shows its steps), the mods other
+  players have shared ([`mods-index.json`](../mods-index.json) in this repository) and [RPCS3's patches](#rpcs3-patches). **Install** downloads one mod's zip
   (https only), checks that it is exactly the file the list names (its size and SHA-256), keeps it in `downloads\mods` and
   installs it. To have your mod in the list, open a pull request
   ([MODDING.md, Getting your mod into the list](../MODDING.md#get-listed)) or post it in the Workshop Discord's #gt5-mods forum.
@@ -153,19 +156,22 @@ as one zip in `GT5\save_backups`, with a name if you give it one. It can be done
 it is at that moment is backed up first, so a restore can be undone.
 
 A backup is also made by itself before a change in **Edit save** and before a mod for the game's files (the Master Mod) is
-installed or removed; the newest 10 of those are kept, and the ones you make yourself are never deleted. Updating the port
-doesn't touch the folder. Without the launcher:
-`venv\Scripts\python.exe GT5\scripts\save_backup.py backup` (also `list` and `restore <zip>`).
+installed or removed; the newest 10 of those are kept. The ones you make yourself stay until you choose **⋯** > **Delete**. Updating
+the port doesn't touch the folder. The list shows what is in each one: its car, the A-Spec level, the credits, how many cars, and
+why an automatic one was made. Without the launcher:
+`venv\Scripts\python.exe GT5\scripts\save_backup.py backup` (also `list`, `restore <zip>` and `delete <zip>`).
 
 <a id="save-profiles"></a>
 ## Save profiles
 
 Launcher > **Save** > **Profiles** keeps several saves side by side, for example one to play with and one to try cheats or mods
-in. One profile is in the game at a time.
+in. One profile is in the game at a time. It is the card at the top: who drives (the name from **Online** > **Player** and the
+profile picture you chose in the game), the levels, credits, wins, golds and cars, when it was last played, and the cars you drive most, in the pictures
+the game itself drew of them. A car the game has not drawn yet is an outline.
 
 - **New save** makes an empty one and puts it in the game, which then starts from the beginning. Your save stays in its own
   profile, and **Use** brings it back.
-- **⋯** on the profile in the game has **Make a copy**, **Back up** and [**New Game+**](#career).
+- **⋯** on the profile in the game has **Make a copy**, [**New Game+**](#career) and **Career card**.
 - **Delete** first writes the profile's save to a backup, then removes it. The profile in the game can't be deleted.
 - The game must be closed for any change. A profile holds what a backup holds; the other save windows work on the profile that is
   in the game.
@@ -274,24 +280,35 @@ and paint of a new colour are not worked out.
 <a id="car-colour"></a>
 **A car's colour.** **Paint** lists the colours the game has for that car (their names as the game has them) and saves the one you
 pick, as if the car came in it. The car you drive keeps its colour (pick another car in the game first). The list comes from the
-game itself, which writes it at a start (`GT5\mods\car_colours.txt`, `GT5_CAR_LIST=1`). Without the launcher:
+game itself, which writes it beside its first start (`GT5\mods\car_colours.txt`). Without the launcher:
 `save_edit.py colours --id N`, `save_edit.py set-colour --id N --colour C [--any]`; `--any` also takes a number the game doesn't
 list for that car (0 to 30), and what the game shows then is not known.
 What is known: the colour is kept twice in the save (the garage's colour and the car's own data), and it is the
 car's colour row in the game's car database less one (seen on Europe 1.00 with two cars, whose paint items, given
 with them, name the same colour). Checked here on a copy of a 1.00 save with a made-up colour list. Not tried
-yet: a car in the game after its colour was changed, 2.xx saves, the game writing its colour list.
+yet: a car in the game after its colour was changed, and 2.xx saves.
 
 <a id="career"></a>
 ## Career
 
-- **New Game+** (Save > Profiles > **⋯** on the profile in the game): a new career that keeps what you own. Every A-Spec, B-Spec
+- **New Game+** (Mods, or Save > Profiles > **⋯** on the profile in the game): a new career that keeps what you own. Every A-Spec, B-Spec
   and special event goes back to not done, and their prizes (cars and credits) can be won again. The garage, the gifts, the
-  credits, the levels and the licences stay, unless you choose **Licences too** or **Levels too**. Without the launcher:
+  credits, the levels and the licences stay, unless you choose **Licences too**, **Levels too** or **Money: From nothing**.
+  The window counts what starts over and what stays before you begin, and can switch on Shuffled career, Hard mode and
+  Hardcore career with it. Without the launcher:
   `career_tool.py new-game-plus [--licences] [--levels] [--credits N]`. The backup made first is kept until you delete it.
+- **Event editor** (Mods): prize money, experience, the opponents' skill, the catch-up and the start for every race at once, and
+  for each A-Spec event of its own, with its laps. An event is called by its series and its place in it ("Beginner 2").
+  An event's own choice counts before the one for every race. It is saved as the mod `event-changes`.
+- **Hard mode** pays an A-Spec race half as much again, **Brutal** twice as much; the **Hardcore career** pays half as much
+  again too. With both on, both count.
+- **Rivals**, **One-car run** and **Traffic** (Mods) stand behind the races of the first A-Spec event, Sunday Cup, while they are
+  switched on. A beaten rival's car, and a stronger car for ten wins in a row, come once, under Gifts.
+- **Collections** (Mods): 33 goals for the garage. A goal lists its cars, those you have first, and what the others cost.
 - **Shuffled career** (Mods): the A-Spec and B-Spec events change places, among places with the same number of races
   and a required level close by (the same band of five levels). Every event keeps its own rules and is there
-  once, so the career can still be finished; the same **Number** gives the same career. It is saved as the mod `shuffled-career`,
+  once, so the career can still be finished; the same number gives the same career, and the window shows where each
+  event goes. It is saved as the mod `shuffled-career`,
   and switching that mod off brings the game's order back. Results stay with the places, so it suits a new career best.
   **Prize cars** also mixes the prize cars still to be won among the events, in the save (backed up first, and that
   backup is kept until you delete it). Switching the mod off doesn't move the prize cars back: restoring that
@@ -299,7 +316,7 @@ yet: a car in the game after its colour was changed, 2.xx saves, the game writin
   How it works: [MODDING.md](../MODDING.md#3-game-code-mods-gt5mods), **Events**, `shuffle`.
 
 Checked here, on copies of a 1.00 and a 2.11 save: New Game+ and the shuffled career's mod and prize cars; the shuffle itself
-against the 1.00 game's lists of events. Not tried in the game yet: a career after New Game+ (the event list and its prizes), and
+against the game's own code and the 1.00 game's list of events. Not tried in the game yet: a career after New Game+ (the event list and its prizes), and
 a shuffled career.
 
 <a id="car-collection"></a>
@@ -316,17 +333,14 @@ part of it, so a player name or LAN play changes the lot). Checked against a 1.0
 cars marked new). On 2.xx it is worked out from the code only and has not been checked yet.
 
 Everything comes from your own save and game files. The game names a car by its short name in some places and by
-a number in others; to match the two, it writes its list of cars once at a start
-(`GT5\mods\car_codes.txt`, `GT5_CAR_LIST=1`), and again when a mod or a game version changed it. Cars are not
+a number in others; to match the two, it writes its list of cars beside its first start (`GT5\mods\car_codes.txt`,
+`car_facts.txt`), and again when a mod or a game version changed it. When a window of the launcher needs the list
+before the game was ever started, the launcher has it written, without a window. Cars are not
 matched by guessing from names: that was tried, and it matched only part of them and some wrongly.
-
-Europe 1.00's own list of cars has only its 236 premium cars: the standard cars show once the game has
-written its list. On 2.11 the list has every car.
 Without the launcher: `save_tracker.py cars [--missing] [--find "skyline gt-r"]`,
 `career_tool.py used-cars --days 30 --look-for skyline`, `career_tool.py next-day`.
 
-Checked here on copies of a 1.00 and a 2.11 save, with a made-up car list. Not tried yet: the game writing
-`car_codes.txt` (a game run), and a save with many cars.
+Checked here on copies of a 1.00 and a 2.11 save. Not tried yet: a save with many cars.
 
 <a id="progress"></a>
 ## Trophies and medals
@@ -404,11 +418,10 @@ first as `system.db.backup-<date>-<time>`); anything else is refused, and your o
 over. Close the game first. The window uses `GT5\scripts\course_tracks.py` (it can also be run by hand; its
 first lines say how). Adding a track hasn't been tried in the game yet.
 
-Real circuits from other Gran Turismo games (Silverstone, Mount Panorama, Red Bull Ring, Barcelona and
-more) can be built on a track you made: **GT5 Course Maker > File > New from a real circuit...**, or
-`course_tracks.py circuit <id> <slot>`. Their shapes come from OpenStreetMap (map data © OpenStreetMap
-contributors, ODbL); [coursemaker/README.md](../coursemaker/README.md#real-circuits) has the list and how they
-are made.
+New tracks are made in [GT5 Course Maker](../coursemaker/README.md), which opens from the same page: draw one, take one
+from a picture, change a real circuit (Silverstone, Mount Panorama, Red Bull Ring, Barcelona and more) or roll one, then
+drive it in the running game. The circuits' shapes come from OpenStreetMap (map data © OpenStreetMap contributors,
+ODbL): [the list](../coursemaker/README.md#real-circuits).
 
 <a id="own-races"></a>
 ## Your own races
@@ -469,8 +482,9 @@ its `number:` line out, and change the tracks, cars, rules, prizes and texts. A 
 beside the text file. The launcher lists it with the others; `seasonal_page.py add <pack>` says which line is wrong, and
 with `--test` every race is one lap from pole.
 
-- The first six packs are written from public lists of the original events' rules and prize money; the sources are
+- Six packs are written from public lists of the original events' rules and prize money; the sources are
   in each pack's file, with a `choice:` line naming what the port had to choose itself (the opponents, for one).
+  Nine more are the port's own events: their files say `choice: everything`.
   A pack is a plain text file that you can write too (the first lines of `GT5\scripts\seasonal.py` give the
   format), and `seasonal.py build my-pack.txt` checks one.
 - Without the launcher: `seasonal.py list`, `week`, `show <pack>`, `install <pack> [--places 106,203]`,

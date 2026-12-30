@@ -15,6 +15,7 @@ Fuel per lap	Carburant par tour
 Keyboard keys	Touches du clavier
 Reset	Réinitialiser
 Press a key...	Appuyez sur une touche...
+Song	Titre
 Next song	Titre suivant
 Previous song	Titre précédent
 Buttons	Boutons
@@ -214,6 +215,8 @@ Radar on	Radar activé
 Radar off	Radar désactivé
 Spotter on	Spotter activé
 Spotter off	Spotter désactivé
+Camera follows	La caméra suit
+Camera stays here	La caméra reste ici
 Waiting for players	En attente de joueurs
 %s wins	%s gagne
 Draw	Égalité
@@ -235,3 +238,6 @@ Get ready	Prépare-toi
 Tag	Chat perché
 Hide and seek	Cache-cache
 Cat and mouse	Le chat et la souris
+Engineer	Ingénieur
+New best	Nouveau record
+Drift score	Score de drift

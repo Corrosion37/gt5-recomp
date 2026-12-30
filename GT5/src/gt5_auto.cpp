@@ -148,7 +148,7 @@ void options()
         return x == x && x != 0.0 && x != 100.0;
     };
     const int asked = rsx_auto_quality_asked();   // a setting this renderer doesn't know takes no part
-    const int refl = rsx_refl_choice(v);
+    const int refl = atoi(v) >= 8 ? 8 : rsx_refl_choice(v);   // 8: the whole track in them too (gt5_envshadow.cpp)
     const rule::options was = s_rule.opt;
     rule::options o;
     o.top = rsx_auto_res_top();
@@ -176,7 +176,7 @@ void options()
     rule::plan& p = s_rule.p;
     part(o.lines, was.lines, p.lines, start.p.lines, o.top);
     part(o.shadows, was.shadows, p.shadows, start.p.shadows, !strcmp(shadows, "ultra") ? 2 : !strcmp(shadows, "standard") ? 0 : 1);
-    part(o.reflections, was.reflections, p.reflections, start.p.reflections, refl >= 4 ? 2 : refl >= 2 ? 1 : 0);
+    part(o.reflections, was.reflections, p.reflections, start.p.reflections, refl >= 8 ? 3 : refl >= 4 ? 2 : refl >= 2 ? 1 : 0);
     part(o.exact, was.exact, p.exact, start.p.exact, fill[0] && atoi(fill) != 0);
     part(o.distance, was.distance, p.distance, 0, 0);
     part(o.filter, was.filter, p.filter, start.p.filter, 2);
@@ -195,7 +195,7 @@ void apply()
     s_menu.store((uint64_t)(q.lines & 0xFFFF) | (uint64_t)q.shadows << 16 | (uint64_t)q.reflections << 20 | (uint64_t)q.filter << 24 | (uint64_t)q.distance << 28 |
                  (uint64_t)(o.lines | o.shadows << 1 | o.reflections << 2 | o.filter << 3 | o.distance << 4) << 32, std::memory_order_relaxed);
     if (s_rule.opt.lines) rsx_auto_res_set(s_rule.p.lines);
-    rsx_auto_quality_set(s_rule.p.shadows, 1 << s_rule.p.reflections);
+    rsx_auto_quality_set(s_rule.p.shadows, s_rule.p.reflections > 2 ? 4 : 1 << s_rule.p.reflections);
     rsx_full_size_set(s_rule.p.exact);
     rsx_auto_aniso_set(s_rule.p.filter);
     rsx_smoke_whole_set(s_rule.p.smoke);
@@ -308,9 +308,9 @@ void track_loads()
     static const char* const sh[3] = {"Standard", "High", "Ultra"};
     static const char* const fi[3] = {"the game's", "8x", "16x"};
     const rule::plan& p = s_rule.p;
-    fprintf(stderr, "[auto] a track loads: %d lines, shadows %s, reflections x%d, exact pixels %s, detail distance x%.1f, filtering %s, smoke %s, the 3D view's lines x%.3g (%s: %s). Measured: %d s, %d of them under 60 pictures a "
+    fprintf(stderr, "[auto] a track loads: %d lines, shadows %s, reflections x%d%s, exact pixels %s, detail distance x%.1f, filtering %s, smoke %s, the 3D view's lines x%.3g (%s: %s). Measured: %d s, %d of them under 60 pictures a "
                     "second, %d under the screen's rate; card busy up to %.0f %%, %.0f %% for 60 pictures; busiest thread %.0f %%, commands %.0f %%\n",
-            s_rule.lines(p), sh[p.shadows], 1 << p.reflections, s_rule.exact(p) ? "on" : "off", rule::factor(p.distance), fi[p.filter], p.smoke ? "fine" : "the game's",
+            s_rule.lines(p), sh[p.shadows], p.reflections > 2 ? 4 : 1 << p.reflections, p.reflections > 2 ? " of the whole track" : "", s_rule.exact(p) ? "on" : "off", rule::factor(p.distance), fi[p.filter], p.smoke ? "fine" : "the game's",
             rsx_finer_factor(s_rule.finer(p)), changed ? "new" : "as before", s_rule.why, m.raced, m.lost, m.missed,
             100.0 * m.card.busiest(), 100.0 * m.card60.busiest(), 100.0 * m.thread.busiest(), 100.0 * m.pool);
 }
@@ -365,6 +365,9 @@ uint32_t gt5_auto_find(void)
         if (gt5_find_rd32(ea) == 0x7C9B2378u && gt5_find_rd32(ea + 4) == 0x7C641B78u) return opd;
     return 0;
 }
+
+// Car reflections on Automatic: 1 = the whole track in them now (gt5_envshadow.cpp). Any thread.
+extern "C" int gt5_auto_scenery(void) { return (s_menu.load(std::memory_order_relaxed) >> 20 & 15) > 2; }
 
 // The value nobody chose, as the setting would have it ("ultra", "2"): what holds now, after what the races took down. 0: `key` isn't
 // left to the rule, or nothing has been decided yet. Any thread.

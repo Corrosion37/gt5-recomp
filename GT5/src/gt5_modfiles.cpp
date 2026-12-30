@@ -92,6 +92,7 @@ extern "C" int race_cars_wanted(void);
 extern "C" int gt5_career_there(void);                    // gt5_career.cpp: 1 = career\events.txt is there
 extern "C" int gt5_hardcore_wanted(void);                  // gt5_hardcore.cpp [hardcore]
 extern "C" void gt5_hardcore_apply(const char* key, unsigned char* buf, uint64_t size);
+std::string gt5_hard_prizes(std::string races);           // gt5_modevents.cpp: the prizes with harder opponents [hard]
 std::string gt5_career_races();                          // gt5_career.cpp: the races to put behind an event's own [career]
 extern "C" uint64_t gt5_endurance_events(const char* key, const unsigned char* buf, uint64_t size);   // gt5_endurance.cpp
 extern "C" int gt5_endurance_apply(const char* key, unsigned char* buf, uint64_t size, uint64_t events);
@@ -184,6 +185,11 @@ thread_local const File* t_own;
 std::vector<uint32_t> g_snd_keep;              // Sound mod off: the sound numbers whose files are kept this start
 std::atomic<bool> g_snd_kept;                  // keep_originals() has run
 std::unordered_set<std::string> g_snd_keys;    // Sound mod on: the kept files served (streamed without GT5_MODS_STREAM)
+// [swapsound] the engine sounds other cars got (sounds_there() below)
+std::mutex g_swap_mu;
+std::vector<uint32_t> g_swap_ask;                       // sound numbers whose files are still to be looked for
+std::unordered_map<uint32_t, unsigned> g_swap_there;    // sound number -> which of normal0..3, turbo0..3 the game has, a bit each
+std::atomic<int> g_swap_due, g_swap_known;
 std::mutex g_said_mu;
 std::unordered_set<std::string> g_said, g_dumped;
 
@@ -688,7 +694,7 @@ void career_races(const ppu_context* ctx, const Release* rel, const std::string&
     const uint32_t old = rd32(result + 0x20);
     const uint64_t size = (uint64_t)rd32(result + 0x10) << 32 | rd32(result + 0x14);
     if (rd32(result) != 0 || old < kLo || old >= kHi || !size || size > kMaxFile || old + size > kHi) return;
-    const std::string more = gt5_career_races();
+    const std::string more = gt5_hard_prizes(gt5_career_races());
     if (more.empty()) return;
     const std::string all = career::with((const char*)vm_base + old, (size_t)size, more);
     static void (*const alloc_fn)(ppu_context*) = lifted(rel->alloc.addr);
@@ -865,6 +871,67 @@ void keep_originals(ppu_context* ctx)
     fprintf(stderr, "[sound-original] %zu file(s) kept for %zu engine sound(s)\n", kept, g_snd_keep.size());
 }
 
+// [swapsound] A car's sound is two files of its engine's number: carsound/engine/<number>, heard in the car, and carsound/<folder>/
+// <number>, the exhaust. The folder is the car's own state: normal or turbo, and the stage of its exhaust, 0 to 3 (Europe 1.00
+// 0x53C2F8). GT5 has only the files its own cars can need: a tuned race car's engine just the one for its own exhaust. A car that got
+// that engine (gt5_carstats.cpp) asks for another, there is none, and it is silent from behind (issue 250). So the files of
+// each such number are looked for once, and a folder without one is answered with the nearest that has it.
+void sounds_there(ppu_context* ctx)
+{
+    std::vector<uint32_t> ids;
+    {
+        std::lock_guard<std::mutex> lk(g_swap_mu);
+        ids.swap(g_swap_ask);
+        g_swap_due = 0;
+    }
+    const Release* const rel = g_rel;
+    void (*const alloc_fn)(ppu_context*) = rel ? lifted(rel->alloc.addr) : nullptr;
+    void (*const free_fn)(ppu_context*) = rel ? lifted(rel->free_.addr) : nullptr;
+    void (*const stat_fn)(ppu_context*) = rel ? lifted(rel->stat.addr) : nullptr;
+    if (!alloc_fn || !free_fn || !stat_fn) return;
+    const uint32_t mem = (uint32_t)call(ctx, alloc_fn, rel->alloc.addr, rel->toc, 0x400, 1);   // laid out as in fetch_all
+    if (mem < kLo || mem >= kHi) return;
+    for (const uint32_t id : ids) {
+        unsigned there = 0;
+        for (int i = 0; i < 8; i++) {
+            const std::string path = "/" + snd_key(kSndFolders[1 + i], id);
+            memset(vm_base + mem, 0, 0x400);
+            memcpy(vm_base + mem + 0x80, path.c_str(), path.size() + 1);
+            call(ctx, stat_fn, rel->stat.addr, rel->toc, mem, mem + 0x80);
+            if (rd32(mem) == 0 && (rd32(mem + 0x10) | rd32(mem + 0x14))) there |= 1u << i;
+        }
+        fprintf(stderr, "[swapsound] engine sound %05u: exhausts normal %s%s%s%s turbo %s%s%s%s\n", (unsigned)id, there & 1 ? "0" : "-",
+                there & 2 ? "1" : "-", there & 4 ? "2" : "-", there & 8 ? "3" : "-", there & 16 ? "0" : "-", there & 32 ? "1" : "-",
+                there & 64 ? "2" : "-", there & 128 ? "3" : "-");
+        std::lock_guard<std::mutex> lk(g_swap_mu);
+        g_swap_there[id] = there;
+        g_swap_known = 1;
+    }
+    call(ctx, free_fn, rel->free_.addr, rel->toc, mem, 0);
+}
+
+// The file to take for this one, "" when it is there itself, or nothing is known of it.
+std::string sound_instead(const std::string& key)
+{
+    if (key.compare(0, 9, "carsound/") != 0) return "";
+    for (int i = 0; i < 8; i++) {
+        const std::string head = std::string("carsound/") + kSndFolders[1 + i] + "/";
+        if (key.compare(0, head.size(), head) != 0) continue;
+        const uint32_t id = (uint32_t)strtoul(key.c_str() + head.size(), nullptr, 10);
+        std::lock_guard<std::mutex> lk(g_swap_mu);
+        const auto it = g_swap_there.find(id);
+        if (it == g_swap_there.end() || !it->second || (it->second >> i & 1)) return "";
+        int best = -1, far = 99;
+        for (int n = 0; n < 8; n++) {                  // the same kind of engine first, then the nearest stage, of two the louder
+            if (!(it->second >> n & 1)) continue;
+            const int stage = (n & 3) - (i & 3), d = ((n ^ i) & 4 ? 20 : 0) + (stage < 0 ? -2 * stage + 1 : 2 * stage);
+            if (d < far) { far = d; best = n; }
+        }
+        return snd_key(kSndFolders[1 + best], id);
+    }
+    return "";
+}
+
 // [split] Opponents in split screen (gt5_splitbots.cpp): a changed copy of one of the game's scripts, made at every start from the
 // player's own (or a mod's), in gt5own beside gt5mods; the path lookup answers with it. Not in gt5mods: a file there can be the
 // mod's own, linked.
@@ -938,6 +1005,16 @@ void modfiles_loaded()
 const int s_registered = (ps3_on_loaded(modfiles_loaded), 0);
 
 }  // namespace
+
+// [swapsound] gt5_carstats.cpp: a car gets the engine with this sound. Looked for at the game's next load, on its thread.
+extern "C" void gt5_modfiles_sound(unsigned id)
+{
+    if (!id || id > 99999) return;
+    std::lock_guard<std::mutex> lk(g_swap_mu);
+    if (g_swap_there.count(id) || std::find(g_swap_ask.begin(), g_swap_ask.end(), id) != g_swap_ask.end()) return;
+    g_swap_ask.push_back(id);
+    g_swap_due = 1;
+}
 
 // How many mod files replace the game's own (gt5_carstats.cpp: the "-mod" name in LAN play).
 extern "C" int gt5_modfiles_count(void)
@@ -1046,6 +1123,7 @@ extern "C" void gt5_hook_modfile_load(ppu_context* ctx, uint64_t r3, uint64_t r4
     const bool shorter = gt5_endurance_wanted() != 0;                   // GT5_ENDURANCE (the menu can change it)
     if (g_dump && g_rel && !g_fetched.exchange(true)) fetch_all(ctx);   // its own loads come back here: the flag is set
     if (gt5_splitbots_wanted() && !g_split_done.exchange(true)) split_script(ctx);   // [split] the same
+    if (g_swap_due.load(std::memory_order_relaxed) && g_rel) sounds_there(ctx);   // [swapsound]
     if (!g_snd_keep.empty() && !g_snd_kept.exchange(true)) {   // [sndorig]
         if (g_rel) keep_originals(ctx);
         else fprintf(stderr, "[sound-original] keeping the game's own sounds: not on this release of the game\n");
@@ -1106,6 +1184,22 @@ extern "C" void gt5_hook_modfile_alias(ppu_context* ctx, uint64_t r3, uint64_t r
             buf >= kLo && buf < kHi && cap <= 0x1000 && strlen(to) + 1 <= cap) {
             memcpy(vm_base + buf, to, strlen(to) + 1);
             ctx->gpr[3] = r4;
+            return;
+        }
+    }
+    if (g_swap_known.load(std::memory_order_relaxed)) {             // [swapsound]
+        const std::string key = guest_path(ctx->gpr[3] ? r4 : r3), other = sound_instead(key);
+        const uint32_t buf = (uint32_t)r4, cap = (uint32_t)r5;
+        if (!other.empty() && buf >= kLo && buf < kHi && cap <= 0x1000 && other.size() + 30 <= cap) {
+            const std::string to = (g_mirrored && g_files.count(other) ? "/APP_DATA_RAW/gt5mods/" : "/") + other;
+            memcpy(vm_base + buf, to.c_str(), to.size() + 1);
+            ctx->gpr[3] = r4;
+            bool first;
+            {
+                std::lock_guard<std::mutex> lk(g_said_mu);
+                first = g_said.insert(key + "|swap").second;
+            }
+            if (first) fprintf(stderr, "[swapsound] %s is not there: %s\n", key.c_str(), other.c_str());
             return;
         }
     }

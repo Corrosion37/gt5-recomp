@@ -33,6 +33,7 @@ extern "C" int gt5_autopilot_state(void);                            // gt5_auto
 extern "C" int gt5_telemetry_race_found(void);
 extern "C" void gt5_telemetry_refresh_soon(void);
 extern "C" int gt5_race_hands(void);                                 // ... : 1 the player has the car, 0 not, -1 not known
+extern "C" void gt5_menu_notice(int id, const char* en, const char* zh, unsigned ms);   // runtime/settings/gt5_menu.h
 extern "C" int gt5_race_look(Gt5CarState* out, uint32_t times[2]);   // gt5_telemetry.cpp
 
 namespace {
@@ -83,6 +84,15 @@ std::string stamp()
     char b[40];
     snprintf(b, sizeof b, "%04d-%02d-%02dT%02d:%02d:%02dZ", g.tm_year + 1900, g.tm_mon + 1, g.tm_mday, g.tm_hour, g.tm_min, g.tm_sec);
     return b;
+}
+
+// What the rival says, or how the run stands (career\<kind>\say.txt): a card of its own (\1 before it, \2 after the race: ui_build_notices).
+void say(const career::Mark& m, const char* when, unsigned ms)
+{
+    const std::string t = career::say(slurp((std::string("career/") + career::name_of(m.kind) + "/say.txt").c_str(), 1 << 16), m.step, when);
+    if (t.empty()) return;
+    const std::string card = (when[0] == 's' ? "\1" : "\2") + t;
+    gt5_menu_notice(3 /* GT5_NOTICE_SPOKEN: "Highlights saved" comes at the same time */, card.c_str(), card.c_str(), ms);
 }
 
 }  // namespace
@@ -157,5 +167,6 @@ extern "C" void gt5_career_poll(void)
     snprintf(b + n, sizeof b - n, "\r\n");
     if (said == career::Drive::ENDED)
         fprintf(stderr, "[career] %s, race %d: finished %d of %d%s\n", career::name_of(m.kind), m.step, drive.pos, st.cars, drive.ai ? " (the autopilot drove)" : "");
-    std::thread([line = std::string(b)] { write_line(line); }).detach();
+    const char* when = said == career::Drive::BEGAN ? "start" : drive.pos == 1 && !drive.ai ? "won" : "lost";
+    std::thread([line = std::string(b), m, when] { write_line(line); say(m, when, when[0] == 's' ? 6000 : 8000); }).detach();
 }

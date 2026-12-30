@@ -144,6 +144,7 @@ int main(int argc, char**)
         CHECK(r.count(S_LAP) + r.count(S_BEST) == 4);
         CHECK(r.count(S_POSITION, 3) == 1);
         CHECK(r.count(S_GAP_AHEAD) >= 3 && r.count(S_GAP_BEHIND) >= 1);
+        CHECK(r.count(S_GAP_AHEAD, 2) >= 1 && r.count(S_GAP_AHEAD, 1) == 0 && r.count(S_GAP_BEHIND, 1) >= 1);   // it gets away; it comes closer
         CHECK(r.count(S_FUEL) == 0 && r.count(S_BOX) == 0 && r.count(S_TYRES) == 0);
         printf("  gaps: %d looks, worst %.3f s off, more than a second off: %d\n", r.gaps, r.worst_gap, r.wrong_side);
         CHECK(r.gaps > 1000 && r.wrong_side == 0 && r.worst_gap < 0.15);
@@ -160,7 +161,8 @@ int main(int argc, char**)
         r.car = { {0, 200, 1.0f, {}, {}}, {0, 320, 1.02f, {}, {}}, {0, 60, 1.012f, {}, {}} };
         r.run();
         CHECK(r.count(S_FINAL) == 1 && r.count(S_END) == 1 && r.count(S_POSITION) == 1);
-        CHECK(r.heard.size() == 3);
+        CHECK(r.count(S_TOGO, 2) == 1);
+        CHECK(r.heard.size() == 4);
     }
     {   // twelve laps on a tank that holds four and a bit: warned, filled up on lap 5, warned, filled ... tyres wear
         Race r;

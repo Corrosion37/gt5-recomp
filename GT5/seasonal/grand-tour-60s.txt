@@ -1,0 +1,20 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: grand-tour-60s
+title: Grand Tour of the Sixties
+rules: max_power 165, year_to 1972, tyres comfort_hard
+field: count 12, skill 100, grid back
+cars: _110s_68 _117_coupe_68 bellett_1600_gtr_69 celica_1600gt_70 cosmo_sport_68 elan_s1_62 europa_special_71 fairlady_2000_68 galant_gto_mr_70 giulia_sprint_gta_65 giulia_sprint_s_63 kpgc10_skyline_gtr_70 spider_duetto_66
+prize-car: _2000_gt_67
+choice: everything
+
+race: rome
+laps: 4
+prize: 58,000 31,900 23,200
+
+race: madrid
+laps: 3
+prize: 66,000 36,300 26,400
+
+race: montecarlo
+laps: 4
+prize: 90,000 49,500 36,000

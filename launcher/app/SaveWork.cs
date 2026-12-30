@@ -38,10 +38,13 @@ namespace Gt5Launcher
             }, null);
         }
 
+        // GT5_LAUNCHER_REAL=1: the pictures (--screenshot) with this install's own answers, for what only reads.
+        static readonly bool Real = Environment.GetEnvironmentVariable("GT5_LAUNCHER_REAL") == "1";
+
         // Asks one of them something. The answer always comes, later.
         public void Ask(string script, IList<string> args, Action<Answer> done)
         {
-            if (A.Look) { Answer c = Canned(script, args); A.Later(delegate { done(c); }); return; }
+            if (A.Look && !(Real && args.Count > 0 && Array.IndexOf(new[] { "list", "courses", "profiles", "show", "garage", "cars", "colours", "drivers", "licences", "progress", "used-cars", "places", "read", "results", "drift" }, args[0]) >= 0)) { Answer c = Canned(script, args); A.Later(delegate { done(c); }); return; }
             string file = A.Script(script);
             if (!ModTools.Ready(P, file)) { A.Later(delegate { done(new Answer { Why = "tool", Text = script + " or Python isn't there" }); }); return; }
             bool ghosts = script == "ghosts.py" || script == "ghostrace.py";
@@ -50,7 +53,7 @@ namespace Gt5Launcher
             // "--": a name is in it, which may look like a switch ("-Testing-"). Before the command, the scripts take it nowhere else.
             else if (l.Remove("--")) l.InsertRange(1, new[] { "--json", "--" });
             else l.Add("--json");
-            ModTools.Run(null, P, l, delegate (int code, string o, string e)
+            Action<int, string, string> said = delegate (int code, string o, string e)
             {
                 var r = ModTools.Json(o); var a = new Answer { R = r ?? new Dictionary<string, object>() };
                 a.Ok = code == 0 && (ghosts || (r != null && (ModTools.True(r, "ok") || !r.ContainsKey("ok"))));
@@ -64,7 +67,8 @@ namespace Gt5Launcher
                     ProblemReport.Log(P, script + " " + (args.Count > 0 ? args[0] : "") + ": " + a.Why + ": " + a.Text);
                 }
                 done(a);
-            });
+            };
+            if (A.Look) { int code; string o, e; ModTools.Exec(P, l, out code, out o, out e); A.Later(delegate { said(code, o, e); }); } else ModTools.Run(null, P, l, said);
         }
 
         // The same for something that writes: not while the game runs or something else is at work; what went wrong is one line. no: it wasn't done.

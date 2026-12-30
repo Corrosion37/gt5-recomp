@@ -63,8 +63,9 @@ const Gt5HudPieceInfo k_pieces[] = {
     { "messages", "Wrong-way sign", GT5_HUDP_GAME, "WongWay", { nullptr, nullptr }, 0.5f, 0.5f, 0, 0, 0, 0 },
     { "radar", "Radar", GT5_HUDP_PORT, nullptr, { nullptr, nullptr }, 0.5f, 0.5f, 0, 0, 0, 0 },
     { "inputs", "Pedals and steering", GT5_HUDP_PORT, nullptr, { nullptr, nullptr }, 1.0f, 1.0f, 0, 0, 0, 0 },
-    { "delta", "Lap time difference", GT5_HUDP_PORT, nullptr, { nullptr, nullptr }, 0.5f, 0.0f, 0, 0, 0, 0 },
-    { "sectors", "Sector times", GT5_HUDP_PORT, nullptr, { nullptr, nullptr }, 0.0f, 0.0f, 0, 0, 0, 0 },
+    { "lapdiff", "Lap time difference", GT5_HUDP_PORT, nullptr, { nullptr, nullptr }, 0.5f, 0.0f, 0, 0, 0, 0 },
+    { "drift", "Drift score", GT5_HUDP_PORT, nullptr, { nullptr, nullptr }, 0.5f, 0.0f, 0, 0, 0, 0 },
+    { "splits", "Sector times", GT5_HUDP_PORT, nullptr, { nullptr, nullptr }, 0.0f, 0.0f, 0, 0, 0, 0 },
     { "fuelinfo", "Fuel per lap", GT5_HUDP_PORT, nullptr, { nullptr, nullptr }, 0.0f, 0.0f, 0, 0, 0, 0 },
 };
 const int kN = (int)(sizeof k_pieces / sizeof k_pieces[0]);
@@ -80,7 +81,7 @@ const Builtin k_builtin[] = {
       "dials = 555, 5, 80, 100\nspeed = 645, 0, 100, 100\n" },
     { "photo", "Photo",
       "position = hide\ntimes = hide\nlaptime = hide\nmap = hide\ndials = hide\nrow = hide\n"
-      "radar = hide\ninputs = hide\ndelta = hide\nsectors = hide\nfuelinfo = hide\nmessages = hide\n" },
+      "radar = hide\ninputs = hide\nlapdiff = hide\ndrift = hide\nsplits = hide\nfuelinfo = hide\nmessages = hide\n" },
     { "widecentre", "Wide centre",
       "position = 160, 0, 100, 100\ntimes = -160, 0, 100, 100\nmap = 160, 0, 100, 100\ndials = 0, 0, 90, 100\n"
       "tyres = 160, 0, 100, 100\nfuel = 160, 0, 100, 100\npedals = 160, 0, 100, 100\nspeed = 160, 0, 100, 100\n"
@@ -89,6 +90,11 @@ const Builtin k_builtin[] = {
 const int kBuiltin = (int)(sizeof k_builtin / sizeof k_builtin[0]);
 
 const Gt5HudEdit kPlain = { 0, 0, 100, 100, 0 };
+
+// Two of the port's pieces lay on the game's own and stand elsewhere since; a layout made before names them the old way and stays
+// what it was: moved from the old place.
+struct Renamed { const char *was, *key; int dy; };
+const Renamed k_renamed[] = { { "delta", "lapdiff", -54 }, { "sectors", "splits", -617 } };
 
 std::mutex s_mx;
 Gt5HudEdit s_theme[kN], s_own[kN], s_now[kN];
@@ -416,6 +422,8 @@ extern "C" int gt5_hudlay_parse(const char* text, Gt5HudEdit* edits, unsigned ch
         while (!key.empty() && isspace((unsigned char)key.back())) key.pop_back();
         while (!key.empty() && isspace((unsigned char)key[0])) key.erase(0, 1);
         for (char& c : key) c = (char)tolower((unsigned char)c);
+        int from_dy = 0;
+        for (const Renamed& r : k_renamed) if (key == r.was) { key = r.key; from_dy = r.dy; }
         const int i = gt5_hudlay_find(key.c_str());
         if (i < 0 || i >= n) continue;
         Gt5HudEdit e = kPlain;
@@ -435,7 +443,7 @@ extern "C" int gt5_hudlay_parse(const char* text, Gt5HudEdit* edits, unsigned ch
             if (k < 4) nums[k++] = (int)x;
             v = after;
         }
-        e.dx = nums[0]; e.dy = nums[1]; e.size = nums[2]; e.opacity = nums[3];
+        e.dx = nums[0]; e.dy = nums[1] + (nums[0] || nums[1] ? from_dy : 0); e.size = nums[2]; e.opacity = nums[3];
         fix(&e);
         edits[i] = e;
         if (!set[i]) named++;

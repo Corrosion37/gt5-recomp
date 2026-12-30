@@ -5,8 +5,8 @@
   "channels": {
     "stable": { "version": "", "tag": "", "since": "" },
     "weekly": { "version": "", "tag": "", "since": "" },
-    "test": { "version": "v1.5.0", "tag": "v1.5.0", "since": "2026-12-29" }
+    "test": { "version": "v1.6.0", "tag": "v1.6.0", "since": "2026-12-30" }
   },
   "pulled": [],
-  "big": ["v1.0.0", "v1.1.0", "v1.2.0", "v1.4.0", "v1.5.0"]
+  "big": ["v1.0.0", "v1.1.0", "v1.2.0", "v1.4.0", "v1.5.0", "v1.6.0"]
 }

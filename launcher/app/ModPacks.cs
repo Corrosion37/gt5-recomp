@@ -52,7 +52,7 @@ namespace Gt5Launcher
                 ThreadPool.QueueUserWorkItem(delegate { var e = Pack.Of(gt5, only); ui.Post(delegate { if (S.Get("GT5_TEXPACK_ONLY") == only) { est = e; tell(); } }, null); });
             };
             var line = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 22, 0, 0) };
-            bool there = false; foreach (var k in A.Mods.Packs()) if (k.Key.StartsWith("HD pack x")) there = true;
+            bool there = false; foreach (var k in A.Mods.Packs()) if (k.Key.StartsWith("HD pack x")) { there = true; if (k.Value && k.Key.EndsWith("4")) { size.Chosen = 1; scale = 4; } }
             if (there) { remove = new Btn(T.Get("b.remove"), Look2.Text, delegate { s.CloseAll(); A.Mods.TexPack("m.hd", null, "remove", "--hd"); }) { Height = 38, Margin = new Thickness(0, 0, 10, 0) }; line.Children.Add(remove); }
             make = new Btn(T.Get("b.make"), Look2.Main, delegate
             {
@@ -65,7 +65,7 @@ namespace Gt5Launcher
             count();
             l = s.Sheet2(T.Get("mk.hd"), new Scroll(d), 760, -520, delegate { open = false; });
         }
-        static string Size(double b)
+        public static string Size(double b)
         {
             if (b >= 1024.0 * 1024 * 1024) return (b / (1024.0 * 1024 * 1024)).ToString("0.0", CultureInfo.CurrentCulture) + " " + T.Get("unit.gb");
             return Math.Max(1, Math.Round(b / (1024.0 * 1024))).ToString("0", CultureInfo.CurrentCulture) + " " + T.Get("unit.mb");
@@ -84,9 +84,11 @@ namespace Gt5Launcher
         // PNG about two, a third more for the smaller levels; at most 4096 points wide).
         public class Pack
         {
-            public int Count; public double Disk2, Disk4;
+            public int Count, New; public double Disk2, Disk4;
             static readonly Regex Name = new Regex(@"^([0-9A-Fa-f]{16})_(\d+)x(\d+)_([A-Za-z0-9]+)(_rect)?\.(dds|png)$", RegexOptions.IgnoreCase);
-            public static Pack Of(string gt5, string only)
+            public static Pack Of(string gt5, string only) { return Of(gt5, only, DateTime.MaxValue); }
+            // New: how many of them were saved after that time.
+            public static Pack Of(string gt5, string only, DateTime since)
             {
                 var r = new Pack(); string dump = Path.Combine(gt5, "textures", "dump");
                 try
@@ -94,16 +96,16 @@ namespace Gt5Launcher
                     if (!Directory.Exists(dump)) return r;
                     var car = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); var prem = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
                     if (only == "cars" || only == "standard") Owners(gt5, Path.Combine(dump, "owners.txt"), car, prem);
-                    foreach (var f in Directory.EnumerateFiles(dump))
+                    foreach (var f in new DirectoryInfo(dump).EnumerateFiles())
                     {
-                        var m = Name.Match(Path.GetFileName(f));
+                        var m = Name.Match(f.Name);
                         if (!m.Success || m.Groups[5].Success) continue;
                         int w = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture), h = int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture);
                         if (w < 16 && h < 16) continue;
                         bool dds = m.Groups[6].Value.Equals("dds", StringComparison.OrdinalIgnoreCase); string hash = m.Groups[1].Value, id;
                         if (only == "world" && !dds || only == "cars" && !(dds && car.ContainsKey(hash)) || only == "standard" && !(dds && car.TryGetValue(hash, out id) && !prem.ContainsKey(id))) continue;
                         double point = !dds ? 2 : m.Groups[4].Value.Equals("dxt1", StringComparison.OrdinalIgnoreCase) ? 0.5 * 4 / 3 : 4.0 / 3;
-                        r.Count++; r.Disk2 += point * Points(w, h, 2); r.Disk4 += point * Points(w, h, 4);
+                        r.Count++; if (f.LastWriteTimeUtc > since) r.New++; r.Disk2 += point * Points(w, h, 2); r.Disk4 += point * Points(w, h, 4);
                     }
                 }
                 catch { }
@@ -197,75 +199,6 @@ namespace Gt5Launcher
             catch (Exception e) { error = e.Message; return null; }
         }
     }
-    static class OwnPictures
-    {
-        static string Dir(Hub A) { return Path.Combine(A.P.Gt5, "textures", "replace", TexturePicture.Pack); }
-        public static void Open(Shell s)
-        {
-            var A = s.A; var p = new RowList(); Action read = null;
-            read = delegate
-            {
-                p.Children.Clear(); var files = new List<string>();
-                try { if (Directory.Exists(Dir(A))) files.AddRange(Directory.GetFiles(Dir(A), "*_mine.png")); } catch { }
-                files.Sort(delegate (string a, string b) { return File.GetLastWriteTime(b).CompareTo(File.GetLastWriteTime(a)); });
-                foreach (string x in files)
-                {
-                    string f = x;
-                    p.Add(Path.GetFileName(f).Replace("_mine.png", ""), null, new WithMenu(new Buttons(new Btn(T.Get("b.open"), Look2.Plain, delegate { Hub.Open(f); })), delegate
-                    {
-                        return new[] {
-                            new Entry(T.Get("op.flip"), delegate { if (!A.Look || A.Writes) try { TexturePicture.Flip(f); A.Say(T.Get("op.flipped")); } catch { A.Say(T.Get("op.not")); } }),
-                            new Entry(T.Get("b.remove"), delegate { if (!A.Look || A.Writes) try { File.Delete(f); } catch { } A.Mods.Touch(); read(); }) };
-                    }));
-                }
-                s.Settle();
-            };
-            var top = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 12, 14) };
-            top.Children.Add(new Btn(T.Get("b.new"), Look2.Plain, delegate
-            {
-                string dump = Path.Combine(A.P.Gt5, "textures", "dump"), hash; int w, h; bool rect;
-                string tex = Files2.One(T.Get("op.texture") + "|*.png;*.dds", Directory.Exists(dump) ? dump : A.P.Gt5); if (tex == null) return;
-                if (!TexturePicture.Parse(Path.GetFileName(tex), out hash, out w, out h, out rect)) { A.Say(T.Get("op.notsaved")); return; }
-                string pic = Files2.One(T.Get("op.picture") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff"); if (pic == null) return;
-                string err; if (TexturePicture.Make(tex, pic, Dir(A), out err) == null) { ProblemReport.Log(A.P, "own picture: " + err); A.Say(T.Get("op.not")); return; }
-                A.Mods.Touch(); read();
-            }));
-            read();
-            var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); d.Children.Add(new Scroll(p));
-            s.Sheet2(T.Get("mk.pictures"), d, 760, 500, null);
-        }
-    }
-
-    // Liveries: a new one is made in the editor (LiveryEditor.cs), or takes the textures of the cars seen in the last quarter of an hour as
-    // pictures any paint program changes; then it is made.
-    static class Liveries
-    {
-        public static void Open(Shell s)
-        {
-            var A = s.A; var p = new RowList();
-            foreach (string x in A.Mods.Liveries())
-            {
-                string name = x, dir = Path.Combine(A.P.Gt5, "liveries", x);
-                p.Add(name, null, new WithMenu(new Buttons(new Btn(T.Get("b.edit"), Look2.Plain, delegate { s.CloseAll(); new LiverySheets(s, dir).Open(); }), new Btn(T.Get("b.use"), Look2.Plain, delegate { s.CloseAll(); A.Mods.TexPack("m.livery", null, "livery-make"); })), delegate
-                {
-                    return new[] {
-                        new Entry(T.Get("b.folder"), delegate { A.OpenFolder(dir); }),
-                        new Entry(T.Get("b.share"), delegate { string z = Files2.Save("Zip|*.zip", name + ".zip"); if (z == null) return; s.CloseAll(); A.Mods.TexPack("m.livery", delegate (bool ok) { if (ok) Files2.Show(z); }, "livery-zip", "--name", name, "--out", z); }),
-                        new Entry(T.Get("b.remove"), delegate { s.Ask(string.Format(T.Get("sure.remove"), name), null, T.Get("b.remove"), T.Get("b.cancel"), delegate { if (!A.Look) try { Directory.Delete(dir, true); } catch (Exception e) { A.Say(e.Message); return; } s.CloseAll(); Open(s); }, null); }) };
-                }));
-            }
-            var top = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 12, 14) };
-            top.Children.Add(new Btn(T.Get("le.program"), Look2.Text, delegate
-            {
-                string name = "Livery " + DateTime.Now.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture); s.CloseAll();
-                A.Mods.TexPack("m.livery", delegate (bool ok) { if (ok) A.OpenFolder(Path.Combine(A.P.Gt5, "liveries", name)); }, "livery-new", "--name", name, "--minutes", "15");
-            }) { Margin = new Thickness(0, 0, 8, 0) });
-            top.Children.Add(new Btn(T.Get("b.new"), Look2.Plain, delegate { s.CloseAll(); new LiverySheets(s, null).Open(); }));
-            var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); d.Children.Add(new Scroll(p));
-            s.Sheet2(T.Get("mk.liveries"), d, 760, 500, null);
-        }
-    }
-
     // Which mods are on, kept under a name.
     static class ModSets
     {
@@ -287,8 +220,9 @@ namespace Gt5Launcher
             Action<Dictionary<string, object>> show = delegate (Dictionary<string, object> r)
             {
                 if (!open) return;
-                p.Children.Clear();
-                foreach (var x in ModTools.Rows(r, "profiles"))
+                p.Children.Clear(); var sets = ModTools.Rows(r, "profiles");
+                if (sets.Count == 0) p.Children.Add(new Nothing(T.Get("ms.none"), null) { Margin = new Thickness(0, 110, 0, 0) });
+                foreach (var x in sets)
                 {
                     string name = ModTools.Str(x, "name"); var mods = new List<string>();
                     foreach (string f in Js.Strings(x, "on")) { var m = A.Mods.List().Find(delegate (ModInfo i) { return i.Folder.Equals(f, StringComparison.OrdinalIgnoreCase); }); mods.Add(m != null ? m.Name : f); }
@@ -302,7 +236,7 @@ namespace Gt5Launcher
             var save = new Btn(T.Get("b.save"), Look2.Plain, delegate { string n = f2.Box.Text.Trim(); if (n == "") { f2.Box.Focus(); return; } Ask(A, new[] { "save", n }, delegate { f2.Box.Text = ""; read(); }); }) { Height = 38, Margin = new Thickness(12, 0, 12, 0) };
             var top = new DockPanel { Margin = new Thickness(12, 0, 0, 14) }; DockPanel.SetDock(save, Dock.Right); top.Children.Add(save); top.Children.Add(f2);
             var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); d.Children.Add(new Scroll(p));
-            string test = Environment.GetEnvironmentVariable("GT5_LAUNCHER_SETS_FILE"); if (!string.IsNullOrEmpty(test)) show(ModTools.Json(File.ReadAllText(test)));
+            string test = Environment.GetEnvironmentVariable("GT5_LAUNCHER_SETS_FILE"); if (!string.IsNullOrEmpty(test)) show(ModTools.Json(File.ReadAllText(test))); else if (A.Look) show(new Dictionary<string, object>());
             s.Sheet2(T.Get("mk.sets"), d, 760, 500, delegate { open = false; });
             read();
         }

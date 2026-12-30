@@ -1,365 +1,192 @@
 # GT5 Course Maker: Español (es). key<TAB>text, \n is a new line.
 app.name	GT5 Course Maker
-app.untitled	Circuito sin título
+app.untitled	Circuito nuevo
 btn.ok	Aceptar
 btn.cancel	Cancelar
 btn.close	Cerrar
 btn.save	Guardar
-btn.dontsave	No guardar
-ask.save	¿Guardar primero los cambios en "{0}"?
-m.file	&Archivo
-m.edit	&Edición
-m.view	&Ver
-m.help	Ay&uda
-m.new	&Nuevo circuito
-m.open	&Abrir...
-m.recent	Abrir &reciente
-m.recent.none	(aún no hay circuitos)
-m.recent.clear	Borrar la lista
-m.save	&Guardar
-m.saveas	Guardar &como...
-m.opengame	Abrir &desde el juego...
-m.savegame	Guardar &en el juego...
-m.export	Ex&portar
-m.exportzip	Un circuito para compartir (ZIP)...
-m.exportpic	Imagen del mapa (PNG)...
-m.exportthumbs	Las imágenes del circuito para el juego (PNG)...
-m.exit	&Salir
-m.undo	&Deshacer
-m.redo	&Rehacer
-m.undo.what	&Deshacer {0}
-m.redo.what	&Rehacer {0}
-m.addsec	&Añadir una sección
-m.dupsec	D&uplicar la sección
-m.removesec	&Quitar la sección
-m.upsec	&Subir la sección
-m.downsec	&Bajar la sección
-m.seed	&Nueva semilla
-m.makeroad	Hacer &editable la carretera
-m.droproad	Volver a la &vista previa
-m.pull	Herramienta: Arras&trar
-m.smooth	Herramienta: Suav&izar
-key.del	Del
-m.zoomin	&Acercar
-m.zoomout	Ale&jar
-m.fit	Ver &todo el circuito
-m.grid	&Cuadrícula
-m.corners	&Números de curva
-m.seclabels	&Etiquetas de sección
-m.arrows	&Flechas de sentido
-m.checks	A&visos en el mapa
-m.profile	&Perfil de elevación
-m.helpitem	&Cómo funciona
-m.about	&Acerca de GT5 Course Maker
-tb.new	Nuevo
-tb.new.tip	Nuevo circuito (Ctrl+N)
-tb.open	Abrir
-tb.open.tip	Abrir un circuito (Ctrl+O)
-tb.save	Guardar
-tb.save.tip	Guardar (Ctrl+S)
-tb.undo	Deshacer
-tb.undo.tip	Deshacer (Ctrl+Z)
-tb.redo	Rehacer
-tb.redo.tip	Rehacer (Ctrl+Y)
-tb.add	Añadir
-tb.add.tip	Añadir una sección después de la seleccionada (Insert)
-tb.seed	Nueva semilla
-tb.seed.tip	Nueva semilla (Ctrl+R)
-tb.zoomin.tip	Acercar (Ctrl++)
-tb.zoomout.tip	Alejar (Ctrl+-)
-tb.fit	Ajustar
-tb.fit.tip	Circuito completo (Ctrl+0)
-tb.opengame	Abrir del juego
-tb.opengame.tip	Abrir un circuito del juego (Ctrl+Shift+O)
-tb.savegame	Guardar en juego
-tb.savegame.tip	Guardar en el juego (Ctrl+Shift+G)
-st.ready	Listo.
-st.new	Circuito nuevo.
-st.opened	Se abrió {0}.
-st.saved	Se guardó {0}.
-st.exported	Se guardó la imagen {0}.
-st.thumbs	Se guardaron las imágenes del circuito.
-st.openedgame	Se abrió {0} desde el juego.
-st.savedgame	Se guardó en el juego como {0}.
-st.undone	Deshecho: {0}.
-st.redone	Rehecho: {0}.
-st.zoom	{0} %
-st.cursor	x {0} m, y {1} m
-st.mode	Vista previa · {0} · {1}
-st.mode.road	Carretera · {0} · {1}
-st.maderoad	Carretera editable: arrástrala en el mapa o en el perfil de altura.
-st.droproad	De vuelta a la vista previa.
-st.reshaped	Carretera modificada.
-st.locked	La zona rayada de salida y boxes es fija.
-st.issue	Aviso {0} de {1}: {2}
-set.course	Circuito
-set.title	Título
-set.author	Autor
-set.scenery	Paisaje y recorrido
-set.theme	Paisaje
-set.layout	Recorrido
-set.theme.tip	Un circuito nuevo usa EIFEL CIRCUIT o TOSCANA TARMAC.
-set.theme.road	Alturas del circuito.
-set.circuit	Circuito
-set.p2p	Punto a punto
-set.p2p.exp	Punto a punto (experimental)
-set.p2p.note	Experimental.
-set.p2p.tip	El juego muestra vueltas en él.
-set.layout.tip	Circuito: un bucle. Punto a punto: de salida a meta.
-set.lentype	Rango de longitud
-set.lentype.item	Rango {0}
-set.lentype.tip	Uno de los cuatro rangos de longitud del juego
-set.length	Longitud
-set.length.tip	Posición en el rango, 0 a 100 %
-set.length.road	{0}
-set.length.preview	Unos {0} km
-set.generation	Generación
-set.seed	Semilla
-set.seed.tip	Misma semilla y ajustes, mismo circuito
-set.dice.tip	Nueva semilla (Ctrl+R)
-set.random	Semilla nueva cada vez
-set.random.tip	El circuito cambia en cada visita
-set.conditions	Condiciones
-set.weather	Clima
-set.time	Hora del día
-set.weather.tip	Habitual: Soleado
-set.width	Ancho de vía
-set.width.note	Se aplica a todas las secciones.
-set.mixed	mixto
-theme.eifel	Eifel
-theme.eifel.info	Bosque, con colinas
-theme.eifel_flat	Eifel Flat
-theme.eifel_flat.info	Bosque, llano
-theme.andalusia	Andalucía
-theme.andalusia.info	Seco, colinas suaves
+btn.delete	Borrar
+unit.km	km
+unit.m	m
+unit.kmh	km/h
+start.title	Course Maker
+way.draw	Dibújalo
+way.draw.sub	Una línea se vuelve carretera
+way.picture	Desde una imagen
+way.picture.sub	Un mapa, una foto, un boceto
+way.real	Circuito real
+way.real.sub	Circuitos conocidos para cambiar
+way.random	Al azar
+way.random.sub	Un circuito nuevo cada vez
+start.mine	Mis circuitos
+start.none	Aquí aparecen tus circuitos.
+start.open	Abrir un archivo
+start.game	En el juego
+bin.title	Borrar circuito
+bin.text	¿Borrar «{0}»? No se puede deshacer.
+dice.again	Otra vez
+dice.take	Usar este circuito
+dice.curvy	Curvas
+rc.credit	Datos del mapa © colaboradores de OpenStreetMap (Open Database License).
+rc.err.file	No se puede leer este archivo de circuito.
+pic.title	Elige una imagen de un circuito
+pic.looking	Buscando el circuito...
+pic.found	¿No es esa línea? Haz clic en la carretera.
+pic.none	No se encontró. Haz clic en la carretera.
+pic.notthere	Ahí no hay carretera. Haz clic justo encima.
+pic.over	Dibujar encima
+pic.other	Otra imagen
+pic.bad	No se puede leer esta imagen.
+ed.back	Todos los circuitos
+ed.name	Nombre del circuito
+ed.undo	Deshacer
+ed.redo	Rehacer
+ed.map	Mapa
+ed.both	Mapa y 3D
+ed.3d	3D
+ed.more	Más
+ed.save	Guardar en el juego
+ed.live	Ver en el juego
+ed.fit	Ver todo
+ed.ride	Dar una vuelta
+ed.pause	Pausa
+ed.stop	Parar
+ed.hour	Hora del día
+ed.corner1	{0} curva
+ed.corners	{0} curvas
+ed.up	{0} m de desnivel
+view.name	Vista 3D
+view.none	El 3D no funciona en este PC.
+map.name	Mapa
+map.empty	Dibuja tu circuito
+map.empty2	Mantén el botón del ratón y traza una línea.
+strip.name	Colinas
+tool.draw	Dibujar
+tool.shape	Forma
+tool.width	Ancho
+tool.hills	Colinas
+tool.pieces	Piezas
+tool.draw.tip	Dibuja una carretera o un tramo
+tool.shape.tip	Tira de la carretera y sus curvas
+tool.width.tip	Tira del borde de la carretera
+tool.hills.tip	Sube o baja la carretera
+tool.pieces.tip	Pon una pieza lista en la carretera
+card.loop	Cerrado
+card.oneway	De A a B
+card.corner	Curva {0}
+card.remove	Quitar curva
+card.bend	Curva suave
+card.tight	Cerrada
+card.wide	Abierta
+card.lean	Peralte
+card.length	Longitud
+card.turn	Dar la vuelta
+card.allwidth	Ancho
+card.allhills	Colinas
+card.flat	Llano
+card.steep	Empinado
+card.here	Conducir aquí
+piece.hairpin	Horquilla
+piece.chicane	Chicane
+piece.esses	Eses
+piece.banked	Con peralte
+piece.straight	Recta
+piece.crest	Cresta
+piece.dip	Hondonada
+pl.title	Lugar
+ed.laid	La pista ahora sigue el terreno.
+ed.moved	Ahora en {0}. {1} aún no se puede editar.
 theme.toscana	Toscana
-theme.toscana.info	Campo, pendientes suaves
-theme.death_valley	Death Valley
-theme.death_valley.info	Desierto, curvas largas
-sec.heading	Secciones
-sec.count	{0} de {1}
-sec.name	Sección {0}
-sec.corner1	{0} curva
-sec.c	S
-sec.s	C
-sec.w	A
-sec.b	P
-sec.add.tip	Añadir una sección después de esta (Insert)
-sec.dup.tip	Duplicar esta sección (Ctrl+D)
-sec.remove.tip	Quitar esta sección (Del)
-sec.up.tip	Subir (Alt+Up)
-sec.down.tip	Bajar (Alt+Down)
-sec.curvy	Sinuosidad
-sec.curvy.lo	recta
-sec.curvy.hi	sinuosa
-sec.curvy.tip	Cuántas curvas
-sec.sharp	Curvatura
-sec.sharp.lo	amplias
-sec.sharp.hi	cerradas
-sec.sharp.tip	Cuánto cierran las curvas
-sec.width	Ancho
-sec.width.lo	estrecha
-sec.width.hi	ancha
-sec.width.tip	Ancho de la carretera aquí
-sec.bank	Peralte
-sec.bank.lo	plano
-sec.bank.hi	pronunciado
-sec.bank.tip	Inclinación de las curvas
-sec.info	{0} de largo, desde {1}. {2} curvas, la más cerrada de {3}.
-cv.badge	PREVIA
-cv.badgetext.road	Arrastra la carretera. Editarla en el Course Maker del juego la rehace.
-cv.start	SALIDA
-cv.finish	META
-cv.startfinish	SALIDA / META
-cv.hover	Sección {0}  ·  {1}  ·  {2} m de altura
-cv.radius	radio {0} m
-cv.fast	rápida
-cv.medium	media
-cv.tight	cerrada
-pf.title	ELEVACIÓN
-pf.hover	{0}  ·  {1} m  ·  {2} %
-pf.summary	{0} m del punto más bajo al más alto, pendiente máxima {1} %
-st.length	Longitud
-st.corners	Curvas
-st.straight	Recta más larga
-st.height	Desnivel
-st.checks	Avisos
-st.ok	Todo bien
-st.warn1	por revisar
-st.note1	nota
-chk.cross	La carretera se cruza consigo misma aquí
-chk.touch	Dos partes de la carretera se tocan aquí
-chk.open	El recorrido no se cierra
-chk.tight	La curva {0} es muy cerrada ({1} m)
-chk.steep	Subida más empinada {0} %
-chk.ends	La salida y la meta están muy juntas
-undo.title	título
-undo.author	autor
-undo.theme	paisaje
-undo.layout	recorrido
-undo.length	longitud
-undo.seed	semilla
-undo.random	semilla nueva cada vez
-undo.weather	clima
-undo.time	hora del día
-undo.width	ancho de vía
-undo.curvy	sinuosidad
-undo.sharp	curvatura
-undo.secwidth	ancho de sección
-undo.bank	peralte
-undo.add	añadir sección
-undo.dup	duplicar sección
-undo.remove	quitar sección
-undo.move	mover sección
-undo.pull	arrastrar la carretera
-undo.smooth	suavizar la carretera
-undo.lift	subir o bajar la carretera
-undo.makeroad	hacer editable la carretera
-undo.droproad	volver a la vista previa
-ob.road	CARRETERA
-ob.pull	Arrastrar
-ob.smooth	Suavizar
-ob.tool.tip	Arrastrar: mueve la carretera. Suavizar: recórrela. (Ctrl+1, Ctrl+2)
-ob.reach	Radio
-ob.reach.tip	Hasta dónde llega un cambio
-ob.make	Hacer editable
-ob.make.tip	Ctrl+E
-ob.drop	Volver a la vista previa
-ob.drop.tip	Descarta la carretera
-ob.preview	Vista previa según ajustes y semilla.
-ask.drop.title	Volver a la vista previa
-ask.drop.game	¿Descartar la carretera guardada? Deshacer la recupera.
-ask.drop.edited	¿Descartar tu carretera editada? Deshacer la recupera.
-ask.drop.yes	Ver vista previa
-dlg.filter	Circuitos de GT5 Course Maker (*.gt5track)|*.gt5track|Todos los archivos (*.*)|*.*
-dlg.openfilter	Circuitos (*.gt5track, *.pwy, *.zip)|*.gt5track;*.pwy;*.zip|Circuitos de GT5 Course Maker (*.gt5track)|*.gt5track|Archivos de circuito del juego (*.pwy)|*.pwy|Circuitos compartidos (*.zip)|*.zip|Todos los archivos (*.*)|*.*
+theme.eifel	Eifel
+theme.aso	Monte Aso
+theme.alaska	Alaska
+theme.liege	Lieja
+theme.eifel_kart	Eifel, karts
+theme.tokyo_kart	Bahía de Tokio, karts
+wx.1	Soleado
+wx.2	Mojado
+wx.3	Nieve
+say.small	Dibuja una línea más larga.
+say.noroom	Aquí no hay sitio para eso.
+say.few	Un circuito necesita tres curvas.
+say.newroad	Carretera nueva.
+live.stop	Dejar de verlo
+live.sending	Enviando el circuito
+live.starting	El juego está arrancando
+live.waiting	Esperando al juego
+live.building	El juego lo está construyendo
+live.there	En el juego
+live.scenery	Corre en una de tus pistas en {0}
+live.first	Guárdala en el juego y corre en ella
+live.replay	Esperando a que acabe la repetición
+live.paused	Esperando a que siga la carrera
+live.online	No mientras juegas en línea
+live.split	No en pantalla dividida
+live.release	Solo con el juego 1.00 (Europa, Asia)
+live.failed	El juego no pudo construirla
+live.ended	El juego está cerrado.
+live.nogame	Juego no encontrado.
+live.nostart	El juego no arrancó.
+mo.new	Circuito nuevo
+mo.open	Abrir un archivo
+mo.saveas	Guardar como archivo
+mo.share	Compartir como ZIP
+mo.picture	Guardar una imagen
+mo.author	Tu nombre
+mo.keys	Teclas
+dlg.open	Abrir un circuito
+dlg.filter	Circuitos de Course Maker (*.gt5track)|*.gt5track
+dlg.openfilter	Circuitos e imágenes|*.gt5track;*.pwy;*.zip;*.png;*.jpg;*.jpeg;*.bmp
+dlg.pictures	Imágenes|*.png;*.jpg;*.jpeg;*.bmp;*.gif
 dlg.zip	Circuito compartido (*.zip)|*.zip
 dlg.png	Imagen PNG (*.png)|*.png
-dlg.open	Abrir un circuito
-dlg.save	Guardar el circuito
-dlg.thumbs	Carpeta para las dos imágenes (L y M):
-err.missing	{0} ya no está.
+st.saved	Se guardó {0}.
+st.kept	Guardado. Cada cambio se conserva.
 err.open	No se pudo abrir {0}.\n\n{1}
 err.save	No se pudo guardar {0}.\n\n{1}
-err.opengame	No se pudo abrir {0}.\n\n{1}
-err.savegame	No se pudo guardar {0} en el juego.\n\n{1}
-err.notproject	No es un circuito de GT5 Course Maker, o está dañado.
-err.denied	Windows no lo permitió: archivo de solo lectura o carpeta protegida.
+err.general	No funcionó:\n\n{0}\n\nTu circuito sigue abierto.
+err.notproject	No es un circuito, o está dañado.
+err.denied	Windows lo impidió. La carpeta está protegida.
 err.notpwy	No es un archivo de circuito de GT5, o está dañado.
-err.pwykey	Versión del juego desconocida. Pon su EBOOT.elf descifrado en GT5\\input.
-err.notzip	No es un circuito compartido: no contiene ningún course.pwy.
-err.helper	La lista de circuitos del juego no pudo aceptar el circuito:\n\n{0}
-err.helperslow	Tardó demasiado y se detuvo. No cambió nada más.
-err.savebusy	Otra ventana está cambiando esta partida. Inténtalo cuando acabe.
-app.already	GT5 Course Maker ya está abierto. Usa allí Archivo > Abrir.
-err.general	No funcionó:\n\n{0}\n\nEl circuito sigue abierto. Guárdalo con otro nombre.
+err.pwykey	Versión del juego desconocida.
+err.notzip	No hay ningún circuito en este ZIP.
+err.helperslow	Tardó demasiado y se detuvo.
+err.savebusy	Otra ventana está cambiando estos datos. Inténtalo de nuevo.
+err.rules	El juego no puede construir esta carretera: {0}
+rule.rows	muy pocas filas
+rule.line	la fila {0} no es recta
+rule.square	la fila {0} está torcida
+rule.loop	el circuito no está cerrado
+rule.segments	las partes no cubren todas las filas
+rule.length	indica {0} m, mide {1} m
+rule.start	salida o meta fuera de la carretera
+rule.zones	zonas desordenadas
+rule.bounds	secciones desordenadas
+rule.p2p	salida o meta demasiado cerca del extremo
 region.eu	Europa
 region.us	Norteamérica
 region.asia	Asia
 region.jp	Japón
 region.other	Juego
-og.title	Abrir desde el juego
-og.heading	Circuitos guardados en el juego
-og.open	Abrir
-og.nopic	sin imagen
-og.empty	Aún no hay circuitos en el juego.
 og.nogame	Juego no encontrado.
-og.nogame.long	Juego no encontrado. Abre GT5 Course Maker desde el lanzador.
-og.nosave	El juego aún no tiene datos guardados.
 og.nosave.long	Aún no hay datos guardados. Juega una vez primero.
 sg.title	Guardar en el juego
-sg.heading	Guardar en el juego
-sg.save	Guardar
-sg.summary	{0}, {1}.\n{2}
-sg.what.preview	Carretera: de la vista previa.
-sg.what.made	Carretera: de la vista previa.
-sg.what.edited	Carretera: editada aquí.
-sg.what.game	Carretera: sin cambios.
-sg.what.circuit	Carretera: circuito real (© colaboradores de OpenStreetMap).
-m.circuit	Nuevo desde un circuito &real...
-rc.title	Nuevo desde un circuito real
-rc.heading	Circuitos reales
-rc.intro	Se crea sobre uno de tus circuitos: de él vienen el entorno, la salida y los boxes.
-rc.base	Construir sobre
-rc.base.none	Aún no tienes un circuito. Crea uno en el Course Maker del juego.
-rc.base.note	Tu circuito no cambia.
-rc.build	Construir
-rc.none	No se encontraron circuitos.
-rc.credit	Datos del mapa © colaboradores de OpenStreetMap (Open Database License).
-rc.info	{0}\n{1}\n{2}, {3} curvas, recta más larga {5} m\nDesnivel {4} m, ancho de la carretera {7}\nEn {6}
-rc.data	Carretera de OpenStreetMap, alturas de {0}.
-rc.data.flat	Carretera de OpenStreetMap, plana (sin datos de altura).
-rc.done	{0} creado sobre {1}.
-rc.err	No se pudo construir {0}: {1}
-rc.err.file	No se puede leer este archivo de circuito.
-rc.err.base	No se puede leer la carretera de esa pista.
-rc.err.p2p	Elige un circuito (un trazado cerrado) para construir sobre él.
-rc.start	Salida en la recta más larga, a {0} m de la real.
-rc.err.start	Elige un circuito creado en el Course Maker del juego.
-rc.err.fit	ninguna recta es lo bastante larga para la salida y los boxes.
-sg.game	Juego
-sg.as	Guardar como
-sg.new	Un circuito nuevo
-sg.replace	Reemplazar un circuito
-sg.nothing	No hay circuitos que reemplazar.
-sg.full	La lista de circuitos del juego está llena.
-sg.target.new	No se reemplaza nada del juego.
-sg.target.replace	Reemplaza {0}. Queda una copia en coursemaker_backups.
-sg.ask	¿Reemplazar "{0}" ({1})? Queda una copia en GT5\\coursemaker_backups.
-sg.replace.yes	Reemplazar
-sg.keepnote	Editarla en el Course Maker del juego borra esta forma.
-sg.nohelper	Para un circuito nuevo falta GT5\\scripts\\course_tracks.py: actualiza o reemplaza uno.
-sg.nohelper.short	Para un circuito nuevo, actualiza antes. O reemplaza uno.
+sg.where	Dónde
+sg.new	Circuito nuevo
+sg.saving	Guardando...
 sg.running	Cierra antes el juego.
-sg.done	"{0}" está en el juego como {1}.
-sg.listold	La lista del juego puede mostrar aún el título y los datos antiguos.
-sg.notlisted	No está en la lista del juego y puede no verse. Guárdalo como circuito nuevo.
-sg.backup	El circuito anterior está en GT5\\coursemaker_backups.
-about.title	Acerca de GT5 Course Maker
-about.version	Versión {0}
-about.text	Editor de circuitos para la recompilación de Gran Turismo 5 para PC.\n\nHecho por fans. Sin relación con Sony Interactive Entertainment ni Polyphony Digital.
-help.title	Cómo funciona
-help.heading	Crear un circuito
-help.text	1. Abre un circuito del juego o empieza con la vista previa.\n2. Arrastra la carretera en el mapa; las alturas, en el perfil.\n3. Guarda en el juego.\n\nEditar el circuito en el Course Maker del juego rehace la carretera según los ajustes.
-help.keys	Teclas
-help.keylist	Ctrl+N / O / S|Nuevo, abrir, guardar\nCtrl+Z / Ctrl+Y|Deshacer, rehacer\nCtrl+R|Semilla nueva\nCtrl+E|Hacer editable la carretera\nCtrl+1 / Ctrl+2|Herramienta: arrastrar, suavizar\nInsert / Ctrl+D / Del|Añadir, duplicar, quitar una sección\nAlt+Up / Alt+Down|Mover la sección\nPage Up / Page Down|Elegir la sección anterior o siguiente\nCtrl++ / Ctrl+- / Ctrl+0|Acercar, alejar, ver todo el circuito\nFlechas (en el mapa)|Mover el mapa\nCtrl+Shift+O / G|Abrir desde el juego, guardar en el juego
-sec.cornerN	{0} curvas
-st.warnN	por revisar
-st.noteN	notas
-chk.tightN	{0} curvas son muy cerradas (hasta {1} m)
-set.theme.code	Escenario {0}
-set.locked	Fijo una vez creada la carretera.
-cv.pitnote	La zona rayada de salida y boxes es fija.
-cv.locked	Salida y boxes: fijos
-sg.mapnote	Se actualizan el mapa y los datos del juego.
-err.rules	La carretera aún no cumple las reglas del juego: {0}
-rule.rows	la carretera tiene muy pocas filas.
-rule.line	los puntos de la fila {0} no están en una línea a lo ancho de la carretera.
-rule.square	la fila {0} no está en ángulo recto con la carretera.
-rule.loop	el circuito no está cerrado (su última fila debe ser la primera).
-rule.segments	los tramos de la carretera no cubren todas las filas.
-rule.length	la longitud guardada ({0} m) no es la longitud de la carretera ({1} m).
-rule.start	la salida o la meta están fuera de la carretera.
-rule.zones	las zonas de la carretera no van del principio al final.
-rule.bounds	los límites de las secciones están desordenados o fuera de la carretera.
-rule.p2p	una carretera punto a punto necesita la salida al menos a {0} m del principio y la meta al menos {1} m antes del final.
-rule.locked	la zona de salida y boxes se ha movido. Deshaz los cambios ahí.
-help.mouse	Ratón
-help.mouselist	Rueda del ratón|Acercar o alejar donde está el puntero\nArrastrar el fondo|Mover el mapa\nDoble clic en el fondo|Ver todo el circuito\nArrastrar la carretera|Arrastrarla o suavizarla\nArrastrar el perfil de elevación|Subir o bajar la carretera\nClic derecho en una sección|Añadirla, duplicarla, quitarla o moverla\nSoltar un archivo en la ventana|Abrirlo
-start.title	Para empezar
-start.game	Abrir un circuito del juego
-start.circuit	Nuevo desde un circuito real
-start.circuit.sub	Sobre uno de tus circuitos
-start.preview	Empezar con esta vista previa
-start.recent	Recientes
-sec.list.tip	S sinuosidad, C curvatura, A ancho, P peralte. Arrastra para mover.
-st.checks.tip	Haz clic para ver cada aviso en el mapa
-sec.kept	fijado por la carretera
-pf.tip	Arrastra arriba o abajo para cambiar la altura
-set.lentype.first	Rango {0} (habitual)
-wx.0	Sin especificar
-wx.1	Soleado
-wx.2	Mojado
-wx.3	Nieve
-unit.km	km
-unit.m	m
+sg.done2	«{0}» está en el juego.
+sg.backup2	Se guarda una copia del circuito anterior.
+sg.nohelper	Actualiza GT5 antes, o reemplaza un circuito.
+sg.nohelper.short	Actualiza GT5 antes, o reemplaza un circuito.
+sg.notlisted	Guardado, pero no está en la lista del juego. Guárdalo como circuito nuevo.
+sg.oldname	Guardada. La lista del juego aún muestra el nombre anterior.
+sg.full	La lista del juego está llena. Sustituye una pista.
+sg.first	Primero inicia el juego una vez con esta partida.
+sg.failed	No se pudo guardar. No ha cambiado nada.
+sg.half	Solo se guardó la mitad. Guárdala otra vez.
+about.text	Hecho por aficionados. Sin relación con Sony Interactive Entertainment ni Polyphony Digital.
+keys.board	Teclado
+keys.pad	Mando
+pad.list	Stick izquierdo|Mover\nStick derecho|Mirar alrededor\nLT / RT|Más lejos, más cerca\nLB / RB|Atrás o adelante por la carretera\nCruceta|Cambiar ahí o elegir un botón\nA|Pulsar o poner la pieza\nB|Volver\nX|Deshacer\nStick derecho, clic|Rehacer\nY|Dar una vuelta\nVista|Mapa, ambos, 3D\nMenú|Ver en el juego
+keys.list	1 - 5|Herramientas\nR|Dar una vuelta\nCtrl+Z / Ctrl+Y|Deshacer, rehacer\nSupr|Quitar la curva\n, / .|Atrás o adelante por la carretera\nFlechas|Cambiar ahí o mover la vista\nIntro|Poner la pieza ahí\nRueda del ratón|Más cerca, más lejos\nBotón derecho|Mover el mapa o la cámara\nDoble clic en 3D|Ir ahí\nCtrl+0|Ver todo\nCtrl+G|Guardar en el juego\nCtrl+L|Ver en el juego\nCtrl+N / Ctrl+O|Nuevo, abrir\nCtrl+V|Una imagen copiada como circuito\nF11|Pantalla completa

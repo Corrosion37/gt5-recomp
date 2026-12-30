@@ -1,365 +1,192 @@
 # GT5 Course Maker: Português (Brasil) (pt-br). key<TAB>text, \n is a new line.
 app.name	GT5 Course Maker
-app.untitled	Pista sem título
+app.untitled	Nova pista
 btn.ok	OK
 btn.cancel	Cancelar
 btn.close	Fechar
 btn.save	Salvar
-btn.dontsave	Não salvar
-ask.save	Salvar primeiro as alterações em "{0}"?
-m.file	&Arquivo
-m.edit	&Editar
-m.view	E&xibir
-m.help	A&juda
-m.new	&Nova pista
-m.open	&Abrir...
-m.recent	Abrir &recente
-m.recent.none	(nenhuma pista ainda)
-m.recent.clear	Limpar a lista
-m.save	&Salvar
-m.saveas	Salvar &como...
-m.opengame	Abrir &do jogo...
-m.savegame	Salvar no &jogo...
-m.export	&Exportar
-m.exportzip	Uma pista para compartilhar (ZIP)...
-m.exportpic	Imagem do mapa (PNG)...
-m.exportthumbs	As imagens da pista para o jogo (PNG)...
-m.exit	Sa&ir
-m.undo	&Desfazer
-m.redo	&Refazer
-m.undo.what	&Desfazer {0}
-m.redo.what	&Refazer {0}
-m.addsec	&Adicionar uma seção
-m.dupsec	D&uplicar a seção
-m.removesec	Re&mover a seção
-m.upsec	&Subir a seção
-m.downsec	Des&cer a seção
-m.seed	&Nova semente
-m.makeroad	Tornar a estrada &editável
-m.droproad	Voltar à &prévia
-m.pull	Ferramenta: Pu&xar
-m.smooth	Ferramenta: Sua&vizar
-key.del	Del
-m.zoomin	&Aproximar
-m.zoomout	A&fastar
-m.fit	&Ver a pista inteira
-m.grid	&Grade
-m.corners	&Números das curvas
-m.seclabels	&Rótulos das seções
-m.arrows	&Setas de direção
-m.checks	Av&isos no mapa
-m.profile	&Perfil de elevação
-m.helpitem	&Como funciona
-m.about	&Sobre o GT5 Course Maker
-tb.new	Nova
-tb.new.tip	Nova pista (Ctrl+N)
-tb.open	Abrir
-tb.open.tip	Abrir uma pista (Ctrl+O)
-tb.save	Salvar
-tb.save.tip	Salvar (Ctrl+S)
-tb.undo	Desfazer
-tb.undo.tip	Desfazer (Ctrl+Z)
-tb.redo	Refazer
-tb.redo.tip	Refazer (Ctrl+Y)
-tb.add	Adicionar
-tb.add.tip	Adicionar uma seção depois da selecionada (Insert)
-tb.seed	Nova semente
-tb.seed.tip	Nova semente (Ctrl+R)
-tb.zoomin.tip	Aproximar (Ctrl++)
-tb.zoomout.tip	Afastar (Ctrl+-)
-tb.fit	Ajustar
-tb.fit.tip	Pista inteira (Ctrl+0)
-tb.opengame	Abrir do jogo
-tb.opengame.tip	Abrir uma pista do jogo (Ctrl+Shift+O)
-tb.savegame	Salvar no jogo
-tb.savegame.tip	Salvar no jogo (Ctrl+Shift+G)
-st.ready	Pronto.
-st.new	Nova pista.
-st.opened	Aberto: {0}.
-st.saved	Salvo: {0}.
-st.exported	Imagem salva: {0}.
-st.thumbs	As imagens da pista foram salvas.
-st.openedgame	Aberto do jogo: {0}.
-st.savedgame	Salvo no jogo como {0}.
-st.undone	Desfeito: {0}.
-st.redone	Refeito: {0}.
-st.zoom	{0} %
-st.cursor	x {0} m, y {1} m
-st.mode	Prévia · {0} · {1}
-st.mode.road	Estrada · {0} · {1}
-st.maderoad	Estrada editável: arraste no mapa ou no perfil de altura.
-st.droproad	De volta à prévia.
-st.reshaped	Estrada alterada.
-st.locked	A área hachurada de largada e boxes é fixa.
-st.issue	Aviso {0} de {1}: {2}
-set.course	Pista
-set.title	Título
-set.author	Autor
-set.scenery	Cenário e percurso
-set.theme	Cenário
-set.layout	Percurso
-set.theme.tip	Uma pista nova usa EIFEL CIRCUIT ou TOSCANA TARMAC.
-set.theme.road	Alturas da pista.
-set.circuit	Circuito
-set.p2p	Ponto a ponto
-set.p2p.exp	Ponto a ponto (experimental)
-set.p2p.note	Experimental.
-set.p2p.tip	O jogo mostra voltas nela.
-set.layout.tip	Circuito: um laço. Ponto a ponto: da largada à chegada.
-set.lentype	Faixa de comprimento
-set.lentype.item	Faixa {0}
-set.lentype.tip	Uma das quatro faixas de comprimento do jogo
-set.length	Comprimento
-set.length.tip	Posição na faixa, 0 a 100 %
-set.length.road	{0}
-set.length.preview	Cerca de {0} km
-set.generation	Geração
-set.seed	Semente
-set.seed.tip	Mesma semente e ajustes, mesma pista
-set.dice.tip	Nova semente (Ctrl+R)
-set.random	Nova semente a cada vez
-set.random.tip	A pista muda a cada visita
-set.conditions	Condições
-set.weather	Clima
-set.time	Hora do dia
-set.weather.tip	Padrão: Ensolarado
-set.width	Largura da via
-set.width.note	Vale para todas as seções.
-set.mixed	misto
-theme.eifel	Eifel
-theme.eifel.info	Floresta, com colinas
-theme.eifel_flat	Eifel Flat
-theme.eifel_flat.info	Floresta, plana
-theme.andalusia	Andaluzia
-theme.andalusia.info	Seco, colinas suaves
+btn.delete	Excluir
+unit.km	km
+unit.m	m
+unit.kmh	km/h
+start.title	Course Maker
+way.draw	Desenhar
+way.draw.sub	Um traço vira estrada
+way.picture	De uma imagem
+way.picture.sub	Um mapa, uma foto, um esboço
+way.real	Circuito real
+way.real.sub	Circuitos conhecidos para mudar
+way.random	Aleatória
+way.random.sub	Uma pista nova a cada vez
+start.mine	Minhas pistas
+start.none	Suas pistas aparecem aqui.
+start.open	Abrir um arquivo
+start.game	No jogo
+bin.title	Excluir pista
+bin.text	Excluir "{0}"? Não dá para desfazer.
+dice.again	De novo
+dice.take	Usar esta pista
+dice.curvy	Curvas
+rc.credit	Dados do mapa © colaboradores do OpenStreetMap (Open Database License).
+rc.err.file	Não é possível ler este arquivo de circuito.
+pic.title	Escolha a imagem de uma pista
+pic.looking	Procurando a pista...
+pic.found	Não é essa linha? Clique na estrada.
+pic.none	Nenhuma pista encontrada. Clique na estrada.
+pic.notthere	Não há estrada aí. Clique bem nela.
+pic.over	Desenhar por cima
+pic.other	Outra imagem
+pic.bad	Não é possível ler esta imagem.
+ed.back	Todas as pistas
+ed.name	Nome da pista
+ed.undo	Desfazer
+ed.redo	Refazer
+ed.map	Mapa
+ed.both	Mapa e 3D
+ed.3d	3D
+ed.more	Mais
+ed.save	Salvar no jogo
+ed.live	Mostrar no jogo
+ed.fit	Mostrar tudo
+ed.ride	Dar uma volta
+ed.pause	Pausar
+ed.stop	Parar
+ed.hour	Hora do dia
+ed.corner1	{0} curva
+ed.corners	{0} curvas
+ed.up	{0} m de desnível
+view.name	Vista 3D
+view.none	O 3D não funciona neste PC.
+map.name	Mapa
+map.empty	Desenhe sua pista
+map.empty2	Segure o botão do mouse e trace uma linha.
+strip.name	Morros
+tool.draw	Desenho
+tool.shape	Forma
+tool.width	Largura
+tool.hills	Morros
+tool.pieces	Peças
+tool.draw.tip	Desenhe uma estrada ou um trecho
+tool.shape.tip	Puxe a estrada e suas curvas
+tool.width.tip	Puxe a borda da estrada
+tool.hills.tip	Suba ou desça a estrada
+tool.pieces.tip	Ponha uma peça pronta na estrada
+card.loop	Circuito
+card.oneway	De A a B
+card.corner	Curva {0}
+card.remove	Tirar a curva
+card.bend	Curva leve
+card.tight	Fechada
+card.wide	Aberta
+card.lean	Inclinação
+card.length	Comprimento
+card.turn	Inverter
+card.allwidth	Largura
+card.allhills	Morros
+card.flat	Plano
+card.steep	Íngreme
+card.here	Dirigir aqui
+piece.hairpin	Grampo
+piece.chicane	Chicane
+piece.esses	Esses
+piece.banked	Inclinada
+piece.straight	Reta
+piece.crest	Lombada
+piece.dip	Baixada
+pl.title	Lugar
+ed.laid	A pista agora segue o terreno.
+ed.moved	Agora em {0}. {1} ainda não pode ser editado.
 theme.toscana	Toscana
-theme.toscana.info	Campo, encostas suaves
-theme.death_valley	Death Valley
-theme.death_valley.info	Deserto, curvas longas
-sec.heading	Seções
-sec.count	{0} de {1}
-sec.name	Seção {0}
-sec.corner1	{0} curva
-sec.c	S
-sec.s	C
-sec.w	L
-sec.b	I
-sec.add.tip	Adicionar uma seção depois desta (Insert)
-sec.dup.tip	Duplicar esta seção (Ctrl+D)
-sec.remove.tip	Remover esta seção (Del)
-sec.up.tip	Subir (Alt+Up)
-sec.down.tip	Descer (Alt+Down)
-sec.curvy	Sinuosidade
-sec.curvy.lo	reta
-sec.curvy.hi	sinuosa
-sec.curvy.tip	Quantas curvas
-sec.sharp	Curvatura
-sec.sharp.lo	abertas
-sec.sharp.hi	fechadas
-sec.sharp.tip	Quão fechadas são as curvas
-sec.width	Largura
-sec.width.lo	estreita
-sec.width.hi	larga
-sec.width.tip	Largura da estrada aqui
-sec.bank	Inclinação
-sec.bank.lo	plana
-sec.bank.hi	acentuada
-sec.bank.tip	Inclinação das curvas
-sec.info	{0} de extensão, a partir de {1}. {2} curvas, a mais fechada com {3}.
-cv.badge	PRÉVIA
-cv.badgetext.road	Arraste a estrada. Editá-la no Course Maker do jogo a refaz.
-cv.start	LARGADA
-cv.finish	CHEGADA
-cv.startfinish	LARGADA / CHEGADA
-cv.hover	Seção {0}  ·  {1}  ·  {2} m de altitude
-cv.radius	raio {0} m
-cv.fast	rápida
-cv.medium	média
-cv.tight	fechada
-pf.title	ELEVAÇÃO
-pf.hover	{0}  ·  {1} m  ·  {2} %
-pf.summary	{0} m do ponto mais baixo ao mais alto, inclinação máxima {1} %
-st.length	Comprimento
-st.corners	Curvas
-st.straight	Maior reta
-st.height	Desnível
-st.checks	Avisos
-st.ok	Tudo certo
-st.warn1	a revisar
-st.note1	nota
-chk.cross	A estrada cruza a si mesma aqui
-chk.touch	Duas partes da estrada se tocam aqui
-chk.open	O percurso não fecha
-chk.tight	A curva {0} é muito fechada ({1} m)
-chk.steep	Subida mais íngreme {0} %
-chk.ends	A largada e a chegada estão muito próximas
-undo.title	título
-undo.author	autor
-undo.theme	cenário
-undo.layout	percurso
-undo.length	comprimento
-undo.seed	semente
-undo.random	nova semente a cada vez
-undo.weather	clima
-undo.time	hora do dia
-undo.width	largura da via
-undo.curvy	sinuosidade
-undo.sharp	curvatura
-undo.secwidth	largura da seção
-undo.bank	inclinação
-undo.add	adicionar seção
-undo.dup	duplicar seção
-undo.remove	remover seção
-undo.move	mover seção
-undo.pull	puxar a estrada
-undo.smooth	suavizar a estrada
-undo.lift	subir ou descer a estrada
-undo.makeroad	tornar a estrada editável
-undo.droproad	voltar à prévia
-ob.road	ESTRADA
-ob.pull	Puxar
-ob.smooth	Suavizar
-ob.tool.tip	Puxar: arraste a estrada. Suavizar: passe sobre ela. (Ctrl+1, Ctrl+2)
-ob.reach	Raio
-ob.reach.tip	Até onde uma mudança alcança
-ob.make	Tornar editável
-ob.make.tip	Ctrl+E
-ob.drop	Voltar à prévia
-ob.drop.tip	Descarta a estrada
-ob.preview	Prévia dos ajustes e da semente.
-ask.drop.title	Voltar à prévia
-ask.drop.game	Descartar a estrada salva? Desfazer a recupera.
-ask.drop.edited	Descartar a estrada editada? Desfazer a recupera.
-ask.drop.yes	Mostrar prévia
-dlg.filter	Pistas do GT5 Course Maker (*.gt5track)|*.gt5track|Todos os arquivos (*.*)|*.*
-dlg.openfilter	Pistas (*.gt5track, *.pwy, *.zip)|*.gt5track;*.pwy;*.zip|Pistas do GT5 Course Maker (*.gt5track)|*.gt5track|Arquivos de pista do jogo (*.pwy)|*.pwy|Pistas compartilhadas (*.zip)|*.zip|Todos os arquivos (*.*)|*.*
+theme.eifel	Eifel
+theme.aso	Monte Aso
+theme.alaska	Alasca
+theme.liege	Liège
+theme.eifel_kart	Eifel, kart
+theme.tokyo_kart	Baía de Tóquio, kart
+wx.1	Ensolarado
+wx.2	Molhado
+wx.3	Neve
+say.small	Desenhe uma linha mais longa.
+say.noroom	Não há espaço para isso aqui.
+say.few	Uma pista precisa de três curvas.
+say.newroad	Estrada nova.
+live.stop	Parar de mostrar
+live.sending	Enviando a pista
+live.starting	O jogo está abrindo
+live.waiting	Esperando o jogo
+live.building	O jogo está construindo
+live.there	No jogo
+live.scenery	Corra em uma das suas pistas em {0}
+live.first	Salve no jogo e depois corra nela
+live.replay	Esperando o replay acabar
+live.paused	Esperando a corrida continuar
+live.online	Não durante uma partida online
+live.split	Não em tela dividida
+live.release	Só com o jogo 1.00 (Europa, Ásia)
+live.failed	O jogo não conseguiu construí-la
+live.ended	O jogo está fechado.
+live.nogame	Jogo não encontrado.
+live.nostart	O jogo não abriu.
+mo.new	Nova pista
+mo.open	Abrir um arquivo
+mo.saveas	Salvar como arquivo
+mo.share	Compartilhar como ZIP
+mo.picture	Salvar uma imagem
+mo.author	Seu nome
+mo.keys	Teclas
+dlg.open	Abrir uma pista
+dlg.filter	Pistas do Course Maker (*.gt5track)|*.gt5track
+dlg.openfilter	Pistas e imagens|*.gt5track;*.pwy;*.zip;*.png;*.jpg;*.jpeg;*.bmp
+dlg.pictures	Imagens|*.png;*.jpg;*.jpeg;*.bmp;*.gif
 dlg.zip	Pista compartilhada (*.zip)|*.zip
 dlg.png	Imagem PNG (*.png)|*.png
-dlg.open	Abrir uma pista
-dlg.save	Salvar a pista
-dlg.thumbs	Pasta para as duas imagens (L e M):
-err.missing	{0} não está mais lá.
+st.saved	Salvo: {0}.
+st.kept	Salvo. Cada mudança é guardada.
 err.open	Não foi possível abrir {0}.\n\n{1}
 err.save	Não foi possível salvar {0}.\n\n{1}
-err.opengame	Não foi possível abrir {0}.\n\n{1}
-err.savegame	Não foi possível salvar {0} no jogo.\n\n{1}
-err.notproject	Não é uma pista do GT5 Course Maker, ou está danificada.
-err.denied	O Windows não permitiu: arquivo somente leitura ou pasta protegida.
+err.general	Não funcionou:\n\n{0}\n\nSua pista continua aberta.
+err.notproject	Não é uma pista, ou está danificada.
+err.denied	O Windows bloqueou. A pasta é protegida.
 err.notpwy	Não é um arquivo de pista do GT5, ou está danificado.
-err.pwykey	Versão do jogo desconhecida. Coloque o EBOOT.elf descriptografado em GT5\\input.
-err.notzip	Não é uma pista compartilhada: não há nenhum course.pwy dentro.
-err.helper	A lista de pistas do jogo não aceitou a pista:\n\n{0}
-err.helperslow	Demorou demais e foi parado. Nada mais mudou.
-err.savebusy	Outra janela está mudando este save. Tente depois.
-app.already	O GT5 Course Maker já está aberto. Use Arquivo > Abrir nele.
-err.general	Não funcionou:\n\n{0}\n\nA pista continua aberta. Salve com outro nome.
+err.pwykey	Versão do jogo desconhecida.
+err.notzip	Não há pista neste ZIP.
+err.helperslow	Demorou demais e foi parado.
+err.savebusy	Outra janela está mudando estes dados. Tente de novo.
+err.rules	O jogo não consegue construir esta estrada: {0}
+rule.rows	poucas fileiras
+rule.line	a fileira {0} não é reta
+rule.square	a fileira {0} está torta
+rule.loop	o circuito não está fechado
+rule.segments	as partes não cobrem todas as fileiras
+rule.length	indica {0} m, tem {1} m
+rule.start	largada ou chegada fora da estrada
+rule.zones	zonas fora de ordem
+rule.bounds	seções fora de ordem
+rule.p2p	largada ou chegada perto demais da ponta
 region.eu	Europa
 region.us	América do Norte
 region.asia	Ásia
 region.jp	Japão
 region.other	Jogo
-og.title	Abrir do jogo
-og.heading	Pistas salvas no jogo
-og.open	Abrir
-og.nopic	sem imagem
-og.empty	Ainda não há pistas no jogo.
 og.nogame	Jogo não encontrado.
-og.nogame.long	Jogo não encontrado. Abra o GT5 Course Maker pelo launcher.
-og.nosave	O jogo ainda não tem dados salvos.
 og.nosave.long	Ainda não há dados salvos. Jogue uma vez primeiro.
 sg.title	Salvar no jogo
-sg.heading	Salvar no jogo
-sg.save	Salvar
-sg.summary	{0}, {1}.\n{2}
-sg.what.preview	Estrada: da prévia.
-sg.what.made	Estrada: da prévia.
-sg.what.edited	Estrada: editada aqui.
-sg.what.game	Estrada: sem mudanças.
-sg.what.circuit	Estrada: circuito real (© colaboradores do OpenStreetMap).
-m.circuit	Novo a partir de um circuito &real...
-rc.title	Novo a partir de um circuito real
-rc.heading	Circuitos reais
-rc.intro	Feito sobre uma pista sua: dela vêm o cenário, a largada e os boxes.
-rc.base	Construir sobre
-rc.base.none	Você ainda não tem um circuito. Crie um no Course Maker do jogo.
-rc.base.note	Sua pista não muda.
-rc.build	Construir
-rc.none	Nenhum circuito encontrado.
-rc.credit	Dados do mapa © colaboradores do OpenStreetMap (Open Database License).
-rc.info	{0}\n{1}\n{2}, {3} curvas, reta mais longa {5} m\nDesnível {4} m, largura da estrada {7}\nEm {6}
-rc.data	Estrada do OpenStreetMap, alturas de {0}.
-rc.data.flat	Estrada do OpenStreetMap, plana (sem dados de altura).
-rc.done	{0} feito sobre {1}.
-rc.err	Não foi possível construir {0}: {1}
-rc.err.file	Não é possível ler este arquivo de circuito.
-rc.err.base	Não é possível ler a estrada dessa pista.
-rc.err.p2p	Escolha um circuito (um traçado fechado) para construir em cima.
-rc.start	Largada na reta mais longa, a {0} m da real.
-rc.err.start	Escolha uma pista feita no Course Maker do jogo.
-rc.err.fit	nenhuma reta é longa o bastante para a largada e os boxes.
-sg.game	Jogo
-sg.as	Salvar como
-sg.new	Uma pista nova
-sg.replace	Substituir uma pista
-sg.nothing	Não há pistas para substituir.
-sg.full	A lista de pistas do jogo está cheia.
-sg.target.new	Nada no jogo é substituído.
-sg.target.replace	Substitui {0}. Uma cópia fica em coursemaker_backups.
-sg.ask	Substituir "{0}" ({1})? Uma cópia fica em GT5\\coursemaker_backups.
-sg.replace.yes	Substituir
-sg.keepnote	Editar no Course Maker do jogo apaga esta forma.
-sg.nohelper	Uma pista nova precisa de GT5\\scripts\\course_tracks.py: atualize ou substitua uma.
-sg.nohelper.short	Para uma pista nova, atualize antes. Ou substitua uma.
+sg.where	Onde
+sg.new	Nova pista
+sg.saving	Salvando...
 sg.running	Feche o jogo primeiro.
-sg.done	"{0}" está no jogo como {1}.
-sg.listold	A lista do jogo pode ainda mostrar o título e os números antigos.
-sg.notlisted	Não está na lista do jogo e pode não aparecer. Salve como pista nova.
-sg.backup	A pista antiga está em GT5\\coursemaker_backups.
-about.title	Sobre o GT5 Course Maker
-about.version	Versão {0}
-about.text	Editor de pistas para a recompilação de Gran Turismo 5 para PC.\n\nFeito por fãs. Sem ligação com a Sony Interactive Entertainment ou a Polyphony Digital.
-help.title	Como funciona
-help.heading	Criando uma pista
-help.text	1. Abra uma pista do jogo ou comece pela prévia.\n2. Arraste a estrada no mapa; as alturas, no perfil.\n3. Salve no jogo.\n\nEditar a pista no Course Maker do jogo refaz a estrada pelos ajustes.
-help.keys	Teclas
-help.keylist	Ctrl+N / O / S|Nova, abrir, salvar\nCtrl+Z / Ctrl+Y|Desfazer, refazer\nCtrl+R|Nova semente\nCtrl+E|Tornar a estrada editável\nCtrl+1 / Ctrl+2|Ferramenta: puxar, suavizar\nInsert / Ctrl+D / Del|Adicionar, duplicar, remover uma seção\nAlt+Up / Alt+Down|Mover a seção\nPage Up / Page Down|Escolher a seção anterior ou a seguinte\nCtrl++ / Ctrl+- / Ctrl+0|Aproximar, afastar, ver a pista inteira\nSetas (no mapa)|Mover o mapa\nCtrl+Shift+O / G|Abrir do jogo, salvar no jogo
-sec.cornerN	{0} curvas
-st.warnN	a revisar
-st.noteN	notas
-chk.tightN	{0} curvas são muito fechadas (até {1} m)
-set.theme.code	Cenário {0}
-set.locked	Fixo depois de criar a estrada.
-cv.pitnote	A área hachurada de largada e boxes é fixa.
-cv.locked	Largada e boxes: fixos
-sg.mapnote	O mapa e os números do jogo são atualizados.
-err.rules	A estrada ainda não cumpre as regras do jogo: {0}
-rule.rows	a estrada tem poucas linhas.
-rule.line	os pontos da linha {0} não estão em uma reta de lado a lado da estrada.
-rule.square	a linha {0} não está em ângulo reto com a estrada.
-rule.loop	o circuito não está fechado (a última linha deve ser a primeira).
-rule.segments	os trechos da estrada não cobrem todas as linhas.
-rule.length	o comprimento salvo ({0} m) não é o comprimento da estrada ({1} m).
-rule.start	a largada ou a chegada está fora da estrada.
-rule.zones	as zonas da estrada não vão do início ao fim.
-rule.bounds	os limites dos setores estão fora de ordem ou fora da estrada.
-rule.p2p	uma estrada ponto a ponto precisa da largada a pelo menos {0} m do início e da chegada a pelo menos {1} m antes do fim.
-rule.locked	a área de largada e boxes mudou. Desfaça as mudanças ali.
-help.mouse	Mouse
-help.mouselist	Roda do mouse|Aproximar ou afastar onde está o ponteiro\nArrastar o fundo|Mover o mapa\nClique duplo no fundo|Ver a pista inteira\nArrastar a estrada|Puxá-la ou suavizá-la\nArrastar o perfil de elevação|Subir ou descer a estrada\nClique direito numa seção|Adicionar, duplicar, remover ou mover\nSoltar um arquivo na janela|Abri-lo
-start.title	Para começar
-start.game	Abrir uma pista do jogo
-start.circuit	Novo a partir de um circuito real
-start.circuit.sub	Sobre uma pista sua
-start.preview	Começar por esta prévia
-start.recent	Recentes
-sec.list.tip	S sinuosidade, C curvatura, L largura, I inclinação. Arraste para mover.
-st.checks.tip	Clique para ver cada aviso no mapa
-sec.kept	definido pela estrada
-pf.tip	Arraste para cima ou para baixo para mudar a altura
-set.lentype.first	Faixa {0} (padrão)
-wx.0	Não especificado
-wx.1	Ensolarado
-wx.2	Molhado
-wx.3	Neve
-unit.km	km
-unit.m	m
+sg.done2	"{0}" está no jogo.
+sg.backup2	Uma cópia da pista antiga é guardada.
+sg.nohelper	Atualize o GT5 antes, ou substitua uma pista.
+sg.nohelper.short	Atualize o GT5 antes, ou substitua uma pista.
+sg.notlisted	Salva, mas fora da lista do jogo. Salve como pista nova.
+sg.oldname	Salva. A lista do jogo ainda mostra o nome antigo.
+sg.full	A lista do jogo está cheia. Substitua uma pista.
+sg.first	Primeiro inicie o jogo uma vez com este save.
+sg.failed	Não foi possível salvar. Nada mudou.
+sg.half	Só metade foi salva. Salve de novo.
+about.text	Feito por fãs. Sem ligação com a Sony Interactive Entertainment ou a Polyphony Digital.
+keys.board	Teclado
+keys.pad	Controle
+pad.list	Analógico esquerdo|Mover\nAnalógico direito|Olhar em volta\nLT / RT|Mais longe, mais perto\nLB / RB|Para trás ou para a frente na estrada\nDirecional|Mudar ali, ou escolher um botão\nA|Apertar, ou pôr a peça\nB|Voltar\nX|Desfazer\nAnalógico direito, clique|Refazer\nY|Dar uma volta\nExibir|Mapa, ambos, 3D\nMenu|Mostrar no jogo
+keys.list	1 - 5|Ferramentas\nR|Dar uma volta\nCtrl+Z / Ctrl+Y|Desfazer, refazer\nDelete|Tirar a curva\n, / .|Para trás ou para a frente na estrada\nSetas|Mudar ali, ou mover a vista\nEnter|Pôr a peça ali\nRoda do mouse|Mais perto, mais longe\nBotão direito|Mover o mapa ou a câmera\nClique duplo no 3D|Ir até lá\nCtrl+0|Mostrar tudo\nCtrl+G|Salvar no jogo\nCtrl+L|Mostrar no jogo\nCtrl+N / Ctrl+O|Nova, abrir\nCtrl+V|Uma imagem copiada como pista\nF11|Tela cheia

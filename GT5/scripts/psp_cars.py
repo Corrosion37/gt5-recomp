@@ -101,7 +101,7 @@ def cmd_move(a):
     tid, _, _ = se.save_folders(a.gt5, a.title_id)
     names = labels(a.gt5)
     if not names:
-        raise Fail("nolist", "The list of the game's cars isn't there yet: start the game once with GT5_CAR_LIST=1; nothing was changed")
+        raise Fail("nolist", "The list of the game's cars isn't there yet: start the game once; nothing was changed")
     _, coupon = se.game_cars(a.gt5, tid)
     if not coupon or tuple(coupon[1:]) != se.CAR_GIFT:
         raise Fail("layout", "The game's Special Car Coupon is not where it was expected; nothing was changed")

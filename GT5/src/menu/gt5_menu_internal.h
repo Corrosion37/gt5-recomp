@@ -7,6 +7,9 @@
 
 #include "imgui.h"
 #include "gt5_binds.h"
+#include "gt5_shortcuts.h"
+extern "C" int gt5_headlamps_power_found(void);   // gt5_headlamps.cpp: this version's lamps can be made stronger
+extern "C" volatile int g_pad_intercept;           // cellPad.c: a system dialog has the input
 #include "gt5_menu.h"
 #include "gt5_settings.h"
 #include "gt5_look_dx12.h"
@@ -148,25 +151,32 @@ void         ui_build_ask(const PadEdges& pad);    // [ask] a message of the PS3
 void         ui_build_quit(const PadEdges& pad);   // [win] "Quit the game?" (over the game or the menu)
 void         ui_build_hint(float alpha);     // [win] the first start's word on which key opens the menu
 void         ui_build_notices();  // the notices (gt5_menu_notice), top right, below what is there
+void         ui_build_shortcuts(const unsigned char* at);   // [shortcuts] what each button does with Select held (gt5_shortcuts.h)
+bool         ui_road_due();                           // [road] gt5_courselive.cpp changes the road: its line over the black picture
+void         ui_build_road();
+bool         ui_spoken_moves();                       // a card of somebody speaking is due or still coming in
 int          lang_column();                  // the menu's language as a column of gt5_menu_rows.h's names
 void         ui_build_car(bool inputs, bool delta);   // [carhud] the pedals and steering, the lap time difference
 void         ui_build_laps(bool sectors, bool fuel);  // [hudlay] sector times, fuel per lap (gt5_hud_edit_ui.h)
 // [radar] How the radar is drawn: the GT5_HUD_RADAR_* settings as gt5_menu.cpp reads them.
 struct RadarLook {
-    float range_m = 30.0f;     // GT5_HUD_RADAR_RANGE, metres
+    float range_m = 20.0f;     // GT5_HUD_RADAR_RANGE, metres
     float size = 1.0f;         // GT5_HUD_RADAR_SIZE, percent / 100
     int   pos = 0;             // GT5_HUD_RADAR_POS: 0 left, 1 right, 2 bottom middle, 3 top middle, 4 the player's own place
     float x = 50.0f, y = 50.0f;   // the own place: GT5_HUD_RADAR_X and _Y, its middle in percent of the picture's width, height
-    int   style = 0;           // GT5_HUD_RADAR_STYLE: 0 as first made, 1 "cross", 2 "minimal"
+    int   style = 0;           // GT5_HUD_RADAR_STYLE: 0 round, 1 "cross", 2 "minimal"
     bool  near_only = false;   // GT5_HUD_RADAR=near
 };
 void         ui_build_radar(const RadarLook& look, bool on);   // [radar] the cars around, from above; on 0: it fades out
+bool         ui_calls_due();                          // [spotter] [engineer] a light or a sentence to draw (gt5_spotter_ui.h)
+void         ui_build_calls();
 bool         ui_radar_fading();                       // still on the picture, a moment after the last one with it on
 void         ui_build_passcard();            // [passcard] the car just overtaken, right (gt5_passcard.cpp)
 void         ui_build_chat(const ::Gt5ChatShow& c);   // [chat] what the stream's chat votes on, right (gt5_chat.cpp)
 const int    kChatHud = 4;                   // chat::HUD
 bool         drift_hud_on();                 // [drift] GT5_HUD_DRIFT (gt5_drift_ui.cpp; reads it when the settings change)
 void         ui_build_ghosts();              // [ghosts] the ghost laps' cars and their table (gt5_ghostrace_ui.cpp)
+bool         drift_placed(float* k, float* alpha);    //         its size and opacity; false: left out (gt5_hud_edit_ui.h, drift_box too)
 void         ui_build_drift();               // [drift] drift angle and points, top centre
 bool         party_hud_on();                 // GT5_PARTY and a game that goes on (gt5_party_ui.cpp)
 void         ui_build_party();               // the party game's panel, left

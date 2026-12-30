@@ -62,9 +62,9 @@ start the game uses it instead of its own.
 - The launcher's **Mods** > **Installed** lists the folders in `textures\replace` as packs, a switch each: switched off,
   one moves to `GT5\textures\off` (kept, not read). **Add file** unpacks a pack's zip into a folder of its own there.
   **Mods** > **HD textures** > **Collect while driving** is the same as `PS3_TEX_DUMP=1`.
-- <a id="own-pictures"></a>**A picture of your own**, for a menu background, say: launcher > **Mods** > **Custom pictures** >
-  **New**. Choose the dumped texture, then your picture; it is cut to the texture's shape. **Turn upside down** and
-  **Remove** are in the picture's **⋯** menu. By hand: save it as `<hash>_mine.png` in a folder of its own in
+- <a id="own-pictures"></a>**A picture of your own**, for a menu background, say: launcher > **Mods** > **Custom pictures**.
+  It shows what the game saved, the last seen first: click what your picture shall replace, or drop the picture on it; it is
+  cut to the texture's shape. Click one of yours to turn it upside down, take another picture or remove it. By hand: save it as `<hash>_mine.png` in a folder of its own in
   `textures\replace`, with the hash of the dumped texture and its shape, twice the size (a `_rect` texture: exactly
   its size). This works for menus whose background is a still texture; animated backgrounds are not dumped (see above). Which
   texture is the GT Mode menu's background has not been looked up here.
@@ -88,7 +88,7 @@ Launcher > **Mods** > **HD textures** makes an HD pack out of the textures your 
 The pack is the game's own pictures made bigger, so it stays on your PC: never share it.
 
 1. Turn on **Collect while driving** and play: drive the tracks and cars you want.
-2. Pick the **Textures** (all of them; tracks and cars, which leaves out the menus; cars only; or standard cars only), the
+2. Back in the launcher the mod shows some of them before and after. **Open** has the choices: the **Textures** (all of them; tracks and cars, which leaves out the menus; cars only; or standard cars only), the
    **Size** (2x or 4x) and the **Method**. **Disk space** shows roughly what the pack takes.
 3. **Make**. You can stop at any time; making it again carries on where it stopped. Changing a choice and making it again
    starts that pack over.
@@ -110,9 +110,10 @@ What it does, so the pack looks right:
   livery) is left to that pack: something made by hand beats something made bigger.
 - `pack.txt` in the pack lists what was made with which settings; that is how carrying on works.
 
-**Quick.** Lanczos resizing held to the range of the texels around each new one (so no bright
-or dark halos), a light clean-up of DXT's 4x4 blocks, and a little detail on brightness only. Same textures
-in, same files out, on any PC, with nothing to download.
+**Quick.** Lanczos resizing that follows edges along their direction (no stairs on letters and lines), held to the
+range of the texels around each new one (so no bright or dark halos), a light clean-up of DXT's 4x4 blocks and
+sharper brightness. Rough surfaces such as asphalt, grass and brick also get finer grain, taken from the same texture;
+letters and plain paint get none. Same textures in, same files out, on any PC, with nothing to download.
 
 **Real-ESRGAN.** Real-ESRGAN ncnn Vulkan (Xintao Wang and others; BSD 3-Clause and MIT licences) runs the
 `realesrgan-x4plus` model on the graphics card and draws more detail into colour textures; normal maps and
@@ -403,11 +404,15 @@ part take a car label instead of a number:
   curve and its rpm points, the rev limit, the figures and engine texts the spec sheet shows, and the
   engine sound. The gearbox, the drivetrain, the weight and the car's own tuning parts stay; changes to
   `power`, `torque` or `rev_limit` (in any mod) apply on top of the new engine.
+- `gearbox`: that car's gearbox (its ratios, its final drive and the range of its Max Speed setting), for each of the
+  car's gearboxes the other car has too. With `engine`: an engine that makes its power at 8,000 rpm is no faster in a car
+  geared for 5,000. The launcher's **Engine swaps** writes it along.
 - `engine_sound`: only the engine sound number (`ENGINE+0:u32`, the first word of the row) becomes the
   other car's. With `engine`, the car's own label keeps its own sound; alone, it gives a car another car's
   sound and nothing else. The game builds a car's engine sound from this word of the engine row the car
-  has fitted (MCarParameter's getSoundID; the files are `carsound/engine/<number>`); this comes from the
-  game's code (Europe 1.00 and 2.11), not from a race.
+  has fitted (MCarParameter's getSoundID). Two files belong to a number: `carsound/engine/<number>`, and the exhaust in
+  `carsound/normal0` to `normal3` or `carsound/turbo0` to `turbo3`, by the car's turbo and exhaust stage. Many race and
+  tuned cars have only one of the eight, so the port takes the nearest there is (`logs\play.err`: `[swapsound] ...`).
 - `"*"` can't take an engine (it is given car by car). A car label the game doesn't have is left out with
   a `[carstats]` line in `logs\play.err`, and the car keeps its own engine.
 - With a mod that has a `"cars"` part on, the game also writes `GT5\mods\car_specs.txt` (every car's stock

@@ -1,0 +1,20 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: cinquecento-derby
+title: Cinquecento Derby
+rules: max_power 40, tyres comfort_hard, cars _500_f_65 _500_f_68 _500_l_69 _500_r_72
+field: count 12, skill 100, grid back
+cars: _500_f_65 _500_f_68 _500_l_69 _500_r_72
+prize-car: stratos_73
+choice: everything
+
+race: mini
+laps: 3
+prize: 18,000 9,900 7,200
+
+race: rome
+laps: 2
+prize: 24,000 13,200 9,600
+
+race: tsukuba
+laps: 3
+prize: 30,000 16,500 12,000

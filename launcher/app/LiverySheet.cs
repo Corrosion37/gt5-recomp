@@ -18,7 +18,7 @@ namespace Gt5Launcher
     // One texture the game saved.
     class CarSheet
     {
-        public string Hash, File1, Car = ""; public int W, H; public DateTime Time; public bool Dds;
+        public string Hash, File1, Car = "", Part = ""; public int W, H; public DateTime Time; public bool Dds;
         static readonly Regex Name = new Regex(@"^([0-9A-Fa-f]{16})_(\d+)x(\d+)_([A-Za-z0-9]+)\.(dds|png)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);     // (no _rect: the game reads those point by point)
 
         public static CarSheet Of(string file)
@@ -34,14 +34,14 @@ namespace Gt5Launcher
             try
             {
                 if (!Directory.Exists(dump)) return l;
-                var car = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); string own = Path.Combine(dump, "owners.txt");
+                var car = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); var part = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); string own = Path.Combine(dump, "owners.txt");
                 if (File.Exists(own))
                     using (var fs = new FileStream(own, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(fs))
-                    { string x; while ((x = r.ReadLine()) != null) { var t = x.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries); if (t.Length >= 3 && t[0] == "T") car[t[1]] = t[2]; } }
+                    { string x; while ((x = r.ReadLine()) != null) { var t = x.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries); if (t.Length >= 3 && t[0] == "T") { car[t[1]] = t[2]; if (t.Length > 3) part[t[1]] = t[3]; } } }
                 foreach (var f in new DirectoryInfo(dump).GetFiles())
                 {
                     var s = Of(f.FullName); if (s == null) continue;
-                    s.Time = f.LastWriteTime; string id; if (car.TryGetValue(s.Hash, out id)) s.Car = id;
+                    s.Time = f.LastWriteTime; string id; if (car.TryGetValue(s.Hash, out id)) s.Car = id; if (part.TryGetValue(s.Hash, out id)) s.Part = id;
                     l.Add(s);
                 }
             }
@@ -145,7 +145,7 @@ namespace Gt5Launcher
     // Something that lies on a sheet. Its place is its middle; sizes are points of the game's texture.
     class LivPiece
     {
-        public string Kind = "shape";                // shape, stripe, number, text, picture
+        public string Kind = "shape";                // shape, stripe, number, text, picture, design (LiveryDesigns.cs)
         public string What = "";                     // which shape, stripe, plate or font; a picture's file
         public string Font = "", Text = "";
         public double X, Y, W = 100, H = 100, Turn, Edge, See = 1;       // Edge: the outline, in hundredths of the shorter side
@@ -260,6 +260,7 @@ namespace Gt5Launcher
                     Paint(dc, Fit(g, g.Bounds, to), plate ? new SolidColorBrush(Second) : fill, Second, plate ? 0 : edge);
                 }
             }
+            else if (Kind == "design") { var g = LivDesign.Of(What); dc.DrawGeometry(fill, null, Fit(g[0], unit, box)); dc.DrawGeometry(new SolidColorBrush(Second), null, Fit(g[1], unit, box)); }
             else if (Kind == "stripe" && What == "fade")
                 Paint(dc, new RectangleGeometry(box), new LinearGradientBrush(Colour, Color.FromArgb(0, Colour.R, Colour.G, Colour.B), 0), Second, 0);
             else Paint(dc, Fit(Shape(What), unit, box), fill, Second, edge);
@@ -385,7 +386,14 @@ namespace Gt5Launcher
             else if (kind == "number") { p.What = "disc"; p.Text = "7"; }
             else if (kind == "text") { p.What = ""; p.Text = "GT5"; p.H = u / 2; p.W = p.H * p.Ratio(); }
             else if (kind == "picture") { var b = Pic(what); if (b != null) { double r = (double)b.PixelWidth / b.PixelHeight; if (r > 1) p.H = p.W / r; else p.W = p.H * r; } }
+            else if (kind == "design") { if (p.What == "") p.What = LivDesign.All[0]; p.X = Sheet.W / 2.0; p.Y = Sheet.H / 2.0; p.W = Sheet.W; p.H = Sheet.H; p.Colour = Ui.Rgb(LivDesign.Pairs[0][0]); p.Second = Ui.Rgb(LivDesign.Pairs[0][1]); Pieces.Insert(0, p); Now = p; return p; }      // (under everything else)
             Pieces.Add(p); Now = p; return p;
+        }
+        // One to begin with: a design in two colours that go together, and a number on it. All of it is one step back.
+        public void Ready(string design, int[] pair, string number)
+        {
+            Add("design", new Point(), design); Now.Colour = Ui.Rgb(pair[0]); Now.Second = Ui.Rgb(pair[1]); double u = Math.Min(Sheet.W, Sheet.H) * 0.3;
+            var p = new LivPiece { Kind = "number", What = "disc", Text = number, X = Sheet.W / 2.0, Y = Sheet.H / 2.0, W = u, H = u, Colour = Colors.White, Second = Ui.Rgb(0x111318), Edge = 5 }; Pieces.Add(p); Now = null;
         }
         // Other words: as high as before, and as wide as they are.
         public void Words(LivPiece p, string text, string font)

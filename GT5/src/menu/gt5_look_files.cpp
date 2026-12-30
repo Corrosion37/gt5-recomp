@@ -2,7 +2,9 @@
 // on Discord): gt5_menu.cpp asks read_settings() each time the settings change, and the result goes to the look's
 // pass (gt5_look_dx12.cpp, DirectX 12). Everything here is off unless set; off = the picture as before.
 //
-//   GT5_LOOK, GT5_LOOK_COLOUR, _CONTRAST, _BRIGHT, _WARM, _PIXELS   as before (from_settings, pixels_from_setting)
+//   GT5_LOOK           a named look: a colour table made of the numbers in gt5_look_grades.h (vivid, warm, cool, soft, mono, film,
+//                      dramatic, faded, vintage, bleach, golden, night, teal, console), some with grain and darker corners
+//   GT5_LOOK_COLOUR, _CONTRAST, _BRIGHT, _WARM, _PIXELS   the picture before it (from_settings, pixels_from_setting)
 //   GT5_LOOK_GRAIN     film grain, percent (100 = strong: noise of 10 % of full white, new each frame)
 //   GT5_LOOK_VIGNETTE  darker corners, percent (100 = the corners at 30 %)
 //   GT5_LOOK_SHARPEN   sharpening, percent (100 = strong); limited by each pixel's neighbours: no rims
@@ -19,6 +21,7 @@
 
 #include "gt5_look_files.h"
 #include "gt5_look_dx12.h"
+#include "gt5_look_grades.h"
 #include "gt5_menustyle.h"
 #include "gt5_settings.h"
 
@@ -176,23 +179,28 @@ void load_lut(const std::string& name)
     f.lut_n = n;
 }
 
-// The table the picture goes through, to the renderer if it hasn't got it: the player's, or in the menus a style's with the
-// player's in it. Returns how much of it counts.
-float send_lut(int style, float mix)
+// The table the picture goes through, to the renderer if it hasn't got it: the player's own, else the named look's; in the menus
+// a style's with that one in it. Returns how much of it counts.
+float send_lut(int style, const Grade* g, float mix)
 {
-    char b[64];
-    snprintf(b, sizeof b, "%d/%.3f/", style, style ? mix : 0.0f);
+    if (f.lut_n) g = nullptr;
+    else mix = 1.0f;
+    char b[96];
+    snprintf(b, sizeof b, "%d/%.3f/%s/", style, style ? mix : 0.0f, g ? g->name : "");
     const std::string want = b + f.lut;
     if (want != f.sent) {
+        std::vector<float> own, rgb;
+        unsigned n = f.lut_n;
+        const float* p = n ? f.lut_rgb.data() : nullptr;
+        if (g) { grade_table(*g, &own, &n); p = own.data(); }
         if (style) {
-            std::vector<float> rgb;
-            unsigned n = 0;
-            style_table(style, f.lut_n ? f.lut_rgb.data() : nullptr, f.lut_n, mix, &rgb, &n);
-            lut_set(rgb.data(), n);
-        } else if (f.lut_n || lut_size()) lut_set(f.lut_n ? f.lut_rgb.data() : nullptr, f.lut_n);
+            unsigned sn = 0;
+            style_table(style, p, n, mix, &rgb, &sn);
+            lut_set(rgb.data(), sn);
+        } else if (n || lut_size()) lut_set(p, n);
         f.sent = want;
     }
-    return style ? 1.0f : f.lut_n ? mix : 0.0f;
+    return style ? 1.0f : f.lut_n ? mix : g ? 1.0f : 0.0f;
 }
 
 }  // namespace
@@ -271,7 +279,8 @@ bool read_settings(Params* out, bool menus)
     char b[160];
     gt5_setting_str("GT5_LOOK_FILE", b, sizeof b);
     if (f.file != b || f.file_ok) load_look_file(b);   // read again at each change: the file may have been saved again
-    bool on = from_settings(get(0).c_str(), num(get(1).c_str(), 100), num(get(2).c_str(), 100), num(get(3).c_str(), 0),
+    const Grade* g = grade_of(get(0).c_str());
+    bool on = from_settings(num(get(1).c_str(), 100), num(get(2).c_str(), 100), num(get(3).c_str(), 0),
                             num(get(4).c_str(), 0), out);
     if (pixels_from_setting(get(5).c_str(), out)) on = true;
     const auto pct = [](double v) { return v != v ? 0.0f : (float)(v < 0.0 ? 0.0 : v > 100.0 ? 1.0 : v / 100.0); };
@@ -279,8 +288,14 @@ bool read_settings(Params* out, bool menus)
     out->vignette = pct(num(get(7).c_str(), 0)) * 0.70f;
     out->sharpen = pct(num(get(8).c_str(), 0));
     load_lut(get(9));
+    if (f.lut_n) g = nullptr;                // a table of the player's own is the look
+    if (g) {                                 // what the look brings along, where the player set nothing
+        if (get(6).empty()) out->grain = g->grain * 0.10f;
+        if (get(7).empty()) out->vignette = g->corners * 0.70f;
+        if (g->rows && !(out->rows > 0.0f)) out->rows = (float)g->rows;
+    }
     gt5_setting_str("GT5_MENU_STYLE", b, sizeof b);
-    out->lut_mix = send_lut(menus ? style_of(b) : 0, pct(num(get(10).c_str(), 100)));
+    out->lut_mix = send_lut(menus ? style_of(b) : 0, g, pct(num(get(10).c_str(), 100)));
     const bool extra = out->grain > 0.0f || out->vignette > 0.0f || out->sharpen > 0.0f || out->lut_mix > 0.0f;
     snprintf(b, sizeof b, "grain %.3f, vignette %.2f, sharpen %.2f, colour table %.2f", out->grain, out->vignette,
              out->sharpen, out->lut_mix);

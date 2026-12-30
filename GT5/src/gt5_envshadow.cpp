@@ -132,6 +132,7 @@
 #include <atomic>
 #include <chrono>
 #include <math.h>
+#include <mutex>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -147,6 +148,7 @@ extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 extern "C" PPU_THREAD_LOCAL ppu_context* g_active_ctx;
 extern "C" double gt5_setting_float(const char* key, double if_unset);
 extern "C" size_t gt5_setting_str(const char* key, char* out, size_t n);
+extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);   // gt5_carstats.cpp
 extern "C" int rsx_auto_shadows(void);              // libs/video/rsx_frame_rate.h: 0 Standard, 1 High, 2 Ultra
 extern "C" unsigned rsx_auto_quality_serial(void);
 extern "C" volatile unsigned g_gt5_settings_gen;   // counts every change of a setting (one load to test)
@@ -1415,6 +1417,8 @@ extern "C" void gt5_hook_shadow_fit(ppu_context*, uint64_t r3, uint64_t, uint64_
     }
 }
 
+extern "C" int gt5_auto_scenery(void);                 // gt5_auto.cpp: Automatic wants the whole track in the reflections
+
 // [env] src/native/ppu_natives.txt (wrap:env_render) puts these around the lifted DynamicEnvMapRender slot 0, so the
 // per-view render's direct call comes here first. Non-zero = left out: the function returns nothing, and its own
 // early return (no scene) leaves everything as it was too.
@@ -1452,3 +1456,87 @@ extern "C" int gt5_pre_env_render(ppu_context*)
     return 0;
 }
 extern "C" void gt5_hook_env_render(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t) {}
+
+// [scenery] LD_REFLECTIONS=8 (Ultra; on Automatic gt5_auto.h says when): the whole track in the cars' reflections (JohnnyGusta, 30 Dec 2026: on GT5's own tracks
+// buildings jump into the bonnet and far scenery is missing there; on tracks brought over from GT4 all of it is there).
+// Why [V for the code, all five executables]: a track holds a list of what is seen from each stretch of its road for each
+// view, and the one for the reflections is the short one. When a track's renderer is set up (1.00 0x00469688) each view's
+// scene is given its lists; a track whose GTCourse::EnvironmentParameter.envAsWorld says so has the world's own in the
+// reflections too. The game does the set-up again for every picture of a race, emptying the scenes first, so the same is done
+// here right after it and nothing has to be undone. A scene has passes ({pass, .., category}, 0x14 bytes each from +0x18, their
+// number at +0x298), a pass a chain at +4 of {next, list}; the entry changes its list and nothing else has to know. The detail
+// in the reflections stays that of the reflections (lodEnv). Tests: PS3_AB_WHAT=reflectscenery, GT5_REFLECT_DUMP=1.
+namespace {
+// fn(category, node, list) for every entry of a scene until it says false
+template <class F> void scene_entries(uint32_t scene, F fn)
+{
+    if (!scene) return;
+    const uint32_t count = rd32(scene + 0x298);
+    for (uint32_t i = 0; i < count && i < 32; i++) {
+        const uint32_t at = scene + 0x18 + i * 0x14, pass = rd32(at), cat = rd32(at + 8);
+        if (!pass) continue;
+        uint32_t node = rd32(pass + 4);
+        for (int k = 0; node && k < 64; k++, node = rd32(node))
+            if (!fn(cat, node, rd32(node + 4))) return;
+    }
+}
+
+bool scenery_wanted()
+{
+    static unsigned gen = ~0u;
+    static int chosen;                      // -1: Automatic
+    if (gen != g_gt5_settings_gen) {
+        gen = g_gt5_settings_gen;
+        char v[16] = "";
+        gt5_setting_str("LD_REFLECTIONS", v, sizeof v);
+        chosen = !v[0] || !strcmp(v, "auto") ? -1 : atoi(v) >= 8;
+    }
+    const int ab = ps3_ab_on("reflectscenery");
+    return ab >= 0 ? ab != 0 : chosen >= 0 ? chosen != 0 : gt5_auto_scenery() != 0;
+}
+
+}  // namespace
+
+extern "C" int gt5_pre_course_setup(ppu_context*) { return 0; }
+extern "C" void gt5_hook_course_setup(ppu_context*, uint64_t r3, uint64_t r4, uint64_t, uint64_t)
+{
+    const uint32_t holder = (uint32_t)r3, scenes = (uint32_t)r4;
+    const uint32_t impl = holder ? rd32(holder) : 0;
+    if (!impl || !scenes) return;
+    const auto scene = [&](uint32_t at) { const uint32_t h = rd32(scenes + at); return h ? rd32(h + 4) : 0u; };
+    const uint32_t world = scene(0xC), env = scene(0x10);
+    if (!env) return;
+    const auto ours = [&](uint32_t list) { return list - impl < 0x600u; };
+    // A track from the course maker has the things beside its road in a list of their own (1.00 +0x260 to 0x2EF, 2.01 and later
+    // +0x2C0 to 0x34F), in the same category and before the track's: the reflections have theirs already.
+    const auto beside = [&](uint32_t list) { return list - impl >= 0x260u && list - impl < 0x350u; };
+    static const bool dump = getenv("GT5_REFLECT_DUMP") != nullptr;
+    static int dumped;
+    if (dump && dumped < 3 && ++dumped)
+        for (int k = 0; k < 2; k++)
+            scene_entries(k ? env : world, [&](uint32_t cat, uint32_t, uint32_t list) {
+                fprintf(stderr, "[envshadow] %s: category %05X list %s%X\n", k ? "reflections" : "world", cat, ours(list) ? "+" : "", ours(list) ? list - impl : list);
+                return true;
+            });
+    const bool on = scenery_wanted();
+    int of = 0, done = 0;
+    scene_entries(env, [&](uint32_t cat, uint32_t node, uint32_t own) {
+        if (!ours(own) || beside(own)) return true;
+        uint32_t whole = 0;                 // what the world has in the same category: its first list there
+        scene_entries(world, [&](uint32_t c, uint32_t, uint32_t list) {
+            if (!(c & cat) || !ours(list) || beside(list)) return true;
+            whole = list;
+            return false;
+        });
+        of++;
+        if (on && whole && whole != own) { wr32(node + 4, whole); done++; }
+        return true;
+    });
+    static int said = -1;
+    static int times;
+    if (said != (int)on && times < 8) {
+        said = on;
+        times++;
+        fprintf(stderr, "[envshadow] the cars' reflections show %s: %d of %d lists\n", on ? "the whole track" : "the track's short list", on ? done : of, of);
+    }
+}

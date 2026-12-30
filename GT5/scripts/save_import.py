@@ -361,7 +361,7 @@ def played(f):
 def describe(folder, gt5):
     h = here(gt5)
     with saves_of(folder) as saves:
-        out = rows(saves, h)
+        out = rows(saves, h, gt5)
     if Path(folder).is_file():
         called = sb.note_name(sb.read_note(folder))
         for x in out:
@@ -369,7 +369,8 @@ def describe(folder, gt5):
     return {"folder": str(folder), "here": {"title": h["title"], "version": gv.shown(h["version"]), "mod": h["mod"]}, "saves": out}
 
 
-def rows(saves, h):
+def rows(saves, h, gt5=None):
+    """gt5: also with what is in each save, pictures included (save_look.py)."""
     out = []
     for s in saves:
         f = s["dir"] / "GT5.0"
@@ -385,6 +386,9 @@ def rows(saves, h):
             fit = "ps3"
         out.append(dict(progress(f), title=s["title"], user=s["user"], folder=str(s["dir"]), version=shown, master_mod=kind == "mod",
                         played=played(f), fits=fit))
+        if gt5:
+            import save_look as sl                         # (not at the top: it imports this file)
+            out[-1]["look"] = sl.glance(gt5, sl.Folder(parts_of(s)[0]), s["title"])
     out.sort(key=lambda x: x["played"], reverse=True)
     return out
 

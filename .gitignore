@@ -60,6 +60,7 @@ GT5/textures/
 *.ppm
 *.jpg
 !launcher/art/*.jpg
+!coursemaker/art/*.jpg
 !docs/mods.jpg
 *.f32
 *.wav

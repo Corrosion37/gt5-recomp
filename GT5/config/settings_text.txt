@@ -13,6 +13,7 @@ Track | 赛道 | Circuito | Pista | Circuit | Pista | Strecke | Трасса
 HUD | | | | | | |
 Mods | 模组 | Mods | Mods | Mods | Mod | Mods | Моды
 Party game | 派对游戏 | Juego de grupo | Jogo em grupo | Jeu de groupe | Gioco di gruppo | Partyspiel | Игра для компании
+As the host | 跟随主机 | Como el anfitrión | Como o anfitrião | Comme l'hôte | Come l'host | Wie der Host | Как у хоста
 Tag | 抓人 | Pilla-pilla | Pega-pega | Chat perché | Acchiapparella | Fangen | Салки
 Hide and seek | 捉迷藏 | Escondite | Esconde-esconde | Cache-cache | Nascondino | Verstecken | Прятки
 Cat and mouse | 猫鼠追逐 | El gato y el ratón | Gato e rato | Le chat et la souris | Gatto e topo | Katz und Maus | Кошки-мышки
@@ -165,6 +166,9 @@ Drivers | 车手 | Pilotos | Pilotos | Pilotes | Piloti | Fahrer | Гонщик�
 Drift score | 漂移得分 | Puntos de derrape | Pontos de drift | Score de drift | Punteggio drift | Driftpunkte | Очки дрифта
 Radar | 雷达 | | | | | | Радар
 Near cars | 靠近车辆时 | Cerca de coches | Perto de carros | Près des voitures | Vicino alle auto | Nahe Autos | Машины рядом
+Radar look | 雷达样式 | Aspecto del radar | Visual do radar | Aspect du radar | Aspetto radar | Radar-Aussehen | Вид радара
+Crosshair | 十字线 | Cruz | Cruz | Croix | Croce | Fadenkreuz | Перекрестие
+Only cars | 仅车辆 | Solo coches | Só carros | Voitures seules | Solo auto | Nur Autos | Только машины
 Radar position | 雷达位置 | Posición del radar | Posição do radar | Position du radar | Posizione radar | Radarposition | Положение радара
 Left | 左侧 | Izquierda | Esquerda | Gauche | Sinistra | Links | Слева
 Right | 右侧 | Derecha | Direita | Droite | Destra | Rechts | Справа
@@ -204,14 +208,12 @@ Speakers | 扬声器 | Altavoces | Alto-falantes | Haut-parleurs | Altoparlanti 
 Stereo | 立体声 | Estéreo | Estéreo | Stéréo | Stereo | Stereo | Стерео
 Sound in the background | 后台声音 | Sonido en segundo plano | Som em segundo plano | Son en arrière-plan | Audio in background | Ton im Hintergrund | Звук в фоне
 Shuffle music | 随机播放音乐 | Música aleatoria | Música aleatória | Musique aléatoire | Musica casuale | Zufällige Musik | Перемешивать музыку
-Nonstop music | 音乐不间断 | Música sin pausas | Música sem pausas | Musique continue | Musica continua | Musik ohne Pausen | Музыка без пауз
-Nonstop music volume | 不间断音乐音量 | Volumen de música sin pausas | Volume da música sem pausas | Volume de la musique continue | Volume musica continua | Lautstärke ohne Pausen | Громкость музыки без пауз
 Song card | 歌曲卡片 | Tarjeta de canción | Cartão da música | Carte du morceau | Scheda del brano | Titelanzeige | Карточка песни
 Stays on screen | 一直显示 | Siempre visible | Sempre visível | Toujours visible | Sempre visibile | Bleibt stehen | Всегда на экране
 Fades away | 自动消失 | Desaparece | Desaparece | Disparaît | Scompare | Blendet aus | Исчезает
 Spotter | 语音提示 | Observador | Observador | Spotter | Spotter | Spotter | Споттер
 Voice | 语音 | Voz | Voz | Voix | Voce | Stimme | Голос
-Beeps | 提示音 | Pitidos | Bipes | Bips | Bip | Pieptöne | Сигналы
+Notes | 提示音 | Tonos | Tons | Notes | Note | Töne | Ноты
 Voice volume | 语音音量 | Volumen de la voz | Volume da voz | Volume de la voix | Volume della voce | Lautstärke der Stimme | Громкость голоса
 Wheel rotation | 方向盘转角 | Giro del volante | Giro do volante | Rotation du volant | Rotazione volante | Lenkradwinkel | Угол поворота руля
 Reverse wheel force | 反转方向盘力 | Invertir fuerza del volante | Inverter força do volante | Inverser la force du volant | Inverti forza volante | Lenkradkraft umkehren | Инверсия усилия на руле
@@ -225,7 +227,7 @@ Trigger resistance | 扳机阻力 | Resistencia de gatillos | Resistência dos g
 Trigger vibration | 扳机振动 | Vibración de gatillos | Vibração dos gatilhos | Vibration des gâchettes | Vibrazione grilletti | Trigger-Vibration | Вибрация триггеров
 Light | 轻 | Ligera | Leve | Légère | Leggera | Leicht | Слабое
 Strong | 强 | Fuerte | Forte | Forte | Forte | Stark | Сильное
-DualSense haptics | DualSense 触觉反馈 | Vibración háptica DualSense | Resposta tátil DualSense | Retour haptique DualSense | Feedback aptico DualSense | DualSense-Haptik | Тактильная отдача DualSense
+Detailed vibration | 细腻振动 | Vibración detallada | Vibração detalhada | Vibration détaillée | Vibrazione dettagliata | Detaillierte Vibration | Подробная вибрация
 Tilt for full lock | 满舵倾斜角度 | Inclinación máxima | Inclinação máxima | Inclinaison maximale | Inclinazione massima | Neigung für Vollausschlag | Наклон для полного поворота
 Mouse sensitivity | 鼠标灵敏度 | Sensibilidad del ratón | Sensibilidade do mouse | Sensibilité de la souris | Sensibilità mouse | Mausempfindlichkeit | Чувствительность мыши
 Mouse returns to centre | 鼠标自动回正 | Centrado del ratón | Mouse volta ao centro | Retour de la souris au centre | Ritorno al centro del mouse | Maus kehrt zur Mitte zurück | Возвращение мыши в центр
@@ -234,6 +236,8 @@ Fast | 快 | Rápido | Rápido | Rapide | Veloce | Schnell | Быстрое
 Keep mouse in window | 鼠标限制在窗口内 | Ratón dentro de la ventana | Mouse preso na janela | Souris dans la fenêtre | Mouse nella finestra | Maus im Fenster halten | Удерживать мышь в окне
 Controller in the background | 后台使用手柄 | Mando en segundo plano | Controle em segundo plano | Manette en arrière-plan | Controller in background | Controller im Hintergrund | Геймпад в фоне
 Menu buttons | 菜单按键 | Botones del menú | Botões do menu | Boutons du menu | Tasti del menu | Menütasten | Кнопки меню
+Controller shortcuts | 手柄快捷键 | Atajos del mando | Atalhos do controle | Raccourcis de la manette | Scorciatoie del controller | Controller-Kurzbefehle | Быстрые кнопки геймпада
+Hold Select | 按住 Select | Mantener Select | Segurar Select | Maintenir Select | Tenere premuto Select | Select halten | Удерживать Select
 PS or Xbox button | PS 键或 Xbox 键 | Botón PS o Xbox | Botão PS ou Xbox | Bouton PS ou Xbox | Tasto PS o Xbox | PS- oder Xbox-Taste | Кнопка PS или Xbox
 Renderer | 渲染器 | Renderizador | Renderizador | Moteur de rendu | Renderer | Renderer | Рендерер
 Telemetry | 遥测 | Telemetría | Telemetria | Télémétrie | Telemetria | Telemetrie | Телеметрия
@@ -258,7 +262,7 @@ L3 + R3 | | | | | | |
 Automatic | 自动 | Automático | Automático | Automatique | Automatico | Automatisch | Автоматически
 Play page picture | “开始”页图片 | Imagen de la página Jugar | Imagem da página Jogar | Image de la page Jouer | Immagine della pagina Gioca | Bild der Seite Spielen | Картинка на странице «Играть»
 Custom picture... | 自选图片... | Imagen propia... | Imagem própria... | Image perso... | Immagine propria... | Eigenes Bild... | Своя картинка...
-None | 无 | Ninguna | Nenhuma | Aucune | Nessuna | Keins | Нет
+Drawing | 手绘 | Dibujo | Desenho | Dessin | Disegno | Zeichnung | Рисунок
 Country | 国家/地区 | País | País | Pays | Paese | Land | Страна
 Headlights | 车灯 | Faros | Faróis | Phares | Fari | Scheinwerfer | Фары
 Headlight strength | 车灯亮度 | Potencia de los faros | Potência dos faróis | Puissance des phares | Potenza dei fari | Stärke der Scheinwerfer | Яркость фар
@@ -270,7 +274,6 @@ Loose | 松 | Suelto | Solto | Souple | Morbido | Locker | Свободное
 Looser | 更松 | Más suelto | Mais solto | Plus souple | Più morbido | Lockerer | Свободнее
 Race engineer | 比赛工程师 | Ingeniero de pista | Engenheiro de corrida | Ingénieur de course | Ingegnere di pista | Renningenieur | Гоночный инженер
 Important | 重要信息 | Lo importante | Importante | Essentiel | Essenziale | Wichtiges | Важное
-Talkative | 详细播报 | Hablador | Falante | Bavard | Loquace | Gesprächig | Подробно
 Bump strength | 颠簸强度 | Fuerza de los baches | Força dos solavancos | Force des bosses | Forza delle buche | Stärke der Stöße | Сила толчков
 Rain on any track | 任何赛道下雨 | Lluvia en cualquier circuito | Chuva em qualquer pista | Pluie sur tous les circuits | Pioggia su ogni pista | Regen auf jeder Strecke | Дождь на любой трассе
 May rain | 可能下雨 | Puede llover | Pode chover | Pluie possible | Pioggia possibile | Regen möglich | Возможен дождь
@@ -289,3 +292,15 @@ Classic | 经典 | Clásico | Clássico | Classique | Classico | Klassisch | К�
 Highlights | 精彩片段 | Momentos destacados | Melhores momentos | Temps forts | Momenti salienti | Highlights | Лучшие моменты
 Twitch chat votes | Twitch 聊天投票 | Votos del chat de Twitch | Votos do chat da Twitch | Votes du chat Twitch | Voti della chat Twitch | Twitch-Chat stimmt ab | Голосование чата Twitch
 Twitch channel | Twitch 频道 | Canal de Twitch | Canal da Twitch | Chaîne Twitch | Canale Twitch | Twitch-Kanal | Канал Twitch
+Lights | 灯光 | Luces | Luzes | Lumières | Luci | Lichter | Огни
+Engineer's messages | 工程师消息 | Mensajes del ingeniero | Mensagens do engenheiro | Messages de l'ingénieur | Messaggi dell'ingegnere | Meldungen des Ingenieurs | Сообщения инженера
+On screen | 屏幕显示 | En pantalla | Na tela | À l'écran | Sullo schermo | Auf dem Bild | На экране
+Both | 两者 | Ambos | Ambos | Les deux | Entrambi | Beides | И то и другое
+Everything | 全部 | Todo | Tudo | Tout | Tutto | Alles | Всё
+Golden hour | 黄金时刻 | Hora dorada | Hora dourada | Heure dorée | Ora d'oro | Goldene Stunde | Золотой час
+Teal and orange | 青橙 | Azul y naranja | Azul e laranja | Bleu et orange | Blu e arancio | Türkis und Orange | Бирюза и оранж
+Old console | 老游戏机 | Consola antigua | Console antigo | Vieille console | Vecchia console | Alte Konsole | Старая приставка
+Your music plays | 你的音乐播放于 | Tu música suena | Sua música toca | Votre musique joue | La tua musica suona | Deine Musik läuft | Ваша музыка играет
+Everywhere | 所有场合 | En todas partes | Em todo lugar | Partout | Ovunque | Überall | Везде
+As the game's options say | 按游戏内选项 | Según las opciones del juego | Conforme as opções do jogo | Selon les options du jeu | Come nelle opzioni del gioco | Wie im Spiel eingestellt | Как в настройках игры
+Your music's volume | 你的音乐音量 | Volumen de tu música | Volume da sua música | Volume de votre musique | Volume della tua musica | Lautstärke deiner Musik | Громкость вашей музыки

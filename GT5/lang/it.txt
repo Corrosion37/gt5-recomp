@@ -15,6 +15,7 @@ Fuel per lap	Carburante per giro
 Keyboard keys	Tasti della tastiera
 Reset	Ripristina
 Press a key...	Premi un tasto...
+Song	Brano
 Next song	Brano successivo
 Previous song	Brano precedente
 Buttons	Pulsanti
@@ -214,6 +215,8 @@ Radar on	Radar attivato
 Radar off	Radar disattivato
 Spotter on	Spotter attivato
 Spotter off	Spotter disattivato
+Camera follows	La telecamera segue
+Camera stays here	La telecamera resta qui
 Waiting for players	In attesa di giocatori
 %s wins	Vince %s
 Draw	Pareggio
@@ -235,3 +238,6 @@ Get ready	Preparati
 Tag	Acchiapparella
 Hide and seek	Nascondino
 Cat and mouse	Gatto e topo
+Engineer	Ingegnere
+New best	Nuovo record
+Drift score	Punti drift

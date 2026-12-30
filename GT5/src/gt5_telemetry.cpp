@@ -120,7 +120,7 @@ extern "C" int gt5_setting_bool(const char* key, int if_unset);
 extern "C" int gt5_setting_int(const char* key, int if_unset);
 extern "C" void cellPad_drive_feel(int brake_slip, int wheelspin);   // [dstrig] the DualSense's triggers
 extern "C" void pad_drive_speed(float mps);   // [keysteer] the lock for the keyboard's steering
-// [dshaptics] the DualSense's haptics: one update of the car (cellPad.c)
+// [dshaptics] [padfeel] what player 1's controller lets feel of the car: one update of it (cellPad.c)
 extern "C" void pad_drive_haptics(int theirs, float speed, float throttle, float brake, int gear, const float* road,
                                   const float* rim, const float* corners, const float* vel);
 extern "C" int rsx_replay_on(void);   // rsx_frame_rate.c: 1 replay, 0 no, -1 not known
@@ -157,6 +157,7 @@ extern "C" void gt5_ticks_wrap_for_telemetry(void);
 // gt5_governor.cpp: 1 when automatic detail is on, which wants to know when the player drives. [gov]
 extern "C" int gt5_governor_wanted(void);
 extern "C" int gt5_bspeclight_wanted(void);   // [bspec-light] gt5_bspeclight.cpp
+extern "C" int gt5_courselive_wanted(void);   // [live] gt5_courselive.cpp: the track editor is open and shows where the car is
 #endif
 #ifdef _WIN32
 // gt5_rigstate.cpp: 1 when the test rig's state feed is on (GT5_RIG=1), which wants the car and the radar. [rig]
@@ -1503,7 +1504,7 @@ void pass_take(uint32_t vehicle, double now, const Gt5CarState& st, bool clips)
     }
     if (!st.finished && gt5_passcard_wanted()) gt5_passcard_update(now, order, n, st.entry_index, away, car);
 #ifdef GT5_HIGHLIGHTS
-    if (clips) gt5_highlights_update(&st, order, n, away);
+    if (clips) gt5_highlights_update(&st, order, n, away, (unsigned)(s_course_now & 0xFFFu));
 #endif
 }
 
@@ -1554,14 +1555,12 @@ void snapshot(uint32_t driver)
         if (bumps > 100) bumps_take(st, now, c ? corners : nullptr, bumps);
         if (trig)
             cellPad_drive_feel(w && st.brake > 0.1f && st.slip_brake > kSlipPulse, w && st.throttle > 0.1f && st.slip_drive > kSlipPulse);
-#ifdef _WIN32
         if (hap) {
             if (bumps > 100 && c) for (int i = 4; i < 8; i++) corners[i] = fminf(fmaxf(corners[i] * (float)bumps / 100.0f, -40.0f), 40.0f);   // [bumps]
             pad_drive_haptics(rsx_replay_on() != 1 && gt5_autopilot_state() != 2, st.speed_ms, st.throttle, st.brake, st.gear,
                               w ? road : nullptr, w ? st.wheel_ms : nullptr, c ? corners : nullptr,
                               (st.valid & GT5T_VELOCITY) ? st.vel : nullptr);
         }
-#endif
     }
     if (s_tyres_want.load(std::memory_order_relaxed)) read_tyres(vehicle, &st);   // [dash]
     s_driver_locked = driver;
@@ -2178,7 +2177,8 @@ void refresh()
         }
     }
     const bool party = gt5_party_wanted() != 0;   // the party games in LAN rooms need where the car is
-    s_radar_want.store((radar || rig || spot || drift || party) && s_radar_ok);
+    const bool live = gt5_courselive_wanted() != 0;   // [live] the track editor shows where the car is
+    s_radar_want.store((radar || rig || spot || drift || party || live) && s_radar_ok);
     const bool engineer = gt5_engineer_wanted() != 0 && s_race_ok;   // [engineer]
     s_view_want.store(engineer);
     // [/radar]
@@ -2198,9 +2198,9 @@ void refresh()
         char v[16];
         gt5_setting_str("PAD_DS_TRIGGERS", v, sizeof v);
         trig = (v[0] && strcmp(v, "0") != 0 && _stricmp(v, "off") != 0) || gt5_setting_bool("PAD_XB_TRIGGERS", 0) != 0;   // [xbtrig]
-        hap = gt5_setting_bool("PAD_DS_HAPTICS", 0) != 0;   // [dshaptics]
     }
 #endif
+    hap = gt5_setting_bool("PAD_DS_HAPTICS", 0) != 0;   // [dshaptics] [padfeel]
     s_trig_want.store(trig);
     s_hap_want.store(hap);
     const int bumps = gt5_setting_int("GT5_BUMPS", 100);   // [bumps]
@@ -2212,7 +2212,7 @@ void refresh()
     s_wheels_want.store(fmt == FMT_DIRT || fmt == FMT_GT7);   // [wheels]
     const bool dash = gt5_dashboard_wanted() != 0;   // [dash]
     s_tyres_want.store(dash && gt5_telemetry_found() && tyres_found());
-    const bool want = trig || hap || fmt != FMT_OFF || hud || ((radar || spot || drift || party) && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] [spotter] [drift]
+    const bool want = trig || hap || fmt != FMT_OFF || hud || ((radar || spot || drift || party || live) && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] [spotter] [drift] [live]
                       gt5_music_wanted() != 0 || wheel_host_car_wanted() != 0 || gt5_setting_bool("PS3_KEYS_STEER", 0) != 0   // [guard] does the car stand
                       || (lapf && s_race_ok)          // [lapfile]
                       || gt5_passcard_wanted() != 0   // [passcard]
@@ -2319,7 +2319,7 @@ extern "C" void gt5_telemetry_start(void)
     gt5_settings_on_change("GT5_BUMPS", setting_changed, nullptr);       // [bumps]
     gt5_settings_on_change("PAD_DS_TRIGGERS", setting_changed, nullptr);  // [dstrig]
     gt5_settings_on_change("PAD_XB_TRIGGERS", setting_changed, nullptr);  // [xbtrig]
-    gt5_settings_on_change("PAD_DS_HAPTICS", setting_changed, nullptr);   // [dshaptics] (refresh asks only on Windows)
+    gt5_settings_on_change("PAD_DS_HAPTICS", setting_changed, nullptr);   // [dshaptics]
     gt5_settings_on_change("PS3_KEYS_STEER", setting_changed, nullptr);   // [keysteer]
     gt5_settings_on_change("GT5_TELEMETRY_ADDR", setting_changed, nullptr);
     gt5_settings_on_change("GT5_TELEMETRY_ANY", setting_changed, nullptr);   // [gt7]

@@ -13,57 +13,21 @@ using System.Web.Script.Serialization;
 
 namespace Gt5CourseMaker
 {
-    // The scenery the preview is drawn in. Hills = how far the preview lets the road rise and fall (metres).
-    class Scenery
+    // What a player reads about a track, and what a project file notes down.
+    class TrackStats
     {
-        public string Code, NameKey, InfoKey;
-        public double Hills, Climb;
-        public System.Drawing.Color Ground;
-        public Scenery(string code, double hills, double climb, System.Drawing.Color ground)
+        public double Length, LongestStraight, HeightDiff, MaxGrade, MinRadius; public int Corners;
+        public static TrackStats Of(StoredRoad r)
         {
-            Code = code; NameKey = "theme." + code; InfoKey = "theme." + code + ".info"; Hills = hills; Climb = climb; Ground = ground;
-        }
-        public string Name { get { return S.Get(NameKey); } }
-
-        public static readonly Scenery[] All =
-        {
-            new Scenery("eifel", 46, 70, System.Drawing.Color.FromArgb(16, 22, 20)),
-            new Scenery("eifel_flat", 5, 8, System.Drawing.Color.FromArgb(16, 22, 19)),
-            new Scenery("andalusia", 32, 55, System.Drawing.Color.FromArgb(24, 21, 17)),
-            new Scenery("toscana", 38, 60, System.Drawing.Color.FromArgb(23, 21, 16)),
-            new Scenery("death_valley", 22, 40, System.Drawing.Color.FromArgb(26, 21, 17)),
-        };
-
-        public static Scenery Find(string code)
-        {
-            foreach (var s in All) if (s.Code == code) return s;
-            return All[0];
-        }
-
-        // The game scenery a new track made from the preview gets (0x29 << 32 | the COURSE row, FORMAT.md): the Eifel
-        // looks take EIFEL CIRCUIT (template05), the dry hills TOSCANA TARMAC (template06). A track that replaces
-        // one of the game's keeps that track's scenery.
-        public ulong TemplateCode
-        {
-            get { return Code == "eifel" || Code == "eifel_flat" ? 0x0000002900000100UL : 0x0000002900000101UL; }
-        }
-
-        // The game's scenery for a stored road, by its template code, as the game names it (in capitals).
-        // template02-04 have no name in the 1.xx game, so their label is shown. template12-20: themes the 2.11 Course Maker
-        // offers with the Master Mod (names from its Arcade text). Any other code shows "Scenery <code>".
-        static readonly ulong[] GameCodes = { 0x29000000F1UL, 0x29000000F2UL, 0x29000000F5UL, 0x29000000F6UL, 0x2900000100UL,
-                                              0x2900000101UL, 0x2900000102UL, 0x2900000103UL, 0x2900000105UL, 0x2900000106UL,
-                                              0x2900000168UL, 0x290000016AUL, 0x290000016BUL, 0x290000016DUL, 0x290000016EUL,
-                                              0x290000016FUL, 0x2900000170UL, 0x2900000171UL };
-        static readonly string[] GameNames = { "LIÈGE GRAVEL", "template02", "template03", "template04", "EIFEL CIRCUIT",
-                                               "TOSCANA TARMAC", "MT ASO TARMAC", "ALASKA SNOW", "EIFEL KART TRACK", "TOKYO BAY KART TRACK",
-                                               "LIÈGE ALTERNATE GRAVEL", "LIÈGE GRAVEL UK1609", "LIÈGE ALTERNATE GRAVEL UK1609",
-                                               "EIFEL ALTERNATE CIRCUIT UK1609", "EIFEL CIRCUIT UK1609", "TOSCANA TARMAC UK1609",
-                                               "EIFEL KART UK1609", "EIFEL KART 2 UK1609" };
-        public static string GameName(ulong code)
-        {
-            int i = Array.IndexOf(GameCodes, code);
-            return i >= 0 ? GameNames[i] : string.Format(S.Get("set.theme.code"), "0x" + code.ToString("X16"));
+            var s = new TrackStats { Length = r.Length }; double lo = double.MaxValue, hi = double.MinValue; var cum = r.Cumulative();
+            for (int i = 0; i < r.N; i++) { lo = Math.Min(lo, r.Rows[i][7]); hi = Math.Max(hi, r.Rows[i][7]); if (i > 0 && cum[i] - cum[i - 1] > 0.5) s.MaxGrade = Math.Max(s.MaxGrade, Math.Abs(r.Rows[i][7] - r.Rows[i - 1][7]) / (cum[i] - cum[i - 1])); }
+            s.HeightDiff = hi - lo;
+            foreach (var g in r.Segments)
+            {
+                int a = Math.Max(0, Math.Min(r.N - 1, g.Start)), b = Math.Max(0, Math.Min(r.N - 1, g.Start + g.Points - 1));
+                if (g.Radius == 0) s.LongestStraight = Math.Max(s.LongestStraight, cum[b] - cum[a]); else { s.Corners++; s.MinRadius = s.MinRadius == 0 ? Math.Abs(g.Radius) : Math.Min(s.MinRadius, Math.Abs(g.Radius)); }
+            }
+            return s;
         }
     }
 
@@ -86,7 +50,7 @@ namespace Gt5CourseMaker
     class TrackProject
     {
         public string Title = "", Author = "";
-        public string Theme = "eifel";              // the preview's scenery
+        public string Theme = "toscana";            // the place it lies in (Theme.cs)
         public bool Circuit = true;                 // kind: GENERATOR_CIRCUIT (0), else GENERATOR_RALLY (point to point)
         public int LengthType;
         public double Lengthy = 0.5;
@@ -228,7 +192,7 @@ namespace Gt5CourseMaker
             if (pw != null)
             {
                 p.Title = Str(pw, "title", ""); p.Author = Str(pw, "author", "");
-                p.Theme = Scenery.Find(Str(pw, "previewScenery", Str(pw, "templateCourseCode", "eifel"))).Code;
+                p.Theme = Gt5CourseMaker.Theme.Find(Str(pw, "previewScenery", "toscana")).Code;
                 p.Origin = Str(pw, "origin", "");
             }
             var gp = Get(root, "generateParam") as Dictionary<string, object>;

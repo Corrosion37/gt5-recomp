@@ -36,7 +36,7 @@ namespace Gt5CourseMaker
         static List<PwyKey> Keys()
         {
             var l = new List<PwyKey>();
-            if (!ebootTried)
+            lock (streams) if (!ebootTried)          // (a picture of a track is read beside the window's thread)
             {
                 ebootTried = true;
                 try
@@ -345,6 +345,17 @@ namespace Gt5CourseMaker
             f2.Add((byte)(payload.Length >> 24)); f2.Add((byte)(payload.Length >> 16)); f2.Add((byte)(payload.Length >> 8)); f2.Add((byte)payload.Length);
             f2.AddRange(payload); f2.AddRange(road.FrameTail);
             return f2.ToArray();
+        }
+
+        // The pathway alone, as the running game takes and gives it (coursemaker\live): no frame, no cipher.
+        public static byte[] Payload(TrackProject p)
+        {
+            var b = BuildPlain(p); var o = new byte[(int)Be32(b, 7)]; Array.Copy(b, 11, o, 0, o.Length); return o;
+        }
+        public static TrackProject FromPayload(byte[] payload)
+        {
+            int n = payload.Length; var b = new byte[n + 12]; b[0] = 0x0E; int a = n + 11; b[1] = (byte)(a >> 24); b[2] = (byte)(a >> 16); b[3] = (byte)(a >> 8); b[4] = (byte)a; b[5] = 0x0A; b[6] = 0x06;
+            b[7] = (byte)(n >> 24); b[8] = (byte)(n >> 16); b[9] = (byte)(n >> 8); b[10] = (byte)n; Array.Copy(payload, 0, b, 11, n); return Parse(b);
         }
 
         // Writes the track with the key of the file it replaces (or of this install's game), through a temporary file.

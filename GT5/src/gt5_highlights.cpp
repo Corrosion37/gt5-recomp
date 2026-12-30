@@ -11,6 +11,9 @@
 // A video the player records himself goes first: the moments are then cut out of that, once it is finished.
 // A race that is begun again leaves none. A race left before its end leaves what it had.
 //
+// screenshots\clips\clips.txt has a line for each, for the launcher's list: <file>\tcourse=<code>\tplace=<the player's then>
+// (course and place only when known; the code is the save's t_course_data's, as in laps\laps.txt).
+//
 // Log: "[highlights] ...": a race's clips, and what went wrong.
 #include "gt5_highlights.h"
 
@@ -57,7 +60,7 @@ struct Kept {
     double from = 0.0, to = 0.0;
     unsigned session = 0;                                 // the recording it comes from
 };
-struct Race { std::vector<Kept> k; std::wstring stamp; };
+struct Race { std::vector<Kept> k; std::wstring stamp; unsigned course = 0; };
 struct Ask { double a, b; unsigned id; };
 
 std::atomic<bool> s_on{false};
@@ -66,6 +69,7 @@ moments::Watch s_watch;
 std::vector<Kept> s_kept;
 unsigned s_id;
 double s_seen = -1.0;                                     // the last update, by the PC's clock
+unsigned s_course;                                        // the race's track
 std::atomic<bool> s_racing{false};                           // a race is being watched, or its last clips are being cut
 double s_own = 0.0, s_base = 0.0;                         // the watch's time goes on over several recordings: s_base + the recorder's clock
 unsigned s_session;
@@ -103,6 +107,21 @@ void folders()
 
 // ---- after the race ----------------------------------------------------------------------------------------------------
 
+// A line for the launcher's list. The file starts over when it is long: a clip without its line only has no track there.
+void note(const wchar_t* name, const Race& race, const moments::Clip& c)
+{
+    const fs::path f = s_folder / L"clips.txt";
+    std::error_code ec;
+    const auto size = fs::file_size(f, ec);
+    FILE* o = _wfopen(f.c_str(), !ec && size > 256 * 1024 ? L"wb" : L"ab");
+    if (!o) return;
+    fprintf(o, "%ls", name);
+    if (race.course) fprintf(o, "\tcourse=%llu", (41ull << 32) | race.course);
+    if (c.place > 0) fprintf(o, "\tplace=%d", c.place);
+    fputs("\r\n", o);
+    fclose(o);
+}
+
 void finish_race(Race& race)
 {
     std::sort(race.k.begin(), race.k.end(), [](const Kept& x, const Kept& y) { return x.c.a < y.c.a; });
@@ -130,6 +149,7 @@ void finish_race(Race& race)
         if (!film) remove_file(k.file);
         if (!ok) { fprintf(stderr, "[highlights] a clip (%s) could not be written\n", kind); continue; }
         done++;
+        note(name, race, k.c);
         kinds += (kinds.empty() ? "" : ", ") + std::string(kind);
     }
     if (done) {
@@ -227,6 +247,7 @@ void close_race()
     wchar_t b[48];
     swprintf(b, 48, L"%04u-%02u-%02u_%02u-%02u-%02u", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
     race.stamp = b;
+    race.course = s_course;
     race.k.swap(s_kept);
     s_jobs.push_back(std::move(race));
     if (!s_started) { s_started = true; std::thread(finisher).detach(); }
@@ -270,7 +291,7 @@ extern "C" void gt5_highlights_start(void)
 
 extern "C" int gt5_highlights_wanted(void) { return s_on.load(std::memory_order_relaxed) ? 1 : 0; }
 
-extern "C" void gt5_highlights_update(const Gt5CarState* st, const int* order, int n, const float* away_m)
+extern "C" void gt5_highlights_update(const Gt5CarState* st, const int* order, int n, const float* away_m, unsigned course)
 {
     if (!s_on.load(std::memory_order_relaxed) || n < 2 || rsx_replay_on() == 1) return;
     std::vector<Ask> ask;
@@ -297,7 +318,11 @@ extern "C" void gt5_highlights_update(const Gt5CarState* st, const int* order, i
         std::vector<moments::Clip> clips;
         s_watch.feed(w, clips);
         if (s_watch.restarted()) { throw_away(); clips.clear(); }
-        if (s_watch.state() == moments::Watch::RACE) s_racing = true;
+        if (s_watch.state() == moments::Watch::RACE) {
+            if (!s_racing) s_course = 0;
+            s_racing = true;
+            if (course) s_course = course;
+        }
         keep(clips, ask);
     }
     send(ask);

@@ -13,7 +13,8 @@ extern "C" {
 #endif
 int gt5_room_found(void);                                         // the version of the game has the hooks
 void gt5_room_wake(void);                                         // the settings changed (gt5_party.cpp)
-int gt5_party_wanted(void);                                        // gt5_party.cpp: the game chosen, 0 none
+int gt5_party_wanted(void);                                        // gt5_party.cpp: the game chosen here, or the room owner's; 0 none
+int gt5_party_listens(void);                                       // 1: who has chosen nothing plays what the room's owner has chosen
 int gt5_room_send(const void* packet, int len, uint32_t ip);      // 0: everyone. Only the room's own thread.
 #ifdef __cplusplus
 }

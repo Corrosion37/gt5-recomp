@@ -7,6 +7,8 @@
 //   GT5TexPack make --scale 2|4 [--only all|world|cars|standard] [--upscaler builtin|esrgan] [--max 4096]
 //                   [--pack "<name>"]        an HD pack of the saved textures, x2 or x4 (resumes where it stopped)
 //   GT5TexPack estimate [--only ...]        what x2 and x4 would take on disk and in video memory
+//   GT5TexPack sample --out <dir> [--scale 2] [--count 8]   some of the saved textures before and after, as pictures
+//                                           (1a.png, 1b.png, ...; from the pack where there is one), for the launcher
 //   GT5TexPack remove --pack "<name>"       takes out a pack this tool made (only one with its pack.txt)
 //   GT5TexPack livery-new --name <n> [--minutes 15] [--car <id>] [--scale 2]
 //                                           templates to paint over: the textures saved last (or one car's)
@@ -20,8 +22,9 @@
 // 2 nothing to do.
 //
 // The built-in upscaler (no download, the same result on every PC): Lanczos-3 resampling that knows whether the
-// texture tiles (each edge wraps round when the opposite edges match, else is held), no ringing (every new texel is
-// held between the four source texels around it), a little detail put back on brightness (held the same way),
+// texture tiles (each edge wraps round when the opposite edges match, else is held), edges followed along their
+// direction (no stairs), no ringing (every new texel is held between the four source texels around it), a little
+// detail put back on brightness (held the same way), rough surfaces given finer grain of their own kind,
 // normal maps made unit length again, cut-out alpha (fences, trees) kept crisp and its coverage kept in every mip
 // level, the black of fully clear DXT1 texels not bled into the edges. DXT textures stay DXT: BC1 for DXT1, BC3 for
 // DXT3 and DXT5, with every mip level. Real-ESRGAN (ncnn Vulkan, the player fetches it: add_esrgan.ps1) can do the
@@ -137,6 +140,7 @@ namespace GT5Tex
             {
                 case "make": return PackMaker.Make(d, a);
                 case "estimate": return PackMaker.Estimate(d, a);
+                case "sample": return Sample.Make(d, a);
                 case "remove": return PackMaker.Remove(d, a);
                 case "livery-new": return Liveries.New(d, a);
                 case "livery-make": return Liveries.Make(d, a);
@@ -158,6 +162,11 @@ namespace GT5Tex
                         int n = a.Int("size", 1024), c = a.Int("count", 1);
                         string fmt = a.Get("fmt", "dxt5");
                         Directory.CreateDirectory(d.Dump);
+                        if (a.Has("from"))      // a picture of one's own as if the game had saved it: testdump --from <png> --fmt dxt1
+                        {
+                            int w, h, k; var p = Pic.Load(a.Get("from", ""), out w, out h, out k); int f = fmt == "dxt1" ? Pic.BC1 : Pic.BC3; ulong hash = 14695981039346656037UL; foreach (byte b in p) hash = (hash ^ b) * 1099511628211UL;
+                            Pic.SaveDds(Path.Combine(d.Dump, hash.ToString("X16") + "_" + w + "x" + h + "_" + fmt + ".dds"), new List<byte[]> { Bc.Encode(p, w, h, f) }, w, h, f); return 0;
+                        }
                         for (int i = 0; i < c; i++)
                         {
                             int seed = i;
@@ -864,6 +873,7 @@ namespace GT5Tex
             if (bc && !normal) Deblock(f, w, h);
             var tx = Make(w, s, wrapX);
             var ty = Make(h, s, wrapY);
+            Edges e = normal ? null : new Edges(f, w, h, wrapX, wrapY);
             var mid = new float[W * h * 4];
             Parallel.For(0, h, delegate (int y)
             {
@@ -896,11 +906,13 @@ namespace GT5Tex
                 }
             });
             mid = null;
+            if (e != null) e.Along(o, f, w, h, s, W, H, wrapX, wrapY);
             Hold(o, f, w, W, H, tx, ty);
             if (detail && !normal)
             {
                 Sharpen(o, W, H, s);
                 Hold(o, f, w, W, H, tx, ty);
+                e.Grain(o, w, h, s, W, H, wrapX, wrapY);
             }
             var outp = new byte[W * H * 4];
             Parallel.For(0, H, delegate (int y)
@@ -922,6 +934,138 @@ namespace GT5Tex
         }
         static byte B8(float v) { return (byte)(v <= 0 ? 0 : v >= 255 ? 255 : (int)(v + 0.5f)); }
 
+        // What runs which way in the source: for each texel the direction of the edge through it (a structure tensor of the
+        // brightness), how sure that is (0 noise, 1 a clean line), and how much fine detail there is around it.
+        sealed class Edges
+        {
+            readonly float[] xx, xy, yy, fine, much, grain;
+            public Edges(float[] f, int w, int h, bool wx, bool wy)
+            {
+                int n = w * h; var L = new float[n];
+                for (int i = 0; i < n; i++) L[i] = 0.299f * f[i * 4] + 0.587f * f[i * 4 + 1] + 0.114f * f[i * 4 + 2] + 0.25f * f[i * 4 + 3];
+                xx = new float[n]; xy = new float[n]; yy = new float[n];
+                Parallel.For(0, h, delegate (int y)
+                {
+                    int u = Edge(y - 1, h, wy) * w, d = Edge(y + 1, h, wy) * w, m = y * w;
+                    for (int x = 0; x < w; x++)
+                    {
+                        int l = Edge(x - 1, w, wx), r = Edge(x + 1, w, wx);
+                        float gx = (L[m + r] - L[m + l]) * 2 + L[u + r] - L[u + l] + L[d + r] - L[d + l], gy = (L[d + x] - L[u + x]) * 2 + L[d + l] - L[u + l] + L[d + r] - L[u + r];
+                        xx[m + x] = gx * gx; xy[m + x] = gx * gy; yy[m + x] = gy * gy;
+                    }
+                });
+                xx = Blur(xx, w, h, 1.0, wx, wy); xy = Blur(xy, w, h, 1.0, wx, wy); yy = Blur(yy, w, h, 1.0, wx, wy);
+                var low = Blur(L, w, h, 0.9, wx, wy); fine = new float[n]; var sq = new float[n];
+                for (int i = 0; i < n; i++) { fine[i] = L[i] - low[i]; sq[i] = fine[i] * fine[i]; }
+                sq = Blur(sq, w, h, 1.6, wx, wy);
+                // Fine detail counts only where it is all around and about even: a line or a letter has still texels beside it, and
+                // print is far harder than any surface.
+                much = Least(sq, w, h, 4, wx, wy);
+                var mean = Blur(sq, w, h, 3.0, wx, wy);
+                for (int i = 0; i < n; i++)
+                {
+                    float even = (much[i] / Math.Max(mean[i], 1e-3f) - 0.08f) / 0.14f, hard = ((float)Math.Sqrt(mean[i]) - 20) / 10;
+                    much[i] = (float)Math.Sqrt(much[i]) * Math.Max(0, Math.Min(1, even)) * (1 - Math.Max(0, Math.Min(1, hard)));
+                }
+                much = Blur(Least(much, w, h, 3, wx, wy), w, h, 1.5, wx, wy);                          // (and never a spot of it alone)
+                // The grain to repeat: the fine detail made one strong, without the lines in it (the joints of a wall).
+                grain = new float[n];
+                for (int i = 0; i < n; i++)
+                {
+                    if (much[i] < 1.2f) continue; float dif = xx[i] - yy[i], sum = xx[i] + yy[i] + 1, line = ((float)Math.Sqrt(dif * dif + 4 * xy[i] * xy[i]) / sum - 0.45f) / 0.35f;
+                    float v = fine[i] / (float)Math.Sqrt(mean[i]) * (1 - Math.Max(0, Math.Min(1, line))); grain[i] = v < -1.8f ? -1.8f : v > 1.8f ? 1.8f : v;
+                }
+            }
+            static float[] Least(float[] a, int w, int h, int R, bool wx, bool wy)
+            {
+                var t = new float[a.Length]; var o = new float[a.Length];
+                Parallel.For(0, h, delegate (int y) { for (int x = 0; x < w; x++) { float v = float.MaxValue; for (int k = -R; k <= R; k++) v = Math.Min(v, a[y * w + Edge(x + k, w, wx)]); t[y * w + x] = v; } });
+                Parallel.For(0, h, delegate (int y) { for (int x = 0; x < w; x++) { float v = float.MaxValue; for (int k = -R; k <= R; k++) v = Math.Min(v, t[Edge(y + k, h, wy) * w + x]); o[y * w + x] = v; } });
+                return o;
+            }
+            static float[] Blur(float[] a, int w, int h, double sig, bool wx, bool wy)
+            {
+                int r = (int)Math.Ceiling(sig * 2.5); var k = new float[2 * r + 1]; float ks = 0;
+                for (int i = -r; i <= r; i++) { k[i + r] = (float)Math.Exp(-(i * i) / (2 * sig * sig)); ks += k[i + r]; }
+                for (int i = 0; i < k.Length; i++) k[i] /= ks;
+                var t = new float[a.Length]; var o = new float[a.Length];
+                Parallel.For(0, h, delegate (int y) { for (int x = 0; x < w; x++) { float v = 0; for (int j = -r; j <= r; j++) v += a[y * w + Edge(x + j, w, wx)] * k[j + r]; t[y * w + x] = v; } });
+                Parallel.For(0, h, delegate (int y) { for (int x = 0; x < w; x++) { float v = 0; for (int j = -r; j <= r; j++) v += t[Edge(y + j, h, wy) * w + x] * k[j + r]; o[y * w + x] = v; } });
+                return o;
+            }
+            static readonly float[] Sharp = Table();
+            static float[] Table() { var t = new float[769]; for (int i = 0; i < 769; i++) t[i] = (float)Lanczos(i / 256.0); return t; }
+            static float At(float[] a, int w, int i00, int i10, int i01, int i11, float fx, float fy)
+            {
+                return (a[i00] * (1 - fx) + a[i10] * fx) * (1 - fy) + (a[i01] * (1 - fx) + a[i11] * fx) * fy;
+            }
+
+            // On a clean edge the new texel is taken from the source texels along it, not from a square around it: no stairs.
+            public void Along(float[] o, float[] f, int w, int h, int s, int W, int H, bool wx, bool wy)
+            {
+                Parallel.For(0, H, delegate (int Y)
+                {
+                    float sy = (Y + 0.5f) / s - 0.5f; int y0 = (int)Math.Floor(sy); float fy = sy - y0; int ya = Edge(y0, h, wy) * w, yb = Edge(y0 + 1, h, wy) * w;
+                    for (int X = 0; X < W; X++)
+                    {
+                        float sx = (X + 0.5f) / s - 0.5f; int x0 = (int)Math.Floor(sx); float fx = sx - x0; int xa = Edge(x0, w, wx), xb = Edge(x0 + 1, w, wx);
+                        float a = At(xx, w, ya + xa, ya + xb, yb + xa, yb + xb, fx, fy), b = At(xy, w, ya + xa, ya + xb, yb + xa, yb + xb, fx, fy), c = At(yy, w, ya + xa, ya + xb, yb + xa, yb + xb, fx, fy);
+                        float half = (a - c) * 0.5f, root = (float)Math.Sqrt(half * half + b * b), sum = a + c;
+                        if (sum < 900) continue;                                        // (nearly) flat
+                        float sure = 2 * root / sum; sure = (sure - 0.55f) / 0.35f; if (sure <= 0) continue; if (sure > 1) sure = 1;
+                        // the direction across the edge: the tensor's larger one
+                        double th = 0.5 * Math.Atan2(2 * b, a - c); float cx = (float)Math.Cos(th), cy = (float)Math.Sin(th);
+                        float r = 0, g = 0, bl = 0, al = 0, ws = 0;
+                        for (int j = -2; j <= 3; j++)
+                        {
+                            int row = Edge(y0 + j, h, wy) * w; float dy = j - fy;
+                            for (int i = -2; i <= 3; i++)
+                            {
+                                float dx = i - fx, u = dx * cx + dy * cy, v = -dx * cy + dy * cx; u = Math.Abs(u); v = Math.Abs(v);
+                                if (u >= 3 || v >= 2) continue;
+                                float vv = v / 2, wv = 1 - vv * vv; wv *= wv;                         // along: wide and smooth
+                                float wt = Sharp[(int)(u * 256)] * wv;                               // across: as sharp as the square one
+                                int p = (row + Edge(x0 + i, w, wx)) * 4;
+                                r += f[p] * wt; g += f[p + 1] * wt; bl += f[p + 2] * wt; al += f[p + 3] * wt; ws += wt;
+                            }
+                        }
+                        if (ws < 0.2f) continue;
+                        int q = (Y * W + X) * 4; float k = sure / ws, m = 1 - sure;
+                        o[q] = o[q] * m + r * k; o[q + 1] = o[q + 1] * m + g * k; o[q + 2] = o[q + 2] * m + bl * k; o[q + 3] = o[q + 3] * m + al * k;
+                    }
+                });
+            }
+
+            // Rough surfaces (asphalt, grass, gravel, cloth) look soft made bigger: the finest detail of such a texture is repeated
+            // one size smaller, as such surfaces have it, as strong as the place has detail of its own. Nothing on lines, letters
+            // and plain paint.
+            public void Grain(float[] o, int w, int h, int s, int W, int H, bool wx, bool wy)
+            {
+                Parallel.For(0, H, delegate (int Y)
+                {
+                    float sy = (Y + 0.5f) / s - 0.5f; int y0 = (int)Math.Floor(sy); float fy = sy - y0; int ya = Edge(y0, h, wy) * w, yb = Edge(y0 + 1, h, wy) * w;
+                    for (int X = 0; X < W; X++)
+                    {
+                        float sx = (X + 0.5f) / s - 0.5f; int x0 = (int)Math.Floor(sx); float fx = sx - x0; int xa = Edge(x0, w, wx), xb = Edge(x0 + 1, w, wx);
+                        float here = At(much, w, ya + xa, ya + xb, yb + xa, yb + xb, fx, fy) - 1.2f;
+                        if (here <= 0) continue;
+                        float d = Of(X + w / 3, Y + h / 5, w, h, wx, wy) * 1.3f;
+                        if (s == 4) d = d * 0.75f + Mid(X + w / 2 + 1, Y + h / 3, w, h, wx, wy) * 1.3f;
+                        d *= Math.Min(here * 1.8f, 20);
+                        int q = (Y * W + X) * 4; o[q] += d; o[q + 1] += d; o[q + 2] += d;
+                    }
+                });
+            }
+            // At a texel; a texture that doesn't tile is mirrored at its edges.
+            float Of(int x, int y, int w, int h, bool wx, bool wy) { return grain[Fold(y, h, wy) * w + Fold(x, w, wx)]; }
+            float Mid(int x, int y, int w, int h, bool wx, bool wy)
+            {
+                int a = x >> 1, b = y >> 1; float fx = (x & 1) * 0.5f, fy = (y & 1) * 0.5f;
+                return (Of(a, b, w, h, wx, wy) * (1 - fx) + Of(a + 1, b, w, h, wx, wy) * fx) * (1 - fy) + (Of(a, b + 1, w, h, wx, wy) * (1 - fx) + Of(a + 1, b + 1, w, h, wx, wy) * fx) * fy;
+            }
+            static int Fold(int i, int n, bool wrap) { if (wrap) return i % n; i %= 2 * n; return i < n ? i : 2 * n - 1 - i; }
+        }
+
         // No ringing: each new texel is held between the smallest and largest of the four source texels around it.
         static void Hold(float[] o, float[] f, int w, int W, int H, Taps tx, Taps ty)
         {
@@ -942,7 +1086,7 @@ namespace GT5Tex
             });
         }
 
-        // Detail: brightness minus a blur of it (about one source texel wide), a third of it added to the colour.
+        // Detail: brightness minus a blur of it (about one source texel wide), added to the colour; Hold keeps it from overshooting.
         static void Sharpen(float[] o, int W, int H, int s)
         {
             var L = new float[W * H];
@@ -968,7 +1112,7 @@ namespace GT5Tex
                 {
                     float v = 0;
                     for (int j = -r; j <= r; j++) v += t[Math.Min(H - 1, Math.Max(0, y + j)) * W + x] * k[j + r];
-                    float d = (L[y * W + x] - v) * 0.35f;
+                    float d = (L[y * W + x] - v) * 1.0f;
                     int q = (y * W + x) * 4;
                     o[q] += d; o[q + 1] += d; o[q + 2] += d;
                 }
@@ -1053,6 +1197,84 @@ namespace GT5Tex
                 for (int x = 0; x < W; x++)
                     for (int k = 0; k < 4; k++)
                         o[(y * W + x) * 4 + k] = (byte)((p[((2 * y) * w + 2 * x) * 4 + k] + p[((2 * y) * w + 2 * x + 1) * 4 + k] + p[((2 * y + 1) * w + 2 * x) * 4 + k] + p[((2 * y + 1) * w + 2 * x + 1) * 4 + k] + 2) >> 2);
+            return o;
+        }
+    }
+
+    // ---- before and after, to look at ---------------------------------------------------------------------------------
+    static class Sample
+    {
+        const int CW = 128, CH = 72, OW = 1024, OH = 576;      // so many texels of a texture, on a picture of this size
+        sealed class One { public Src S; public int X, Y; public double Score, R, G, B; }
+
+        public static int Make(Dirs d, Args a)
+        {
+            string dir = a.Get("out", ""); int count = Math.Max(1, Math.Min(20, a.Int("count", 8))), scale = a.Int("scale", 2) == 4 ? 4 : 2;
+            if (dir == "") { Console.WriteLine("--out <folder> is missing"); return 1; }
+            int rect, small, other; var all = PackMaker.Pick(d, "world", Owners.Load(d), out rect, out small, out other);
+            all.RemoveAll(delegate (Src s) { return s.W < CW || s.H < CW || s.W > 2048 || s.H > 2048; });
+            // The pack that is in use: what it holds is shown as it is there.
+            string pack = null; foreach (int k in new[] { scale, 6 - scale }) if (pack == null && File.Exists(Path.Combine(d.Replace, PackMaker.PackName(k), "pack.txt"))) pack = Path.Combine(d.Replace, PackMaker.PackName(k));
+            string key = PackMaker.Tool + " " + all.Count + " " + scale + " " + count + " " + (pack == null ? "-" : Path.GetFileName(pack) + " " + new FileInfo(Path.Combine(pack, "pack.txt")).Length), note = Path.Combine(dir, "sample.txt");
+            if (File.Exists(note)) { var was = File.ReadAllLines(note); if (was.Length > 1 && was[0] == key) { Console.WriteLine("the same as before: " + was[1]); return was[1] == "0" ? 2 : 0; } }
+            Directory.CreateDirectory(dir); foreach (var f in Directory.GetFiles(dir, "*.png")) if (System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(f), "^[0-9]+[ab]\\.png$")) File.Delete(f);
+            all.Sort(delegate (Src x, Src y) { return string.CompareOrdinal(x.Hash, y.Hash); });
+            var good = new List<One>(); int step = Math.Max(1, all.Count / 240);
+            for (int i = 0; i < all.Count; i += step) { try { var o = Look(all[i]); if (o != null) good.Add(o); } catch (Exception) { } }
+            good.Sort(delegate (One x, One y) { return y.Score.CompareTo(x.Score); });
+            var man = pack == null ? null : PackMaker.Done(pack); int n = 0; var took = new List<One>();
+            // The most detailed ones, no two of about the same colour while there are others.
+            for (int near = 26; near >= 0 && n < count; near -= 13)
+                foreach (var o in good)
+                {
+                    if (n >= count) break; if (took.Contains(o)) continue;
+                    bool like = false; foreach (var t in took) if (Math.Abs(t.R - o.R) + Math.Abs(t.G - o.G) + Math.Abs(t.B - o.B) < near) like = true; if (like) continue;
+                    try
+                    {
+                        int w, h, f; var p = Pic.Load(o.S.Path, out w, out h, out f); byte[] q = null; int W = 0, H = 0, F; string file;
+                        if (man != null && man.TryGetValue(o.S.Hash, out file) && PackMaker.OwnFile(pack, file) != null && File.Exists(PackMaker.OwnFile(pack, file))) q = Pic.Load(PackMaker.OwnFile(pack, file), out W, out H, out F);
+                        if (q == null) { W = w * scale; H = h * scale; q = Up.Builtin(p, w, h, scale, Kind.Tiles(p, w, h, true), Kind.Tiles(p, w, h, false), false, Kind.Alpha(p, w, h), o.S.Dds, true); }
+                        n++; took.Add(o); Pic.SavePng(Path.Combine(dir, n + "a.png"), Cut(p, w, h, o.X, o.Y, 1), OW, OH); Pic.SavePng(Path.Combine(dir, n + "b.png"), Cut(q, W, H, o.X, o.Y, (double)W / w), OW, OH);
+                    }
+                    catch (Exception e) { Console.WriteLine(o.S.Name + ": " + e.Message); }
+                }
+            File.WriteAllText(note, key + "\r\n" + n + "\r\n"); Console.WriteLine(n + " of " + all.Count + " textures as pictures in " + dir); return n == 0 ? 2 : 0;
+        }
+        // A texture worth looking at, and the place in it with the most to see; null for data, plain ones and cut-outs.
+        static One Look(Src s)
+        {
+            int w, h, f; var p = Pic.Load(s.Path, out w, out h, out f); if (Kind.Normal(p, w, h) || Kind.Data(p, w, h) || Kind.Alpha(p, w, h) == 1) return null;
+            One best = null; int nx = Math.Max(1, (w - CW) / 64 + 1), ny = Math.Max(1, (h - CH) / 48 + 1);
+            for (int j = 0; j < ny; j++)
+                for (int i = 0; i < nx; i++)
+                {
+                    int x0 = nx == 1 ? 0 : i * (w - CW) / (nx - 1), y0 = ny == 1 ? 0 : j * (h - CH) / (ny - 1); double g = 0, r = 0, gr = 0, b = 0, sat = 0; int n = 0;
+                    for (int y = y0; y < y0 + CH - 1; y += 2)
+                        for (int x = x0; x < x0 + CW - 1; x += 2)
+                        {
+                            int q = (y * w + x) * 4, e = q + 4, u = q + w * 4; n++; r += p[q]; gr += p[q + 1]; b += p[q + 2];
+                            sat += Math.Max(p[q], Math.Max(p[q + 1], p[q + 2])) - Math.Min(p[q], Math.Min(p[q + 1], p[q + 2]));
+                            g += Math.Abs(p[q] - p[e]) + Math.Abs(p[q + 1] - p[e + 1]) + Math.Abs(p[q] - p[u]) + Math.Abs(p[q + 1] - p[u + 1]);
+                        }
+                    r /= n; gr /= n; b /= n; double light = (r + gr + b) / 3, v = Math.Min(g / n / 4, 14) * (1 + Math.Min(sat / n, 70) / 70) * (light < 30 ? light / 30 : light > 215 ? 0.5 : 1);
+                    if (best == null || v > best.Score) best = new One { S = s, X = x0, Y = y0, Score = v, R = r, G = gr, B = b };
+                }
+            return best != null && best.Score > 1.5 ? best : null;
+        }
+        // The place at x, y (in the game's texels), smoothed as the game smooths a texture close up.
+        static byte[] Cut(byte[] p, int w, int h, int x0, int y0, double k)
+        {
+            var o = new byte[OW * OH * 4];
+            Parallel.For(0, OH, delegate (int y)
+            {
+                for (int x = 0; x < OW; x++)
+                {
+                    double sx = (x0 + (x + 0.5) * CW / OW) * k - 0.5, sy = (y0 + (y + 0.5) * CH / OH) * k - 0.5; int xa = (int)Math.Floor(sx), ya = (int)Math.Floor(sy); double fx = sx - xa, fy = sy - ya;
+                    int x1 = Math.Min(w - 1, Math.Max(0, xa + 1)), y1 = Math.Min(h - 1, Math.Max(0, ya + 1)); xa = Math.Min(w - 1, Math.Max(0, xa)); ya = Math.Min(h - 1, Math.Max(0, ya)); int q = (y * OW + x) * 4;
+                    for (int c = 0; c < 3; c++) o[q + c] = (byte)((p[(ya * w + xa) * 4 + c] * (1 - fx) + p[(ya * w + x1) * 4 + c] * fx) * (1 - fy) + (p[(y1 * w + xa) * 4 + c] * (1 - fx) + p[(y1 * w + x1) * 4 + c] * fx) * fy + 0.5);
+                    o[q + 3] = 255;
+                }
+            });
             return o;
         }
     }
@@ -1152,9 +1374,9 @@ namespace GT5Tex
     // ---- the HD pack maker ------------------------------------------------------------------------------------------------
     static class PackMaker
     {
-        public const string Tool = "GT5TexPack 1";
+        public const string Tool = "GT5TexPack 2";
 
-        static string PackName(int scale) { return "HD pack x" + scale; }
+        public static string PackName(int scale) { return "HD pack x" + scale; }
 
         // The saved textures this pack would make bigger, and why the others are left.
         public static List<Src> Pick(Dirs d, string only, Owners own, out int rect, out int small, out int other)
@@ -1308,6 +1530,7 @@ namespace GT5Tex
             }
         }
 
+        public static Dictionary<string, string> Done(string pack) { return Manifest.Read(Path.Combine(pack, "pack.txt")).Done; }
         public static int Make(Dirs d, Args a)
         {
             int scale = a.Int("scale", 2);
@@ -2170,6 +2393,17 @@ namespace GT5Tex
             // 1. BC round trips
             var grad = Make(256, 256, delegate (int x, int y, byte[] o, int i) { o[i] = (byte)x; o[i + 1] = (byte)y; o[i + 2] = C(128 + 100 * Math.Sin(x * 0.05) * Math.Cos(y * 0.07)); o[i + 3] = C(255 * (x + y) / 510.0); });
             var opq = (byte[])grad.Clone(); for (int i = 3; i < opq.Length; i += 4) opq[i] = 255;
+            // A rough surface gets finer grain of its own, letters and plain paint none.
+            var rnd = new Random(3); var rough = new byte[128 * 128 * 4]; var print = new byte[128 * 128 * 4];
+            for (int i = 0; i < 128 * 128; i++)
+            {
+                byte v = C(110 + 34 * (rnd.NextDouble() + rnd.NextDouble() - 1)), u = (byte)((i % 128) / 9 % 2 == 0 && (i / 128) % 40 < 26 ? 255 : 30);
+                for (int k = 0; k < 3; k++) { rough[i * 4 + k] = v; print[i * 4 + k] = u; } rough[i * 4 + 3] = print[i * 4 + 3] = 255;
+            }
+            var ra = Up.Builtin(rough, 128, 128, 2, true, true, false, 0, false, false); var rb = Up.Builtin(rough, 128, 128, 2, true, true, false, 0, false, true); var pb = Up.Builtin(print, 128, 128, 2, false, false, false, 0, false, true);
+            double fa = 0, fb = 0; int off = 0; for (int i = 0; i < 256 * 256 - 1; i++) { fa += Math.Abs(ra[i * 4] - ra[i * 4 + 4]); fb += Math.Abs(rb[i * 4] - rb[i * 4 + 4]); }
+            for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++) { byte v = pb[(y * 256 + x) * 4]; int near = x / 2 % 9; if (near > 1 && near < 7 && y / 2 % 40 > 27 && y / 2 % 40 < 38 && v != 30) off++; }
+            Check(fb > fa * 1.4, "a rough surface gets finer grain (" + (fb / fa).ToString("0.00") + " times the detail)"); Check(off == 0, "letters and plain paint get none (" + off + ")");
             double p1 = Psnr(opq, Bc.Decode(Bc.Encode(opq, 256, 256, Pic.BC1), 0, 256, 256, Pic.BC1), 3);
             double p3 = Psnr(grad, Bc.Decode(Bc.Encode(grad, 256, 256, Pic.BC3), 0, 256, 256, Pic.BC3), 4);
             Check(p1 > 33, "BC1 round trip of a smooth picture: " + p1.ToString("0.0") + " dB (over 33)");

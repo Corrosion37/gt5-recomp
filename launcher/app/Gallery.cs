@@ -60,15 +60,16 @@ namespace Gt5Launcher
             Set("headlights", "cars", null, "PS3_HEADLIGHTS", "PS3_HEADLIGHT_POWER"),
             Set("grip", "cars", null, "grip"),
 
-            Set("radar", "drive", "1", "GT5_HUD_RADAR", "GT5_HUD_RADAR_POS", "GT5_HUD_RADAR_SIZE", "GT5_HUD_RADAR_RANGE", "GT5_HUD_RADAR_KEEP"),
-            Set("spotter", "drive", "voice", "GT5_SPOTTER", "GT5_SPOTTER_VOLUME"),
-            Set("engineer", "drive", null, "GT5_ENGINEER", "GT5_SPOTTER_VOLUME"),
+            Set("radar", "drive", "1", "GT5_HUD_RADAR", "GT5_HUD_RADAR_STYLE", "GT5_HUD_RADAR_POS", "GT5_HUD_RADAR_SIZE", "GT5_HUD_RADAR_RANGE", "GT5_HUD_RADAR_KEEP"),
+            Set("spotter", "drive", "light", "GT5_SPOTTER", "GT5_SPOTTER_VOLUME"),
+            Set("engineer", "drive", null, "GT5_ENGINEER", "GT5_ENGINEER_VOICE", "GT5_SPOTTER_VOLUME"),
             new ModCard { Id = "ghostrace", Page = "drive", Keys = new[] { "GT5_GHOST_RACE" }, Open = delegate (Page p) { GhostRace.Open(p.Shell); } },
             Win("laps", "drive", delegate (Page p) { LapCompare.Open(p.Shell); }),
             Set("meters", "drive", null, "GT5_HUD_METER", "GT5_HUD_INPUTS", "GT5_HUD_DELTA", "GT5_HUD_SECTORS", "GT5_HUD_FUEL", "GT5_HUD_OVERTAKE", "GT5_HUD_NAMES"),
             Set("drift", "drive", null, "GT5_HUD_DRIFT"),
-            Set("weather", "drive", null, "GT5_RAIN"),
-            Set("bumps", "drive", null, "GT5_BUMPS"),
+            Set("weather", "drive", "rain", "GT5_RAIN"),
+            Set("bumps", "drive", "200", "GT5_BUMPS"),
+            Set("feel", "drive", "1", "PAD_DS_HAPTICS"),
             Key("autopilot", "drive", "=F1"),
             Set("headtrack", "drive", "1", "PS3_HEADTRACK"),
             Set("telemetry", "drive", null, "GT5_TELEMETRY"),
@@ -98,12 +99,20 @@ namespace Gt5Launcher
             Win("phone", "extra", delegate (Page p) { PhoneDash.Open(p.Shell); }),
             Win("steam", "extra", delegate (Page p) { SteamAdd.Open(p.Shell); }),
             Win("tracks", "extra", delegate (Page p) { Tracks.Open(p.Shell); }),
-            Set("highlights", "extra", null, "GT5_HIGHLIGHTS"),
+            new ModCard { Id = "highlights", Page = "extra", Keys = new[] { "GT5_HIGHLIGHTS" }, Open = delegate (Page p) { VerticalVideo.Open(p.Shell); } },
             Win("vertical", "extra", delegate (Page p) { VerticalVideo.Open(p.Shell); }),
             Win("careercard", "extra", delegate (Page p) { CareerCard.Open(p.Shell); }),
             Set("chat", "extra", null, "GT5_CHAT", "GT5_CHAT_CHANNEL"),
-            Key("video", "extra", "=F9"),
+            new ModCard { Id = "video", Page = "extra", Facts = new[] { "=F9" }, Open = delegate (Page p) { VerticalVideo.Open(p.Shell); } },
         };
+        // What most players ask for: first on the page.
+        static readonly string[] liked = { "master", "tracks", "hd", "parties", "engines", "livery", "races", "split", "hardmode", "music", "cockpits", "rivals" };
+        public static List<ModCard> Liked(Hub A)
+        {
+            var l = new List<ModCard>(); foreach (string id in liked) { var c = list.Find(delegate (ModCard x) { return x.Id == id; }); if (c != null && c.Has(A)) l.Add(c); } return l;
+        }
+        public static ModCard By(string id) { return list.Find(delegate (ModCard c) { return c.Id == id; }); }
+        public static ModCard Called(string name) { return list.Find(delegate (ModCard c) { return c.Name == name; }); }
         static bool Master(Hub A) { string v; return A.Mods.GameModName(out v) == "GT5 Master Mod"; }
         static void Online(Page p, string part) { p.Shell.CloseAll(); p.Shell.Go("online"); ((PageOnline)p.Shell.PageOf("online")).Open(part); }
 
@@ -142,74 +151,91 @@ namespace Gt5Launcher
         // -- opened --
         public static void Show(Page p, ModCard c, Action closed)
         {
-            var s = p.Shell; var A = p.A; Layer l = null;
-            var pic = new Border { Width = 352, Height = 198, CornerRadius = new CornerRadius(8), Background = Art.Brush(c.Id, 352, s), HorizontalAlignment = HorizontalAlignment.Left };
-            var line = Ui.Label(c.Line, 16.5, Ui.Text); line.TextWrapping = TextWrapping.Wrap; line.TextTrimming = TextTrimming.None; line.VerticalAlignment = VerticalAlignment.Top; line.LineHeight = 24;
-            var facts = new WrapPanel { Margin = new Thickness(0, 16, 0, 0) };
-            foreach (string f in c.Facts) if (f[0] != '=') facts.Children.Add(new Border { Height = 28, CornerRadius = new CornerRadius(6), Background = Ui.Card, Padding = new Thickness(11, 0, 11, 1), Margin = new Thickness(0, 0, 8, 8), Child = Ui.Label(T.Get(f), 13, Ui.Text) });
-            var words = new StackPanel(); words.Children.Add(line);
+            var s = p.Shell; var A = p.A; Layer l = null; const double W = 912; var ink = Paper.On(c.Page);
+            // The head: its page's paper, the print, what it is, its button.
+            var head = new Grid { MinHeight = 300, Background = Paper.Sheet(c.Page) };
+            head.Children.Add(new Print(c.Id, 432, 9, -1.8, s) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(34, 26, 0, 28) });
+            var words = new StackPanel { Margin = new Thickness(504, 44, 40, 30), VerticalAlignment = VerticalAlignment.Center };
+            var kind = Ui.Big(T.Get("g.p." + c.Page).ToUpper(System.Globalization.CultureInfo.CurrentCulture), 13.5, ink); kind.Opacity = 0.72; words.Children.Add(kind);
+            var name = Ui.Big(c.Name, c.Name.Length > 24 ? 30 : c.Name.Length > 15 ? 36 : 44, ink); name.TextWrapping = TextWrapping.Wrap; name.TextTrimming = TextTrimming.None; name.Margin = new Thickness(-1, 2, 0, 5); words.Children.Add(name);
+            var line = Ui.Label(c.Line, 16.5, ink); line.TextWrapping = TextWrapping.Wrap; line.TextTrimming = TextTrimming.None; line.LineHeight = 23; words.Children.Add(line);
+            string here = c.Here == null ? null : c.Here(A);
+            if (c.Open != null && here != T.Get("m.here"))
+                words.Children.Add(new Btn(here ?? T.Get(c.Word), ink == Paper.Ink ? Look2.Ink : Look2.Light, delegate { s.Close(l); s.Of = c.Id; c.Open(p); s.Of = ""; }) { HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 140, Height = 42, Margin = new Thickness(-1.5, 18, 0, 0) });
+            else if (here != null) { var t = Ui.Label(here, 14.5, ink); t.Margin = new Thickness(0, 14, 0, 0); t.Opacity = 0.75; words.Children.Add(t); }
+            head.Children.Add(words);
+
+            // How it is used, in a few steps.
+            var how = new StackPanel { Margin = new Thickness(36, 20, 36, 0) };
             for (int i = 1; T.Has("g." + c.Id + "." + i); i++)
             {
                 string text = T.Get("g." + c.Id + "." + i); bool point = text.StartsWith("- ");
-                var step = Ui.Label(point ? text.Substring(2) : text, 14, Ui.Dim); step.TextWrapping = TextWrapping.Wrap; step.TextTrimming = TextTrimming.None;
-                var d = new DockPanel { Margin = new Thickness(0, i == 1 ? 14 : 8, 0, 0) };
-                var n = Ui.Bold(i.ToString(), 12, Ui.Text); n.HorizontalAlignment = HorizontalAlignment.Center;
-                d.Children.Add(point ? new Border { Width = 6, Height = 6, CornerRadius = new CornerRadius(3), Background = Ui.Knob, Margin = new Thickness(8, 8, 18, 0), VerticalAlignment = VerticalAlignment.Top }
-                                     : new Border { Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = Ui.Off, Child = n, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top });
-                d.Children.Add(step); words.Children.Add(d);
-            } if (facts.Children.Count > 0) words.Children.Add(facts);
-            var right = new Grid { Margin = new Thickness(376, 2, 12, 0) }; right.Children.Add(words);
-            string here = c.Here == null ? null : c.Here(A);
-            if (c.Open != null && here != T.Get("m.here"))
-                right.Children.Add(new Btn(here ?? T.Get(c.Word), Look2.Main, delegate { s.Close(l); c.Open(p); }) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, MinWidth = 132, Height = 40 });
-            else if (here != null) { var t = Ui.Label(here, 14.5, Ui.Dim); t.VerticalAlignment = VerticalAlignment.Bottom; right.Children.Add(t); }
-            var top = new Grid { Margin = new Thickness(0, 0, 0, 14) }; top.Children.Add(pic); top.Children.Add(right);
+                var step = Ui.Label(point ? text.Substring(2) : text, 14.5, Ui.Text); step.TextWrapping = TextWrapping.Wrap; step.TextTrimming = TextTrimming.None; step.VerticalAlignment = VerticalAlignment.Center;
+                var d = new DockPanel { Margin = new Thickness(0, i == 1 ? 0 : 9, 0, 0) };
+                var n = Ui.Big(i.ToString(), 15, Paper.Ink); n.HorizontalAlignment = HorizontalAlignment.Center;
+                d.Children.Add(point ? new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(3.5), Background = Paper.Cream, Margin = new Thickness(8, 7, 19, 0), VerticalAlignment = VerticalAlignment.Top }
+                                     : new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Paper.Cream, Child = n, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Top });
+                d.Children.Add(step); how.Children.Add(d);
+            }
+            var facts = new WrapPanel { Margin = new Thickness(0, how.Children.Count == 0 ? 0 : 16, 0, 0) };
+            foreach (string f in c.Facts) if (f[0] != '=') facts.Children.Add(new Border { Height = 28, CornerRadius = new CornerRadius(14), Background = Ui.Hot, Padding = new Thickness(13, 0, 13, 1), Margin = new Thickness(0, 0, 8, 0), Child = Ui.Label(T.Get(f), 13, Ui.Text) });
+            if (facts.Children.Count > 0) how.Children.Add(facts);
 
-            var rows = new RowList(); Action fill = null; string sign = null;
+            var rows = new RowList { Margin = new Thickness(24, 14, 24, 0) }; Action fill = null; string sign = null;
+            var live = Live.Of(p, c, W - 72, delegate { sign = null; A.Later(fill); }); if (live != null) live.Margin = new Thickness(36, 22, 36, 0);
             fill = delegate
             {
                 var show = new List<SetRow>(); string now = "";
-                foreach (string k in c.Keys) { var r = Row(k); if (r != null && A.Rows.There(r.When)) { show.Add(r); now += r.Id + " "; } }
+                foreach (string k in c.Keys) { var r = Row(k); if (r != null && !Live.Covers(c.Id, k) && A.Rows.There(r.When)) { show.Add(r); now += r.Id + " "; } }
                 if (now == sign) return;                                       // the same rows as before: they show their values themselves
                 sign = now; var was = s.Current as Row; string at = was == null ? null : was.Id;
                 rows.Children.Clear();
                 foreach (var x in show)
                 {
-                    var r = x; Row row = null; Value v = A.Rows.Make(r, delegate { row.Changed = A.Rows.Changed(r); A.Later(fill); });
-                    row = rows.Add(T.Of(r.Name), null, v); row.Id = r.Id; row.Changed = A.Rows.Changed(r); row.Undo = delegate { A.Rows.Undo(r); sign = null; fill(); };
+                    var r = x; Row row = null; Value v = A.Rows.Make(r, delegate { row.Changed = A.Rows.Changed(r); Live.Fresh(live); A.Later(fill); });
+                    row = rows.Add(T.Of(r.Name), null, v); row.Id = r.Id; row.Changed = A.Rows.Changed(r); row.Undo = delegate { A.Rows.Undo(r); sign = null; Live.Fresh(live); fill(); };
                     if (r.Id == at) { s.Settle(); s.Put(row, s.ByKeys); }
                 }
             };
             fill();
-            var box = new StackPanel(); box.Children.Add(top); box.Children.Add(rows);
-            l = s.Sheet2(c.Name, new Scroll(box), 836, -620, closed);
+            var box = new StackPanel(); box.Children.Add(head); if (live != null) box.Children.Add(live); if (how.Children.Count > 0) box.Children.Add(how); if (rows.Children.Count > 0) box.Children.Add(rows); box.Children.Add(new Border { Height = how.Children.Count + rows.Children.Count > 0 ? 24 : 0 });
+            l = s.Sheet3(c.Name, new Scroll(box), ink, W, 660, closed);
         }
+    }
+
+    // As wide as there is room, and 9 to 16 of that high.
+    class Photo : Decorator
+    {
+        protected override Size MeasureOverride(Size s) { double w = double.IsInfinity(s.Width) ? 260 : s.Width; var z = new Size(w, Math.Round(w * 9 / 16)); if (Child != null) Child.Measure(z); return z; }
+        protected override Size ArrangeOverride(Size s) { if (Child != null) Child.Arrange(new Rect(s)); return s; }
     }
 
     // One card. Ok or a press opens it; the switch works by itself.
     class CardBox : Stop
     {
-        public const double Wide = 260, High = 146.25;
+        double wide = 260;
         public readonly ModCard C;
         readonly Page page;
-        readonly Border pic, edge;
+        readonly Border pic, edge; readonly Photo photo; readonly ScaleTransform near = new ScaleTransform(1, 1);
         readonly ContentControl end = new ContentControl { Focusable = false, VerticalAlignment = VerticalAlignment.Center };
         public CardBox(Page p, ModCard c, Action opened)
         {
-            C = c; page = p; Say = c.Name; Cursor = Cursors.Hand; CornerRadius = new CornerRadius(9); Width = Wide + 3; Margin = new Thickness(0, 0, 0, 14); HorizontalAlignment = HorizontalAlignment.Left;
-            pic = new Border { Height = High, CornerRadius = new CornerRadius(7.5, 7.5, 0, 0), Background = Ui.Hot };
-            var name = Ui.Bold(c.Name, 14.5, Ui.Text);
-            var line = Ui.Label(c.Line, 12.5, Ui.Dim); line.TextWrapping = TextWrapping.Wrap; line.MaxHeight = 35; line.VerticalAlignment = VerticalAlignment.Top;
-            var head = new DockPanel { Height = 26, Margin = new Thickness(0, 9, 0, 3) }; DockPanel.SetDock(end, Dock.Right); head.Children.Add(end); head.Children.Add(name);
+            C = c; page = p; Say = c.Name; Cursor = Cursors.Hand; CornerRadius = new CornerRadius(7); BorderThickness = new Thickness(2); Margin = new Thickness(7, 0, 7, 16);
+            pic = new Border { Background = Ui.Hot, RenderTransform = near, RenderTransformOrigin = new Point(0.5, 0.5) }; photo = new Photo { ClipToBounds = true, Child = pic };
+            SizeChanged += delegate { double w = ActualWidth - 4; if (w < 40) return; if (Math.Abs(w - wide) < 24 && drawn) return; wide = w; if (drawn) Draw(); };
+            var name = Ui.Big(c.Name, 20, Ui.Text);
+            var line = Ui.Label(c.Line, 12.5, Ui.Dim); line.TextWrapping = TextWrapping.Wrap; line.Height = 35; line.VerticalAlignment = VerticalAlignment.Top;
+            var head = new DockPanel { Height = 27, Margin = new Thickness(0, 9, 0, 2) }; DockPanel.SetDock(end, Dock.Right); head.Children.Add(end); head.Children.Add(name);
             var text = new StackPanel { Margin = new Thickness(13, 0, 11, 13) }; text.Children.Add(head); text.Children.Add(line);
-            var all = new StackPanel(); all.Children.Add(pic); all.Children.Add(text);
-            edge = new Border { CornerRadius = new CornerRadius(7.5), Child = all }; Child = edge;
+            var all = new StackPanel(); all.Children.Add(photo); all.Children.Add(text);
+            edge = new Border { CornerRadius = new CornerRadius(5), Child = all, ClipToBounds = true }; Child = edge;
             Click += delegate { Gallery.Show(page, C, opened); };
             Fresh(); Look();
             // The pictures come one after the other, so the page is there at once.
             if (Ui.Still) Draw(); else Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Draw));
         }
-        void Draw() { pic.Background = Art.Brush(C.Id, Wide, page.Shell); }
+        bool drawn;
+        void Draw() { drawn = true; pic.Background = Art.Brush(C.Id, wide, page.Shell); }
         // As things are now.
         public void Fresh()
         {
@@ -222,6 +248,13 @@ namespace Gt5Launcher
         // The key that does it in the game.
         static Border Cap(string key) { return new Border { Height = 22, MinWidth = 30, CornerRadius = new CornerRadius(5), Background = Ui.Off, Padding = new Thickness(7, 0, 7, 1), Margin = new Thickness(10, 0, 0, 0), Child = Ui.Label(key, 12, Ui.Text) }; }
         public Switch Switch { get { return end.Content as Switch; } }
-        protected override void Look() { base.Look(); if (edge != null) edge.Background = over || mark ? Ui.Hot : Ui.Card; }
+        protected override void Look()
+        {
+            base.Look(); if (edge == null) return; bool hot = over || mark; edge.Background = hot ? Ui.Hot : Ui.Card;
+            Lift.To(this, 1, hot ? -4 : 0);
+            if (Ui.Still) return;
+            var a = new System.Windows.Media.Animation.DoubleAnimation(hot ? 1.055 : 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } };
+            near.BeginAnimation(ScaleTransform.ScaleXProperty, a); near.BeginAnimation(ScaleTransform.ScaleYProperty, a);
+        }
     }
 }

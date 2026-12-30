@@ -317,13 +317,13 @@ namespace Gt5Launcher
 
             var right = new DockPanel { Margin = new Thickness(20, 0, 0, 0) }; Grid.SetColumn(right, 1); g.Children.Add(right);
             var add = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Height = 58, Margin = new Thickness(0, 0, 14, 10) }; DockPanel.SetDock(add, Dock.Top); right.Children.Add(add);
-            foreach (string k in new[] { "shape", "stripe", "number", "text", "picture" }) { string kind = k; add.Children.Add(new Tile(T.Get("le." + k), Sample(k), delegate { Add(kind); })); }
+            foreach (string k in new[] { "design", "shape", "stripe", "number", "text", "picture" }) { string kind = k; add.Children.Add(new Tile(T.Get("le." + k), Sample(k), delegate { Add(kind); })); }
             var save = new Btn(T.Get("b.save"), Look2.Main, Save) { Height = 38, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 14, 0) }; DockPanel.SetDock(save, Dock.Bottom); right.Children.Add(save);
             var pieces = new Scroll(list) { MaxHeight = 146, Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(pieces, Dock.Top); right.Children.Add(pieces); list.Margin = new Thickness(0, 0, 14, 0); props.Margin = new Thickness(0, 0, 14, 0);
             right.Children.Add(new Scroll(props));
 
             Fill(); open = true;
-            L = s.Sheet2(D.Dir == null ? T.Get("le.new") : Path.GetFileName(D.Dir), g, 2400, 1700, Closed);
+            var who = Liveries.Owner(A, D.Sheet.Car); L = s.Sheet2(D.Dir != null ? Path.GetFileName(D.Dir) : who != null ? who.Full : T.Get("le.new"), g, 2400, 1700, Closed);
             L.Keys = Keys; L.Back = delegate { if (Board.Hold > 0) { Board.Held(0); return true; } return false; };
             s.Put(Board, s.ByKeys); Search();
         }
@@ -361,6 +361,7 @@ namespace Gt5Launcher
             var p = new LivPiece { Kind = k, W = 22, H = 22 };
             if (k == "shape") { p.What = "star"; p.Colour = Ui.Rgb(0xFFDD2E); }
             else if (k == "stripe") { p.What = "three"; p.W = 34; p.H = 16; }
+            else if (k == "design") { p.What = "flames"; p.W = 34; p.H = 22; p.Colour = Ui.Rgb(0xE1222B); p.Second = Ui.Rgb(0xFFDD2E); }
             else if (k == "number") { p.What = "disc"; p.Text = "7"; }
             else if (k == "text") { p.Text = "Abc"; p.W = 32; p.H = 15; p.Font = "Segoe UI"; }
             else { p.W = 30; var b = Landscape(); return new LivMini(p, 40, 24, delegate { return b; }); }
@@ -375,7 +376,15 @@ namespace Gt5Launcher
         public void Fill()
         {
             var p = D.Now; Board.Held(p == null ? 0 : Board.Hold); Board.Again(); Slots(); props.Children.Clear(); turn = null; Arrows();
-            if (p == null) return;
+            if (p == null) { Begin(); return; }
+            if (p.Kind == "design")
+            {
+                var pics = new FrameworkElement[LivDesign.All.Length]; for (int i = 0; i < pics.Length; i++) pics[i] = new LivMini(new LivPiece { Kind = "design", What = LivDesign.All[i], W = 50, H = 26, Colour = p.Colour, Second = p.Second }, 50, 26, null);
+                var k = new LivPicks(pics, Array.IndexOf(LivDesign.All, p.What), 54); k.Changed += delegate (int i) { Change("", delegate { p.What = LivDesign.All[i]; }); Slots(); }; Prop("le.look", k);
+                int now = -1; var two = new FrameworkElement[LivDesign.Pairs.Length];
+                for (int i = 0; i < two.Length; i++) { var x = LivDesign.Pairs[i]; two[i] = Two(x); if (Ui.Rgb(x[0]) == p.Colour && Ui.Rgb(x[1]) == p.Second) now = i; }
+                var c = new LivPicks(two, now, 34); c.Changed += delegate (int i) { Change("", delegate { p.Colour = Ui.Rgb(LivDesign.Pairs[i][0]); p.Second = Ui.Rgb(LivDesign.Pairs[i][1]); }); Fill(); }; Prop("le.pair", c);
+            }
             if (p.Text != "" || p.Kind == "text" || p.Kind == "number")
             {
                 var f = new Field(p.Text, "", p.Kind == "number" ? 4 : 60);
@@ -399,7 +408,8 @@ namespace Gt5Launcher
             if (p.Kind != "picture")
             {
                 var c = new LivColours(p.Colour); c.Changed += delegate (Color x) { Change("colour", delegate { p.Colour = x; }); Slots(); }; Prop("le.colour", c);
-                if (!(p.Kind == "stripe" && p.What == "fade"))
+                if (p.Kind == "design") { var c2 = new LivColours(p.Second); c2.Changed += delegate (Color x) { Change("second", delegate { p.Second = x; }); Slots(); }; Prop("le.second", c2); }
+                else if (!(p.Kind == "stripe" && p.What == "fade"))
                 {
                     var e = new Slide(0, 20, 1, p.Edge, delegate (double v) { return v.ToString("0", CultureInfo.CurrentCulture) + " %"; }); bool had = p.Edge > 0;
                     LivProp second = null; Action show = delegate { if (second != null) second.Visibility = p.Edge > 0 || p.Kind == "number" && p.What != "none" ? Visibility.Visible : Visibility.Collapsed; };
@@ -410,6 +420,47 @@ namespace Gt5Launcher
             }
             var o = new Slide(5, 100, 5, p.See * 100, delegate (double v) { return v.ToString("0", CultureInfo.CurrentCulture) + " %"; }); o.Changed += delegate (double v) { Change("see", delegate { p.See = v / 100; }); }; Prop("le.see", o);
             turn = new Slide(-180, 180, 1, Math.Round(p.Turn), delegate (double v) { return v.ToString("0", CultureInfo.CurrentCulture) + "\u00B0"; }); turn.Changed += delegate (double v) { Change("turn", delegate { p.Turn = v; }); }; Prop("le.turn", turn);
+        }
+        // Two colours beside each other.
+        static FrameworkElement Two(int[] x)
+        {
+            var g = new Grid { Margin = new Thickness(3), IsHitTestVisible = false }; g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition());
+            for (int i = 0; i < 2; i++) { var b = new Border { Background = new SolidColorBrush(Ui.Rgb(x[i])), CornerRadius = i == 0 ? new CornerRadius(3, 0, 0, 3) : new CornerRadius(0, 3, 3, 0) }; Grid.SetColumn(b, i); g.Children.Add(b); } return g;
+        }
+        // Nothing chosen: designs to begin with, on this very sheet. A click puts one on; another one takes its place.
+        int mix; LivPiece Under { get { return D.Pieces.Count > 0 && D.Pieces[0].Kind == "design" ? D.Pieces[0] : null; } }
+        void Begin()
+        {
+            if (D.Pieces.Count > 0 && Under == null) { var n = Ui.Label(T.Get("le.pick"), 13.5, Ui.Dim); n.TextWrapping = TextWrapping.Wrap; n.Margin = new Thickness(6, 8, 0, 0); props.Children.Add(n); return; }
+            var h = Ui.Bold(T.Get("le.ready"), 14, Ui.Text); h.Margin = new Thickness(6, 4, 0, 10); props.Children.Add(h); var w = new WrapPanel { Margin = new Thickness(5, 0, 0, 0) }; props.Children.Add(w);
+            for (int i = 0; i < LivDesign.All.Length; i++) { int k = i; w.Children.Add(new Ready(D, LivDesign.All[k], LivDesign.Pairs[(k + mix) % LivDesign.Pairs.Length], delegate { Put(k); })); }
+            var other = new Btn(T.Get("le.other"), Look2.Plain, delegate { mix++; if (Under != null) Put(Math.Max(0, Array.IndexOf(LivDesign.All, Under.What))); else Fill(); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(5, 8, 0, 0) }; props.Children.Add(other);
+        }
+        void Put(int k)
+        {
+            var c = LivDesign.Pairs[(k + mix) % LivDesign.Pairs.Length]; var u = Under;
+            if (u == null) D.Ready(LivDesign.All[k], c, "7"); else { D.Step(""); u.What = LivDesign.All[k]; u.Colour = Ui.Rgb(c[0]); u.Second = Ui.Rgb(c[1]); }
+            Fill();
+        }
+        class Ready : Stop
+        {
+            readonly LivDoc d; readonly LivPiece p; const double W0 = 104, H0 = 70;
+            public Ready(LivDoc d, string what, int[] pair, Action a)
+            {
+                this.d = d; p = new LivPiece { Kind = "design", What = what, X = W0 / 2, Y = H0 / 2, W = W0, H = H0, Colour = Ui.Rgb(pair[0]), Second = Ui.Rgb(pair[1]) }; Say = T.Get("le.design"); Width = W0 + 4; Height = H0 + 4; Padding = new Thickness(0); BorderThickness = new Thickness(2); Margin = new Thickness(0, 0, 4, 4);
+                Cursor = Cursors.Hand; Click += a; Child = new Pic(this);
+            }
+            protected override void Look() { base.Look(); BorderBrush = mark ? Ui.Text : over ? Ui.Dim : Ui.None; }
+            class Pic : FrameworkElement
+            {
+                readonly Ready r; public Pic(Ready r) { this.r = r; IsHitTestVisible = false; }
+                protected override void OnRender(DrawingContext dc)
+                {
+                    var all = new Rect(0, 0, W0, H0); dc.PushClip(new RectangleGeometry(all, 4, 4)); BitmapSource b = null; try { b = r.d.Sheet.Small(); } catch { }
+                    if (b != null) { var i = new ImageBrush(b) { Stretch = Stretch.UniformToFill }; dc.DrawRectangle(i, null, all); } else dc.DrawRectangle(Ui.Off, null, all);
+                    r.p.Draw(dc, null); dc.Pop();
+                }
+            }
         }
         static bool Has(string font) { foreach (var f in Fonts.SystemFontFamilies) if (f.Source.Equals(font, StringComparison.OrdinalIgnoreCase)) return true; return false; }
 
@@ -472,7 +523,7 @@ namespace Gt5Launcher
             Sheets.Type(s, T.Get("le.name"), "", T.Get("m.livery") + " 1", 40, T.Get("b.save"), delegate (string t)
             {
                 string n = Clean(t); if (n == "") return false; string dir = Path.Combine(A.P.Gt5, "liveries", n);
-                if (Directory.Exists(dir)) { A.Say(T.Get("hdp.f.livthere")); return false; }
+                if (Directory.Exists(dir) || Directory.Exists(Path.Combine(A.P.Gt5, "liveries", "off", n))) { A.Say(T.Get("hdp.f.livthere")); return false; }
                 D.Dir = dir; A.Later(Write); return true;
             });
         }
@@ -485,9 +536,10 @@ namespace Gt5Launcher
                 ThreadPool.QueueUserWorkItem(delegate { t.Join(); A.Later(delegate { waits = false; if (open) Write(); }); });
                 return;
             }
+            if (!A.Look && !A.Free()) return;                    // (the window stays, and what was painted)
             try { D.Save(again); } catch (Exception e) { A.Say(e.Message); return; }
-            saved = true; s.CloseAll(); if (A.Look) return;
-            A.Mods.TexPack("m.livery", delegate (bool ok) { if (ok) A.Say(T.Get("le.done")); }, "livery-make");
+            saved = true; s.CloseAll(); if (A.Look) return; string off = Liveries.Wear(A.P, D.Dir); if (off == null) { A.Say(T.Get("e.oops")); return; }
+            A.Mods.TexPack("m.livery", delegate (bool ok) { if (ok) A.Say(Liveries.Done(off)); }, "livery-make");
         }
         void Closed()
         {
@@ -503,6 +555,7 @@ namespace Gt5Launcher
     class LiverySheets
     {
         readonly Shell s; readonly Hub A; readonly string dir; readonly StackPanel list = new StackPanel { Margin = new Thickness(0, 0, 14, 0) }; List<CarSheet> all = new List<CarSheet>(); bool open = true; Layer l;
+        string only; public string Only { set { only = value; } }        // the car picked on the first page: its textures alone
         readonly Queue<Pic1> want = new Queue<Pic1>(); bool working;
         public Func<List<CarSheet>> From;            // (pictures and tests: made-up ones)
         public LiverySheets(Shell s, string dir) { this.s = s; A = s.A; this.dir = dir; }
@@ -510,11 +563,13 @@ namespace Gt5Launcher
         // A new livery, or one there is: the only texture it has opens at once.
         public void Open()
         {
-            var S = A.S; var top = new RowList { Margin = new Thickness(12, 0, 26, 8) };
-            var dump = new OnOff(S.Get("PS3_TEX_DUMP") == "1", T.Get("on"), T.Get("off")); dump.S.Changed += delegate (bool on) { S.Set("PS3_TEX_DUMP", on ? "1" : ""); A.Save(); };
-            top.Add(T.Get("hd.collect"), null, dump);
-            var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); d.Children.Add(new Scroll(list));
-            l = s.Sheet2(T.Get("le.which"), d, 1000, 1000, delegate { open = false; });
+            var d = new DockPanel(); var car = Liveries.Owner(A, only);
+            if (car != null)
+            {
+                var left = new StackPanel { Width = 300, Margin = new Thickness(4, 0, 24, 0) }; left.Children.Add(CarLook.Photo(A.P, car, 300, 169)); var n = Ui.Bold(car.Full, 16, Ui.Text); n.TextWrapping = TextWrapping.Wrap; n.Margin = new Thickness(2, 14, 0, 2); left.Children.Add(n);
+                left.Children.Add(Ui.Label(CarLook.Line(car), 13, Ui.Dim)); var t = Ui.Label(T.Get("le.tip"), 13.5, Ui.Dim); t.TextWrapping = TextWrapping.Wrap; t.Margin = new Thickness(2, 18, 0, 0); left.Children.Add(t); DockPanel.SetDock(left, Dock.Left); d.Children.Add(left);
+            }
+            d.Children.Add(new Scroll(list)); l = s.Sheet2(T.Get("le.which"), d, 1048, 640, delegate { open = false; });
             var ui = SynchronizationContext.Current; string gt5 = A.P.Gt5; var from = From ?? delegate { return CarSheet.All(gt5); };
             if (A.Look || ui == null) { all = from(); Fill(); return; }
             ThreadPool.QueueUserWorkItem(delegate { var x = from(); ui.Post(delegate { if (!open) return; all = x; Fill(); }, null); });
@@ -527,16 +582,24 @@ namespace Gt5Launcher
         }
         void Fill()
         {
+            if (only != null) all = all.FindAll(delegate (CarSheet c) { return c.Car == only; });
             list.Children.Clear(); var mine = LivDoc.Of(dir); var here = all.FindAll(delegate (CarSheet c) { return mine.Contains(c.Hash); });
             if (dir != null && mine.Count == 1 && here.Count == 1) { Take(here[0]); return; }
             var cars = new List<string>(); var by = new Dictionary<string, List<CarSheet>>(); var last = new Dictionary<string, DateTime>();
             foreach (var c in all) { if (Math.Max(c.W, c.H) < 128) continue; List<CarSheet> x; if (!by.TryGetValue(c.Car, out x)) { by[c.Car] = x = new List<CarSheet>(); last[c.Car] = c.Time; cars.Add(c.Car); } x.Add(c); if (c.Time > last[c.Car]) last[c.Car] = c.Time; }
             cars.Sort(delegate (string a, string b) { return a == "" ? 1 : b == "" ? -1 : last[b].CompareTo(last[a]); });      // the car seen last first, what belongs to none at the end
             if (here.Count > 0) Group(T.Get("le.here"), here);
-            foreach (string c in cars) Group(c == "" ? T.Get("le.rest") : string.Format(T.Get("le.car"), last[c].ToString("g", CultureInfo.CurrentCulture)), by[c]);
-            if (all.Count == 0) { var n = new Nothing(T.Get("hdp.f.nodump"), null) { Margin = new Thickness(0, 120, 0, 0) }; list.Children.Add(n); }
+            foreach (string c in cars)
+            {
+                // Its body before what is inside it.
+                var x = by[c]; var cabin = x.FindAll(Inside); if (cabin.Count == x.Count) cabin.Clear(); if (cabin.Count > 0) x = x.FindAll(delegate (CarSheet y) { return !Inside(y); });
+                var who = Liveries.Owner(A, c); Group(c == "" ? T.Get("le.rest") : only != null ? T.Get("le.body") : who != null ? who.Full : string.Format(T.Get("le.car"), last[c].ToString("g", CultureInfo.CurrentCulture)), x);
+                if (cabin.Count > 0 && only != null) Group(T.Get("le.cabin"), cabin);
+            }
+            if (all.Count == 0) { var n = new Nothing(T.Get("hdp.f.nodump"), null, "empty") { Margin = new Thickness(0, 40, 0, 0) }; list.Children.Add(n); }
             s.Settle(); var f = new List<Stop>(); Ui.Stops(list, f); if (f.Count > 0) s.Put(f[0], s.ByKeys);
         }
+        static bool Inside(CarSheet c) { return c.Part == "interior" || c.Part == "meter" || c.Part == "menu"; }
         void Group(string name, List<CarSheet> of)
         {
             of.Sort(delegate (CarSheet a, CarSheet b) { int n = ((long)b.W * b.H).CompareTo((long)a.W * a.H); return n != 0 ? n : string.CompareOrdinal(a.Hash, b.Hash); });

@@ -63,7 +63,7 @@ def load_texts(path=TEXTS):
 
 
 def split_when(text, where):
-    for word in text.split():
+    for word in text.replace("+", " ").split():
         w = word.lstrip("!")
         if "=" in w:
             need(w.startswith("lang=") or KEY_RE.match(w.split("=", 1)[0]), "%s: when: %s" % (where, word))
@@ -151,7 +151,7 @@ def load(path=REGISTRY, texts=TEXTS):
         for v in s["values"]:
             for x in v["sets"]:
                 need(x.split("=")[0] in keys, "%s: sets %s, which is not in the list" % (s["id"], x))
-        for w in s["when"].split():
+        for w in s["when"].replace("+", " ").split():
             need("=" not in w or w.lstrip("!").split("=")[0] in {"lang", *keys}, "%s: when: %s is not in the list" % (s["id"], w))
     for p in PAGES:
         n = sum(1 for s in reg["setting"] if s["place"] == p)

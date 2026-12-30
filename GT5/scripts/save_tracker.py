@@ -385,7 +385,7 @@ def collection(a):
              % (tid, ver, garage_n, r["models"], r["known"], have_known)]
     if not codes:
         lines.append("GT5\\mods\\car_codes.txt is not there yet: prizes, the used car lot and the gift lists are "
-                     "listed apart, by label (%d). Start the game once with GT5_CAR_LIST=1 to match them." % r["apart"])
+                     "listed apart, by label (%d). Start the game once to match them." % r["apart"])
     if r["premium_only"]:
         lines.append("Europe 1.00's own list of cars has only its premium cars; the standard ones you have are counted.")
     for e in shown:

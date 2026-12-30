@@ -151,6 +151,13 @@
 # slot 0 is the wrapped function, which holds there). Asia 1.00 already takes the 1.00 text pin (same lift text).
 008B79A0 wrap:env_render elf:77:0723630c7edeed6849d663bb52ea4a8e14d9b53e   # Europe 2.17 (as 2.11)
 00AA4EE0 wrap:env_render elf:87:6ff345dcd925b546df576a898c6ad6d82de965a7   # Asia 2.01 (as 1.00)
+# The whole track in the cars' reflections (src/gt5_envshadow.cpp [scenery], LD_REFLECTIONS=8): the set-up of a track's
+# renderer, which gives each view its list of models. Europe 1.00, Asia 1.00, Asia 2.01, Europe 2.11, Europe 2.17:
+00469688 wrap:course_setup elf:20:73187ab0b371c2d69288cc3630f6954f4210bbce
+0046968C wrap:course_setup elf:20:73187ab0b371c2d69288cc3630f6954f4210bbce
+004FBBE4 wrap:course_setup elf:20:478c21f6a88186f44cc92d78301d2dac36d45ea8
+00402608 wrap:course_setup elf:20:478c21f6a88186f44cc92d78301d2dac36d45ea8
+00403038 wrap:course_setup elf:20:478c21f6a88186f44cc92d78301d2dac36d45ea8
 
 # v0.1.190, after a player's report on Europe 2.11. The four race_* hooks above no longer change the race
 # parameter (they log with GT5_RACE_PROBE=1; race_course_max caps only what the script native is told). And the
@@ -597,6 +604,14 @@
 004BE604 wrap:engine_setup elf:106:4e7a21f76a02d021e7bb9e2039d94d68b1981ead
 004C01D8 wrap:engine_setup elf:106:4e7a21f76a02d021e7bb9e2039d94d68b1981ead
 
+# A car's turbo goes into its driving data (src/gt5_carstats.cpp, [turbo]): r3 the car's parts and settings, r4 the driving data, r5 the
+# turbo part's row. The whole function; the same fields in every copy. Europe 1.00; Asia 1.00; Asia 2.01; Europe and North America 2.11; 2.17.
+005331C8 hook:turbo_setup elf:63:f3683a843cad290f67ffd302b8a5f8e630cab0b7
+005331CC hook:turbo_setup elf:63:f3683a843cad290f67ffd302b8a5f8e630cab0b7
+005C5D68 hook:turbo_setup elf:63:ba6cfcccbfc9d26b49fe7d7505e767627e497427
+00490F64 hook:turbo_setup elf:63:ba6cfcccbfc9d26b49fe7d7505e767627e497427
+00491960 hook:turbo_setup elf:63:ba6cfcccbfc9d26b49fe7d7505e767627e497427
+
 # What an engine gives at a speed (src/gt5_chat.cpp, [chat]): r3 the engine, f1 the speed (rad/s), r5 the state it is in or 0 -> f1 the
 # torque; and the car's mass from its weight and the fuel left (r3 the car). 2.11 and 2.17 up to their first data address. Europe 1.00; Asia 1.00; Asia 2.01; Europe and North America 2.11; 2.17.
 0055F16C hook:engine_torque elf:35:14798cacd444f3b6ea443a195696eb1d32aa7b16
@@ -617,6 +632,18 @@
 002C62C8 wrap:replay_step elf:40:b0820f7a6deb583c23e93b3249b77e921f78fcf0
 0023634C wrap:replay_step elf:40:d6761db33475d42839319927e1447d04dd963a77
 002364AC wrap:replay_step elf:40:69f19cd2eb5c3d13927979ad71e10416dd3024fa
+
+# The start of a race (src/gt5_sessionwait.cpp): the game's startSession, r3 -> the Organizer. It answers "started" and does
+# nothing while the lock of the session before it is still taken; asked first, the port waits for that lock.
+# Europe 1.00, Asia 1.00, Asia 2.01, Europe and North America 2.11, 2.17:
+0017243C wrap:session_start elf:29:88defba6b88435984cabfb9bbd6e8b8f5ee61916
+00172440 wrap:session_start elf:29:88defba6b88435984cabfb9bbd6e8b8f5ee61916
+0018A994 wrap:session_start elf:29:4f28bc218ae07600dc9552d29b7bcd38bdd7c0dd
+0016CE18 wrap:session_start elf:29:784eb68c633818fa1b5ba7951bc215e6e8cecbc1
+0016CF68 wrap:session_start elf:29:784eb68c633818fa1b5ba7951bc215e6e8cecbc1
+# The end of one (the same file): the game waits there while the track editor changes the road. Europe 1.00, Asia 1.00:
+00167758 wrap:session_end elf:29:3ee11f756267335b00b9247109ae39cbd162e965
+0016775C wrap:session_end elf:29:2def339e8de0a874e53b638d3bb96661507b0e64
 
 # "Cut what may take the focus to this box" (src/gt5_menufill.cpp; only in a picture wider than 16:9 with the menus out at
 # its edges): the menus' search for the next button, on a direction key, once for each holder of a button that cuts its
@@ -723,11 +750,14 @@
 008BF720 wrap:tex_note near:40:f3cdce951ea20655a30743cadaefe7241b431d48
 00A9E000 wrap:tex_table near:12:0bebb066299b2b473181f4e5ac1b11269b6e5df1
 004BE604 wrap:engine_setup near:106:f5c83363f688854e2ec43eefee414e477426e2df
+00490F64 hook:turbo_setup near:63:fab5d4f646d00f7d0a9712031e90c881b0315dc0
 0023634C wrap:replay_step near:40:1c6e60bebc864721e67ac72aae8831b2bafb4faa
+0016CE18 wrap:session_start near:34:dbb27ca7a343e3dfc74334ef82b1486d2f32bfc4
 0068E10C wrap:menu_nav_cut near:84:7ed426e0dba36398fe7fe41d399c6855cd1c7004
 002E9F00 wrap:course_strip near:100:9952c9277a1f030b21ceab0fca650cd869358e60
 00237690 wrap:row_name near:14:a39cb6af49058ee102f748ce62385e042e7dafca
 00392720 wrap:race_live near:40:33febfb99c100b21e9e0ee591b2f286357eeaca8
+00402608 wrap:course_setup near:20:478c21f6a88186f44cc92d78301d2dac36d45ea8
 0016ABB8 wrap:race_reserve near:74:a4dc6e6610b7b0fecb413b8240b18a47ae6e07d3
 000D3C90 hook:event_game_mode near:45:c9102b3fdedba179c11b244fc61e15dced07477b
 00A54150 hook:script_read near:10:3269f14739655bca313bbf697ddf2aec4f850e95

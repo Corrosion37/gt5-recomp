@@ -125,6 +125,7 @@ namespace Gt5Launcher
         {
             if (Busy) { Say(T.Get("e.busy")); return false; }
             if (Game.Up) { Say(T.Get("fail.game")); return false; }
+            Cars.Pass.Stop();                                        // (it reads what is about to change; it starts again when it is needed)
             return true;
         }
         public string Script(string name) { return Path.Combine(P.Gt5, "scripts", name); }

@@ -440,7 +440,7 @@ class Model:
         return one_of(self.language() if k == "lang" else self.now(k), v)
 
     def there(self, when):
-        return all(self.holds(w.lstrip("!")) != w.startswith("!") for w in when.split())
+        return all(any(self.holds(x) for x in w.lstrip("!").split("+")) != w.startswith("!") for w in when.split())
 
     def shown_rows(self, page):
         return [r for r in page["rows"] if self.options.get(r.get("needs"), True) and self.there(r["when"]) and
@@ -534,7 +534,7 @@ class Model:
         if not t.startswith("gt5 measured on this PC, ") or not m:
             return None
         n = [int(x) for x in m.groups()]
-        return [min(n[0], 4320), min(n[1], 2), min(n[2], 2), min(n[3], 3), min(int(v.group(1)), 2) if v else 2]
+        return [min(n[0], 4320), min(n[1], 2), min(n[2], 3), min(n[3], 3), min(int(v.group(1)), 2) if v else 2]
 
     def by_itself(self, key):
         """What a switch that isn't set comes to: what the races showed, before the first one what the card starts with (for
@@ -547,7 +547,7 @@ class Model:
             first = self.now("LD_RES_FIRST")
             return p[0] if p else int(first) if first.isdigit() and int(first) >= 240 else 9999
         n = p[i] if p else (0, (0, 1, 1, 2)[step], int(step >= 2), 0, 2)[i]
-        return (("standard", "high", "ultra"), ("1", "2", "4"), ("100", "130", "160", "200"), ("4", "8", "16"))[i - 1][n]
+        return (("standard", "high", "ultra"), ("1", "2", "4", "8"), ("100", "130", "160", "200"), ("4", "8", "16"))[i - 1][n]
 
     # the one in force
     def in_force(self, pick):

@@ -56,7 +56,7 @@ struct gt5_auto_rule {
     struct plan {
         int lines = 1080;                          // as many as there is time for; the window's height may be less
         int shadows = 1;                           // 0 Standard, 1 High, 2 Ultra
-        int reflections = 0;                       // 0, 1, 2: 1, 2, 4 times the game's size
+        int reflections = 0;                       // 0, 1, 2: 1, 2, 4 times the game's size; 3: that with the whole track in them
         int exact = 0;                             // 1: the picture at the window's own pixels, 23 % more of them
         int distance = 0;                          // 0 to 3: the detail distance times factor()
         int filter = 2;                            // textures at a slant: 2: 16x, 1: 8x, 0: what the game asks for
@@ -125,6 +125,7 @@ struct gt5_auto_rule {
         up(opt.distance, q.distance, 2);
         up(opt.distance, q.distance, 3);
         up(opt.reflections, q.reflections, 2);
+        up(opt.reflections, q.reflections, 3);
         up(opt.smoke, q.smoke, 1);
         up(opt.finer >= 1, q.finer, 1);
         up(opt.finer >= 2, q.finer, 2);
@@ -153,7 +154,7 @@ struct gt5_auto_rule {
     // tenth of that. Estimates: the next race measures.
     float cost(const plan& q) const
     {
-        static const float shadow[3] = {0.05f, 0.09f, 0.22f}, reflection[3] = {0.04f, 0.09f, 0.26f}, filter[3] = {0.90f, 0.95f, 1.0f};
+        static const float shadow[3] = {0.05f, 0.09f, 0.22f}, reflection[4] = {0.04f, 0.09f, 0.26f, 0.30f}, filter[3] = {0.90f, 0.95f, 1.0f};
         const float h = (float)lines(q) / 1080.0f, more = rsx_finer_factor(finer(q));
         return 0.09f + (0.14f + 0.60f * filter[q.filter] * more * more) * h * h * (exact(q) ? 1.23f : 1.0f) + shadow[q.shadows] + reflection[q.reflections] +
                0.02f * q.distance + 0.06f * q.smoke;
@@ -226,7 +227,7 @@ struct gt5_auto_rule {
         const bool viewed = view && sscanf(view, "\nview %d %d %d failed %d %d %d", &q.filter, &q.smoke, &q.finer, &f.filter, &f.smoke, &f.finer) == 6;
         const auto ok = [](const plan& x) {
             const auto in = [](int v, int lo, int hi) { return v >= lo && v <= hi; };
-            return in(x.lines, 240, RSX_AUTO_RES_MOST) && in(x.shadows, 0, 2) && in(x.reflections, 0, 2) && in(x.distance, 0, 3) && in(x.exact, 0, 1) &&
+            return in(x.lines, 240, RSX_AUTO_RES_MOST) && in(x.shadows, 0, 2) && in(x.reflections, 0, 3) && in(x.distance, 0, 3) && in(x.exact, 0, 1) &&
                    in(x.filter, 0, 2) && in(x.smoke, 0, 1) && in(x.finer, 0, 2);
         };
         if (got < 7 || c != card || !ok(q)) return false;

@@ -10,6 +10,7 @@
 #include "test_menu_host.h"
 #include "gt5_look_dx12.h"
 #include "gt5_look_files.h"
+#include "gt5_look_grades.h"
 #include "gt5_look_vk.h"
 #include "gt5_menustyle.h"
 #include <math.h>
@@ -84,6 +85,13 @@ static void look_test(const char* what, bool menus = false)
         }
     printf("    %-34s off by %u of 255 at most (%u values by more than 1), %u values changed\n", what, worst, off, changed);
     check(on && changed > W * H / 50u && off < 200u, what);
+}
+static void named_look(const char* name, const char* what)   // a look with a name is a colour table (gt5_look_grades.h)
+{
+    gt5look::grade_table(*gt5look::grade_of(name), &s_cube, &s_cube_n);
+    for (int k = 0; k < 20; k++) picture();                    // the table before it is given back
+    look_test(what);
+    s_cube.clear(); s_cube_n = 0;
 }
 
 int main(int argc, char** argv)
@@ -187,7 +195,7 @@ int main(int argc, char** argv)
         const auto set = [](const char* k, const char* v) { gt5_setting_set(k, v); };
         for (int k = 0; k < 4; k++) picture();
         check(memcmp(map, pat_map, (size_t)W * H * 4u) == 0 && gt5lookvk::frames() == 0, "no look: the picture byte for byte, and no pass");
-        for (const char* l : { "vivid", "cool", "mono", "bleach" }) { set("GT5_LOOK", l); look_test(l); }
+        for (const char* l : { "vivid", "cool", "mono", "bleach" }) { set("GT5_LOOK", l); named_look(l, l); }
         set("GT5_LOOK", ""); set("GT5_LOOK_COLOUR", "140"); set("GT5_LOOK_CONTRAST", "80"); set("GT5_LOOK_BRIGHT", "6"); set("GT5_LOOK_WARM", "-9"); look_test("the four numbers");
         for (const char* k : { "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM" }) set(k, "");
         set("GT5_LOOK_SHARPEN", "80"); look_test("sharpen"); set("GT5_LOOK_SHARPEN", "");
@@ -234,10 +242,10 @@ int main(int argc, char** argv)
             set("GT5_MENU_STYLE", ""); s_view_age = -1;
         }
         s_cube.clear(); s_cube_n = 0;
-        // a new swap chain, a screenshot, the menu over it
-        set("GT5_LOOK", "film");
+        // a new swap chain, a screenshot, the menu over it (a look without grain: grain is another one in each picture)
+        set("GT5_LOOK", "golden");
         gt5_menu_vk_swapchain(VK_FORMAT_R8G8B8A8_UNORM, W, H, 3, img);
-        look_test("film, after a new swap chain");
+        named_look("golden", "golden, after a new swap chain");
         std::filesystem::remove_all("test_shots");
         set("GT5_SHOT_DIR", "test_shots");
         const std::vector<unsigned char> shown((const unsigned char*)map, (const unsigned char*)map + (size_t)W * H * 4u);

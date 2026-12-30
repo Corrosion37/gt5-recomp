@@ -44,6 +44,27 @@ inline bool unpack(uint32_t a, uint32_t b, Mark* m)
     return a >> 24 == 0x43 && (a >> 12 & 15) == 0 && (a & 15) == 2 && total >= 160 && sec1 > 128 && sec2 >= 128 && m->kind < KINDS;
 }
 
+// career\<kind>\say.txt (career_race.py: write_say): "race <tab> start|won|lost <tab> name <tab> line", in the player's language. What is
+// said then, a name in a line of its own over it; "": nothing.
+inline std::string say(const std::string& text, int step, const char* when)
+{
+    const std::string head = std::to_string(step) + "\t" + when + "\t";
+    for (size_t i = 0; i < text.size();) {
+        size_t e = text.find('\n', i);
+        if (e == std::string::npos) e = text.size();
+        if (text.compare(i, head.size(), head) == 0) {
+            std::string line = text.substr(i + head.size(), e - i - head.size());
+            while (!line.empty() && line.back() == '\r') line.pop_back();
+            const size_t t = line.find('\t');
+            if (t == std::string::npos) return "";
+            const std::string name = line.substr(0, t), what = line.substr(t + 1);
+            return what.empty() ? "" : name.empty() ? what : name + "\n" + what;
+        }
+        i = e + 1;
+    }
+    return "";
+}
+
 // career\events.txt: a line for each kind that is on: its name, the number of this ladder or run, how many races it has.
 struct Series { int kind = NONE, gen = 0, steps = 0; };
 

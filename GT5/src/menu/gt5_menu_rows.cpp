@@ -84,7 +84,13 @@ struct Look {
             while (*e && *e != ' ') e++;
             if (e > p) {
                 const bool no = *p == '!';
-                if (holds(std::string(p + (no ? 1 : 0), e)) == no) return false;
+                bool yes = false;                    // one+other: one of them is enough
+                for (const char *a = p + (no ? 1 : 0), *b; a < e; a = b + 1) {
+                    b = a;
+                    while (b < e && *b != '+') b++;
+                    yes |= holds(std::string(a, b));
+                }
+                if (yes == no) return false;
             }
             p = e;
         }

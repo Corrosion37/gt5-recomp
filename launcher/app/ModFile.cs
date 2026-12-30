@@ -68,7 +68,7 @@ namespace Gt5Launcher
                 }
                 // A new one counts at once, whatever a mod of this name that is gone was set to.
                 if (!File.Exists(file)) { A.S.V.Remove("GT5_MOD_" + name.Replace("-", "_").ToUpperInvariant()); A.Save(); }
-                var d = new Dictionary<string, object> { { "name", name }, { "description", "Made in the launcher (Mods > Create)." }, { "default", true } };
+                var d = new Dictionary<string, object> { { "name", name }, { "description", "Made in the launcher." }, { "default", true } };
                 foreach (var kv in Top) if (kv.Key != "name" && (kv.Key != "description" || kv.Value is string && (string)kv.Value != "") && (kv.Key != part || Part.Count > 0)) d[kv.Key] = kv.Value;
                 Directory.CreateDirectory(dir);
                 Settings.WriteWhole(file, Json(d, 0) + "\n");

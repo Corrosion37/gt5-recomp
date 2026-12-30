@@ -35,9 +35,10 @@ inline bool car(unsigned char* data, int level)
 
 inline void driver(unsigned char* data, int level, bool has_rough)
 {
-    for (int at : {0x5F, 0x60, 0x62})                // braking, corners, accelerating: 0 = 100 already
-        if (data[at] && data[at] < 100) data[at] = 100;
-    if (data[0x66] && data[0x66] < 101) data[0x66] = 101;
+    if (data[0x66] > 100) return;                    // full skill: done before, or as good as they get
+    for (int at : {0x5F, 0x60, 0x62})                // braking, corners, accelerating: 0 = 100 already; a sixth of what is missing stays, so
+        if (data[at] && data[at] < 100) data[at] = (unsigned char)(100 - (100 - data[at]) / 6);   // that a rival still brakes better than it corners
+    if (data[0x66]) data[0x66] = 101;
     if (!has_rough) return;
     const int now = (data[0x65] >> 1 & 15) - 1;      // bits 17..20 of the word at +0x64: the number + 1
     if (now < kLevel[level].rough) data[0x65] = (unsigned char)((data[0x65] & ~0x1E) | (kLevel[level].rough + 1) << 1);

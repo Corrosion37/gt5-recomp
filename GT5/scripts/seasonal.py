@@ -587,7 +587,10 @@ def pack_summary(p, this_week=""):
     d = p["race"]
     return {"id": p["id"], "title": p["title"], "ran": p["ran"], "races": len(d["races"]),
             "tracks": [rm.track_name(r["track"]) + (" (reverse)" if r["reverse"] else "") for r in d["races"]],
-            "prize_car": p["prize_car"], "this_week": p["id"] == this_week, "file": p.get("file", "")}
+            "prize_car": p["prize_car"], "this_week": p["id"] == this_week, "file": p.get("file", ""),
+            "rules": {k: v for k, v in d["rules"].items() if v != rm.DEFAULTS["rules"][k]}, "cars": d["field"]["cars"], "count": d["field"]["count"],
+            "list": [{"track": r["track"], "name": rm.track_name(r["track"]), "reverse": r["reverse"], "laps": r["laps"], "minutes": r["minutes"],
+                      "rain": r["weather"] == "rain", "prize": r["prize"][0] if r["prize"] else 0} for r in d["races"]]}
 
 
 def cmd_list(a):
@@ -595,7 +598,7 @@ def cmd_list(a):
     wk = week_pack(packs, datetime.date.today())
     this = wk[0] if wk else ""
     r = {"packs": [pack_summary(p, this) for _, p in sorted(packs.items())], "problems": [{"file": f, "text": t} for f, t in bad],
-         "this_week": this}
+         "this_week": this, "until": wk[2].isoformat() if wk else ""}
     lines = ["%d pack(s) in GT5\\seasonal:" % len(packs)]
     for s in r["packs"]:
         lines.append("  %s%s: %s (%d races)" % ("* " if s["this_week"] else "  ", s["id"], s["title"], s["races"]))

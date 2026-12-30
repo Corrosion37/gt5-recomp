@@ -40,12 +40,20 @@ without a VPN that puts the PCs on one network (ZeroTier has worked for two play
 the US: join the same ZeroTier network, then pick its address under **This PC**). The game sends nothing to
 the internet during LAN play.
 
-**Online parties (test version):** LAN play over the internet without a VPN. Launcher > **Online** > **Parties**: join a
-party from the list or with its code, or open one (**New party**) and share its code (**Invite**). In a
-party, **Play** starts the game in it; then **Online Race** > **LAN Battle** as above, with the party's host
-making the room. The page shows each player's ping and which player would make the best host. The party list
-only brings players together; GT5Link.exe sends the game's traffic straight between the party's PCs,
-encrypted. Players have joined each other's parties from different networks; it is still a test version, so say on Discord how it went.
+**Online parties (test version):** LAN play over the internet without a VPN.
+
+1. Launcher > **Online** > **Parties**: join a party from the list or with its code, or open one (**New party**) and share its
+   code (**Invite**).
+2. Press **Play** in the launcher. A game that was already running isn't in the party: close it first.
+3. In the game, **Online Race** > **LAN Battle**. One player makes the room (**Create New**), the others find it in the list.
+
+Joining a party is not joining a race room: a room is there once somebody in the party has made it. The list of parties says
+which have one open, and in a party each player shows where they are: not in the game, in LAN Battle, or in a race room. Parties
+with your version of the game come first.
+
+The page shows each player's ping and which player would make the best host. The party list only brings players together;
+GT5Link.exe sends the game's traffic straight between the party's PCs, encrypted. Players have joined each other's parties from
+different networks; it is still a test version, so say on Discord how it went.
 
 The list of open parties updates by itself every 5 seconds while the page is open: name, players, the drivers in
 it, region, note, and **Join** (or the game version it needs, when yours is another). A party with a password asks for it
@@ -169,8 +177,8 @@ Without the launcher, from the `GT5` folder: `..\venv\Scripts\python.exe scripts
 
 ## Party games
 
-Tag, Hide and seek, and Cat and mouse in a room, on a free run. Everyone who plays along turns **Party game** on; the
-room owner's choice counts. A panel at the left shows who is what, the time and the score.
+Tag, Hide and seek, and Cat and mouse in a room, on a free run. The room's owner chooses it (**Party game**, in
+the launcher's party page or with F1), and everyone in the room plays along; **Off** leaves you out. A panel at the left shows who is what, the time and the score.
 
 - **Tag**: one is it, and touching another car passes it on. 5 minutes; who was free for longest wins.
 - **Hide and seek**: a minute to hide, 5 minutes to be found. Who comes within 10 metres of a hidden car has found it, and

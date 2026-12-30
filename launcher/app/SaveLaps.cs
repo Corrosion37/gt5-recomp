@@ -69,7 +69,7 @@ namespace Gt5Launcher
             var list = new BigList(); var l = new List<Line>();
             foreach (var x in laps) l.Add(new Line { Id = x.Line, Name = Js.Lap(x.Ms), More = PageMods.Under(Track(x), x.When.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)), Right = sent.Contains(x.Line) ? T.Get("sv.a.sent") : x.Ai ? T.Get("sv.a.ai") : x.Changed ? T.Get("sv.a.changed") : "", Tag = x });
             list.Set(l); list.Pick += delegate (Line x) { Send((Lap)x.Tag); };
-            var d = new DockPanel(); DockPanel.SetDock(p, Dock.Top); d.Children.Add(p); d.Children.Add(l.Count == 0 ? (FrameworkElement)new Nothing(T.Get("sv.a.none"), null) : list);
+            var d = new DockPanel(); DockPanel.SetDock(p, Dock.Top); d.Children.Add(p); d.Children.Add(l.Count == 0 ? (FrameworkElement)new Nothing(T.Get("sv.a.none"), null, "empty") : list);
             Put(d);
         }
         Dictionary<string, object> Course(Lap l) { return l.Course == "" ? null : Js.Sub(courses, l.Course); }
@@ -149,23 +149,35 @@ namespace Gt5Launcher
         protected override void Read() { Ask("ghosts.py", new[] { "list" }, delegate (Answer a) { Show(a.R); }); }
         void Show(Dictionary<string, object> r)
         {
-            var t = new Table(Add()); var l = new List<Line>();
+            var p = new RowList { Margin = new Thickness(12, 0, 12, 0) };
             foreach (var g in ModTools.Rows(r, "ghosts"))
-                if (Text(g, "slot") != "") l.Add(new Line { Id = Text(g, "slot"), Name = Text(g, "course") == "" ? "?" : Text(g, "course"), More = PageMods.Under(Text(g, "car"), Text(g, "date")), Right = Text(g, "time"), Plain = !ModTools.True(g, "file_exists") });
-            t.List.Set(l);
-            t.List.Menu = delegate (Line x)
             {
-                return new[]
+                string slot = Text(g, "slot"), track = Text(g, "course") == "" ? "?" : Text(g, "course"), time = Text(g, "time"); if (slot == "") continue; bool there = ModTools.True(g, "file_exists");
+                var x = new Line { Id = slot, Name = track, Right = time };
+                var row = new TimeRow(time, track, PageMods.Under(Text(g, "car"), Day(Text(g, "date"))), !there ? (Value)new WithMenu(null, delegate { return new[] { Remove(x) }; }) : new WithMenu(new Buttons(new Btn(T.Get("b.share"), Look2.Plain, delegate { Share(x); })), delegate
                 {
-                    new Entry(T.Get("b.share"), delegate { Share(x); }),
-                    new Entry(T.Get("rm.save"), delegate { string f = Files2.Save(File1, "GT5 ghost " + Regex.Replace(x.Name + " " + x.Right, "[\\\\/:*?\"<>|]", "").Trim() + ".gt5ghost"); if (f != null) A.Saves.Ask("ghosts.py", new[] { "export", x.Id, f }, delegate (Answer a) { S.Say(a.Ok ? T.Get("sv.saved") : SaveWork.Line(a)); }); }),
-                    new Entry(T.Get("b.remove"), delegate { S.Ask(string.Format(T.Get("sure.remove"), x.Name + ", " + x.Right), null, T.Get("b.remove"), T.Get("b.cancel"), delegate { Change("ghosts.py", new[] { "remove", x.Id }, null); }, null); }),
-                };
-            };
-            t.List.Pick += delegate (Line x) { if (!x.Plain) t.List.OpenMenu(); };
-            if (l.Count > 0) { Put(t); return; }
-            var top = new DockPanel { Margin = new Thickness(0, 4, 0, 12) }; var b = Add(); b.HorizontalAlignment = HorizontalAlignment.Right; top.Children.Add(b);
-            var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); d.Children.Add(new Nothing(T.Get("sv.h.none"), null)); Put(d);
+                    return new[]
+                    {
+                        new Entry(T.Get("rm.save"), delegate { string f = Files2.Save(File1, "GT5 ghost " + Regex.Replace(x.Name + " " + x.Right, "[\\\\/:*?\"<>|]", "").Trim() + ".gt5ghost"); if (f != null) A.Saves.Ask("ghosts.py", new[] { "export", x.Id, f }, delegate (Answer a) { S.Say(a.Ok ? T.Get("sv.saved") : SaveWork.Line(a)); }); }),
+                        Remove(x),
+                    };
+                }));
+                if (!there) row.Opacity = 0.5; p.Children.Add(row); p.Children.Add(new Border { Height = 1, Background = Ui.Line });
+            }
+            if (p.Children.Count == 0) { Put(new Nothing(T.Get("sv.h.none"), Add(), "empty")); return; }
+            var top = new DockPanel { Margin = new Thickness(0, 4, 12, 12) }; var b = Add(); b.HorizontalAlignment = HorizontalAlignment.Right; top.Children.Add(b);
+            var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); d.Children.Add(new Scroll(p)); Put(d);
+        }
+        static string Day(string s) { DateTime d; return DateTime.TryParse(s, out d) ? d.ToString("d") : s; }
+        Entry Remove(Line x) { return new Entry(T.Get("b.remove"), delegate { S.Ask(string.Format(T.Get("sure.remove"), x.Name + ", " + x.Right), null, T.Get("b.remove"), T.Get("b.cancel"), delegate { Change("ghosts.py", new[] { "remove", x.Id }, null); }, null); }); }
+        // A lap: its time stands where another row has a picture.
+        class TimeRow : Row
+        {
+            public TimeRow(string time, string name, string under, Value v) : base(name, under == "" ? null : under, v)
+            {
+                MinHeight = 66; var pic = (Border)((Grid)Child).Children[0]; pic.Visibility = Visibility.Visible; pic.Width = 118; pic.Height = 46; pic.Margin = new Thickness(0, 8, 16, 8); pic.CornerRadius = new CornerRadius(6);
+                var t = Ui.Bold(time == "" ? "-:--.---" : time, 17, Ui.Text); t.FontFamily = Ui.Wide; t.HorizontalAlignment = HorizontalAlignment.Center; pic.Child = t;
+            }
         }
         Btn Add()
         {
@@ -275,7 +287,7 @@ namespace Gt5Launcher
                 var row = p.Add(string.Format(T.Get("sv.picture"), ++k), null, own ? new WithMenu(b, delegate { return new[] { new Entry(T.Get("original"), delegate { if (May()) Do(delegate { ProfilePictures.Restore(dir, keep, n); return true; }); }) }; }) : (Value)b);
                 row.Icon(pic, true);
             }
-            Put(k == 0 ? (FrameworkElement)new Nothing(T.Get("sv.nopictures"), null) : new Scroll(p));
+            Put(k == 0 ? (FrameworkElement)new Nothing(T.Get("sv.nopictures"), null, "empty") : new Scroll(p));
         }
         void Do(Func<bool> what)
         {

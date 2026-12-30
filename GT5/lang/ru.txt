@@ -141,6 +141,7 @@ PS button	Кнопка PS
 Throttle button	Кнопка газа
 Brake button	Кнопка тормоза
 Clutch button	Кнопка сцепления
+Song	Песня
 Next song	Следующая песня
 Previous song	Предыдущая песня
 Throttle	Газ
@@ -214,6 +215,8 @@ Radar on	Радар включён
 Radar off	Радар выключен
 Spotter on	Споттер включён
 Spotter off	Споттер выключен
+Camera follows	Камера следует
+Camera stays here	Камера остаётся здесь
 Waiting for players	Ждём игроков
 %s wins	%s побеждает
 Draw	Ничья
@@ -235,3 +238,6 @@ Get ready	Приготовься
 Tag	Салки
 Hide and seek	Прятки
 Cat and mouse	Кошки-мышки
+Engineer	Инженер
+New best	Новый рекорд
+Drift score	Очки дрифта

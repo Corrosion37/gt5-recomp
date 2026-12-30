@@ -56,7 +56,7 @@ int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);
 int ps3net_side_open(unsigned short port);                                   // libs/network/sysNet.c
 int ps3net_side_send(const void* p, int len, uint32_t ip);
 int ps3net_side_recv(void* out, int max, uint32_t* ip, int wait_ms);
-int ps3net_title_listens(unsigned short port);
+int ps3net_title_bound(unsigned short port);
 uint32_t ps3net_title_connected_to(unsigned short port);
 }
 
@@ -64,7 +64,8 @@ namespace {
 
 using room::Card;
 
-const unsigned short kRoomPort = 20000;          // the game's own: whose room it is listens here
+const unsigned short kRoomPort = 20000;          // the game's own (TCP): everyone in LAN Battle listens here, a guest is connected to the owner's
+const unsigned short kInRoomPort = 20123;        // the game's own (UDP): open while this player is in a room (seen in players' logs)
 const double kHello = 4.0, kGone = 30.0;
 const int kMaxSeats = 32;
 
@@ -232,6 +233,31 @@ uint32_t own_ip()
     return b && inet_pton(AF_INET, b, &a) == 1 ? a.s_addr : 0;
 }
 
+// Whose room this player is in: an address, 0 none or not known; own: it is their own. In a room without a line to anybody it is
+// their own, unless one other player had a room when they went in: then it is that player's (a copy that keeps no line to the owner).
+uint32_t room_here(bool* own)
+{
+    static uint32_t s_theirs;                    // both under s_lock
+    static bool s_in;
+    const uint32_t at = ps3net_title_connected_to(kRoomPort);
+    const bool in = ps3net_title_bound(kInRoomPort) != 0;
+    std::lock_guard<std::mutex> g(s_lock);
+    if (!in || at) s_theirs = 0;
+    else {
+        uint32_t host = 0;
+        int hosts = 0;
+        bool still = false;
+        for (const Seat& s : s_seats) if (s.h.host) { hosts++; host = s.ip; still = still || s.ip == s_theirs; }
+        if (!s_in) s_theirs = hosts == 1 ? host : 0;
+        else if (!still) s_theirs = 0;
+    }
+    s_in = in;
+    *own = in && !at && !s_theirs;
+    return *own ? own_ip() : at ? at : s_theirs;
+}
+
+bool talks() { return s_card_on.load() || gt5_party_wanted() != 0; }
+
 void say_hello(uint32_t ip)
 {
     room::Hello h;
@@ -240,8 +266,7 @@ void say_hello(uint32_t ip)
         h.card = s_mine;
     }
     if (!room::good_name(h.card.name)) return;
-    h.host = ps3net_title_listens(kRoomPort) != 0;
-    h.in_room = h.host ? own_ip() : ps3net_title_connected_to(kRoomPort);
+    h.in_room = room_here(&h.host);
     h.party = (uint8_t)gt5_party_wanted();
     room::Out o;
     room::put_hello(o, h);
@@ -273,7 +298,7 @@ void took_hello(const room::Hello& h, uint32_t ip, double t)
         }
         if (fresh) s->answered = t;
     }
-    if (fresh) say_hello(ip);                          // so that the newcomer need not wait for ours
+    if (fresh && talks()) say_hello(ip);                          // so that the newcomer need not wait for ours
     if (told) fprintf(stderr, "[room] a player's card arrived\n");
 }
 
@@ -370,21 +395,20 @@ void took(const uint8_t* b, int n, uint32_t ip, double t)
     }
 }
 
-bool wanted() { return s_card_on.load() || gt5_party_wanted() != 0; }
+bool wanted() { return talks() || gt5_party_listens() != 0; }      // nothing chosen: only listens whether the room's owner has a game
 
 void party(double t)
 {
     static room::Here h;
     static double looked;
     static int was;
-    const int now = gt5_party_wanted();
+    const int now = gt5_party_wanted() != 0 || gt5_party_listens() != 0;
     if (!now && !was) return;
     was = now;
     if (t - looked > 0.5 || t < looked) {
         looked = t;
         h.me = own_ip();
-        h.host = ps3net_title_listens(kRoomPort) != 0;
-        h.in_room = h.host ? h.me : ps3net_title_connected_to(kRoomPort);
+        h.in_room = room_here(&h.host);
         h.others.clear();
         std::lock_guard<std::mutex> g(s_lock);
         h.name = s_mine.name;
@@ -425,7 +449,7 @@ void loop()
         }
         if (t > hello) {
             hello = t + kHello;
-            say_hello(0);
+            if (talks()) say_hello(0);
             std::lock_guard<std::mutex> g(s_lock);
             for (size_t i = s_seats.size(); i-- > 0;) if (t - s_seats[i].seen > kGone) s_seats.erase(s_seats.begin() + (ptrdiff_t)i);
         }

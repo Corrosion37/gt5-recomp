@@ -28,6 +28,8 @@ Commands:
               Results stay with the places (the save keeps them by place), so it suits a new career best.
               --prize-cars also shuffles the prize cars still to be won among the A-Spec and B-Spec events (in the
               save: backed up first). --off takes the mod away again (prize cars stay where they went).
+  --look      new-game-plus and shuffle: change nothing, only say what there is to start over, or where each A-Spec
+              event would be with this seed.
 
 Options:
   --gt5 DIR        The GT5 folder (default: the one this script is in).
@@ -55,6 +57,7 @@ import json
 import os
 import random
 import re
+import sqlite3
 import struct
 import sys
 import zlib
@@ -296,7 +299,30 @@ NO_TIME = 1209599999
 ASPEC_DONE, BSPEC_DONE = "user_profile/record/present_aspec_race_complete", "user_profile/record/present_bspec_race_complete"
 
 
+def look_new_game(a):
+    """What a new career starts over and what it keeps, counted; nothing is written."""
+    _, game, _ = se.save_folders(a.gt5, a.title_id)
+    raw, spans, d = se.open_copy(game)
+    try:
+        def n(sql):
+            try:
+                return d.rows(sql)[0]["n"]
+            except (se.Fail, sqlite3.Error):
+                return 0
+        r = {"races": n("SELECT COUNT(*) n FROM t_aspec_race WHERE result <> -1") + n("SELECT COUNT(*) n FROM t_bspec_race WHERE result <> -1"),
+             "special": n("SELECT COUNT(*) n FROM t_special_event WHERE result <> -1"), "licences": n("SELECT COUNT(*) n FROM t_license WHERE result <> -1"),
+             "prizes": n("SELECT COUNT(*) n FROM t_event_present WHERE get_flag <> 0 AND eventtype_id IN (%s) AND carcode <> ''" % ",".join(str(k) for k in EVENT_PRESENTS)),
+             "cars": n("SELECT COUNT(*) n FROM t_garage")}
+    finally:
+        d.close()
+    for k, p in (("credits", "cash"), ("aspec", "aspec_lv"), ("bspec", "bspec_lv")):
+        r[k] = se._num(raw, spans, "user_profile/" + p, 0) or 0
+    return r, "To start over: %(races)d race and %(special)d special event result(s). To keep: %(cars)d car(s), %(credits)d Cr." % r
+
+
 def cmd_new_game_plus(a):
+    if a.look:
+        return look_new_game(a)
     if a.credits is not None and not 0 <= a.credits <= se.CREDITS_MAX:
         raise Fail("range", "credits has to be between 0 and %s" % format(se.CREDITS_MAX, ","))
     numbers_wanted = {}
@@ -355,9 +381,54 @@ CAR_PRIZE = (9, 901)            # a prize car: SPECIAL ITEM / Free Car Gift Card
 CAR_PRIZE_EVENTS = (3, 4)       # t_event_present.eventtype_id of A-Spec and B-Spec event prizes
 
 
+def shuffled(rows, seed, bspec=False):
+    """{place: the event file in it} as src\\gt5_modevents.cpp shuffles a list of (place, file, level, races, championship)."""
+    m64 = (1 << 64) - 1
+    s = ((seed * 0x9E3779B97F4A7C15) & m64) ^ (0xB5 if bspec else 0xA5)
+    now, groups = [r[1] for r in rows], {}
+    for k, r in enumerate(rows):
+        groups.setdefault("%d/%d/%d" % (r[2] // 5, r[3], r[4]), []).append(k)
+    for g in sorted(groups):
+        v = groups[g]
+        for k in range(len(v), 1, -1):
+            s = (s + 0x9E3779B97F4A7C15) & m64
+            z = ((s ^ (s >> 30)) * 0xBF58476D1CE4E5B9) & m64
+            z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & m64
+            j = (z ^ (z >> 31)) % k
+            now[v[k - 1]], now[v[j]] = now[v[j]], now[v[k - 1]]
+    return {r[0]: f for r, f in zip(rows, now)}
+
+
+def shuffle_on(gt5):
+    """The seed of the shuffled career that is there, or None."""
+    try:
+        d = json.loads((Path(gt5) / "mods" / SHUFFLE_MOD / "mod.json").read_text(encoding="utf-8"))
+        return int(d["events"]["aspec_race/*"]["shuffle"]) if d.get("made_by") == MADE_BY else None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def look_shuffle(a):
+    """Where each A-Spec event would be with this seed; no list when this game's places are not the ones known here."""
+    import race_maker as rm
+    r = {"on": shuffle_on(a.gt5), "seed": a.seed, "places": []}
+    pl, _ = rm.places(a.gt5)
+    rows = rm.save_rows(a.gt5, a.title_id)
+    if rows is not None and any(rows.get(p["place"]) not in (None, p["races"] + bool(p["championship"])) for p in pl):
+        return r, "This game's list of events is not the one known here"
+    now, by = shuffled([(p["place"], p["file"], p["level"], p["races"], int(p["championship"])) for p in pl], a.seed), {p["file"]: p for p in pl}
+    for p in pl:
+        e = by[now[p["place"]]]
+        r["places"].append({"place": p["place"], "level": p["level"], "from": e["place"], "file": e["file"], "tracks": e["tracks"],
+                            "names": [rm.track_name(t[2:] if t.startswith("r_") else t) for t in e["tracks"]]})
+    return r, "\n".join("  %d  level %2d  <- %d  %s" % (x["place"], x["level"], x["from"], ", ".join(x["names"])) for x in r["places"])
+
+
 def cmd_shuffle(a):
     if not a.off and (a.seed is None or not 0 <= a.seed <= 2147483647):
         raise Fail("range", "Give the seed with --seed, a whole number from 0 to 2147483647")
+    if a.look:
+        return look_shuffle(a)
     folder = Path(a.gt5) / "mods" / SHUFFLE_MOD
     mj = folder / "mod.json"
     if mj.is_file():
@@ -428,6 +499,7 @@ def main():
     ap.add_argument("--seed", type=int)
     ap.add_argument("--prize-cars", action="store_true")
     ap.add_argument("--off", action="store_true")
+    ap.add_argument("--look", action="store_true")
     ap.add_argument("--gt5", default=str(ROOT))
     ap.add_argument("--title-id")
     ap.add_argument("--force", action="store_true")

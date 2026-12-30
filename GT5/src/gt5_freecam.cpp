@@ -40,6 +40,11 @@
 // frame, so one picture never mixes two. gt5_freecam_moves() counts the steps that moved, turned or zoomed the
 // camera (the photo starts again then). [campath] The camera path (src/menu/gt5_camera_path.cpp) can drive the
 // camera instead of the keys (gt5_freecam_driver). Z and C (the controller's d-pad left and right) tilt it.
+// [ride] Follow (F, the controller's Square): the camera goes along with the game's own, which keeps following the car
+// underneath: whatever that one moves and turns left or right, this one does too, around the place it was put at. So
+// with the chase view it stays with the car, on a replay's TV cameras it turns with them; a cut to another camera is
+// left out. No car is looked up, so it works in every race and replay of every release. What the player steers glides:
+// it gets going and stops within about a tenth of a second, the zoom too.
 // None of this does anything until Photo Mode or a camera path is used; a build without the menu has neither.
 #include <atomic>
 #include <chrono>
@@ -262,6 +267,11 @@ double s_px, s_py, s_pz;                // position, world metres
 double s_yaw, s_pitch, s_roll;          // radians
 double s_fov = 60.0, s_fov0 = 60.0;     // degrees, top to bottom; the game's when it started
 double s_last_step = -1.0;
+double s_vf, s_vs, s_vv, s_wy, s_wp;    // [ride] what is steered, gliding: along, sideways, up (m/s), turning (rad/s)
+double s_fov_to = 60.0;                 //        and where the zoom is going
+std::atomic<int> s_follow{0};           // [ride] goes along with the game's camera
+bool s_ride_have;                       //        where that one was in the last step
+double s_ride[4], s_ride_t;             //        x, y, z, yaw, and when
 unsigned s_step_pic, s_lens_pic;       // [highfps] the picture of the last step and lens point, 0 = up to 60 a second
 // Input, from the menu's window code and its controller feed (any thread).
 std::atomic<unsigned> s_keys{0};
@@ -396,9 +406,43 @@ void lens_take(double now)
 
 void fly(double now, double dt);
 
+// [ride] The game's camera moved and turned from its last step to this one: the free camera with it (under the lock).
+void ride(const float game[16], double now, bool go)
+{
+    double p[3];
+    eye_of(game, p);
+    const double yaw = atan2((double)game[2], (double)game[10]);   // the way it looks, level: back = (2, 6, 10)
+    if (go && s_ride_have) {
+        const double dx = p[0] - s_ride[0], dy = p[1] - s_ride[1], dz = p[2] - s_ride[2], dt = now - s_ride_t;
+        double turn = yaw - s_ride[3];
+        if (turn > kPi) turn -= 2.0 * kPi;
+        if (turn < -kPi) turn += 2.0 * kPi;
+        if (game[2] * game[2] + game[10] * game[10] < 0.02f) turn = 0.0;     // straight up or down: no way it looks
+        if (dx * dx + dy * dy + dz * dz < 1e-8 && fabs(turn) < 1e-5) return; // paused: a photo goes on
+        // Farther than a car gets in that time, or turned at a stroke: a cut to another camera.
+        const double far_m = 4.0 + 140.0 * (dt < 0.5 ? dt : 0.5), far_turn = 0.25 + 5.0 * (dt < 0.2 ? dt : 0.2);
+        if (dx * dx + dy * dy + dz * dz < far_m * far_m && fabs(turn) < far_turn) {
+            const double c = cos(turn), s = sin(turn), ox = s_px - s_ride[0], oz = s_pz - s_ride[2];
+            s_px = p[0] + c * ox + s * oz;
+            s_pz = p[2] - s * ox + c * oz;
+            s_py += dy;
+            s_yaw += turn;
+        }
+    }
+    s_ride[0] = p[0]; s_ride[1] = p[1]; s_ride[2] = p[2]; s_ride[3] = yaw;
+    s_ride_t = now;
+    s_ride_have = true;
+}
+
+double glide(double is, double to, double dt, double low)   // most of the way in a tenth of a second
+{
+    is += (to - is) * (1.0 - exp(-dt / 0.045));
+    return fabs(to - is) < low ? to : is;
+}
+
 // One step of flying, up to now (under the lock). [photo] A step that changes where the camera is, where it
 // looks or its zoom is counted (gt5_freecam_moves). [campath] A camera path that plays drives it instead.
-void step(double now)
+void step(double now, const float game[16])
 {
     double dt = s_last_step < 0.0 ? 0.0 : now - s_last_step;
     s_last_step = now;
@@ -411,10 +455,13 @@ void step(double now)
     if (drv && drv(now, pose)) {
         s_px = pose[0]; s_py = pose[1]; s_pz = pose[2];
         s_yaw = pose[3]; s_pitch = pose[4]; s_roll = pose[5];
-        s_fov = pose[6] < kFovMin ? kFovMin : pose[6] > kFovMax ? kFovMax : pose[6];
+        s_fov = s_fov_to = pose[6] < kFovMin ? kFovMin : pose[6] > kFovMax ? kFovMax : pose[6];
+        s_vf = s_vs = s_vv = s_wy = s_wp = 0.0;
+        ride(game, now, false);
         s_mouse_dx.store(0); s_mouse_dy.store(0); s_wheel.store(0); s_reset.store(0);   // the input waits
         s_pad_prev = (unsigned)((s_pad.load(std::memory_order_relaxed) >> 8) & 0xFFFF);
     } else {
+        ride(game, now, s_follow.load(std::memory_order_relaxed) != 0);
         fly(now, dt);
     }
     const double is[7] = {s_px, s_py, s_pz, s_yaw, s_pitch, s_roll, s_fov};
@@ -443,8 +490,10 @@ void fly(double now, double dt)
     const int mdx = s_mouse_dx.exchange(0), mdy = s_mouse_dy.exchange(0);
     s_yaw -= (double)mdx * kMouseRad * fov_scale;
     s_pitch -= (double)mdy * kMouseRad * fov_scale;
-    s_yaw -= rx * fabs(rx) * kStickRad * fov_scale * dt;
-    s_pitch -= ry * fabs(ry) * kStickRad * fov_scale * dt;
+    s_wy = glide(s_wy, rx * fabs(rx) * kStickRad * fov_scale, dt, 1e-4);
+    s_wp = glide(s_wp, ry * fabs(ry) * kStickRad * fov_scale, dt, 1e-4);
+    s_yaw -= s_wy * dt;
+    s_pitch -= s_wp * dt;
     if (s_pitch > kPitchMax) s_pitch = kPitchMax;
     if (s_pitch < -kPitchMax) s_pitch = -kPitchMax;
     if (s_yaw > kPi) s_yaw -= 2.0 * kPi;
@@ -452,9 +501,9 @@ void fly(double now, double dt)
 
     // Zoom: the mouse wheel (a notch is 10 %), the d-pad's up and down (half or double in a second held).
     const int wheel = s_wheel.exchange(0);
-    if (wheel) s_fov *= pow(0.9, (double)wheel);
-    if (buttons & (1u << 4)) s_fov *= exp(-0.69 * dt);
-    if (buttons & (1u << 6)) s_fov *= exp(0.69 * dt);
+    if (wheel) s_fov_to *= pow(0.9, (double)wheel);
+    if (buttons & (1u << 4)) s_fov_to *= exp(-0.69 * dt);
+    if (buttons & (1u << 6)) s_fov_to *= exp(0.69 * dt);
     // [photo] Tilt: Z and C, the d-pad's left and right (left turns the camera to the left, the horizon the other way).
     const double roll = ((k & K_ROLL_L) ? 1.0 : 0.0) - ((k & K_ROLL_R) ? 1.0 : 0.0) +
                         ((buttons & (1u << 7)) ? 1.0 : 0.0) - ((buttons & (1u << 5)) ? 1.0 : 0.0);
@@ -464,9 +513,10 @@ void fly(double now, double dt)
         if (s_roll > kPi) s_roll -= 2.0 * kPi;
         if (s_roll < -kPi) s_roll += 2.0 * kPi;
     }
-    if (s_reset.exchange(0) || (pressed & (1u << 2))) { s_fov = s_fov0; s_roll = 0.0; }
-    if (s_fov < kFovMin) s_fov = kFovMin;
-    if (s_fov > kFovMax) s_fov = kFovMax;
+    if (s_reset.exchange(0) || (pressed & (1u << 2))) { s_fov_to = s_fov0; s_roll = 0.0; }
+    if (s_fov_to < kFovMin) s_fov_to = kFovMin;
+    if (s_fov_to > kFovMax) s_fov_to = kFovMax;
+    s_fov = glide(s_fov, s_fov_to, dt, 0.01);
 
     // Moving: along where the camera looks, sideways level, up and down straight.
     double fwd = ((k & K_FWD) ? 1.0 : 0.0) - ((k & K_BACK) ? 1.0 : 0.0) - ly;
@@ -480,10 +530,12 @@ void fly(double now, double dt)
     if ((k & K_SLOW) || (buttons & (1u << 10))) speed *= kSlow;
     const double cy = cos(s_yaw), sy = sin(s_yaw), cp = cos(s_pitch), sp = sin(s_pitch);
     const double f[3] = {-sy * cp, sp, -cy * cp}, r[3] = {cy, 0.0, -sy};
-    const double d = speed * dt;
-    s_px += (f[0] * fwd + r[0] * side) * d;
-    s_py += (f[1] * fwd + vert) * d;
-    s_pz += (f[2] * fwd + r[2] * side) * d;
+    s_vf = glide(s_vf, fwd * speed, dt, 0.002);
+    s_vs = glide(s_vs, side * speed, dt, 0.002);
+    s_vv = glide(s_vv, vert * speed, dt, 0.002);
+    s_px += (f[0] * s_vf + r[0] * s_vs) * dt;
+    s_py += (f[1] * s_vf + s_vv) * dt;
+    s_pz += (f[2] * s_vf + r[2] * s_vs) * dt;
 }
 
 void wrap()
@@ -549,8 +601,10 @@ void arming_check(double now)
         }
         s_main = best->self;
         s_main_seen_us.store((int64_t)(now * 1e6), std::memory_order_relaxed);
-        s_fov = s_fov0 = fov_of(best->proj);
+        s_fov = s_fov0 = s_fov_to = fov_of(best->proj);
         s_last_step = -1.0;
+        s_vf = s_vs = s_vv = s_wy = s_wp = 0.0;
+        s_ride_have = false;
         s_mouse_dx.store(0); s_mouse_dy.store(0); s_wheel.store(0); s_reset.store(0);
         s_moves.fetch_add(1, std::memory_order_relaxed);   // [photo] a new camera
         s_state.store(ON);
@@ -650,7 +704,11 @@ void wrapper(ppu_context* ctx)
         // of a frame's passes see the same camera.
         // [highfps] More than 60 pictures a second: they have numbers, and are closer together than kStepS.
         const unsigned pic = gt5_highfps_serial();
-        if (s_last_step < 0.0 || (pic ? pic != s_step_pic : now - s_last_step >= kStepS)) step(now);
+        if (s_last_step < 0.0 || (pic ? pic != s_step_pic : now - s_last_step >= kStepS)) {
+            const Adapter* m = a;                      // [ride] always the race view's own, whichever of the two is asked first
+            for (const Adapter& x : s_ad) if (x.self == s_main) m = &x;
+            step(now, m->view);
+        }
         view_from_pose(mat);
     } else {
         memcpy(mat, a->proj, sizeof mat);
@@ -766,6 +824,7 @@ extern "C" int gt5_freecam_set(int on)
         Lock lock;
         for (Adapter& a : s_ad) { a.views_arming = 0; a.follower = false; }
         s_arm_t = now_s();
+        s_follow.store(0);
         s_state.store(ARMING);
     }
     wrap();
@@ -805,6 +864,21 @@ extern "C" int gt5_freecam_pose(double pose[7])
 // [campath] fn is asked once a frame while the camera is on, under the free camera's lock (it must not call
 // these functions): returning 1 with a pose, it places the camera there and the keys wait; 0, the keys fly it.
 // NULL: none. Any thread.
+// [photo] How far the player's car is from the camera: a guess, it stands 6 m before the game's own camera in the view from
+// behind. 0: no camera.
+extern "C" double gt5_freecam_car_away(void)
+{
+    if (s_state.load() != ON) return 0.0;
+    Lock lock;
+    for (const Adapter& a : s_ad) {
+        if (a.self != s_main || !a.have_view) continue;
+        double p[3];
+        eye_of(a.view, p);
+        const double x = p[0] - 6.0 * a.view[2] - s_px, y = p[1] - 6.0 * a.view[6] - s_py, z = p[2] - 6.0 * a.view[10] - s_pz;
+        return sqrt(x * x + y * y + z * z);
+    }
+    return 0.0;
+}
 extern "C" void gt5_freecam_driver(int (*fn)(double now_s, double pose[7]))
 {
     s_driver.store(fn, std::memory_order_release);
@@ -816,6 +890,15 @@ extern "C" void gt5_freecam_keys(unsigned keys) { s_keys.store(keys, std::memory
 // Mouse movement in pixels (right, down), mouse wheel notches (away from the player = zoom in).
 extern "C" void gt5_freecam_mouse(int dx, int dy) { s_mouse_dx.fetch_add(dx); s_mouse_dy.fetch_add(dy); }
 extern "C" void gt5_freecam_wheel(int notches) { s_wheel.fetch_add(notches); }
+// [ride] Going along with the game's camera: 1 on, 0 off, -1 the other way round. Returns how it is now; off with every
+// new start of the free camera.
+extern "C" int gt5_freecam_follow(int on)
+{
+    if (s_state.load() != ON) return 0;
+    const int now = on < 0 ? !s_follow.load() : on != 0;
+    if (s_follow.exchange(now) != now) fprintf(stderr, "[freecam] %s\n", now ? "goes along with the game's camera" : "stands on its own again");
+    return now;
+}
 // The field of view back to the game's, the horizon level.
 extern "C" void gt5_freecam_reset(void) { s_reset.store(1); }
 // The controller, as the menu's feed has it (CELL_PAD_CTRL_* buttons, sticks 0..255 with 128 at rest).

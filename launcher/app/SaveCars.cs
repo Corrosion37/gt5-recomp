@@ -150,7 +150,7 @@ namespace Gt5Launcher
             foreach (var c in ModTools.Rows(r, "cars"))
             {
                 string name = Text(c, "name"); if (name == "") name = Text(c, "name_jp"); if (name == "") name = Text(c, "code"); int year = Js.Int(c, "year", 0), pp = Js.Int(c, "pp", 0);
-                l.Add(new Line { Id = Text(c, "id"), Name = name, More = PageMods.Under(Year(name, year), ModTools.True(c, "in_use") ? T.Get("sv.c.driving") : ""), Right = pp > 0 ? pp + " PP" : "", Tag = c,
+                l.Add(new Line { Id = Text(c, "id"), Car = A.Cars.LabelOf(Js.Int(c, "code", 0)), Colour = Js.Int(c, "colour", -1), Name = name, More = PageMods.Under(Year(name, year), ModTools.True(c, "in_use") ? T.Get("sv.c.driving") : ""), Right = pp > 0 ? pp + " PP" : "", Tag = c,
                                  Came = Js.Int(c, "id", 0), Points = pp, Stays = ModTools.True(c, "in_use") || ModTools.True(c, "friend") });
             }
             // The driven one and one lent online have no box: they can't go. The numbers of the garage are the order the cars came in.
@@ -178,12 +178,38 @@ namespace Gt5Launcher
                 };
                 if (!x.Stays) m.Add(Select(x)); return m;
             };
-            t.List.Pick += delegate { t.List.OpenMenu(); };
+            t.List.Pick += One;
             Around(l.Count == 0 ? (FrameworkElement)new Nothing(T.Get("sv.c.none"), null) : t, Menu(T.Get("b.add"), delegate
             {
                 return new[] { new Entry(T.Get("sv.code"), delegate { Codes.Ask(S, T.Get("sv.c.add"), delegate (string c) { Take(new[] { "download", c }, false); }); }),
                                new Entry(T.Get("rm.load"), delegate { string f = Files2.One(File1); if (f != null) Take(new[] { "import", f }, false); }) };
             }), null);
+        }
+        // One car: the picture the game drew of it, what it is, and what can be done with it.
+        void One(Line x)
+        {
+            var c = (Dictionary<string, object>)x.Tag; Layer l = null; string id = x.Id, name = x.Name; int year = Js.Int(c, "year", 0), kg = Js.Int(c, "mass", 0), pp = Js.Int(c, "pp", 0); long m; long.TryParse(Text(c, "odometer"), out m);
+            var facts = new StackPanel { Margin = new Thickness(26, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            Action<string, string> fact = delegate (string label, string v)
+            {
+                if (v == "") return; var row = new DockPanel { Height = 38 }; var k = Ui.Bold(v, 14.5, Ui.Text); DockPanel.SetDock(k, Dock.Right); row.Children.Add(k); row.Children.Add(Ui.Label(label, 14, Ui.Dim));
+                if (facts.Children.Count > 0) facts.Children.Add(new Border { Height = 1, Background = Ui.Line }); facts.Children.Add(row);
+            };
+            fact(T.Get("sl.pp"), pp > 0 ? pp.ToString(CultureInfo.CurrentCulture) : ""); fact(T.Get("sl.weight"), kg > 0 ? kg.ToString("N0", CultureInfo.CurrentCulture) + " " + T.Get("sl.kg") : ""); fact(T.Get("rm.drive"), Text(c, "drive"));
+            fact(T.Get("sl.year"), year > 0 ? year.ToString(CultureInfo.InvariantCulture) : ""); fact(T.Get("sl.driven"), Career.Distance(Math.Max(0, m) / 1000, A.S.Get("GT5_UNIT_SPEED")));
+            DateTime got; if (DateTime.TryParse(Text(c, "got"), CultureInfo.InvariantCulture, DateTimeStyles.None, out got)) fact(T.Get("sl.since"), got.ToString("d", CultureInfo.CurrentCulture));
+            var stage = new Grid { Width = 448, Height = 252 }; stage.Children.Add(new Stage(null, new CornerRadius(8)));
+            var up = new DockPanel(); DockPanel.SetDock(stage, Dock.Left); up.Children.Add(stage); up.Children.Add(facts);
+            IconBtn dots = null; Action<Action> then = delegate (Action a) { S.Close(l); a(); };
+            dots = new IconBtn(Ui.Dots, T.Get("more"), 34, delegate
+            {
+                Rect r = Ui.Where(dots, S); var some = new List<Entry>(); var all = list.Menu(x); for (int i = 2; i < 5 && i < all.Count; i++) { var e = all[i]; some.Add(new Entry(e.Name, delegate { then(e.Do); })); }
+                S.OpenMenu(new Rect(r.Right - 220, r.Top, 220, r.Height), 220, some);
+            }) { Margin = new Thickness(8, 0, -6, 0) };
+            var b = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) };
+            b.Children.Add(new Btn(T.Get("b.share"), Look2.Plain, delegate { then(delegate { Send(id, name, false); }); }) { Margin = new Thickness(0, 0, 10, 0) }); b.Children.Add(new Btn(T.Get("sv.c.paint"), Look2.Plain, delegate { then(delegate { Paint(id, name); }); })); b.Children.Add(dots);
+            var p = new StackPanel(); p.Children.Add(up); p.Children.Add(b); l = S.Sheet2(name, p, 800, -470, null);
+            A.Saves.Ask("career_card.py", new[] { "picture", "--id", id }, delegate (Answer a) { var pic = a.Ok ? SaveLook.Picture(Text(a.R, "picture")) : null; if (pic == null) return; stage.Children.Clear(); stage.Children.Add(new Stage(pic, new CornerRadius(8))); });
         }
         static string Clean(string s) { return Regex.Replace(s, "[\\\\/:*?\"<>|]", "").Trim(); }
         void Send(string id, string name, bool give)
@@ -291,7 +317,7 @@ namespace Gt5Launcher
                 bool have = Js.Int(c, "have", 0) > 0; if (missing && have) continue;
                 string label = Text(c, "label"), name = Text(c, "name"), maker = Text(c, "maker_name"); int year = Js.Int(c, "year", 0); if (name == "") name = A.Cars.Name(label);
                 string how = ""; foreach (var w in ModTools.Rows(c, "ways")) how += " " + Way(w, days);
-                l.Add(new Line { Id = label == "" ? Text(c, "code") : label, Name = name, More = PageMods.Under(maker, Year(name, year)), Right = have ? T.Get("sv.c.have") : "", Tag = c,
+                l.Add(new Line { Id = label == "" ? Text(c, "code") : label, Car = label == "" ? null : label, Name = name, More = PageMods.Under(maker, Year(name, year)), Right = have ? T.Get("sv.c.have") : "", Tag = c,
                                  Find = name + " " + maker + " " + year + " " + label.Replace('_', ' ') + " " + Text(c, "kind") + how });
             }
             t.List.Set(l); t.List.Pick += delegate (Line x) { Ways(x, days); };
@@ -359,7 +385,7 @@ namespace Gt5Launcher
                     if (n > 0 && !ModTools.True(c, "arrives")) continue;
                     if (!head) { l.Add(new Line { Head = true, Id = "d" + n, Name = When(n) }); head = true; }
                     string label = Text(c, "label"), name = A.Cars.Of(label) != null ? A.Cars.Name(label) : Text(c, "name");
-                    l.Add(new Line { Id = n + "|" + label, Name = name, More = Km(c), Right = ModTools.True(c, "sold") ? T.Get("sv.u.sold") : Js.Money(Js.Int(c, "price", 0)), Find = name + " " + label.Replace('_', ' ') });
+                    l.Add(new Line { Id = n + "|" + label, Car = label == "" ? null : label, Name = name, More = Km(c), Right = ModTools.True(c, "sold") ? T.Get("sv.u.sold") : Js.Money(Js.Int(c, "price", 0)), Find = name + " " + label.Replace('_', ' ') });
                 }
             }
             t.List.Set(l);

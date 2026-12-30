@@ -1,0 +1,20 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: supercar-weekend
+title: Supercar Weekend
+rules: max_power 650, year_from 1995, tyres sports_medium
+field: count 12, skill 100, grid back
+cars: _430_scuderia_07 _458_italia_09 _599_gtb_fiorano_06 corvette_zr1_09 ford_gt_06 gallardo_lp560_4_08 lfa_10 mp4_12c_10 murcielago_lp640_09 r8_v10_09 sls_amg_10 viper_acr_08 zonda_c12s_00
+prize-car: saleen_s7_02
+choice: everything
+
+race: monza
+laps: 5
+prize: 240,000 132,000 96,000
+
+race: nurburgring_GP
+laps: 4
+prize: 255,000 140,250 102,000
+
+race: sarthe2009
+laps: 3
+prize: 310,000 170,500 124,000

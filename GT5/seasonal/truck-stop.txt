@@ -1,0 +1,20 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: truck-stop
+title: Truck Stop
+rules: max_power 520, cars ram_1500_hemi_4cab_04 silverado_sst_02 svt_f150_lightning_03 ssr_03 land_range_stormer_04
+field: count 12, skill 100, grid back
+cars: ram_1500_hemi_4cab_04 silverado_sst_02 svt_f150_lightning_03 ssr_03 land_range_stormer_04
+prize-car: silverado_sst_02
+choice: everything
+
+race: topgear
+laps: 3
+prize: 52,000 28,600 20,800
+
+race: daytona_road
+laps: 3
+prize: 64,000 35,200 25,600
+
+race: laguna
+laps: 3
+prize: 76,000 41,800 30,400

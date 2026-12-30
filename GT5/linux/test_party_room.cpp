@@ -32,7 +32,7 @@
 
 static std::vector<void (*)(void)> s_loaded;
 static int s_me;                                                               // 0, 1, 2
-static const char* const kGame[3] = {"tag", "hide", "cat"};                    // the owner's counts
+static const char* const kGame[3] = {"tag", "", "cat"};                        // the owner's counts; the second has chosen nothing and plays along
 static intptr_t s_sock = -1;
 static std::mutex s_m;
 static float s_x;
@@ -78,12 +78,13 @@ int ps3net_side_recv(void* out, int max, uint32_t* ip, int wait_ms)
     *ip = a.sin_addr.s_addr;
     return n > 0 ? n : 0;
 }
-int ps3net_title_listens(unsigned short) { return s_me == 0; }
+int ps3net_title_bound(unsigned short) { return s_me == 0; }
 uint32_t ps3net_title_connected_to(unsigned short) { return s_me == 1 ? ip4(ip_of(0)) : 0; }   // the third can't tell: there is one room only
 int gt5_race_shown(void) { return 1; }
 int rsx_replay_on(void) { return 0; }
 unsigned gt5_race_course(void) { return 12; }
 void gt5_telemetry_refresh_wants(void) {}
+void gt5_telemetry_refresh_soon(void) {}
 void gt5_hudlay_hide(const char*, int) {}
 int gt5_car_state_fresh(void) { return 1; }
 int gt5_car_state_read(Gt5CarState* s) { memset(s, 0, sizeof *s); return 1; }

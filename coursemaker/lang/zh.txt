@@ -1,365 +1,192 @@
-# GT5 Course Maker: 简体中文 (zh). key<TAB>text, \n is a new line.
+# GT5 Course Maker: 中文 (zh). key<TAB>text, \n is a new line.
 app.name	GT5 赛道编辑器
-app.untitled	未命名赛道
+app.untitled	新赛道
 btn.ok	确定
 btn.cancel	取消
 btn.close	关闭
 btn.save	保存
-btn.dontsave	不保存
-ask.save	先保存对“{0}”的更改吗？
-m.file	文件(&F)
-m.edit	编辑(&E)
-m.view	视图(&V)
-m.help	帮助(&H)
-m.new	新建赛道(&N)
-m.open	打开(&O)...
-m.recent	最近打开(&R)
-m.recent.none	（还没有赛道）
-m.recent.clear	清除列表
-m.save	保存(&S)
-m.saveas	另存为(&A)...
-m.opengame	从游戏打开(&G)...
-m.savegame	保存到游戏(&A)...
-m.export	导出(&E)
-m.exportzip	用于分享的赛道（ZIP）...
-m.exportpic	地图图片（PNG）...
-m.exportthumbs	游戏的赛道图片（PNG）...
-m.exit	退出(&X)
-m.undo	撤销(&U)
-m.redo	重做(&R)
-m.undo.what	撤销 {0}(&U)
-m.redo.what	重做 {0}(&R)
-m.addsec	添加路段(&A)
-m.dupsec	复制路段(&D)
-m.removesec	删除路段(&M)
-m.upsec	路段上移(&U)
-m.downsec	路段下移(&W)
-m.seed	新种子(&S)
-m.makeroad	使道路可编辑(&E)
-m.droproad	返回预览(&P)
-m.pull	道路工具：拉动(&P)
-m.smooth	道路工具：平滑(&T)
-key.del	Del
-m.zoomin	放大(&I)
-m.zoomout	缩小(&O)
-m.fit	显示整条赛道(&F)
-m.grid	网格(&G)
-m.corners	弯道编号(&C)
-m.seclabels	路段标签(&S)
-m.arrows	方向箭头(&D)
-m.checks	地图上的检查标记(&H)
-m.profile	高度剖面(&E)
-m.helpitem	使用说明(&H)
-m.about	关于 GT5 赛道编辑器(&A)
-tb.new	新建
-tb.new.tip	新建赛道（Ctrl+N）
-tb.open	打开
-tb.open.tip	打开赛道（Ctrl+O）
-tb.save	保存
-tb.save.tip	保存（Ctrl+S）
-tb.undo	撤销
-tb.undo.tip	撤销（Ctrl+Z）
-tb.redo	重做
-tb.redo.tip	重做（Ctrl+Y）
-tb.add	添加
-tb.add.tip	在所选路段之后添加一个路段（Insert）
-tb.seed	新种子
-tb.seed.tip	新种子（Ctrl+R）
-tb.zoomin.tip	放大（Ctrl++）
-tb.zoomout.tip	缩小（Ctrl+-）
-tb.fit	全览
-tb.fit.tip	整条赛道（Ctrl+0）
-tb.opengame	从游戏打开
-tb.opengame.tip	打开游戏中的赛道（Ctrl+Shift+O）
-tb.savegame	保存到游戏
-tb.savegame.tip	保存到游戏（Ctrl+Shift+G）
-st.ready	就绪。
-st.new	新赛道。
-st.opened	已打开 {0}。
-st.saved	已保存 {0}。
-st.exported	已保存图片 {0}。
-st.thumbs	已保存赛道图片。
-st.openedgame	已从游戏打开 {0}。
-st.savedgame	已作为 {0} 保存到游戏中。
-st.undone	已撤销：{0}。
-st.redone	已重做：{0}。
-st.zoom	{0} %
-st.cursor	x {0} m，y {1} m
-st.mode	预览 · {0} · {1}
-st.mode.road	道路 · {0} · {1}
-st.maderoad	道路可编辑：在地图或高度剖面中拖动。
-st.droproad	已回到预览。
-st.reshaped	道路已修改。
-st.locked	阴影标示的起点和维修区是固定的。
-st.issue	检查 {0}/{1}：{2}
-set.course	赛道
-set.title	标题
-set.author	作者
-set.scenery	场景与布局
-set.theme	场景
-set.layout	布局
-set.theme.tip	新赛道使用 EIFEL CIRCUIT 或 TOSCANA TARMAC 场景。
-set.theme.road	高度来自赛道。
-set.circuit	环形赛道
-set.p2p	点对点
-set.p2p.exp	点对点（实验性）
-set.p2p.note	实验性。
-set.p2p.tip	游戏中会显示圈数。
-set.layout.tip	环形：首尾相接。点对点：起点到终点。
-set.lentype	长度范围
-set.lentype.item	范围 {0}
-set.lentype.tip	游戏的四个长度范围之一
-set.length	长度
-set.length.tip	在范围内的位置，0 到 100 %
-set.length.road	{0}
-set.length.preview	约 {0} km
-set.generation	生成
-set.seed	种子
-set.seed.tip	种子和设置相同，赛道相同
-set.dice.tip	新种子（Ctrl+R）
-set.random	每次使用新种子
-set.random.tip	每次进入赛道都会变化
-set.conditions	环境
-set.weather	天气
-set.time	时段
-set.weather.tip	常用：晴
-set.width	路宽
-set.width.note	应用于所有路段。
-set.mixed	不一
-theme.eifel	艾菲尔
-theme.eifel.info	森林，丘陵
-theme.eifel_flat	艾菲尔平原
-theme.eifel_flat.info	森林，平坦
-theme.andalusia	安达卢西亚
-theme.andalusia.info	干燥，缓丘
+btn.delete	删除
+unit.km	km
+unit.m	m
+unit.kmh	km/h
+start.title	赛道编辑器
+way.draw	手绘
+way.draw.sub	画一条线就成路
+way.picture	从图片
+way.picture.sub	地图、照片或草图
+way.real	真实赛道
+way.real.sub	知名赛道，随意修改
+way.random	随机
+way.random.sub	每次都是新赛道
+start.mine	我的赛道
+start.none	你做的赛道会出现在这里。
+start.open	打开文件
+start.game	在游戏中
+bin.title	删除赛道
+bin.text	删除“{0}”？此操作无法撤销。
+dice.again	再来一次
+dice.take	使用这条赛道
+dice.curvy	弯道
+rc.credit	地图数据 © OpenStreetMap 贡献者（Open Database License）。
+rc.err.file	无法读取这个赛道文件。
+pic.title	选择一张赛道图片
+pic.looking	正在寻找赛道...
+pic.found	线不对？请点击道路。
+pic.none	没有找到赛道。请点击道路。
+pic.notthere	那里没有道路。请正好点在路上。
+pic.over	自己描一遍
+pic.other	换一张图片
+pic.bad	无法读取这张图片。
+ed.back	所有赛道
+ed.name	赛道名称
+ed.undo	撤销
+ed.redo	重做
+ed.map	地图
+ed.both	地图和 3D
+ed.3d	3D
+ed.more	更多
+ed.save	保存到游戏
+ed.live	在游戏中显示
+ed.fit	显示全部
+ed.ride	跑一圈
+ed.pause	暂停
+ed.stop	停止
+ed.hour	时间
+ed.corner1	{0} 个弯道
+ed.corners	{0} 个弯道
+ed.up	高低差 {0} m
+view.name	3D 视图
+view.none	这台电脑无法显示 3D。
+map.name	地图
+map.empty	画出你的赛道
+map.empty2	按住鼠标键画一条线。
+strip.name	起伏
+tool.draw	手绘
+tool.shape	形状
+tool.width	宽度
+tool.hills	起伏
+tool.pieces	部件
+tool.draw.tip	画一条路，或其中一段
+tool.shape.tip	拖动道路和弯道
+tool.width.tip	拖动道路边缘
+tool.hills.tip	把道路拉高或压低
+tool.pieces.tip	在路上放一个现成部件
+card.loop	环形
+card.oneway	单程
+card.corner	弯道 {0}
+card.remove	移除弯道
+card.bend	缓弯
+card.tight	急
+card.wide	缓
+card.lean	倾斜
+card.length	长度
+card.turn	反向
+card.allwidth	宽度
+card.allhills	起伏
+card.flat	平
+card.steep	陡
+card.here	从这里开
+piece.hairpin	发夹弯
+piece.chicane	减速弯
+piece.esses	S 弯
+piece.banked	倾斜弯
+piece.straight	直道
+piece.crest	坡顶
+piece.dip	洼地
+pl.title	地点
+ed.laid	赛道现在贴合地形。
+ed.moved	已改为{0}。{1}暂时无法编辑。
 theme.toscana	托斯卡纳
-theme.toscana.info	乡村，缓坡
-theme.death_valley	死亡谷
-theme.death_valley.info	沙漠，长弯
-sec.heading	路段
-sec.count	{0} / {1}
-sec.name	路段 {0}
-sec.corner1	{0} 个弯道
-sec.c	弯
-sec.s	急
-sec.w	宽
-sec.b	倾
-sec.add.tip	在此路段之后添加一个路段（Insert）
-sec.dup.tip	复制此路段（Ctrl+D）
-sec.remove.tip	删除此路段（Del）
-sec.up.tip	上移（Alt+Up）
-sec.down.tip	下移（Alt+Down）
-sec.curvy	弯曲度
-sec.curvy.lo	平直
-sec.curvy.hi	曲折
-sec.curvy.tip	弯道数量
-sec.sharp	急弯度
-sec.sharp.lo	舒缓
-sec.sharp.hi	急
-sec.sharp.tip	弯道的急缓
-sec.width	宽度
-sec.width.lo	窄
-sec.width.hi	宽
-sec.width.tip	此处路宽
-sec.bank	倾斜度
-sec.bank.lo	平
-sec.bank.hi	陡
-sec.bank.tip	弯道的倾斜度
-sec.info	长 {0}，从 {1} 处开始。{2} 个弯道，最急 {3}。
-cv.badge	预览
-cv.badgetext.road	拖动道路。在游戏的 Course Maker 中编辑会重新生成。
-cv.start	起点
-cv.finish	终点
-cv.startfinish	起点 / 终点
-cv.hover	路段 {0}  ·  {1}  ·  高 {2} m
-cv.radius	半径 {0} m
-cv.fast	高速
-cv.medium	中速
-cv.tight	急弯
-pf.title	高度
-pf.hover	{0}  ·  {1} m  ·  {2} %
-pf.summary	最低点到最高点相差 {0} m，最陡 {1} %
-st.length	长度
-st.corners	弯道
-st.straight	最长直道
-st.height	高度差
-st.checks	检查
-st.ok	全部正常
-st.warn1	处待查看
-st.note1	条提示
-chk.cross	道路在此处交叉
-chk.touch	道路的两部分在此处相碰
-chk.open	环路没有闭合
-chk.tight	弯道 {0} 非常急（{1} m）
-chk.steep	最陡爬坡 {0} %
-chk.ends	起点和终点离得很近
-undo.title	标题
-undo.author	作者
-undo.theme	场景
-undo.layout	布局
-undo.length	长度
-undo.seed	种子
-undo.random	每次使用新种子
-undo.weather	天气
-undo.time	时段
-undo.width	路宽
-undo.curvy	弯曲度
-undo.sharp	急弯度
-undo.secwidth	路段宽度
-undo.bank	倾斜度
-undo.add	添加路段
-undo.dup	复制路段
-undo.remove	删除路段
-undo.move	移动路段
-undo.pull	拉动道路
-undo.smooth	平滑道路
-undo.lift	抬高或降低道路
-undo.makeroad	使道路可编辑
-undo.droproad	返回预览
-ob.road	道路
-ob.pull	拉动
-ob.smooth	平滑
-ob.tool.tip	拉动：拖动道路。平滑：沿路涂抹。（Ctrl+1、Ctrl+2）
-ob.reach	范围
-ob.reach.tip	编辑沿道路的影响范围
-ob.make	使道路可编辑
-ob.make.tip	Ctrl+E
-ob.drop	返回预览
-ob.drop.tip	放弃道路
-ob.preview	由设置和种子生成的预览。
-ask.drop.title	返回预览
-ask.drop.game	放弃游戏中保存的道路？可撤销。
-ask.drop.edited	放弃已编辑的道路？可撤销。
-ask.drop.yes	显示预览
-dlg.filter	GT5 赛道编辑器赛道 (*.gt5track)|*.gt5track|所有文件 (*.*)|*.*
-dlg.openfilter	赛道 (*.gt5track, *.pwy, *.zip)|*.gt5track;*.pwy;*.zip|GT5 赛道编辑器赛道 (*.gt5track)|*.gt5track|游戏的赛道文件 (*.pwy)|*.pwy|分享的赛道 (*.zip)|*.zip|所有文件 (*.*)|*.*
+theme.eifel	艾菲尔
+theme.aso	阿苏山
+theme.alaska	阿拉斯加
+theme.liege	列日
+theme.eifel_kart	艾菲尔卡丁车场
+theme.tokyo_kart	东京湾卡丁车场
+wx.1	晴天
+wx.2	雨天
+wx.3	雪天
+say.small	请画长一点的线。
+say.noroom	这里放不下。
+say.few	赛道至少要有三个弯。
+say.newroad	新道路。
+live.stop	停止显示
+live.sending	正在发送赛道
+live.starting	正在启动游戏
+live.waiting	正在等待游戏
+live.building	游戏正在建造
+live.there	在游戏中
+live.scenery	在你自己的赛道上开始比赛：{0}
+live.first	先保存到游戏，再在上面比赛
+live.replay	等待回放结束
+live.paused	等待比赛继续
+live.online	联机时无法使用
+live.split	分屏时无法使用
+live.release	仅支持 1.00 版游戏（欧洲、亚洲）
+live.failed	游戏无法建造它
+live.ended	游戏已关闭。
+live.nogame	找不到游戏。
+live.nostart	游戏没有启动。
+mo.new	新赛道
+mo.open	打开文件
+mo.saveas	保存为文件
+mo.share	以 ZIP 分享
+mo.picture	保存图片
+mo.author	你的名字
+mo.keys	按键
+dlg.open	打开赛道
+dlg.filter	Course Maker 赛道 (*.gt5track)|*.gt5track
+dlg.openfilter	赛道和图片|*.gt5track;*.pwy;*.zip;*.png;*.jpg;*.jpeg;*.bmp
+dlg.pictures	图片|*.png;*.jpg;*.jpeg;*.bmp;*.gif
 dlg.zip	分享的赛道 (*.zip)|*.zip
 dlg.png	PNG 图片 (*.png)|*.png
-dlg.open	打开赛道
-dlg.save	保存赛道
-dlg.thumbs	两张图片（L 和 M）的文件夹：
-err.missing	{0} 已不存在。
+st.saved	已保存 {0}。
+st.kept	已保存。每次更改都会保留。
 err.open	无法打开 {0}。\n\n{1}
 err.save	无法保存 {0}。\n\n{1}
-err.opengame	无法打开 {0}。\n\n{1}
-err.savegame	无法将 {0} 保存到游戏中。\n\n{1}
-err.notproject	这不是 GT5 赛道编辑器的赛道，或者文件已损坏。
-err.denied	Windows 不允许：文件只读或文件夹受保护。
+err.general	没有成功：\n\n{0}\n\n你的赛道仍然打开着。
+err.notproject	这不是赛道，或者文件已损坏。
+err.denied	Windows 阻止了操作。该文件夹受保护。
 err.notpwy	这不是 GT5 赛道文件，或者文件已损坏。
-err.pwykey	未知的游戏版本。请把该游戏解密后的 EBOOT.elf 放入 GT5\\input。
-err.notzip	这不是分享的赛道：其中没有 course.pwy。
-err.helper	游戏的赛道列表无法接收这条赛道：\n\n{0}
-err.helperslow	耗时过长，已停止。没有其他更改。
-err.savebusy	另一个窗口正在更改此存档。请稍后重试。
-app.already	GT5 Course Maker 已打开。请在其中使用 文件 > 打开。
-err.general	操作失败：\n\n{0}\n\n赛道仍处于打开状态。请另存为新名称。
+err.pwykey	未知的游戏版本。
+err.notzip	这个 ZIP 里没有赛道。
+err.helperslow	耗时过长，已停止。
+err.savebusy	另一个窗口正在修改这个存档。请再试一次。
+err.rules	游戏无法建造这条路：{0}
+rule.rows	行数太少
+rule.line	第 {0} 行不直
+rule.square	第 {0} 行与道路不垂直
+rule.loop	环路没有闭合
+rule.segments	各段没有覆盖每一行
+rule.length	标明 {0} m，实际 {1} m
+rule.start	起点或终点不在路上
+rule.zones	区域顺序错误
+rule.bounds	路段顺序错误
+rule.p2p	起点或终点离路端太近
 region.eu	欧洲
 region.us	北美
 region.asia	亚洲
 region.jp	日本
 region.other	游戏
-og.title	从游戏打开
-og.heading	游戏中保存的赛道
-og.open	打开
-og.nopic	无图片
-og.empty	游戏中还没有赛道。
 og.nogame	找不到游戏。
-og.nogame.long	找不到游戏。请从启动器打开 GT5 Course Maker。
-og.nosave	游戏还没有存档数据。
 og.nosave.long	还没有存档数据。请先玩一次游戏。
 sg.title	保存到游戏
-sg.heading	保存到游戏中
-sg.save	保存
-sg.summary	{0}，{1}。\n{2}
-sg.what.preview	道路：来自预览。
-sg.what.made	道路：来自预览。
-sg.what.edited	道路：在此编辑。
-sg.what.game	道路：未更改。
-sg.what.circuit	道路：真实赛道（© OpenStreetMap 贡献者）。
-m.circuit	从真实赛道新建(&R)...
-rc.title	从真实赛道新建
-rc.heading	真实赛道
-rc.intro	基于你的一条赛道：场景、起点和维修区取自它。
-rc.base	基础赛道
-rc.base.none	你还没有环形赛道。请先在游戏的 Course Maker 中制作一条。
-rc.base.note	你的赛道保持不变。
-rc.build	生成
-rc.none	没有找到赛道。
-rc.credit	地图数据 © OpenStreetMap 贡献者（Open Database License）。
-rc.info	{0}\n{1}\n{2}，{3} 个弯道，最长直道 {5} 米\n高低差 {4} 米，路宽 {7}\n出现在 {6}
-rc.data	道路来自 OpenStreetMap，高度来自 {0}。
-rc.data.flat	道路来自 OpenStreetMap，平坦（无高度数据）。
-rc.done	已在 {1} 上生成 {0}。
-rc.err	无法生成 {0}：{1}
-rc.err.file	无法读取这个赛道文件。
-rc.err.base	无法读取那条赛道的道路。
-rc.err.p2p	请选择一条环形赛道作为基础。
-rc.start	起点在最长直道上，距真实起跑线 {0} 米。
-rc.err.start	请选择在游戏 Course Maker 中制作的赛道。
-rc.err.fit	没有足够长的直道放置起点和维修区。
-sg.game	游戏
-sg.as	保存为
+sg.where	保存到哪里
 sg.new	新赛道
-sg.replace	替换赛道
-sg.nothing	游戏中没有可替换的赛道。
-sg.full	游戏的赛道列表已满。
-sg.target.new	不会替换游戏中的任何内容。
-sg.target.replace	替换 {0}。副本保留在 coursemaker_backups。
-sg.ask	替换“{0}”（{1}）？副本保留在 GT5\\coursemaker_backups。
-sg.replace.yes	替换
-sg.keepnote	在游戏的 Course Maker 中编辑会丢失此形状。
-sg.nohelper	新赛道需要 GT5\\scripts\\course_tracks.py：请先更新或替换一条赛道。
-sg.nohelper.short	新赛道需要先更新。也可替换一条赛道。
+sg.saving	正在保存...
 sg.running	请先关闭游戏。
-sg.done	“{0}”已在游戏中，名为 {1}。
-sg.listold	游戏列表可能仍显示旧标题和数据。
-sg.notlisted	不在游戏的赛道列表中，可能不显示。请另存为新赛道。
-sg.backup	旧赛道在 GT5\\coursemaker_backups。
-about.title	关于 GT5 赛道编辑器
-about.version	版本 {0}
-about.text	Gran Turismo 5 PC 重编译版的赛道编辑器。\n\n爱好者制作。与 Sony Interactive Entertainment 或 Polyphony Digital 无关。
-help.title	使用说明
-help.heading	制作赛道
-help.text	1. 打开游戏中的赛道，或从预览开始。\n2. 在地图上拖动道路；在高度剖面中调整高度。\n3. 保存到游戏。\n\n在游戏的 Course Maker 中编辑会按设置重新生成道路。
-help.keys	按键
-help.keylist	Ctrl+N / O / S|新建、打开、保存\nCtrl+Z / Ctrl+Y|撤销、重做\nCtrl+R|新种子\nCtrl+E|使道路可编辑\nCtrl+1 / Ctrl+2|道路工具：拉动、平滑\nInsert / Ctrl+D / Del|添加、复制、删除路段\nAlt+Up / Alt+Down|移动路段\nPage Up / Page Down|选择上一个或下一个路段\nCtrl++ / Ctrl+- / Ctrl+0|放大、缩小、显示整条赛道\n方向键（在地图上）|移动地图\nCtrl+Shift+O / G|从游戏打开、保存到游戏
-sec.cornerN	{0} 个弯道
-st.warnN	处待查看
-st.noteN	条提示
-chk.tightN	{0} 个弯道非常急（最小 {1} m）
-set.theme.code	场景 {0}
-set.locked	道路生成后固定。
-cv.pitnote	阴影标示的起点和维修区是固定的。
-cv.locked	起点和维修区：固定
-sg.mapnote	游戏中的地图和数据会更新。
-err.rules	道路还不符合游戏的规则：{0}
-rule.rows	道路的行数太少。
-rule.line	第 {0} 行的点不在横跨道路的一条直线上。
-rule.square	第 {0} 行与道路不垂直。
-rule.loop	环形赛道没有闭合（最后一行应与第一行相同）。
-rule.segments	道路的各段没有覆盖所有行。
-rule.length	存储的长度（{0} m）不是道路的长度（{1} m）。
-rule.start	起点或终点不在道路上。
-rule.zones	道路的区域没有从起点连续到终点。
-rule.bounds	分段边界顺序不对或不在道路上。
-rule.p2p	点对点道路的起点至少要在开头之后 {0} 米，终点至少要在结尾之前 {1} 米。
-rule.locked	起点和维修区已移动。请撤销该处更改。
-help.mouse	鼠标
-help.mouselist	鼠标滚轮|以指针位置为中心放大或缩小\n拖动背景|移动地图\n双击背景|显示整条赛道\n拖动道路|拉动或平滑道路\n拖动高度剖面|抬高或降低道路\n右键点击路段|添加、复制、删除或移动路段\n把文件拖到窗口上|打开该文件
-start.title	开始
-start.game	从游戏打开一条赛道
-start.circuit	从真实赛道新建
-start.circuit.sub	基于你的一条赛道
-start.preview	从这个预览开始
-start.recent	最近打开
-sec.list.tip	弯：弯道多少，急：急缓，宽：宽度，倾：倾斜。拖动以移动。
-st.checks.tip	单击可在地图上逐个显示检查项
-sec.kept	由道路决定
-pf.tip	上下拖动可更改高度
-set.lentype.first	范围 {0}（常用）
-wx.0	未指定
-wx.1	晴天
-wx.2	雨天
-wx.3	雪天
-unit.km	km
-unit.m	m
+sg.done2	“{0}”已在游戏中。
+sg.backup2	会保留旧赛道的副本。
+sg.nohelper	请先更新 GT5，或替换一条赛道。
+sg.nohelper.short	请先更新 GT5，或替换一条赛道。
+sg.notlisted	已保存，但不在游戏列表中。请另存为新赛道。
+sg.oldname	已保存。游戏列表仍显示旧名称。
+sg.full	游戏列表已满。请替换一条赛道。
+sg.first	请先用这个存档启动一次游戏。
+sg.failed	无法保存。没有任何更改。
+sg.half	只保存了一半。请再保存一次。
+about.text	爱好者制作。与 Sony Interactive Entertainment 和 Polyphony Digital 无关。
+keys.board	键盘
+keys.pad	手柄
+pad.list	左摇杆|移动\n右摇杆|环顾\nLT / RT|拉远、拉近\nLB / RB|沿道路后退或前进\n方向键|在那里修改，或选择按钮\nA|按下，或放置部件\nB|返回\nX|撤销\n按下右摇杆|重做\nY|跑一圈\n视图键|地图、两者、3D\n菜单键|在游戏中显示
+keys.list	1 - 5|工具\nR|跑一圈\nCtrl+Z / Ctrl+Y|撤销、重做\nDelete|移除弯道\n, / .|沿道路后退或前进\n方向键|在那里修改，或移动视图\nEnter|放置部件\n鼠标滚轮|拉近、拉远\n鼠标右键|移动地图或镜头\n在 3D 中双击|前往那里\nCtrl+0|显示全部\nCtrl+G|保存到游戏\nCtrl+L|在游戏中显示\nCtrl+N / Ctrl+O|新建、打开\nCtrl+V|把复制的图片变成赛道\nF11|全屏

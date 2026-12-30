@@ -31,6 +31,7 @@ import json
 import sqlite3
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,6 +42,27 @@ import save_tracker as st  # noqa: E402
 Fail = se.Fail
 CARS = 24
 P = "user_profile/"
+
+
+def car_drawn(png):
+    """Whether a picture out of the garage shows a car: the game leaves the row at the top nearly clear, or of one colour. An early version of
+    the port saved a few with whatever lay in that memory before."""
+    try:
+        w, h, bits, kind = struct.unpack_from(">IIBB", png, 16)
+        if bits != 8 or kind != 6:
+            return True
+        at, idat = 8, b""
+        while at + 8 <= len(png) and len(idat) < 65536:
+            n, what = struct.unpack_from(">I4s", png, at)
+            idat += png[at + 8:at + 8 + n] if what == b"IDAT" else b""
+            at += 12 + n
+        row = zlib.decompressobj().decompress(idat, 1 + w * 4)
+        how, row = row[0], bytearray(row[1:])
+        for i in range(4, len(row)):
+            row[i] = (row[i] + (row[i - 4] if how in (1, 4) else row[i - 4] // 2 if how == 3 else 0)) & 255
+        return len(row) == w * 4 and (max(row[3::4]) < 96 or all(max(row[k::4]) - min(row[k::4]) < 60 for k in range(3)))
+    except (struct.error, zlib.error, IndexError, ValueError):
+        return False
 
 
 def picture_of(gt5, tid, garage_id):
@@ -65,7 +87,7 @@ def picture_of(gt5, tid, garage_id):
                 except (ct.Fail, OSError, ValueError, struct.error):
                     return None
             data = ct.xcrypt(data, 0, key)
-        if data[:8] == b"\x89PNG\r\n\x1a\n" and b"IEND" in data[-16:]:
+        if data[:8] == b"\x89PNG\r\n\x1a\n" and b"IEND" in data[-16:] and car_drawn(data):
             return data
     return None
 

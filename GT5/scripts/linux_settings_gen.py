@@ -53,9 +53,9 @@ OVERRIDES = {
     **{k: ("detail", "") for k in ("GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM", "GT5_LOOK_PIXELS",
                                    "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX", "GT5_LOOK_FILE",
                                    "GT5_MENU_STYLE")},
-    # cellPad.c reads a DualSense itself on Windows only; SDL2's controller has neither its triggers nor its haptics here.
+    # cellPad.c reads a DualSense itself on Windows only; SDL2's controller has none of its triggers. Its two motors it has.
     "PAD_DS_TRIGGERS": ("no", "windows"),
-    "PAD_DS_HAPTICS": ("no", "windows"),
+    "PAD_DS_HAPTICS": ("yes", ""),
     "PAD_XB_TRIGGERS": ("no", "windows"),
     # gt5_telemetry.cpp gathers these, the F1 overlay (menu/gt5_menu.cpp, gt5_hud_edit_ui.h) draws them; it comes with the
     # Detail settings (as GT5_HUD_RADAR in renderer_parity.LINUX_FACTS)

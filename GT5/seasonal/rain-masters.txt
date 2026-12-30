@@ -1,0 +1,23 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: rain-masters
+title: Rain Masters
+rules: max_power 330
+field: count 12, skill 100, grid back
+cars: impreza_22b_98 lancer_evo6_gsr_99 r34_gtr_v_99 supra_rz_97 nsx_r_02 _350z_03 s2000_06 rx7_spiritr_a_02 altezza_rs200_98 tt_coupe_32_03 lancer_evo9_gsr_05 impreza_wrx_sti_07
+prize-car: delta_hf_integrale_evo_91
+choice: everything
+
+race: highspeedring_wet
+laps: 4
+prize: 88,000 48,400 35,200
+weather: rain
+
+race: suzuka_wet
+laps: 3
+prize: 120,000 66,000 48,000
+weather: rain
+
+race: monza_wet
+laps: 3
+prize: 140,000 77,000 56,000
+weather: rain

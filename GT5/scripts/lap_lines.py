@@ -3,6 +3,7 @@
 
     python lap_lines.py list [--json]
     python lap_lines.py add <file.lap> [--json]
+    python lap_lines.py drift [--json]        the best drift run of every track (GT5_HUD_DRIFT, src/menu/gt5_drift_ui.cpp)
 
 They are files in laps/lines/<track>-<car>/: a ghost's name begins with g, a friend's with f. The names of the tracks and
 cars come from the game's own list in the save, which is only read."""
@@ -119,9 +120,21 @@ def add(gt5, file):
     return {"file": str(to), "id": "%x" % h["course"]}
 
 
+def drift(gt5):
+    """laps/drift.txt: a track's number and its best run, a line each. The best first."""
+    best = {}
+    with contextlib.suppress(OSError, ValueError):
+        for line in (gt5 / "laps" / "drift.txt").read_text(encoding="ascii", errors="replace").splitlines()[:4096]:
+            w = line.split()
+            if len(w) == 2 and w[0].isdigit() and re.fullmatch(r"\d{1,9}", w[1]) and int(w[1]) > 0:
+                best[int(w[0])] = int(w[1])
+    courses = names(gt5)[0] if best else {}
+    return [{"name": courses.get(41 << 32 | c) or "%d" % c, "points": p} for c, p in sorted(best.items(), key=lambda t: -t[1])]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["list", "add"])
+    ap.add_argument("what", choices=["list", "add", "drift"])
     ap.add_argument("file", nargs="?")
     ap.add_argument("--gt5", default=str(HERE.parent), help=argparse.SUPPRESS)
     ap.add_argument("--json", action="store_true")
@@ -133,7 +146,7 @@ def main(argv=None):
             x.reconfigure(encoding="utf-8")
     gt5 = Path(a.gt5)
     try:
-        r = {"tracks": listed(gt5)} if a.what == "list" else add(gt5, a.file)
+        r = {"tracks": listed(gt5)} if a.what == "list" else {"runs": drift(gt5)} if a.what == "drift" else add(gt5, a.file)
     except (Fail, OSError) as e:
         why, text = (e.why, e.text) if isinstance(e, Fail) else ("lapio", str(e))
         print(json.dumps({"ok": False, "why": why, "text": text}) if a.json else text)
@@ -142,6 +155,8 @@ def main(argv=None):
         print(json.dumps(dict(r, ok=True)))
     elif a.what == "add":
         print(r["file"])
+    for x in r.get("runs", []) if not a.json else []:
+        print("%9d  %s" % (x["points"], x["name"]))
     for t in r["tracks"] if a.what == "list" and not a.json else []:
         print(t["name"] or "?")
         for x in t["laps"]:

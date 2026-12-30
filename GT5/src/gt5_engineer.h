@@ -2,7 +2,7 @@
 // test program can drive whole races through it (GT5/linux/test_engineer.cpp). gt5_spotter.cpp gives it a look at the race twenty times a
 // second and speaks what comes back; one voice says the spotter's calls and these.
 //
-// GT5_ENGINEER   "" = off, important = final lap, fuel, tyres, place, finish; talkative = also lap times and the gaps to the cars around
+// GT5_ENGINEER   "" = off, important = laps to go, fuel, tyres, place, finish; talkative = also lap times and the gaps to the cars around
 //
 // One sentence at a time, the most important first. None starts while the player brakes, within 0.8 s after, or (from the second lap on)
 // where the last lap braked within the next three seconds of road; one that has waited 10 s only waits for the brakes. What has
@@ -50,13 +50,13 @@ struct Look {
 
 enum Say {
     S_NONE = -1,
-    S_END, S_FINAL, S_BOX, S_TYRES, S_FUEL, S_FUEL_END, S_POSITION, S_BEST, S_LAP, S_GAP_AHEAD, S_GAP_BEHIND,   // the most important first
+    S_END, S_FINAL, S_BOX, S_TYRES, S_FUEL, S_FUEL_END, S_POSITION, S_TOGO, S_BEST, S_LAP, S_GAP_AHEAD, S_GAP_BEHIND,   // the most important first
     S_COUNT
 };
 
 struct Line {
     int say = S_NONE;
-    int n = 0;                     // place, laps of fuel; tyres: 0 front, 1 rear, 2 all, +3 worn out
+    int n = 0;                     // place, laps of fuel, laps to go; tyres: 0 front, 1 rear, 2 all, +3 worn out; gaps: 1 shrinking, 2 growing, 0 neither
     uint32_t ms = 0;               // a lap time, a gap
 };
 
@@ -90,9 +90,24 @@ inline std::string lap_time(uint32_t ms, int lang)
     return r;
 }
 
-inline std::string text(const Line& l, int lang)
+inline std::string digits(uint32_t ms)
+{
+    char b[24];
+    snprintf(b, sizeof b, "%u:%02u.%03u", ms / 60000, ms / 1000 % 60, ms % 1000);
+    return b;
+}
+
+// read: for the eyes, a lap time in digits; else for the voice.
+inline std::string text(const Line& l, int lang, bool read = false)
 {
     if (lang < 0 || lang >= LANGS) lang = 0;
+    static const char* const togo[LANGS] = { "%d laps to go.", "还剩%d圈。", "Quedan %d vueltas.", "Faltam %d voltas.", "Encore %d tours.", "Mancano %d giri.", "Noch %d Runden.", "Осталось %d круга." };
+    static const char* const trend[4][LANGS] = {
+        { " You are catching it.", "你在追近。", " Te acercas.", " Você está chegando.", " Tu te rapproches.", " Ti stai avvicinando.", " Du holst auf.", " Ты догоняешь." },
+        { " It is getting away.", "差距在拉大。", " Se te escapa.", " Ele está fugindo.", " Elle s'échappe.", " Sta scappando.", " Es zieht davon.", " Она уходит." },
+        { " It is catching you.", "后车在追近。", " Se te acerca.", " Ele está chegando.", " Elle se rapproche.", " Si sta avvicinando.", " Es holt auf.", " Она догоняет." },
+        { " You are getting away.", "你在拉开差距。", " Te escapas.", " Você está abrindo.", " Tu t'échappes.", " Stai scappando.", " Du ziehst davon.", " Ты уходишь." },
+    };
     static const char* const end[LANGS] = { "Finished. Position %d.", "完赛，第%d位。", "Meta. Posición %d.", "Chegada. Posição %d.", "Arrivée. Position %d.", "Traguardo. Posizione %d.", "Ziel. Position %d.", "Финиш. Позиция %d." };
     static const char* const last[LANGS] = { "Final lap.", "最后一圈。", "Última vuelta.", "Última volta.", "Dernier tour.", "Ultimo giro.", "Letzte Runde.", "Последний круг." };
     static const char* const box[LANGS] = { "Fuel for one lap. Box this lap.", "燃油只够一圈，本圈进站。", "Gasolina para una vuelta. Entra en boxes.", "Combustível para uma volta. Entre nos boxes.", "Carburant pour un tour. Rentre au stand.", "Carburante per un giro. Rientra ai box.", "Sprit für eine Runde. Diese Runde an die Box.", "Топлива на один круг. Заезжай в боксы." };
@@ -120,10 +135,11 @@ inline std::string text(const Line& l, int lang)
     case S_FUEL: return fmt(lang == 7 && l.n >= 5 ? "Топлива на %d кругов." : fuel[lang], l.n);
     case S_FUEL_END: return enough[lang];
     case S_POSITION: return l.n == 1 ? std::string(lead[lang]) : fmt(place[lang], l.n);
-    case S_BEST: return fmt(best[lang], lap_time(l.ms, lang));
-    case S_LAP: return fmt(lap[lang], lap_time(l.ms, lang));
-    case S_GAP_AHEAD: return fmt(ahead[lang], tenths((l.ms + 50) / 100, lang));
-    case S_GAP_BEHIND: return fmt(behind[lang], tenths((l.ms + 50) / 100, lang));
+    case S_TOGO: return fmt(lang == 7 && l.n >= 5 ? "Осталось %d кругов." : togo[lang], l.n);
+    case S_BEST: return fmt(best[lang], read ? digits(l.ms) : lap_time(l.ms, lang));
+    case S_LAP: return fmt(lap[lang], read ? digits(l.ms) : lap_time(l.ms, lang));
+    case S_GAP_AHEAD: return fmt(ahead[lang], tenths((l.ms + 50) / 100, lang)) + (l.n == 1 || l.n == 2 ? trend[l.n - 1][lang] : "");
+    case S_GAP_BEHIND: return fmt(behind[lang], tenths((l.ms + 50) / 100, lang)) + (l.n == 1 || l.n == 2 ? trend[l.n + 1][lang] : "");
     }
     return "";
 }
@@ -267,6 +283,8 @@ public:
                 Gap& g = gap_[i - S_GAP_AHEAD];
                 if (g.now < 0.0f) continue;
                 out->ms = (uint32_t)(g.now * 1000.0f + 0.5f);
+                const float by = g.now - g.said;               // since it was said last, or since that car is there
+                out->n = g.said < 0.0f || k.t - g.said_at < 15.0 ? 0 : by <= -0.25f ? 1 : by >= 0.25f ? 2 : 0;
                 g.said = g.now; g.said_at = k.t;
             }
             return true;
@@ -283,7 +301,7 @@ public:
 private:
     struct Wait { bool on = false; double since = 0.0, until = 0.0; Line line; };
     struct Gap { int car = -1; float now = -1.0f, said = -1.0f; double said_at = -100.0, since = 0.0; };
-    static int need(int say) { return say <= S_FUEL || say == S_POSITION ? IMPORTANT : TALKATIVE; }
+    static int need(int say) { return say <= S_FUEL || say == S_POSITION || say == S_TOGO ? IMPORTANT : TALKATIVE; }
 
     void want(double t, int say, int n, uint32_t ms, double keep)
     {
@@ -337,6 +355,8 @@ private:
             report_at_ = lap_ >= 1 ? k.t + 0.5 : 0.0;           // the game has the lap's time by then
             lap_ = k.lap;
             if (k.laps_total > 1 && k.lap == k.laps_total) want(k.t, S_FINAL, 0, 0, 40.0);
+            const int togo = k.laps_total - k.lap + 1;          // this lap is one of them
+            if (k.laps_total >= 2 * togo && (togo == 2 || togo == 3 || togo == 5 || togo == 10)) want(k.t, S_TOGO, togo, 0, 40.0);
             if (lap_ >= 2) fuel(k);
         }
         if (report_at_ > 0.0 && k.t >= report_at_) {

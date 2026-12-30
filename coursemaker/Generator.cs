@@ -11,12 +11,6 @@ using System.Collections.Generic;
 
 namespace Gt5CourseMaker
 {
-    class TrackStats
-    {
-        public double Length, LongestStraight, HeightDiff, MaxGrade, MinRadius;
-        public int Corners;
-    }
-
     class Corner
     {
         public int Number, Section, Severity;     // severity 0 = fast, 1 = medium, 2 = tight
@@ -30,7 +24,7 @@ namespace Gt5CourseMaker
         public string Text;
     }
 
-    class Piece
+    class Bit
     {
         public bool Arc;
         public int Sec;
@@ -45,7 +39,7 @@ namespace Gt5CourseMaker
         public int[] Sec;
         public bool Closed;
         public double Length;
-        public List<Piece> Pieces = new List<Piece>();
+        public List<Bit> Pieces = new List<Bit>();
         public List<Corner> Corners = new List<Corner>();
         public List<Issue> Issues = new List<Issue>();
         public double[] SectionStart, SectionEnd;
@@ -79,7 +73,6 @@ namespace Gt5CourseMaker
 
         public static TrackGeometry Build(TrackProject p)
         {
-            if (p.Road != null) return RoadGeometry.Build(p);
             var v = Corners(p);
             double target = p.PreviewKm * 1000;
             Scale(v, target / Math.Max(1e-6, Perimeter(v, p.Circuit)));
@@ -213,7 +206,7 @@ namespace Gt5CourseMaker
             {
                 double len = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
                 if (len < 1e-6) return;
-                pieces.Add(new Piece { Arc = false, Sec = sec, Ax = ax, Ay = ay, Bx = bx, By = by, S1 = len });
+                pieces.Add(new Bit { Arc = false, Sec = sec, Ax = ax, Ay = ay, Bx = bx, By = by, S1 = len });
             };
             // Between two corners the road is straight; where the sections change it is split at the middle.
             Action<int, int> edge = delegate(int i, int j)
@@ -228,7 +221,7 @@ namespace Gt5CourseMaker
             {
                 var q = f[i];
                 if (!q.On) return;
-                pieces.Add(new Piece { Arc = true, Sec = v[i].Sec, R = q.R, Turn = q.Turn, Cx = q.Cx, Cy = q.Cy, A0 = q.A0,
+                pieces.Add(new Bit { Arc = true, Sec = v[i].Sec, R = q.R, Turn = q.Turn, Cx = q.Cx, Cy = q.Cy, A0 = q.A0,
                                        Ax = q.Ax, Ay = q.Ay, Bx = q.Bx, By = q.By, S1 = q.R * Math.Abs(q.Turn) });
             };
             if (closed)
@@ -309,13 +302,12 @@ namespace Gt5CourseMaker
         // ---- the hills ------------------------------------------------------------------------------------------
         static void Elevation(TrackGeometry g, TrackProject p)
         {
-            var sc = Scenery.Find(p.Theme);
             var rz = new Rng(Rng.Mix(p.Seed, 0xE1E7u));
             double L = Math.Max(1, g.Length);
             var A = new double[6]; var ph = new double[6];
             for (int k = 1; k <= 5; k++) { A[k] = rz.Range(0.3, 1.0) / Math.Pow(k, 1.3); ph[k] = rz.Range(0, Math.PI * 2); }
-            double climb = (rz.Next() < 0.5 ? -1 : 1) * sc.Climb * rz.Range(0.5, 1.0);
-            double want = sc.Hills * rz.Range(0.55, 1.0) * Math.Max(0.6, Math.Min(1.5, Math.Sqrt(L / 4000)));
+            double climb = (rz.Next() < 0.5 ? -1 : 1) * 60 * rz.Range(0.5, 1.0);
+            double want = 32 * rz.Range(0.55, 1.0) * Math.Max(0.6, Math.Min(1.5, Math.Sqrt(L / 4000)));
             var hills = new double[g.N];
             double lo = double.MaxValue, hi = double.MinValue;
             for (int i = 0; i < g.N; i++)
@@ -359,12 +351,12 @@ namespace Gt5CourseMaker
 
             // Corners: one for each arc, as the road made from the preview has them (each arc becomes one of its curved
             // pieces) and as the game's track list counts them (its pieces with a radius).
-            var groups = new List<List<Piece>>();
-            foreach (var pc in g.Pieces) if (pc.Arc && pc.Turn != 0) groups.Add(new List<Piece> { pc });
+            var groups = new List<List<Bit>>();
+            foreach (var pc in g.Pieces) if (pc.Arc && pc.Turn != 0) groups.Add(new List<Bit> { pc });
             st.MinRadius = double.MaxValue;
             foreach (var grp in groups)
             {
-                double turn = 0, minR = double.MaxValue; Piece apex = grp[0];
+                double turn = 0, minR = double.MaxValue; Bit apex = grp[0];
                 foreach (var pc in grp)
                 {
                     turn += pc.Turn;
@@ -410,119 +402,6 @@ namespace Gt5CourseMaker
                 g.MinX = Math.Min(g.MinX, g.X[i]); g.MaxX = Math.Max(g.MaxX, g.X[i]);
                 g.MinY = Math.Min(g.MinY, g.Y[i]); g.MaxY = Math.Max(g.MaxY, g.Y[i]);
             }
-            g.Stats.MaxGrade = Grade(g);
-            Checks(g, p);
-        }
-
-        static void Checks(TrackGeometry g, TrackProject p)
-        {
-            double cell = 32;
-            var grid = new Dictionary<long, List<int>>();
-            Func<double, double, long> key = delegate(double x, double y) { return ((long)Math.Floor(x / cell) << 32) ^ (long)(uint)(int)Math.Floor(y / cell); };
-            for (int i = 0; i < g.N; i++)
-            {
-                long k = key(g.X[i], g.Y[i]);
-                List<int> l;
-                if (!grid.TryGetValue(k, out l)) { l = new List<int>(); grid[k] = l; }
-                l.Add(i);
-            }
-            Func<int, int, double> along = delegate(int i, int j)
-            {
-                double d = Math.Abs(g.S[i] - g.S[j]);
-                return g.Closed ? Math.Min(d, g.Length - d) : d;
-            };
-            var crossings = new List<Issue>();
-            var touches = new List<Issue>();
-            for (int i = 0; i < g.N - 1; i++)
-            {
-                int cx = (int)Math.Floor(g.X[i] / cell), cy = (int)Math.Floor(g.Y[i] / cell);
-                for (int dx = -1; dx <= 1; dx++)
-                    for (int dy = -1; dy <= 1; dy++)
-                    {
-                        List<int> l;
-                        if (!grid.TryGetValue(((long)(cx + dx) << 32) ^ (long)(uint)(cy + dy), out l)) continue;
-                        foreach (int j in l)
-                        {
-                            if (j <= i + 1 || j >= g.N - 1) continue;
-                            double sep = along(i, j);
-                            if (sep < 3 * (g.S[1] - g.S[0]) + 1) continue;
-                            double ix, iy;
-                            if (Intersect(g.X[i], g.Y[i], g.X[i + 1], g.Y[i + 1], g.X[j], g.Y[j], g.X[j + 1], g.Y[j + 1], out ix, out iy))
-                            {
-                                if (!Near(crossings, ix, iy, 40)) crossings.Add(new Issue { Warning = true, X = ix, Y = iy, S = g.S[i], Text = S.Get("chk.cross") });
-                                continue;
-                            }
-                            double need = (g.W[i] + g.W[j]) / 2 + 2;
-                            if (sep < Math.Max(60, 4 * (g.W[i] + g.W[j]))) continue;
-                            double ddx = g.X[i] - g.X[j], ddy = g.Y[i] - g.Y[j];
-                            if (ddx * ddx + ddy * ddy < need * need)
-                            {
-                                double mx = (g.X[i] + g.X[j]) / 2, my = (g.Y[i] + g.Y[j]) / 2;
-                                if (!Near(touches, mx, my, 60)) touches.Add(new Issue { Warning = true, X = mx, Y = my, S = g.S[i], Text = S.Get("chk.touch") });
-                            }
-                        }
-                    }
-            }
-            foreach (var c in crossings) g.Issues.Add(c);
-            foreach (var t in touches) if (!Near(crossings, t.X, t.Y, 60)) g.Issues.Add(t);
-            if (g.Closed && g.N > 1)
-            {
-                double gx = g.X[g.N - 1] - g.X[0], gy = g.Y[g.N - 1] - g.Y[0];
-                if (gx * gx + gy * gy > 1) g.Issues.Add(new Issue { Warning = true, X = g.X[0], Y = g.Y[0], S = 0, Text = S.Get("chk.open") });
-            }
-            // Very tight corners: each one when there are a few, else one note at the tightest.
-            var tight = g.Corners.FindAll(delegate(Corner c) { return c.Radius < 15; });
-            if (tight.Count > 0 && tight.Count <= 3)
-                foreach (var c in tight)
-                    g.Issues.Add(new Issue { Warning = false, X = c.X, Y = c.Y, S = c.S, Text = string.Format(S.Get("chk.tight"), c.Number, Math.Round(c.Radius)) });
-            else if (tight.Count > 3)
-            {
-                var c = tight[0];
-                foreach (var t in tight) if (t.Radius < c.Radius) c = t;
-                g.Issues.Add(new Issue { Warning = false, X = c.X, Y = c.Y, S = c.S, Text = string.Format(S.Get("chk.tightN"), tight.Count, Math.Round(c.Radius)) });
-            }
-            if (g.Stats.MaxGrade > 0.10)
-            {
-                int at = SteepestAt(g);
-                g.Issues.Add(new Issue { Warning = false, X = g.X[at], Y = g.Y[at], S = g.S[at], Text = string.Format(S.Get("chk.steep"), Math.Round(g.Stats.MaxGrade * 100)) });
-            }
-            if (!g.Closed && g.N > 1)
-            {
-                double ex = g.X[g.N - 1] - g.X[0], ey = g.Y[g.N - 1] - g.Y[0];
-                if (ex * ex + ey * ey < 150 * 150)
-                    g.Issues.Add(new Issue { Warning = false, X = g.X[g.N - 1], Y = g.Y[g.N - 1], S = g.Length, Text = S.Get("chk.ends") });
-            }
-            g.Issues.Sort(delegate(Issue a, Issue b) { return a.S.CompareTo(b.S); });
-        }
-
-        static int SteepestAt(TrackGeometry g)
-        {
-            double mg = -1; int at = 0, j = 0;
-            for (int i = 0; i < g.N; i++)
-            {
-                while (j < g.N - 1 && g.S[j] - g.S[i] < 25) j++;
-                double ds = g.S[j] - g.S[i];
-                if (ds > 5) { double gr = Math.Abs(g.Z[j] - g.Z[i]) / ds; if (gr > mg) { mg = gr; at = (i + j) / 2; } }
-            }
-            return at;
-        }
-
-        static bool Near(List<Issue> l, double x, double y, double d)
-        {
-            foreach (var i in l) if ((i.X - x) * (i.X - x) + (i.Y - y) * (i.Y - y) < d * d) return true;
-            return false;
-        }
-
-        static bool Intersect(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy, out double ix, out double iy)
-        {
-            ix = iy = 0;
-            double rx = bx - ax, ry = by - ay, sx = dx - cx, sy = dy - cy;
-            double den = rx * sy - ry * sx;
-            if (Math.Abs(den) < 1e-12) return false;
-            double t = ((cx - ax) * sy - (cy - ay) * sx) / den, u = ((cx - ax) * ry - (cy - ay) * rx) / den;
-            if (t < 0 || t > 1 || u < 0 || u > 1) return false;
-            ix = ax + rx * t; iy = ay + ry * t;
-            return true;
         }
     }
 }

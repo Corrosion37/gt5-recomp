@@ -18,6 +18,13 @@
 // done-list only after its programs are in found.bin.
 // In play the reader does nothing (one line); GT5_VOLREAD=1 reads during play as v0.1.109-0.1.113 did (tests).
 //
+// [land] the same pass writes coursemaker\land\<scenery>.land for the Course Maker: the land of each scenery the game
+// builds tracks in (its heights, the part a road may lie in, what the road's pieces allow), as the game's file holds it.
+//
+// [lists] GT5_LISTS=1 with --collect-shaders: no shaders, only the lists of the game's cars (gt5_carstats.cpp) and
+// mods\pictures.pak, the game's own small pictures and the names of its events for the launcher's windows, and the pass ends: a few seconds after
+// the game answers. The launcher runs it when a window needs the cars and no game has written them yet.
+//
 // Where programs are (probe runs 1-2, 19 Nov, Europe 1.00): only in model containers ("MDL3" / "PACB" once
 // unpacked): /car/hq, /car/race, /car/interior, /wheel/hq, /wheel/race, /tire/hq, /tire/race, /character,
 // /crowd, and in /crs the course models <course>x and the skies <course>.sky / .envsky. 18,813 files, 6.0 GB
@@ -49,11 +56,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <algorithm>
+#include <map>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <memory>
 #include <vector>
+#include "gt5_inflate.h"
 
+#include "gt5_lists.h"
 #include "ppu_context.h"
 
 #ifdef _WIN32
@@ -68,6 +79,7 @@ extern "C" int64_t sys_ppu_thread_create(ppu_context* ctx);
 extern "C" void* sys_heap_malloc(uint32_t heap, uint32_t size);
 extern "C" int32_t sys_heap_free(uint32_t heap, void* ptr);
 extern "C" int cellPad_race_pause_state(void);   // libs/input/cellPad.c: -1 = no race engine driving a car
+extern "C" long long gt5_race_view_age_ms(void);   // gt5_freecam.cpp: since a race was last drawn, -1 not known
 extern "C" unsigned long long cellPad_last_activity_ms(void);   // the last poll with a pad or the keys in use
 extern "C" unsigned long long cellPad_now_ms(void);
 // libs/video/rsx_shader_prep.inc
@@ -82,6 +94,9 @@ extern "C" const char* rsx_shader_prep_found_dir(uint32_t* programs, uint32_t* r
 extern "C" const char* rsx_shader_prep_store_dir(uint32_t* rules);
 extern "C" int rsx_shader_prep_found_flush(void);   // 1: every program found so far is in found.bin
 extern "C" void rsx_shader_prep_found_coverage(void);
+// gt5_carstats.cpp: the lists of the game's cars (mods\car_*.txt) out of the database's files
+extern "C" void gt5_carlists_begin(void);
+extern "C" void gt5_carlists_file(const char* path, const unsigned char* p, unsigned size);
 
 struct gt5_func_entry {
     uint64_t addr;
@@ -105,6 +120,8 @@ const Group kGroups[] = {
 };
 bool s_found_mode, s_list_mode;   // what this session reads for (see the top)
 bool s_collect;                   // gt5.exe --collect-shaders (GT5_COLLECT=1)
+bool s_lists;                     // [lists] GT5_LISTS=1: that pass writes the lists and the pictures only
+bool s_db_more;                   // [lists] the database is read for the lists: its strings too, and the pictures after it
 
 // The collect pass: what it writes besides the store, and why it ends (exit codes; the launcher only reads 0).
 const int kCollectVersion = 1;    // the finder's / the pass's own rules: another value reads every file again
@@ -1071,6 +1088,8 @@ void reader_thread(ppu_context* ctx)
     }
 }
 
+int specdb_read(void (*got)(const char*, const unsigned char*, unsigned), unsigned wait_ms);
+
 // The guest reader thread, once the runtime runs guest threads (the shader-prep thread has read its lists by then).
 DWORD WINAPI starter(LPVOID)
 {
@@ -1085,6 +1104,12 @@ DWORD WINAPI starter(LPVOID)
             fprintf(stderr, "[collect] the game did not get far enough to read its files (600 s)\n");
             collect_exit(kExitNoVolume);
         }
+        return 0;
+    }
+    if (s_lists) {   // [lists] specdb_thread ends the process when the lists and the pictures are written
+        gt5_carlists_begin();
+        s_db_more = true;
+        if (specdb_read(gt5_carlists_file, INFINITE) < 0) collect_exit(kExitNoCode);
         return 0;
     }
     const uint32_t opd = galloc(16), name = galloc(16), tid = galloc(8);
@@ -1115,8 +1140,6 @@ DWORD WINAPI starter(LPVOID)
 // install, as above; buffers of 4 MB (the biggest file is under 1 MB); once a session.
 void (*s_db_got)(const char*, const unsigned char*, unsigned);
 HANDLE s_db_done;
-// [carcolours] GT5_CAR_LIST=1 (gt5_carstats.cpp asks for it): also the database's string file (UnistrDB.sdb).
-bool s_db_more;
 
 bool db_load(const std::string& path, const Ent& e, uint32_t cap, uint32_t* data, uint32_t* size)
 {
@@ -1143,6 +1166,224 @@ bool db_load(const std::string& path, const Ent& e, uint32_t cap, uint32_t* data
     return true;
 }
 
+// Every file of the database, handed to s_db_got. nullptr, or why nothing was read.
+const char* specdb_files()
+{
+    const uint32_t cap = 4u << 20;
+    const double t0 = now_s();
+    int files = 0, failed = 0, dirs = 0;
+    uint64_t bytes = 0;
+    std::vector<Ent> top;
+    int st = -1;
+    for (int i = 0; i < 240; i++) {   // the volume's index: listing answers 4 until the game has read it
+        st = list_dir("/specdb", top);
+        if (st != 4 && st != -1) break;
+        Sleep(250);
+    }
+    if (st != 0) return "the game's volume did not answer";
+    if (!s_collect) wrap_install_hooks();   // the reader's own opens do not install (the collect pass wrapped them at load)
+    for (const Ent& d : top) {
+        if (d.type != 3 || d.name == "." || d.name == "..") continue;
+        const std::string dir = "/specdb/" + d.name;
+        std::vector<Ent> es;
+        if (list_dir(dir, es) != 0) continue;
+        dirs++;
+        for (const Ent& e : es) {
+            if (e.type != 1 || !(ends_with(e.name, ".idi") || ends_with(e.name, ".dbt") ||
+                                 (s_db_more && ends_with(e.name, ".sdb")))) continue;
+            const std::string p = dir + "/" + e.name;
+            uint32_t data = 0, size = 0;
+            if (!db_load(p, e, cap, &data, &size)) { failed++; continue; }
+            files++;
+            bytes += size;
+            s_db_got(p.c_str(), vm_base + data, size);
+        }
+    }
+    fprintf(stderr, "[carstats] the car database: %d files read from %d folder(s) (%.0f KB), %d not read, %.0f ms\n",
+            files, dirs, bytes / 1024.0, failed, (now_s() - t0) * 1000.0);
+    return nullptr;
+}
+
+// [lists] mods\pictures.pak (gt5_lists.h): the game's own small pictures, for the launcher's windows.
+const char* const kPak = "mods\\pictures.pak";
+struct PicDir { const char* dir; const char* name; };
+const PicDir kPicDirs[] = {{"/car/thumbnail_M", "car/"}, {"/piece/course_map_M", "map/"}, {"/piece/course_img_01", "photo/"}};
+
+bool pictures_there(const char* from)
+{
+    const std::string is = Gt5PicturePak::from_of(kPak);
+    return !is.empty() && (!from || !*from || is == from);
+}
+
+// In play: the game's own loads and a player who drives go first.
+// A race on screen counts too: where the game's pause isn't known the player can't be told to drive.
+void pictures_wait(double* last)
+{
+    if (s_collect || now_s() - *last < 1.0) return;
+    for (;;) {
+        const long long race = gt5_race_view_age_ms();
+        if (player_driving() || (cellPad_race_pause_state() < 0 && race >= 0 && race < 3000)) { Sleep(500); continue; }
+        if (game_reading()) continue;
+        break;
+    }
+    *last = now_s();
+}
+
+// The names of the A-Spec events as the game shows them, in the launcher's languages: "<event file>\t<name>\t..." a line, the
+// first line the languages. They stand in the career's text files (one a language): "RT04", u32 0, 0, the number of groups, then
+// for each group u32 name, entries, where, 0; an entry is u32 number, key, text (all little-endian, places from the file's start).
+std::string event_names()
+{
+    static const char* const kLang[] = {"GB", "TW", "ES", "PT", "FR", "IT", "DE", "RU"};   // the order of the launcher's Texts.cs
+    const size_t langs = sizeof kLang / sizeof kLang[0];
+    std::map<std::string, std::vector<std::string>> all;
+    for (size_t l = 0; l < langs; l++) {
+        const std::string dir = std::string("/projects/gt5/gtmode/") + kLang[l];
+        std::vector<Ent> in;
+        if (list_dir(dir, in) != 0) continue;
+        for (const Ent& e : in) {
+            uint32_t data = 0, size = 0;
+            if (e.type != 1 || e.name != "rtext.rt2" || !db_load(dir + "/" + e.name, e, 4u << 20, &data, &size) || size < 64) continue;
+            const unsigned char* p = vm_base + data;
+            auto u = [&](uint64_t at) -> uint32_t { return at + 4 <= size ? p[at] | p[at + 1] << 8 | p[at + 2] << 16 | (uint32_t)p[at + 3] << 24 : 0; };
+            auto str = [&](uint32_t at) { std::string t; while (at && at < size && p[at] && t.size() < 200) t += (char)p[at++]; return t; };
+            if (memcmp(p, "RT04", 4) != 0) continue;
+            const uint32_t groups = u(12);
+            for (uint32_t g = 0; g < groups && g < 4096; g++) {
+                if (str(u(16 + 16ull * g)) != "AspecEventInfoGT5") continue;
+                const uint32_t n = u(20 + 16ull * g), at = u(24 + 16ull * g);
+                for (uint32_t i = 0; i < n && i < 65536; i++) {
+                    std::string key = str(u(at + 12ull * i + 4)), t = str(u(at + 12ull * i + 8));
+                    if (key.size() != 5 || key[0] != 'r' || key[4] != 't' || t.empty()) continue;      // "r101t": the title of r101.xml
+                    for (char& c : t) if ((unsigned char)c < 32) c = ' ';
+                    key.resize(4);
+                    auto& v = all[key];
+                    v.resize(langs);
+                    v[l] = t;
+                }
+            }
+        }
+    }
+    std::string out = "event";
+    for (const char* l : kLang) out += std::string("\t") + l;
+    out += "\n";
+    for (const auto& kv : all) {
+        out += kv.first;
+        for (const auto& t : kv.second) out += "\t" + t;
+        out += "\n";
+    }
+    return out;
+}
+
+void write_pictures()
+{
+    const uint32_t cap = 4u << 20;
+    const double t0 = now_s();
+    const std::string tmp = std::string(kPak) + ".new";
+    const size_t kinds = sizeof kPicDirs / sizeof kPicDirs[0];
+    std::vector<std::vector<Ent>> all(kinds);
+    int st[sizeof kPicDirs / sizeof kPicDirs[0]];
+    size_t total = 0, done = 0, failed = 0;
+    for (size_t i = 0; i < kinds; i++) {
+        st[i] = list_dir(kPicDirs[i].dir, all[i]);
+        if (st[i] != 0) all[i].clear();
+        std::sort(all[i].begin(), all[i].end(), [](const Ent& a, const Ent& b) { return a.name < b.name; });
+        total += all[i].size();
+    }
+    CreateDirectoryA("mods", nullptr);
+    Gt5PicturePak pak;
+    pak.open(tmp.c_str(), files_line());
+    double last = 0;
+    for (size_t i = 0; i < kinds && pak.good; i++)
+        for (const Ent& e : all[i]) {
+            done++;
+            if (s_collect) collect_progress(done, total, done == total);
+            if (e.type != 1) continue;
+            pictures_wait(&last);
+            uint32_t data = 0, size = 0;
+            if (!db_load(std::string(kPicDirs[i].dir) + "/" + e.name, e, cap, &data, &size) || size < 64) { failed++; continue; }
+            std::string n = e.name;
+            if (ends_with(n, ".img")) n.resize(n.size() - 4);
+            if (!pak.add(kPicDirs[i].name + n, vm_base + data, size)) break;
+        }
+    const std::string events = event_names();
+    const size_t named = std::count(events.begin(), events.end(), '\n');
+    if (named > 1) pak.add("text/events", events.data(), (uint32_t)events.size());
+    const bool good = pak.close() && MoveFileExA(tmp.c_str(), kPak, MOVEFILE_REPLACE_EXISTING) != 0;
+    if (!good) DeleteFileA(tmp.c_str());
+    fprintf(stderr, "[lists] mods\\pictures.pak %s: %u pictures (%.0f MB; cars %zu, status %d, track maps %zu, status %d, "
+                    "track photos %zu, status %d), %zu not read, %zu events by name, %.1f s\n", good ? "written" : "NOT written (the disk)",
+            pak.count, pak.at / 1048576.0, all[0].size(), st[0], all[1].size(), st[1], all[2].size(), st[2], failed,
+            named ? named - 1 : 0, now_s() - t0);
+}
+
+// [land] The sceneries a track can be built in (the last digits of their code) and the model file of each. A model starts with "PACB" and
+// a list of its parts; the first part begins with where its pieces are, and the one at +0x9C describes itself ("SDEF": the names and
+// kinds of its fields, then the values). The Course Maker reads that (share_docs/coursemaker/Land.cs). Too big for the game's memory
+// beside a running game, so only the pass without a window does it.
+struct LandFile { const char* scenery; const char* file; };
+const LandFile kLand[] = {{"0F1", "g001x"}, {"100", "g005x"}, {"101", "g006x"}, {"102", "g007x"}, {"103", "g008x"}, {"105", "g010x"}, {"106", "g011x"}};
+const char* const kLandDir = "coursemaker\\land";
+
+std::string land_path(const LandFile& l) { return std::string(kLandDir) + "\\" + l.scenery + ".land"; }
+
+bool lands_there()
+{
+    for (const LandFile& l : kLand) if (GetFileAttributesA(land_path(l).c_str()) == INVALID_FILE_ATTRIBUTES) return false;
+    return true;
+}
+
+void write_lands()
+{
+    const double t0 = now_s();
+    const uint32_t cap = 44u << 20, room = 96u << 20;
+    std::vector<Ent> in;
+    const int st = list_dir("/crs", in);
+    gfree(s_buf);
+    s_buf = galloc(cap);
+    std::vector<unsigned char> d(room);
+    auto inflate = std::make_unique<gt5_inflate>();
+    int good = 0, n = 0;
+    CreateDirectoryA("coursemaker", nullptr);
+    CreateDirectoryA(kLandDir, nullptr);
+    for (const LandFile& l : kLand) {
+        collect_progress(++n, sizeof kLand / sizeof kLand[0], n == (int)(sizeof kLand / sizeof kLand[0]));
+        const Ent* e = nullptr;
+        for (const Ent& x : in) if (x.type == 1 && x.name == l.file) e = &x;
+        if (!e || !s_buf || e->stored > cap || e->unpacked > room || e->stored < 64) continue;
+        put_path(std::string("/crs/") + l.file);
+        memset(vm_base + s_result, 0, 0x80);
+        wr32(s_bufdesc, s_buf);
+        wr32(s_bufdesc + 4, cap);
+        memset(vm_base + s_range, 0, 16);
+        wr32(s_buf, 0);
+        call(kLoad, s_result, s_path, 0, s_bufdesc, s_range, 0);
+        if (rd32(s_result) != 0) continue;
+        const unsigned char* p = vm_base + s_buf;
+        size_t size = e->stored, used = 0;
+        if (rd32(s_buf) == 0xC5EEF7FFu) {   // packed: see read_file; here into the PC's own memory
+            const long long made = inflate->run(p + 8, e->stored - 8, d.data(), d.size(), &used);
+            if (made <= 0) continue;
+            p = d.data();
+            size = (size_t)made;
+        }
+        auto u = [&](size_t at) -> uint32_t { return at + 4 <= size ? (uint32_t)p[at] << 24 | p[at + 1] << 16 | p[at + 2] << 8 | p[at + 3] : 0; };
+        if (memcmp(p, "PACB", 4) != 0) continue;
+        const uint32_t base = u(0x48), at = u(base + 0x9Cu);
+        uint32_t end = 0;
+        for (uint32_t i = 0; i < 0x100; i += 4) { const uint32_t v = u(base + i); if (v > at && (!end || v < end)) end = v; }
+        if (!at || !end || end - at > (4u << 20) || (size_t)base + end > size || memcmp(p + base + at, "SDEF", 4) != 0) continue;
+        const std::string to = land_path(l), tmp = to + ".new";
+        FILE* f = fopen(tmp.c_str(), "wb");
+        if (!f) continue;
+        const bool whole = fwrite(p + base + at, 1, end - at, f) == end - at;
+        if (fclose(f) == 0 && whole && MoveFileExA(tmp.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING)) good++;
+        else DeleteFileA(tmp.c_str());
+    }
+    fprintf(stderr, "[land] the land of %d of %zu sceneries written (status %d, %zu course files), %.1f s\n", good, sizeof kLand / sizeof kLand[0], st,
+            in.size(), now_s() - t0);
+}
+
 void specdb_thread(ppu_context* ctx)
 {
     s_self = ctx;
@@ -1153,65 +1394,36 @@ void specdb_thread(ppu_context* ctx)
     s_path = galloc(1024); s_obj = galloc(0x200); s_result = galloc(0x80); s_bufdesc = galloc(16);
     s_range = galloc(16); s_state = galloc(0x2000); s_ent_cap = 512; s_ent = galloc(s_ent_cap * 0x40);
     s_buf = galloc(cap); s_ubuf = galloc(cap);
-    const double t0 = now_s();
     const char* why = nullptr;
-    int files = 0, failed = 0, dirs = 0;
-    uint64_t bytes = 0;
     if (!s_path || !s_obj || !s_result || !s_bufdesc || !s_range || !s_state || !s_ent || !s_buf || !s_ubuf)
         why = "no guest memory for it";
-    std::vector<Ent> top;
-    if (!why) {
-        int st = -1;
-        for (int i = 0; i < 240; i++) {   // the volume's index: listing answers 4 until the game has read it
-            st = list_dir("/specdb", top);
-            if (st != 4 && st != -1) break;
-            Sleep(250);
-        }
-        if (st != 0) why = "the game's volume did not answer";
-    }
-    if (!why) {
-        wrap_install_hooks();   // the reader's own opens do not install
-        for (const Ent& d : top) {
-            if (d.type != 3 || d.name == "." || d.name == "..") continue;
-            const std::string dir = "/specdb/" + d.name;
-            std::vector<Ent> es;
-            if (list_dir(dir, es) != 0) continue;
-            dirs++;
-            for (const Ent& e : es) {
-                if (e.type != 1 || !(ends_with(e.name, ".idi") || ends_with(e.name, ".dbt") ||
-                                     (s_db_more && ends_with(e.name, ".sdb")))) continue;
-                const std::string p = dir + "/" + e.name;
-                uint32_t data = 0, size = 0;
-                if (!db_load(p, e, cap, &data, &size)) { failed++; continue; }
-                files++;
-                bytes += size;
-                s_db_got(p.c_str(), vm_base + data, size);
-            }
-        }
-    }
+    if (!why) why = specdb_files();
     if (why) fprintf(stderr, "[carstats] the car database was not read: %s\n", why);
-    else
-        fprintf(stderr, "[carstats] the car database: %d files read from %d folder(s) (%.0f KB), %d not read, %.0f ms\n",
-                files, dirs, bytes / 1024.0, failed, (now_s() - t0) * 1000.0);
     s_db_got(nullptr, nullptr, 0);   // the end
+    SetEvent(s_db_done);             // whoever waits for the cars goes on; the pictures are for the launcher
+    if (!why && s_db_more && !pictures_there(files_line().c_str())) write_pictures();
+    if (!why && s_lists && !lands_there()) write_lands();
+    if (s_lists) {
+        delete_tree(s_save_dir);
+        collect_exit(why ? kExitNoVolume : kExitDone);
+    }
     gfree(s_buf); gfree(s_ubuf); gfree(s_ent); gfree(s_state); gfree(s_range); gfree(s_bufdesc); gfree(s_result);
     gfree(s_obj); gfree(s_path);
     s_buf = s_ubuf = s_ent = s_state = s_range = s_bufdesc = s_result = s_obj = s_path = 0;
     s_ent_cap = 0;
     s_stack_lo = s_stack_hi = 0;   // no object is the reader's any more: every open installs as the game decides
-    SetEvent(s_db_done);
 }
 
 // 0: read (or still being read after wait_ms: the rest arrives as it is read); below 0: not read this session.
 int specdb_read(void (*got)(const char*, const unsigned char*, unsigned), unsigned wait_ms)
 {
     const char* v = getenv("GT5_VOLREAD");
-    if (s_collect || (v && atoi(v) != 0)) {   // the shader reader has this state
+    if ((s_collect && !s_lists) || (v && atoi(v) != 0)) {   // the shader reader has this state
         fprintf(stderr, "[carstats] the car database is not read in this session (the shader reader runs)\n");
         return -1;
     }
-    if (!find_functions()) return -2;   // says why
-    if (!find_install_hooks()) {
+    if (!s_collect && !find_functions()) return -2;   // says why (the collect pass looked at load)
+    if (!s_collect && !find_install_hooks()) {
         fprintf(stderr, "[carstats] the car database is not read: the game's install check was not found in this "
                         "executable\n");
         return -3;
@@ -1242,8 +1454,9 @@ int specdb_read(void (*got)(const char*, const unsigned char*, unsigned), unsign
 // The collect pass's clock: whatever happens in the game, the pass ends.
 DWORD WINAPI collect_watchdog(LPVOID)
 {
-    Sleep(45u * 60u * 1000u);
-    fprintf(stderr, "[collect] still not done after 45 minutes: ended (the next pass carries on)\n");
+    const unsigned minutes = s_lists ? 5 : 45;
+    Sleep(minutes * 60u * 1000u);
+    fprintf(stderr, "[collect] still not done after %u minutes: ended (the next pass carries on)\n", minutes);
     collect_exit(kExitTooLong);
 }
 
@@ -1258,7 +1471,7 @@ void collect_loaded()
     snprintf(s_collected, sizeof s_collected, "%s\\collected.txt", dir);
     s_files = files_line();
     // Nothing changed since the last full pass: done at once.
-    if (FILE* f = fopen(s_collected, "r")) {
+    if (FILE* f = s_lists ? nullptr : fopen(s_collected, "r")) {
         char l1[256] = "", l2[600] = "";
         const bool two = fgets(l1, sizeof l1, f) && fgets(l2, sizeof l2, f);
         fclose(f);
@@ -1269,7 +1482,7 @@ void collect_loaded()
             collect_exit(kExitDone);
         }
     }
-    DeleteFileA(s_collected);   // a pass is under way
+    if (!s_lists) DeleteFileA(s_collected);   // a pass is under way
     fprintf(stderr, "[collect] the game's files: %s\n", s_files.c_str());
     // The game's saves and trophies go to a throwaway folder: the player's are never opened. Before the game runs:
     // the runtime reads PS3_GAMEDATA_ROOT at its first save (cellSaveData.c, sceNpTrophy.c).
@@ -1286,7 +1499,7 @@ void collect_loaded()
             fprintf(stderr, "[shader-prep] volume: the game's install check was not found in this executable: the "
                             "volume is not read\n");
         // This release's code is not known to this build: nothing to read until a build that knows it.
-        write_collected("this executable's file code was not found");
+        if (!s_lists) write_collected("this executable's file code was not found");
         delete_tree(s_save_dir);
         collect_exit(kExitNoCode);
     }
@@ -1301,6 +1514,8 @@ void volread_loaded()
 {
     const char* c = getenv("GT5_COLLECT");
     s_collect = c && atoi(c) != 0;
+    const char* li = getenv("GT5_LISTS");
+    s_lists = s_collect && li && atoi(li) != 0;
     if (s_collect) { collect_loaded(); return; }
     // In play the volume is read by the collect pass before the game starts, never while it runs. GT5_VOLREAD=1:
     // read during play as before (tests).
@@ -1319,6 +1534,8 @@ const int s_registered = (ps3_on_loaded(volread_loaded), 0);
 
 // gt5_carstats.cpp: the car database's files (see specdb_read).
 extern "C" void gt5_volread_specdb_more(int on) { s_db_more = on != 0; }
+// [lists] mods\pictures.pak is there and made from these game files (from: gt5_volread_files_line's; "" any).
+extern "C" int gt5_volread_pictures_there(const char* from) { return pictures_there(from) ? 1 : 0; }
 
 extern "C" int gt5_volread_specdb(void (*got)(const char*, const unsigned char*, unsigned), unsigned wait_ms)
 {

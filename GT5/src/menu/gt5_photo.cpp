@@ -40,6 +40,7 @@
 extern "C" int gt5_freecam_state(void);        // 0 off, 1 starting, 2 on
 extern "C" void gt5_freecam_lens(double ox_m, double oy_m, double focus_m, double jx, double jy);
 extern "C" unsigned gt5_freecam_moves(void);
+extern "C" double gt5_freecam_car_away(void);
 extern "C" int gt5_freecam_pose(double pose[7]);
 // ps3recomp libs/input/cellPad.c: 1 paused, 0 running, -1 not known or not a driven race
 extern "C" int cellPad_race_pause_state(void);
@@ -88,6 +89,8 @@ struct Photo {
     unsigned long long pad_t = 0, sel_t = 0;
     bool sel_alone = false;
     std::atomic<bool> pad_last{false};         // the last photo key came from the controller (the panel's help line)
+    unsigned focus_moves = 0;                  // gt5_freecam_moves() when the player last set the focus: kept until the camera moves
+    bool focus_set = false;
     std::atomic<bool> aperture_dirty{false};   // the keys changed the opening: written to settings.bat on the menu's thread
 };
 Photo p;
@@ -134,8 +137,11 @@ void hud_restore()
 
 void open_panel()
 {
+    const double away = gt5_freecam_car_away();   // the focus starts on the car (before the lock: the free camera's own is taken)
+    const unsigned moves = gt5_freecam_moves();
     AcquireSRWLockExclusive(&p.lk);
     p.read_t = -10.0;   // the settings are read again with the next picture (the renderer's thread)
+    if (away > 0.0 && away < 60.0 && !(p.focus_set && p.focus_moves == moves)) { p.focus = clampd(away, kFocusMin, kFocusMax); p.focus_set = false; }
     ReleaseSRWLockExclusive(&p.lk);
     if (!g_gt5_hud_hidden) { InterlockedExchange(&g_gt5_hud_hidden, 1); p.hud_ours = true; }
     p.take.store(0);
@@ -185,8 +191,11 @@ void aperture_keep()
 
 void scale_focus(double k)
 {
+    const unsigned moves = gt5_freecam_moves();
     AcquireSRWLockExclusive(&p.lk);
     p.focus = clampd(p.focus * k, kFocusMin, kFocusMax);
+    p.focus_set = true;
+    p.focus_moves = moves;
     ReleaseSRWLockExclusive(&p.lk);
     p.gen.fetch_add(1);
 }

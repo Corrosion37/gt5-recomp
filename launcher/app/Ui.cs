@@ -21,13 +21,16 @@ namespace Gt5Launcher
 
     static class Ui
     {
+        public static double Zoom = 1;               // a large window shows everything larger (Window.cs)
+        public static double ZoomFor(double w, double h) { double small = Math.Min(w / 1080, h / 640); if (small > 0 && small < 0.995) return Math.Max(0.6, small); double z = Math.Min(w / 1360, h / 800); return z <= 1.04 ? 1 : Math.Min(2.6, Math.Round(z * 50) / 50); }
         public static bool Still;      // pictures and tests: nothing moves
-        public static readonly Color CBg = Rgb(0x0F1013), CCard = Rgb(0x1A1D24), CHot = Rgb(0x242831), CLine = Rgb(0x1F222A),
-                                     CText = Rgb(0xF3F4F6), CDim = Rgb(0x9197A3), CRed = Rgb(0xE1222B), CRedHot = Rgb(0xF0353E);
+        public static readonly Color CBg = Rgb(0x141311), CCard = Rgb(0x22201D), CHot = Rgb(0x302D29), CLine = Rgb(0x2A2724),
+                                     CText = Rgb(0xF6F0E4), CDim = Rgb(0xA9A195), CRed = Rgb(0xD6372A), CRedHot = Rgb(0xEA4A3A);
         public static readonly Brush Bg = Fix(CBg), Card = Fix(CCard), Hot = Fix(CHot), Line = Fix(CLine), Text = Fix(CText), Dim = Fix(CDim),
-                                     Red = Fix(CRed), RedHot = Fix(CRedHot), Side = Fix(Rgb(0x1C2029)), Off = Fix(Rgb(0x2B2F39)), None = Brushes.Transparent,
-                                     Knob = Fix(Rgb(0xA6ABB6)), Shade = Fix(Color.FromArgb(150, 0, 0, 0)), Glass = Fix(Color.FromArgb(150, 24, 27, 34));
+                                     Red = Fix(CRed), RedHot = Fix(CRedHot), Side = Fix(Rgb(0x2C2926)), Off = Fix(Rgb(0x3C3833)), None = Brushes.Transparent,
+                                     Knob = Fix(Rgb(0xB8B0A3)), Shade = Fix(Color.FromArgb(172, 8, 7, 6)), Glass = Fix(Color.FromArgb(205, 24, 22, 20)), Veil = Fix(Color.FromArgb(62, 0, 0, 0)), Veil2 = Fix(Color.FromArgb(110, 0, 0, 0)), Foot = Fix(Rgb(0x0D0C0B));
         public static readonly FontFamily Font = new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI");
+        public static readonly FontFamily Sign = new FontFamily("Bahnschrift, Segoe UI, Microsoft YaHei UI");      // names and numbers: the letters of road signs
         public static readonly FontFamily Wide = new FontFamily("Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI");
 
         public const double Col = 340;               // every value of a settings row: the same left and the same right edge
@@ -40,6 +43,8 @@ namespace Gt5Launcher
             return new TextBlock { Text = s, FontSize = size, Foreground = b, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         }
         public static TextBlock Bold(string s, double size, Brush b) { var t = Label(s, size, b); t.FontWeight = FontWeights.SemiBold; return t; }
+
+        public static TextBlock Big(string s, double size, Brush b) { var t = Label(s, size, b); t.FontFamily = Sign; t.FontStretch = FontStretches.Condensed; t.FontWeight = FontWeights.Bold; return t; }
 
         // A line drawing in a box of 16 x 16.
         public static Path Icon(string data, Brush b, double thick)
@@ -131,7 +136,7 @@ namespace Gt5Launcher
     }
 
     // ---- A button: a word or two -----------------------------------------------------------------------------------
-    enum Look2 { Plain, Main, Text, Light }
+    enum Look2 { Plain, Main, Text, Light, Ink }
 
     class Btn : Stop
     {
@@ -142,7 +147,7 @@ namespace Gt5Launcher
             look = l; Say = s; Cursor = Cursors.Hand;
             Height = 34; MinWidth = l == Look2.Text ? 0 : 84; Padding = new Thickness(l == Look2.Text ? 8 : 16, 0, l == Look2.Text ? 8 : 16, 1);
             text = Ui.Label(s, 14, Ui.Text); text.HorizontalAlignment = HorizontalAlignment.Center;
-            if (l == Look2.Main || l == Look2.Light) text.FontWeight = FontWeights.SemiBold;
+            if (l == Look2.Main || l == Look2.Light || l == Look2.Ink) text.FontWeight = FontWeights.SemiBold;
             if (l == Look2.Light) text.Foreground = Ui.Bg;
             Child = text;
             VerticalAlignment = VerticalAlignment.Center;
@@ -155,7 +160,7 @@ namespace Gt5Launcher
         {
             base.Look();
             bool hot = over || mark;
-            Background = look == Look2.Main ? (hot ? Ui.RedHot : Ui.Red) : look == Look2.Text ? (hot ? Ui.Card : Ui.None) : look == Look2.Light ? (hot ? Brushes.White : Ui.Text) : hot ? Ui.Hot : Ui.Card;
+            Background = look == Look2.Main ? (hot ? Ui.RedHot : Ui.Red) : look == Look2.Text ? (hot ? Ui.Card : Ui.None) : look == Look2.Light ? (hot ? Brushes.White : Ui.Text) : look == Look2.Ink ? (hot ? Ui.Hot : Paper.Ink) : hot ? Ui.Hot : Ui.Card;
             if (text != null && look == Look2.Text) text.Foreground = hot ? Ui.Text : Ui.Dim;
         }
     }
@@ -165,6 +170,8 @@ namespace Gt5Launcher
     {
         readonly Path icon;
         public Brush HotBack = Ui.Hot;
+        Brush paper;
+        public Brush Paper { set { paper = value; HotBack = Ui.Veil; Look(); } }      // it lies on coloured paper: what is written there
         public IconBtn(string data, string say, double size, Action a)
         {
             Say = say; Cursor = Cursors.Hand; Width = size; Height = size; VerticalAlignment = VerticalAlignment.Center;
@@ -175,41 +182,45 @@ namespace Gt5Launcher
         {
             base.Look();
             Background = over || mark ? HotBack : Ui.None;
-            if (icon != null) icon.Stroke = over || mark ? Ui.Text : Ui.Dim;
+            if (icon != null) { icon.Stroke = paper ?? (over || mark ? Ui.Text : Ui.Dim); icon.Opacity = paper != null && !over && !mark ? 0.8 : 1; }
         }
     }
 
     // ---- A tab, and an entry of the list at the left ---------------------------------------------------------------
+    enum TabLook { Top, Label, Side }
     class Tab : Stop
     {
         readonly TextBlock text;
-        readonly bool side;
+        readonly TabLook look;
         readonly Border bar;
         bool on;
         public string Id;
-        public Tab(string id, string s, bool side)
+        public Tab(string id, string s, bool side) : this(id, s, side ? TabLook.Side : TabLook.Top) { }
+        public Tab(string id, string s, TabLook l)
         {
-            Id = id; Say = s; this.side = side; Cursor = Cursors.Hand;
-            text = Ui.Label(s, side ? 14.5 : 15, Ui.Dim);
-            if (side) { Height = 40; Padding = new Thickness(14, 0, 10, 1); Child = text; Margin = new Thickness(0, 0, 0, 4); }
+            Id = id; Say = s; look = l; Cursor = Cursors.Hand;
+            if (l == TabLook.Side) { text = Ui.Label(s, 14.5, Ui.Dim); Height = 40; Padding = new Thickness(14, 0, 10, 1); Child = text; Margin = new Thickness(0, 0, 0, 4); }
+            else if (l == TabLook.Label) { text = Ui.Label(s, 14, Paper.Cream); text.FontWeight = FontWeights.SemiBold; Height = 34; CornerRadius = new CornerRadius(17); Padding = new Thickness(15, 0, 15, 1); Child = text; Margin = new Thickness(0, 0, 8, 0); }
             else
             {
-                Height = 40; Padding = new Thickness(12, 0, 12, 0);
+                text = Ui.Big(s.ToUpper(System.Globalization.CultureInfo.CurrentCulture), 18.5, Ui.Text); Height = 40; Padding = new Thickness(13, 0, 13, 0);
                 var g = new Grid();
-                bar = new Border { Height = 3, Background = Ui.Red, CornerRadius = new CornerRadius(1.5), VerticalAlignment = VerticalAlignment.Bottom, Visibility = Visibility.Hidden };
+                bar = new Border { Height = 3, Background = Ui.Text, CornerRadius = new CornerRadius(1.5), VerticalAlignment = VerticalAlignment.Bottom, Visibility = Visibility.Hidden };
                 g.Children.Add(text); g.Children.Add(bar); Child = g;
             }
             Look();
         }
         public bool Selected { get { return on; } set { on = value; Look(); } }
+        bool dark;
+        public bool Dark { get { return dark; } set { dark = value; Padding = new Thickness(12.5, 0, 12.5, 1); Margin = new Thickness(0, 0, 6, 0); Look(); } }      // the label lies on the dark page, not on paper
         protected override void Look()
         {
             base.Look();
             if (text == null) return;
-            text.Foreground = on || over || mark ? Ui.Text : Ui.Dim;
-            text.FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal;
-            if (bar != null) bar.Visibility = on ? Visibility.Visible : Visibility.Hidden;
-            if (side) Background = on ? Ui.Side : over || mark ? Ui.Card : Ui.None;
+            if (look == TabLook.Top) { text.Opacity = on || over || mark ? 1 : 0.72; bar.Visibility = on ? Visibility.Visible : Visibility.Hidden; return; }
+            if (look == TabLook.Label) { Background = on ? Paper.Cream : Dark ? (over || mark ? Ui.Hot : Ui.Card) : over || mark ? Ui.Veil2 : Ui.Veil; text.Foreground = on ? Paper.Ink : Paper.Cream; return; }
+            text.Foreground = on || over || mark ? Ui.Text : Ui.Dim; text.FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal;
+            Background = on ? Ui.Side : over || mark ? Ui.Card : Ui.None;
         }
         protected override AutomationControlType Kind { get { return AutomationControlType.TabItem; } }
     }
@@ -549,7 +560,7 @@ namespace Gt5Launcher
     // ---- A list that moves up and down, with a thin bar ----------------------------------------------------------------
     class Scroll : Grid
     {
-        public readonly ScrollViewer View;
+        public readonly ScrollViewer View; public double Above;      // what lies over its top
         readonly Border bar;
         public Scroll(UIElement content)
         {
@@ -579,7 +590,8 @@ namespace Gt5Launcher
             if (c == null) return;
             Rect r = Ui.Where(e, c);
             if (r.IsEmpty) return;
-            if (r.Top < View.VerticalOffset + 8) View.ScrollToVerticalOffset(Math.Max(0, r.Top - 40));
+            var f = c as FrameworkElement; if (f != null) r.Y += f.Margin.Top;           // what lies above the first of it scrolls too
+            if (r.Top < View.VerticalOffset + 8 + Above) View.ScrollToVerticalOffset(Math.Max(0, r.Top - 40 - Above));
             else if (r.Bottom > View.VerticalOffset + View.ViewportHeight - 8) View.ScrollToVerticalOffset(r.Bottom - View.ViewportHeight + 40);
         }
     }

@@ -21,6 +21,8 @@ namespace Gt5Launcher
         public StackPanel List;
         public Scroll Scroll;
         readonly StackPanel left;
+        public readonly Band Band;                                   // a page of its own: its name on paper, the parts below it
+        readonly Border head; readonly bool page;
         readonly Dictionary<string, Row> rows = new Dictionary<string, Row>();
         string shown;
 
@@ -31,11 +33,37 @@ namespace Gt5Launcher
             left = new StackPanel { Margin = leftAt }; Children.Add(left);
             Right.Margin = rightAt; SetColumn(Right, 1); Children.Add(Right);
         }
-        public static Side OfPage() { return new Side(232, new Thickness(14, 16, 32, 0), new Thickness(0, 12, 48, 0)); }
+        // A page of a tab: the band at the top (Poster.cs) with its parts as labels on it, what they hold below.
+        public Side(string id, string title)
+        {
+            page = true; Band = new Band(id, title);
+            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); RowDefinitions.Add(new RowDefinition());
+            left = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(43, 0, 24, 17) };
+            head = new Border { Child = Band }; Children.Add(head); Children.Add(left);
+            Right.Margin = new Thickness(32, 16, 32, 0); SetRow(Right, 1); Children.Add(Right);
+        }
+        public static Side OfPage(string id, string title) { return new Side(id, title); }
+        // The Mods page: the parts and a place for the search lie below the paper, and all of it goes up with what is scrolled until only they are left.
+        Grid upper, bar; readonly TranslateTransform up = new TranslateTransform(); public Border Find;
+        public FrameworkElement Paper1 { get { return head.Child as FrameworkElement; } set { if (head.Child != value) head.Child = value; } }
+        public void Slides()
+        {
+            Children.Clear(); RowDefinitions.Clear(); SetRow(Right, 0); Right.Margin = new Thickness(0);
+            bar = new Grid { Height = 62, Background = Ui.Bg }; bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); bar.ColumnDefinitions.Add(new ColumnDefinition());
+            left.VerticalAlignment = VerticalAlignment.Center; left.Margin = new Thickness(43, 0, 12, 0); bar.Children.Add(left);
+            Find = new Border { VerticalAlignment = VerticalAlignment.Center, MaxWidth = 250, Margin = new Thickness(0, 0, 44, 0) }; Grid.SetColumn(Find, 1); bar.Children.Add(Find); bar.SizeChanged += delegate { double w = bar.ActualWidth - left.ActualWidth - 55 - 44; Find.HorizontalAlignment = HorizontalAlignment.Right; Find.Width = Math.Max(110, Math.Min(250, w)); };
+            upper = new Grid { VerticalAlignment = VerticalAlignment.Top, RenderTransform = up }; upper.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); upper.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            SetRow(bar, 1); upper.Children.Add(head); upper.Children.Add(bar); ClipToBounds = true; Children.Add(Right); Children.Add(upper);
+            foreach (var t in Tabs) t.Dark = true;
+        }
+        // The keys are on something above the list: what had been scrolled under it comes out again.
+        public void ToTop() { if (upper != null && Scroll != null && Scroll.View.VerticalOffset > 0) Scroll.View.ScrollToVerticalOffset(0); }
+        void Up() { if (upper != null && Scroll != null) up.Y = -Math.Min(Scroll.View.VerticalOffset, Math.Max(0, HeadHigh)); }
+        double HeadHigh { get { var e = head.Child as FrameworkElement; return e == null || double.IsNaN(e.Height) ? 0 : e.Height; } }
 
         public void Part(string id, string name)
         {
-            var t = new Tab(id, name, true);
+            var t = new Tab(id, name, page ? TabLook.Label : TabLook.Side);
             t.Click += delegate { Open(id); };
             Tabs.Add(t); left.Children.Add(t);
         }
@@ -52,7 +80,8 @@ namespace Gt5Launcher
             if (whole != null) { Right.Children.Add(whole); Settle(); return; }
             List = new StackPanel { Margin = new Thickness(12, 0, 12, 28) };
             Scroll = new Scroll(List);
-            var top = Top == null ? null : Top(id);
+            if (upper != null) { if (Top != null) Top(id); List.Margin = new Thickness(44, HeadHigh + 62 + 6, 44, 30); Scroll.Above = 66; Scroll.View.ScrollChanged += delegate { Up(); }; Up(); }
+            var top = Top == null || upper != null ? null : Top(id);
             if (top == null) Right.Children.Add(Scroll);
             else { var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); d.Children.Add(Scroll); Right.Children.Add(d); }
             Again();
@@ -75,7 +104,7 @@ namespace Gt5Launcher
         }
         public void Head(string text)
         {
-            List.Children.Add(new TextBlock { Text = text, FontSize = 12.5, Foreground = Ui.Dim, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, List.Children.Count == 0 ? 4 : 26, 0, 6) });
+            var t = Ui.Big(text, 21, Ui.Text); t.Margin = new Thickness(0, List.Children.Count == 0 ? 2 : 26, 0, 8); List.Children.Add(t);
         }
         public Row Add(Row r)
         {
@@ -220,10 +249,13 @@ namespace Gt5Launcher
     // Where there is nothing yet: a sentence, and the button that changes it.
     class Nothing : StackPanel
     {
-        public Nothing(string text, Btn b)
+        public Nothing(string text, Btn b) : this(text, b, null) { }
+        // art: a print above the words (Art.cs).
+        public Nothing(string text, Btn b, string art)
         {
             VerticalAlignment = VerticalAlignment.Center; HorizontalAlignment = HorizontalAlignment.Center;
-            var t = Ui.Label(text, 15, Ui.Dim); t.TextWrapping = TextWrapping.Wrap; t.TextTrimming = TextTrimming.None; t.TextAlignment = TextAlignment.Center; t.MaxWidth = 460; Children.Add(t);
+            if (art != null) Children.Add(new Print(332, 7, -1.6) { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 26) }.With(art));
+            var t = Ui.Label(text, art == null ? 15 : 17, art == null ? Ui.Dim : Ui.Text); t.TextWrapping = TextWrapping.Wrap; t.TextTrimming = TextTrimming.None; t.TextAlignment = TextAlignment.Center; t.MaxWidth = 460; Children.Add(t);
             if (b != null) { b.Margin = new Thickness(0, 20, 0, 0); b.HorizontalAlignment = HorizontalAlignment.Center; Children.Add(b); }
         }
     }
@@ -236,6 +268,8 @@ namespace Gt5Launcher
         public bool? Tick;                           // null: no box
         public bool Head;                            // a heading between
         public object Tag;
+        public string Car;                           // a car: its photo stands before the name
+        public int Colour = -1;
         public string Find;                          // what the search looks in; null: Name and More
         public bool Stays;                           // can't be selected together with others
         public int Count = 1;                        // how many things it stands for
@@ -273,7 +307,7 @@ namespace Gt5Launcher
         readonly Canvas place = new Canvas { ClipToBounds = true };
         readonly Border bar;
         readonly TextBlock none = new TextBlock { FontSize = 15, Foreground = Ui.Dim, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 90, 0, 0), Visibility = Visibility.Collapsed };
-        readonly List<Cell> cells = new List<Cell>();
+        readonly List<Cell> cells = new List<Cell>(); bool photos;
         List<Line> all = new List<Line>(), shown = new List<Line>();
         double off; int at; string looked = "";
         public event Action<Line> Pick;              // Ok, or a click
@@ -300,7 +334,7 @@ namespace Gt5Launcher
         public List<Line> Lines { get { return all; } }
         public List<Line> Shown { get { return shown; } }
         public Line Current { get { return at >= 0 && at < shown.Count ? shown[at] : null; } }
-        public void Set(List<Line> l) { string id = Current == null ? "" : Current.Id; all = l; Sift(); if (id != "") { int i = shown.FindIndex(delegate (Line x) { return x.Id == id; }); if (i >= 0) at = i; } Draw(); }
+        public void Set(List<Line> l) { string id = Current == null ? "" : Current.Id; all = l; photos = l.Exists(delegate (Line x) { return x.Car != null; }); Sift(); if (id != "") { int i = shown.FindIndex(delegate (Line x) { return x.Id == id; }); if (i >= 0) at = i; } Draw(); }
         public string Looked { get { return looked; } set { looked = value ?? ""; Sift(); at = 0; off = 0; First1(); Draw(); } }
         void Sift()
         {
@@ -411,15 +445,15 @@ namespace Gt5Launcher
             readonly BigList l; int k; bool over;
             readonly TextBlock name = Ui.Label("", 14, Ui.Text), more = Ui.Label("", 13, Ui.Dim), right = Ui.Label("", 13.5, Ui.Dim);
             readonly Border box; readonly System.Windows.Shapes.Path tick;
-            readonly IconBtn dots;
-            bool marked, head;
+            readonly IconBtn dots; readonly Image photo = new Image { Width = 66, Height = 37, Margin = new Thickness(-4, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+            bool marked, head; string of = "";
             public Cell(BigList l)
             {
                 this.l = l; CornerRadius = new CornerRadius(6); Padding = new Thickness(12, 0, 12, 0); BorderThickness = new Thickness(0, 0, 0, 1); BorderBrush = Ui.Line; Cursor = Cursors.Hand;
                 tick = Ui.Icon(Ui.Tick, Ui.Text, 2);
                 box = new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(5), Margin = new Thickness(0, 0, 12, 0), Child = tick, VerticalAlignment = VerticalAlignment.Center };
                 var d = new DockPanel();
-                DockPanel.SetDock(box, Dock.Left); d.Children.Add(box);
+                DockPanel.SetDock(box, Dock.Left); d.Children.Add(box); DockPanel.SetDock(photo, Dock.Left); d.Children.Add(photo); RenderOptions.SetBitmapScalingMode(photo, BitmapScalingMode.HighQuality);
                 dots = new IconBtn(Ui.Dots, T.Get("more"), 32, delegate { l.at = k; l.OpenMenu(); }) { CanStop = false, Margin = new Thickness(8, 0, -8, 0) };
                 DockPanel.SetDock(dots, Dock.Right); d.Children.Add(dots);
                 DockPanel.SetDock(right, Dock.Right); right.Margin = new Thickness(16, 0, 0, 0); d.Children.Add(right);
@@ -442,6 +476,8 @@ namespace Gt5Launcher
                 bool many = l.sel.Shown; bool? t = !many ? x.Tick : Selection.May(x) ? l.sel.Has(x) : (bool?)null;
                 box.Visibility = t != null ? Visibility.Visible : many && !head ? Visibility.Hidden : Visibility.Collapsed;      // (the names stay below each other)
                 if (t != null) { box.Background = t.Value ? Ui.Red : Ui.Off; tick.Visibility = t.Value ? Visibility.Visible : Visibility.Hidden; }
+                var sh = l.photos && !head ? Ui.Above<Shell>(l) : null; bool any = sh != null && GamePics.Any(sh.A.P); photo.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+                string car = any && x.Car != null ? x.Car + " " + x.Colour : ""; if (car != of) { of = car; photo.Source = car == "" ? null : x.Colour < 0 ? GamePics.Car(sh.A.P, x.Car) : GamePics.Car(sh.A.P, x.Car, x.Colour); }
                 dots.Visibility = l.Menu != null && !many && !head && !x.Plain ? Visibility.Visible : Visibility.Collapsed;
             }
         }

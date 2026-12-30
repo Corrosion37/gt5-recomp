@@ -5,8 +5,9 @@ r"""career_race.py: races that follow one another in GT Mode: rivals, a run with
     ..\venv\Scripts\python.exe scripts\career_race.py run show|on|off|new --car ID
     ..\venv\Scripts\python.exe scripts\career_race.py traffic show|on|off|set [--cars light|medium|heavy] [--time day|evening|night]
 
-rivals   Twelve drivers, weak to strong, each in a car of the game's own list. Beaten once, a rival's car can be claimed: a
-         Special Car Coupon in the save's Gifts (save_edit.py add-car: it keeps a backup first).
+rivals   Twelve drivers (career_rivals.py), weak to strong, each in a car they like out of the game's own list, each with their own way
+         to brake and to corner, and with a line before the race and after it (<kind>\say.txt, shown in the game). Beaten once, a
+         rival's car can be claimed: a Special Car Coupon in the save's Gifts (save_edit.py add-car: it keeps a backup first).
 run      Ten races with one car of the garage, each against stronger cars. Anything but a win starts the run at its first race
          again, and so does leaving a race or starting it again. The longest row of wins is kept.
 traffic  One lap of the Nordschleife with 7, 11 or 15 slow cars on the way.
@@ -16,7 +17,8 @@ game reads the files made here when it opens that event (src\gt5_career.cpp) and
 won; follow() below and career::next() there answer the same from that log. Nothing of the game's own files is replaced and no
 result of its own races changes.
 
-GT5\career:  events.txt (the kinds that are on), results.txt, <kind>\state.json (this ladder, run or traffic), <kind>\NN.xml.
+GT5\career:  events.txt (the kinds that are on), results.txt, <kind>\state.json (this ladder, run or traffic), <kind>\NN.xml,
+             <kind>\say.txt (what is said in a race).
 """
 import argparse
 import json
@@ -26,16 +28,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import career_rivals as people   # noqa: E402
 import race_maker as rm      # noqa: E402
 
 KINDS = ("rivals", "run", "traffic")
 
-# Invented names, weak to strong; the race each of them wants: track, laps; what a win pays.
-RIVALS = [
-    ("Nora Vance", "autumn", 2, 3000), ("Milo Garrick", "tsukuba", 3, 5000), ("Ida Brandt", "suzuka_east", 3, 8000),
-    ("Theo Marsh", "grandvalley_east", 3, 12000), ("Lena Okafor", "deepforest", 3, 16000), ("Ruben Salt", "laguna", 3, 22000),
-    ("Petra Lind", "trialmt", 3, 30000), ("Owen Thorne", "rome", 3, 40000), ("Aiko Tani", "monza", 2, 55000),
-    ("Viktor Hale", "grandvalley", 3, 75000), ("Mara Quill", "suzuka", 3, 100000), ("Silas Crane", "nurburgring", 1, 150000)]
+RIVALS = people.RIVALS       # invented names, weak to strong
 STRENGTH = (110, 125, 145, 165, 190, 215, 245, 280, 320, 380, 450, 550)          # PS for each 1000 kg
 LIMIT_FROM = (140, 150, 170, 190, 220, 250)     # PS the player may have at least: a first garage has nothing under 100
 RIVAL_TYRES = ("sports_hard",) * 7 + ("sports_soft",) * 2 + ("",) * 3            # the softest the player may have: what cars are sold with, first
@@ -218,7 +216,7 @@ def event(name, track, laps, cars, count, skill, prize, mark, time="12:00", rule
 
 
 def entry(player, car="", at=None, speed=0, driver=None, group=0):
-    """driver: (name, skill) of one of our own; without it the game draws one, with entry_generate's skill. (The game takes the name from
+    """driver: (name, how well it brakes, how well it corners) of one of our own; without it the game draws one, with entry_generate's skill. (The game takes the name from
     driver_parameter; driver_name alone does nothing for a computer driver.) The player's entry has to be the FIRST of a grid: the game's script
     (execute_common) goes through the entries for the player's car, takes the first other one for proof that there is one, and the race
     then stops with "Array index out of range" (seen on 2.11). Who stands where is grid= of event()."""
@@ -227,9 +225,9 @@ def entry(player, car="", at=None, speed=0, driver=None, group=0):
         L.append('<car label="%s" />' % car)
     L += ['<delay value="0" />', '<driver_name value="%s" />' % (driver[0] if driver else "Player" if player else "Enemy")]
     if driver:
-        name, skill = driver
+        name, brakes, corners = driver
         L += ["<driver_parameter>", '<type value="AI" />', '<display_name value="%s" />' % name]
-        L += ['<%s_skill value="%d" />' % (k, skill) for k in ("braking", "cornering", "accelerating")] + ["</driver_parameter>"]
+        L += ['<braking_skill value="%d" />' % brakes, '<cornering_skill value="%d" />' % corners, "</driver_parameter>"]      # (the two the game reads)
     if at is not None:
         L.append('<initial_position value="%d" />' % at)
     return L + ['<initial_velocity value="%d" />' % speed, '<player_no value="%d" />' % (0 if player else -1),
@@ -272,18 +270,55 @@ def named(gt5, title, labels):
     return {l: names[l][0] if l in names else save_tracker.nice(l) for l in labels}
 
 
+def lang_of(lang):
+    return lang if lang in people.LANGS else "en"
+
+
+def write_say(gt5, kind, lang):
+    """What is said before a race and after it, for the game to show: "race <tab> start|won|lost <tab> name <tab> line"."""
+    s, lang, L = load(gt5, kind), lang_of(lang), []
+    if not s or kind == "traffic":
+        return
+    if kind == "rivals":
+        for i, r in enumerate(s["rivals"], 1):
+            k = next((n for n, p in enumerate(RIVALS) if p["name"] == r["name"]), None)
+            if k is not None:
+                L += ["%d\t%s\t%s\t%s\n" % (i, when, r["name"], line) for when, line in zip(("start", "won", "lost"), people.SAYS[lang][k])]
+    else:
+        n = len(s["races"])
+        before, one, every, lost = people.RUN[lang]
+        for i in range(1, n + 1):
+            for when, line in (("start", before), ("won", every if i == n else one), ("lost", lost)):
+                L.append("%d\t%s\t\t%s\n" % (i, when, line.format(i, n)))
+    path, new = folder(gt5) / kind / "say.txt", "".join(L).encode("utf-8")
+    try:
+        if path.read_bytes() == new:
+            return
+    except OSError:
+        pass
+    rm.write_file(path, new)
+
+
 # ------------------------------------------------------------------ rivals
+def likes(p, facts):
+    """Whether a car is one of those a rival likes."""
+    a, b = p["years"]
+    return bool(facts) and facts["maker"] in p["makers"] and (not b or a <= facts["year"] <= b) and (not p["drive"] or facts["drive"] in p["drive"].split())
+
+
 def make_rivals(gt5, title, seed=None):
     cars = car_list(gt5, title, prizes=True)
     gen = next_gen(gt5, "rivals")
     seed = random.SystemRandom().randrange(1, 1 << 30) if seed is None else seed
     rnd = random.Random(seed)
     have = {t["label"] for t in rm.tracks(gt5, title)[0]}
-    ladder, events, used, makers, names = [], [], set(), [], rm.car_names(gt5, title)
+    ladder, events, used, makers, names, facts = [], [], set(), [], rm.car_names(gt5, title), rm.car_facts(gt5)
     maker = lambda c: names[c["label"]][1] if c["label"] in names else c["label"].strip("_").split("_")[0]
-    for i, ((name, track, laps, prize), want) in enumerate(zip(RIVALS, STRENGTH), 1):
+    for i, (p, want) in enumerate(zip(RIVALS, STRENGTH), 1):
+        name, track, laps, prize = p["name"], p["track"], p["laps"], p["prize"]
         pick = [c for c in near(cars, want, 1.07, 4) if c["label"] not in used]
-        pick = [c for c in pick if maker(c) not in makers] or pick or [c for c in cars if c["label"] not in used]
+        fond = [c for c in cars if c["label"] not in used and want / 1.13 <= strength(c) <= want * 1.13 and likes(p, facts.get(c["label"]))]
+        pick = [c for c in fond if maker(c) not in makers] or fond or [c for c in pick if maker(c) not in makers] or pick or [c for c in cars if c["label"] not in used]
         car = rnd.choice(pick)
         used.add(car["label"])
         makers.append(maker(car))
@@ -291,34 +326,58 @@ def make_rivals(gt5, title, seed=None):
         limit = int(-(-car["power"] * 1.08 // 5) * 5)                    # a little more than the rival has, to the next 5 PS
         limit = max((limit,) + LIMIT_FROM[i - 1:i])
         skill = 78 + 2 * (i - 1)
+        brakes, corners = min(100, skill + p["brakes"]), min(100, skill + p["corners"])
         ladder.append({"name": name, "car": car["label"], "track": track, "laps": laps, "power": car["power"], "limit": limit,
-                       "tyres": RIVAL_TYRES[i - 1], "prize": prize})
+                       "tyres": RIVAL_TYRES[i - 1], "prize": prize, "brakes": brakes, "corners": corners})
         events.append(event(name, track, laps, [car["label"]], 2, skill, [prize, 0], mark("rivals", gen, i),
                             rules={"max_power": limit, "tyres": RIVAL_TYRES[i - 1]},
-                            entries=entry(True) + entry(False, car["label"], driver=(short(name), skill)), grid=(1, 0)))
+                            entries=entry(True) + entry(False, car["label"], driver=(short(name), brakes, corners)), grid=(1, 0)))
     write_events(gt5, "rivals", events)
     state = {"gen": gen, "seed": seed, "rivals": ladder}
     save(gt5, "rivals", state)
     return state
 
 
-def prize_id(s, n):
-    """A rival's car in the save's own list of what was given (save_edit.py)."""
-    return "rival:%d-%d-%d" % (s["gen"], s["seed"], n)
+def prize_id(s, n, kind="rival"):
+    """A rival's car, or a run's, in the save's own list of what was given (save_edit.py)."""
+    return "%s:%d-%d-%d" % (kind, s["gen"], s["seed"], n)
 
 
-def show_rivals(gt5, title):
+def tries(gt5, kind, gen):
+    """{race: {"starts": how often it was begun up to the first win, "ms": the quickest win}}"""
+    out = {}
+    for e in entries(gt5):
+        if e["kind"] != kind or e["gen"] != gen:
+            continue
+        t = out.setdefault(e["step"], {"starts": 0, "ms": 0})
+        if won(e):
+            t["ms"] = min(t["ms"] or e["ms"], e["ms"])
+        elif not e["end"] and not t["ms"]:
+            t["starts"] += 1
+    return out
+
+
+def show_rivals(gt5, title, lang=""):
     s = load(gt5, "rivals")
-    if not s:
-        return {"on": False, "there": False, "rivals": [], "next": 1, "won": 0}
+    if not s:                                                            # who is waiting, before there are races
+        rows = [{"n": i, "name": p["name"], "says": people.SAYS[lang_of(lang)][i - 1][0], "track": rm.track_name(p["track"]), "track_label": p["track"],
+                 "laps": p["laps"], "prize": p["prize"], "won": False, "given": False} for i, p in enumerate(RIVALS, 1)]
+        return {"on": False, "there": False, "rivals": rows, "next": 1, "won": 0}
     import save_edit
     given = save_edit.prizes_in(gt5, title)
     f = follow("rivals", s["gen"], len(s["rivals"]), entries(gt5))
-    names = named(gt5, title, [r["car"] for r in s["rivals"]])
+    names, all_facts, done = named(gt5, title, [r["car"] for r in s["rivals"]]), rm.car_facts(gt5), tries(gt5, "rivals", s["gen"])
     rows = []
     for i, r in enumerate(s["rivals"], 1):
         rows.append({"n": i, "name": r["name"], "car": r["car"], "car_name": names[r["car"]], "track": rm.track_name(r["track"]),
-                     "laps": r["laps"], "limit": r["limit"], "won": i in f["won"], "given": prize_id(s, i) in given})
+                     "track_label": r["track"], "laps": r["laps"], "limit": r["limit"], "won": i in f["won"], "given": prize_id(s, i) in given,
+                     "prize": r.get("prize", 0), "brakes": r.get("brakes", 0), "corners": r.get("corners", 0), "tries": done.get(i, {}).get("starts", 0),
+                     "ms": done.get(i, {}).get("ms", 0)})
+        k = next((n for n, p in enumerate(RIVALS) if p["name"] == r["name"]), None)
+        if k is not None:
+            rows[-1]["says"] = people.SAYS[lang_of(lang)][k][1 if i in f["won"] else 0]
+        if r["car"] in all_facts:
+            rows[-1]["car_name"] = all_facts[r["car"]]["name"]
     return {"on": "rivals" in kinds_on(gt5), "there": True, "rivals": rows, "next": f["next"], "won": len(f["won"])}
 
 
@@ -329,6 +388,15 @@ def claim(gt5, title, n, force):
     if n not in follow("rivals", s["gen"], len(s["rivals"]), entries(gt5))["won"]:
         raise Fail("Beat %s first" % s["rivals"][n - 1]["name"], "notyet")
     return give(gt5, title, s["rivals"][n - 1]["car"], force, prize_id(s, n))
+
+
+def claim_run(gt5, title, force):
+    s = load(gt5, "run")
+    if not s or not s.get("prize"):
+        raise Fail("There is no prize to give", "none")
+    if follow("run", s["gen"], len(s["races"]), entries(gt5))["best"] < len(s["races"]):
+        raise Fail("Win all of the run first", "notyet")
+    return give(gt5, title, s["prize"], force, prize_id(s, 10, "run"))
 
 
 def give(gt5, title, label, force, prize):
@@ -385,8 +453,12 @@ def make_run(gt5, title, car_id, seed=None):
         races.append({"track": track, "laps": laps})
         events.append(event("Race %d" % i, track, laps, field, 12, 70 + (30 * (i - 1) + 4) // 9, [RUN_PRIZE[i - 1], 0],
                             mark("run", gen, i), rules={"cars": [label], "max_power": limit}))
+    # All ten won: another car, a good deal stronger than this one.
+    facts, own = rm.car_facts(gt5), power * 1000.0 / weight
+    better = [c for c in car_list(gt5, title, prizes=True) if c["label"] != label and own * 1.2 <= strength(c) <= own * 2]
+    better = [c for c in better if 30000 <= facts.get(c["label"], {}).get("price", 0) <= 3000000] or better or near(car_list(gt5, title, prizes=True), own * 1.5)
     write_events(gt5, "run", events)
-    state = {"gen": gen, "seed": seed, "car": label, "name": mine["name"], "races": races, "limit": limit}
+    state = {"gen": gen, "seed": seed, "car": label, "name": mine["name"], "races": races, "limit": limit, "prize": rnd.choice(better)["label"]}
     save(gt5, "run", state)
     keep_run(gt5, state)
     return state
@@ -403,7 +475,7 @@ def keep_run(gt5, state):
     rm.write_file(path, (json.dumps(runs, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
-def show_run(gt5, title):
+def show_run(gt5, title, lang=""):
     log = entries(gt5)
     try:
         runs = json.loads((folder(gt5) / "run" / "runs.json").read_text(encoding="utf-8"))
@@ -419,8 +491,15 @@ def show_run(gt5, title):
     if not s:
         return {"on": False, "there": False, "races": [], "next": 1, "best": best[:5]}
     f = follow("run", s["gen"], len(s["races"]), log)
-    rows = [{"n": i, "track": rm.track_name(r["track"]), "laps": r["laps"], "won": i < f["next"]} for i, r in enumerate(s["races"], 1)]
-    return {"on": "run" in kinds_on(gt5), "there": True, "car": s["car"], "name": s["name"], "races": rows, "next": f["next"], "best": best[:5]}
+    rows = [{"n": i, "track": rm.track_name(r["track"]), "track_label": r["track"], "laps": r["laps"], "won": i < f["next"], "prize": RUN_PRIZE[i - 1],
+             "field": int(round(RUN_FIELD[i - 1] * 100))} for i, r in enumerate(s["races"], 1)]
+    r = {"on": "run" in kinds_on(gt5), "there": True, "car": s["car"], "name": s["name"], "limit": s.get("limit", 0), "races": rows, "next": f["next"], "best": best[:5],
+         "done": f["best"] >= len(rows)}
+    if s.get("prize"):
+        import save_edit
+        r.update({"prize": s["prize"], "prize_name": rm.car_facts(gt5).get(s["prize"], {}).get("name") or named(gt5, title, [s["prize"]])[s["prize"]],
+                  "given": prize_id(s, 10, "run") in save_edit.prizes_in(gt5, title)})
+    return r
 
 
 # ------------------------------------------------------------------ traffic
@@ -448,7 +527,7 @@ def make_traffic(gt5, title, amount, time, seed=None):
     return state
 
 
-def show_traffic(gt5, title):
+def show_traffic(gt5, title, lang=""):
     s = load(gt5, "traffic") or {"cars": "medium", "time": "day"}
     done = [e for e in entries(gt5) if e["kind"] == "traffic" and e["end"] and not e["ai"] and e["ms"]]
     by = {}
@@ -473,7 +552,7 @@ def act(a):
         if "traffic" not in kinds_on(gt5):
             was.update({"cars": a.cars or was["cars"], "time": a.time or was["time"]})
             save(gt5, kind, was)
-            return SHOW[kind](gt5, title)
+            return SHOW[kind](gt5, title, a.lang)
         a.what = "on"
     if a.what in ("on", "new"):
         tid, version, _, _ = rm.game_info(gt5)
@@ -483,9 +562,9 @@ def act(a):
     if a.what == "off":
         switch(gt5, kind)
     elif a.what == "claim":
-        if kind != "rivals" or not a.n.isdigit():
-            raise Fail("claim is for a rival: rivals claim N", "nothing")
-        extra = claim(gt5, title, int(a.n), a.force)
+        if kind == "traffic" or kind == "rivals" and not a.n.isdigit():
+            raise Fail("claim is for a rival (rivals claim N) or the run (run claim)", "nothing")
+        extra = claim(gt5, title, int(a.n), a.force) if kind == "rivals" else claim_run(gt5, title, a.force)
     elif a.what in ("on", "new"):
         if kind == "traffic":
             s = make_traffic(gt5, title, a.cars or (s or {}).get("cars") or "medium", a.time or (s or {}).get("time") or "day")
@@ -499,14 +578,15 @@ def act(a):
                     raise Fail("Pick a car of the garage first (--car)", "nothing")
                 s = make_run(gt5, title, a.car)
             switch(gt5, kind, s["gen"], len(s["races"]))
-    r = SHOW[kind](gt5, title)
+    write_say(gt5, kind, a.lang)
+    r = SHOW[kind](gt5, title, a.lang)
     r.update(extra)
     return r
 
 
 def words(kind, r):
     L = ["%s: %s" % (kind, "on" if r["on"] else "off")]
-    for x in r.get("rivals", []):
+    for x in r.get("rivals", []) if r.get("there") else []:
         L.append("  %2d. %-14s %-40s %-28s %d laps, up to %d PS  %s" % (x["n"], x["name"], x["car_name"][:40], x["track"], x["laps"], x["limit"],
                                                                       "car given" if x["given"] else "beaten" if x["won"] else "next" if x["n"] == r["next"] else ""))
     for x in r.get("races", []):
@@ -528,6 +608,7 @@ def main(argv=None):
     ap.add_argument("--time", choices=sorted(TIMES))
     ap.add_argument("--gt5", default=str(rm.ROOT))
     ap.add_argument("--title-id")
+    ap.add_argument("--lang", default="en", help="what the rivals speak: %s" % ", ".join(people.LANGS))
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)

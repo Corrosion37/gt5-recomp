@@ -21,14 +21,14 @@ namespace Gt5Launcher
 
         void Make()
         {
-            side = Side.OfPage(); Children.Add(side);
+            side = Side.OfPage("settings", T.Get("tab.settings")); Children.Add(side);
             foreach (string p in Parts) side.Part(p, T.Get("set." + p));
             side.Fill = Fill;
             side.Top = delegate (string id)
             {
                 part = id; find = null;
                 if (id != "all") return null;
-                find = new Field(looked, T.Get("search"), 60) { Margin = new Thickness(12, 4, 12, 14) };
+                find = new Field(looked, T.Get("search"), 60) { Margin = new Thickness(12, 4, 12, 14), Width = 420, HorizontalAlignment = HorizontalAlignment.Left };
                 find.Typed += delegate (string s) { looked = s; side.Again(); };
                 return find;
             };

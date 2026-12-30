@@ -162,12 +162,14 @@ add_executable(gt5
     src/gt5_guestcopy.cpp
     src/gt5_poolmarks.cpp
     src/gt5_courseroom.cpp
+    src/gt5_courselive.cpp
     src/gt5_dryglass.cpp
     src/gt5_fineglass.cpp
     src/gt5_crowdsheet.cpp
     src/gt5_drivers.cpp
     src/gt5_purecall.cpp
     src/gt5_replayend.cpp
+    src/gt5_sessionwait.cpp
     src/gt5_rain.cpp
     src/gt5_freecam.cpp
     src/gt5_autopilot.cpp

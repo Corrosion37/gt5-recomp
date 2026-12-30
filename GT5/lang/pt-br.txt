@@ -15,6 +15,7 @@ Fuel per lap	Combustível por volta
 Keyboard keys	Teclas do teclado
 Reset	Redefinir
 Press a key...	Pressione uma tecla...
+Song	Música
 Next song	Próxima música
 Previous song	Música anterior
 Buttons	Botões
@@ -214,6 +215,8 @@ Radar on	Radar ligado
 Radar off	Radar desligado
 Spotter on	Observador ligado
 Spotter off	Observador desligado
+Camera follows	A câmera acompanha
+Camera stays here	A câmera fica aqui
 Waiting for players	Esperando jogadores
 %s wins	%s venceu
 Draw	Empate
@@ -235,3 +238,6 @@ Get ready	Prepare-se
 Tag	Pega-pega
 Hide and seek	Esconde-esconde
 Cat and mouse	Gato e rato
+Engineer	Engenheiro
+New best	Novo recorde
+Drift score	Pontos de drift

@@ -2,6 +2,7 @@
 // the card, and the same arithmetic on the processor, for the tests. The pass itself: gt5_look_dx12.cpp, gt5_look_vk.cpp.
 #include "gt5_menu_win.h"
 #include "gt5_look_dx12.h"
+#include "gt5_look_grades.h"
 
 #include <math.h>
 #include <stdint.h>
@@ -31,21 +32,47 @@ uint32_t wang(uint32_t h)
 
 }  // namespace
 
-bool from_settings(const char* look, double colour_pct, double contrast_pct, double bright, double warmth, Params* out)
+// ---- the named looks ----
+const Grade* grade_of(const char* name)
+{
+    for (const Grade& g : k_grades) if (name && !_stricmp(name, g.name)) return &g;
+    return nullptr;
+}
+
+void grade_colour(const Grade& g, const float in[3], float out[3])
+{
+    const auto unit = [](float v) { return v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v; };
+    float c[3];
+    for (int i = 0; i < 3; i++) { const float v = unit(in[i]); c[i] = v + g.curve * (v * v * (3.0f - 2.0f * v) - v); }
+    const float l = c[0] * 0.2126f + c[1] * 0.7152f + c[2] * 0.0722f;
+    float k = g.sat;
+    if (k > 1.0f) {                       // a colour that is strong already gets little more
+        const float hi = fmaxf(c[0], fmaxf(c[1], c[2])), lo = fminf(c[0], fminf(c[1], c[2]));
+        k = 1.0f + (k - 1.0f) * (1.0f - (hi - lo));
+    }
+    for (int i = 0; i < 3; i++) {
+        const float v = unit(l + (c[i] - l) * k + g.lo[i] * (1.0f - l) * (1.0f - l) + g.hi[i] * l * l);
+        out[i] = unit(g.black + v * (g.white - g.black));
+    }
+}
+
+void grade_table(const Grade& g, std::vector<float>* rgb, unsigned* n)
+{
+    const unsigned size = 33;
+    rgb->resize(3 * (size_t)size * size * size);
+    float* p = rgb->data();
+    for (unsigned b = 0; b < size; b++)
+        for (unsigned y = 0; y < size; y++)
+            for (unsigned r = 0; r < size; r++, p += 3) {
+                const float in[3] = {(float)r / (size - 1), (float)y / (size - 1), (float)b / (size - 1)};
+                grade_colour(g, in, p);
+            }
+    *n = size;
+}
+
+bool from_settings(double colour_pct, double contrast_pct, double bright, double warmth, Params* out)
 {
     float sat = 1.0f, con = 1.0f, bri = 0.0f, warm = 0.0f;
-    if (!look) look = "";
-    if (!_stricmp(look, "vivid"))     { sat = 1.25f; con = 1.08f; }
-    else if (!_stricmp(look, "warm")) { sat = 1.05f; warm = 0.07f; }
-    else if (!_stricmp(look, "cool")) { warm = -0.07f; }
-    else if (!_stricmp(look, "soft")) { sat = 0.82f; con = 0.92f; bri = 0.015f; }
-    else if (!_stricmp(look, "mono")) { sat = 0.0f; con = 1.05f; }
-    // [looks2] five more
-    else if (!_stricmp(look, "film"))     { sat = 0.9f; con = 1.06f; warm = 0.03f; }               // a little warm, less colour
-    else if (!_stricmp(look, "dramatic")) { sat = 1.1f; con = 1.18f; bri = -0.02f; }              // deep shadows, strong colour
-    else if (!_stricmp(look, "faded"))    { sat = 0.8f; con = 0.82f; bri = 0.03f; }                // washed out, light blacks
-    else if (!_stricmp(look, "vintage"))  { sat = 0.65f; con = 0.94f; bri = 0.02f; warm = 0.1f; } // old print: brown, pale
-    else if (!_stricmp(look, "bleach"))   { sat = 0.55f; con = 1.15f; }                            // bleach bypass: grey, hard
     const auto clampd = [](double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; };
     sat *= (float)(clampd(colour_pct, 0.0, 200.0) / 100.0);
     con *= (float)(clampd(contrast_pct, 50.0, 150.0) / 100.0);

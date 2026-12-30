@@ -14,7 +14,8 @@
 //
 // A thread keeps the newest sample; gt5_cockpit.cpp asks for it once per camera update of the cockpit view
 // and turns and moves the eye by it, after the game's own head movement and the settings there. When the
-// tracker stops sending, the view eases back to straight ahead within about a second. Nothing is sent
+// tracker stops sending, the view eases back to straight ahead within about a second. A tracker that sends fewer
+// samples than the screen shows pictures (a phone, 30 a second) is eased from one to the next. Nothing is sent
 // anywhere, and nothing but the cockpit view's eye is changed.
 #include <math.h>
 #include <stdint.h>
@@ -59,6 +60,9 @@ std::atomic<bool> s_thread_started{false};
 std::mutex s_lock;
 double s_pose[6];                     // x, y, z (cm), yaw, pitch, roll (degrees): the newest sample
 int64_t s_pose_ms = -1;               // when it came (ms_now), -1 = none yet
+double s_gap_ms = 4.0;                // from one sample to the next, as a rule
+double s_shown[6];                    // what the view had last (gt5_headtrack_pose only)
+bool s_shown_have;
 float s_weight;                       // 0..1: how much of the sample the view shows (eases in and out)
 int64_t s_weight_ms;
 
@@ -114,17 +118,19 @@ void listener()
     ht_socket s = HT_BAD;
     int mode = 0, port = 0;
     bool said_first = false;
+    int64_t again = 0;                // the port was taken: tried once more then
     for (;;) {
         const int want_mode = s_want_mode.load(), want_port = s_want_port.load();
-        if (want_mode != mode || want_port != port) {
+        const bool changed = want_mode != mode || want_port != port;
+        if (changed || (mode && s == HT_BAD && ms_now() >= again)) {
             if (s != HT_BAD) { ht_close(s); s = HT_BAD; }
             mode = want_mode; port = want_port;
             said_first = false;
             if (mode) {
                 s = open_socket(mode, port);
                 if (s == HT_BAD) {
-                    fprintf(stderr, "[headtrack] UDP port %d can't be opened (another program has it?): no head"
-                                    " tracking until the setting changes\n", port);
+                    again = ms_now() + 1000;
+                    if (changed) fprintf(stderr, "[headtrack] UDP port %d is taken by another program: waiting for it\n", port);
                 } else {
                     fprintf(stderr, "[headtrack] listening on UDP port %d (%s)\n", port,
                             mode == 2 ? "this PC and the network" : "this PC only");
@@ -149,7 +155,9 @@ void listener()
         {
             std::lock_guard<std::mutex> g(s_lock);
             memcpy(s_pose, v, sizeof s_pose);
-            s_pose_ms = ms_now();
+            const int64_t at = ms_now();
+            if (s_pose_ms >= 0 && at - s_pose_ms < 200) s_gap_ms += ((double)(at - s_pose_ms) - s_gap_ms) * 0.1;
+            s_pose_ms = at;
         }
         if (!said_first) {
             said_first = true;
@@ -195,12 +203,13 @@ extern "C" int gt5_headtrack_on(void)
 extern "C" int gt5_headtrack_pose(float* out)
 {
     if (!s_want_mode.load()) return 0;
-    double v[6];
+    double v[6], gap;
     int64_t at;
     {
         std::lock_guard<std::mutex> g(s_lock);
         memcpy(v, s_pose, sizeof v);
         at = s_pose_ms;
+        gap = s_gap_ms;
     }
     const int64_t now = ms_now();
     // Full weight while samples come; none once the newest is half a second old. The weight moves toward that
@@ -209,6 +218,17 @@ extern "C" int gt5_headtrack_pose(float* out)
     float dt = (float)(now - s_weight_ms) / 1000.0f;
     s_weight_ms = now;
     if (dt < 0.0f || dt > 0.25f) dt = 0.25f;
+    // 250 samples a second (OpenTrack) are shown as they come; 30 a second would be seen as steps. In between, the fewer the more.
+    if (gap > 6.0 && s_shown_have && s_weight > 0.0f) {
+        const double k = 1.0 - exp(-1000.0 * dt / (fmin(gap, 60.0) - 6.0));
+        for (int i = 0; i < 6; i++) {
+            double by = v[i] - s_shown[i];
+            if (i >= 3) by = remainder(by, 360.0);
+            v[i] = s_shown[i] + by * k;
+        }
+    }
+    memcpy(s_shown, v, sizeof s_shown);
+    s_shown_have = true;
     const float step = dt / 0.4f;
     if (s_weight < target) s_weight = fminf(target, s_weight + step);
     else if (s_weight > target) s_weight = fmaxf(target, s_weight - step);

@@ -7,6 +7,72 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 30 Dec 2026
+
+🏷️ Released as **v1.6.0**
+
+🎛️ **New**
+- **The launcher has a new look**: paper, print and the posters of the mods on every page, a picture for the time of day on the first one, your car, level and credits on **Save**, and the mods most people look for in front.
+- **The game's own photos in the launcher**: every car in its colours, every track with its map, and the events by their names. The launcher reads them from your disc copy once, in about half a minute, without starting the game.
+- **A new Course Maker**: draw a line and it becomes a road. Or start from a real circuit, a picture of a map or a sketch, or a roll of the dice. The track stands beside the map in 3D with the scenery of its place, at any time of day, dry or wet, and you can ride along. Mouse, keyboard or controller.
+- **All seven places** of the game's own Course Maker are there: Toscana, Eifel, Mount Aso, Alaska, Liège and both kart sceneries, with the trees, stands and hedges the game puts beside the road. The map and the 3D view show the real hills of each place, read from your copy of the game, and the road lies on them. The 3D view has each place's own fences, road lines, trees and spectators, and its light: the sun stands where it stands in the game.
+- **Ultra for Car reflections**: the whole track shows in the paint, also what stands far away, and nothing jumps into the bonnet. Automatic uses it where there is time to spare (JohnnyGusta).
+- **Show in game**: the track you are working on appears in the running game a few seconds later, with your car at the place you were looking at. A card with the new road's line covers the change. Practice and time trials on your own tracks, Windows.
+- **Controller shortcuts**: hold Select and press a button for the next song, stronger headlights, the free camera, the HUD, the radar, a screenshot or a video. Hold it a moment longer and the list shows on the screen. **All settings > Controller**, off at first (KDBNR78).
+
+**Mods, gone over one by one**
+- *Career*
+  - **Race maker**: twelve ready races, a surprise race, tracks and cars picked from pictures.
+  - **Rivals**: twelve people with a helmet, a car they like and their own way to drive. Until now all of them drove alike. What they say before and after the race is on a card you can read.
+  - **Seasonal Events**: one event stands out every week, and nine are new.
+  - **Collections**: 33 goals as pictures, with what is missing and what it costs. Country goals count every car now.
+  - **One-car run**: ten wins give a stronger car.
+  - **Hard mode** pays 1.5 or 2 times the prize, **Hardcore career** 1.5 times. The opponents keep their differences; before, all of them became equal.
+  - **Event editor**: each of the 54 A-Spec events by itself, with laps, prize money, start and opponents.
+  - **Shuffled career**: the new order is shown before you begin.
+- *Cars*
+  - **Engine swaps** bring their gearbox along, so a strong engine is fast now. Ready swaps, and curves of power and torque before and after. The turbo comes with the engine too: a boost gauge if it has one, none if it doesn't.
+  - **Livery editor**: twelve ready designs, drawn on a picture of the car.
+  - **Car editor**: ready cars, and how fast a car becomes, by a car you know.
+  - **PSP cars**: your PSP garage as photos.
+- *Driving*
+  - **Radar**: three looks. Cars look like cars, and a mark at the rim shows how close one is.
+  - **Spotter**: lights at the edge of the picture instead of beeps. Soft notes or a voice are there too.
+  - **Race engineer**: a small card on the screen, also with laps to go and whether a gap shrinks. The voice is a choice.
+  - **Drift score**: your best on every track is kept.
+  - **Detailed vibration** works on every controller: the front wheels are on the right motor, the rear wheels on the left one. A switch, off at first. Not tried on a real controller yet (gt5testerZA).
+- *Look and sound*
+  - **Colours**: fourteen looks with a character of their own, four of them new. The card shows them on your newest screenshot.
+  - **Your music** plays from the first song on and everywhere, without setting anything in the game's options (Asian releases: as before).
+  - **HD textures** in three steps, with a before and after of your own textures.
+  - **Custom pictures**: click a texture you saw in the game, or drop a picture on it.
+  - **Free camera**: **F** makes it go along with the car, and it glides.
+- *Together*
+  - **Party games**: whoever opens the room picks the game for all.
+  - **Player card**: shown as the others see it.
+  - **Online parties**: the list says what a party plays, and its room, once someone has opened one in the game.
+- *Extras*
+  - **Clips**: highlights, F9 recordings and tall videos in one window, as pictures.
+  - **Installed**: everything that changes your game in one list.
+  - **Backups** say what is in them and why they were made, and can be deleted.
+
+🔧 **Fixes**
+- **A race no longer stays black** when the PC is busy at the very moment it starts. The same for a replay that starts over.
+- **Headlights at night with Vulkan**, so also on the Steam Deck and Linux: they light the whole road again. Until now the light ended at a straight edge or was gone, depending on where the car pointed (xuyi224).
+- **Films on GT TV** play to their end and close by themselves. The two ending films lost every seventh piece of their sound: it ran too fast, crackled, and stopped before the picture did (JohnnyGusta).
+- **Films no longer slow the game down**: on slow processor cores they held it at 45 frames a second, now it stays at 60. A film picture took 24 ms to prepare and takes 1 ms.
+- **Searching in a film**, or leaving it afterwards, no longer hangs the game (TacticalTurtleneck, [#241](https://github.com/MormonFTP-hub/gt5-recomp/issues/241)).
+- **Ghosts of your save** show in the launcher again, for sharing and in Race the ghosts. Since v1.5.0 both lists were always empty (gt5testerZA, [#251](https://github.com/MormonFTP-hub/gt5-recomp/issues/251)).
+- **Vulkan: a crash inside the graphics driver** at the start of a race no longer comes back every time. The game remembers which effect it was and leaves it out from then on (JohnnyGusta). Not tried on a Radeon yet.
+- **PS2 tracks on Radeon cards** (JohnnyGusta): parts of the far hills could vanish for single pictures. They are held at one depth now. Not tried on a Radeon yet.
+- **Party games** could not be found in the launcher during an online party, and a guest who had not chosen the game was left out.
+- **Two liveries on one car**: only one of them was seen, and not always the one you wanted.
+- **Fat white lines** far down the road (Nürburgring and others) are thin again: the game's makers had drawn smaller versions of their textures for the distance, and the port replaced them. Both renderers (JohnnyGusta).
+- **Menus and the picture behind them** are as sharp as the screen when the game shows its own finished picture again (daijingwen477-byte, [#69](https://github.com/MormonFTP-hub/gt5-recomp/issues/69)).
+- **Engine swaps** with the engine of a race or tuned car are no longer silent from behind (kmcn84z28-dev, [#250](https://github.com/MormonFTP-hub/gt5-recomp/issues/250)).
+- **Old processors without AVX2**: some of the slow maths is three times as fast (vksaver, [#237](https://github.com/MormonFTP-hub/gt5-recomp/issues/237)).
+- **The launcher fits small screens**, also Full HD at 200 %.
+
 ## 29 Dec 2026
 
 🏷️ Released as **v1.5.0**

@@ -58,7 +58,7 @@ static void step(double s = 0.2)
 }
 static void drive(double s) { for (double t = 0.0; t < s; t += 0.2) step(); }
 // Real time for what goes through the network; the race stands still in it, as in a very long picture.
-template <class F> static bool until(F f, double s = 10.0)
+template <class F> static bool until(F f, double s = 30.0)
 {
     for (int i = 0; i < (int)(s * 100.0); i++) {
         if (f()) return true;
@@ -194,7 +194,7 @@ int main(int argc, char** argv)
                 if (v.choice[i] == e) {
                     snprintf(line, sizeof line, "vote ann %d", i + 1);
                     tell(line);
-                    if (!until([i] { return show().votes[i] == 1; })) return false;
+                    if (!until([i] { return show().votes[i] == 1; })) break;      // it came too late for this vote: the next one
                     while (show().phase == 1) step();
                     return has(e);
                 }

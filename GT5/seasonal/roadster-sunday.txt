@@ -1,0 +1,21 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: roadster-sunday
+title: Roadster Sunday
+rules: max_power 180, tyres comfort_soft, cars miata_1600_nra_04 miata_1800_rs_04 miata_18rs_98 miata_rs_00 miata_sr_lim_97 miata_us_89 mx5_1600_nra_04 mx5_1800_rs_04 mx5_18i_eu_00 mx5_eu_89 mx5_eu_98 mx5_sr_lim_97 roadster_1600_nra_04 roadster_1800_rs_04 roadster_18rs_98 roadster_89 roadster_j_lim_91 roadster_rs_00 roadster_rs_07 roadster_sr_lim_97 roadster_sspl1_95 roadster_vr_lim_95
+field: count 12, skill 100, grid back
+cars: roadster_89 roadster_j_lim_91 roadster_sspl1_95 roadster_vr_lim_95 roadster_sr_lim_97 roadster_18rs_98 roadster_rs_00 roadster_1600_nra_04 roadster_1800_rs_04 roadster_rs_07
+prize-car: cosmo_sport_67
+choice: everything
+
+race: tsukuba
+laps: 6
+prize: 41,000 22,550 16,400
+
+race: laguna
+laps: 4
+prize: 48,000 26,400 19,200
+
+race: autumn
+laps: 5
+prize: 55,000 30,250 22,000
+reverse: yes

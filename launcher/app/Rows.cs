@@ -46,7 +46,7 @@ namespace Gt5Launcher
             foreach (string w in (when ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 bool not = w[0] == '!';
-                if (Holds(not ? w.Substring(1) : w) == not) return false;
+                if (Array.Exists((not ? w.Substring(1) : w).Split('+'), Holds) == not) return false;      // (one+other: one of them is enough)
             }
             return true;
         }
@@ -79,6 +79,7 @@ namespace Gt5Launcher
             }
             int e = w.IndexOf('=');                                     // KEY=a|b: how another row stands; lang=a|b: the game's language
             if (e == 4 && w.StartsWith("lang=")) { string g = S.Get("PS3_LANG").Trim(); return OneOf(g == "" ? T.WindowsGame() : g, w.Substring(5)); }
+            if (w == "GT5_LAN=1") return A.Lan.Ready();                   // an online party turns it on for the game by itself: chosen before one, too
             if (e > 0) return OneOf(S.Get(w.Substring(0, e)), w.Substring(e + 1));
             return false;
         }
@@ -210,7 +211,7 @@ namespace Gt5Launcher
                 var m = Regex.Match(t, @"\nplan (\d+) (\d+) (\d+) (\d+) "); var v = Regex.Match(t, @"\nview (\d+) ");
                 if (!t.StartsWith("gt5 measured on this PC, ") || !m.Success) return null;
                 Func<int, int, int> n = delegate (int i, int most) { return Math.Min(most, int.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture)); };
-                return new[] { n(1, 4320), n(2, 2), n(3, 2), n(4, 3), v.Success ? Math.Min(2, int.Parse(v.Groups[1].Value, CultureInfo.InvariantCulture)) : 2 };
+                return new[] { n(1, 4320), n(2, 2), n(3, 3), n(4, 3), v.Success ? Math.Min(2, int.Parse(v.Groups[1].Value, CultureInfo.InvariantCulture)) : 2 };
             }
             catch { return null; }
         }

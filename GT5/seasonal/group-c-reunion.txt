@@ -1,0 +1,20 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: group-c-reunion
+title: Group C Reunion
+rules: max_power 830, tyres racing_soft, cars _787b_91 sauber_mercedes_c9_89 minolta_toyota_88cv_89 r89c_89 r92cp_92_std xjr9_race_88_std
+field: count 12, skill 100, grid back
+cars: _787b_91 sauber_mercedes_c9_89 minolta_toyota_88cv_89 r89c_89 r92cp_92_std xjr9_race_88_std
+prize-car: minolta_toyota_88cv_89
+choice: everything
+
+race: suzuka
+laps: 5
+prize: 330,000 181,500 132,000
+
+race: monza_no_chicane
+laps: 6
+prize: 345,000 189,750 138,000
+
+race: sarthe_old
+laps: 3
+prize: 480,000 264,000 192,000

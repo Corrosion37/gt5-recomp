@@ -15,6 +15,7 @@ Fuel per lap	Verbrauch pro Runde
 Keyboard keys	Tastaturbelegung
 Reset	Zurücksetzen
 Press a key...	Drück eine Taste...
+Song	Titel
 Next song	Nächster Titel
 Previous song	Voriger Titel
 Buttons	Tasten
@@ -214,6 +215,8 @@ Radar on	Radar an
 Radar off	Radar aus
 Spotter on	Spotter an
 Spotter off	Spotter aus
+Camera follows	Kamera fährt mit
+Camera stays here	Kamera bleibt hier
 Waiting for players	Warten auf Spieler
 %s wins	%s gewinnt
 Draw	Unentschieden
@@ -235,3 +238,6 @@ Get ready	Mach dich bereit
 Tag	Fangen
 Hide and seek	Verstecken
 Cat and mouse	Katz und Maus
+Engineer	Ingenieur
+New best	Neuer Bestwert
+Drift score	Drift-Punkte

@@ -529,7 +529,8 @@ RPCS3's community patches for your copy of the game: [RPCS3 patches](docs/MODS-A
 
 ### Course Maker tracks
 
-Share the tracks you made in the game's Course Maker: [Course Maker tracks](docs/MODS-AND-SAVES.md#course-maker-tracks).
+Draw a line and it becomes a road, shown in 3D in the game's own scenery: [GT5 Course Maker](coursemaker/README.md).
+Share your tracks, also the ones made in the game: [Course Maker tracks](docs/MODS-AND-SAVES.md#course-maker-tracks).
 
 <a id="own-races"></a>
 
@@ -609,6 +610,7 @@ car-stats mods, RPCS3 patches, and the graphics, controller and sound code. [CON
   they stay their authors' work.
 - Pull requests from players: AlexWooz (Steam Deck speed, game update 2.17, DLC offline), zarif98 (Linux), Corrosion37
   (wide menus, nonstop music, the song card, events on the Seasonal Events page), wurtexxd-dot and melroy89 (docs).
+- Ideas from players: gt5testerZA (vibration split by front and rear wheels), KDBNR78 (controller shortcuts).
 
 <a id="license"></a>
 

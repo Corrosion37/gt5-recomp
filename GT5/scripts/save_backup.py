@@ -4,6 +4,7 @@
     python scripts/save_backup.py backup [--name "Before the 24 hours"] [--reason "before the Master Mod"] [--auto]
     python scripts/save_backup.py list
     python scripts/save_backup.py restore <a backup's zip>
+    python scripts/save_backup.py delete <a backup's zip>
 
 The save is in two places, and a backup holds both, so they always match:
   GT5/gamedata/dev_hdd0/home/00000001/savedata/<title>-GAME (and -BKUP)   the save file the game shows on its screen
@@ -13,7 +14,7 @@ of the save and is left out and left alone.
 
 "backup" is safe while the game runs (it only reads). install_mod.ps1 makes one with --auto before a mod for the
 game's files goes on or comes off, since a save made with a mod may not load without it. Backups made with --auto
-are kept to the newest 10; the ones you make yourself are never deleted.
+are kept to the newest 10; the ones you make yourself stay until you delete them.
 
 "restore" needs the game closed. It first backs up the save as it is now (so a restore can itself be undone), then
 puts the backup's folders in the place of the current ones. --json prints one JSON object (the launcher reads it).
@@ -343,9 +344,21 @@ def restore(gt5, src):
     return {"restored": src.name, "parts": len(wanted), "kept": kept["name"] if kept else ""}
 
 
+def delete(gt5, name):
+    """One of the backups in save_backups, by its zip; anything else stays where it is."""
+    f = backup_dir(gt5) / Path(name).name
+    if not STAMP.match(f.name) or not f.is_file() or (Path(name).is_absolute() and Path(name).resolve() != f.resolve()):
+        raise Fail("nothere", "There's no such backup in save_backups")
+    try:
+        f.unlink()
+    except OSError as e:
+        raise Fail("io", "The backup couldn't be deleted (%s)" % (e.strerror or e))
+    return {"deleted": f.name}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["backup", "list", "restore"])
+    ap.add_argument("what", choices=["backup", "list", "restore", "delete"])
     ap.add_argument("zip", nargs="?")
     ap.add_argument("--gt5", default=str(ROOT))
     ap.add_argument("--reason", default="")
@@ -358,8 +371,8 @@ def main():
             s.reconfigure(encoding="utf-8")
         except (AttributeError, ValueError):
             pass
-    if (a.what == "restore") != bool(a.zip):
-        ap.error("restore takes a backup's zip; backup and list take none")
+    if (a.what in ("restore", "delete")) != bool(a.zip):
+        ap.error("restore and delete take a backup's zip; backup and list take none")
     try:
         if a.what == "backup":
             r = backup(a.gt5, a.reason[:120], a.auto, name=a.name)
@@ -368,6 +381,9 @@ def main():
             r = listing(a.gt5)
             text = "\n".join(f"{b['made']}  {b['name']}  {b['size'] / 1048576:.1f} MB  {b['called'] or b['reason']}" for b in r["backups"]) \
                    or "No backups yet."
+        elif a.what == "delete":
+            r = delete(a.gt5, a.zip)
+            text = "Deleted: " + r["deleted"]
         else:
             r = restore(a.gt5, a.zip)
             text = f"The save from {r['restored']} is back." + (f" The save as it was is kept in {r['kept']}." if r["kept"] else "")

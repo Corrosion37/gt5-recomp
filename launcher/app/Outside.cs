@@ -11,6 +11,15 @@ namespace Gt5Launcher
     {
         public static Func<string, string, string> Test;       // (open, save, folder, paste, copy or show; which) -> the answer
 
+        // The taskbar's button lights up until the window is looked at; nothing when it is in front.
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct Flash { public uint Size; public IntPtr Window; public uint Flags, Count, Timeout; }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool FlashWindowEx(ref Flash f);
+        public static void Light(System.Windows.DependencyObject o)
+        {
+            var w = o == null || Test != null ? null : Window.GetWindow(o); if (w == null || w.IsActive) return;
+            var f = new Flash { Window = new System.Windows.Interop.WindowInteropHelper(w).Handle, Flags = 3 | 12, Count = 3 }; f.Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf(f);
+            if (f.Window != IntPtr.Zero) FlashWindowEx(ref f);
+        }
         public static bool Copy(string text)
         {
             if (Test != null) { Test("copy", text); return true; }

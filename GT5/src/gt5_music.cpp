@@ -11,9 +11,12 @@
 // GT5_MUSIC_FINISH_AT      when that music starts: "line" = as the car goes over the line (the race's lap counter
 //                          passes the race's laps), unset or anything else = at the results screen, where the game's
 //                          own finish music takes over (what v0.1.200 did; the finished flag of the lap record).
-// A folder that is set but holds no music falls back the same way. All of them need GT5_MUSIC=1 and only play where
-// the game's own options are set to the player's own music (personal BGM) for that choice: menus for menus and for
-// the screens before and after a race, races for races and for the race finish.
+// A folder that is set but holds no music falls back the same way. All of them need GT5_MUSIC=1.
+//
+// [flow] The player's music plays everywhere, from the first music the game would start: nothing has to be chosen in its
+// options (music_host_nonstop_begin). GT5_MUSIC_NONSTOP=0 has it only where the game's own options are set to the player's
+// own music (personal BGM) for that choice: menus for menus and for the screens before and after a race, races for races
+// and for the race finish.
 //
 // How the game asks (scripts/gt5/SoundUtil.ad in packed_main_loop.adc, 1.00):
 //   sysbgm_group_table = { 'menu':0, 'racing':1, 'slideshow':2, 'quick_before':0, 'quick_after':0 }: three saved
@@ -186,18 +189,26 @@ extern "C" void music_host_shop_wait_more(int wait_ms);   // [shops2]
 extern "C" int music_host_shop(int sit, int keep);
 extern "C" void music_host_shop_end(void);
 extern "C" int music_host_shop_return(int sit);
-extern "C" int music_host_nonstop(void);            // [flow] GT5_MUSIC_NONSTOP: the player's music never stops
+extern "C" int gt5_ppu_hook_in_build(const char* name, unsigned* addr, int* how);   // gt5_carstats.cpp
+extern "C" void music_host_nonstop_ask(int (*can)(void));
+extern "C" int music_host_nonstop(void);            // [flow] the player's music plays everywhere and never stops (GT5_MUSIC_NONSTOP=0: not)
+extern "C" int music_host_nonstop_begin(int sit, const char* what);   // 1: it plays, the game's own isn't wanted
 extern "C" int music_host_nonstop_live(void);
 extern "C" void music_host_nonstop_quiet(int quiet);
 // gt5_freecam.cpp: milliseconds since the game last drew a race view (-1 = not known).
 extern "C" long long gt5_race_view_age_ms(void);
 enum {
-    kSitMenu = 0, kSitRace = 1, kSitSlideshow = 2, kSitPrerace = 3, kSitPostrace = 4,
+    kSitMenu = 0, kSitRace = 1, kSitSlideshow = 2, kSitPrerace = 3, kSitPostrace = 4, kSitFinish = 5,
     kSitDealer = 6, kSitUsedCar = 7, kSitGtAuto = 8, kSitTuning = 9, kSitReward = 10,
     kRaceUnknown = 0, kRaceDriving = 1, kRaceFinished = 2,
 };
 
 namespace {
+
+// [flow] The player's music everywhere needs both places where the game starts music (gt5_pre_music_play, gt5_pre_music_fadein). The
+// Asian copies have neither yet: there it plays where the game's own options ask for it, as with GT5_MUSIC_NONSTOP=0.
+const bool s_told_host = (music_host_nonstop_ask([] {
+    return gt5_ppu_hook_in_build("music_play", nullptr, nullptr) && gt5_ppu_hook_in_build("music_fadein", nullptr, nullptr) ? 1 : 0; }), true);
 
 bool music_on()
 {
@@ -558,6 +569,7 @@ bool s_in_play;         // [shops] inside MMusic::play (its own stop of the last
 bool s_shop_hold;       // [shops] the game's fade of the player's menu music was held: is a shop's music next?
 bool s_own_live;        // [shops] the player's music stream is still open (its fade held; no play of it since)
 int s_shop_cur = -1;    // [shops] the shop whose music the player's took over (kShop*), or -1
+bool s_flow_asked;      // [flow] the game names its choices itself (the player's music is chosen in its options)
 
 // [bspec] The race the fanfare finished is still on: a race view was drawn in the last 2 s (the results are drawn
 // over the race). Not known (no race camera found): no, so the game's next music of its own ends the finish folder
@@ -566,6 +578,18 @@ bool fanfare_race_on()
 {
     const long long age = gt5_race_view_age_ms();
     return age >= 0 && age < 2000;
+}
+
+// [flow] What the game's own music that starts now is for: nothing was chosen in its options, so it names no choice.
+int flow_sit(const char* code)
+{
+    if (const ShopCode* c = shop_code(code))
+        if (!c->menu_too) return kShops[c->shop].sit;
+    if (strncmp(code, "GT5_Goal", 8) == 0) { s_last_sit = kSitRace; return kSitFinish; }
+    const long long age = gt5_race_view_age_ms();
+    if (race_probe() != kRaceUnknown || (age >= 0 && age < 700)) { s_last_sit = kSitRace; return kSitRace; }
+    if (s_last_sit == kSitRace) { s_last_sit = kSitPostrace; return kSitPostrace; }   // the first one after a race
+    return kSitMenu;
 }
 
 // [finish2] The game's own music (another MMusic than the player's) starts while the finish folder plays: left out
@@ -820,8 +844,8 @@ extern "C" int gt5_music_wanted(void)
     if (!music_on()) return 0;
     static int post = -1;
     if (post < 0) {
-        const char* e = getenv("GT5_MUSIC_POSTRACE_DIR");
-        post = e && *e ? 1 : 0;
+        const char *e = getenv("GT5_MUSIC_POSTRACE_DIR"), *r = getenv("GT5_MUSIC_RACE_DIR");
+        post = (e && *e) || (music_host_nonstop() && r && *r) ? 1 : 0;
     }
     return post || music_host_finish_wanted() ? 1 : 0;
 }
@@ -858,6 +882,7 @@ extern "C" int gt5_pre_music_play(ppu_context* ctx)
         for (const Group& g : kGroups)
             if (strcmp(name, g.name) == 0) {
                 s_own_obj = self;
+                s_flow_asked = true;
                 if (s_finish_held) {              // the player's music starts again: the finish is over
                     s_finish_held = false;
                     s_fanfare_finish = false;
@@ -993,6 +1018,14 @@ extern "C" int gt5_pre_music_fadein(ppu_context* ctx)
     char code[32];
     guest_str((uint32_t)ctx->gpr[4], code, sizeof code);
     own_music_seen(code);
+    if (music_host_nonstop()) {                   // [flow] yours instead, from the folder for this moment
+        static const bool told = (music_host_set_race_probe(race_probe), true);   // (MMusic::play may never come)
+        (void)told;
+        const ShopCode* sc = shop_code(code);
+        const bool stay = sc && !sc->menu_too && shop_cfg(nullptr)[sc->shop].keep;   // the shop's _KEEP: what plays goes on
+        const int sit = stay ? kSitMenu : flow_sit(code);
+        if ((!music_host_nonstop_live() || (!stay && (!s_flow_asked || sit >= kSitFinish))) && music_host_nonstop_begin(sit, code)) return 1;
+    }
     if (music_host_nonstop_live()) {              // [flow] a shop's song, a fanfare, a jingle: yours plays on
         static int lines;
         if (lines++ < 20) fprintf(stderr, "[music] nonstop: the game's own music ('%s') is left out\n", code);

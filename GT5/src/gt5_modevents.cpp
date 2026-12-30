@@ -49,6 +49,9 @@
 // mod's own number for an event or its folder, before any mod's "*". Special events and licences keep their laps: a
 // driving school's two laps or a rally stage are part of the task.
 //
+// [hard] GT5_HARD_MODE (gt5_hardmode.cpp): what a race of the career's A-Spec events pays, half as much again on Hard and twice as much on
+// Brutal, on top of a mod's own number; the hardcore career (GT5_HARDCORE, where no car can be sold) pays half as much again too. Read like the laps each time the game opens an event.
+//
 // GT5_EVENTS_LOG=1: one line per event file changed ("[events] aspec_race/r101: 48 number(s) changed").
 #include <stdint.h>
 #include <stdio.h>
@@ -67,6 +70,10 @@
 #include "gt5_modjson.h"
 
 extern "C" size_t gt5_setting_str(const char* key, char* buf, size_t cap);
+extern "C" int gt5_setting_int(const char* key, int def);
+extern "C" int gt5_hardmode_found(void);
+extern "C" int gt5_hardcore_wanted(void);   // gt5_hardcore.cpp
+extern "C" int gt5_hardcore_found(void);
 
 namespace {
 
@@ -268,6 +275,14 @@ void collect()
         it = it->second.empty() ? g_files.erase(it) : std::next(it);
 }
 
+// [hard] What the prizes are multiplied by (1: hard mode and the hardcore career are off, or not in this release of the game).
+double hard_prize()
+{
+    const int level = gt5_setting_int("GT5_HARD_MODE", 0);
+    const double hard = (level == 1 || level == 2) && gt5_hardmode_found() ? level == 1 ? 1.5 : 2.0 : 1.0;
+    return gt5_hardcore_wanted() && gt5_hardcore_found() ? hard * 1.5 : hard;
+}
+
 // The new number for one <tag value="old" />.
 long long apply(const std::string& tag, const Op& op, long long old)
 {
@@ -397,7 +412,8 @@ extern "C" int gt5_modevents_apply(const char* key, unsigned char* buf, uint64_t
     const bool career = id.compare(0, 11, "aspec_race/") == 0 || id.compare(0, 11, "bspec_race/") == 0;
     Op laps{};
     const bool laps_set = career && setting_laps(&laps);   // [laps]
-    if (!own && !dir && !all && !laps_set) return 0;
+    const double pays = id.compare(0, 11, "aspec_race/") == 0 ? hard_prize() : 1.0;   // [hard]
+    if (!own && !dir && !all && !laps_set && pays == 1.0) return 0;
     auto find_op = [&](const std::string& tag) -> const Op* {
         auto in = [&](const Fields* f) -> const Op* {
             if (!f) return nullptr;
@@ -489,9 +505,11 @@ extern "C" int gt5_modevents_apply(const char* key, unsigned char* buf, uint64_t
             while (boost_i < boost.size() && boost[boost_i].second <= i) boost_i++;
             if (!(boost_i < boost.size() && boost[boost_i].first <= i)) op = nullptr;
         }
-        if (!op) { out.append(p + i, j - i); i = j; continue; }
+        const bool more = pays != 1.0 && tag == "prize";
+        if (!op && !more) { out.append(p + i, j - i); i = j; continue; }
         const long long old = strtoll(std::string(p + num, j - num).c_str(), nullptr, 10);
-        const long long now = apply(tag, *op, old);
+        long long now = op ? apply(tag, *op, old) : old;
+        if (more) now = apply(tag, Op{'x', pays, ""}, now);
         out.append(p + i, num - i);
         if (now != old) {
             out += std::to_string(now);
@@ -513,12 +531,28 @@ extern "C" int gt5_modevents_apply(const char* key, unsigned char* buf, uint64_t
     return changed;
 }
 
-// Is there anything to change in an event file: a mod's events part, or [laps] the setting (a menu can change it).
+// Is there anything to change in an event file: a mod's events part, [laps] the setting or [hard] the prizes (a menu can change both).
 extern "C" int gt5_modevents_wanted(void)
 {
     std::call_once(g_once, collect);
     Op op{};
-    return g_count > 0 || setting_laps(&op) ? 1 : 0;
+    return g_count > 0 || setting_laps(&op) || hard_prize() != 1.0 ? 1 : 0;
+}
+
+// [hard] The career's own races (rivals, the one-car run, traffic: gt5_career.cpp) stand behind an event's own after all of the
+// above, with prizes of their own: the harder opponents are in them too, so they pay more too.
+std::string gt5_hard_prizes(std::string races)
+{
+    const double pays = hard_prize();
+    static const std::string mark = "<prize value=\"";
+    for (size_t at = pays == 1.0 ? std::string::npos : races.find(mark); at != std::string::npos; at = races.find(mark, at)) {
+        at += mark.size();
+        const size_t end = races.find('"', at);
+        if (end == std::string::npos) break;
+        const long long was = strtoll(races.c_str() + at, nullptr, 10);
+        if (was > 0) races.replace(at, end - at, std::to_string(apply("prize", Op{'x', pays, ""}, was)));
+    }
+    return races;
 }
 
 // How many event changes the mods that are on bring (0: none).

@@ -52,10 +52,9 @@ namespace Gt5Launcher
                 Settings1(file, start);
                 Reach();
                 Windows1();
-                Is("GT5_CAR_LIST", "1"); A.S.V.Remove("GT5_CAR_LIST"); A.Save();                                              // no list of cars here: the windows with cars have asked the game for it
-                Cards(); A.S.V.Remove("GT5_CAR_LIST"); A.Save();
+                Cards();
                 Tabs();
-                if (File.ReadAllText(file) != start) Bad("settings.bat isn't as before at the end:\r\n" + File.ReadAllText(file) + "it was:\r\n" + start);
+                if (Same(File.ReadAllText(file)) != Same(start)) Bad("settings.bat isn't as before at the end:\r\n" + File.ReadAllText(file) + "it was:\r\n" + start);
             }
             catch (Exception e) { Bad(e.ToString()); }
             finally
@@ -288,7 +287,7 @@ namespace Gt5Launcher
                     if (S.Layers != 0) { Bad("the switch of " + b.C.Id + " opens the card"); S.CloseAll(); }
                     if (Gallery.IsOn(A, b.C) != !on) Bad("the switch of " + b.C.Id + " changes nothing");
                     b.Switch.On(NavKey.Ok); if (Gallery.IsOn(A, b.C) != on) Bad("the switch of " + b.C.Id + " doesn't go back");
-                    if (File.ReadAllText(A.P.Settings) != before) Bad("settings.bat isn't as before after the switch of " + b.C.Id);
+                    if (Same(File.ReadAllText(A.P.Settings)) != Same(before)) Bad("settings.bat isn't as before after the switch of " + b.C.Id);
                 }
             }
             Said(n + " cards opened, " + turned + " switches used");
@@ -336,6 +335,8 @@ namespace Gt5Launcher
             string bak = Path.ChangeExtension(file, ".bak"); if (!File.Exists(bak) || File.ReadAllText(bak).IndexOf("LD_SHADOWS=ultra", StringComparison.Ordinal) < 0) Bad("Reset kept no copy"); else File.Delete(bak);
             File.WriteAllText(file, was); S.A.S.Reload(); S.RefreshAll();
         }
+        // A mod in mods\ is on without a line, and after its switch with one: the same.
+        static string Same(string s) { return System.Text.RegularExpressions.Regex.Replace(s, "set \"GT5_MOD_[A-Z_]+=1\"\r?\n", ""); }
         static void Is(string key, string want) { string is1 = new Settings(A.P.Settings).Get(key); clicked++; if (is1 != want) Bad(key + " is \"" + is1 + "\", not \"" + want + "\""); }
         static void File1(string kind, string want)
         {

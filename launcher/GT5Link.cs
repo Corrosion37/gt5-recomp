@@ -60,7 +60,9 @@
 // unevenly it arrived (jitter: the 95th percentile of the extra delay) and how much was lost, and post that with
 // their check-ins ("upq"). The host advice then counts a shaky upload next to the ping (2 ms per ms of jitter, 5 ms
 // per % lost). Older links ignore the burst frames: their upload stays unknown and counts as nothing. The status's
-// "hostcheck" {state, ago_s, left_s}: "" (never run), running, done. Test only: --test-jitter port:ms (each frame
+// "hostcheck" {state, ago_s, left_s}: "" (never run), running, done. Each member's "play", read off the ports its game has
+// open: 0 not in the game, 1 in it, 2 in LAN Battle (TCP 20000), 3 in a race room (UDP 20123), -1 not known. This PC's own goes
+// to the lobby with every check-in, so the list of parties can say which ones have a room to race in. Test only: --test-jitter port:ms (each frame
 // to that tunnel port waits 0..ms more) and --test-loss port:% (drops that share).
 using System;
 using System.Collections.Generic;
@@ -246,7 +248,7 @@ namespace GT5Link
         // game datagrams out and in, and in for a port this game doesn't listen on; the ports its game listens on.
         public long Joined = Util.Ms, NoDirectSince = Util.Ms; public int Punches; public bool PunchLogged;
         public readonly long[] Sent = new long[5], Got = new long[4]; public long GameOut, GameIn, GameNoPort;
-        public string PortsSig = ""; public bool EverDirect;
+        public string PortsSig = ""; public bool EverDirect; public int Play = -1;
         public bool Direct(long now) { return Active != null && now - LastRecv < 1500; }
         public bool Accept(ulong seq)
         {
@@ -537,6 +539,7 @@ namespace GT5Link
                 foreach (var p in peers.Values)
                     if (p.Samples >= 3 && (p.State == "direct" || p.State == "relayed")) rt[p.Slot.ToString()] = (int)Math.Round(p.Rtt);
                 b["rtts"] = rt;
+                b["play"] = PlayOf(myUdp, myTcp);
                 // The host check: what this PC measured of each member's burst (only once a check ran here).
                 if (upFrom.Count > 0 || checkRound != 0)
                 {
@@ -1557,9 +1560,11 @@ namespace GT5Link
         string StatusJson(string over)
         {
             var members = new List<object>();
-            members.Add(new Dictionary<string, object> { { "slot", slot }, { "name", NameOf(slot) }, { "state", "you" }, { "host", slot == hostSlot } });
+            members.Add(new Dictionary<string, object> { { "slot", slot }, { "name", NameOf(slot) }, { "state", "you" }, { "host", slot == hostSlot },
+                                                         { "play", PlayOf(myUdp, myTcp) } });
             foreach (var p in peers.Values)
                 members.Add(new Dictionary<string, object> { { "slot", p.Slot }, { "name", p.Name }, { "state", p.State }, { "host", p.Slot == hostSlot },
+                                                             { "play", p.State == "direct" || p.State == "relayed" ? p.Play : -1 },
                                                              { "rtt_ms", p.Rtt < 0 ? -1 : (int)Math.Round(p.Rtt) },
                                                              { "via", p.State == "relayed" ? p.Via : p.State == "direct" ? p.SmartVia : 0 },
                                                              { "route", p.Route }, { "route_text", RouteText(p) }, { "error", p.Error },
@@ -2146,6 +2151,10 @@ namespace GT5Link
             }
         }
 
+        // What a game with these ports open is doing ("play" at the top). Seen in players' logs: the first few ports come with the
+        // game itself, TCP 20000, UDP 20124 and 20125 with LAN Battle, UDP 20123 with a room.
+        static int PlayOf(HashSet<int> udp, HashSet<int> tcp) { return udp.Contains(20123) ? 3 : tcp.Contains(20000) ? 2 : udp.Count > 0 || tcp.Count > 0 ? 1 : 0; }
+
         void ScanPorts()
         {
             if (self == null) return;
@@ -2187,6 +2196,7 @@ namespace GT5Link
                 else if (proto == 6) { tcp.Add(port); StandInTcp(p.Slot, port); }
             }
             // Logged when its list changes: the proof that this PC's game can now find and join a room there.
+            p.Play = PlayOf(udp, tcp);
             string sig = Join(udp) + "/" + Join(tcp);
             if (sig != p.PortsSig)
             {

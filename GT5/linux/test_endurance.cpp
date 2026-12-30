@@ -39,6 +39,9 @@ size_t gt5_setting_str(const char* key, char* buf, size_t cap)
 {
     return (size_t)snprintf(buf, cap, "%s", !strcmp(key, "GT5_RACE_LAPS") ? g_laps.c_str() : "");
 }
+int gt5_setting_int(const char*, int def) { return def; }
+int gt5_hardmode_found(void) { return 0; }
+int gt5_hardcore_found(void) { return 0; }
 int gt5_ppu_hook_in_build(const char* name, unsigned*, int*) { return !strcmp(name, "modfile_load"); }
 int race_cars_events_apply(const char*, unsigned char*, uint64_t) { return 0; }
 int race_cars_wanted(void) { return 0; }

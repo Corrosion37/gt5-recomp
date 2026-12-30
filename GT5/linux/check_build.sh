@@ -361,6 +361,8 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
     unit auto -std=c++17 -O2 -I libs/video -I runtime/ppu -I include "$GT5/linux/test_auto.cpp" "$GT5/src/gt5_find.cpp" -x none "$T/function_table.o" -lstdc++ -lm
     # Does the player drive: the menu's pause and the port's own displays in a race go by it
     unit driven -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_driven.cpp" -lstdc++
+    # Select and a button on a controller: what the port does, and what the game still gets
+    unit shortcuts -std=c++17 -O2 -I "$GT5/src/menu" "$GT5/linux/test_shortcuts.cpp" -lstdc++
     unit career -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_career.cpp" -lstdc++
     unit black_video -std=c++17 -O2 -I "$GT5/src" "$GT5/linux/test_black_video.cpp" -lstdc++
     # The camera's changes shown while the race is paused, with made-up cameras
@@ -489,6 +491,7 @@ if [ -f "$RC/libs/video/tests/test_rsx_write_watch.c" ]; then
     unit replay_read -std=c++20 -ffp-contract=off -I "$GT5/src" -I runtime/ppu -I include "$GT5/linux/test_replay_read.cpp" "$GT5/src/gt5_find.cpp" -lstdc++
     # A track loaded again waits until the one before has left the memory, and never writes its list where there is none
     unit courseroom -std=c++20 "${LW[@]}" "$GT5/linux/test_courseroom.cpp" "$GT5/src/gt5_courseroom.cpp" -lstdc++ -lpthread
+    unit courselive -std=c++20 -I "$GT5/src" "${LW[@]}" "$GT5/linux/test_courselive.cpp" -lstdc++ -lm
     # The runtime side of the rewritten game code (scripts/ppu_opt.py): stores, reservations, calls through pointers.
     # It needs the loader but not the rest of the runtime, so names only the rest has stay open (never called).
     H="$(dirname "$(find "$OUT/cmake" -name ppu_recomp.h -path '*check_recomp*' | head -n 1)")"

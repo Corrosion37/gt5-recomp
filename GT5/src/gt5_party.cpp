@@ -4,7 +4,8 @@
 // Where the cars are: each copy sends its own (gt5_telemetry.cpp's read of the player's car, the radar's) under its player's ID, ten
 // times a second to one copy only, the judge, which runs the rules for all and says four times a second how it stands. So nobody has to
 // find out which car on his track is whose, and everybody sees the same result. The judge is the room's owner; when he doesn't play
-// along, the one with the lowest address. The judge's game counts, whatever the others have chosen.
+// along, the one with the lowest address. The judge's game counts, whatever the others have chosen. Who has chosen nothing plays what
+// the room's owner has chosen, as long as he is in his room (GT5_PARTY=off: not).
 //
 // Log: "[party] ..." when a game starts and which copy judges.
 #include "gt5_party.h"
@@ -27,6 +28,7 @@ int gt5_race_shown(void);                    // gt5_autopilot.cpp
 unsigned gt5_race_course(void);              // gt5_telemetry.cpp: 0 not known
 int rsx_replay_on(void);                     // rsx_frame_rate.c: 1 a replay
 void gt5_telemetry_refresh_wants(void);
+void gt5_telemetry_refresh_soon(void);           // the same, asked for from another thread
 void gt5_hudlay_hide(const char* key, int on);   // gt5_hud_layout.cpp
 }
 
@@ -34,7 +36,9 @@ namespace {
 
 using namespace party;
 
-std::atomic<int> s_game{G_OFF};
+std::atomic<int> s_game{G_OFF};              // chosen here
+std::atomic<int> s_host_game{G_OFF};         // nothing chosen here: the room owner's
+std::atomic<bool> s_never{false};            // GT5_PARTY=off
 
 struct Far { Clock clock; };
 std::map<uint32_t, Far> s_far;
@@ -91,7 +95,9 @@ void changed(const char*, const char*, const char*, void*)
     char b[16];
     gt5_setting_str("GT5_PARTY", b, sizeof b);
     const int g = !strcmp(b, "tag") ? G_TAG : !strcmp(b, "hide") ? G_HIDE : !strcmp(b, "cat") ? G_CAT : G_OFF;
-    if (s_game.exchange(g) == g) return;
+    const bool never = !strcmp(b, "off"), same = s_never.exchange(never) == never;
+    if (g || never) s_host_game = G_OFF;
+    if (s_game.exchange(g) == g && same) return;
     gt5_telemetry_refresh_wants();
     gt5_room_wake();
 }
@@ -99,16 +105,22 @@ void changed(const char*, const char*, const char*, void*)
 void loaded()
 {
     const char *c = getenv("GT5_COLLECT"), *lan = getenv("GT5_LAN");
-    if ((c && atoi(c) != 0) || !lan || !atoi(lan)) return;
+    if ((c && atoi(c) != 0) || !lan || !atoi(lan)) { s_never = true; return; }
     gt5_settings_on_change("GT5_PARTY", changed, nullptr);
     changed(nullptr, nullptr, nullptr, nullptr);
+    gt5_room_wake();                             // also with nothing chosen: a room's owner may have
 }
 
 const int s_registered = (ps3_on_loaded(loaded), 0);
 
 }  // namespace
 
-extern "C" int gt5_party_wanted(void) { return s_game.load(std::memory_order_relaxed); }
+extern "C" int gt5_party_wanted(void)
+{
+    const int own = s_game.load(std::memory_order_relaxed);
+    return own ? own : s_host_game.load(std::memory_order_relaxed);
+}
+extern "C" int gt5_party_listens(void) { return s_never.load(std::memory_order_relaxed) ? 0 : 1; }
 extern "C" int gt5_party_blind(void) { return s_blind.load(std::memory_order_relaxed) ? 1 : 0; }
 
 int gt5_party_view(party::View* out)
@@ -122,13 +134,20 @@ int gt5_party_view(party::View* out)
 // From the room's thread, again and again.
 void gt5_party_run(double t, const room::Here& h)
 {
-    const int game = s_game.load();
     uint32_t room_of = h.in_room, only = 0;                 // a guest whose game keeps no line to the owner: the one room there is
     int rooms = h.host ? 1 : 0;
     for (const room::Other& o : h.others) if (o.host) { rooms++; only = o.ip; }
     if (h.host) only = h.me;
     if (rooms != 1) only = 0;
     if (!room_of) room_of = only;
+    int hosts = G_OFF;
+    if (!h.host && !s_game.load() && !s_never.load())
+        for (const room::Other& o : h.others) if (room_of && o.ip == room_of && o.host && o.party < G_COUNT) hosts = o.party;
+    if (s_host_game.exchange(hosts) != hosts) {
+        if (hosts) fprintf(stderr, "[party] the room's owner plays a party game: this copy plays along\n");
+        gt5_telemetry_refresh_soon();
+    }
+    const int game = gt5_party_wanted();
     if (!game || !room_of) {
         if (s_judge_ip) { s_judge_ip = 0; s_judging = false; s_far.clear(); s_ours.clear(); show(nullptr, "", t); blind(false); }
         return;

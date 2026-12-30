@@ -15,6 +15,7 @@
 #include "../gt5_chat_votes.h"
 #include "../gt5_telemetry.h"
 #include "../gt5_hud_layout.h"   // [hudlay]
+#include "../gt5_courselive.h"   // [road]
 
 #include <math.h>
 #include <stdio.h>
@@ -764,7 +765,7 @@ int wheel_page(ImDrawList* dl, const ImRect& box, const Keys& k)
 float radar_radius(float size)
 {
     const ImGuiIO& io = ImGui::GetIO();
-    return floorf(fminf(S(84) * size, fminf(io.DisplaySize.x, io.DisplaySize.y) * 0.3f));
+    return floorf(fminf(S(92) * size, fminf(io.DisplaySize.x, io.DisplaySize.y) * 0.3f));
 }
 ImVec2 radar_centre(float W, float H, float R, int pos, float x, float y)
 {
@@ -789,6 +790,7 @@ int lang_column()
     return 0;
 }
 
+#include "gt5_spotter_ui.h"    // [spotter] [engineer] the lights at the picture's edges, the engineer's sentences to read
 #include "gt5_hud_edit_ui.h"   // [hudlay] the race display as placed: the port's pieces, sector times, fuel, the screen that moves them
 
 // ---- language and style --------------------------------------------------------------------------------------------------------
@@ -1172,6 +1174,72 @@ void ui_build_hint(float alpha)
 
 // The notices (gt5_menu_notice): a few plain words in one line, while the menu is closed. In the same free margin as the counter, in the
 // middle: nothing of the game is there in any view or menu (at the bottom right are the pedals, and a wide screen's gear and revs).
+// One that starts with \1 or \2 is somebody speaking (gt5_career.cpp): a card, the name above the words. \1: under the mirror and the
+// lap's time. \2, after the race: below the list of the results.
+static double s_spoken_from = -10.0, s_spoken_last = -10.0;
+static const double kSpokenIn = 0.28;
+bool ui_spoken_moves() { const double at = now_s(); return at - s_spoken_last > 0.5 || at - s_spoken_from < kSpokenIn + 0.1; }
+static void spoken(const char* t, bool after)
+{
+    static std::string was;
+    const double at = now_s();
+    if (was != t || at - s_spoken_last > 0.5) { was = t; s_spoken_from = at; }
+    s_spoken_last = at;
+    const char* const cut = strchr(t, '\n');
+    const std::string name(t, cut ? (size_t)(cut - t) : 0);
+    const char* const words = cut ? cut + 1 : t;
+    const float in = clampf((float)((at - s_spoken_from) / kSpokenIn), 0.0f, 1.0f), ease = 1.0f - (1.0f - in) * (1.0f - in) * (1.0f - in);
+    const ImGuiIO& io = ImGui::GetIO();
+    ImDrawList* const dl = ImGui::GetForegroundDrawList();
+    const float px = P(38), tiny = P(22), pad = P(26), most = io.DisplaySize.x * 0.6f, mid = floorf(io.DisplaySize.x * 0.5f);
+    const float ww = fminf(wide_of(plain(), px, words), most), nw = name.empty() ? 0.0f : fminf(wide_of(plain(), tiny, name.c_str()), most);
+    const float w = fmaxf(ww, nw), top = name.empty() ? 0.0f : P(28), h = P(64) + top, y = floorf((after ? io.DisplaySize.y * 0.855f - h : io.DisplaySize.y * 0.245f) - (1.0f - ease) * P(18));
+    const auto c = [&](ImVec4 v, float k) { v.w *= ease * k; return ImGui::GetColorU32(v); };
+    dl->AddRectFilled(ImVec2(mid - w * 0.5f - pad, y), ImVec2(mid + w * 0.5f + pad, y + h), c(ImVec4(8 / 255.0f, 10 / 255.0f, 14 / 255.0f, 0.78f), 1.0f), P(8));
+    dl->AddRectFilled(ImVec2(mid - w * 0.5f - pad, y + P(10)), ImVec2(mid - w * 0.5f - pad + P(4), y + h - P(10)), c(kAccentHot, 1.0f));
+    if (!name.empty()) put(dl, plain(), tiny, mid - w * 0.5f, y + P(24), c(kDim, 1.0f), name.c_str(), 0, nw + 1.0f, false);
+    put(dl, plain(), px, mid - w * 0.5f, y + top + P(32), c(kText, 1.0f), words, 0, ww + 1.0f, false);
+}
+
+// ---- [road] the road that comes (gt5_courselive.h) ----
+static Gt5RoadSheet s_road;
+static double s_road_from = -10.0, s_road_last = -10.0;
+static const double kRoadIn = 0.18, kRoadOut = 0.45;
+bool ui_road_due()
+{
+    const double at = now_s();
+    if (gt5_courselive_sheet(&s_road)) { if (at - s_road_last > kRoadOut) s_road_from = at; s_road_last = at; }
+    return at - s_road_last < kRoadOut;
+}
+void ui_build_road()
+{
+    const double at = now_s();
+    const float out = s_road.on ? 0.0f : clampf((float)((at - s_road_last) / kRoadOut), 0.0f, 1.0f);
+    const float a = clampf((float)((at - s_road_from) / kRoadIn), 0.0f, 1.0f) * (1.0f - out * out), part = s_road.on ? s_road.part : 1.0f;
+    const ImVec2 all = ImGui::GetIO().DisplaySize;
+    ImDrawList* const dl = ImGui::GetForegroundDrawList();
+    const auto c = [&](ImVec4 v, float k) { v.w *= a * k; return ImGui::GetColorU32(v); };
+    dl->AddRectFilled(ImVec2(0.0f, 0.0f), all, c(ImVec4(10 / 255.0f, 11 / 255.0f, 15 / 255.0f, 1.0f), 1.0f));
+    if (s_road.n < 2) return;
+    const float half = fminf(all.x, all.y) * 0.27f, mx = floorf(all.x * 0.5f), my = floorf(all.y * 0.46f);
+    static ImVec2 p[258];
+    int n = 0;
+    for (int i = 0; i < s_road.n; i++) p[n++] = ImVec2(mx + s_road.x[i] * half, my + s_road.y[i] * half);
+    if (s_road.loop) p[n++] = p[0];
+    dl->AddPolyline(p, n, c(kText, 0.16f), P(9));           // where it goes
+    const float to = part * (float)(n - 1);
+    const int k = (int)to < n - 1 ? (int)to : n - 2;
+    const float f = to - (float)k;
+    const ImVec2 head(p[k].x + (p[k + 1].x - p[k].x) * f, p[k].y + (p[k + 1].y - p[k].y) * f), next = p[k + 1];
+    p[k + 1] = head;
+    dl->AddPolyline(p, k + 2, c(kText, 1.0f), P(9));        // what is there
+    p[k + 1] = next;
+    if (s_road.on) dl->AddCircleFilled(head, P(13), c(kAccentHot, 1.0f), 24);
+    char km[24];
+    snprintf(km, sizeof km, "%.1f km", (double)s_road.km);
+    put(dl, strong(), P(34), mx, my + half + P(76), c(kText, 1.0f), km, 1, all.x, false);
+}
+
 void ui_build_notices()
 {
     char lines[GT5_NOTICE_COUNT][192];
@@ -1180,11 +1248,12 @@ void ui_build_notices()
     for (int i = 0; i < n; i++) {
         // In the menu's other languages a notice's first line is looked up in the language file; what follows it (a trophy's
         // name, which the game has in its own language) is shown as it is.
+        if (lines[i][0] == 1 || lines[i][0] == 2) { spoken(lines[i] + 1, lines[i][0] == 2); continue; }
         std::string t = lines[i];
         const size_t cut = t.find('\n');
         if (!ui.zh && ui.lang) t = TR(t.substr(0, cut).c_str()) + (cut == std::string::npos ? std::string() : t.substr(cut));
         for (size_t at; (at = t.find('\n')) != std::string::npos; ) t.replace(at, 1, "  \xC2\xB7  ");
-        text += (i ? "      " : "") + t;
+        text += (text.empty() ? "" : "      ") + t;
     }
     if (text.empty()) return;
     ImDrawList* const dl = ImGui::GetForegroundDrawList();
@@ -1192,6 +1261,78 @@ void ui_build_notices()
     const float w = fminf(wide_of(plain(), px, text.c_str()), (mid - g_count.wide - pad * 2.0f) * 2.0f);
     dl->AddRectFilled(ImVec2(mid - w * 0.5f - pad, 0.0f), ImVec2(mid + w * 0.5f + pad, P(30)), kBox, P(6), ImDrawFlags_RoundBottom);
     put(dl, plain(), px, mid, P(16), c32(kText), text.c_str(), 1, w + 1.0f, false);
+}
+
+// ---- [shortcuts] what the buttons do while Select is held (gt5_shortcuts.h) ----
+static float sc_cap(ImDrawList* dl, int bit, float x, float y, float a)
+{
+    static const char* const k_ps[16] = { "", "L3", "R3", "", "", "", "", "", "L2", "R2", "L1", "R1", "", "", "", "" };
+    static const char* const k_xb[16] = { "", "LS", "RS", "", "", "", "", "", "LT", "RT", "LB", "RB", "Y", "B", "A", "X" };
+    const bool xb = cellPad_symbol_device() == 2;
+    const char* const t = xb ? k_xb[bit] : k_ps[bit];
+    const float h = P(36), w = *t ? fmaxf(wide_of(strong(), P(21), t) + P(16), h) : h, cx = x + w * 0.5f, r = P(8.5f), th = fmaxf(P(2.6f), 1.3f);
+    const ImU32 col = c32(kText, a);
+    dl->AddRectFilled(ImVec2(x, y - h * 0.5f), ImVec2(x + w, y + h * 0.5f), IM_COL32(255, 255, 255, (int)(36 * a)), P(6));
+    if (*t) { put(dl, strong(), P(21), cx, y, col, t, 1); return w; }
+    if (bit >= 4 && bit <= 7) {                                       // the d-pad: up, right, down, left
+        const float dx = bit == 5 ? 1.0f : bit == 7 ? -1.0f : 0.0f, dy = bit == 4 ? -1.0f : bit == 6 ? 1.0f : 0.0f;
+        const ImVec2 tip(cx + dx * r, y + dy * r), tail(cx - dx * r, y - dy * r);
+        const ImVec2 head[3] = { ImVec2(tip.x - dx * r * 0.7f + dy * r * 0.7f, tip.y - dy * r * 0.7f + dx * r * 0.7f), tip, ImVec2(tip.x - dx * r * 0.7f - dy * r * 0.7f, tip.y - dy * r * 0.7f - dx * r * 0.7f) };
+        dl->AddLine(tail, tip, col, th);
+        dl->AddPolyline(head, 3, col, th);
+    } else if (bit == 12) dl->AddTriangle(ImVec2(cx, y - r), ImVec2(cx + r, y + r * 0.75f), ImVec2(cx - r, y + r * 0.75f), col, th);
+    else if (bit == 13) dl->AddCircle(ImVec2(cx, y), r, col, 24, th);
+    else if (bit == 14) {
+        dl->AddLine(ImVec2(cx - r * 0.8f, y - r * 0.8f), ImVec2(cx + r * 0.8f, y + r * 0.8f), col, th);
+        dl->AddLine(ImVec2(cx - r * 0.8f, y + r * 0.8f), ImVec2(cx + r * 0.8f, y - r * 0.8f), col, th);
+    } else dl->AddRect(ImVec2(cx - r * 0.85f, y - r * 0.85f), ImVec2(cx + r * 0.85f, y + r * 0.85f), col, 0.0f, th);
+    return w;
+}
+void ui_build_shortcuts(const unsigned char* at)
+{
+    static const unsigned char k_order[14] = { 7, 5, 4, 6, 12, 13, 14, 15, 10, 11, 8, 9, 1, 2 };
+    struct Way { int a, b; std::string says; };
+    std::vector<Way> lines;
+    const auto row = [](const char* id) { const ListRow* const r = row_by_id(id); const char* const n = r ? r->name[lang_column()] : nullptr; return std::string(n ? n : r ? r->name[0] : ""); };
+    for (int i = 0; i < 14; i++) {
+        const int k = at[k_order[i]], next = i < 13 ? at[k_order[i + 1]] : 0;
+        const bool pair = i < 13 && ((k == SC_SONG_PREV && next == SC_SONG_NEXT) || (k == SC_LIGHTS_UP && next == SC_LIGHTS_DOWN));
+        std::string t;
+        switch (k) {
+        case SC_SONG_NEXT: t = T("Next song", "下一首"); break;
+        case SC_SONG_PREV: t = pair ? T("Song", "歌曲") : T("Previous song", "上一首"); break;
+        case SC_LIGHTS_UP: case SC_LIGHTS_DOWN: {
+            char n[24];
+            snprintf(n, sizeof n, "  %d %%", gt5_setting_int("PS3_HEADLIGHT_POWER", 100));
+            t = gt5_headlamps_power_found() ? row("ps3_headlight_power") + n : "";
+            break;
+        }
+        case SC_FREECAM:   t = row("gt5_freecam"); break;
+        case SC_HUD:       t = "HUD"; break;
+        case SC_RADAR:     t = gt5_radar_found() ? row("radar") : ""; break;
+        case SC_SPOTTER:   t = gt5_radar_found() ? row("gt5_spotter") : ""; break;
+        case SC_SHOT:      t = row("shot"); break;
+        case SC_REC:       t = row("record"); break;
+        case SC_AUTOPILOT: t = row("gt5_autopilot"); break;
+        default: break;
+        }
+        if (!t.empty()) lines.push_back({ k_order[i], pair ? k_order[i + 1] : -1, t });
+        if (pair) i++;
+    }
+    if (lines.empty()) return;
+    ImDrawList* const dl = ImGui::GetForegroundDrawList();
+    const float px = P(24), step = P(48), pad = P(20), caps = P(36) * 2.0f + P(6) + P(16), x = P(46);
+    float w = 0.0f;
+    for (const Way& l : lines) w = fmaxf(w, wide_of(plain(), px, l.says.c_str()));
+    const float h = step * (float)lines.size() + pad * 2.0f - P(10), y0 = floorf(ImGui::GetIO().DisplaySize.y * 0.46f - h * 0.5f);
+    dl->AddRectFilled(ImVec2(x, y0), ImVec2(x + pad * 2.0f + caps + w, y0 + h), kBox, P(8));
+    float y = y0 + pad + P(19);
+    for (const Way& l : lines) {
+        const float cw = sc_cap(dl, l.a, x + pad, y, 1.0f);
+        if (l.b >= 0) sc_cap(dl, l.b, x + pad + cw + P(6), y, 1.0f);
+        put(dl, plain(), px, x + pad + caps, y, c32(kText), l.says.c_str(), 0, 0.0f, false);
+        y += step;
+    }
 }
 
 // ---- [song] the song that starts, one of the player's own (GT5_MUSIC) --------------------------------------
@@ -1774,7 +1915,7 @@ void ui_build_car(bool inputs, bool delta)
     const ImGuiIO& io = ImGui::GetIO();
     const float W = io.DisplaySize.x, H = io.DisplaySize.y;
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
-    const PortPlace pin = port_place("inputs"), pdl = port_place("delta");   // [hudlay] as the player placed them
+    const PortPlace pin = port_place("inputs"), pdl = port_place("lapdiff");   // [hudlay] as the player placed them
     if (inputs && !pin.hidden) {
         // Bottom right. Two bars that grow from the middle: the steering above (left and right), under it the
         // brake to the left and the accelerator to the right. No words: nothing to translate, nothing to read.
@@ -1819,8 +1960,8 @@ void ui_build_car(bool inputs, bool delta)
 // the player's driver), with which way each points: every car is drawn turned that way. Off unless switched on
 // (GT5_HUD_RADAR), with the HUD hidden only with GT5_HUD_RADAR_KEEP. "near": only while a car is in range (and a moment after the last
 // one left, so it doesn't blink). It fades in and out (moonphase's ask, 23 Dec), and so does a car at the edge. Where on the picture: radar_centre. Three looks (GT5_HUD_RADAR_STYLE):
-//   standard  the first one: the player's car in the middle pointing up, red; the others blue (amber while one is
-//             beside the player), with a light front end; rings at half the range and at the range.
+//   standard  the player's car in the middle pointing up, white; the others light, amber when close and red when about
+//             to touch, with a mark at the rim on their side; a soft dark spot behind, a ring at half the range.
 //   cross     after Le Mans Ultimate's (Desturno's pictures, Discord, 6 Dec): no background (v0.1.197, his ask: the
 //             dark disc was distracting), thin lines crossing at the player's car fading outward, faint rings, the
 //             cars light rounded boxes with a thin dark edge, and an orange cone from the player's car toward each
@@ -1914,27 +2055,52 @@ void ui_build_radar(const RadarLook& look, bool on)
     // A car is 4.6 x 1.9 m (half: 2.3 x 0.95), never smaller than a few pixels at a long range.
     const float hl = fmaxf(2.3f * k, S(5.0f)), hw = fmaxf(0.95f * k, S(2.5f));
     if (look.style == 0) {                                         // standard
-        dl->AddCircleFilled(c, R, IM_COL32(8, 10, 14, 120), 64);
-        dl->AddCircle(c, R * 0.5f, IM_COL32(255, 255, 255, 45), 48, fmaxf(S(1.0f), 1.0f));
-        dl->AddCircle(c, R, IM_COL32(255, 255, 255, 70), 64, fmaxf(S(1.5f), 1.0f));
-        // ux,uy: along the car on the screen (its front), vx,vy: across it; the front 30 % lighter
-        auto car = [&](ImVec2 p, float ux, float uy, ImU32 body, ImU32 front) {
-            const float vx = -uy, vy = ux;
-            auto at = [&](float a, float b) { return ImVec2(p.x + ux * a + vx * b, p.y + uy * a + vy * b); };
-            dl->AddQuadFilled(at(hl, -hw), at(hl, hw), at(-hl, hw), at(-hl, -hw), body);
-            dl->AddQuadFilled(at(hl, -hw), at(hl, hw), at(hl * 0.4f, hw), at(hl * 0.4f, -hw), front);
+        // A soft dark spot without an edge, a ring at half the range, the cars, and at the rim a mark toward each car close by.
+        dl->AddCircleFilled(c, R, IM_COL32(8, 10, 14, 62), 64);
+        radar_fan(dl, c, 0.0f, IM_PI, R * 1.12f, ImVec4(0.03f, 0.04f, 0.055f, 0.66f), ImVec4(0.03f, 0.04f, 0.055f, 0.50f));
+        dl->AddCircle(c, R * 0.5f, IM_COL32(255, 255, 255, 34), 48, fmaxf(S(1.0f), 1.0f));
+        const float dot = fmaxf(S(1.25f), 1.0f);
+        for (int i = 0; i < 4; i++) {                              // ahead, right, behind, left
+            const float th = IM_PI * 0.5f * (float)i;
+            dl->AddCircleFilled(ImVec2(c.x + cosf(th) * R * 0.97f, c.y + sinf(th) * R * 0.97f), dot, IM_COL32(255, 255, 255, 90), 12);
+        }
+        const ImVec4 calm(0.78f, 0.84f, 0.92f, 1.0f);
+        const auto heat = [&](float n) {                           // far: light; close: amber; touching: red
+            const auto mix = [](ImVec4 p, ImVec4 q, float u) {
+                return ImVec4(p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, p.z + (q.z - p.z) * u, 1.0f);
+            };
+            n = clampf(n, 0.0f, 1.0f);
+            return n < 0.35f ? mix(calm, kNext, n / 0.35f) : n < 0.6f ? ImVec4(kNext.x, kNext.y, kNext.z, 1.0f) : mix(kNext, kAccentHot, (n - 0.6f) / 0.4f);
         };
+        // A car from above: its body with the glass at the front and the back darker, on a thin dark edge.
+        const float ol = fmaxf(S(1.0f), 1.0f);
+        const auto car = [&](ImVec2 p, float ux, float uy, ImVec4 body, float a) {
+            const float vx = -uy, vy = ux;
+            const auto at = [&](float u, float v) { return ImVec2(p.x + ux * u + vx * v, p.y + uy * u + vy * v); };
+            radar_box(dl, p, ux, uy, hl + ol, hw + ol, IM_COL32(8, 10, 14, (int)(170.0f * a)));
+            radar_box(dl, p, ux, uy, hl, hw, ImGui::ColorConvertFloat4ToU32(ImVec4(body.x, body.y, body.z, a)));
+            const ImU32 glass = IM_COL32(16, 20, 28, (int)(205.0f * a));
+            dl->AddQuadFilled(at(hl * 0.42f, -hw * 0.74f), at(hl * 0.42f, hw * 0.74f), at(hl * 0.12f, hw * 0.62f), at(hl * 0.12f, -hw * 0.62f), glass);
+            if (hl > S(8.0f))
+                dl->AddQuadFilled(at(-hl * 0.52f, -hw * 0.58f), at(-hl * 0.52f, hw * 0.58f), at(-hl * 0.70f, hw * 0.66f), at(-hl * 0.70f, -hw * 0.66f), glass);
+        };
+        for (int i = 0; i < rd.count; i++) {
+            const Gt5RadarCar& o = rd.car[i];
+            const float n = radar_close(o);
+            if (n <= 0.0f) continue;
+            const ImVec4 h = heat(n);
+            const float th = atan2f(-o.ahead, o.right), half = 0.30f + 0.20f * fminf(n, 1.0f);
+            const float wide = S(2.5f) + S(3.0f) * fminf(n, 1.0f);
+            dl->PathArcTo(c, R * 0.97f, th - half, th + half, 20);
+            dl->PathStroke(ImGui::ColorConvertFloat4ToU32(ImVec4(h.x, h.y, h.z, 0.35f + 0.65f * fminf(n, 1.0f))), wide);
+        }
         dl->PushClipRect(ImVec2(c.x - R, c.y - R), ImVec2(c.x + R, c.y + R), true);
         for (int i = rd.count - 1; i >= 0; i--) {                  // the nearest drawn last, on top
             const Gt5RadarCar& o = rd.car[i];
-            const bool beside = fabsf(o.ahead) < 4.6f && fabsf(o.right) < 3.5f;
-            const float edge = o.dist / range_m;                   // fades over the outer fifth
-            const float a = clampf((1.0f - edge) * 5.0f, 0.0f, 1.0f);
-            const ImVec4 col = beside ? kNext : kBlue;
-            car(ImVec2(c.x + o.right * k, c.y - o.ahead * k), o.dir_right, -o.dir_ahead,
-                ImGui::GetColorU32(ImVec4(col.x, col.y, col.z, a)), IM_COL32(255, 255, 255, (int)(110.0f * a)));
+            const float a = clampf((1.0f - o.dist / range_m) * 5.0f, 0.0f, 1.0f);   // fades over the outer fifth
+            car(ImVec2(c.x + o.right * k, c.y - o.ahead * k), o.dir_right, -o.dir_ahead, heat(radar_close(o)), a);
         }
-        car(c, 0.0f, -1.0f, ImGui::GetColorU32(kAccent), IM_COL32(255, 255, 255, 110));          // the player's, pointing up
+        car(c, 0.0f, -1.0f, ImVec4(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);   // the player's, pointing up
         dl->PopClipRect();
         return;
     }

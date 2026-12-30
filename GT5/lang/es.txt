@@ -15,6 +15,7 @@ Fuel per lap	Combustible por vuelta
 Keyboard keys	Teclas del teclado
 Reset	Restablecer
 Press a key...	Presiona una tecla...
+Song	Canción
 Next song	Canción siguiente
 Previous song	Canción anterior
 Buttons	Botones
@@ -214,6 +215,8 @@ Radar on	Radar activado
 Radar off	Radar desactivado
 Spotter on	Observador activado
 Spotter off	Observador desactivado
+Camera follows	La cámara acompaña
+Camera stays here	La cámara se queda aquí
 Waiting for players	Esperando jugadores
 %s wins	Gana %s
 Draw	Empate
@@ -235,3 +238,6 @@ Get ready	Prepárate
 Tag	Pilla-pilla
 Hide and seek	Escondite
 Cat and mouse	El gato y el ratón
+Engineer	Ingeniero
+New best	Nuevo récord
+Drift score	Puntos de derrape

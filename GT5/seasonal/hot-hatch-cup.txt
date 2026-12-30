@@ -1,0 +1,20 @@
+# An event of the port's own, in the manner of the seasonal events.
+pack: hot-hatch-cup
+title: Hot Hatch Cup
+rules: max_power 225, drive FF, tyres sports_hard
+field: count 12, skill 100, grid back
+cars: civic_r_97 integra_r_95 golf_gti_05 focus_rs_02 mini_cooper_s_07 clio_renaultsport_20_02 _206_rc_03 accord_euror_00 axela_23s_at_03 fto_gpx_97 ibiza_cupra_r_04 mirage_cyborg_zr_97 prelude_s_96
+prize-car: mugen_motul_civic_87
+choice: everything
+
+race: autumn
+laps: 5
+prize: 62,000 34,100 24,800
+
+race: trialmt
+laps: 4
+prize: 74,000 40,700 29,600
+
+race: eiger_short
+laps: 5
+prize: 86,000 47,300 34,400

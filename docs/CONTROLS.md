@@ -86,6 +86,34 @@ spotter and the autopilot have no key unless you choose one.
   `Mouse4` `Mouse5`, any case. Esc stays the quit key. Unknown names are skipped with a `[keys]` line in
   `logs\play.err`.
 
+<a id="controller-shortcuts"></a>
+
+## Shortcuts on the controller
+
+**Settings** > **All settings** > Controller > **Controller shortcuts** (`GT5_PAD_SHORTCUTS=1`): hold Select and press
+a button. Held a moment longer, Select shows the list on the screen.
+
+| With Select | | Word |
+|---|---|---|
+| D-pad left, right | Previous song, next song | `songprev`, `songnext` |
+| D-pad up, down | Headlight strength | `lightsup`, `lightsdown` |
+| Triangle | Free camera | `freecam` |
+| Circle | HUD off and on | `hud` |
+| L1 | Radar | `radar` |
+| R1 | Screenshot | `screenshot` |
+| R3 | Record video | `record` |
+
+A short press of Select alone still changes the view, once you let go.
+
+Other buttons: `button:word` pairs in `GT5\settings.bat`, with the words above, `spotter`, `autopilot` or `none`. What you
+don't list stays as it is.
+
+```bat
+set "GT5_PAD_SHORTCUTS=r3:none,l3:autopilot"
+```
+
+A wheel has its own buttons for the songs: **Settings** > **Controls** > **Wheel**.
+
 <a id="mouse-steering"></a>
 
 ## Mouse steering
@@ -166,24 +194,36 @@ side, such as the Xbox 360 Wireless Speed Wheel, the right side therefore stays 
 `set "PAD_RUMBLE_BOTH=1"` in `settings.bat` the right motor vibrates as strongly as the
 left one. Most controllers have a smaller motor on the right, which feels more like a buzz.
 
+<a id="detailed-vibration"></a>
+
+## Detailed vibration
+
+GT5 asks a controller for one vibration level, on its large motor only. With **Settings** > **All settings** >
+**Controller** > **Detailed vibration** (`PAD_DS_HAPTICS=1`) the controller plays what the car does instead, on both
+motors:
+
+- **Right motor, the light one: the front wheels.** Road, kerbs and grass under them, and a shudder when the front
+  starts to push wide.
+- **Left motor, the heavy one: the rear wheels.** The same, and a rear that comes round.
+- **A locked wheel** beats. **Gear changes** are a knock on the right, **hits** a thud on the left.
+
+A car that rolls quietly is still. **Vibration** makes it weaker or stronger. Nothing vibrates in menus, while the race
+is paused, in replays and while the autopilot drives. In split screen only player 1's controller does this.
+
 <a id="dualsense-haptics"></a>
 
-## DualSense haptics
+### A DualSense over Bluetooth
 
-A DualSense over Bluetooth, on Windows. GT5 asks a controller for one vibration level, which a
-DualSense turns into a steady buzz. With **Settings** > **All settings** > **Controller** > **DualSense haptics**
-(`PAD_DS_HAPTICS=1`) the controller plays what the car does instead:
+On Windows, a DualSense over Bluetooth plays more than two motors can:
 
 - **Each wheel has its own voice.** The left wheels are felt on the left, the right ones on the right. The front
   wheels are a high buzz, the rear ones a low rumble.
 - **Kerbs and bumps** come from that wheel's spring, first at the front, then at the rear.
-- **Grip:** a tyre starts to shudder just before it lets go, and harder the further it slides. High: the front pushes
-  wide. Low: the rear comes round. A locked wheel beats, a spinning one rises in pitch.
-- **Grass, sand and kerbs** are rough under the wheels that are on them.
-- **Gear changes** are a knock, **hits** a thud on the side they come from.
+- **Grip:** a tyre starts to shudder just before it lets go, and harder the further it slides. A locked wheel beats, a
+  spinning one rises in pitch.
+- **Hits** are felt on the side they come from.
 
-A car that rolls quietly is silent. **Vibration** makes it weaker or stronger. It is still in menus, while the
-race is paused, in replays and while the autopilot drives. Over USB the controller vibrates as before.
+Over USB it uses its two motors.
 
 <a id="dualsense-triggers"></a>
 
