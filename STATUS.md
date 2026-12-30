@@ -221,7 +221,7 @@ GitHub and in the [Workshop Discord](https://discord.gg/xvhGcuD7Kk).
 - The game's own "export as a video": it needs the PS3's recorder. The port's own recorder makes the video
   instead ([A replay as a video file](docs/FAQ.md#replay-video)).
 - Event results can't be changed in a save, and the garage editor can't pick a car's colour.
-- VR, new car models and the Spec II career: not planned now ([Roadmap](docs/ROADMAP.md#not-planned)).
+- VR and your own car models: in the works, not in a release yet ([Roadmap](docs/ROADMAP.md#in-the-works)).
 - A ready-made download: there can't be one ([why](docs/FAQ.md#download)).
 
 <a id="known-problems"></a>

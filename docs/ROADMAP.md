@@ -55,23 +55,31 @@ v1.0.0 came before all five conditions for a 1.0 were met. Where they stand:
 
 The open ones come first in the list above.
 
+<a id="in-the-works"></a>
+
+## In the works
+
+None of this is in a release yet, and none of it has a date.
+
+| | |
+|---|---|
+| **Your own cars** | One folder per car, and the car gets its own place in the dealership. Started. |
+| **Saving in the middle of a race** | Built, not tried in the game yet. |
+| **Three screens** | Built, not tried in the game yet. |
+| **Time of day on any track** | Built, not tried in the game yet. |
+| **A career of your own**, with seasons and licence tests | Built, not tried in the game yet. |
+| **VR** | Only the drawing part exists. It needs a player with a headset to try it. |
+| **Your own 3D tracks** | After the cars. |
+| **Ray tracing, Android, macOS** | Later. |
+
+Cars and tracks that you share must be your own work, or shared with their maker's permission.
+
 <a id="not-planned"></a>
 
 ## Not planned
 
-These come up often. They are not being worked on, and here is why:
-
-- **VR.** It would need a second picture for each eye and a new camera for every view; one player offered to help,
-  but it is not being taken on now.
-- **New cars and tracks, or a new career such as Spec II.** New models need artists and must not contain anyone
-  else's work. The port has tools for player-made textures, liveries and cockpits instead.
 - **Sony's online services** (PlayStation Network, rankings, the game's own online lobbies). LAN play and online
   parties take their place.
-- **Ray tracing or new lighting.** The port draws what the game draws; it adds upscaling, anti-aliasing and
-  picture options, not a new renderer.
-- **Save states** (stop in the middle of a race and carry on later). Endurance races can be made shorter (All settings >
-  Race > **Endurance length**), the autopilot can drive for you, and the game's updates from 2.00 on can
-  [save an endurance race in the pits](FAQ.md#endurance-save).
 - **A ready-made download.** A built game contains Sony's code, so it is never shared ([why](FAQ.md#download)).
 - **The Spec 2.0 opening movie on every version**: it is not on the disc.
-- **Builds for other systems** (macOS, Android, consoles): none exists for players.
+- **Consoles.**
