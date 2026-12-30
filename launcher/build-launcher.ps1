@@ -86,6 +86,8 @@ $cscArgs = @("/nologo", "/target:winexe", "/optimize+", "/codepage:65001", "/now
              "/r:System.dll", "/r:System.Core.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Web.Extensions.dll", "/r:System.Xaml.dll")
 foreach ($n in @("WindowsBase", "PresentationCore", "PresentationFramework", "UIAutomationProvider", "UIAutomationTypes")) { $cscArgs += "/r:$fw\WPF\$n.dll" }
 if (Test-Path $icon) { $cscArgs += "/win32icon:$icon" }
+# the pictures on the mods' cards
+foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot "art") -Filter "*.jpg" -File -ErrorAction SilentlyContinue)) { $cscArgs += "/resource:$($f.FullName),art.$($f.Name)" }
 $out = & $csc @cscArgs $src 2>&1
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tmp)) {
     Write-Host "launcher: building it failed (GT5\play.bat still works):" -ForegroundColor Yellow

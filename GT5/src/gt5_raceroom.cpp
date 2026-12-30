@@ -57,6 +57,7 @@ struct Place { int rel; uint32_t car_gfx, course_lo, course_hi, ask; };
 const Place kPlaces[] = {
     {GT5_REL_EU100, 0x84, 0x0046AD88, 0x0046C630, 0x0046B920}, {GT5_REL_AS100, 0x84, 0x0046AD8C, 0x0046C634, 0x0046B924}, {GT5_REL_AS201, 0x88, 0x004FA810, 0x004FB8D0, 0x004FB094},
     {GT5_REL_211, 0x88, 0x00D83D38, 0x00D84B44, 0x00D847CC},   {GT5_REL_217, 0x88, 0x00D85E50, 0x00D86C5C, 0x00D868E4},
+    {GT5_REL_JP211, 0x88, 0x00D83D38, 0x00D84B44, 0x00D847CC},
 };
 const Place* place()
 {

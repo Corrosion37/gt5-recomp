@@ -54,6 +54,7 @@ int gt5_texcars_path_watch(void) { return 0; }
 void gt5_texcars_path_seen(const char*) {}
 int gt5_stdcockpit_on(void) { return 0; }
 int gt5_stdcockpit_alias(const char*, char*, size_t) { return 0; }
+int gt5_splitbots_wanted(void) { return 0; }
 void ps3_freeze_note(int, const char*) {}
 void ps3_freeze_file(const char*) {}
 void ps3_on_loaded(void (*)(void)) {}
@@ -61,6 +62,12 @@ void ps3_indirect_call(ppu_context*) {}
 void gt5_hook_modfile_load(ppu_context* ctx, uint64_t r3, uint64_t r4, uint64_t r5, uint64_t);
 int gt5_endurance_found(void);
 }
+bool gt5_splitbots_script(const unsigned char*, uint64_t, std::vector<uint8_t>*) { return false; }
+void gt5_splitbots_ready() {}
+extern "C" int gt5_career_there(void) { return 0; }
+extern "C" int gt5_hardcore_wanted(void) { return 0; }
+extern "C" void gt5_hardcore_apply(const char*, unsigned char*, uint64_t) {}
+std::string gt5_career_races() { return ""; }
 
 static int g_bad;
 static void check(bool ok, const char* what, const std::string& more = "")

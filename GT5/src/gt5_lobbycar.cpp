@@ -30,6 +30,7 @@
 #include <string.h>
 #include <atomic>
 
+#include "gt5_find.h"
 #include "ppu_context.h"
 
 extern "C" unsigned char* vm_base;
@@ -46,6 +47,9 @@ struct Rel {
 const Rel kRel[] = {
     {"2.11", 0x00143D70, 0x0013BFF8, 0x000510B8, 0x009BE4EC, 0x002B51B8},
     {"2.17", 0x0014457C, 0x0013BFF0, 0x000510B0, 0x009C0630, 0x002B5038},
+    // 2.11's a little further back (gt5_find.h); where `native` is isn't known: it is the one deepCopy calls.
+    {"Japan 2.11", 0x00143D70 - GT5_JP211_BACK, 0x0013BFF8 - GT5_JP211_BACK, 0x000510B8 - GT5_JP211_BACK, 0x009BE4EC, 0x002B51B8 - GT5_JP211_BACK},
+    {"Japan 2.11", 0x00143D70 - GT5_JP211_BACK, 0x0013BFF8 - GT5_JP211_BACK, 0x000510B8, 0x009BE4EC, 0x002B51B8 - GT5_JP211_BACK},
 };
 
 // Cars every copy of the game has, the first that can be set is used (labels as in mods\car_labels.txt).

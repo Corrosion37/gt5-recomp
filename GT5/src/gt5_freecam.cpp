@@ -57,6 +57,8 @@ extern "C" void ps3_on_loaded(void (*fn)(void));
 extern "C" void ppu_register_function(uint64_t addr, void (*fn)(ppu_context*));
 extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 extern "C" void gt5_highfps_camera(uint32_t status);   // gt5_highfps.cpp: this camera is about to be blended [highfps]
+extern "C" int gt5_ghostrace_wanted(void);              // gt5_ghostrace.cpp [ghosts]
+extern "C" void gt5_ghostrace_camera(uint32_t self, int is_view, const float m[16]);
 extern "C" int gt5_paused_view_due(void);               // gt5_cockpit.cpp [pausedview]
 extern "C" int gt5_paused_view_apply(int is_view, float m[16]);
 extern "C" unsigned gt5_highfps_serial(void);          // ... the picture's number while more than 60 a second are drawn, else 0
@@ -577,6 +579,17 @@ void wrapper(ppu_context* ctx)
     }
     const int state = s_state.load(std::memory_order_acquire);
     const bool view = SLOT == VIEW || SLOT == VIEW_OUT;
+    struct Seen {                                  // [ghosts] the matrix the scene is drawn with, whoever changed it below
+        uint32_t self, out;
+        bool view;
+        ~Seen()
+        {
+            if (!gt5_ghostrace_wanted() || !guest_ok(out, 64)) return;
+            float m[16];
+            rd_mat(out, m);
+            gt5_ghostrace_camera(self, view, m);
+        }
+    } seen{self, out, view};
     if (state == OFF && gt5_paused_view_due() && guest_ok(out, 64)) {   // [pausedview] changed in the menu, and the race stands still
         float m[16];
         rd_mat(out, m);

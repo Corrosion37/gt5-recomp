@@ -112,6 +112,18 @@ namespace Gt5Launcher
         public string WheelName { get { Look(); return wheel; } }
         public string PadName { get { Look(); return pad; } }
         public bool Sony { get { Look(); return sony; } }
+        int xboxAt; bool xbox;
+        public bool Xbox
+        {
+            get
+            {
+                string p = Environment.GetEnvironmentVariable("GT5_LAUNCHER_PAD");
+                if (!string.IsNullOrEmpty(p)) return p.StartsWith("Xbox");
+                int t = Environment.TickCount;
+                if (xboxAt == 0 || t - xboxAt > 3000) { xbox = !Sony && Pad.Xbox(); xboxAt = t == 0 ? 1 : t; }   // (asking an empty slot costs time)
+                return xbox;
+            }
+        }
         public void Again() { read = 0; }
     }
 
@@ -137,6 +149,8 @@ namespace Gt5Launcher
                 catch (EntryPointNotFoundException) { lib = lib <= 1 ? 2 : 3; }
             }
         }
+
+        public static bool Xbox() { XState s; for (int i = 0; i < 4; i++) if (Read(i, out s)) return true; return false; }
 
         readonly Devices dev;
         readonly int[] gone = new int[4];       // when an empty slot is asked again (asking one costs time)

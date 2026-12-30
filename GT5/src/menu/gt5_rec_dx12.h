@@ -61,6 +61,23 @@ struct Memory {
 unsigned due();
 void hand_over(unsigned tick, const Memory& m);
 
+// [highlights] The ring: a recording without a file. The last seconds of picture and sound stay in memory, compressed by the
+// graphics card's own encoder; pieces are cut out of it (gt5_highlights.cpp). start_ring: work = the folder the pieces go to, lines =
+// how high its pictures are at most (made smaller on the card). False: not now, or ring_failed(): never here. stop() ends it.
+bool start_ring(const wchar_t* work, unsigned fps, unsigned lines);
+bool ring();                                    // the recording under way, or the last one, is a ring
+bool ring_failed();                             // no encoder of the card takes the pictures, or there is no FFmpeg
+unsigned lines();                               // the ring's, 0 = pictures as they are
+double clock();                                 // the recording's own time now, seconds; below 0: none runs, or it stands still
+// The piece from a to b (the recording's time) of the ring, or of a video being written. The answer comes once it has been recorded, from
+// a thread of the recorder's: a ring's piece is a file of its own (to = 0: all of it), of a video it is the video's file, from .. to seconds.
+struct Piece { unsigned id; bool ok; const wchar_t* file; double from, to; };
+void on_piece(void (*fn)(const Piece&));
+void cut(double a, double b, unsigned id);
+unsigned session();                             // counts the recordings begun, rings too: each has a clock() of its own
+// A piece as a file of its own (nothing is encoded again; from, to = 0: all of src). Waits for FFmpeg: not on the game's threads.
+bool copy_piece(const wchar_t* src, double from, double to, const wchar_t* out);
+
 Stats stats();                                  // what has been handed on so far; 0s before any
 const wchar_t* folder();                        // the recording's folder ("" when none was made)
 

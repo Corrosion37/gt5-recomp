@@ -11,6 +11,19 @@ Shadows | 阴影 | Sombras | Sombras | Ombres | Ombre | Schatten | Тени
 Cars | 车辆 | Coches | Carros | Voitures | Auto | Autos | Машины
 Track | 赛道 | Circuito | Pista | Circuit | Pista | Strecke | Трасса
 HUD | | | | | | |
+Mods | 模组 | Mods | Mods | Mods | Mod | Mods | Моды
+Party game | 派对游戏 | Juego de grupo | Jogo em grupo | Jeu de groupe | Gioco di gruppo | Partyspiel | Игра для компании
+Tag | 抓人 | Pilla-pilla | Pega-pega | Chat perché | Acchiapparella | Fangen | Салки
+Hide and seek | 捉迷藏 | Escondite | Esconde-esconde | Cache-cache | Nascondino | Verstecken | Прятки
+Cat and mouse | 猫鼠追逐 | El gato y el ratón | Gato e rato | Le chat et la souris | Gatto e topo | Katz und Maus | Кошки-мышки
+Split screen opponents | 分屏对手 | Rivales en pantalla dividida | Rivais em tela dividida | Adversaires en écran partagé | Avversari a schermo diviso | Gegner im Splitscreen | Соперники на разделённом экране
+Player card | 玩家名片 | Tarjeta de jugador | Cartão do jogador | Carte de joueur | Scheda giocatore | Spielerkarte | Карточка игрока
+Finer raindrops | 更精细的雨滴 | Gotas de lluvia más finas | Gotas de chuva mais finas | Gouttes de pluie plus fines | Gocce di pioggia più fini | Feinere Regentropfen | Более чёткие капли дождя
+Dirt on cars | 车身污渍 | Suciedad de los coches | Sujeira nos carros | Saleté des voitures | Sporco sulle auto | Schmutz auf Autos | Грязь на машинах
+Dirt limit | 污渍上限 | Suciedad máxima | Sujeira máxima | Saleté maximale | Sporco massimo | Höchstens so schmutzig | Предел загрязнения
+Scratches | 刮痕 | Arañazos | Arranhões | Rayures | Graffi | Kratzer | Царапины
+More | 更多 | Más | Mais | Plus | Di più | Mehr | Больше
+Many | 很多 | Muchos | Muitos | Beaucoup | Molti | Viele | Много
 Camera | 视角 | Cámara | Câmera | Caméra | Visuale | Kamera | Камера
 Sound | 声音 | Sonido | Som | Son | Audio | Ton | Звук
 Wheel | 方向盘 | Volante | Volante | Volant | Volante | Lenkrad | Руль
@@ -147,6 +160,8 @@ Lap time difference | 单圈时间差 | Diferencia por vuelta | Diferença por v
 Sector times | 分段时间 | Tiempos por sector | Tempos por setor | Temps par secteur | Tempi per settore | Sektorzeiten | Время по секторам
 Fuel per lap | 每圈油耗 | Combustible por vuelta | Combustível por volta | Carburant par tour | Carburante per giro | Verbrauch pro Runde | Расход топлива на круг
 Names of overtaken cars | 被超车辆的名称 | Nombre de coches adelantados | Nomes dos carros ultrapassados | Noms des voitures doublées | Nomi delle auto superate | Namen überholter Autos | Названия обогнанных машин
+Names in the running order | 车手排名中的名称 | Nombres en la clasificación | Nomes na classificação | Noms dans le classement | Nomi in classifica | Namen in der Rangliste | Имена в списке позиций
+Drivers | 车手 | Pilotos | Pilotos | Pilotes | Piloti | Fahrer | Гонщики
 Drift score | 漂移得分 | Puntos de derrape | Pontos de drift | Score de drift | Punteggio drift | Driftpunkte | Очки дрифта
 Radar | 雷达 | | | | | | Радар
 Near cars | 靠近车辆时 | Cerca de coches | Perto de carros | Près des voitures | Vicino alle auto | Nahe Autos | Машины рядом
@@ -189,10 +204,15 @@ Speakers | 扬声器 | Altavoces | Alto-falantes | Haut-parleurs | Altoparlanti 
 Stereo | 立体声 | Estéreo | Estéreo | Stéréo | Stereo | Stereo | Стерео
 Sound in the background | 后台声音 | Sonido en segundo plano | Som em segundo plano | Son en arrière-plan | Audio in background | Ton im Hintergrund | Звук в фоне
 Shuffle music | 随机播放音乐 | Música aleatoria | Música aleatória | Musique aléatoire | Musica casuale | Zufällige Musik | Перемешивать музыку
+Nonstop music | 音乐不间断 | Música sin pausas | Música sem pausas | Musique continue | Musica continua | Musik ohne Pausen | Музыка без пауз
+Nonstop music volume | 不间断音乐音量 | Volumen de música sin pausas | Volume da música sem pausas | Volume de la musique continue | Volume musica continua | Lautstärke ohne Pausen | Громкость музыки без пауз
+Song card | 歌曲卡片 | Tarjeta de canción | Cartão da música | Carte du morceau | Scheda del brano | Titelanzeige | Карточка песни
+Stays on screen | 一直显示 | Siempre visible | Sempre visível | Toujours visible | Sempre visibile | Bleibt stehen | Всегда на экране
+Fades away | 自动消失 | Desaparece | Desaparece | Disparaît | Scompare | Blendet aus | Исчезает
 Spotter | 语音提示 | Observador | Observador | Spotter | Spotter | Spotter | Споттер
 Voice | 语音 | Voz | Voz | Voix | Voce | Stimme | Голос
 Beeps | 提示音 | Pitidos | Bipes | Bips | Bip | Pieptöne | Сигналы
-Spotter volume | 语音提示音量 | Volumen del observador | Volume do observador | Volume du spotter | Volume spotter | Spotter-Lautstärke | Громкость споттера
+Voice volume | 语音音量 | Volumen de la voz | Volume da voz | Volume de la voix | Volume della voce | Lautstärke der Stimme | Громкость голоса
 Wheel rotation | 方向盘转角 | Giro del volante | Giro do volante | Rotation du volant | Rotazione volante | Lenkradwinkel | Угол поворота руля
 Reverse wheel force | 反转方向盘力 | Invertir fuerza del volante | Inverter força do volante | Inverser la force du volant | Inverti forza volante | Lenkradkraft umkehren | Инверсия усилия на руле
 Pedal dead zone | 踏板死区 | Zona muerta de pedales | Zona morta dos pedais | Zone morte des pédales | Zona morta pedali | Pedal-Totzone | Мёртвая зона педалей
@@ -202,6 +222,7 @@ Stick steering lock | 摇杆转向幅度 | Giro máximo del stick | Giro máximo
 Direct keyboard steering | 键盘直接转向 | Dirección directa del teclado | Direção direta no teclado | Direction directe au clavier | Sterzo diretto da tastiera | Direkte Tastaturlenkung | Прямое руление с клавиатуры
 Keyboard sensitivity | 键盘灵敏度 | Sensibilidad del teclado | Sensibilidade do teclado | Sensibilité du clavier | Sensibilità della tastiera | Tastaturempfindlichkeit | Чувствительность клавиатуры
 Trigger resistance | 扳机阻力 | Resistencia de gatillos | Resistência dos gatilhos | Résistance des gâchettes | Resistenza grilletti | Triggerwiderstand | Сопротивление триггеров
+Trigger vibration | 扳机振动 | Vibración de gatillos | Vibração dos gatilhos | Vibration des gâchettes | Vibrazione grilletti | Trigger-Vibration | Вибрация триггеров
 Light | 轻 | Ligera | Leve | Légère | Leggera | Leicht | Слабое
 Strong | 强 | Fuerte | Forte | Forte | Forte | Stark | Сильное
 DualSense haptics | DualSense 触觉反馈 | Vibración háptica DualSense | Resposta tátil DualSense | Retour haptique DualSense | Feedback aptico DualSense | DualSense-Haptik | Тактильная отдача DualSense
@@ -216,6 +237,8 @@ Menu buttons | 菜单按键 | Botones del menú | Botões do menu | Boutons du m
 PS or Xbox button | PS 键或 Xbox 键 | Botón PS o Xbox | Botão PS ou Xbox | Bouton PS ou Xbox | Tasto PS o Xbox | PS- oder Xbox-Taste | Кнопка PS или Xbox
 Renderer | 渲染器 | Renderizador | Renderizador | Moteur de rendu | Renderer | Renderer | Рендерер
 Telemetry | 遥测 | Telemetría | Telemetria | Télémétrie | Telemetria | Telemetrie | Телеметрия
+Phone dashboard | 手机仪表盘 | Panel en el móvil | Painel no celular | Tableau de bord mobile | Cruscotto sul telefono | Handy-Anzeige | Приборы на телефоне
+Lap comparison | 单圈对比 | Comparar vueltas | Comparar voltas | Comparer des tours | Confronto giri | Runden vergleichen | Сравнение кругов
 Check for updates | 检查更新 | Buscar actualizaciones | Procurar atualizações | Chercher les mises à jour | Cerca aggiornamenti | Nach Updates suchen | Проверять обновления
 Screenshot | 截图 | Captura de pantalla | Captura de tela | Capture d'écran | Cattura schermo | Bildschirmfoto | Скриншот
 Record video | 录制视频 | Grabar vídeo | Gravar vídeo | Enregistrer une vidéo | Registra video | Video aufnehmen | Запись видео
@@ -238,9 +261,31 @@ Custom picture... | 自选图片... | Imagen propia... | Imagem própria... | Im
 None | 无 | Ninguna | Nenhuma | Aucune | Nessuna | Keins | Нет
 Country | 国家/地区 | País | País | Pays | Paese | Land | Страна
 Headlights | 车灯 | Faros | Faróis | Phares | Fari | Scheinwerfer | Фары
+Headlight strength | 车灯亮度 | Potencia de los faros | Potência dos faróis | Puissance des phares | Potenza dei fari | Stärke der Scheinwerfer | Яркость фар
 On, your car | 开，自己的车 | Sí, tu coche | Ligado, seu carro | Oui, votre voiture | Sì, la tua auto | Ein, eigenes Auto | Вкл., своя машина
 On, all cars | 开，所有车辆 | Sí, todos los coches | Ligado, todos os carros | Oui, toutes les voitures | Sì, tutte le auto | Ein, alle Autos | Вкл., все машины
 Chase camera movement | 追尾视角跟随 | Movimiento de cámara trasera | Movimento da câmera traseira | Mouvement caméra arrière | Movimento visuale esterna | Bewegung der Verfolgerkamera | Движение камеры сзади
 Normal | 普通 | Normal | Normal | Normal | Normale | Normal | Обычное
 Loose | 松 | Suelto | Solto | Souple | Morbido | Locker | Свободное
 Looser | 更松 | Más suelto | Mais solto | Plus souple | Più morbido | Lockerer | Свободнее
+Race engineer | 比赛工程师 | Ingeniero de pista | Engenheiro de corrida | Ingénieur de course | Ingegnere di pista | Renningenieur | Гоночный инженер
+Important | 重要信息 | Lo importante | Importante | Essentiel | Essenziale | Wichtiges | Важное
+Talkative | 详细播报 | Hablador | Falante | Bavard | Loquace | Gesprächig | Подробно
+Bump strength | 颠簸强度 | Fuerza de los baches | Força dos solavancos | Force des bosses | Forza delle buche | Stärke der Stöße | Сила толчков
+Rain on any track | 任何赛道下雨 | Lluvia en cualquier circuito | Chuva em qualquer pista | Pluie sur tous les circuits | Pioggia su ogni pista | Regen auf jeder Strecke | Дождь на любой трассе
+May rain | 可能下雨 | Puede llover | Pode chover | Pluie possible | Pioggia possibile | Regen möglich | Возможен дождь
+Rain | 雨天 | Lluvia | Chuva | Pluie | Pioggia | Regen | Дождь
+Radar with the HUD hidden | 隐藏HUD时显示雷达 | Radar con el HUD oculto | Radar com o HUD oculto | Radar sans le HUD | Radar con HUD nascosto | Radar bei verstecktem HUD | Радар при скрытом HUD
+Hardcore career | 硬核生涯 | Carrera extrema | Carreira extrema | Carrière extrême | Carriera estrema | Hardcore-Karriere | Хардкорная карьера
+Hard mode | 困难模式 | Modo difícil | Modo difícil | Mode difficile | Modalità difficile | Harter Modus | Сложный режим
+Hard | 困难 | Difícil | Difícil | Difficile | Difficile | Hart | Сложно
+Brutal | 残酷 | Brutal | Brutal | Brutal | Brutale | Brutal | Жестоко
+PSP cars in Arcade Mode | 街机模式中的 PSP 车辆 | Coches de PSP en Arcade | Carros do PSP no Arcade | Voitures PSP en Arcade | Auto PSP in Arcade | PSP-Autos im Arcade-Modus | Машины с PSP в аркаде
+Race the ghosts | 与幽灵车赛跑 | Correr contra fantasmas | Correr contra fantasmas | Course contre les fantômes | Corsa con i fantasmi | Gegen Ghosts fahren | Гонка с призраками
+Menu style | 菜单风格 | Estilo de los menús | Estilo dos menus | Style des menus | Stile dei menu | Menüstil | Стиль меню
+Bright | 明亮 | Claro | Claro | Clair | Chiaro | Hell | Светлый
+Night | 夜间 | Noche | Noite | Nuit | Notte | Nacht | Ночной
+Classic | 经典 | Clásico | Clássico | Classique | Classico | Klassisch | Классический
+Highlights | 精彩片段 | Momentos destacados | Melhores momentos | Temps forts | Momenti salienti | Highlights | Лучшие моменты
+Twitch chat votes | Twitch 聊天投票 | Votos del chat de Twitch | Votos do chat da Twitch | Votes du chat Twitch | Voti della chat Twitch | Twitch-Chat stimmt ab | Голосование чата Twitch
+Twitch channel | Twitch 频道 | Canal de Twitch | Canal da Twitch | Chaîne Twitch | Canale Twitch | Twitch-Kanal | Канал Twitch

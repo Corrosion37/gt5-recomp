@@ -76,6 +76,7 @@ void read_release()
         {0x0171E4C8u, 0x0169C268u, GT5_REL_211},
         {0x0171E4C8u, 0x0169E6E8u, GT5_REL_217},
         {0x0198BD40u, 0x0190B2E8u, GT5_REL_AS201},
+        {0x0171E4C8u, 0x0169C1E8u, GT5_REL_JP211},
     };
     g_rel = GT5_REL_UNKNOWN;
     for (const Id& id : kIds)
@@ -87,6 +88,10 @@ void read_release()
         else if (rd(0x003EEC18) == 0x2B840020u) g_rel = GT5_REL_AS100;
         else g_rel = GT5_REL_UNKNOWN;
     }
+    // Japan 2.11: the function that enters a car into a race and the one behind the game's malloc() make their frames (stdu r1)
+    // where the files that name addresses of it expect them: one in the code that lies further back, one after it.
+    if (g_rel == GT5_REL_JP211 && (rd(0x0016FAF8 - GT5_JP211_BACK) != 0xF821FEA1u || rd(0x00ABFE1C) != 0xF821FF71u))
+        g_rel = GT5_REL_UNKNOWN;
 }
 
 bool name_char(unsigned char c)
@@ -135,6 +140,7 @@ extern "C" const char* gt5_find_release_name(void)
     case GT5_REL_211: return "2.11";
     case GT5_REL_217: return "2.17";
     case GT5_REL_AS201: return "Asia 2.01";
+    case GT5_REL_JP211: return "Japan 2.11";
     default: return "another release";
     }
 }
@@ -334,6 +340,19 @@ extern "C" uint32_t gt5_find_call_target(uint32_t ea)
         }
     }
     return t;
+}
+
+extern "C" uint32_t gt5_find_call_toc(uint32_t ea, uint32_t toc)
+{
+    if (!gt5_find_in_code(ea)) return 0;
+    const uint32_t w = rd(ea);
+    if ((w & 0xFC000003u) != 0x48000001u) return 0;
+    int32_t off = (int32_t)(w & 0x03FFFFFCu);
+    if (off & 0x02000000) off -= 0x04000000;
+    const uint32_t t = ea + (uint32_t)off;
+    if (!gt5_find_in_code(t) || rd(t) != 0xF8410028u || (rd(t + 4) >> 16) != 0x3C42u || (rd(t + 12) & 0xFC000003u) != 0x48000000u) return toc;
+    const uint32_t lo = (rd(t + 8) >> 16) == 0x3842u ? (uint32_t)(int32_t)(int16_t)(rd(t + 8) & 0xFFFFu) : 0;   // addi r2,r2
+    return toc + (rd(t + 4) << 16) + lo;
 }
 
 extern "C" uint32_t gt5_find_blr(uint32_t ea, int max_words)

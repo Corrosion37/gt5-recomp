@@ -19,10 +19,9 @@ The desktop shortcut (or `GT5Launcher.exe` in the install folder) opens it. It h
     [mouse](CONTROLS.md#mouse-steering) and [tilt steering](CONTROLS.md#tilt-steering).
   - **Game:** language, units, volume, [your own music](FAQ.md#own-music), field of view, HUD.
   - **All settings:** the rest, by subject. The box at the top searches the other three pages too.
-- **Mods:** the mods you have and those other players shared ([mods](MODS-AND-SAVES.md#sharing-mods)). **Create** has the car
-  stats, engine swaps, events, [races](MODS-AND-SAVES.md#own-races), [Seasonal Events](MODS-AND-SAVES.md#seasonal-events),
-  [tracks](MODS-AND-SAVES.md#course-maker-tracks), [HD textures](../MODDING.md) and
-  [pictures of your own](../MODDING.md#own-pictures).
+- **Mods:** a card for each mod, by subject: career, cars, driving, look and sound, together, extras. The switch turns it on or off; a
+  click on the card opens it. **Downloads** has what other players shared, **Installed** what you added yourself
+  ([mods](MODS-AND-SAVES.md#sharing-mods)).
 - **Save:** [profiles](MODS-AND-SAVES.md#save-profiles), [backups](MODS-AND-SAVES.md#save-backups), [saves from RPCS3](FAQ.md#saves),
   and **Edit save**: [money and levels](MODS-AND-SAVES.md#save-edit), [cars](MODS-AND-SAVES.md#garage-edit),
   [licences](MODS-AND-SAVES.md#licence-edit), [drivers](MODS-AND-SAVES.md#driver-names) and more.

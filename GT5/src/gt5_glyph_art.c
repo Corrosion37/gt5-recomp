@@ -498,6 +498,16 @@ int gt5g_paint(gt5g_image* img, float x, float y, float w, float h, int symbol, 
         add_rrect(s, C_WHITE, cx + o, cy + o, q, q, q * 0.3f, q * 0.3f, band);
         break;
     }
+    case GT5G_XPAD_UD: {   /* a cross; its upper and lower arms are light */
+        const float arm = side * 0.155f, len = side * 0.46f, rim = side * 0.055f, r = side * 0.07f;
+        add_rrect(s, C_RIM, cx, cy, arm, len, r, r, 0);
+        add_rrect(s, C_RIM, cx, cy, len, arm, r, r, 0);
+        add_rrect(s, C_BODY, cx, cy, arm - rim, len - rim, r - rim * 0.5f, r - rim * 0.5f, 0);
+        add_rrect(s, C_BODY, cx, cy, len - rim, arm - rim, r - rim * 0.5f, r - rim * 0.5f, 0);
+        for (int up = 0; up < 2; up++)
+            add_rrect(s, C_WHITE, cx, cy + (up ? -1.0f : 1.0f) * (arm + (len - arm) * 0.44f), arm - rim * 1.35f, (len - arm) * 0.34f, r * 0.5f, r * 0.5f, 0);
+        break;
+    }
     case GT5G_KEY:
         if (!keycap(s, cx, cy, w, h, key)) return 0;
         break;

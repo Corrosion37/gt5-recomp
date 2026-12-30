@@ -14,6 +14,7 @@
   <a href="#install"><b>Install</b></a> ·
   <a href="docs/LAUNCHER.md"><b>Launcher</b></a> ·
   <a href="#master-mod"><b>Master Mod</b></a> ·
+  <a href="#mods"><b>Mods</b></a> ·
   <a href="docs/UPDATING.md"><b>Updating</b></a> ·
   <a href="#faq"><b>FAQ</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a> ·
@@ -39,9 +40,19 @@ GT5 Prologue ports.
 ## The GT5 Master Mod works
 
 The [GT5 Master Mod](https://gt5mm.gt-mod.site/) (by Nenkai and ddm) is supported on the European and North American
-copies. In the launcher: **Mods** > **Browse** > **GT5 Master Mod** > **Install**. That one button brings the game to
+copies. In the launcher: **Mods** > **GT5 Master Mod** > **Install**. That one button brings the game to
 update 2.11, downloads the newest Master Mod from its own site and builds the game again. **Installed** > **⋯** >
 **Remove** takes it off. LAN play and online parties need it ([more](docs/GAME-VERSIONS.md#game-mods)).
+
+<a id="mods"></a>
+
+## Mods
+
+<p align="center">
+  <a href="docs/MODS-AND-SAVES.md#mods"><img src="docs/mods.jpg" width="100%" alt="24 of the cards on the launcher's Mods page, each with a drawing, a name and one line"></a>
+</p>
+
+Every mod is a card on the launcher's **Mods** page, off until you switch it on ([the whole list](docs/MODS-AND-SAVES.md#mods)).
 
 <a id="what-this-is"></a>
 
@@ -320,9 +331,9 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | Real-world car prices? | Yes, as a mod you switch on: launcher, Mods ([more](docs/MODS-AND-SAVES.md#real-prices)). |
 | Several saves side by side (one to play, one to test)? | Yes: launcher, Save, Profiles ([more](docs/MODS-AND-SAVES.md#save-profiles)). |
 | A profile picture of my own? | Yes: launcher, Save, Edit save, Pictures ([more](docs/MODS-AND-SAVES.md#profile-pictures)). |
-| Cars from Gran Turismo for the PSP? | Built, but nobody has tried it with a real PSP yet ([how](docs/MODS-AND-SAVES.md#psp-garage)). |
-| My own races? | Yes, in place of an A-Spec event you choose, or in My Game with the Master Mod: launcher, Mods, Create, Races ([more](docs/MODS-AND-SAVES.md#own-races)). Not tried in the game yet. |
-| The Seasonal Events offline? | Their rules and prize money, one pack a week: launcher, Mods, Create, Seasonal Events ([more](docs/MODS-AND-SAVES.md#seasonal-events)). Not tried in the game yet. |
+| Cars from Gran Turismo for the PSP? | Yes, from a real PSP over its cable ([how](docs/MODS-AND-SAVES.md#psp-garage)). |
+| My own races? | Yes, in place of an A-Spec event you choose, or in My Game with the Master Mod: launcher, Mods, Race maker ([more](docs/MODS-AND-SAVES.md#own-races)). Not tried in the game yet. |
+| The Seasonal Events offline? | Their rules and prize money, one pack a week: launcher, Mods, Seasonal Events ([more](docs/MODS-AND-SAVES.md#seasonal-events)). Not tried in the game yet. |
 | Show the game on my Discord profile? | Yes, as an option, with an application ID of your own ([more](docs/FAQ.md#discord)). |
 | SimHub dashboards, rev lights, bass shakers? | Yes, as an option: car data over UDP ([more](docs/FAQ.md#car-data)). |
 | Pedal display, lap time difference, radar? | Yes, as options ([more](docs/FAQ.md#race-displays)). |
@@ -330,8 +341,8 @@ that GitHub accepts ([more](docs/FAQ.md#attach-log)).
 | My own music in races and menus? | Yes, as an option: a folder of your files ([more](docs/FAQ.md#own-music)). |
 | Photo Mode export? | Yes: the picture is saved as a file ([more](docs/FAQ.md#photo-export)). |
 | Trophies? | Yes: kept on this PC and listed in the launcher ([more](docs/FAQ.md#trophies)). |
-| US or Asian copy? | Yes. Japanese untried. What each release has: [STATUS.md](STATUS.md#releases). |
-| The GT5 Master Mod? | Yes, on the European and North American copies: launcher, Mods, Browse ([more](#master-mod)). |
+| US, Asian or Japanese copy? | Yes. What each release has: [STATUS.md](STATUS.md#releases). |
+| The GT5 Master Mod? | Yes, on the European and North American copies: launcher, Mods, GT5 Master Mod ([more](#master-mod)). |
 | Game updates (2.xx), DLC? | Yes: the launcher installs them ([more](docs/GAME-VERSIONS.md#game-updates)). |
 | Vulkan? | Yes, as an option. DirectX 12 is the default and faster ([more](docs/FAQ.md#vulkan)). |
 | Linux, Steam Deck? | Yes, native build ([Linux](docs/LINUX.md), [Steam Deck](docs/LINUX.md#steam-deck)). Proton and Wine untried. |
@@ -427,7 +438,7 @@ up to 2.17: [Game updates](docs/GAME-VERSIONS.md#game-updates).
 
 ### Game mods (the GT5 Master Mod)
 
-Launcher > **Mods** > **Browse** > **GT5 Master Mod** > **Install**: [Game mods](docs/GAME-VERSIONS.md#game-mods).
+Launcher > **Mods** > **GT5 Master Mod** > **Install**: [Game mods](docs/GAME-VERSIONS.md#game-mods).
 
 <a id="dlc"></a>
 
@@ -587,12 +598,17 @@ car-stats mods, RPCS3 patches, and the graphics, controller and sound code. [CON
   and Diego Gutierrez, MIT licensed, unmodified in `GT5/third_party/smaa`.
 - [Dear ImGui](https://github.com/ocornut/imgui) by Omar Cornut, MIT licensed, unmodified in
   `GT5/third_party/imgui`: the in-game menu.
+- [GT5 Master Mod](https://gt5mm.gt-mod.site/) by Nenkai and ddm: the idea of an offline Seasonal Events page that reads
+  its events from a folder, and that folder's layout, so an event works with the mod's page and with the port's. None of
+  its code or files are in this repository.
 - RPCS3, envytools and Mesa's nv30 driver were consulted as references for hardware behaviour.
 - [RPCS3](https://github.com/RPCS3/rpcs3): at install, the port's unlocking tool (`GT5/scripts/ps3_unlock.py`)
   downloads two public files of its source, `rpcs3/Crypto/key_vault.cpp` and `key_vault.h`, at one pinned commit,
   checks their SHA-256 and reads Sony's key tables out of them. Nothing of RPCS3 is copied into this repository.
   RPCS3's community game patches can be turned into mods ([RPCS3 patches](docs/MODS-AND-SAVES.md#rpcs3-patches));
   they stay their authors' work.
+- Pull requests from players: AlexWooz (Steam Deck speed, game update 2.17, DLC offline), zarif98 (Linux), Corrosion37
+  (wide menus, nonstop music, the song card, events on the Seasonal Events page), wurtexxd-dot and melroy89 (docs).
 
 <a id="license"></a>
 

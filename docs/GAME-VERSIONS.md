@@ -53,7 +53,7 @@ disc's executable, the game stops on a black screen before the main menu.
 
 ### Game mods (the GT5 Master Mod)
 
-Launcher > **Mods** > **Browse** > **GT5 Master Mod** > **Install**. It brings the game to 2.11 if needed, downloads
+Launcher > **Mods** > **GT5 Master Mod** > **Install**. It brings the game to 2.11 if needed, downloads
 the newest [Master Mod](https://gt5mm.gt-mod.site/) (by Nenkai and ddm) for your release from the mod's site
 (about 400 MB), checks that it fits your game, installs it and rebuilds. A newer version has an **Update** button there; **Installed** > **⋯** > **Remove** restores the
 game's own files, and **Add file** installs another `PDIPFS` mod or a zip you downloaded.
@@ -86,7 +86,7 @@ be on. A Sound mod fits one version of the Master Mod (2.0 goes with Master Mod 
 updating or removing the Master Mod takes the Sound mod out. Without the launcher:
 `GT5\scripts\install_mod.ps1 "<the zip>"`, then `-Addon GT5_Sound_mod -Off` and `-Addon GT5_Sound_mod`.
 
-**Original sound for some cars.** With the Sound mod, **Mods** > **Create** > **Original engine sounds** lists the cars:
+**Original sound for some cars.** With the Sound mod, **Mods** > **Original engine sounds** lists the cars:
 choose those that should keep the game's own engine sound, then switch the Sound mod off, start the
 game once until its menu shows, close it and switch the Sound mod on again. That start keeps a copy of those cars' own
 sounds in `GT5\sounds_original`, and from then on they are used for those cars while the Sound mod is on. Cars that

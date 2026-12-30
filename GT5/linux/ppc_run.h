@@ -1,7 +1,7 @@
 // ppc_run.h - runs functions of the game's executable, one instruction after the other, for tests without the game. One thread, plain
 // integer and floating point code, no vectors. From the interpreter in test_menuclock.cpp; here calls go into the functions they name.
-// The test provides: vm_base (4 GB of guest memory that is there when touched), ppc_enter (true: it has done the call itself) and
-// ppc_syscall (r11 its number).
+// PPC_VECTORS defined before it: with the vectors of ppc_vec.h. The test provides: vm_base (4 GB of guest memory that is there when
+// touched), ppc_enter (true: it has done the call itself) and ppc_syscall (r11 its number).
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -27,6 +27,12 @@ static uint64_t mask64(unsigned b, unsigned e)
 }
 static double dbl(uint64_t u) { double d; memcpy(&d, &u, 8); return d; }
 static uint64_t raw(double d) { uint64_t u; memcpy(&u, &d, 8); return u; }
+
+#ifdef PPC_VECTORS
+#include "ppc_vec.h"
+#else
+static bool ppc_vec(uint32_t, uint32_t, ppu_context*) { return false; }
+#endif
 
 static void ppc_run(uint32_t pc, ppu_context* c)
 {
@@ -231,6 +237,7 @@ static void ppc_run(uint32_t pc, ppu_context* c)
         }
         default: ok = false;
         }
+        if (!ok) ok = ppc_vec(w, ix, c);
         if (!ok) { printf("  an instruction the interpreter doesn't know: %08X at %08X (from %08X)\n", w, pc, first); ppc_stop = true; break; }
         pc = next;
     }

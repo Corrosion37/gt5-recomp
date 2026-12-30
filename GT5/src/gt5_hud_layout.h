@@ -58,6 +58,8 @@ int gt5_hudlay_theme_current(void);                    // index of GT5_HUD_THEME
 const char* gt5_hudlay_save_theme(const char* name);
 const char* gt5_hudlay_folder(void);                   // "hud"
 
+void gt5_hudlay_hide(const char* key, int on);          // a party game: the game's own piece away for now, whatever the player has placed
+void gt5_hudlay_shown(int i, Gt5HudEdit* out);         // gt5_hud.cpp: as gt5_hudlay_get, with that
 void gt5_hudlay_start(void);                           // reads the settings and follows them (once, at start)
 void gt5_hudlay_listen(void (*fn)(void));               // fn is called after what is in force changed
 

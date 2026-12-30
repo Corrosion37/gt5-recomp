@@ -54,12 +54,14 @@ namespace Gt5Launcher
         {
             var l = new List<SetRow>();
             foreach (string p in Parts) if (p != "all") l.AddRange(A.Rows.Of(p));
-            l.AddRange(Rest());
+            l.AddRange(Rest()); l.AddRange(A.Rows.Of("all").FindAll(OfMods));
             return l;
         }
+        // A mod's settings are on its card (Gallery.cs); only the search finds them here too.
+        static bool OfMods(SetRow r) { return r.GroupName.Length > 0 && r.GroupName[0] == "Mods"; }
         List<SetRow> Rest()
         {
-            var l = new List<SetRow>(); var rest = A.Rows.Of("all"); var groups = new List<string>();
+            var l = new List<SetRow>(); var rest = A.Rows.Of("all").FindAll(delegate (SetRow r) { return !OfMods(r); }); var groups = new List<string>();
             foreach (var r in rest) if (!groups.Contains(r.Group)) groups.Add(r.Group);
             foreach (string g in groups) foreach (var r in rest) if (r.Group == g) l.Add(r);
             return l;

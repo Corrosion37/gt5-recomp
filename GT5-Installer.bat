@@ -787,16 +787,16 @@ function Get-KeyLine([string[]]$lines) {
 $FixTable = @(
     @{ Re = 'no space left|not enough space|disk is full|ERROR_DISK_FULL|WinError 112|0x80070070|There is not enough space'
        Fix = "The drive is full. Free some space." }
-    @{ Re = 'inflate: data stream error|inflate returned|pack has bad object|invalid distance too far back|incorrect data check|delta replay|serious inflate inconsistency|came out damaged'
+    @{ Re = 'inflate: data stream error|inflate returned|pack has bad object|invalid distance too far back|incorrect data check|delta replay|serious inflate inconsistency|came out damaged|isn''t the expected file'
        Fix = "The downloaded files are damaged." }
     @{ Re = 'not a SELF|encrypted disc image'
        Fix = "This copy of the game is encrypted. Decrypt it first." }
     @{ Re = 'dubious ownership'
        Fix = "This folder can't be used. Choose one on an NTFS drive." }
+    @{ Re = 'Connection (was )?reset|Recv failure|early EOF|unexpected disconnect|IncompleteRead|the download broke off|closed abruptly'
+       Fix = "Connection lost." }
     @{ Re = 'trust anchors|SSL certificate|certificate verify|CRYPT_E_|SEC_E_|unable to get local issuer|schannel'
        Fix = "Can't connect securely to github.com." }
-    @{ Re = 'Connection (was )?reset|Recv failure|early EOF|unexpected disconnect|IncompleteRead'
-       Fix = "Connection lost." }
     @{ Re = 'Could not resolve host|Failed to connect|Connection (timed out|refused)|Operation timed out|getaddrinfo|No such host|remote name could not be resolved|Unable to connect|unable to access|couldn''t reach GitHub'
        Fix = "github.com can't be reached." }
     @{ Re = 'contains a virus|potentially unwanted|WinError 225|0x800700E1'
@@ -919,35 +919,90 @@ function Invoke-Tool {
 function Invoke-Ps([string]$script, [string[]]$a = @(), [string]$Dir = "", [scriptblock]$OnLine = $null, [scriptblock]$OnTick = $null) {
     return (Invoke-Tool (Join-Path $PSHOME "powershell.exe") (@("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $script) + $a) -Dir $Dir -OnLine $OnLine -OnTick $OnTick)
 }
-# A download with its size shown as it grows. True when the file is there.
-function Get-Download([string]$url, [string]$file, [long]$size, [string]$what) {
-    Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+# How Get-File below runs curl and says something here (GT5\scripts\fetch_file.ps1 has its own three).
+$script:FetchTick = $null
+function Invoke-Curl([string[]]$a) {
+    $icHttp = @{ V = "" }
+    $code = Invoke-Tool "curl.exe" (@("-sS") + $a) -OnTick $script:FetchTick -OnLine { param($l) if ($l -match '^\d{3}$') { $icHttp.V = $l; return $true }; $false }
+    return @{ Code = $code; Http = $icHttp.V }
+}
+function Invoke-WebFile([string]$url, [string]$file) {
+    Set-Pct -1
+    $ProgressPreference = "SilentlyContinue"
+    Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing -ErrorAction Stop
+}
+function Write-Fetch([string]$t) { Say "  $t" }
+
+# ==== Get-File: the same lines in GT5\scripts\fetch_file.ps1 and GT5-Installer.bat (GT5\scripts\tests\test_fetch_file.py compares them)
+# $url into $file, which must have the SHA-256 $sha. Returns "ok", "lost" (it didn't come) or the SHA-256 of the wrong
+# file that came instead (deleted). What has come stays on disk, also for the next start, and curl goes on from there
+# as often as it takes while the file grows. A whole file that is wrong is deleted and fetched once more from the start.
+$FetchWaits = @(2, 5, 10, 20, 30, 30, 30)   # seconds before the next try; the later ones after tries that brought nothing
+$FetchStall = 20                            # seconds with (nearly) nothing until a connection counts as dropped
+function Get-FileSize([string]$f) { try { return [long](New-Object IO.FileInfo($f)).Length } catch { return [long]0 } }
+function Get-File([string]$url, [string]$file, [string]$sha) {
+    if ((Test-Path -LiteralPath $file) -and (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq $sha) { return "ok" }
+    foreach ($round in 1, 2) {
+        if (-not (Get-Rest $url $file)) { return "lost" }
+        $h = "$((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash)"
+        if ($h -eq $sha) { return "ok" }
+        Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+        if ($round -eq 1) { Write-Fetch "the download is damaged; trying again from the start..." }
+    }
+    return $h
+}
+# The rest of $file, or all of it. True when curl or Windows says it is whole.
+function Get-Rest([string]$url, [string]$file) {
+    $first = Get-FileSize $file; $best = $first; $none = 0; $slow = 0; $from = @("-C", "-"); $ssl = @()
+    while (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+        # Under 50 KB a second it takes a new connection, which is often quick; after three of those the line itself is slow.
+        $least = if ($slow -lt 3) { "50000" } else { "1000" }
+        $r = Invoke-Curl (@("-L", "--fail", "--connect-timeout", "30", "--speed-limit", $least, "--speed-time", "$FetchStall", "-w", "%{http_code}") + $from + $ssl + @("-o", $file, $url))
+        if ($r.Code -eq 0 -or $r.Http -eq "416") { return (Test-Path -LiteralPath $file) }   # 416: nothing is left to send
+        if ($r.Code -eq 33 -and $from) { $from = @(); continue }                             # this server only sends whole files
+        if ($r.Code -eq 35 -and -not $ssl) {
+            # curl couldn't reach the certificate's revocation server ("CRYPT_E_REVOCATION_OFFLINE", #76: some networks
+            # block it). The file is checked against its SHA-256 either way.
+            Write-Fetch "trying again without the certificate revocation check (still checked by its SHA-256)..."
+            $ssl = @("--ssl-no-revoke"); continue
+        }
+        # It can't start, can't write the file, or the server says no (not "too busy"): another try changes nothing.
+        if ($r.Code -lt 0 -or $r.Code -eq 23 -or ($r.Code -eq 22 -and $r.Http -match '^4' -and $r.Http -notmatch '^4(08|29)$')) { break }
+        if ($r.Code -eq 28) { $slow++ }
+        $have = Get-FileSize $file
+        if ($have -gt $best) { $best = $have; $none = 0 } else { $none++ }
+        if ($none -ge $(if ($best -gt $first) { $FetchWaits.Count + 1 } else { 4 })) { break }   # 4: no connection at all
+        if ($best -eq $first) { Write-Fetch "the download didn't start; trying again..." }
+        elseif ($from) { Write-Fetch "the download broke off at $([math]::Floor($have / 1MB)) MB; trying again, what's done is kept..." }
+        else { Write-Fetch "the download broke off at $([math]::Floor($have / 1MB)) MB; trying again from the start..." }
+        Start-Sleep -Seconds $FetchWaits[[math]::Max(0, $none - 1)]
+    }
+    if ($best -gt $first) { return $false }
+    # No curl, or nothing came through it: Windows' own download, which also goes through the PC's proxy settings.
+    try {
+        Invoke-WebFile $url "$file.web"
+        Move-Item -LiteralPath "$file.web" -Destination $file -Force -ErrorAction Stop
+        return $true
+    } catch { Write-Fetch $_.Exception.Message }
+    Remove-Item -LiteralPath "$file.web" -Force -ErrorAction SilentlyContinue
+    return $false
+}
+# ==== end of Get-File
+
+# A download with its size shown as it grows. Returns what Get-File does.
+function Get-Download([string]$url, [string]$file, [long]$size, [string]$what, [string]$sha) {
     $mb = [math]::Round($size / 1MB)
     Set-Now "Downloading $what$(if ($size -gt 0) { " ($mb MB)" })"
-    $dl = @{ File = $file; Size = $size; Mb = $mb }
-    $tick = {
-        if ($dl.Size -gt 0) {
-            $have = 0; try { $have = (New-Object IO.FileInfo($dl.File)).Length } catch {}
-            Set-Pct (100.0 * $have / $dl.Size) ("{0:N0} of {1:N0} MB" -f ($have / 1MB), $dl.Mb)
+    $gdl = @{ File = $file; Size = $size; Mb = $mb }
+    $script:FetchTick = {
+        if ($gdl.Size -gt 0) {
+            $have = Get-FileSize $gdl.File
+            Set-Pct (100.0 * $have / $gdl.Size) ("{0:N0} of {1:N0} MB" -f ($have / 1MB), $gdl.Mb)
         }
     }
-    if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
-        $code = Invoke-Tool "curl.exe" @("-sSL", "--fail", "--retry", "3", "-o", $file, $url) -OnTick $tick
-        if ($code -eq 35) {
-            # curl couldn't reach the certificate's revocation server ("CRYPT_E_REVOCATION_OFFLINE", #76: some
-            # networks block it). Every download here is checked against its SHA-256 afterwards.
-            Say "  Trying again without the certificate revocation check (the download is still checked by its SHA-256)."
-            Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
-            $code = Invoke-Tool "curl.exe" @("-sSL", "--fail", "--retry", "3", "--ssl-no-revoke", "-o", $file, $url) -OnTick $tick
-        }
-        if ($code -ne 0) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
-    }
-    if (-not (Test-Path -LiteralPath $file)) {
-        # No curl, or it failed: Windows' own download, which also goes through the PC's proxy settings.
-        Set-Pct -1
-        try { $ProgressPreference = "SilentlyContinue"; Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing -ErrorAction Stop } catch { Say "  $($_.Exception.Message)" }
-    }
-    return (Test-Path -LiteralPath $file)
+    $got = Get-File $url $file $sha
+    if ($got -ne "lost") { $script:Recent.Clear() }   # it came: its broken-off tries say nothing about a later stop
+    return $got
 }
 function Get-Text([string]$url) {
     try { return [string](Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop).Content } catch { return "" }
@@ -1041,15 +1096,13 @@ function Write-LicenceMark([string]$base, $parts) {
 # Git for Windows' MinGit (the official portable build, checked by SHA-256 and signature) into $dir.
 # Nothing is installed in Windows; setup.ps1, update.ps1 and the launcher's updates use it from there.
 function Install-PortableGit([string]$dir) {
-    $work = "$dir.tmp"
-    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+    $work = "$dir.tmp"   # an earlier start's half download stays in it
+    Remove-Item -LiteralPath (Join-Path $work "x") -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force $work | Out-Null
     $zip = Join-Path $work $GitPin.File
-    if (-not (Get-Download $GitPin.Url $zip $GitPin.Size "Git $($GitPin.Version) (MinGit, Git for Windows' portable build)")) {
-        Stop-Install "Git couldn't be downloaded."
-    }
-    $h = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-    if ($h -ne $GitPin.Sha256) {
+    $h = Get-Download $GitPin.Url $zip $GitPin.Size "Git $($GitPin.Version) (MinGit, Git for Windows' portable build)" $GitPin.Sha256
+    if ($h -eq "lost") { Stop-Install "Git couldn't be downloaded." }
+    if ($h -ne "ok") {
         Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
         Stop-Install "the Git download is damaged (SHA-256 $h)."
     }
@@ -1289,9 +1342,13 @@ function Read-SetupLine($sp, [string]$l) {
     $t = $l.Trim()
     if ($t -match '^\[missing\]\s+(.*)$') { $sp.Missing += $Matches[1] }
     elseif ($t -match '^setup stopped: (.*)$') { $sp.Msg = $Matches[1] }
-    elseif ($t -match '^downloading FFmpeg') { Set-Now "Downloading the video player (75 MB)"; Set-Part 3 $sp.Gen0 40 "Downloading the video player" }
+    elseif ($t -match '^downloading FFmpeg') { $sp.FfAt = $script:Recent.Count; Set-Now "Downloading the video player (75 MB)"; Set-Part 3 $sp.Gen0 40 "Downloading the video player" }
     # An optional part that didn't come: the install goes on, the log says what is missing, and the next update gets it.
-    elseif ($t -match '^\[note\]\s+FFmpeg') { $sp.Lost += "The game's movies need the next update." }
+    elseif ($t -match '^\[(ok|note)\]\s+FFmpeg') {
+        if ($Matches[1] -eq "note") { $sp.Lost += "The game's movies need the next update." }
+        # What its download said has nothing to do with a later stop.
+        if ($null -ne $sp.FfAt -and $script:Recent.Count -gt $sp.FfAt) { $script:Recent.RemoveRange($sp.FfAt, $script:Recent.Count - $sp.FfAt) }
+    }
     # setup.ps1's estimate for this PC (GT5\scripts\update_estimate.py): "GT5_ESTIMATE total convert build finish",
     # seconds. The two steps' hints say it instead of the general figures.
     elseif ($t -match '^GT5_ESTIMATE \d+ (\d+) (\d+) (\d+)$') {
@@ -1617,6 +1674,8 @@ function Invoke-Install {
             Set-Part 6 7 10 ""
             $code = Invoke-Ps $getTc @("-Path", (Join-Path $tools "toolchain"), "-AcceptLicence") -Dir $base -OnLine {
                 param($l)
+                # The next part begins: the broken-off tries of the one before say nothing about a later stop.
+                if ($l -match '^\s*\[ok\]|^\s*downloading |^\s*unpacking the parts of LLVM|^\s*running portable-msvc') { $script:Recent.Clear() }
                 if ($l -match '^\s*#*\s*(\d{1,3}(?:\.\d)?)%\s*$') { Set-InPart ([double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture) / 100); return $true }
                 if ($l -match '^\s*#[#\s]*$|^\s*$') { return $true }
                 if ($l -match 'downloading ((\w[\w-]*).*?)\.\.\.$') {

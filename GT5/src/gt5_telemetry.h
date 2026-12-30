@@ -15,6 +15,7 @@ enum {
     GT5T_DELTA = 1u << 7,        // delta_s: a whole lap of this drive is there to compare with
     GT5T_DISTANCE = 1u << 8,     // lap_distance_m: this lap was followed from its start
     GT5T_WHEELS = 1u << 9,       // slip_brake, slip_drive, wheel_ms
+    GT5T_TYRES = 1u << 10,       // tyre_left, tyre_heat (read while the phone dashboard is on)
 };
 
 typedef struct Gt5CarState {
@@ -74,6 +75,8 @@ typedef struct Gt5CarState {
 
     float wheel_ms[4];         // [wheels] GT5T_WHEELS: how fast each tyre turns, as m/s at its tread (front left, front
                                // right, rear left, rear right; the sign of the road's speed under it)
+    float tyre_left[4];        // [dash] GT5T_TYRES: what is left of each tyre, 1 new .. 0 worn, as the race display's bars
+    float tyre_heat[4];        // its warmth as the race display colours it: up to 80 cold, 120 just right, 150 too hot
 } Gt5CarState;
 
 #ifdef __cplusplus
@@ -137,3 +140,27 @@ int gt5_radar_world(Gt5RadarWorld* out);             // 0: as gt5_radar_read (no
 }
 #endif
 // ---- [/radar] ---------------------------------------------------------------------------------------------------
+
+// ---- [engineer] the race as the engineer sees it (gt5_spotter.cpp): the cars next in the running order and how worn the tyres are ----
+#define GT5_RACE_VIEW_MAX 64
+typedef struct Gt5RaceViewCar {
+    int32_t ok;                    // its place is known
+    float pos[3];                  // world position, metres (z up)
+    int32_t lap;                   // as Gt5CarState.lap
+    uint32_t lap_ms, last_ms;
+} Gt5RaceViewCar;
+typedef struct Gt5RaceView {
+    double host_time;              // seconds, steady clock
+    int32_t cars, me;              // entries in car[], the player's
+    int32_t ahead, behind;         // the entries before and after the player's in the running order; -1: none (or only ghosts)
+    int32_t wear_ok;               // this race wears tyres
+    float wear[4];                 // front left, front right, rear left, rear right: 0 new .. 1 worn out
+    Gt5RaceViewCar car[GT5_RACE_VIEW_MAX];
+} Gt5RaceView;
+#ifdef __cplusplus
+extern "C" {
+#endif
+int gt5_race_view_read(Gt5RaceView* out);            // 0: not driving, nobody asked, or no race data here
+#ifdef __cplusplus
+}
+#endif

@@ -236,7 +236,8 @@ namespace Gt5Launcher
         }
     }
 
-    // Liveries: a new one takes the textures of the cars seen in the last quarter of an hour, which any paint program changes; then it is made.
+    // Liveries: a new one is made in the editor (LiveryEditor.cs), or takes the textures of the cars seen in the last quarter of an hour as
+    // pictures any paint program changes; then it is made.
     static class Liveries
     {
         public static void Open(Shell s)
@@ -245,7 +246,7 @@ namespace Gt5Launcher
             foreach (string x in A.Mods.Liveries())
             {
                 string name = x, dir = Path.Combine(A.P.Gt5, "liveries", x);
-                p.Add(name, null, new WithMenu(new Buttons(new Btn(T.Get("b.use"), Look2.Plain, delegate { s.CloseAll(); A.Mods.TexPack("m.livery", null, "livery-make"); })), delegate
+                p.Add(name, null, new WithMenu(new Buttons(new Btn(T.Get("b.edit"), Look2.Plain, delegate { s.CloseAll(); new LiverySheets(s, dir).Open(); }), new Btn(T.Get("b.use"), Look2.Plain, delegate { s.CloseAll(); A.Mods.TexPack("m.livery", null, "livery-make"); })), delegate
                 {
                     return new[] {
                         new Entry(T.Get("b.folder"), delegate { A.OpenFolder(dir); }),
@@ -254,11 +255,12 @@ namespace Gt5Launcher
                 }));
             }
             var top = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 12, 14) };
-            top.Children.Add(new Btn(T.Get("b.new"), Look2.Plain, delegate
+            top.Children.Add(new Btn(T.Get("le.program"), Look2.Text, delegate
             {
                 string name = "Livery " + DateTime.Now.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture); s.CloseAll();
                 A.Mods.TexPack("m.livery", delegate (bool ok) { if (ok) A.OpenFolder(Path.Combine(A.P.Gt5, "liveries", name)); }, "livery-new", "--name", name, "--minutes", "15");
-            }));
+            }) { Margin = new Thickness(0, 0, 8, 0) });
+            top.Children.Add(new Btn(T.Get("b.new"), Look2.Plain, delegate { s.CloseAll(); new LiverySheets(s, null).Open(); }));
             var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); d.Children.Add(new Scroll(p));
             s.Sheet2(T.Get("mk.liveries"), d, 760, 500, null);
         }

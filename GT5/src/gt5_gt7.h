@@ -90,7 +90,7 @@ struct Car {
     bool shift_light, handbrake;
     bool on_track;                 // the player drives; false: a page, the pause, a replay
     float wheel_ms[4];             // how fast each tyre's tread runs, front left, front right, rear left, rear right; forwards = positive
-    float spring_m;                // the springs' travel from where they rest, one value for all four
+    float spring_m[4];             // the springs' travel from where they rest, longer = positive
 };
 enum { TYRE_CM = 33 };             // GT5 has the tread's speed, GT7's packet the wheel's turning and its radius: any radius gives the speed back
 
@@ -120,7 +120,7 @@ inline int build(const Car& c, int size, uint32_t packet_id, uint32_t seed, unsi
     for (int i = 0; i < 4; i++) {
         wrf(p + 0xA4 + 4 * i, c.wheel_ms[i] * (-100.0f / TYRE_CM));
         wrf(p + 0xB4 + 4 * i, TYRE_CM / 100.0f);
-        wrf(p + 0xC4 + 4 * i, 0.25f + c.spring_m);
+        wrf(p + 0xC4 + 4 * i, 0.25f + c.spring_m[i]);
     }
     unsigned flags = c.on_track ? 1u : 0u;
     if (c.gear > 0 && c.on_track) flags |= 1u << 3;   // in gear

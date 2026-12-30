@@ -39,6 +39,10 @@ GT5/hdd0/
 GT5/hdd1/
 GT5/test_save/
 GT5/save_backups/
+GT5/career/
+GT5/save_profiles/
+GT5/save_sync/
+GT5/laps/
 GT5/photo-backup/
 GT5/camera_presets.txt
 GT5/logs/
@@ -52,8 +56,11 @@ GT5/textures/
 !docs/status.png
 !docs/launcher.png
 !docs/discord.png
+!launcher/steam/*.png
 *.ppm
 *.jpg
+!launcher/art/*.jpg
+!docs/mods.jpg
 *.f32
 *.wav
 # update.ps1's record of what's installed, and the edits it saved

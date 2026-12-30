@@ -108,6 +108,7 @@
 #include <setjmp.h>
 #include <atomic>
 
+#include "gt5_find.h"
 #include "ppu_context.h"
 
 extern "C" unsigned char* vm_base;
@@ -163,7 +164,7 @@ const Rel kRel[] = {
      0x00BEABA4, 0x009D7220, 0x00BEAAA4, 0x009DB164, 0x009C052C, 0x009C0448, 0x48, 0, 0x009DD254, 0x009DD290},
 };
 
-// [ehtop] The game's top-level task loop's catch, per release in kRel's order:
+// [ehtop] The game's top-level task loop's catch, per release in kRel's order, then Japan 2.11's (see top()):
 //   step_fn  the step the loop calls inside its try (the wrapped function)
 //   ret_ip   the return address of that call (the arm only arms a call made from there)
 //   stb_ip   the catch body's "stb r0, flag(r9)" (selector 4's copy), followed by "bl stop_fn"
@@ -174,7 +175,10 @@ const TopRel kTop[] = {
     {0x00631E14, 0x00632874, 0x006328AC, 0x27D, 0x005BADCC},   // 1.00
     {0x005854B0, 0x00585F60, 0x00585F94, 0x285, 0x0050FE78},   // 2.11
     {0x00587084, 0x00587B34, 0x00587B68, 0x285, 0x00511A4C},   // 2.17
+    {0x005854B0 - GT5_JP211_BACK, 0x00585F60 - GT5_JP211_BACK, 0x00585F94 - GT5_JP211_BACK, 0x285, 0x0050FE78 - GT5_JP211_BACK},   // Japan 2.11
 };
+// Japan 2.11 has 2.11's script VM where kRel's 2.11 has it, but this loop a little further back (gt5_find.h).
+const TopRel& top(int ri) { return kTop[gt5_find_release() == GT5_REL_JP211 ? 3 : ri]; }
 
 // "cmpdi cr7, r4, 4": the landing pad's selector dispatch, at susp_ip+lp_off in all three releases.
 const uint32_t kLandingWord = 0x2FA40004u;
@@ -267,7 +271,7 @@ bool top_ok(int ri)
 {
     int v = g_top.load(std::memory_order_relaxed);
     if (v < 0) {
-        const TopRel& T = kTop[ri];
+        const TopRel& T = top(ri);
         v = bl_target(T.ret_ip - 4) == T.step_fn && ok(T.ret_ip + 4, 4) && rd32(T.ret_ip + 4) == kLandingWord
             && ok(T.stb_ip, 4) && rd32(T.stb_ip) == (0x98090000u | T.flag_off) && bl_target(T.stb_ip + 4) == T.stop_fn;
         g_top.store(v, std::memory_order_relaxed);
@@ -484,7 +488,7 @@ extern "C" int gt5_pre_ehcatch_top(ppu_context* ctx)
     const int ri = rel();
     if (ri < 0) { note_rel_missing(); return 0; }
     if (!top_ok(ri)) return 0;
-    return arm_run(ctx, kTop[ri].step_fn, kArmTop, kTop[ri].ret_ip);
+    return arm_run(ctx, top(ri).step_fn, kArmTop, top(ri).ret_ip);
 }
 
 // The delivery: the wrapped raise's pre hook (__cxa_throw calls it after building the header; the header
@@ -563,7 +567,7 @@ extern "C" int gt5_pre_ehcatch_throw(ppu_context* ctx)
                             tname[0] ? tname : "?", sel);
                 break;
             }
-            const TopRel& T = kTop[ri];
+            const TopRel& T = top(ri);
             if (!top_ok(ri)) break;
             g_delivering = 1;
             if (own_pad >= 0)

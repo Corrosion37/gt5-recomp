@@ -18,8 +18,10 @@
 //               more room for them too (gt5_scenery_tex_need), and where one has to go, it is the one unused for longest.
 //               The store has places for 1024 of them, and never looks whether one is free: on the console the memory was full long
 //               before. Madrid has 1227. So it gets more places when it runs out of them (tex_note, tex_table).
+//               The game asks for a large size when a part of the track that has it is within 500 m and not too small on the screen: until
+//               then a line far off is a blur, and turns sharp in plain view. When all of them fit, the port asks for the rest (tex_round).
 //
-// The hooks are src/native/ppu_natives.txt, scenery (the loader's round; r3 its object), tex_clean, tex_note and tex_table (the textures). All releases have the same code there.
+// The hooks are src/native/ppu_natives.txt, scenery (the loader's round; r3 its object), tex_clean, tex_note, tex_table and tex_round (the textures). All releases have the same code there.
 // Log: [scenery], one line when a track is left and one a minute.
 #include <algorithm>
 #include <chrono>
@@ -114,11 +116,13 @@ struct { uint32_t all, times, gone, kept, again; uint64_t bytes, gone_bytes, aga
 std::unordered_map<uint32_t, uint32_t> s_tex_out;      // those thrown out and not back yet: the entry in the track's file -> bytes
 uint32_t s_tex_store;                                  // the store, known from its first clean-up on
 std::recursive_mutex s_tex_lock;                       // the clean-up and the count of what came back
+struct { uint32_t store, table, asked; int64_t began, next, whole; std::vector<uint32_t> list; size_t at; } s_tex_ahead;      // tex_round, below
 
-struct Place { int rel; uint32_t step, size_of, lock, unlock; };      // the loader's step for its reads; "how large is a piece of this track"; its lock (+0x50)
+struct Place { int rel; uint32_t step, size_of, lock, unlock, ask; };      // the loader's step for its reads; "how large is a piece of this track"; its lock (+0x50); "I need this texture"
 const Place kPlaces[] = {
-    {GT5_REL_EU100, 0x0093B9E8, 0x0093B5A0, 0x00C039D4, 0x00C03874}, {GT5_REL_AS100, 0x0093B9E8, 0x0093B5A0, 0x00C039D4, 0x00C03874}, {GT5_REL_AS201, 0x00AAC358, 0x00AABD0C, 0x00CEEBD0, 0x00CEEA70},
-    {GT5_REL_211, 0x008BC28C, 0x008BBCA4, 0x00AB9DE4, 0x00AB9C9C},   {GT5_REL_217, 0x008BE3D0, 0x008BDDE8, 0x00ABBF28, 0x00ABBDE0},
+    {GT5_REL_EU100, 0x0093B9E8, 0x0093B5A0, 0x00C039D4, 0x00C03874, 0x009418C0}, {GT5_REL_AS100, 0x0093B9E8, 0x0093B5A0, 0x00C039D4, 0x00C03874, 0x009418C0}, {GT5_REL_AS201, 0x00AAC358, 0x00AABD0C, 0x00CEEBD0, 0x00CEEA70, 0x00AB2C74},
+    {GT5_REL_211, 0x008BC28C, 0x008BBCA4, 0x00AB9DE4, 0x00AB9C9C, 0x008C094C},   {GT5_REL_217, 0x008BE3D0, 0x008BDDE8, 0x00ABBF28, 0x00ABBDE0, 0x008C2A90},
+    {GT5_REL_JP211, 0x008BC28C, 0x008BBCA4, 0x00AB9DE4, 0x00AB9C9C, 0x008C094C},
 };
 const Place* place()
 {
@@ -162,6 +166,8 @@ void say(const char* when)
             s.late[0], s.longest[0], s.late[1], s.longest[1], s.rounds ? (double)s.steps / s.rounds : 0.0, act() ? "" : " (the game's own way)");
     fprintf(stderr, "[scenery] textures: %u, %.0f MB in all; room for %.0f MB; thrown out %u (%.0f MB) in %u goes, loaded again %u (%.0f MB)", s_tex_n.all, s_tex_n.bytes / M,
             gt5_raceroom_textures() / M, s_tex_n.gone, s_tex_n.gone_bytes / M, s_tex_n.times, s_tex_n.again, s_tex_n.again_bytes / M);
+    if (s_tex_ahead.asked) fprintf(stderr, "; %u read ahead", s_tex_ahead.asked);
+    if (s_tex_ahead.whole) fprintf(stderr, ", all there after %.0f s", s_tex_ahead.whole / 1e6);
     if (gt5_scenery_tex_places()) fprintf(stderr, "; %u more places than the store's own 1024", gt5_scenery_tex_places());
     if (act()) fprintf(stderr, "; %u more would have gone in the game's own way\n", s_tex_n.kept); else fprintf(stderr, " (the game's own way)\n");
 }
@@ -451,6 +457,69 @@ extern "C" int gt5_pre_tex_table(ppu_context* ctx)
     return 0;
 }
 extern "C" void gt5_hook_tex_table(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t) {}
+
+// The round of the textures' store, once a picture; r3 the store: {+16 its lists, above; +0xA40 what is asked for, the most urgent first {+12 the
+// first; its end is store + 0xA50}; +0xAB0 how large its memory is; +0xABC the track's textures, {+22 how many, +28 -> 32 bytes each}; +0xACC it is
+// in use}. A round begins the next read. When nothing is asked for and there is room for all, it gets one that isn't there yet: at most
+// 40 a second, and never more than one, so what the game asks for in the meantime waits for one read at most.
+namespace {
+uint32_t key_of(uint32_t entry) { const uint32_t f = rd32(entry + 24), g = ok(f) ? rd32(f) : 0; return ok(g) ? rd32(g + 4) : 0; }
+// Those that aren't there. false: there is no room for all, or it isn't a store as I know it.
+bool textures_missing(uint32_t store, uint32_t table, std::vector<uint32_t>* out)
+{
+    out->clear();
+    const uint32_t n = rd16(table + 22), r = rd32(table + 28);
+    if (!n || !ok(r)) return false;
+    static std::vector<uint32_t> have;
+    have.clear();
+    if (!each_texture(store + 16, [](uint32_t t, uint32_t) { have.push_back(rd32(t)); })) return false;
+    std::sort(have.begin(), have.end());
+    uint64_t need = 0;
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t e = r + 32 * i, large = rd32(e + 24);
+        if (!large) continue;
+        const uint32_t key = key_of(e);
+        if (!key) return false;
+        need += (bytes_of(e) + 0xFFu) & ~0x7Fu;
+        if (!std::binary_search(have.begin(), have.end(), key)) out->push_back(e);
+    }
+    return need && need <= rd32(store + 0xAB0);
+}
+}  // namespace
+extern "C" int gt5_pre_tex_round(ppu_context* ctx)
+{
+    const Place* const p = act() ? place() : nullptr;
+    const uint32_t store = (uint32_t)ctx->gpr[3];
+    if (!p || !ok(store) || !vm_base[store + 0xACC]) return 0;
+    auto& a = s_tex_ahead;
+    const uint32_t table = rd32(store + 0xABC);
+    if (!ok(table) || rd32(store + 0xA4C) != store + 0xA50) return 0;          // something is asked for already
+    const int64_t now = s_clock();
+    if (a.store != store || a.table != table) { a.list.clear(); a.at = 0; a.store = store; a.table = table; a.began = now; a.asked = 0; a.whole = 0; a.next = 0; }
+    if (now < a.next) return 0;
+    if (a.at >= a.list.size()) {
+        const size_t was = a.list.size();
+        a.at = 0;
+        if (!textures_missing(store, table, &a.list)) { a.list.clear(); a.next = now + 5000000; return 0; }
+        if (a.list.empty()) { if (!a.whole) a.whole = now - a.began + 1; a.next = now + 1000000; return 0; }
+        if (a.whole) { a.began = now; a.asked = 0; a.whole = 0; }               // the store is empty again: the same track, made anew
+        else if (a.list.size() >= was && was) { a.next = now + 30000000; a.list.clear(); return 0; }      // these don't come: not again and again
+    }
+    static uint32_t word;                                                       // the game's code wants the address of the store's address
+    static const bool known = [&] {
+        for (uint32_t i = 0; i < 16; i++) if (gt5_find_rd32(p->ask + 4 * i) == 0x88090ACCu) return true;        // lbz r0,0xacc(r9)
+        fprintf(stderr, "[scenery] textures: none are read ahead, the game's code at %08X isn't the one I know\n", p->ask);
+        return false;
+    }();
+    if (!known) return 0;
+    if (!word && !(word = gt5_memwatch_own(16, 16))) return 0;
+    wr32(word, store);
+    const uint32_t e = a.list[a.at++], toc = gt5_find_call_toc(p->ask, (uint32_t)ctx->gpr[2]);
+    if (!(ppu_guest_call_ct(p->ask, toc ? toc : (uint32_t)ctx->gpr[2], word, e, 0xFFFFu, 0, 0, 0, 0, 0) & 0xFFu)) a.asked++;
+    a.next = now + (a.at < a.list.size() ? 25000 : 1000000);
+    return 0;
+}
+extern "C" void gt5_hook_tex_round(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t) {}
 
 extern "C" int gt5_pre_scenery(ppu_context* ctx)
 {

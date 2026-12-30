@@ -60,8 +60,15 @@ LINUX_FACTS = {
     # gt5_cockpit.cpp [chasecam]: the scaling runs in gt5_hook_chase_mount, a build-time hook (hook:chase_mount)
     "PS3_CHASE_DIST": ("build option GT5_PPU_NATIVE", "scaled in gt5_hook_chase_mount (hook:chase_mount, gt5_cockpit.cpp)"),
     "GT5_STD_COCKPIT": ("build option GT5_PPU_NATIVE", "gt5_hook_car_info (hook:car_info, gt5_stdcockpit.cpp)"),
+    "GT5_CAR_DIRT": ("build option GT5_PPU_NATIVE", "gt5_pre_car_dirt (wrap:car_dirt, gt5_cardirt.cpp)"),
+    "GT5_DIRT_LIMIT": ("build option GT5_PPU_NATIVE", "gt5_pre_car_dirt (wrap:car_dirt, gt5_cardirt.cpp)"),
+    "GT5_CAR_MARKS": ("build option GT5_PPU_NATIVE", "gt5_pre_car_dirt (wrap:car_dirt, gt5_cardirt.cpp)"),
+    "PS3_HEADLIGHT_POWER": ("build option GT5_PPU_NATIVE", "gt5_pre_addlight_gain (wrap:addlight_gain, gt5_headlamps.cpp)"),
+    "GT5_PSP_CARS": ("build option GT5_PPU_NATIVE", "gt5_hook_script_read (hook:script_read, gt5_pspcars.cpp)"),
     "PS3_HEADLIGHTS": ("build option GT5_PPU_NATIVE", "gt5_hook_car_light_mode (hook:car_light_mode, gt5_headlamps.cpp)"),
     "PS3_CHASE_MOVE": ("build option GT5_PPU_NATIVE", "the spring changed in gt5_pre_chase_follow (wrap:chase_follow, gt5_chaseswing.cpp)"),
+    "GT5_HARD_MODE": ("build option GT5_PPU_NATIVE", "gt5_pre_race_reserve (wrap:race_reserve, gt5_hardmode.cpp)"),
+    "GT5_HARDCORE": ("build option GT5_PPU_NATIVE", "gt5_hook_modfile_load (wrap:modfile_load, gt5_modfiles.cpp)"),
     "PS3_CHASE_HEIGHT": ("build option GT5_PPU_NATIVE", "scaled in gt5_hook_chase_mount (hook:chase_mount, gt5_cockpit.cpp)"),
 }
 # Read in a runtime file every build has, but it acts only through a switch that a GT5/src file hands over: without

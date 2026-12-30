@@ -305,6 +305,7 @@ extern "C" void gt5_menu_shutdown(void)
     wait_gpu();
     gt5shot::shutdown();   // [shot] a picture being written is finished first: its last words go to the menu's core
     gt5rec::shutdown();    // [rec] a recording being written is finished first: its last words go to the log
+    gt5_highlights_shutdown();   // [highlights] and the clips of the race
     AcquireSRWLockExclusive(&s.look_lock);   // [fglook] never between the presenter's look and its end
     s.look_ok = false;
     gt5look::shutdown();
@@ -378,14 +379,14 @@ extern "C" int gt5_menu_frame(void)
 extern "C" int gt5_menu_overlay_visible(void)
 {
     return s.overlay_visible != 0 || s.look_on != 0 ||
-           (s.inited && !s.no_overlay && (core_shot_wanted() || core_rec_wanted() || gt5rec::running())) ||
+           (s.inited && !s.no_overlay && (core_shot_wanted() || core_rec_wanted() || gt5rec::running() || gt5_highlights_ring())) ||
            (s.photo_ok && photo_wanted());   // [photo] Photo Mode is open: gt5_menu_overlay_blit adds up its pictures
 }
 
 extern "C" int gt5_menu_overlay_plain(void)
 {
     if (!core_keep() || !t_window || !s.inited || s.no_overlay || !s.overlay_visible || !s.overlay || !s.pso || s.look_on ||
-        core_shot_wanted() || core_rec_wanted() || gt5rec::running() || (s.photo_ok && photo_wanted())) return 0;
+        core_shot_wanted() || core_rec_wanted() || gt5rec::running() || gt5_highlights_ring() || (s.photo_ok && photo_wanted())) return 0;
     if (s.photo_ok) gt5photogpu::idle();      // as gt5_menu_overlay_blit does
     return 1;
 }

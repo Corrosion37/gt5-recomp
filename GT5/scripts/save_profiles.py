@@ -325,8 +325,12 @@ def run_journal(gt5, j):
 
 
 def finish_journal(gt5, j):
-    """The journal's switch done (or undone): the state names the profile in the game, the journal goes."""
+    """The journal's switch done (or undone): the state names the profile in the game, the journal goes. One of
+    save_sync.py's ("what": "sync", another PC's save coming in) is the same renames with no profile in them."""
     kept = run_journal(gt5, j)
+    if j.get("what") == "sync":
+        os.remove(journal_path(gt5))
+        return kept
     st = read_state(gt5) or {"active": "", "names": {}, "made": {}}
     want = j["to"] if j.get("mode") != "back" else j["from"]
     for pid in (j["from"], j["to"]):
@@ -354,7 +358,7 @@ def repair(gt5, quiet_if_none=True):
             raise Fail("game", "Close the game first")
         kept = finish_journal(gt5, j)
         out.update(repaired=True, kept=kept["dir"], mode=j.get("mode") or "forward",
-                   active=j["to"] if j.get("mode") != "back" else j["from"])
+                   active=j.get("to" if j.get("mode") != "back" else "from", ""))
     st = read_state(gt5)
     for c in list(d.iterdir()):
         try:

@@ -705,6 +705,7 @@ const PageLayout kPage[] = {
     { GT5_REL_AS201, {114, 115}, 0x1D0, 0x2B8, 0x195EA48 },
     { GT5_REL_211, {114, 115}, 0x1CC, 0x2B8, 0x16F0B60 },
     { GT5_REL_217, {114, 115}, 0x1CC, 0x2B8, 0x16F0B60 },
+    { GT5_REL_JP211, {114, 115}, 0x1CC, 0x2B8, 0x16F0B60 },
 };
 const char* const kTransitionClass = "15mRootTransition";
 const uint32_t kContextTime = 0x14;      // render context: the update context

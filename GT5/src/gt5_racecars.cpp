@@ -173,7 +173,7 @@ uint32_t call_target(uint32_t ea)
 }
 
 // Where the script native MSpecDB.getCourseMaxEntry returns to after its call of the course getter (0 = this
-// release isn't one of the two known): Europe 1.00 0x000A4C64 -> 0x00538AF0, Europe 2.11 0x000A3670 -> 0x00496410.
+// release isn't a known one): Europe 1.00 0x000A4C64 -> 0x00538AF0, Europe 2.11 0x000A3670 -> 0x00496410.
 uint32_t g_script_ret;
 
 void read_settings()
@@ -239,6 +239,10 @@ void race_cars_loaded()
     if (call_target(0x000A4C64) == 0x00538AF0u) g_script_ret = 0x000A4C68;
     else if (call_target(0x000A3670) == 0x00496410u) g_script_ret = 0x000A3674;   // 2.11
     else if (call_target(0x000A3668) == 0x00497128u) g_script_ret = 0x000A366C;   // 2.17
+    else if (gt5_find_release() == GT5_REL_JP211) {                               // 2.11's, the getter further back, the call perhaps
+        for (uint32_t at : {0x000A3670u, 0x000A3670u - GT5_JP211_BACK})
+            if (call_target(at) == 0x00496410u - GT5_JP211_BACK) g_script_ret = at + 4;
+    }
     read_settings();
     // 1.00 (Europe, Asia) keeps the count at R+0x988, 2.x at R+0x984: the 1.00 racers setter starts with
     // `cmplwi r4,32` at 0x003EEC14 (Europe) / 0x003EEC18 (Asia); on 2.x other code is there.

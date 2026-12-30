@@ -95,7 +95,8 @@ const Layout* layout()
     static const Layout kAll[] = {
         {GT5_REL_EU100, 0x4620, 0x30CC, 0x8E64, 0x002C52E0, 240}, {GT5_REL_AS100, 0x4620, 0x30CC, 0x8E64, 0x002C52E4, 240},
         {GT5_REL_AS201, 0x2AF0, 0x159C, 0x5804, 0x0031E1FC, 232},
-        {GT5_REL_211, 0x2B70, 0x1614, 0x5904, 0x00276E94, 208}, {GT5_REL_217, 0x2B70, 0x1614, 0x5904, 0x00276FF4, 208}};
+        {GT5_REL_211, 0x2B70, 0x1614, 0x5904, 0x00276E94, 208}, {GT5_REL_217, 0x2B70, 0x1614, 0x5904, 0x00276FF4, 208},
+        {GT5_REL_JP211, 0x2B70, 0x1614, 0x5904, 0x00276E94 - GT5_JP211_BACK, 208}};
     static const Layout* const l = [] () -> const Layout* {
         const int release = gt5_find_release();
         for (const Layout& x : kAll) {

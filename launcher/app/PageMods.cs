@@ -1,9 +1,10 @@
-// Mods: what is installed, with switches; what can be had, with a button each; and the windows that make a mod.
+// Mods: every one of the port's own as a card (Gallery.cs), what others made to download, and what is installed, with switches.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace Gt5Launcher
 {
@@ -16,25 +17,25 @@ namespace Gt5Launcher
         {
             if (side == null) Make();
             M.Ask(); M.AskMaster();
-            side.Open(side.At != "" ? side.At : Empty ? "browse" : "installed");
+            side.Open(side.At != "" ? side.At : "all");
         }
-        public override void Refresh() { if (side != null && side.At != "") { side.Again(); if (Shell.At == "mods") M.Ask(); } }
+        public override void Refresh() { if (side != null && side.At != "") { Fresh(); if (Shell.At == "mods") M.Ask(); } }
         public override Stop First() { return side == null ? null : side.First(); }
         public override bool Back() { return side.Back(); }
         public Side Side { get { return side; } }
-        bool Empty { get { string v; return M.List().Count == 0 && M.Packs().Count == 0 && M.Themes().Count == 0 && M.GameModName(out v) == ""; } }
 
         void Make()
         {
             side = Side.OfPage(); Children.Add(side);
-            foreach (string p in new[] { "installed", "browse", "create" }) side.Part(p, T.Get("m." + p));
-            side.Fill = delegate (string id) { if (id == "installed") Installed(); else if (id == "browse") Browse(); else Create(); };
+            side.Part("all", T.Get("g.all")); foreach (string p in Gallery.Pages) side.Part(p, T.Get("g.p." + p));
+            side.AtLeft(new Border { Height = 18 });
+            foreach (string p in new[] { "browse", "installed" }) side.Part(p, T.Get("m." + p));
+            side.Fill = delegate (string id) { if (id == "installed") Installed(); else if (id == "browse") Browse(); else Cards(id); };
             side.Top = Top;
-            M.Changed += delegate { if (Shell != null && Shell.PageOf("mods") == this && side.At != "") side.Again(); };
+            M.Changed += delegate { if (Shell != null && Shell.PageOf("mods") == this && side.At != "") Fresh(); };
         }
         FrameworkElement Top(string id)
         {
-            if (id == "create") return null;
             var d = new DockPanel { Margin = new Thickness(12, 4, 12, 14) };
             if (id == "installed")
             {
@@ -42,13 +43,36 @@ namespace Gt5Launcher
                 b.Children.Add(new Btn(T.Get("mk.sets"), Look2.Plain, delegate { ModSets.Open(Shell); }) { Margin = new Thickness(0, 0, 10, 0) }); b.Children.Add(new Btn(T.Get("m.add"), Look2.Plain, M.Add));
                 d.Children.Add(b); return d;
             }
-            M.AskIndex(); M.AskPatches();
+            if (id == "browse") { M.AskIndex(); M.AskPatches(); }
             var find = new Field(looked, T.Get("search"), 60);
             find.Typed += delegate (string s) { looked = s; side.Again(); };
             d.Children.Add(find);
             return d;
         }
         public static string Under(params string[] parts) { var l = new List<string>(); foreach (string p in parts) if (!string.IsNullOrEmpty(p)) l.Add(p); return string.Join("  ·  ", l.ToArray()); }
+
+        // -- the cards --
+        List<CardBox> boxes = new List<CardBox>();
+        void Cards(string id)
+        {
+            var was = Shell == null ? null : Shell.Current as CardBox; boxes = new List<CardBox>();
+            var l = Gallery.Of(A, id, looked); bool heads = id == "all" && looked.Trim() == "";
+            if (l.Count == 0) { var t = Ui.Label(T.Get("search.none"), 15, Ui.Dim); t.Margin = new Thickness(0, 24, 0, 0); side.List.Children.Add(t); return; }
+            string page = null; UniformGrid g = null;
+            foreach (var c in l)
+            {
+                if (g == null || (heads && c.Page != page)) { if (heads) side.Head(T.Get("g.p." + c.Page)); page = c.Page; g = new UniformGrid { Columns = 3, Margin = new Thickness(0, 4, 0, 0) }; side.List.Children.Add(g); }
+                var b = new CardBox(this, c, Fresh); g.Children.Add(b); boxes.Add(b);
+            }
+            if (was != null) { var back = boxes.Find(delegate (CardBox b) { return b.C == was.C; }); if (back != null) { Shell.Settle(); Shell.Put(back, Shell.ByKeys); } }
+        }
+        // Everything as it is now. Cards stay where they are unless another one has come.
+        void Fresh()
+        {
+            if (side.At == "browse" || side.At == "installed") { side.Again(); return; }
+            var l = Gallery.Of(A, side.At, looked);
+            if (l.Count == boxes.Count && boxes.TrueForAll(delegate (CardBox b) { return l.Contains(b.C); })) foreach (var b in boxes) b.Fresh(); else side.Again();
+        }
 
         // -- installed --
         void Installed()
@@ -79,6 +103,7 @@ namespace Gt5Launcher
             var themes = M.Themes();
             if (themes.Count > 0) side.Head(T.Get("m.themes"));
             foreach (string t in themes) { string name = t; side.Add("theme " + name, name, null, new WithMenu(null, delegate { return new[] { new Entry(T.Get("b.remove"), delegate { Sure(name, null, delegate { M.RemoveTheme(name); }); }) }; })); }
+            side.Add("again", T.Get("mk.again"), T.Get("mk.again.u"), new Buttons(new Btn(T.Get("b.build"), Look2.Plain, M.Build)));
         }
         void Sure(string what, string text, Action yes) { Shell.Ask(string.Format(T.Get("sure.remove"), what), text, T.Get("b.remove"), T.Get("b.cancel"), yes, null); }
 
@@ -159,12 +184,6 @@ namespace Gt5Launcher
             if (M.Asking || M.PatchAsking) { var t = Ui.Label("...", 14, Ui.Dim); t.Margin = new Thickness(0, 18, 0, 0); side.List.Children.Add(t); }
         }
 
-        // -- what makes one --
-        void Create()
-        {
-            foreach (var t in Tools.All(this)) side.Add("make " + t.Id, T.Get("mk." + t.Id), null, new Goes(t.Open));
-            side.Add("again", T.Get("mk.again"), T.Get("mk.again.u"), new Buttons(new Btn(T.Get("b.build"), Look2.Plain, M.Build)));
-        }
     }
 
     // A window that makes or changes something.
@@ -181,6 +200,10 @@ namespace Gt5Launcher
             add("races", delegate { RaceMaker.Open(p.Shell); });
             add("shuffle", delegate { Shuffled(p); });
             add("seasonal", delegate { Seasonal.Open(p.Shell); });
+            add("rivals", delegate { Rivals.Open(p.Shell); });
+            add("onecar", delegate { OneCarRun.Open(p.Shell); });
+            add("collections", delegate { Collections.Open(p.Shell); });
+            add("traffic", delegate { Traffic.Open(p.Shell); });
             add("tracks", delegate { Tracks.Open(p.Shell); });
             if (A.Mods.Sounds == "on" || A.Mods.Sounds == "off") add("sounds", delegate { EngineSounds.Open(p.Shell); });
             add("hd", delegate { HdTextures.Open(p.Shell); });
@@ -189,7 +212,7 @@ namespace Gt5Launcher
             return l;
         }
         // The career's events in other places, from a number: the same number, the same career.
-        static void Shuffled(Page p)
+        public static void Shuffled(Page p)
         {
             var A = p.A; var s = p.Shell; Layer l = null; var d = new RowList(); var prizes = new OnOff(false, T.Get("on"), T.Get("off"));
             var seed = new Field(new Random(Environment.TickCount).Next(1, 99999).ToString(), "", 9);

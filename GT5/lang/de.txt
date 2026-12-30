@@ -181,11 +181,24 @@ Spun	Dreher
 Overtaken, now P%d	Überholt, jetzt P%d
 The last video is still being saved	Das letzte Video wird noch gespeichert
 Disk almost full: recording paused	Datenträger fast voll: Aufnahme pausiert
+Highlights saved	Highlights gespeichert
+No highlights: this graphics card can't record	Keine Highlights: Diese Grafikkarte kann nicht aufnehmen
 Tab	Tab
 Reverse direction	Richtung umkehren
 Quit game?	Spiel beenden?
 Quit	Beenden
 Saved %d min ago	Vor %d min gespeichert
+Chat connected	Chat verbunden
+No connection to the chat	Keine Verbindung zum Chat
+Chat votes: channel name missing	Chat-Abstimmung: Kanalname fehlt
+Power +30%	Leistung +30%
+Power -30%	Leistung -30%
++300 kg	+300 kg
+Camera turned	Kamera gedreht
+HUD off	HUD aus
+Mirror world	Spiegelwelt
+Chat	Chat
+Chat votes	Chat stimmt ab
 HUD hidden	HUD ausgeblendet
 Autopilot on	Autopilot an
 Autopilot off	Autopilot aus
@@ -201,3 +214,24 @@ Radar on	Radar an
 Radar off	Radar aus
 Spotter on	Spotter an
 Spotter off	Spotter aus
+Waiting for players	Warten auf Spieler
+%s wins	%s gewinnt
+Draw	Unentschieden
+You're it	Du fängst
+%s is it	%s fängt
+Hidden	Versteckt
+Hide	Versteck dich
+Seek	Such
+Wait	Warte
+Lead	Fahr weg
+Chase	Bleib dran
+Watching	Zuschauer
+%s tagged %s	%s fängt %s
+%s found %s	%s findet %s
+%s got past	%s ist vorbei
+%s got away	%s ist entkommen
+Get ready	Mach dich bereit
+%d hidden	%d versteckt
+Tag	Fangen
+Hide and seek	Verstecken
+Cat and mouse	Katz und Maus

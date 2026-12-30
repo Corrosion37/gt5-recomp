@@ -7,6 +7,61 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 29 Dec 2026
+
+🏷️ Released as **v1.5.0**
+
+🎛️ **New**
+- **The Mods page is a gallery**: every mod and extra is a card with a picture, one line and its switch or button. Create and Browse are gone: what was there is on the cards and under **Downloads**.
+- **Nonstop music** (smugg, [#238](https://github.com/MormonFTP-hub/gt5-recomp/pull/238)): your own music goes on through loading, races and shops without starting over, with a volume of its own (**Ctrl + Page Up / Page Down**). A **Song card** shows title and artist. **All settings > Sound**.
+- **Your own events on GT Mode's Seasonal Events page** (smugg, [#245](https://github.com/MormonFTP-hub/gt5-recomp/pull/245)): **Mods > Career > Seasonal Events**, for game version 2.x with the Master Mod. A card with picture and text, prize money, trophies, stars and the prize car. An event is a text file you can write yourself ([how](docs/MODS-AND-SAVES.md)).
+- **Car names in the running order** (slon-nik, [discussion 236](https://github.com/MormonFTP-hub/gt5-recomp/discussions/236)): **All settings > HUD > Names in the running order**, Drivers or Cars. Not with the Asian 2.01.
+- **Headlight strength** (slon-nik): **All settings > Cars**, 100 to 1000 %. It makes the light on the road, walls and trees stronger. The game darkens the rest of the picture in return, so small steps are hardly seen.
+- **What's new** in the launcher's **?** menu (LeshaSche, [#239](https://github.com/MormonFTP-hub/gt5-recomp/issues/239)): every version's notes.
+- **Xbox symbols in the dealerships** (daijingwen477-byte, [#69](https://github.com/MormonFTP-hub/gt5-recomp/issues/69)): *Switch Scene* and *Demo* had PlayStation ones.
+- **Trigger vibration for Xbox controllers** (Jaquarous Brown): **All settings > Controller**, Windows. The brake trigger beats when a tyre locks, the throttle trigger hums when the wheels spin. Not tried on a real controller yet.
+**New mods**, all off until you switch them on:
+- *Career*
+  - **Rivals**: twelve drivers to beat, their cars to win.
+  - **One-car run**: ten races, one car, one loss ends it.
+  - **Collections**: 25 garage goals, each with a prize.
+  - **Traffic**: a Nürburgring lap through slow cars.
+  - **Hard mode**: opponents push harder in faster cars.
+  - **Hardcore career**: ABS only, no restarts, no selling.
+- *Cars*
+  - **PSP cars** in GT Mode, as gifts, and more than 50 of them in Arcade Mode.
+  - **Livery editor**: paint numbers, stripes and shapes on your cars.
+- *Driving*
+  - **Race the ghosts**: seven ghost laps drive along with you.
+  - **Lap comparison**: see where you win or lose time.
+  - **Rain anywhere**: drops and less grip on dry tracks. The sky stays dry.
+  - **Race engineer**: a voice calls fuel, tyres and gaps.
+  - **Stronger bumps** for steering wheels.
+  - The **radar** can stay when the HUD is hidden, and fade when nobody is near.
+- *Look*
+  - **Finer raindrops** on the windscreen.
+  - **Dirt and scratches**: choose how fast cars get dirty.
+  - **Menu style**: bright, night or classic colours.
+- *Together*
+  - **Player card**: your picture, flag and levels in rooms.
+  - **Party games**: tag, hide and seek, cat and mouse.
+  - **Split screen opponents**: up to ten more cars for two players.
+- *Extras*
+  - **Save sync** between your PCs, through a folder they share.
+  - **Phone dashboard**: revs, gear and laps on your phone.
+  - **Add to Steam** in one click, pictures included.
+  - **Highlights**: your best race moments as clips (Windows).
+  - **Vertical video**: turns a clip into a phone video (Windows).
+  - **Career card**: your career in one picture.
+  - **Twitch chat**: your viewers vote on power, weight, camera and a mirror world.
+
+🔧 **Fixes**
+- **Lines and walls in the distance are sharp** on cards with room for it: the track's large textures are read ahead during the first laps, not when you get close (JohnnyGusta).
+- **Japanese copy with update 2.11** (fktrlsub001-a11y, [#246](https://github.com/MormonFTP-hub/gt5-recomp/issues/246)): mods, menus above 60 fps and the larger race memory were left out of its build.
+- **Downloads go on where they stopped** (suportejjstudios-pixel, [#247](https://github.com/MormonFTP-hub/gt5-recomp/issues/247)): also after the installer was closed.
+- **Lap time difference** could stay away for a whole race on game version 1.00.
+- **Bringing cars over from the PSP game** works with a real PSP (Awii).
+
 ## 28 Dec 2026
 
 🏷️ Released as **v1.4.2**

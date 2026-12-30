@@ -94,6 +94,7 @@ std::mutex s_mx;
 Gt5HudEdit s_theme[kN], s_own[kN], s_now[kN];
 unsigned char s_theme_set[kN], s_own_set[kN];
 volatile uint32_t s_gen = 1;
+bool s_away[kN];                            // out of sight for a party game
 std::vector<std::string> s_files;          // the theme files' ids (names without .txt), sorted
 bool s_writing;                            // our own GT5_HUD_LAYOUT write: its change call is ours
 void (*s_listen[4])(void);                 // told after what is in force changed (gt5_hud.cpp)
@@ -256,8 +257,25 @@ extern "C" int gt5_hudlay_any(int kind)
 {
     std::lock_guard<std::mutex> lk(s_mx);
     for (int i = 0; i < kN; i++)
-        if (k_pieces[i].kind == kind && !gt5_hudlay_is_plain(&s_now[i])) return 1;
+        if (k_pieces[i].kind == kind && (!gt5_hudlay_is_plain(&s_now[i]) || s_away[i])) return 1;
     return 0;
+}
+extern "C" void gt5_hudlay_hide(const char* key, int on)
+{
+    const int i = gt5_hudlay_find(key);
+    if (i < 0) return;
+    {
+        std::lock_guard<std::mutex> lk(s_mx);
+        s_away[i] = on != 0;
+        s_gen = s_gen + 1;
+    }
+    tell();
+}
+extern "C" void gt5_hudlay_shown(int i, Gt5HudEdit* out)
+{
+    std::lock_guard<std::mutex> lk(s_mx);
+    *out = i >= 0 && i < kN ? s_now[i] : kPlain;
+    if (i >= 0 && i < kN && s_away[i]) out->hidden = 1;
 }
 extern "C" int gt5_hudlay_own(int i)
 {

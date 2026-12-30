@@ -165,6 +165,28 @@ Without the launcher, from the `GT5` folder: `..\venv\Scripts\python.exe scripts
 `export <number> <file> [--give]`, `import <file>`, `upload <number> [--give]` and `download <code>`
 (`--help` for the rest).
 
+<a id="party-games"></a>
+
+## Party games
+
+Tag, Hide and seek, and Cat and mouse in a room, on a free run. Everyone who plays along turns **Party game** on; the
+room owner's choice counts. A panel at the left shows who is what, the time and the score.
+
+- **Tag**: one is it, and touching another car passes it on. 5 minutes; who was free for longest wins.
+- **Hide and seek**: a minute to hide, 5 minutes to be found. Who comes within 10 metres of a hidden car has found it, and
+  the found one seeks too. The radar and the course map are away meanwhile.
+- **Cat and mouse**: two cars, 90 seconds. The one behind scores within 20 metres, the one in front from 30 metres. Getting
+  past, or 250 metres away, is worth 50 points and ends the run. Then the two change places.
+
+UDP port 20140 carries it, and the [player cards](#player-cards), between the PCs. In an online party nothing has to be opened.
+
+<a id="player-cards"></a>
+
+## Player cards
+
+With **Player card** on, a player's page in the room shows the picture, country and line you chose, and your level and licence
+from your save. The others see it when they have it on too. Nothing else of the save is sent.
+
 <a id="pink-slips"></a>
 
 ## Pink slips

@@ -354,17 +354,18 @@ namespace Gt5Launcher
                 var q = new RowList(); var x = Of(packs, id, "id"); Layer k = null;
                 showPack = delegate
                 {
-                    var r = Of(results, id); q.Children.Clear();
+                    var r = Of(results, id); q.Children.Clear(); bool page = ModTools.True(r, "page");   // on the game's own page: it keeps the wins and gives the car
                     var on = new OnOff(ModTools.True(r, "in_game"), T.Get("on"), T.Get("off")); on.S.Changed += delegate (bool v) { Do(A, v ? "install" : "remove", id, read); }; q.Add(T.Get("sea.ingame"), null, on);
                     var tr = Js.Strings(x, "tracks"); var rr = ModTools.Rows(r, "races");
                     for (int i = 0; i < tr.Count; i++)
                     {
                         int n = i; bool won = i < rr.Count && ModTools.True(rr[i], "won"); string lap = i < rr.Count ? Js.Lap(Js.Int(rr[i], "best_lap_ms", 0)) : "";
+                        if (page) { q.Add(tr[i], (won ? T.Get("sea.won") : "") + (won && lap != "" ? "  \u00b7  " : "") + lap, null); continue; }
                         var w = new OnOff(won, T.Get("sea.won"), T.Get("sea.notwon")); w.S.Changed += delegate (bool v) { Js.Ask(A, "seasonal.py", new List<string> { "mark", id, (n + 1).ToString(CultureInfo.InvariantCulture), v ? "won" : "clear" }, delegate { read(); }, delegate (Dictionary<string, object> f) { A.Say(Js.Why(f, "", "")); read(); return true; }); };
                         q.Add(tr[i], lap, ModTools.True(r, "in_game") ? w : null);
                     }
                     string car = ModTools.Str(x, "prize_car");
-                    if (car != "")
+                    if (car != "" && !page)
                     {
                         var b = new Btn(T.Get(ModTools.True(r, "claimed") ? "sea.got" : "sea.claim"), Look2.Plain, delegate { Do(A, "claim", id, delegate { A.Say(T.Get("sea.gift")); read(); }); }) { Width = Ui.Col, Active = ModTools.True(r, "all_won") && !ModTools.True(r, "claimed") };
                         q.Add(A.Cars.Name(car), null, new Buttons(b));

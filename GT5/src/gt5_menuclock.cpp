@@ -107,7 +107,7 @@ const Layout kLayout[3] = {
 // (a release's column, its layout)
 struct Release { int id, column, layout; };
 const Release kRelease[] = {
-    {GT5_REL_EU100, 0, 0}, {GT5_REL_AS100, 1, 0}, {GT5_REL_AS201, 2, 1}, {GT5_REL_211, 3, 2}, {GT5_REL_217, 4, 2},
+    {GT5_REL_EU100, 0, 0}, {GT5_REL_AS100, 1, 0}, {GT5_REL_AS201, 2, 1}, {GT5_REL_211, 3, 2}, {GT5_REL_217, 4, 2}, {GT5_REL_JP211, 3, 2},
 };
 // Where a number is: its address, or for 2.11 and 2.17 the two instructions that load it.
 struct Load { uint32_t lis, lfs; };
@@ -462,14 +462,14 @@ bool own(uint32_t opd)
     return a && !gt5_find_word(opd, a + 4, s->data_hi);
 }
 
-// Where a number is in a release (a column of kNumbers); 0 = isn't what it should be.
-uint32_t place(const Number& n, int column)
+// Where a number is in a release (a column of kNumbers), its code `back` bytes further back; 0 = isn't what it should be.
+uint32_t place(const Number& n, int column, uint32_t back)
 {
     uint32_t at;
     if (column < 3) at = n.at[column];
     else {
         const Load& by = n.by[column - 3];
-        const uint32_t hi = gt5_find_rd32(by.lis), lo = gt5_find_rd32(by.lfs);
+        const uint32_t hi = gt5_find_rd32(by.lis - back), lo = gt5_find_rd32(by.lfs - back);
         // lis rX,hi and lfs f,lo(rX)
         if (hi >> 26 != 15 || (hi >> 16 & 31) || lo >> 26 != 48 || (lo >> 16 & 31) != (hi >> 21 & 31)) return 0;
         at = (hi << 16) + (uint32_t)(int32_t)(int16_t)lo;
@@ -514,7 +514,10 @@ extern "C" int gt5_menuclock_find(gt5_menuclock_places* out, const char** missin
     p.chase_eased = l.chase_eased; p.chase_part = l.chase_part; p.blink = l.blink;
     p.film_streams = l.film_streams; p.film_queue = l.film_queue;
     // A mod may have changed one of the numbers: that one stays as the mod has it.
-    for (int i = 0; i < kCount; i++) p.number[i] = place(kNumbers[i], r->column);
+    for (int i = 0; i < kCount; i++) {
+        p.number[i] = place(kNumbers[i], r->column, 0);
+        if (!p.number[i] && id == GT5_REL_JP211) p.number[i] = place(kNumbers[i], r->column, GT5_JP211_BACK);
+    }
     *out = p;
     return !*missing;
 }

@@ -10,6 +10,7 @@
 //   GT5_LOOK_LUT_MIX   how much of the table, percent (100 if not set)
 //   GT5_LOOK_FILE      a saved look: the name of a .txt file in GT5\looks whose GT5_LOOK* lines are used instead of
 //                      the settings above (the launcher's Colours > Save look writes one; a file can be shared)
+//   GT5_MENU_STYLE     other colours for the game's menus: a table of ours, after the player's (gt5_menustyle.cpp)
 //
 // The looks folder is GT5\looks (next to settings.bat). Only names are taken from the settings and from look files,
 // never paths: a look file someone shares can't make the game read anything outside that folder, and its lines can
@@ -18,6 +19,7 @@
 
 #include "gt5_look_files.h"
 #include "gt5_look_dx12.h"
+#include "gt5_menustyle.h"
 #include "gt5_settings.h"
 
 #include <ctype.h>
@@ -54,7 +56,10 @@ struct Files {
     bool file_ok = false;
     std::string text;               // the file's text as last read (its "in use" line only when it changes)
     ULONGLONG read_at = 0;          // when it was last read (GetTickCount64)
-    std::string lut;                // the table in use (its name), "" = none
+    std::string lut;                // the player's table (its name), "" = none
+    std::vector<float> lut_rgb;     // its colours
+    unsigned lut_n = 0;             // 0 = none, or its file can't be used
+    std::string sent;               // which table is with the renderer: its name, or a style's
     std::string said;               // the last line written about the extras, to write it once
 };
 Files f;
@@ -150,26 +155,44 @@ void load_lut(const std::string& name)
 {
     if (name == f.lut) return;
     f.lut = name;
-    if (name.empty()) {
-        if (lut_size()) fprintf(stderr, "[look] colour table off\n");
-        lut_set(nullptr, 0);
-        return;
-    }
+    f.sent = "?";
+    if (name.empty() && f.lut_n) fprintf(stderr, "[look] colour table off\n");
+    f.lut_rgb.clear();
+    f.lut_n = 0;
+    if (name.empty()) return;
     std::string text, why;
     std::vector<float> rgb;
     unsigned n = 0;
     if (!name_ok(name.c_str()) || !read_file(looks_dir() + SLASH + name, &text, 16u << 20)) {
         fprintf(stderr, "[look] colour table \"%s\" isn't in the looks folder: no table\n", name.c_str());
-        lut_set(nullptr, 0);
         return;
     }
     if (!parse_cube(text.data(), text.size(), &rgb, &n, &why)) {
         fprintf(stderr, "[look] colour table \"%s\" not used: %s\n", name.c_str(), why.c_str());
-        lut_set(nullptr, 0);
         return;
     }
     fprintf(stderr, "[look] colour table \"%s\": %ux%ux%u\n", name.c_str(), n, n, n);
-    lut_set(rgb.data(), n);
+    f.lut_rgb.swap(rgb);
+    f.lut_n = n;
+}
+
+// The table the picture goes through, to the renderer if it hasn't got it: the player's, or in the menus a style's with the
+// player's in it. Returns how much of it counts.
+float send_lut(int style, float mix)
+{
+    char b[64];
+    snprintf(b, sizeof b, "%d/%.3f/", style, style ? mix : 0.0f);
+    const std::string want = b + f.lut;
+    if (want != f.sent) {
+        if (style) {
+            std::vector<float> rgb;
+            unsigned n = 0;
+            style_table(style, f.lut_n ? f.lut_rgb.data() : nullptr, f.lut_n, mix, &rgb, &n);
+            lut_set(rgb.data(), n);
+        } else if (f.lut_n || lut_size()) lut_set(f.lut_n ? f.lut_rgb.data() : nullptr, f.lut_n);
+        f.sent = want;
+    }
+    return style ? 1.0f : f.lut_n ? mix : 0.0f;
 }
 
 }  // namespace
@@ -242,7 +265,7 @@ bool parse_cube(const char* text, size_t len, std::vector<float>* rgb, unsigned*
     return true;
 }
 
-bool read_settings(Params* out)
+bool read_settings(Params* out, bool menus)
 {
     std::lock_guard<std::mutex> lk(g_read_mx);
     char b[160];
@@ -256,7 +279,8 @@ bool read_settings(Params* out)
     out->vignette = pct(num(get(7).c_str(), 0)) * 0.70f;
     out->sharpen = pct(num(get(8).c_str(), 0));
     load_lut(get(9));
-    out->lut_mix = lut_size() ? pct(num(get(10).c_str(), 100)) : 0.0f;
+    gt5_setting_str("GT5_MENU_STYLE", b, sizeof b);
+    out->lut_mix = send_lut(menus ? style_of(b) : 0, pct(num(get(10).c_str(), 100)));
     const bool extra = out->grain > 0.0f || out->vignette > 0.0f || out->sharpen > 0.0f || out->lut_mix > 0.0f;
     snprintf(b, sizeof b, "grain %.3f, vignette %.2f, sharpen %.2f, colour table %.2f", out->grain, out->vignette,
              out->sharpen, out->lut_mix);

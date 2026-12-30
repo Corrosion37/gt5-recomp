@@ -386,8 +386,9 @@ echo "Settings: bash GT5/play.sh settings"
 deck_first
 # How many lines the graphics card starts with, on a new install also what suits weak graphics (settings_menu.py, first_start).
 bash "$GT5/play.sh" settings --first ${NEW:+new} || true
+echo "In Steam's list, with Steam closed: bash GT5/play.sh steam"
 if [ -n "${CONTAINER_ID:-}" ]; then
     # In a distrobox (the Steam Deck route): how to start it from Steam, where the Deck's controls work.
-    echo "Steam: Add a Non-Steam Game > /usr/bin/distrobox-enter, launch options:"
+    echo "By hand: Steam > Add a Non-Steam Game > /usr/bin/distrobox-enter, launch options:"
     echo "  -n $CONTAINER_ID -- bash \"$GT5/play.sh\""
 fi

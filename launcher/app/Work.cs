@@ -188,7 +188,7 @@ namespace Gt5Launcher
                 addFmt = true;
                 string ph = m.Groups[1].Value;
                 string key = ph == "fetch" ? "st.download" : ph == "check" ? "st.prepare" : ph == "build" ? "st.build" :
-                             ph == "game" ? "st.buildgame" : ph == "remove" ? "st.remove" : ph == "copy" ? "st.copy" : ph == "verify" ? "st.verify" : null;
+                             ph == "game" ? "st.buildgame" : ph == "remove" ? "st.remove" : ph == "copy" ? "st.copy" : ph == "convert" ? "st.convert" : ph == "verify" ? "st.verify" : null;
                 if (key != null && key != phase) { phase = key; figure = ""; }
                 if (m.Groups[2].Value != "-") pct = Math.Min(100, double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture));
                 if (ph == "copy" || ph == "verify") figure = m.Groups[3].Value.Trim();   // "3.1 / 26.0 GB"

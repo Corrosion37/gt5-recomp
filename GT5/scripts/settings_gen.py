@@ -26,7 +26,7 @@ PAGES = ("graphics", "controls", "game")
 PLACES = PAGES + ("all", "none")
 KINDS = ("toggle", "choice", "number", "text", "action")
 SOURCES = ("quality", "resolutions", "rates", "monitors", "languages", "controllers", "looks", "hud")
-WORDS = ("dx12", "vulkan", "fg3", "fg4", "rtx", "fsr", "xess", "smaa", "hdr", "monitors2", "wide", "wheel", "sony", "windows")
+WORDS = ("dx12", "vulkan", "fg3", "fg4", "rtx", "fsr", "xess", "smaa", "hdr", "monitors2", "wide", "wheel", "sony", "xbox", "windows")
 FIELDS = {"key", "id", "place", "group", "name", "kind", "apply", "default", "when", "only", "found", "source", "values", "on", "off",
           "min", "max", "step", "shown", "unit", "old", "note", "host", "launcher",
           "opens", "hint"}

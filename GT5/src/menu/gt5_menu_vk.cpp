@@ -535,6 +535,7 @@ extern "C" void gt5_menu_vk_shutdown(void)
     wait_own();
 #if MENU_VK_REC
     gt5rec::shutdown();                       // [rec] the last video is finished, then its buffers go
+    gt5_highlights_shutdown();                // [highlights] and the clips of the race
     gt5recvk::shutdown();
 #endif
     gt5lookvk::shutdown();                    // [look]

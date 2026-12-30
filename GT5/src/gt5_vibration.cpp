@@ -22,6 +22,9 @@
 // count over 450 have nothing left to do; half a second of pause sets the count to 0 as before. A car the computer drives
 // has a count, strength and level of 0 in each step and keeps them. Turned on in the middle of a drive it works from the
 // next step on; turned off, the game goes on counting from there: long vibration has faded about two seconds later.
+//
+// [bumps] GT5_BUMPS above 100: what the bumps, kerbs, gear changes and hits of this step add (gt5_bumps.h) goes on top of the level on
+// its way to the controller; the car's record has the game's own again right after. One player only: the car read is player 1's.
 #include "gt5_vibration.h"
 #include "gt5_find.h"
 #include "ppu_context.h"
@@ -37,6 +40,7 @@ extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 extern "C" unsigned long long cellPad_now_ms(void);
 extern "C" volatile unsigned g_gt5_settings_gen;
 extern "C" int gt5_setting_int(const char* key, int def);
+extern "C" float gt5_bumps_shake(void);   // gt5_telemetry.cpp
 
 struct gt5_func_entry {
     uint64_t addr;
@@ -91,12 +95,19 @@ void hand_on(ppu_context* ctx)
 {
     const uint32_t car = (uint32_t)ctx->gpr[4], rec = (uint32_t)ctx->gpr[5];
     t_reached = false;
+    const float more = rec >= 0x10000 && rec <= 0xEFFFFF00u && s_cars == 1 && s_car[0] == car ? gt5_bumps_shake() : 0.0f;   // [bumps]
+    const unsigned char own = more > 0.0f ? vm_base[rec + 1] : 0;
+    if (more > 0.0f) {
+        const int v = own + (int)(more * 255.0f);
+        vm_base[rec + 1] = (unsigned char)(v > 255 ? 255 : v);
+    }
     s_hand_on(ctx);
     while (g_trampoline_fn) {
         void (*tf)(void*) = g_trampoline_fn;
         g_trampoline_fn = nullptr;
         tf(ctx);
     }
+    if (more > 0.0f) vm_base[rec + 1] = own;
     if (rec < 0x10000 || rec > 0xEFFFFF00u) return;
     unsigned char* const r = vm_base + rec;
     if (steady() && (unsigned)(r[s_count_at] << 8 | r[s_count_at + 1]) > kFullTo) {

@@ -9,6 +9,7 @@
 //                 half    = half of the way (for a very wide screen)
 //                 unset   = the game's own places, in a 16:9 block in the middle
 // GT5_HUD_THEME, GT5_HUD_LAYOUT ([hudlay], gt5_hud_layout.cpp): where each piece goes, how big, how strong, or none.
+// GT5_HUD_NAMES   cars    = the running order names the cars, not their drivers (gt5_passcard.cpp; here: 1.00's rows)
 // All follow the settings registry, so the in-game menu changes them while a race runs. Unset, nothing here touches
 // the game.
 //
@@ -80,6 +81,8 @@ extern "C" void gt5_settings_on_change(const char* key,
                                        void (*fn)(const char* key, const char* old_value, const char* new_value, void* user),
                                        void* user);
 extern "C" void gt5_stepblend_hud(uint32_t state);     // gt5_stepblend.cpp: the needles between two steps, above 60
+extern "C" int gt5_passcard_rows(void);                // gt5_passcard.cpp: the running order names the cars, and a row's name
+extern "C" int gt5_passcard_row(uint32_t slot, char out[32]);
 extern "C" void gt5_hudlay_listen(void (*fn)(void));   // gt5_hud_layout.cpp: called after what is in force changed
 
 // The lifted function table (generated/ppu_recomp_table.cpp): guest address -> lifted function.
@@ -380,7 +383,8 @@ std::atomic<int> s_wide{0};              // percent of the way to the edge
 uint32_t s_face_opd;                     // mRaceDisplayFace's update; 0 = not everything was found
 Lifted s_face_update, s_find_child;
 uint32_t s_impl_at;                      // mRaceDisplayFace: its implementation object
-uint32_t s_ui_toc;                       // the widget code's TOC
+uint32_t s_ui_toc;                       // the race display's TOC
+uint32_t s_find_toc;                     // ... and that of the search for a widget by its name
 uint32_t s_x_at;                         // in a widget: its x, y, width, height; 0 = not known yet
 bool s_face_wrapped;
 bool s_active;                           // some widget holds a value put there: it may have to go back
@@ -401,9 +405,9 @@ const uint32_t kImplDisplay = 4;         // the race display's shared state (a h
 const uint32_t kImplBegun = 8, kImplKind = 9;   // kind 2, 3: not the ordinary display of a race
 const uint32_t kStateWindows = 3;        // the state: how many players' windows the race has
 
-void call_ui(ppu_context* ctx, Lifted fn, uint32_t self, uint32_t arg)
+void call_ui(ppu_context* ctx, Lifted fn, uint32_t toc, uint32_t self, uint32_t arg)
 {
-    ctx->gpr[2] = s_ui_toc;
+    ctx->gpr[2] = toc;
     ctx->gpr[3] = self;
     ctx->gpr[4] = arg;
     run(ctx, fn);
@@ -589,7 +593,7 @@ void place_pieces(ppu_context* ctx, uint32_t self)
     const uint32_t gen = gt5_hudlay_gen();
     if (gen != s_edit_gen) {
         s_edit_gen = gen;
-        for (int p = 0; p < gt5_hudlay_count() && p < HUDLAY_PIECES_MAX; p++) gt5_hudlay_get(p, &s_edit[p]);
+        for (int p = 0; p < gt5_hudlay_count() && p < HUDLAY_PIECES_MAX; p++) gt5_hudlay_shown(p, &s_edit[p]);
     }
     const bool lay = one && s_lay_any.load(std::memory_order_relaxed);
     if (!(shift > 0.0f) && !lay && !s_active) return;
@@ -603,7 +607,7 @@ void place_pieces(ppu_context* ctx, uint32_t self)
         widget[i] = 0;
         if (!t.child) widget[i] = root[t.root];
         else if (t.name_ea && ptr_ok(root[t.root])) {
-            call_ui(ctx, s_find_child, root[t.root], t.name_ea);
+            call_ui(ctx, s_find_child, s_find_toc, root[t.root], t.name_ea);
             widget[i] = (uint32_t)ctx->gpr[3];
             // the row's parts the edges move, as before ([hudlay]'s G bar may sit deeper: not used to find the parent)
             if (t.root == R_PARETTE && t.side && ptr_ok(widget[i]) && n_row < 48) child[n_row++] = widget[i];
@@ -631,13 +635,102 @@ void place_pieces(ppu_context* ctx, uint32_t self)
     s_active = active;
 }
 
+// ---- GT5_HUD_NAMES=cars on 1.00 ---------------------------------------------------------------------------------
+// The list of drivers (InfoRight's RacerPane) holds one RacerItem for each car, in the order the cars entered, one after the other
+// (the next one is at +0x50). The game writes a driver's name into the item's "label" once, while that is still out of sight, and
+// shows it (Europe 1.00 0x00049D88, Asia 1.00 0x00049D8C). So a row that is shown gets the car's name once, by the function the game
+// writes it with; and to have the driver's back, the label is put out of sight: the game then does the same again.
+const int kRows = 32;
+const uint32_t kNextItem = 0x50;
+Lifted s_set_text;                       // the label, the text
+uint32_t s_text_toc;                     // it takes a lock its own TOC names
+uint32_t s_row[kRows];                   // the labels that hold a car's name
+bool s_rows_put;
+
+// clrldi r3,r27,32 ; bl <the driver's name> ; nop ; clrldi r4,r3,32 ; mr r3,r31 ; bl <write it> ; ld r2,40(r1) ; mr r3,r31 ; li r4,1 ; bl
+uint32_t name_or_tail(const char* name);
+bool find_update();
+bool find_rows()
+{
+    if (!s_ui_toc && !find_update()) return false;   // asked before gt5_hud_start has run
+    static const uint32_t w[] = {0x7B630020u, 0x48000001u, 0x60000000u, 0x78640020u, 0x7FE3FB78u, 0x48000001u, 0xE8410028u, 0x7FE3FB78u, 0x38800001u};
+    static const uint32_t m[] = {~0u, 0xFC000003u, ~0u, ~0u, ~0u, 0xFC000003u, ~0u, ~0u, ~0u};
+    static const bool found = [] {
+        uint32_t at[2];
+        if (gt5_find_pattern_all(w, m, 9, at, 2) != 1) return false;
+        s_text_toc = gt5_find_call_toc(at[0] + 20, s_ui_toc);
+        s_set_text = s_text_toc ? lifted(gt5_find_call_target(at[0] + 20)) : nullptr;
+        return s_set_text != nullptr;
+    }();
+    return found;
+}
+
+bool row_shown(uint32_t label) { return ptr_ok(label) && (rd32(label + s_f->vis_word) & s_f->vis_bit) != 0; }
+
+// Before the game fills the display in: a label out of sight is about to get its driver's name (a new race's, too).
+void rows_before()
+{
+    if (!s_rows_put || !s_f) return;
+    for (uint32_t& r : s_row)
+        if (r && !row_shown(r)) r = 0;
+}
+
+void rows_after(ppu_context* ctx, uint32_t self)
+{
+    static uint32_t pane_ea, item_ea, label_ea;
+    const bool want = gt5_passcard_rows() != 0;
+    if ((!want && !s_rows_put) || !s_set_text || !s_find_child || !s_f || !s_root_at[R_INFORIGHT]) return;
+    const uint32_t impl = ptr_ok(self) ? rd32(self + s_impl_at) : 0;
+    if (!ptr_ok(impl) || !vm_base[impl + kImplBegun]) return;
+    if (!want) {
+        for (uint32_t& r : s_row) {
+            if (r && row_shown(r)) flags_and(r + s_f->vis_word, ~s_f->vis_bit);
+            r = 0;
+        }
+        s_rows_put = false;
+        return;
+    }
+    if (!pane_ea) { pane_ea = name_or_tail("RacerPane"); item_ea = name_or_tail("RacerItem"); label_ea = name_or_tail("label"); }
+    const uint32_t right = rd32(impl + s_root_at[R_INFORIGHT]);
+    if (!pane_ea || !item_ea || !label_ea || !ptr_ok(right)) return;
+    call_ui(ctx, s_find_child, s_find_toc, right, pane_ea);
+    const uint32_t pane = (uint32_t)ctx->gpr[3];
+    if (!ptr_ok(pane)) return;
+    call_ui(ctx, s_find_child, s_find_toc, pane, item_ea);
+    uint32_t item = (uint32_t)ctx->gpr[3];
+    for (int i = 0; i < kRows && ptr_ok(item); i++, item = rd32(item + kNextItem)) {
+        call_ui(ctx, s_find_child, s_find_toc, item, label_ea);
+        const uint32_t label = (uint32_t)ctx->gpr[3];
+        char name[32];
+        if (label == s_row[i] || !row_shown(label) || !gt5_passcard_row((uint32_t)i, name)) continue;
+        const uint64_t r1 = ctx->gpr[1];
+        const uint32_t sp = (uint32_t)r1 - 0x100u;       // the text in a frame of our own under the game's
+        wr32(sp, (uint32_t)(r1 >> 32));
+        wr32(sp + 4, (uint32_t)r1);
+        memcpy(vm_base + sp + 0x70, name, sizeof name);
+        ctx->gpr[1] = sp;
+        call_ui(ctx, s_set_text, s_text_toc, label, sp + 0x70);
+        ctx->gpr[1] = r1;
+        s_row[i] = label;
+        s_rows_put = true;
+    }
+}
+
 void face_update(ppu_context* ctx)
 {
     s_face_ms.store(now_ms(), std::memory_order_relaxed);
     const uint32_t self = (uint32_t)ctx->gpr[3];
     const uint32_t impl = ptr_ok(self) ? rd32(self + s_impl_at) : 0, shared = ptr_ok(impl) ? rd32(impl + kImplDisplay) : 0;
     if (ptr_ok(shared)) gt5_stepblend_hud(rd32(shared));
+    rows_before();
     run(ctx, s_face_update);
+    if (s_set_text && (s_rows_put || gt5_passcard_rows())) {
+        const uint64_t r2 = ctx->gpr[2], r3 = ctx->gpr[3], lr = ctx->lr;
+        rows_after(ctx, self);
+        ctx->gpr[2] = r2;
+        ctx->gpr[3] = r3;
+        ctx->lr = lr;
+    }
     if (!s_wide.load(std::memory_order_relaxed) && !s_lay_any.load(std::memory_order_relaxed) && !s_active) return;
     const uint64_t r2 = ctx->gpr[2], r3 = ctx->gpr[3], lr = ctx->lr;
     place_pieces(ctx, self);
@@ -731,12 +824,15 @@ bool find_places()
     const uint32_t name = gt5_find_string("InfoRight", 0);
     uint32_t ref[64];
     const int n = name ? gt5_find_refs(name, ref, 64) : 0;
-    uint32_t enough[kRoots] = {};             // the first answer with the four the edges need, if none has all seven
+    uint32_t enough[kRoots] = {}, enough_toc = 0;   // the first answer with the four the edges need, if none has all seven
     Lifted enough_find = nullptr;
     for (int i = 0; i < n && i < 64; i++) {
         const uint32_t toc = (rd32(ref[i]) >> 26) == 32 ? toc_with(ref[i], name) : 0;
-        uint32_t find = 0;
-        for (uint32_t k = 1; !find && k < 8; k++) find = gt5_find_call_target(ref[i] + 4 * k);
+        uint32_t find = 0, find_toc = 0;
+        for (uint32_t k = 1; !find && k < 8; k++) {
+            find = gt5_find_call_target(ref[i] + 4 * k);
+            if (find) find_toc = gt5_find_call_toc(ref[i] + 4 * k, toc ? toc : s_ui_toc);
+        }
         if (!find) continue;
         uint32_t r4 = 0, asked = 0;
         for (uint32_t ea = ref[i] - 0x80; ea < ref[i] + 0x80; ea += 4) {
@@ -755,6 +851,7 @@ bool find_places()
             }
         }
         s_find_child = lifted(find);
+        s_find_toc = find_toc;
         bool all = s_find_child != nullptr, needed = s_find_child != nullptr;
         for (int r = 0; r < kRoots; r++) {
             all &= s_root_at[r] != 0;
@@ -764,12 +861,14 @@ bool find_places()
         if (needed && !enough_find) {
             memcpy(enough, s_root_at, sizeof enough);
             enough_find = s_find_child;
+            enough_toc = find_toc;
         }
         memset(s_root_at, 0, sizeof s_root_at);
     }
     if (!enough_find) return false;
     memcpy(s_root_at, enough, sizeof s_root_at);
     s_find_child = enough_find;
+    s_find_toc = enough_toc;
     for (int r = 0; r < kRoots; r++)
         if (!s_root_at[r])
             fprintf(stderr, "[hudlay] the race display's \"%s\" isn't found in this executable: that piece stays as the game has it\n",
@@ -879,6 +978,9 @@ extern "C" int gt5_hud_on_screen(void)
     if (was.exchange(on) != on && said.fetch_add(1) < 40) fprintf(stderr, "[hud] a car drives, the race display is %s\n", on ? "there" : "not there: no pedals, radar, cards or spotter");
     return on;
 }
+
+// 1.00: the rows of the running order can be written (gt5_passcard.cpp asks as it starts, before or after gt5_hud_start).
+extern "C" int gt5_hud_rows_found(void) { return find_rows() ? 1 : 0; }
 
 // What was found (gt5_features.cpp, the F1 menu): bit 0 = the speedometer, bit 1 = the pieces at the edges, bit 2 =
 // [hudlay] the pieces can be moved, bit 3 = ... and sized, faded and hidden.

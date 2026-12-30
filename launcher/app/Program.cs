@@ -111,15 +111,18 @@ namespace Gt5Launcher
         static readonly List<string> told = new List<string>();
         static void Oops(Exception e, bool goesOn)
         {
+            // Windows resets a graphics card that stopped, and its window manager is gone for a moment: nothing the launcher can't live with.
+            var com = e as System.Runtime.InteropServices.COMException;
+            bool reset = com != null && com.ErrorCode == unchecked((int)0x80263001) && goesOn;
             string what = e == null ? "unknown error" : e.GetType().Name + ": " + e.Message;
             string all = e == null ? what : e.ToString();
             if (all.Length > 6000) all = all.Substring(0, 6000);
             bool first;
             lock (told) { first = !told.Contains(what) && told.Count < 20; if (first) told.Add(what); }
             if (!first) return;
-            try { var p = new Paths(); if (File.Exists(p.PlayBat)) ProblemReport.Log(p, "launcher error" + (goesOn ? "" : " (the launcher closes)") + ": " + all); } catch { }
+            try { var p = new Paths(); if (File.Exists(p.PlayBat)) ProblemReport.Log(p, reset ? "the window manager was gone for a moment (Windows reset the graphics card)" : "launcher error" + (goesOn ? "" : " (the launcher closes)") + ": " + all); } catch { }
             if (quiet) { try { Console.Error.WriteLine(all); } catch { } Environment.Exit(3); return; }
-            if (goesOn && said != null) try { said(T.Get("e.oops")); } catch { }
+            if (goesOn && !reset && said != null) try { said(T.Get("e.oops")); } catch { }
         }
 
         // The install folder was moved (to an SSD, another drive): the desktop shortcut the installer made still points

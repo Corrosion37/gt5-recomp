@@ -21,6 +21,7 @@ extern "C" int gt5_pre_scenery(ppu_context*);
 extern "C" int gt5_pre_tex_clean(ppu_context*);
 extern "C" int gt5_pre_tex_note(ppu_context*);
 extern "C" int gt5_pre_tex_table(ppu_context*);
+extern "C" int gt5_pre_tex_round(ppu_context*);
 extern "C" void gt5_hook_scenery(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t);
 
 // the loader's round, its step for the reads, start a read, is it done, two that put a piece's addresses right, new, delete, make the store, table pointer; the question
@@ -291,6 +292,76 @@ int main(int argc, char** argv)
         check("... but where one finds no room, others go", ask(2u << 20, 0xFFFFFFFFu) == 0 && c.gpr[5] >= 60);
         check("no room for all: the oldest goes", ask(1u << 20, 1) == 0 && c.gpr[5] == 90 && c.gpr[6] == 1);
         s_room = 0;
+    }
+    // Read ahead: 300 textures, room for all; the game's own "I need this one" takes them, and what it asks for itself goes first
+    {
+        const uint32_t V = 0x02300000u, Q = 0x02340000u, F = 0x02350000u, B = 0x02370000u, TN = 0x02380000u, kWord = 0x023A0000u;
+        const uint32_t kAsk = P->rel == GT5_REL_AS201 ? 0xAB2C74u : P->rel == GT5_REL_211 ? 0x8C094Cu : P->rel == GT5_REL_217 ? 0x8C2A90u : 0x9418C0u;
+        constexpr uint32_t kAll = 300;
+        std::vector<uint32_t> in;                               // the keys that are in the store
+        auto key = [](uint32_t i) { return 0x1000u + i * 37u; };
+        auto lists = [&] {                                      // the store's lists of what is there, anew
+            for (uint32_t l = 0; l < 32; l++) wr(V + 16 + 80 * l + 36, V + 16 + 80 * l + 40);
+            std::sort(in.rbegin(), in.rend());
+            for (uint32_t i = 0; i < in.size(); i++) {
+                const uint32_t t = TN + 64 * i, l = V + 16 + 80 * (in[i] >> 7 & 31);
+                const uint32_t which = (in[i] - 0x1000u) / 37u;
+                wr(t, in[i]); wr(t + 4, 0x100 + which); wr(t + 16, Q + 0x40 + 32 * which); wr16(t + 28, 0);
+                wr(t + 32, l); wr(t + 36, rd(l + 36)); wr(l + 36, t);
+            }
+        };
+        auto make = [&](uint32_t memory) {
+            memset(vm_base + V, 0, 0x40000); memset(vm_base + Q, 0, 0x10000); memset(vm_base + F, 0, 0x50000); in.clear();
+            wr16(Q + 22, (int)kAll); wr(Q + 28, Q + 0x40);
+            for (uint32_t i = 0; i < kAll; i++) {
+                const uint32_t e = Q + 0x40 + 32 * i, large = F + 32 * i;
+                wr(e + 4, 0x100 + i); wr(e + 24, large); wr(large, B + 16 * i); wr(large + 12, 0x20000); wr(B + 16 * i + 4, key(i));
+            }
+            vm_base[V + 0xACC] = 1; wr(V + 0xAB0, memory); wr(V + 0xABC, Q);
+            wr(V + 0xA4C, V + 0xA50); wr(V + 0xA58, V + 0xA40);           // nothing asked for: as the game itself makes it
+            wr(V + 0xA64, B + 0x4000); wr(V + 0xA68, B + 0x4000 + 4 * 64); wr(V + 0xA6C, B + 0x4000 + 4 * 64);
+            for (uint32_t i = 0; i < 64; i++) wr(B + 0x4000 + 4 * i, B + 0x5000 + 16 * i);
+            lists();
+        };
+        auto first = [&] { return rd(V + 0xA4C); };
+        auto queued = [&] { int n = 0; for (uint32_t q = first(); q != V + 0xA50 && q && n < 100; q = rd(q + 12)) n++; return n; };
+        auto round = [&] { c = ppu_context(); c.gpr[1] = 0x0FF00000u; c.gpr[2] = P->toc; c.gpr[3] = V; return gt5_pre_tex_round(&c); };
+        auto serve = [&] {                                      // the store's thread: the first of the queue is read
+            const uint32_t q = first(); if (q == V + 0xA50) return;
+            in.push_back(rd(q)); wr(rd(q + 8) + 12, rd(q + 12)); wr(rd(q + 12) + 8, rd(q + 8));
+            const uint32_t end = rd(V + 0xA68); wr(end, q); wr(V + 0xA68, end + 4);
+            lists();
+        };
+        make(kAll * 0x20400u); wr(kWord, V);
+        round();
+        const bool one = queued() == 1 && (rd(first() + 4) >> 16) == 0xFFFF;
+        check("one that isn't there is asked for, behind everything else", one && !ppc_stop);
+        call(kAsk, {kWord, Q + 0x40 + 32 * 250, 0x7F});
+        check("... what the game asks for itself comes right after it: the first is being read", queued() == 2 && rd(rd(first() + 12)) == key(250) && !ppc_stop);
+        round(); check("... and nothing more is asked for in the meantime", queued() == 2);
+        serve(); serve();
+        const int64_t from = s_us;
+        int most = 0, rounds = 0;
+        for (; rounds < 3000 && in.size() < kAll; rounds++) { s_us += 16667; round(); most = std::max(most, queued()); serve(); }
+        std::vector<uint32_t> had = in; std::sort(had.begin(), had.end());
+        const bool once = std::adjacent_find(had.begin(), had.end()) == had.end();
+        printf("  300 textures, one at a time: all there after %.1f s\n", (s_us - from) / 1e6);
+        check("all 300 are read, each once, one at a time, at most 40 a second", in.size() == kAll && once && most == 1 && s_us - from > 7000000 && s_us - from < 12000000 && !ppc_stop);
+        for (int i = 0; i < 300; i++) { s_us += 16667; round(); }
+        check("all there: nothing is asked for any more", !queued());
+        make(kAll * 0x10000u); s_us += 60000000;                 // memory for half of them
+        for (int i = 0; i < 600; i++) { s_us += 16667; round(); }
+        check("no room for all: the game's own choice stays", !queued());
+        make(kAll * 0x20400u); wr(Q + 0x40 + 24, 0x00000010u); s_us += 60000000;    // a table that isn't one
+        for (int i = 0; i < 60; i++) { s_us += 16667; round(); }
+        check("a table it doesn't know: nothing is asked for", !queued() && !ppc_stop);
+        make(kAll * 0x20400u); vm_base[V + 0xACC] = 0; s_us += 60000000;
+        for (int i = 0; i < 60; i++) { s_us += 16667; round(); }
+        check("a store that isn't in use is left alone", !queued());
+        make(kAll * 0x20400u); s_us += 60000000;                 // reads that never arrive: once through, then half a minute of peace
+        int asked = 0;
+        for (int i = 0; i < 1200; i++) { s_us += 16667; round(); if (queued()) { asked++; const uint32_t q = first(); wr(V + 0xA4C, V + 0xA50); wr(V + 0xA58, V + 0xA40); const uint32_t end = rd(V + 0xA68); wr(end, q); wr(V + 0xA68, end + 4); } }
+        check("reads that never arrive are asked for once, not again and again", asked == (int)kAll);
     }
     // Madrid's 1227 textures come into a store with 1024 places: the game's own code, without and with more places; thrown out; again, to 4000
     for (int with = 0; with < 2; with++) {

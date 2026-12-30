@@ -4,7 +4,7 @@ A track editor for the tracks made in Gran Turismo 5's own Course Maker. It open
 shows their road as the game stores it, lets you reshape that road and change the track's settings, and saves
 the track back into the game.
 
-It opens from the launcher: **Mods** > **Create** > **Tracks**. The program is `GT5CourseMaker.exe` in the install
+It opens from the launcher: **Mods** > **Course Maker**. The program is `GT5CourseMaker.exe` in the install
 folder, next to `GT5Launcher.exe`.
 
 ## What it does

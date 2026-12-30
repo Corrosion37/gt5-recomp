@@ -302,7 +302,14 @@ def write_file(path, data):
     tmp = Path(str(path) + ".part")
     try:
         tmp.write_bytes(data)
-        os.replace(tmp, path)
+        for wait in (0.05, 0.1, 0.2, 0.4, 0.8, 0):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:                    # a virus scanner or a cloud sync has it open for a moment
+                if not wait:
+                    raise
+                time.sleep(wait)
     except OSError as e:
         try:
             tmp.unlink()
@@ -364,7 +371,11 @@ def cmd_set(a):
         for k, v in changed.items():
             at, t = sp[FIELDS[k]]
             struct.pack_into(FMT[t], out, at, v)
-        write_file(path, bytes(out))
+        try:
+            write_file(path, bytes(out))
+        except Fail:
+            if own:
+                raise                                  # (the game's copy has the numbers by now: that is the save)
     r.update(changed)
     return r, ("Saved: %s. The save as it was is in %s (GT5\\save_backups)."
                % (", ".join("%s %s" % (k.replace("_", " "), format(v, ",")) for k, v in sorted(changed.items())), made["name"]))
@@ -846,11 +857,14 @@ def edit(a, change, said, keep=""):
         if out.get(bkup) is None:
             r["second_copy"] = "left"
         else:
-            write_file(bkup, out[bkup][0])
+            try:
+                write_file(bkup, out[bkup][0])
+            except Fail:                               # the game's copy is written: that is the save, and saying no now would be wrong
+                r["second_copy"] = "left"
     r.update(out[game][1])
     text = said(out[game][1]) + " The save as it was is in %s (GT5\\save_backups)." % made["name"]
     if r["second_copy"] == "left":
-        text += " The game's second copy of the save (-BKUP) was different and was left as it was."
+        text += " The game's second copy of the save (-BKUP) was left as it was."
     return r, text
 
 
@@ -868,7 +882,50 @@ def _insert(d, row):
     return d.con.execute("SELECT last_insert_rowid()").fetchone()[0]
 
 
-def cmd_add_car(a):
+# [prize] What the career's windows gave (rivals, collections) stands in the save itself, written together with the prize: never twice in
+# one save, and a backup put back, another profile or a new game has neither the prize nor the note.
+PRIZES = "gt5recomp_prizes"
+
+
+def prizes(d):
+    """{id: {"label", "credits"}} of an open save."""
+    return {r["id"]: r for r in d.rows("SELECT id, label, credits FROM %s" % PRIZES)} if d.cols(PRIZES) else {}
+
+
+def prizes_in(gt5, title):
+    """The same of the save in the game; a save that can't be read has none (claiming one looks again)."""
+    try:
+        _, _, d = open_copy(save_folders(str(gt5), title or None)[1])
+    except Fail:
+        return {}
+    try:
+        return prizes(d)
+    finally:
+        d.close()
+
+
+def _note_prize(d, own, prize, label, credits):
+    if own and prize in prizes(d):
+        raise Fail("again", "This prize has been given already")
+    d.con.execute("CREATE TABLE IF NOT EXISTS %s (id TEXT PRIMARY KEY, label TEXT, credits INTEGER)" % PRIZES)
+    d.con.execute("INSERT OR REPLACE INTO %s VALUES (?, ?, ?)" % PRIZES, (prize, label, credits))
+
+
+def give_credits(a, n, prize):
+    """n credits as a prize: all of them or none."""
+    def change(d, raw, spans, own):
+        now = _num(raw, spans, FIELDS["credits"], None)
+        if now is None:
+            raise Fail("layout", "The save's credits were not found; nothing was changed")
+        if now + n > CREDITS_MAX:
+            raise Fail("full", "The save holds %s credits at most" % format(CREDITS_MAX, ","))
+        _note_prize(d, own, prize, "", n)
+        return {"credits": n, "numbers": {FIELDS["credits"]: now + n}}
+
+    return edit(a, change, lambda i: "Saved: %s credits more." % format(i["credits"], ","))
+
+
+def cmd_add_car(a, prize=""):
     label = (a.label or "").strip()
     n = 1 if a.count is None else a.count
     if not label:
@@ -884,6 +941,8 @@ def cmd_add_car(a):
 
     def change(d, raw, spans, own):
         _gifts_room(d, raw, spans, n)
+        if prize:
+            _note_prize(d, own, prize, label, 0)
         now = int(time.time()) + JD_1970
         day = _num(raw, spans, GAMEDAY, 0) or 0
         ids = []
@@ -1309,7 +1368,7 @@ def cmd_name_drivers(a):
         write_file(bkup, second)
     text = "Saved: %d name(s) changed. The save as it was is in %s (GT5\\save_backups)." % (new, made["name"])
     if r["second_copy"] == "left":
-        text += " The game's second copy of the save (-BKUP) was different and was left as it was."
+        text += " The game's second copy of the save (-BKUP) was left as it was."
     return r, text
 
 

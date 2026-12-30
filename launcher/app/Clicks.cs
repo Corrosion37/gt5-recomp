@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -51,6 +52,8 @@ namespace Gt5Launcher
                 Settings1(file, start);
                 Reach();
                 Windows1();
+                Is("GT5_CAR_LIST", "1"); A.S.V.Remove("GT5_CAR_LIST"); A.Save();                                              // no list of cars here: the windows with cars have asked the game for it
+                Cards(); A.S.V.Remove("GT5_CAR_LIST"); A.Save();
                 Tabs();
                 if (File.ReadAllText(file) != start) Bad("settings.bat isn't as before at the end:\r\n" + File.ReadAllText(file) + "it was:\r\n" + start);
             }
@@ -256,12 +259,39 @@ namespace Gt5Launcher
             foreach (string p in new[] { "lan", "player", "parties" }) { on.Side.Open(p); if (p == "parties") Shots.Some(party); Lay(); Walk("online " + p, on.First(), "online"); }
             foreach (Action a in new Action[] { on.New, on.ByCode, delegate { PinkSlip.Open(S); } }) { a(); Shots.Wait(60, delegate { return false; }); Lay(); Walk("online window", S.Current, null); S.Do(NavKey.Back); if (S.Layers != 0) { Bad("Back doesn't close a window of Online"); S.CloseAll(); } }
             Shots.Inside(party, true); S.RefreshAll(); Lay(); Walk("online in a party", on.First(), "online"); party.Status = null; S.RefreshAll(); S.A.S.Set("GT5_LAN", lan); S.A.S.Set("PS3_USER_NAME", who);
+            foreach (Action<Shell> a in new Action<Shell>[] { VerticalVideo.Open, CareerCard.Open })
+            {
+                S.Go("mods"); a(S); Shots.Wait(150, delegate { return false; }); Lay(); Walk("sharing " + (a == CareerCard.Open ? "career card" : "vertical video"), S.Current, null);
+                if (a == CareerCard.Open) foreach (var b in In<Btn>(S.Over)) if (b.Say == T.Get("b.save")) { string cards = Path.Combine(A.P.Gt5, "screenshots", "cards"); Click(b, "career card save"); if (!Directory.Exists(cards) || Directory.GetFiles(cards, "*.png").Length == 0) Bad("the career card wasn't saved"); }
+                S.Do(NavKey.Back); if (S.Layers != 0) { Bad("Back doesn't close it"); S.CloseAll(); }
+            }
             foreach (var t in Tools.All(S.PageOf("mods") as PageMods))
             {
                 S.Go("mods"); t.Open(); Shots.Wait(60, delegate { return false; }); Lay(); if (S.Layers == 0) continue;
                 Walk("mods " + t.Id, S.Current, null);
                 S.Do(NavKey.Back); if (S.Layers != 0) { Bad("Back doesn't close " + t.Id); S.CloseAll(); }
             }
+        }
+        // The mods' cards: every one reached by keys, opened with the mouse and closed again, its switch on and back.
+        static void Cards()
+        {
+            S.Go("mods"); var side = ((PageMods)S.Now).Side; int n = 0, turned = 0;
+            foreach (string p in new[] { "all" }.Concat(Gallery.Pages))
+            {
+                side.Open(p); Lay(); Walk("mods " + p, S.Now.First(), "mods"); if (p == "all") continue;
+                foreach (var b in In<CardBox>(side))
+                {
+                    Ui.Above<Scroll>(b).Show(b); Lay(); n++; string before = File.ReadAllText(A.P.Settings);
+                    if (Click(b, 0.3, "card " + b.C.Id)) { if (S.Layers != 1) Bad("the card " + b.C.Id + " doesn't open"); else { Lay(); Walk("card " + b.C.Id, S.Current, null); S.Do(NavKey.Back); if (S.Layers != 0) Bad("Back doesn't close the card " + b.C.Id); } S.CloseAll(); }
+                    var w = b.Switch; if (w == null) continue;
+                    bool on = w.Value; Lay(); Click(w, "switch of " + b.C.Id); turned++;
+                    if (S.Layers != 0) { Bad("the switch of " + b.C.Id + " opens the card"); S.CloseAll(); }
+                    if (Gallery.IsOn(A, b.C) != !on) Bad("the switch of " + b.C.Id + " changes nothing");
+                    b.Switch.On(NavKey.Ok); if (Gallery.IsOn(A, b.C) != on) Bad("the switch of " + b.C.Id + " doesn't go back");
+                    if (File.ReadAllText(A.P.Settings) != before) Bad("settings.bat isn't as before after the switch of " + b.C.Id);
+                }
+            }
+            Said(n + " cards opened, " + turned + " switches used");
         }
         // Keyboard, controller and wheel: every part reached; a key taken and given back; a pedal and a button found by moving them.
         static void Controls()

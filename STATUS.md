@@ -58,7 +58,8 @@ Which releases have been run:
   same as Europe's 2.11); 2.17 runs menus, GT Mode and a 16-car Arcade race (found by a contributor), and DLC.
 - **Asia** (BCAS20108): 1.00 by a player, with the launcher and the game's own text in Chinese; 2.01 starts,
   loads a long-played career save and races in Arcade.
-- **Japan** (BCJS30001): not tried.
+- **Japan** (BCJS30001): a player drives in GT Mode on 2.11 with the Master Mod. Nothing else tried; the launcher's
+  **Car stats** gets no list of cars there ([#246](https://github.com/MormonFTP-hub/gt5-recomp/issues/246)).
 
 More on copies, updates, the Master Mod, other mods, wheels and pads: [Compatibility](docs/COMPATIBILITY.md).
 
@@ -215,7 +216,7 @@ GitHub and in the [Workshop Discord](https://discord.gg/xvhGcuD7Kk).
 
 - Sony's online services: PlayStation Network, rankings, online races other than LAN play and online parties,
   voice and text chat.
-- The Japanese release, Proton and Wine: not tried.
+- Proton and Wine: not tried.
 - Encrypted disc images (a "Redump" `.iso`): decrypt it first, or use a folder dump of the disc.
 - The game's own "export as a video": it needs the PS3's recorder. The port's own recorder makes the video
   instead ([A replay as a video file](docs/FAQ.md#replay-video)).

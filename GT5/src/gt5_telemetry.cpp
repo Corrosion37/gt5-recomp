@@ -25,6 +25,8 @@
 //                     launcher's Laps to Discord window, which sends one only when the player presses Post it.
 //                     Nothing is sent from the game ([lapfile] below)
 // GT5_TELEMETRY_DEBUG 1 = a line every five seconds with why updates were turned down
+// GT5_LAP_LINES       1 = the line of every clean lap is kept in laps\lines (gt5_lapline.cpp)
+// GT5_DASHBOARD       1 = a page for a phone in the home network shows the car's data (gt5_dashboard.cpp)
 // (GT5_DISCORD_APP, gt5_discord.cpp, and GT5_MUSIC_FINISH_DIR with GT5_MUSIC=1, gt5_music.cpp, read the car too.)
 //
 // With all of them off the game runs as it is: nothing is wrapped.
@@ -86,14 +88,21 @@ typedef int tm_socket;
 #endif
 
 #include "ppu_context.h"
+#include "gt5_lapline.h"    // [laps]
 #include "gt5_passcard.h"   // [passcard]
 #include "gt5_telemetry.h"
+#ifdef GT5_HIGHLIGHTS          // CMakeLists: the video recorder is in this build (Windows)
+#include "gt5_highlights.h"
+#endif
 #include "gt5_gt7.h"   // [gt7]
+#include "gt5_bumps.h" // [bumps]
+#include "gt5_chat.h"  // [chat]
 #ifndef _WIN32
 #include <fcntl.h>     // [gt7] a socket that doesn't wait for heartbeats
 #endif
 
 extern "C" unsigned char* vm_base;
+extern "C" volatile long g_gt5_mirror_view;   // menu/gt5_menu.cpp: [mirror] the race the other way round
 extern "C" void ppu_register_function(uint64_t addr, void (*fn)(ppu_context*));
 extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 
@@ -108,6 +117,7 @@ extern "C" const uint64_t function_table_count;
 // The settings registry (ps3recomp runtime/settings/gt5_settings.h).
 extern "C" size_t gt5_setting_str(const char* key, char* buf, size_t cap);
 extern "C" int gt5_setting_bool(const char* key, int if_unset);
+extern "C" int gt5_setting_int(const char* key, int if_unset);
 extern "C" void cellPad_drive_feel(int brake_slip, int wheelspin);   // [dstrig] the DualSense's triggers
 extern "C" void pad_drive_speed(float mps);   // [keysteer] the lock for the keyboard's steering
 // [dshaptics] the DualSense's haptics: one update of the car (cellPad.c)
@@ -119,17 +129,28 @@ extern "C" int rsx_replay_on(void);   // rsx_frame_rate.c: 1 replay, 0 no, -1 no
 extern "C" int gt5_cars_mod_changes(void);
 extern "C" int gt5_grip_now(void);
 extern "C" int gt5_autopilot_state(void);
+extern "C" int gt5_race_hands(void);             // gt5_autopilot.cpp: 1 the player has the car (or their autopilot), 0 not, -1 not known
 // gt5_discord.cpp: 1 when the game is shown on the player's Discord profile, which wants the lap and the position.
 extern "C" int gt5_discord_wanted(void);
 // gt5_music.cpp: 1 when your own music has a folder for the race finish, which wants the lap record's finished flag.
 extern "C" int gt5_music_wanted(void);
+extern "C" void wheel_host_jolt(float level);                         // [bumps] the same
 extern "C" void wheel_host_car_speed(float metres_a_second);          // [guard] libs/hardware/wheel.h
 extern "C" int  wheel_host_car_wanted(void);
 extern "C" void (*volatile g_wheel_car_asked)(void);
 // gt5_spotter.cpp: 1 while the spotter is on, which wants the radar's data; its start (after the radar was looked for). [spotter]
+extern "C" void gt5_ghostrace_start(void);   // [ghosts] gt5_ghostrace.cpp
+extern "C" int gt5_ghostrace_wanted(void);
+extern "C" void gt5_ghostrace_car(double now_s, double lap_ms, int lap, uint64_t course, const float p[3]);
+extern "C" int gt5_party_wanted(void);                // gt5_party.cpp
 extern "C" int gt5_spotter_wanted(void);
+extern "C" int gt5_career_wanted(void);   // gt5_career.cpp: a career race is on: who wins it
+extern "C" void gt5_career_poll(void);
+extern "C" int gt5_engineer_wanted(void);   // [engineer] the same file: the race engineer is on, which wants the race
 extern "C" void gt5_passcard_start(void);   // [passcard] gt5_passcard.cpp: its start, after the race's order was looked for
 extern "C" void gt5_spotter_start(void);
+extern "C" int gt5_dashboard_wanted(void);  // [dash] gt5_dashboard.cpp: 1 while the phone dashboard is on; its start
+extern "C" void gt5_dashboard_start(void);
 // gt5_ticks.cpp: keep the Organizer's per-vblank update wrapped (it then calls gt5_telemetry_org_seen). [radar-org]
 extern "C" void gt5_ticks_wrap_for_telemetry(void);
 #if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)   // GT5_HAVE_GOVERNOR: a Linux build with the Detail settings
@@ -369,6 +390,9 @@ const uint32_t kPShiftFlag = 0x653;   // byte: shift indicator forced on
 // road's speed under the tyre and, next to it, the speed the tyre turns at, both in m/s: found in a recorded drive on
 // 1.00 (locked: 2.6 and 0.0; spinning at the start: 0.8 and 4.1). read_wheels checks them against the car's speed.
 const uint32_t kPWheel = 0xD4, kPWheelStride = 0x14C;
+// [dash] The same four blocks as DirectCarWheelStatus reads them for the race display's tyres: they begin at P+0x70; its
+// slot 16 hands out the warmer of +0xE8 and +0xEC (and +0xF0), slot 17 what is left of the tyre, +0xF4. All five releases.
+const uint32_t kPTyre = 0x70, kTyreHeatA = 0xE8, kTyreHeatB = 0xEC, kTyreLeft = 0xF4;
 const uint32_t kOrgRace = 0xA6C;      // Organizer::Impl -> race status object R
 const uint32_t kRaceParam = 0x04;     // R -> race parameters (u16 +0xc laps, u16 +8 nonzero: not a lap race)
 const uint32_t kEntryVehicle = 0x0C;  // race entry -> its Vehicle
@@ -391,8 +415,10 @@ void (*s_thk_orig)(ppu_context*);
 std::atomic<uint32_t> s_org{0};     // the Organizer seen last
 
 bool s_wrapped;
-std::atomic<bool> s_trig_want{false};   // [dstrig] PAD_DS_TRIGGERS is on: the wheels' slip is read and handed to cellPad.c
+std::atomic<bool> s_trig_want{false};   // [dstrig] [xbtrig] PAD_DS_TRIGGERS or PAD_XB_TRIGGERS is on: the wheels' slip is read and handed to cellPad.c
 std::atomic<bool> s_hap_want{false};    // [dshaptics] PAD_DS_HAPTICS is on: every update of the car goes to cellPad.c
+std::atomic<int> s_bumps_pct{100};       // [bumps] GT5_BUMPS: 100 = as the game has them
+std::atomic<bool> s_tyres_want{false};  // [dash] the phone dashboard is on and the tyres can be read
 std::atomic<bool> s_wheels_want{false}; // [wheels] the DiRT or the GT7 output is on: the wheels' speeds go in the packet
 const float kSlipPulse = 0.11f;         // [dstrig] from here on a trigger pulses (read_wheels)
 std::atomic<bool> s_wheel_asked{false}; // [guard] the wheel's side wants to know whether the car stands, or no longer
@@ -405,9 +431,11 @@ uint64_t s_course_now;              // [lapfile] the race's course code as read_
 std::mutex s_mx;
 Gt5CarState s_pub;                  // last published
 bool s_have_pub;
+uint32_t s_look_car;                // [career] the car the player was last seen driving (under s_mx)
 std::atomic<int64_t> s_pub_ms{-1};  // now_ms() of the last published update
 int s_good_run;                     // consecutive good updates
 uint32_t s_driver_locked;           // the driver whose car is reported (split screen: the first seen)
+double s_second_seen = -10.0;       // [chat] when a second player's was
 double s_driver_seen;
 uint32_t s_seq;
 unsigned s_reject[8];               // reasons, for GT5_TELEMETRY_DEBUG
@@ -425,9 +453,16 @@ struct Track {
     // the lap
     int lap = -1;
     uint32_t prev_lap_time = 0;
+    int late = 0;                   // updates the lap was ahead of its clock
+    uint32_t away_ms = 0;           // for so long the car hasn't been in the player's hands: behind the pages around a race the game's AI drives it
+    bool mine = false;              // the player had it at some moment of this lap
     double dist = 0.0, total = 0.0;
     bool whole = false;             // this lap was followed from its start
     bool ai = false;                // [lapfile] the autopilot drove at some moment of this lap
+    bool crossed = false;           // [laps] this update: over the line, or a drive begun; and the lap that ended at the line
+    uint32_t done_ms = 0;
+    double done_dist = 0.0;
+    bool done_whole = false;
     std::vector<uint32_t> cur, ref; // lap time (ms) every kStep metres
     uint32_t ref_ms = 0;
     void new_car(uint32_t v)
@@ -441,7 +476,7 @@ struct Track {
     void new_drive()                // another race, or this one started again
     {
         steer_max = 1.0f;           // the steering line's end: the most the wheel turned in this race (#86)
-        lap = -1; prev_lap_time = 0; dist = 0.0; whole = false; ai = false;
+        lap = -1; prev_lap_time = 0; dist = 0.0; whole = false; ai = false; mine = false;
         cur.clear(); ref.clear(); ref_ms = 0;
     }
 } s_trk;
@@ -637,6 +672,59 @@ bool read_corners(uint32_t car, float* out)
     return true;
 }
 
+// [bumps] What GT5_BUMPS adds (gt5_bumps.h): worked out with every update of the player's car, read by the sender and the vibration.
+gt5bumps::Bumps s_bumps;
+gt5bumps::Out s_bump;                    // under s_mx
+double s_bump_t;                         // its time, 0 = none
+std::atomic<float> s_shake{0.0f};
+std::atomic<uint64_t> s_shake_ms{0};
+
+// Under s_mx. corners: read_corners' numbers, or null.
+void bumps_take(const Gt5CarState& st, double now, const float* corners, int pct)
+{
+    gt5bumps::In c;
+    c.t = now;
+    c.speed = st.speed_ms;
+    c.has_vel = (st.valid & GT5T_VELOCITY) != 0;
+    memcpy(c.vel, st.vel, sizeof c.vel);
+    c.lat_g = st.lat_g; c.throttle = st.throttle; c.gear = st.gear;
+    if (corners) {
+        c.springs = true;
+        for (int i = 0; i < 4; i++) { c.spring[i] = corners[4 + i]; c.grip[i] = corners[12 + i]; c.kerb[i] = corners[16 + i] != 0.0f; }
+    }
+    s_bump = s_bumps.step(c, (float)pct / 100.0f);
+    s_bump_t = now;
+    const bool theirs = rsx_replay_on() != 1 && gt5_autopilot_state() != 2;
+    s_shake.store(theirs ? s_bump.shake : 0.0f, std::memory_order_relaxed);
+    s_shake_ms.store(now_ms(), std::memory_order_relaxed);
+    wheel_host_jolt(theirs ? s_bump.jolt : 0.0f);
+}
+
+// [dash] The tyres as the race display shows them.
+bool tyres_found()
+{
+    static const uint32_t vt = find_vtable("N9GTVehicle20DirectCarWheelStatusE");
+    static const bool ok = vt && uses_disp(slot_code(vt, 17), kTyreLeft, 0) && uses_disp(slot_code(vt, 17), kPTyre, 1) &&
+                           uses_disp(slot_code(vt, 16), kTyreHeatA, 1) && uses_disp(slot_code(vt, 16), kTyreHeatB, 1);
+    return ok;
+}
+void read_tyres(uint32_t car, Gt5CarState* st)
+{
+    const uint32_t p = rd32(rd32(car + kCarObjStatus + kStatusAuto) + kAutoPhys);
+    float left[4], heat[4];
+    for (int i = 0; i < 4; i++) {
+        const uint32_t w = p + kPTyre + kPWheelStride * (uint32_t)i;
+        const float a = rdf(w + kTyreHeatA), b = rdf(w + kTyreHeatB);
+        left[i] = rdf(w + kTyreLeft);
+        if (!finite_in(left[i], -0.01f, 10.0f) || !finite_in(a, -100.0f, 1000.0f) || !finite_in(b, -100.0f, 1000.0f)) return;
+        left[i] = fminf(fmaxf(left[i], 0.0f), 1.0f);
+        heat[i] = fmaxf(a, b);
+    }
+    memcpy(st->tyre_left, left, sizeof left);
+    memcpy(st->tyre_heat, heat, sizeof heat);
+    st->valid |= GT5T_TYRES;
+}
+
 void read_race(uint32_t vehicle, Gt5CarState* st)
 {
     const Layout& L = *s_L;
@@ -783,7 +871,7 @@ void lap_note(uint32_t lap_ms, double metres, const Gt5CarState* st, bool ai)
 {
     LapLine l;
     l.ms = lap_ms;
-    l.changed = gt5_cars_mod_changes() != 0 || gt5_grip_now() != 0;
+    l.changed = gt5_cars_mod_changes() != 0 || gt5_grip_now() != 0 || gt5_chat_car_changed(l.ms) != 0;   // [chat]
     l.ai = ai;
     l.cars = (st->valid & GT5T_POSITION) ? st->cars : 0;
     l.laps = (st->valid & GT5T_LAPS_TOTAL) ? st->laps_total : 0;
@@ -833,9 +921,23 @@ void derive(uint32_t vehicle, double now, Gt5CarState* st)
         st->total_distance_m = (float)t.total;
         return;
     }
-    const int lap = st->lap;
+    int lap = st->lap;
     const uint32_t lt = st->lap_time_ms;
+    // At the line 1.00 counts the lap an update before it starts the lap's clock again. That update still belongs to the old lap; not after
+    // the race's last one, where the clock stands.
+    if (t.lap >= 1 && lap == t.lap + 1 && !st->finished && t.prev_lap_time > 5000 && lt - t.prev_lap_time <= 250 && t.late < 3 &&
+        !((st->valid & GT5T_LAPS_TOTAL) && lap > st->laps_total)) {
+        t.late++;
+        st->lap = lap = t.lap;
+    } else {
+        t.late = 0;
+    }
     const bool ai_now = gt5_autopilot_state() == 2;   // [lapfile]
+    const bool hands = gt5_race_hands() != 0;
+    if (hands) t.away_ms = 0;
+    else if (lt - t.prev_lap_time <= 250) t.away_ms += lt - t.prev_lap_time;
+    t.crossed = t.lap != lap || lt + 1000 < t.prev_lap_time;   // [laps]
+    t.done_ms = 0;
     if (t.lap < 0) {
         // first sight of this drive: this lap wasn't seen from its start
         t.lap = lap; t.prev_lap_time = lt; t.dist = 0.0; t.whole = false; t.cur.clear();
@@ -847,11 +949,16 @@ void derive(uint32_t vehicle, double now, Gt5CarState* st)
         uint32_t lap_ms = t.prev_lap_time;      // the finished lap's clock as last seen (an update early at most)
         const uint32_t last = st->last_lap_ms;
         if (last && (last > lap_ms ? last - lap_ms : lap_ms - last) < 250) lap_ms = last;
+        if (lap == t.lap + 1 && lap_ms > 5000 && lap_ms < 30u * 60000u) {   // [laps]
+            t.done_ms = lap_ms;
+            t.done_whole = t.whole;
+            t.done_dist = t.dist + (lap_ms > t.prev_lap_time ? (double)st->speed_ms * (lap_ms - t.prev_lap_time) / 1000.0 : 0.0);
+        }
         // [lapfile] a whole lap (followed from its start) for the launcher
-        if (lap == t.lap + 1 && t.whole && lap_ms > 5000 && lap_ms < 30u * 60000u && t.dist > 300.0 &&
+        if (lap == t.lap + 1 && t.whole && t.mine && rsx_replay_on() != 1 && lap_ms > 5000 && lap_ms < 30u * 60000u && t.dist > 300.0 &&
             s_lapf_want.load(std::memory_order_relaxed))
             lap_note(lap_ms, t.dist, st, t.ai || ai_now);
-        t.ai = false;   // the new lap starts with what the update below sees
+        t.ai = t.mine = false;   // the new lap starts with what the update below sees
         if (lap == t.lap + 1 && t.whole && t.cur.size() >= 25 && lap_ms > 5000 && (t.ref.empty() || lap_ms < t.ref_ms)) {
             t.ref.swap(t.cur);
             t.ref_ms = lap_ms;
@@ -871,6 +978,7 @@ void derive(uint32_t vehicle, double now, Gt5CarState* st)
         t.prev_lap_time = lt;
     }
     if (ai_now) t.ai = true;   // [lapfile]
+    if (hands) t.mine = true;
     if (t.whole) {
         while (t.cur.size() < kTraceMax && (double)t.cur.size() * kStep <= t.dist) t.cur.push_back(lt);
         st->lap_distance_m = (float)t.dist;
@@ -949,6 +1057,33 @@ bool only_ghosts(uint32_t r, int n)
     const int type = (int)(rd32(d + 4) >> 16), ghosts = (int)(w & 0xFF);
     if (w >> 24) return false;
     return type == 1 || type == 2 || (type == 0 && ghosts >= 1 && ghosts <= 2 && n - 1 <= ghosts);
+}
+
+// The same for one car of a race with others: a word in its entry, -2 or -3 for a ghost, else the entry of its own ghost, or -1. Found
+// by the game's own "is it a ghost": mulli rN,rI,<an entry's size>, then lwz rX,D(rN) with cmpwi rX,-1 and blt.
+uint32_t s_ghost_disp;              // 0: not found
+bool ghost_entry(uint32_t arr, int i)
+{
+    return s_ghost_disp && (int32_t)rd32(arr + (uint32_t)i * s_stride + s_ghost_disp) < -1;
+}
+void find_ghost_entry()
+{
+    int n = 0;
+    uint32_t disp = 0;
+    bool same = true;
+    for (uint32_t ea = kImageLo; ea + 4 * 8 < kImageHi; ea += 4) {
+        const uint32_t w = rd32(ea);
+        if ((w >> 26) != 7 || (w & 0xFFFF) != s_stride) continue;
+        for (uint32_t j = 2; j <= 4; j++) {
+            const uint32_t x = rd32(ea + 4 * j), y = rd32(ea + 4 * j + 4), z = rd32(ea + 4 * j + 8);
+            if ((x >> 26) != 32 || (y & 0xFFE0FFFFu) != 0x2F80FFFFu || ((x >> 21) & 31) != ((y >> 16) & 31) || (z >> 16) != 0x419C) continue;
+            same = same && (!n || disp == (x & 0xFFFF));
+            disp = x & 0xFFFF;
+            n++;
+        }
+    }
+    s_ghost_disp = n >= 2 && same ? disp : 0;
+    if (!s_ghost_disp) fprintf(stderr, "[radar] what marks a ghost isn't found in this executable (%d places)\n", n);
 }
 
 // A race entry's car -> its physics block, 0 unless every step checks out (any class whose embedded car status
@@ -1155,6 +1290,7 @@ void radar_take(uint32_t vehicle, double now, float speed)
         const uint32_t car = rd32(arr + (uint32_t)i * s_stride + kEntryVehicle);
         if (car == vehicle) { listed++; continue; }
         if (!car) { empty++; continue; }
+        const bool ghost = ghosts || ghost_entry(arr, i);
         const uint32_t p = radar_phys(car);
         Pose o;
         if (!p || !radar_pose(p, &o)) { bad++; continue; }
@@ -1163,7 +1299,7 @@ void radar_take(uint32_t vehicle, double now, float speed)
             memcpy(wc.pos, o.pos, sizeof wc.pos);
             wc.entry = i;
         }
-        if (ghosts) continue;
+        if (ghost) continue;
         const float gl = sqrtf(o.fwd[0] * o.fwd[0] + o.fwd[1] * o.fwd[1]);
         const float dx = o.pos[0] - me.pos[0], dy = o.pos[1] - me.pos[1], dz = o.pos[2] - me.pos[2];
         // above or below the road the player's car stands on (its up axis: a hill tilts it, a bridge doesn't)
@@ -1201,6 +1337,131 @@ void radar_take(uint32_t vehicle, double now, float speed)
 }
 // ---- [/radar] ---------------------------------------------------------------------------------------------------
 
+// ---- [engineer] the race for the engineer (gt5_spotter.cpp, gt5_engineer.h) ----------------------------------------------------------
+
+// How worn a tyre is: a float in each of P's four wheel blocks, 0 new to 1 worn out. The tyres' step adds to it what the slide of this
+// step took (times the race's rate, P+0x64C) and stops at 1; the byte P+0x650 says whether this race wears tyres at all. Found by that
+// code: "lfs fA,0x64c(rX)" with "stfs fB,0xf4(rY)" within 24 words, once in each of the five releases, where rY is the block at P+0x70.
+const uint32_t kPWear = 0x70 + 0xF4, kPWearOn = 0x650;
+std::atomic<bool> s_view_want{false};
+bool s_wear_ok;
+Gt5RaceView s_view;                 // under s_mx; host_time 0 = none
+
+void find_wear()
+{
+    int n = 0;
+    for (uint32_t ea = kImageLo; ea + 4 * 26 < kImageHi; ea += 4) {
+        const uint32_t w = rd32(ea);
+        if ((w & 0xFC00FFFFu) != 0xC000064Cu) continue;
+        for (int k = 1; k <= 24; k++)
+            if ((rd32(ea + 4 * k) & 0xFC00FFFFu) == 0xD00000F4u) { n++; break; }
+    }
+    s_wear_ok = n == 1;
+    if (!s_wear_ok) fprintf(stderr, "[engineer] the tyres' wear isn't found in this executable (%d places): nothing is said about it\n", n);
+}
+
+// Under s_mx, after a good update of the player's car in which read_race found its lap and place.
+void view_take(uint32_t vehicle, double now, const Gt5CarState& st)
+{
+    const Layout& L = *s_L;
+    Gt5RaceView& v = s_view;
+    v.host_time = 0.0;
+    const uint32_t r = rd32(s_org.load(std::memory_order_relaxed) + kOrgRace);
+    const int n = st.cars;
+    if (!plausible(r) || n < 1 || n > GT5_RACE_VIEW_MAX) return;
+    const uint32_t arr = rd32(r + s_arr);
+    uint32_t list = r + L.order.disp;                          // as read_race
+    if (L.order_flag && rd32(r + L.order_flag)) list = r + L.order_alt;
+    v.cars = n;
+    v.me = st.entry_index;
+    v.ahead = v.behind = -1;
+    if (!only_ghosts(r, n)) {
+        if (st.position > 1) v.ahead = rd16(list + 2 * (uint32_t)(st.position - 2));
+        if (st.position < n) v.behind = rd16(list + 2 * (uint32_t)st.position);
+        if (v.ahead >= n || (v.ahead >= 0 && ghost_entry(arr, v.ahead))) v.ahead = -1;
+        if (v.behind >= n || (v.behind >= 0 && ghost_entry(arr, v.behind))) v.behind = -1;
+    }
+    for (int i = 0; i < n; i++) {
+        const uint32_t e = arr + (uint32_t)i * s_stride, lr = e + s_rec;
+        Gt5RaceViewCar& c = v.car[i];
+        const uint32_t p = s_radar_ok ? radar_phys(rd32(e + kEntryVehicle)) : 0;
+        Pose o;
+        c.ok = p && radar_pose(p, &o) ? 1 : 0;
+        if (c.ok) memcpy(c.pos, o.pos, sizeof c.pos);
+        const int32_t word = (int32_t)rd32(lr + L.lap.disp);
+        if (L.lap_rule == 1) {
+            const int32_t over = (int32_t)rd32(lr + L.lap_override.disp);
+            c.lap = over ? over : word;
+        } else {
+            const int32_t over = (int16_t)rd16(lr + L.lap_override.disp), most = (int16_t)rd16(lr + 0x20);
+            c.lap = over ? over : word < most ? most : word;
+        }
+        c.lap_ms = rd32(lr + L.cur.disp);
+        c.last_ms = rd32(lr + L.last.disp);
+        if (c.last_ms == kNoTime) c.last_ms = 0;
+    }
+    v.wear_ok = 0;
+    const uint32_t p = radar_phys(vehicle);
+    if (s_wear_ok && p && rd8(p + kPWearOn)) {
+        v.wear_ok = 1;
+        for (int i = 0; i < 4; i++) {
+            v.wear[i] = rdf(p + kPWear + kPWheelStride * (uint32_t)i);
+            if (!finite_in(v.wear[i], 0.0f, 1.0f)) v.wear_ok = 0;
+        }
+    }
+    v.host_time = now;
+}
+// ---- [/engineer] ------------------------------------------------------------------------------------------------------------------------
+// ---- [laps] the player's line and the ghosts' for gt5_lapline.cpp --------------------------------------------------------------------
+uint64_t car_number(uint32_t car);
+
+// A car of the race as its physics block has it; false: it doesn't read.
+bool lap_car(uint32_t vehicle, Gt5LapCar* c)
+{
+    memset(c, 0, sizeof *c);
+    c->car = car_number(vehicle);
+    const uint32_t p = s_radar_ok && !s_radar_dead ? radar_phys(vehicle) : 0;
+    Pose at;
+    if (!p || !radar_pose(p, &at)) return false;
+    memcpy(c->pos, at.pos, sizeof c->pos);
+    c->placed = 1;
+    const Layout& L = *s_L;
+    const float v = rdf(p + L.speed.disp), thr = rdf(p + L.throttle.disp), brk = rdf(p + L.brake.disp);
+    const int gear = rd8(p + L.gear.disp);
+    if (finite_in(v, -100.0f, 200.0f)) c->speed = fabsf(v);
+    if (finite_in(thr, -0.05f, 1.05f) && finite_in(brk, -0.05f, 1.05f)) { c->throttle = thr; c->brake = brk; }
+    if (gear <= 12) c->gear = gear;
+    return true;
+}
+
+// Under s_mx, after derive.
+void laps_take(uint32_t vehicle, const Gt5CarState& st)
+{
+    const Track& t = s_trk;
+    if (!(st.valid & GT5T_LAP)) return;
+    Gt5LapNow n;
+    memset(&n, 0, sizeof n);
+    n.lt = st.lap_time_ms; n.dist = t.dist; n.whole = t.whole ? 1 : 0;
+    n.crossed = t.crossed ? 1 : 0; n.done_ms = t.done_ms; n.done_dist = t.done_dist; n.done_whole = t.done_whole ? 1 : 0;
+    n.final = (st.valid & GT5T_LAPS_TOTAL) && t.lap == st.laps_total ? 1 : 0;
+    n.last_ms = st.last_lap_ms;
+    n.spoiled = gt5_autopilot_state() == 2 || rsx_replay_on() == 1 || t.away_ms > 1000 ? 1 : 0;
+    n.changed = gt5_cars_mod_changes() != 0 || gt5_grip_now() != 0 || gt5_chat_car_changed(st.lap_time_ms) != 0 ? 1 : 0;   // [chat]
+    n.course = s_course_now;
+    lap_car(vehicle, &n.me);
+    n.me.speed = st.speed_ms; n.me.throttle = st.throttle; n.me.brake = st.brake; n.me.gear = st.gear; n.me.steer = st.steer;
+    const uint32_t r = rd32(s_org.load(std::memory_order_relaxed) + kOrgRace);   // (read_race went this way: GT5T_LAP)
+    const int32_t cars = (int32_t)rd32(r + s_L->count.disp);
+    if (cars >= 2 && cars <= 4 && only_ghosts(r, cars)) {
+        const uint32_t arr = rd32(r + s_arr);
+        for (int i = 0; i < cars && n.ghosts < 2; i++) {
+            const uint32_t car = rd32(arr + (uint32_t)i * s_stride + kEntryVehicle);
+            if (car && car != vehicle) lap_car(car, &n.ghost[n.ghosts++]);
+        }
+    }
+    gt5_lapline_update(&n);
+}
+
 // ---- [passcard] the race's order, cars and distances for the card of an overtaken car (gt5_passcard.cpp) ----------------------------
 
 // A race car's number in the car database: its own parameter (+8), whose data has it at +0x88. 0: not one.
@@ -1214,11 +1475,12 @@ uint64_t car_number(uint32_t car)
 }
 
 // Under s_mx, after a good update of the player's car in which read_race found the order (GT5T_POSITION).
-void pass_take(uint32_t vehicle, double now, const Gt5CarState& st)
+// clips: also for the race's highlights (gt5_highlights.cpp), which want the finish too.
+void pass_take(uint32_t vehicle, double now, const Gt5CarState& st, bool clips)
 {
     const uint32_t r = rd32(s_org.load(std::memory_order_relaxed) + kOrgRace);
     const int n = st.cars;
-    if (!plausible(r) || n < 2 || n > 64 || st.finished || only_ghosts(r, n)) return;
+    if (!plausible(r) || n < 2 || n > 64 || (st.finished && !clips) || only_ghosts(r, n)) return;
     const uint32_t arr = rd32(r + s_arr);
     uint32_t list = r + s_L->order.disp;                       // as read_race
     if (s_L->order_flag && rd32(r + s_L->order_flag)) list = r + s_L->order_alt;
@@ -1232,14 +1494,34 @@ void pass_take(uint32_t vehicle, double now, const Gt5CarState& st)
         order[i] = rd16(list + 2 * (uint32_t)i);
         const uint32_t c = rd32(arr + (uint32_t)i * s_stride + kEntryVehicle);
         car[i] = car_number(c);
-        const uint32_t p = here && car[i] ? radar_phys(c) : 0;
+        const uint32_t p = here && car[i] && !ghost_entry(arr, i) ? radar_phys(c) : 0;
         away[i] = -1.0f;
         if (p && radar_pose(p, &o)) {
             const float x = o.pos[0] - me.pos[0], y = o.pos[1] - me.pos[1], z = o.pos[2] - me.pos[2];
             away[i] = sqrtf(x * x + y * y + z * z);
         }
     }
-    gt5_passcard_update(now, order, n, st.entry_index, away, car);
+    if (!st.finished && gt5_passcard_wanted()) gt5_passcard_update(now, order, n, st.entry_index, away, car);
+#ifdef GT5_HIGHLIGHTS
+    if (clips) gt5_highlights_update(&st, order, n, away);
+#endif
+}
+
+// [chat] The race the player's car is in, for gt5_chat.cpp. Online until the race's own data says it isn't.
+void chat_take(uint32_t vehicle, const Gt5CarState& st)
+{
+    Gt5ChatRace c = {0, -1, 1, 1};
+    const uint32_t org = s_org.load(std::memory_order_relaxed);
+    const uint32_t r = s_race_ok && plausible(org) && rd32(org) == s_vp_org ? rd32(org + kOrgRace) : 0;
+    const uint32_t d = plausible(r) ? rd32(r + 4) : 0;
+    if (plausible(d)) {
+        const int n = (st.valid & GT5T_POSITION) ? st.cars : 0;
+        c.type = (int16_t)(rd32(d + 4) >> 16);
+        c.online = rd32(d + 0x48) >> 24 != 0 || now_seconds() - s_second_seen < 2.0;
+        c.alone = n < 2 || only_ghosts(r, n);
+    }
+    c.phys = radar_phys(vehicle);
+    gt5_chat_update(&st, &c);
 }
 
 void snapshot(uint32_t driver)
@@ -1247,7 +1529,7 @@ void snapshot(uint32_t driver)
     if (rd32(driver) != s_vp_driver) return;   // another class reaching this getter
     const double now = now_seconds();
     std::lock_guard<std::mutex> lk(s_mx);
-    if (s_driver_locked && s_driver_locked != driver && now - s_driver_seen < kStaleSeconds) return;
+    if (s_driver_locked && s_driver_locked != driver && now - s_driver_seen < kStaleSeconds) { s_second_seen = now; return; }
     Gt5CarState st;
     memset(&st, 0, sizeof st);
     uint32_t vehicle = 0;
@@ -1258,26 +1540,30 @@ void snapshot(uint32_t driver)
         return;
     }
     read_race(vehicle, &st);
+    s_look_car = vehicle;           // [career]
     if (wheel_host_car_wanted()) wheel_host_car_speed(st.speed_ms);
     pad_drive_speed(st.speed_ms);   // [keysteer]
     const bool trig = s_trig_want.load(std::memory_order_relaxed);
     const bool hap = s_hap_want.load(std::memory_order_relaxed);
-    if (trig || hap || s_wheels_want.load(std::memory_order_relaxed)) {   // [dstrig] [wheels] [dshaptics]
-        float road[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    const int bumps = s_bumps_pct.load(std::memory_order_relaxed);
+    if (trig || hap || bumps > 100 || s_wheels_want.load(std::memory_order_relaxed)) {   // [dstrig] [wheels] [dshaptics] [bumps]
+        float road[4] = {0.0f, 0.0f, 0.0f, 0.0f}, corners[20];
         read_wheels(vehicle, &st, road);
         const bool w = (st.valid & GT5T_WHEELS) != 0;
+        const bool c = w && (hap || bumps > 100) && read_corners(vehicle, corners);
+        if (bumps > 100) bumps_take(st, now, c ? corners : nullptr, bumps);
         if (trig)
             cellPad_drive_feel(w && st.brake > 0.1f && st.slip_brake > kSlipPulse, w && st.throttle > 0.1f && st.slip_drive > kSlipPulse);
 #ifdef _WIN32
         if (hap) {
-            float corners[20];
-            const bool c = w && read_corners(vehicle, corners);
+            if (bumps > 100 && c) for (int i = 4; i < 8; i++) corners[i] = fminf(fmaxf(corners[i] * (float)bumps / 100.0f, -40.0f), 40.0f);   // [bumps]
             pad_drive_haptics(rsx_replay_on() != 1 && gt5_autopilot_state() != 2, st.speed_ms, st.throttle, st.brake, st.gear,
                               w ? road : nullptr, w ? st.wheel_ms : nullptr, c ? corners : nullptr,
                               (st.valid & GT5T_VELOCITY) ? st.vel : nullptr);
         }
 #endif
     }
+    if (s_tyres_want.load(std::memory_order_relaxed)) read_tyres(vehicle, &st);   // [dash]
     s_driver_locked = driver;
     s_driver_seen = now;
     if (++s_good_run < kSettleFrames) return;
@@ -1288,7 +1574,24 @@ void snapshot(uint32_t driver)
     s_have_pub = true;
     s_pub_ms.store(now_ms(), std::memory_order_relaxed);
     if (s_radar_want.load(std::memory_order_relaxed)) radar_take(vehicle, now, st.speed_ms);   // [radar]
-    if (gt5_passcard_wanted() && (st.valid & (GT5T_POSITION | GT5T_LAP)) == (GT5T_POSITION | GT5T_LAP)) pass_take(vehicle, now, st);   // [passcard]
+    s_view.host_time = 0.0;
+    if (s_view_want.load(std::memory_order_relaxed) && (st.valid & (GT5T_POSITION | GT5T_LAP)) == (GT5T_POSITION | GT5T_LAP)) view_take(vehicle, now, st);   // [engineer]
+    if (gt5_lapline_wanted()) laps_take(vehicle, st);   // [laps]
+    if (gt5_ghostrace_wanted() && s_radar_ok && (st.valid & GT5T_LAP) && !st.finished) {   // [ghosts] the place in the race's world: x, z, -y
+        const uint32_t pp = radar_phys(vehicle);
+        Pose me;
+        if (pp && radar_pose(pp, &me)) {
+            const float w[3] = {me.pos[0], me.pos[2], -me.pos[1]};
+            gt5_ghostrace_car(now, st.lap_time_ms, st.lap, s_course_now, w);
+        }
+    }
+    if (gt5_chat_wanted()) chat_take(vehicle, st);   // [chat]
+#ifdef GT5_HIGHLIGHTS
+    const bool clips = gt5_highlights_wanted() != 0;   // [highlights]
+#else
+    const bool clips = false;
+#endif
+    if ((clips || gt5_passcard_wanted()) && (st.valid & (GT5T_POSITION | GT5T_LAP)) == (GT5T_POSITION | GT5T_LAP)) pass_take(vehicle, now, st, clips);   // [passcard]
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1445,6 +1748,8 @@ void find_all()
     fprintf(stderr, "[telemetry] %s layout: car data can be read (driver getter 0x%08X); laps and position %s%s%s\n",
             L.name, s_hook_code, s_race_ok ? "too" : "not", race_off ? ": " : "", race_off ? race_off : "");
     if (s_race_ok) find_radar();   // [radar] the other cars come from the race's car list
+    if (s_race_ok) find_ghost_entry();
+    if (s_race_ok) find_wear();    // [engineer]
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1503,7 +1808,7 @@ void body_bounce(BodyBounce& b, const Gt5CarState& st, float* travel_mm, float* 
 // estimate above. [wheels] The wheels' speeds (25..28: rear
 // left, rear right, front left, front right, m/s) once read_wheels has checked them against the car's speed on a
 // straight; zero before. As speeds, like f[7].
-int build_dirt(const Gt5CarState& st, double session_s, int top_gear, BodyBounce& bounce, unsigned char* out)
+int build_dirt(const Gt5CarState& st, double session_s, int top_gear, BodyBounce& bounce, const gt5bumps::Out* strong, unsigned char* out)
 {
     float f[66];
     memset(f, 0, sizeof f);
@@ -1518,6 +1823,8 @@ int build_dirt(const Gt5CarState& st, double session_s, int top_gear, BodyBounce
     body_bounce(bounce, st, &f[17], &f[21]);   // [bounce]
     f[18] = f[19] = f[20] = f[17];
     f[22] = f[23] = f[24] = f[21];
+    if (strong)   // [bumps]
+        for (int i = 0; i < 4; i++) { f[17 + i] = 1000.0f * strong->travel[i ^ 2]; f[21 + i] = 1000.0f * strong->speed[i ^ 2]; }
     if (st.valid & GT5T_WHEELS) {   // [wheels]
         f[25] = fabsf(st.wheel_ms[2]); f[26] = fabsf(st.wheel_ms[3]);
         f[27] = fabsf(st.wheel_ms[0]); f[28] = fabsf(st.wheel_ms[1]);
@@ -1526,8 +1833,8 @@ int build_dirt(const Gt5CarState& st, double session_s, int top_gear, BodyBounce
     f[30] = st.steer;
     f[31] = st.brake;
     f[33] = st.gear == 0 ? -1.0f : (float)st.gear;   // reverse is -1 there, forward gears 1..
-    f[34] = st.lat_g;
-    f[35] = st.lon_g;
+    f[34] = st.lat_g + (strong ? strong->lat_g : 0.0f);
+    f[35] = st.lon_g + (strong ? strong->lon_g : 0.0f);
     f[36] = (st.valid & GT5T_LAP) && st.lap > 0 ? (float)(st.lap - 1) : 0.0f;
     f[37] = st.rpm / 10.0f;
     f[38] = 1.0f;
@@ -1576,14 +1883,14 @@ int build_outgauge(const Gt5CarState& st, double session_s, unsigned char* out)
 }
 
 // [gt7] The car in Gran Turismo 7's terms (gt5_gt7.h): what GT5 doesn't have stays zero there.
-gt7::Car gt7_car(const Gt5CarState& st, BodyBounce& bounce)
+gt7::Car gt7_car(const Gt5CarState& st, BodyBounce& bounce, const gt5bumps::Out* strong)
 {
     gt7::Car c;
     memset(&c, 0, sizeof c);
     c.on_track = true;
     float travel_mm, speed_mms;
     body_bounce(bounce, st, &travel_mm, &speed_mms);
-    c.spring_m = travel_mm / 1000.0f;
+    for (int i = 0; i < 4; i++) c.spring_m[i] = strong ? strong->travel[i] : travel_mm / 1000.0f;   // [bumps]
     // Until the wheels' own speeds are known (read_wheels needs a straight first), each rolls as fast as the car: no slip.
     for (int i = 0; i < 4; i++) {
         const float v = (st.valid & GT5T_WHEELS) ? fabsf(st.wheel_ms[i]) : fabsf(st.speed_ms);
@@ -1797,12 +2104,19 @@ void sender()
         last_seq = st.seq;
         last_sent = now;
         if (st.gear > top_gear) top_gear = st.gear;
+        gt5bumps::Out bump;   // [bumps]
+        bool strong = false;
+        if (s_bumps_pct.load(std::memory_order_relaxed) > 100) {
+            std::lock_guard<std::mutex> lk(s_mx);
+            strong = s_bump_t > 0.0 && now - s_bump_t < kStaleSeconds;
+            if (strong) bump = s_bump;
+        }
         unsigned char pkt[gt7::SIZE_T];
         bool sent = fmt != FMT_GT7;
         if (fmt == FMT_GT7) {   // [gt7]
-            sent = gt7o.send(s, gt7_car(st, bounce), now);
+            sent = gt7o.send(s, gt7_car(st, bounce, strong ? &bump : nullptr), now);
         } else {
-            const int n = fmt == FMT_DIRT ? build_dirt(st, now - session_start, top_gear, bounce, pkt)
+            const int n = fmt == FMT_DIRT ? build_dirt(st, now - session_start, top_gear, bounce, strong ? &bump : nullptr, pkt)
                                           : build_outgauge(st, now - session_start, pkt);
             // #94: the send's result was not looked at, so "the first packet went out" was said even when Windows
             // turned the packet down (a firewall, an address on no network here): one line with the error instead.
@@ -1863,7 +2177,10 @@ void refresh()
                             " no radar\n");
         }
     }
-    s_radar_want.store((radar || rig || spot || drift) && s_radar_ok);
+    const bool party = gt5_party_wanted() != 0;   // the party games in LAN rooms need where the car is
+    s_radar_want.store((radar || rig || spot || drift || party) && s_radar_ok);
+    const bool engineer = gt5_engineer_wanted() != 0 && s_race_ok;   // [engineer]
+    s_view_want.store(engineer);
     // [/radar]
     // [lapfile] the lap file needs the race data (Asia 2.01 has none: one line says so)
     const bool lapf = gt5_setting_bool("GT5_LAP_POST", 0) != 0;
@@ -1880,23 +2197,41 @@ void refresh()
     {   // [dstrig] only Windows reads a DualSense itself
         char v[16];
         gt5_setting_str("PAD_DS_TRIGGERS", v, sizeof v);
-        trig = v[0] && strcmp(v, "0") != 0 && _stricmp(v, "off") != 0;
+        trig = (v[0] && strcmp(v, "0") != 0 && _stricmp(v, "off") != 0) || gt5_setting_bool("PAD_XB_TRIGGERS", 0) != 0;   // [xbtrig]
         hap = gt5_setting_bool("PAD_DS_HAPTICS", 0) != 0;   // [dshaptics]
     }
 #endif
     s_trig_want.store(trig);
     s_hap_want.store(hap);
+    const int bumps = gt5_setting_int("GT5_BUMPS", 100);   // [bumps]
+    const int bumps_was = s_bumps_pct.exchange(bumps < 100 ? 100 : bumps > 300 ? 300 : bumps);
+    if (s_bumps_pct.load() != bumps_was) {
+        fprintf(stderr, "[bumps] %d %%\n", s_bumps_pct.load());
+        if (bumps <= 100) wheel_host_jolt(0.0f);
+    }
     s_wheels_want.store(fmt == FMT_DIRT || fmt == FMT_GT7);   // [wheels]
-    const bool want = trig || hap || fmt != FMT_OFF || hud || ((radar || spot || drift) && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] [spotter] [drift]
+    const bool dash = gt5_dashboard_wanted() != 0;   // [dash]
+    s_tyres_want.store(dash && gt5_telemetry_found() && tyres_found());
+    const bool want = trig || hap || fmt != FMT_OFF || hud || ((radar || spot || drift || party) && s_radar_ok) || gt5_discord_wanted() != 0 ||   // [radar] [spotter] [drift]
                       gt5_music_wanted() != 0 || wheel_host_car_wanted() != 0 || gt5_setting_bool("PS3_KEYS_STEER", 0) != 0   // [guard] does the car stand
                       || (lapf && s_race_ok)          // [lapfile]
                       || gt5_passcard_wanted() != 0   // [passcard]
+                      || gt5_ghostrace_wanted() != 0   // [ghosts]
+                      || (gt5_career_wanted() != 0 && s_race_ok)   // [career]
+                      || engineer                     // [engineer]
+                      || bumps > 100                  // [bumps]
+                      || dash                         // [dash]
+                      || (gt5_lapline_wanted() != 0 && s_race_ok)   // [laps]
+                      || gt5_chat_wanted() != 0       // [chat]
 #if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)
                       || gt5_governor_wanted() != 0   // [gov]
                       || gt5_bspeclight_wanted() != 0   // [bspec-light]
 #endif
 #ifdef _WIN32
                       || rig                          // [rig]
+#endif
+#ifdef GT5_HIGHLIGHTS
+                      || gt5_highlights_wanted() != 0 // [highlights]
 #endif
                       ;
     if (want && !gt5_telemetry_found()) {
@@ -1938,7 +2273,31 @@ void setting_changed(const char*, const char*, const char*, void*) { refresh(); 
 }  // namespace
 
 // [radar-org] gt5_ticks.cpp's wrap of the Organizer's per-vblank update: the Organizer it runs on.
-extern "C" void gt5_telemetry_org_seen(uint32_t self) { note_org(self); }
+extern "C" void gt5_telemetry_org_seen(uint32_t self)
+{
+    note_org(self);
+    if (s_want.load(std::memory_order_relaxed)) gt5_career_poll();   // [career]
+}
+
+// [career] The race of the Organizer seen last, for the car the player drove last: its lap, order and end, and the times its
+// parameters keep for the weather (+0xA8, eight bytes, on all five releases). It is asked from that Organizer's update: the player's car
+// itself is not read any more once the race is over. 0: no such race.
+extern "C" int gt5_race_look(Gt5CarState* out, uint32_t times[2])
+{
+    if (!s_race_ok || !s_L) return 0;
+    std::lock_guard<std::mutex> lk(s_mx);
+    if (!s_look_car) return 0;
+    memset(out, 0, sizeof *out);
+    const uint64_t course = s_course_now;
+    read_race(s_look_car, out);
+    s_course_now = course;
+    if (!(out->valid & GT5T_LAP)) return 0;
+    const uint32_t prm = rd32(rd32(s_org.load(std::memory_order_relaxed) + kOrgRace) + kRaceParam);
+    if (!plausible(prm)) return 0;
+    times[0] = rd32(prm + 0xA8);
+    times[1] = rd32(prm + 0xAC);
+    return 1;
+}
 
 // [autorate] How many cars the race of the Organizer seen last has, ghosts too; 0 = not known. Any thread.
 extern "C" int gt5_race_cars(void)
@@ -1957,6 +2316,9 @@ extern "C" void gt5_telemetry_start(void)
     g_wheel_car_asked = [] { s_wheel_asked.store(true); };               // [guard] (gt5_telemetry_frame does it)
     refresh();
     gt5_settings_on_change("GT5_TELEMETRY", setting_changed, nullptr);
+    gt5_settings_on_change("GT5_BUMPS", setting_changed, nullptr);       // [bumps]
+    gt5_settings_on_change("PAD_DS_TRIGGERS", setting_changed, nullptr);  // [dstrig]
+    gt5_settings_on_change("PAD_XB_TRIGGERS", setting_changed, nullptr);  // [xbtrig]
     gt5_settings_on_change("PAD_DS_HAPTICS", setting_changed, nullptr);   // [dshaptics] (refresh asks only on Windows)
     gt5_settings_on_change("PS3_KEYS_STEER", setting_changed, nullptr);   // [keysteer]
     gt5_settings_on_change("GT5_TELEMETRY_ADDR", setting_changed, nullptr);
@@ -1973,6 +2335,13 @@ extern "C" void gt5_telemetry_start(void)
     gt5_settings_on_change("GT5_HEAVY_TRACKS", setting_changed, nullptr); // [heavy] (the same: from F1 in a race)
     gt5_spotter_start();                                                  // [spotter] (its changes call refresh)
     gt5_passcard_start();                                                 // [passcard] (the same)
+    gt5_ghostrace_start();                                                // [ghosts] (the same)
+    gt5_dashboard_start();                                                // [dash] (the same)
+    gt5_lapline_start();                                                  // [laps] (the same)
+    gt5_chat_start();                                                     // [chat] (the same)
+#ifdef GT5_HIGHLIGHTS
+    gt5_highlights_start();                                               // [highlights] (the same)
+#endif
 }
 
 // [passcard] whether the race's order can be read in this executable, and the numbers of the cars that are in the race so far.
@@ -1989,13 +2358,23 @@ extern "C" int gt5_telemetry_race_cars(uint32_t organizer, uint64_t* car, int ma
     return n < max ? n : max;
 }
 
-// [spotter] gt5_spotter.cpp switched: whether the radar's data is read follows.
+// [bumps] 0..1: what the bumps, kerbs, gears and hits of now add to the vibration (gt5_vibration.cpp); 0 with GT5_BUMPS=100.
+extern "C" float gt5_bumps_shake(void)
+{
+    return s_bumps_pct.load(std::memory_order_relaxed) > 100 && now_ms() - s_shake_ms.load(std::memory_order_relaxed) < 100
+               ? s_shake.load(std::memory_order_relaxed) : 0.0f;
+}
+extern "C" int gt5_bumps_found(void) { return s_L ? 1 : 0; }   // the car can be read in this executable
+
+// [spotter] gt5_spotter.cpp (or [ghosts] gt5_ghostrace.cpp) switched: whether the radar's data is read follows.
 extern "C" void gt5_telemetry_refresh_wants(void) { refresh(); }
+extern "C" void gt5_telemetry_refresh_soon(void) { s_wheel_asked.store(true); }   // [career] the same from a thread of the game's
 
 // [guard] Once a picture on the window's thread, where the menu's changes of a setting call refresh() too: a wheel's thread
 // asked whether the car stands. refresh() may point the game's descriptors at the wrappers, which isn't that thread's to do.
 extern "C" void gt5_telemetry_frame(void)
 {
+    gt5_chat_frame();   // [chat]
     if (s_wheel_asked.load(std::memory_order_relaxed) && s_wheel_asked.exchange(false)) refresh();
 }
 
@@ -2025,6 +2404,8 @@ extern "C" int gt5_radar_read(Gt5Radar* out, float range_m)
         while (j > 0 && out->car[j - 1].dist > c.dist) { out->car[j] = out->car[j - 1]; j--; }
         out->car[j] = c;
     }
+    if (g_gt5_mirror_view)                     // [mirror] as the player sees them
+        for (int i = 0; i < out->count; i++) { out->car[i].right = -out->car[i].right; out->car[i].dir_right = -out->car[i].dir_right; }
     return 1;
 }
 
@@ -2039,6 +2420,17 @@ extern "C" int gt5_radar_world(Gt5RadarWorld* out)
 }
 // ---- [/radar] ---------------------------------------------------------------------------------------------------
 
+// [engineer] the race data can be read in this executable; the last look at it.
+extern "C" int gt5_race_view_found(void) { return s_L && s_race_ok ? 1 : 0; }
+extern "C" int gt5_race_view_read(Gt5RaceView* out)
+{
+    if (!s_view_want.load(std::memory_order_relaxed)) return 0;
+    std::lock_guard<std::mutex> lk(s_mx);
+    if (s_view.host_time <= 0.0 || now_seconds() - s_view.host_time > kStaleSeconds) return 0;
+    *out = s_view;
+    return 1;
+}
+
 // [finish5] The player's lap record as last found (gt5_music.cpp watches it on a race's final lap): up to n of its
 // words as the game keeps them (big-endian values, read now), never past its race entry; *clock_word = the index of
 // the lap clock's word. 0 = none yet.
@@ -2051,6 +2443,13 @@ extern "C" int gt5_lap_record_words(uint32_t* out, int n, int* clock_word)
     for (int i = 0; i < n; i++) out[i] = rd32(lr + 4u * (uint32_t)i);
     if (clock_word) *clock_word = s_L->cur.disp / 4;
     return n;
+}
+
+// The course of the race that goes on: its code's number (gt5_party.cpp: are two cars on the same one?). 0 not known.
+extern "C" unsigned gt5_race_course(void)
+{
+    std::lock_guard<std::mutex> lk(s_mx);
+    return (unsigned)(s_course_now & 0xFFFu);
 }
 
 extern "C" int gt5_car_state_fresh(void)

@@ -181,11 +181,24 @@ Spun	Tête-à-queue
 Overtaken, now P%d	Dépassée, maintenant P%d
 The last video is still being saved	La dernière vidéo est encore en cours d'enregistrement
 Disk almost full: recording paused	Disque presque plein : enregistrement en pause
+Highlights saved	Temps forts enregistrés
+No highlights: this graphics card can't record	Pas de temps forts : cette carte graphique ne peut pas enregistrer
 Tab	Onglet
 Reverse direction	Inverser le sens
 Quit game?	Quitter le jeu ?
 Quit	Quitter
 Saved %d min ago	Sauvegardé il y a %d min
+Chat connected	Chat connecté
+No connection to the chat	Pas de connexion au chat
+Chat votes: channel name missing	Votes du chat : nom de la chaîne manquant
+Power +30%	Puissance +30%
+Power -30%	Puissance -30%
++300 kg	+300 kg
+Camera turned	Caméra tournée
+HUD off	HUD coupé
+Mirror world	Monde en miroir
+Chat	Chat
+Chat votes	Votes du chat
 HUD hidden	HUD masqué
 Autopilot on	Pilote automatique activé
 Autopilot off	Pilote automatique désactivé
@@ -201,3 +214,24 @@ Radar on	Radar activé
 Radar off	Radar désactivé
 Spotter on	Spotter activé
 Spotter off	Spotter désactivé
+Waiting for players	En attente de joueurs
+%s wins	%s gagne
+Draw	Égalité
+You're it	À toi d’attraper
+%s is it	%s attrape
+Hidden	Caché
+Hide	Cache-toi
+Seek	Cherche
+Wait	Attends
+Lead	Échappe-toi
+Chase	Poursuis
+Watching	Spectateur
+%s tagged %s	%s a attrapé %s
+%s found %s	%s a trouvé %s
+%s got past	%s est passé devant
+%s got away	%s s’est échappé
+Get ready	Prépare-toi
+%d hidden	%d cachés
+Tag	Chat perché
+Hide and seek	Cache-cache
+Cat and mouse	Le chat et la souris

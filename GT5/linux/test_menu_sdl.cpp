@@ -5,12 +5,13 @@
 //
 //   test_menu_sdl [folder]      also writes what is on the screen as pictures (.ppm) there
 //
-// Built from src/menu/{gt5_menu,gt5_menu_ui,gt5_menu_vk,gt5_menu_sdl,gt5_menu_rows,gt5_drift_ui,gt5_shot_file,gt5_shot_vk}.cpp, gt5_binds.c, Dear
+// Built from src/menu/{gt5_menu,gt5_menu_ui,gt5_menu_vk,gt5_menu_sdl,gt5_menu_rows,gt5_drift_ui,gt5_ghostrace_ui,gt5_shot_file,gt5_shot_vk}.cpp, gt5_binds.c, Dear
 // ImGui and the runtime's gt5_settings.c (linux/check_build.sh). On Windows with -DGT5_MENU_SDL.
 #include "test_menu_host.h"
 #include "gt5_look_dx12.h"
 #include "gt5_look_files.h"
 #include "gt5_look_vk.h"
+#include "gt5_menustyle.h"
 #include <math.h>
 #include "ps3_ask.h"
 #define STB_IMAGE_IMPLEMENTATION
@@ -49,10 +50,10 @@ static std::string file()
 
 // ---- [look] the colour look, against its arithmetic on the processor (gt5_look.cpp) -------------------------------------
 static std::vector<float> s_cube; static unsigned s_cube_n;
-static void look_test(const char* what)
+static void look_test(const char* what, bool menus = false)
 {
     gt5look::Params p;
-    const bool on = gt5look::read_settings(&p);
+    const bool on = gt5look::read_settings(&p, menus);
     for (int k = 0; k < 5; k++) picture();                    // the settings are read, a new table is on the card
     const unsigned char* in = (const unsigned char*)pat_map; const unsigned char* out = (const unsigned char*)map;
     const unsigned frame = gt5lookvk::frames(), block = p.rows > 0.0f ? gt5look::block_size(p, H) : 0u;
@@ -215,7 +216,24 @@ int main(int argc, char** argv)
             for (int k = 0; k < 20; k++) picture();           // the table before it is given back
             look_test(n == 9u ? "a colour table" : "another one");
         }
-        set("GT5_LOOK_LUT", ""); set("GT5_LOOK_LUT_MIX", ""); s_cube.clear(); s_cube_n = 0;
+        {   // [menustyle] a style of the menus: over the player's table, gone in a race, back after it
+            const std::vector<float> own = s_cube; const unsigned own_n = s_cube_n;
+            const auto style = [&](const char* name, bool with_own) { set("GT5_MENU_STYLE", name); gt5look::style_table(gt5look::style_of(name), with_own ? own.data() : nullptr, with_own ? own_n : 0u, 0.7f, &s_cube, &s_cube_n); };
+            const auto age = [](long long ms) { s_view_age = ms; for (int k = 0; k < 20; k++) picture(); };
+            style("night", true); look_test("a menu style over a table", true);
+            s_cube = own; s_cube_n = own_n; age(10); look_test("in a race: the player's table alone");
+            set("GT5_LOOK_LUT", ""); set("GT5_LOOK_LUT_MIX", "");
+            for (int k = 0; k < 4; k++) picture();
+            check(memcmp(map, pat_map, (size_t)W * H * 4u) == 0, "a race without a look: the picture byte for byte");
+            age(300);
+            check(memcmp(map, pat_map, (size_t)W * H * 4u) == 0, "still, a moment after its camera's last picture");
+            style("night", false); age(5000); look_test("the menus again: the style", true);
+            for (const char* n : { "bright", "classic" }) { style(n, false); age(5000); look_test(n, true); }   // (age: the table before it is given back)
+            set("GT5_MENU_STYLE", "someone's"); for (int k = 0; k < 4; k++) picture();
+            check(memcmp(map, pat_map, (size_t)W * H * 4u) == 0, "a style that isn't one changes nothing");
+            set("GT5_MENU_STYLE", ""); s_view_age = -1;
+        }
+        s_cube.clear(); s_cube_n = 0;
         // a new swap chain, a screenshot, the menu over it
         set("GT5_LOOK", "film");
         gt5_menu_vk_swapchain(VK_FORMAT_R8G8B8A8_UNORM, W, H, 3, img);
@@ -294,6 +312,27 @@ int main(int argc, char** argv)
         g_gt5_hud_hidden = 1; check(wait_ms(60) == 0, "with the HUD hidden: none"); g_gt5_hud_hidden = 0;
         s_on_screen = 0; check(wait_ms(60) == 0, "in the menus before and after a race, where the car drives by itself: none"); s_on_screen = 1;
         s_card.alpha = 0.0f; s_card.name[0] = 0; s_driving = 0;
+        check(wait_ms(60) == 0, "and gone");
+    }
+    // [chat] what the stream's chat votes on
+    {
+        s_chat = { 1, { 0, 4, 5 }, { 0, 0, 0 }, -1, 90.0f };
+        check(wait_ms(100) == 0, "nobody drives: no votes");
+        s_driving = 1;
+        check(wait_ms(100, "chat_begins") > 5000u, "the votes: a box");
+        s_chat.votes[0] = 7; s_chat.votes[2] = 12; s_chat.left = 41.3f; wait_ms(60, "chat_votes");
+        s_chat.choice[1] = -1; s_chat.left = 8.2f; wait_ms(60, "chat_two");
+        s_chat = { 2, { 0, 0, 0 }, { 0, 0, 0 }, 5, 27.0f }; check(wait_ms(60, "chat_mirror") > 3000u, "what won: a smaller one");
+        g_gt5_hud_hidden = 1; check(wait_ms(60) == 0, "with the HUD hidden: none");
+        s_chat.effect = 4; check(wait_ms(60, "chat_hud") > 3000u, "... but by the chat's own vote");
+        g_gt5_hud_hidden = 0;
+        gt5_setting_set("GT5_MENU_LANG", "de");
+        for (int e = 0; e < 6; e++) { char n[24]; s_chat.effect = e; snprintf(n, sizeof n, "chat_de_%d", e); wait_ms(60, n); }
+        gt5_setting_set("GT5_MENU_LANG", "ru"); s_chat.effect = 3; wait_ms(100, "chat_ru");
+        s_chat = { 1, { 1, 2, 3 }, { 3, 130, 45 }, -1, 60.0f }; wait_ms(60, "chat_ru_votes");
+        gt5_setting_set("GT5_MENU_LANG", "en");
+        s_on_screen = 0; check(wait_ms(60) == 0, "before and after a race: none"); s_on_screen = 1;
+        s_chat.phase = 0; s_driving = 0;
         check(wait_ms(60) == 0, "and gone");
     }
     // messages of the PS3's system

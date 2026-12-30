@@ -181,11 +181,24 @@ Spun	Trompo
 Overtaken, now P%d	Adelantado, ahora P%d
 The last video is still being saved	El último vídeo aún se está guardando
 Disk almost full: recording paused	Disco casi lleno: grabación en pausa
+Highlights saved	Momentos destacados guardados
+No highlights: this graphics card can't record	Sin momentos destacados: esta tarjeta gráfica no puede grabar
 Tab	Pestaña
 Reverse direction	Invertir sentido
 Quit game?	¿Salir del juego?
 Quit	Salir
 Saved %d min ago	Guardado hace %d min
+Chat connected	Chat conectado
+No connection to the chat	Sin conexión con el chat
+Chat votes: channel name missing	Votos del chat: falta el nombre del canal
+Power +30%	Potencia +30%
+Power -30%	Potencia -30%
++300 kg	+300 kg
+Camera turned	Cámara girada
+HUD off	HUD apagado
+Mirror world	Mundo espejo
+Chat	Chat
+Chat votes	Votos del chat
 HUD hidden	HUD oculto
 Autopilot on	Piloto automático activado
 Autopilot off	Piloto automático desactivado
@@ -201,3 +214,24 @@ Radar on	Radar activado
 Radar off	Radar desactivado
 Spotter on	Observador activado
 Spotter off	Observador desactivado
+Waiting for players	Esperando jugadores
+%s wins	Gana %s
+Draw	Empate
+You're it	Te toca pillar
+%s is it	Pilla %s
+Hidden	Escondido
+Hide	Escóndete
+Seek	Busca
+Wait	Espera
+Lead	Escapa
+Chase	Persigue
+Watching	Mirando
+%s tagged %s	%s pilló a %s
+%s found %s	%s encontró a %s
+%s got past	%s adelantó
+%s got away	%s escapó
+Get ready	Prepárate
+%d hidden	%d escondidos
+Tag	Pilla-pilla
+Hide and seek	Escondite
+Cat and mouse	El gato y el ratón

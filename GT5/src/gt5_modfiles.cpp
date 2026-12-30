@@ -71,6 +71,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "gt5_career.h"
 #include "gt5_modjson.h"
 #include "ppu_context.h"
 #include "../memory/vm_pages.h"
@@ -88,6 +89,10 @@ extern "C" int gt5_modevents_count(void);
 extern "C" int gt5_modevents_wanted(void);
 extern "C" int race_cars_events_apply(const char* key, unsigned char* buf, uint64_t size);   // gt5_racecars.cpp
 extern "C" int race_cars_wanted(void);
+extern "C" int gt5_career_there(void);                    // gt5_career.cpp: 1 = career\events.txt is there
+extern "C" int gt5_hardcore_wanted(void);                  // gt5_hardcore.cpp [hardcore]
+extern "C" void gt5_hardcore_apply(const char* key, unsigned char* buf, uint64_t size);
+std::string gt5_career_races();                          // gt5_career.cpp: the races to put behind an event's own [career]
 extern "C" uint64_t gt5_endurance_events(const char* key, const unsigned char* buf, uint64_t size);   // gt5_endurance.cpp
 extern "C" int gt5_endurance_apply(const char* key, unsigned char* buf, uint64_t size, uint64_t events);
 extern "C" int gt5_endurance_wanted(void);
@@ -105,6 +110,9 @@ extern "C" void gt5_rig_path_seen(const char* path);
 extern "C" int gt5_texcars_path_watch(void);                // gt5_texcars.cpp [wtex]: PS3_TEX_DUMP=1, whose texture
 extern "C" void gt5_texcars_path_seen(const char* path);
 #endif
+extern "C" int gt5_splitbots_wanted(void);                  // gt5_splitbots.cpp [split]: GT5_SPLIT_BOTS
+bool gt5_splitbots_script(const unsigned char* d, uint64_t size, std::vector<uint8_t>* out);
+void gt5_splitbots_ready();
 extern "C" int gt5_stdcockpit_on(void);                     // gt5_stdcockpit.cpp: GT5_STD_COCKPIT=1
 extern "C" int gt5_stdcockpit_alias(const char* key, char* out, size_t cap);
 extern "C" const gt5_func_entry function_table[];
@@ -672,6 +680,40 @@ bool read_into(const File& f, uint32_t ea)
     return got == f.size && !more;
 }
 
+// [career] The first A-Spec event with the career races behind its own (gt5_career.cpp). The text gets longer, so this is only for
+// a load whose memory the game's allocator gave: the result gets a new piece of it, the old one is freed as the caller would.
+void career_races(const ppu_context* ctx, const Release* rel, const std::string& key, uint32_t result)
+{
+    if (!rel || key != "textdata/gt5/aspec_race/r101.xml") return;
+    const uint32_t old = rd32(result + 0x20);
+    const uint64_t size = (uint64_t)rd32(result + 0x10) << 32 | rd32(result + 0x14);
+    if (rd32(result) != 0 || old < kLo || old >= kHi || !size || size > kMaxFile || old + size > kHi) return;
+    const std::string more = gt5_career_races();
+    if (more.empty()) return;
+    const std::string all = career::with((const char*)vm_base + old, (size_t)size, more);
+    static void (*const alloc_fn)(ppu_context*) = lifted(rel->alloc.addr);
+    static void (*const free_fn)(ppu_context*) = lifted(rel->free_.addr);
+    if (all.empty() || !alloc_fn || !free_fn) return;
+    const uint32_t buf = (uint32_t)call(ctx, alloc_fn, rel->alloc.addr, rel->toc, all.size(), 1);
+    if (buf < kLo || buf >= kHi) return;
+    vm_pages_ready(vm_base, buf, all.size());
+    memcpy(vm_base + buf, all.data(), all.size());
+    wr32(result + 8, rd32(result + 8) & ~1u);                    // not packed
+    wr64(result + 0x10, all.size());
+    wr64(result + 0x18, all.size());
+    wr32(result + 0x20, buf);
+    call(ctx, free_fn, rel->free_.addr, rel->toc, old, 0);
+}
+
+// [hardcore] The file whose load ended with this result: its bytes as they are now.
+void hardcore_rules(const std::string& key, uint32_t result)
+{
+    const uint32_t buf = rd32(result + 0x20);
+    const uint64_t size = (uint64_t)rd32(result + 0x10) << 32 | rd32(result + 0x14);
+    if (rd32(result) != 0 || buf < kLo || buf >= kHi || !size || size > kMaxFile || buf + size > kHi) return;
+    gt5_hardcore_apply(key.c_str(), vm_base + buf, size);
+}
+
 void say_once(const std::string& key, const char* fmt, const char* a, unsigned long long n, const char* b)
 {
     {
@@ -823,9 +865,76 @@ void keep_originals(ppu_context* ctx)
     fprintf(stderr, "[sound-original] %zu file(s) kept for %zu engine sound(s)\n", kept, g_snd_keep.size());
 }
 
+// [split] Opponents in split screen (gt5_splitbots.cpp): a changed copy of one of the game's scripts, made at every start from the
+// player's own (or a mod's), in gt5own beside gt5mods; the path lookup answers with it. Not in gt5mods: a file there can be the
+// mod's own, linked.
+const char kSplitScript[] = "/scripts/gt5/util/GameParameterUtilImpl.adc", kSplitKey[] = "scripts/gt5/util/gameparameterutilimpl.adc";
+std::atomic<bool> g_split_done, g_split_ready;
+
+template <class F> void own_folders(F f)   // gt5own in every data folder of the game's
+{
+    std::error_code ec;
+    const char* const hr = getenv("PS3_HDD0_ROOT");
+    const std::filesystem::path games = std::filesystem::path(hr && *hr ? hr : "hdd0") / "game";
+    for (std::filesystem::directory_iterator it(games, ec), end; !ec && it != end; it.increment(ec)) {
+        std::error_code e;
+        if (it->is_directory(e) && std::filesystem::is_directory(it->path() / "USRDIR" / "PDIPFS", e)) f(it->path() / "USRDIR" / "gt5own");
+    }
+}
+
+// Once, right after the game's first own load, on that thread (as fetch_all).
+void split_script(ppu_context* ctx)
+{
+    const Release* const rel = g_rel;
+    void (*const alloc_fn)(ppu_context*) = rel ? lifted(rel->alloc.addr) : nullptr;
+    void (*const free_fn)(ppu_context*) = rel ? lifted(rel->free_.addr) : nullptr;
+    void (*const load_fn)(ppu_context*) = rel ? lifted(rel->load.addr) : nullptr;
+    if (!alloc_fn || !free_fn || !load_fn || !gt5_ppu_hook_in_build("modfile_alias", nullptr, nullptr)) {
+        fprintf(stderr, "[split-bots] no opponents in split screen: not on this release of the game\n");
+        return;
+    }
+    const uint32_t mem = (uint32_t)call(ctx, alloc_fn, rel->alloc.addr, rel->toc, 0x400, 1);   // laid out as in fetch_all
+    if (mem < kLo || mem >= kHi) return;
+    memset(vm_base + mem, 0, 0x400);
+    memcpy(vm_base + mem + 0x80, kSplitScript, sizeof kSplitScript);
+    call(ctx, load_fn, rel->load.addr, rel->toc, mem, mem + 0x80, 0, mem + 0x40, mem + 0x50, 1);
+    const uint32_t buf = rd32(mem + 0x20);
+    const uint64_t size = (uint64_t)rd32(mem + 0x10) << 32 | rd32(mem + 0x14);
+    std::vector<uint8_t> out;
+    bool ok = false;
+    if (rd32(mem) == 0 && buf >= kLo && buf < kHi) {
+        if (size && size <= 16u << 20 && buf + size <= kHi) ok = gt5_splitbots_script(vm_base + buf, size, &out);
+        call(ctx, free_fn, rel->free_.addr, rel->toc, buf, 0);
+    } else {
+        fprintf(stderr, "[split-bots] no opponents in split screen: the game's script could not be loaded\n");
+    }
+    call(ctx, free_fn, rel->free_.addr, rel->toc, mem, 0);
+    if (!ok) return;
+    size_t made = 0, all = 0;
+    own_folders([&](const std::filesystem::path& root) {
+        std::error_code ec;
+        const auto to = root / kSplitKey;
+        std::filesystem::create_directories(to.parent_path(), ec);
+        all++;
+        FILE* const fp = fopen(to.string().c_str(), "wb");
+        const bool whole = fp && fwrite(out.data(), 1, out.size(), fp) == out.size();
+        if (fp && fclose(fp) == 0 && whole) made++;
+    });
+    if (!made || made != all) {
+        fprintf(stderr, "[split-bots] no opponents in split screen: the changed script could not be written\n");
+        return;
+    }
+    g_split_ready = true;
+    gt5_splitbots_ready();
+}
+
 // Once the game is loaded and before it runs: the mods' files are read and set out (mirror()) here, not at the game's
 // first path lookup, where it holds its device list's lock.
-void modfiles_loaded() { std::call_once(g_once, collect); }
+void modfiles_loaded()
+{
+    std::call_once(g_once, collect);
+    own_folders([](const std::filesystem::path& root) { std::error_code ec; if (std::filesystem::exists(root, ec)) std::filesystem::remove_all(root, ec); });   // [split] from an earlier start
+}
 const int s_registered = (ps3_on_loaded(modfiles_loaded), 0);
 
 }  // namespace
@@ -915,6 +1024,8 @@ extern "C" int gt5_pre_modfile_load(ppu_context* ctx)
     wr64(result + 0x10, f->size);
     wr64(result + 0x18, f->size);
     wr32(result + 0x20, buf);
+    if (ours) career_races(ctx, rel, key, result);   // [career]
+    if (gt5_hardcore_wanted()) hardcore_rules(key, result);
     if (g_list) list_note(key, ctx->gpr[4], kWhole | kMod);
     if (key == kSongList) gt5_music_library_seen(vm_base + buf, f->size);   // [shops3]
     if (g_log)
@@ -926,21 +1037,23 @@ extern "C" int gt5_pre_modfile_load(ppu_context* ctx)
 
 // After the game's load ran (a path no mod has): GT5_MODS_DUMP=1 keeps a copy of what the game got, and a mod's
 // "events" part changes the numbers of an event file where it lies (gt5_modevents.cpp).
-extern "C" void gt5_hook_modfile_load(ppu_context* ctx, uint64_t r3, uint64_t r4, uint64_t r5, uint64_t)
+extern "C" void gt5_hook_modfile_load(ppu_context* ctx, uint64_t r3, uint64_t r4, uint64_t r5, uint64_t r6)
 {
-    (void)ctx;
     t_own = nullptr;   // the game's own load of a path the whole-file path left to it is done
     std::call_once(g_once, collect);
     const bool events = gt5_modevents_wanted() != 0;                    // a mod's, or GT5_RACE_LAPS (the menu can change it)
     const bool cars = race_cars_wanted() != 0;                          // PS3_RACE_CARS (the menu can change it)
     const bool shorter = gt5_endurance_wanted() != 0;                   // GT5_ENDURANCE (the menu can change it)
     if (g_dump && g_rel && !g_fetched.exchange(true)) fetch_all(ctx);   // its own loads come back here: the flag is set
+    if (gt5_splitbots_wanted() && !g_split_done.exchange(true)) split_script(ctx);   // [split] the same
     if (!g_snd_keep.empty() && !g_snd_kept.exchange(true)) {   // [sndorig]
         if (g_rel) keep_originals(ctx);
         else fprintf(stderr, "[sound-original] keeping the game's own sounds: not on this release of the game\n");
     }
     const bool songs = gt5_music_library_wanted() != 0;                 // [shops3] until the list of songs was read
-    if ((!g_dump && !g_list && !events && !cars && !shorter && !songs) || r5 != 0) return;
+    const bool career = gt5_career_there() != 0;                        // [career]
+    const bool hardcore = gt5_hardcore_wanted() != 0;                   // [hardcore]
+    if ((!g_dump && !g_list && !events && !cars && !shorter && !songs && !career && !hardcore) || r5 != 0) return;
     const uint32_t result = (uint32_t)r3;
     if (result < kLo || result >= kHi) return;
     const uint32_t buf = rd32(result + 0x20);
@@ -955,6 +1068,8 @@ extern "C" void gt5_hook_modfile_load(ppu_context* ctx, uint64_t r3, uint64_t r4
     if (events) gt5_modevents_apply(key.c_str(), vm_base + buf, size);
     if (cars) race_cars_events_apply(key.c_str(), vm_base + buf, size);   // after a mod's own numbers
     if (endurance) gt5_endurance_apply(key.c_str(), vm_base + buf, size, endurance);
+    if (career && r6 >= kLo && r6 < kHi && !rd32((uint32_t)r6) && !rd32((uint32_t)r6 + 4)) career_races(ctx, g_rel, key, result);
+    if (hardcore) hardcore_rules(key, result);                        // last: the races of the mods get the rules too
 }
 
 // After the game's path lookup (r3 the path, r4 a buffer of r5 bytes; it answers the buffer when one of the game's
@@ -991,6 +1106,16 @@ extern "C" void gt5_hook_modfile_alias(ppu_context* ctx, uint64_t r3, uint64_t r
             buf >= kLo && buf < kHi && cap <= 0x1000 && strlen(to) + 1 <= cap) {
             memcpy(vm_base + buf, to, strlen(to) + 1);
             ctx->gpr[3] = r4;
+            return;
+        }
+    }
+    if (g_split_ready.load(std::memory_order_acquire) && guest_path(ctx->gpr[3] ? r4 : r3) == kSplitKey) {   // [split]
+        const std::string to = std::string("/APP_DATA_RAW/gt5own/") + kSplitKey;
+        const uint32_t buf = (uint32_t)r4, cap = (uint32_t)r5;
+        if (buf >= kLo && buf < kHi && cap <= 0x1000 && to.size() + 1 <= cap) {
+            memcpy(vm_base + buf, to.c_str(), to.size() + 1);
+            ctx->gpr[3] = r4;
+            say_once(kSplitKey, "[split-bots] the game opens the changed script%s\n", "", 0, "");
             return;
         }
     }

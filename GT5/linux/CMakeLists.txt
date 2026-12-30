@@ -69,7 +69,7 @@ if(GT5_CHECK_ONLY)
     endif()
     # The sources the Windows build compiles that this list leaves out on purpose (ship.ps1's $notOnLinux; those that
     # GT5_LINUX_DETAIL brings are named below): any other src/gt5_*.cpp of GT5/CMakeLists.txt missing here stops the check.
-    set(GT5_WINDOWS_ONLY gt5_shaderahead.cpp gt5_cpuline.cpp gt5_volread.cpp gt5_rigstate.cpp gt5_texcars.cpp)
+    set(GT5_WINDOWS_ONLY gt5_shaderahead.cpp gt5_cpuline.cpp gt5_volread.cpp gt5_rigstate.cpp gt5_texcars.cpp gt5_highlights.cpp)
     if(EXISTS "${GT5_DIR}/CMakeLists.txt")
         file(READ "${GT5_DIR}/CMakeLists.txt" _chk_win)
         file(READ "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt" _chk_lin)
@@ -201,6 +201,10 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_menufill.cpp"
     "${GT5_DIR}/src/gt5_spotter.cpp"
     "${GT5_DIR}/src/gt5_passcard.cpp"
+    "${GT5_DIR}/src/gt5_room.cpp"
+    "${GT5_DIR}/src/gt5_party.cpp"
+    "${GT5_DIR}/src/gt5_splitbots.cpp"
+    "${GT5_DIR}/src/gt5_chat.cpp"
     "${GT5_DIR}/src/gt5_units.cpp"
     "${GT5_DIR}/src/gt5_telemetry.cpp"
     "${GT5_DIR}/src/gt5_freecam.cpp"
@@ -219,15 +223,23 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_carstats.cpp"
     "${GT5_DIR}/src/gt5_stdcockpit.cpp"
     "${GT5_DIR}/src/gt5_headlamps.cpp"
+    "${GT5_DIR}/src/gt5_cardirt.cpp"
     "${GT5_DIR}/src/gt5_chaseswing.cpp"
     "${GT5_DIR}/src/gt5_vibration.cpp"
     "${GT5_DIR}/src/gt5_grip.cpp"
     "${GT5_DIR}/src/gt5_discord.cpp"
+    "${GT5_DIR}/src/gt5_dashboard.cpp"
+    "${GT5_DIR}/src/gt5_lapline.cpp"
     "${GT5_DIR}/src/gt5_music.cpp"
     "${GT5_DIR}/src/gt5_mirror.cpp"
     "${GT5_DIR}/src/gt5_modfiles.cpp"
     "${GT5_DIR}/src/gt5_modevents.cpp"
+    "${GT5_DIR}/src/gt5_career.cpp"
+    "${GT5_DIR}/src/gt5_hardmode.cpp"
+    "${GT5_DIR}/src/gt5_hardcore.cpp"
     "${GT5_DIR}/src/gt5_endurance.cpp"
+    "${GT5_DIR}/src/gt5_pspcars.cpp"
+    "${GT5_DIR}/src/gt5_ghostrace.cpp"
     "${GT5_DIR}/src/gt5_racecars.cpp"
     "${GT5_DIR}/src/gt5_arrayguard.cpp"
     "${GT5_DIR}/src/gt5_ehcatch.cpp"
@@ -238,10 +250,12 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_poolmarks.cpp"
     "${GT5_DIR}/src/gt5_courseroom.cpp"
     "${GT5_DIR}/src/gt5_dryglass.cpp"
+    "${GT5_DIR}/src/gt5_fineglass.cpp"
     "${GT5_DIR}/src/gt5_crowdsheet.cpp"
     "${GT5_DIR}/src/gt5_drivers.cpp"
     "${GT5_DIR}/src/gt5_purecall.cpp"
     "${GT5_DIR}/src/gt5_replayend.cpp"
+    "${GT5_DIR}/src/gt5_rain.cpp"
     "${GT5_DIR}/src/gt5_onemake.cpp"
     "${GT5_DIR}/src/gt5_find.cpp"
     "${GT5_DIR}/src/gt5_features.cpp"
@@ -338,9 +352,12 @@ if(GT5_LINUX_DETAIL AND EXISTS "${GT5_IMGUI_DIR}/imgui.cpp" AND EXISTS "${GT5_IM
         "${GT5_DIR}/src/menu/gt5_shot_vk.cpp"
         "${GT5_DIR}/src/menu/gt5_look.cpp"
         "${GT5_DIR}/src/menu/gt5_look_files.cpp"
+        "${GT5_DIR}/src/menu/gt5_menustyle.cpp"
         "${GT5_DIR}/src/menu/gt5_look_vk.cpp"
         "${GT5_DIR}/src/menu/gt5_menu_rows.cpp"
         "${GT5_DIR}/src/menu/gt5_drift_ui.cpp"
+        "${GT5_DIR}/src/menu/gt5_ghostrace_ui.cpp"
+        "${GT5_DIR}/src/menu/gt5_party_ui.cpp"
         "${GT5_DIR}/src/menu/gt5_binds.c"
         "${GT5_IMGUI_DIR}/imgui.cpp" "${GT5_IMGUI_DIR}/imgui_draw.cpp" "${GT5_IMGUI_DIR}/imgui_tables.cpp"
         "${GT5_IMGUI_DIR}/imgui_widgets.cpp" "${GT5_IMGUI_DIR}/backends/imgui_impl_vulkan.cpp")
@@ -665,6 +682,9 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
             set(_nat_defs "SPU_USE_DISPATCH_MT;NATIVE_HOOKED")
             if(_src MATCHES "^native_w")
                 string(APPEND _nat_defs "${_nat_stats}")
+            endif()
+            if(_src STREQUAL "native_w01603480.c")   # it calls gt5_fineglass.cpp, whose setting is in the menu then
+                set_source_files_properties("${GT5_DIR}/src/gt5_fineglass.cpp" PROPERTIES COMPILE_DEFINITIONS GT5_FINE_GLASS_JOB)
             endif()
             # -fdeclspec: native_common.h and native_w0163C080.c align their tables with __declspec(align(16)),
             # which clang takes off Windows only with this (the Windows build compiles them as they are).

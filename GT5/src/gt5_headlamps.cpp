@@ -18,6 +18,12 @@
 // race of twelve on 1.00) or for all. The captured state is not touched, so nothing of it is saved or sent to others; a replay is
 // drawn the same way and shows the lamps too. An event that sets the lamps itself keeps its own.
 // Seen: with low beam as the answer, all cars of a wet race at High Speed Ring drive with their lamps on (2.11).
+//
+// PS3_HEADLIGHT_POWER (percent, 100 = the game's): what the lamps throw on the road, walls and trees. The scene's added-light pass
+// (PDIScene::PassAddLight, 2.11 0x008B8C74) draws the four nearest lights, each after setting its red, green and blue gain in the
+// drawing state (2.11 0x008D8B88: f1, f2, f3; 1.0, less only for a light that fades out). That gain is raised here, for that call
+// alone. (The course's own list of lamps, 0x003CAD8C, is only the flare around them.) The game's exposure
+// answers brighter lamps with a darker picture: 300 is hardly seen, 1000 shows the road's markings and the walls ahead (1.00, Route 5).
 #include "ppu_context.h"
 
 #include <cstdint>
@@ -64,6 +70,33 @@ struct AtLoad { AtLoad() { ps3_on_loaded(loaded); } } s_at_load;
 
 // For the menu: whether this copy of the game can have it.
 extern "C" int gt5_headlamps_found(void) { return s_state_at ? 1 : 0; }
+extern "C" int gt5_headlamps_power_found(void) { return gt5_ppu_hook_in_build("addlight_gain", nullptr, nullptr) != 0; }
+
+// src/native/ppu_natives.txt, wrap:addlight_gain: r3 the drawing state, f1 to f3 the gain. The pass's call is the one that puts one
+// number into all three (fmr f2,f1; mr; fmr f3,f1; bl) and goes on with mr r3,<a kept register> (after the nop of 1.00 and 2.01).
+extern "C" int gt5_pre_addlight_gain(ppu_context* ctx)
+{
+    static unsigned gen = ~0u;
+    static double power = 1.0;
+    if (g_gt5_settings_gen != gen) {
+        gen = g_gt5_settings_gen;
+        const int v = gt5_setting_int("PS3_HEADLIGHT_POWER", 100);
+        power = v >= 25 && v <= 1000 ? v / 100.0 : 1.0;
+    }
+    if (power == 1.0) return 0;
+    static uint32_t pass;      // where the pass's call returns to
+    const uint32_t lr = (uint32_t)ctx->lr;
+    if (lr != pass) {
+        if (pass || !guest(lr) || rd32(lr - 16) != 0xFC400890u) return 0;
+        const uint32_t next = rd32(lr) == 0x60000000u ? rd32(lr + 4) : rd32(lr), from = next >> 21 & 31;
+        if (from < 14 || next != (0x7C030378u | from << 21 | from << 11)) return 0;
+        pass = lr;
+        fprintf(stderr, "[headlights] strength %.0f %% (the pass at %08X)\n", power * 100.0, lr);
+    }
+    for (int i = 1; i <= 3; i++) ctx->fpr[i] = (float)(ctx->fpr[i] * power);
+    return 0;
+}
+extern "C" void gt5_hook_addlight_gain(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t) {}
 
 // src/native/ppu_natives.txt, hook:car_light_mode: runs after the captured car's "which light mode" (r3 on entry the car's view: its
 // +8 the car's record, +0x14 its captured state; the result the mode).

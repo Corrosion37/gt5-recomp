@@ -35,9 +35,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KEEP_AUTO = 10
+KEEP_SYNC = 5                 # what save_sync.py replaced with another PC's save: a number of their own, or they would push out the others
 MAX_PART = 512 << 20          # a folder in USRDIR bigger than this isn't a save's (left out, and said so)
 NOTE = "backup.json"
-STAMP = re.compile(r"save-(\d{8}-\d{6})(-auto)?(?:-\d+)?\.zip$", re.I)
+STAMP = re.compile(r"save-(\d{8}-\d{6})(-auto|-sync)?(?:-\d+)?\.zip$", re.I)
 
 
 class Fail(Exception):
@@ -49,7 +50,7 @@ class Fail(Exception):
 def skip_child(name):
     """In USRDIR: the game's own data and the tools' own files, not the save."""
     low = name.lower()
-    return (low.startswith("pdipfs") or low.startswith("mod_") or low in ("save_tools.lock", "log.txt")
+    return (low.startswith("pdipfs") or low.startswith("mod_") or low in ("save_tools.lock", "log.txt", "gt5room", "gt5own")
             or ".backup-" in low or low.endswith((".restoring", ".old-restore")))
 
 
@@ -91,8 +92,8 @@ def save_parts(gt5):
     return parts, left
 
 
-def zip_add(z, f, name):
-    """The file f in the zip z as name. A zip only knows the years 1980 to 2107: another date (a save copied from a PS3 or
+def zip_info(z, f, name):
+    """What the zip z says about the file f as name. A zip only knows the years 1980 to 2107: another date (a save copied from a PS3 or
     RPCS3 can have 1970) goes in as the nearest it has. ZipFile.write stops at such a file, and on Windows at one from
     before 1970 even when it is told not to be strict."""
     st = f.stat()
@@ -104,7 +105,11 @@ def zip_add(z, f, name):
     zi.compress_type = z.compression
     zi.external_attr = (st.st_mode & 0xFFFF) << 16
     zi.file_size = st.st_size
-    with open(f, "rb") as src, z.open(zi, "w") as dst:
+    return zi
+
+
+def zip_add(z, f, name):
+    with open(f, "rb") as src, z.open(zip_info(z, f, name), "w") as dst:
         shutil.copyfileobj(src, dst, 1 << 20)
 
 
@@ -112,15 +117,17 @@ def backup_dir(gt5):
     return Path(gt5) / "save_backups"
 
 
-def backup(gt5, reason="", auto=False, keep=None, name=""):
-    """name: the player's own word for it, in the note only: the file's name stays its date."""
+def backup(gt5, reason="", auto=False, keep=None, name="", sync=False, whole=True):
+    """name: the player's own word for it, in the note only: the file's name stays its date. sync: save_sync.py's.
+    whole=False: what there is, also when the game's own save isn't among it."""
+    kind = "-sync" if sync else "-auto" if auto else ""
     parts, left = save_parts(gt5)
-    if not any(n.startswith("savedata/") for n, _ in parts) and not any("/db" in n for n, _ in parts):
+    if whole and not any(n.startswith("savedata/") for n, _ in parts) and not any("/db" in n for n, _ in parts):
         raise Fail("nosave", "There's no save yet: play the game once first")
     out_dir = backup_dir(gt5)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    base = f"save-{stamp}" + ("-auto" if auto else "")
+    base = f"save-{stamp}{kind}"
     out, n = out_dir / (base + ".zip"), 1
     while out.exists():
         n += 1
@@ -142,7 +149,7 @@ def backup(gt5, reason="", auto=False, keep=None, name=""):
                     elif not skip_child(f.name):
                         zip_add(z, f, rel)
                         files += 1
-            z.writestr(NOTE, json.dumps({"made": stamp, "name": note_name({"name": name}), "reason": reason, "auto": auto, "files": files,
+            z.writestr(NOTE, json.dumps({"made": stamp, "name": note_name({"name": name}), "reason": reason, "auto": auto or sync, "files": files,
                                          "parts": [n for n, _ in parts], "left_out": left}, indent=1))
         tmp.replace(out)
     except OSError as e:
@@ -151,10 +158,10 @@ def backup(gt5, reason="", auto=False, keep=None, name=""):
         except OSError:
             pass
         raise Fail("io", f"The backup couldn't be written ({e.strerror or e})")
-    if auto:                                           # the newest KEEP_AUTO automatic ones stay
-        autos = sorted((p for p in out_dir.glob("save-*-auto*.zip")
+    if kind:                                           # the newest automatic ones stay
+        autos = sorted((p for p in out_dir.glob(f"save-*{kind}*.zip")
                         if STAMP.match(p.name) and not (keep and p.name == Path(keep).name)), key=lambda p: p.name)
-        for old in autos[:-KEEP_AUTO]:
+        for old in autos[:-(KEEP_SYNC if sync else KEEP_AUTO)]:
             try:
                 old.unlink()
             except OSError:

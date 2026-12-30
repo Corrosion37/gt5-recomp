@@ -51,15 +51,17 @@ OVERRIDES = {
     **{k: ("no", "windows") for k in ("PS3_MOUSE_STEER", "PS3_MOUSE_STEER_SENS", "PS3_MOUSE_STEER_CENTER")},
     # The colour looks (gt5_look_vk.cpp) come with the in-game menu, and that with the Detail settings.
     **{k: ("detail", "") for k in ("GT5_LOOK", "GT5_LOOK_COLOUR", "GT5_LOOK_CONTRAST", "GT5_LOOK_BRIGHT", "GT5_LOOK_WARM", "GT5_LOOK_PIXELS",
-                                   "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX", "GT5_LOOK_FILE")},
+                                   "GT5_LOOK_GRAIN", "GT5_LOOK_VIGNETTE", "GT5_LOOK_SHARPEN", "GT5_LOOK_LUT", "GT5_LOOK_LUT_MIX", "GT5_LOOK_FILE",
+                                   "GT5_MENU_STYLE")},
     # cellPad.c reads a DualSense itself on Windows only; SDL2's controller has neither its triggers nor its haptics here.
     "PAD_DS_TRIGGERS": ("no", "windows"),
     "PAD_DS_HAPTICS": ("no", "windows"),
+    "PAD_XB_TRIGGERS": ("no", "windows"),
     # gt5_telemetry.cpp gathers these, the F1 overlay (menu/gt5_menu.cpp, gt5_hud_edit_ui.h) draws them; it comes with the
     # Detail settings (as GT5_HUD_RADAR in renderer_parity.LINUX_FACTS)
     **{k: ("detail", "") for k in ("GT5_HUD_SECTORS", "GT5_HUD_FUEL", "GT5_HUD_RADAR_STYLE", "GT5_HUD_RADAR_RANGE",
                                       "GT5_HUD_RADAR_POS", "GT5_HUD_RADAR_X", "GT5_HUD_RADAR_Y", "GT5_HUD_RADAR_SIZE",
-                                      "GT5_HUD_RADAR", "GT5_HUD_INPUTS", "GT5_HUD_DELTA", "GT5_HUD_OVERTAKE")},
+                                      "GT5_HUD_RADAR", "GT5_HUD_INPUTS", "GT5_HUD_DELTA", "GT5_HUD_OVERTAKE", "GT5_GHOST_RACE")},
 }
 
 # Rows and words only this program has, in the languages' order.

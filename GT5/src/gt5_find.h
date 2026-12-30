@@ -36,7 +36,14 @@ enum {
     GT5_REL_211 = 3,     // Europe / US 2.11 (also with the Master Mod: it changes data, not this code)
     GT5_REL_217 = 4,     // Europe 2.17
     GT5_REL_AS201 = 5,   // Asia 2.01
+    // Japan 2.11 (BCJS30001): Europe 2.11's code and data with one instruction less somewhere between 0x00010230 and
+    // 0x000CC108 and one more somewhere between 0x005A0AA4 and 0x00842A00. The code between the two lies GT5_JP211_BACK
+    // bytes further back than in Europe 2.11, the rest where it is there (of the read-only data parts are up to 0x80
+    // further back). Nobody here has the executable; this is from logs (issue 246). So an address inside one of those two
+    // ranges has to be tried at both places.
+    GT5_REL_JP211 = 6,
 };
+#define GT5_JP211_BACK 4u
 int gt5_find_release(void);
 const char* gt5_find_release_name(void);   // "Europe 1.00", ..., "another release"
 
@@ -80,6 +87,9 @@ uint32_t gt5_find_opd_toc(uint32_t opd);
 // The function a `bl` at ea calls, followed through a TOC-switching stub (std r2,40(r1); addis r2; addi r2; b X);
 // 0 if ea is not a bl.
 uint32_t gt5_find_call_target(uint32_t ea);
+// The TOC that function runs with when the code around the bl runs with toc: the stub's own sum, else toc itself.
+// Whoever calls the target by its address has to put this into r2: with the caller's TOC it reads other pointers.
+uint32_t gt5_find_call_toc(uint32_t ea, uint32_t toc);
 // The first `blr` at or after ea (at most max_words on); 0 if none.
 uint32_t gt5_find_blr(uint32_t ea, int max_words);
 

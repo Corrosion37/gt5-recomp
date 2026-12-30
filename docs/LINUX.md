@@ -52,6 +52,9 @@ Rows that don't work on Linux or in your build aren't there. It needs only Pytho
 hand (`export NAME=value` lines, they survive updates): the program keeps your own lines. Not yet tried on a Linux PC or a
 Deck.
 
+**Save on several PCs:** `bash GT5/play.sh sync` chooses a folder your PCs share; the save then goes there after each game and
+comes from there before the next ([Save sync](MODS-AND-SAVES.md#save-sync)). Not yet tried on Linux or a Deck.
+
 Three switches are only in `GT5/settings.sh`:
 
 - `export PS3RECOMP_VK_ASYNC_SHADERS=0`: a new car or track waits for its shaders. As it comes, an object can be missing for
@@ -177,7 +180,9 @@ bash setup.sh --install-deps
 Then copy your game files in as above and run `bash setup.sh` inside the box. It needs about 30 GB on the
 internal drive; the first build takes one to two hours.
 
-To play from Game Mode: Steam > *Add a Non-Steam Game* > `/usr/bin/distrobox-enter`, with launch options
+To play from Game Mode: in desktop mode close Steam (its icon in the bar > Exit), then inside the box `bash GT5/play.sh steam`. It puts
+the game into Steam's list with its pictures; `bash GT5/play.sh steam off` takes it out. By hand it is Steam > *Add a Non-Steam Game* >
+`/usr/bin/distrobox-enter`, with launch options
 `-n gt5 -- bash /home/deck/gt5-recomp/GT5/play.sh` (setup prints the exact line). Leave full screen off.
 With the Steam Deck settings below a Deck reached 59.5 frames a second on the starting grid, without them 33.5
 (GitHub #44). Watch mode (`export LD_WATCH=1`) suits B-Spec races and replays.

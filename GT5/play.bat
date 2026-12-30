@@ -20,6 +20,13 @@ set "PS3_SKIP_INTRO=once"
 REM DLC: read as a PS3 does, signed in without a connection when some is installed
 set "PS3_EDAT_STRICT=1"
 for /d %%G in ("%PS3_HDD0_ROOT%\game\*") do if exist "%%G\USRDIR\vou\*.edat" set "PS3_NP_SIGNED_IN=1"
+REM Save sync, where it is on. The launcher has done it already when it starts this
+if not exist "%HERE%save_sync\sync.json" goto sync_done
+if "%GT5_SYNCED%"=="1" goto sync_done
+"%HERE%..\venv\Scripts\python.exe" "%HERE%scripts\save_sync.py" before
+if "%errorlevel%"=="3" exit /b 0
+if "%errorlevel%"=="4" exit /b 1
+:sync_done
 REM settings.bat wins over the lines above (it is UTF-8)
 chcp 65001 >nul 2>nul
 if exist "%HERE%settings.bat" call "%HERE%settings.bat"
@@ -55,6 +62,8 @@ cd /d "%HERE%"
 REM Another game of this install still runs: its window comes to the front, or it is ended when the player says so
 if exist "%HERE%hdd1\gt5.lock" "%HERE%build\gt5.exe" --alone
 if "%errorlevel%"=="23" exit /b 23
+REM The save goes to the shared folder once the game has closed
+if exist "%HERE%save_sync\sync.json" start "" /b "%HERE%..\venv\Scripts\pythonw.exe" "%HERE%scripts\save_sync.py" after
 REM The log of the last run stays for a report
 if exist "%HERE%logs\play.err" copy /y "%HERE%logs\play.err" "%HERE%logs\play.prev.err" >nul
 "%HERE%build\gt5.exe" "%HERE%input\EBOOT.elf" > "%HERE%logs\play.out" 2> "%HERE%logs\play.err"

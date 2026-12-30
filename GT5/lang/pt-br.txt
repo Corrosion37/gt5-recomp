@@ -181,11 +181,24 @@ Spun	Rodou
 Overtaken, now P%d	Ultrapassado, agora P%d
 The last video is still being saved	O último vídeo ainda está sendo salvo
 Disk almost full: recording paused	Disco quase cheio: gravação pausada
+Highlights saved	Melhores momentos salvos
+No highlights: this graphics card can't record	Sem melhores momentos: esta placa de vídeo não consegue gravar
 Tab	Aba
 Reverse direction	Inverter sentido
 Quit game?	Sair do jogo?
 Quit	Sair
 Saved %d min ago	Salvo há %d min
+Chat connected	Chat conectado
+No connection to the chat	Sem conexão com o chat
+Chat votes: channel name missing	Votos do chat: falta o nome do canal
+Power +30%	Potência +30%
+Power -30%	Potência -30%
++300 kg	+300 kg
+Camera turned	Câmera virada
+HUD off	HUD desligado
+Mirror world	Mundo espelhado
+Chat	Chat
+Chat votes	Votos do chat
 HUD hidden	HUD oculto
 Autopilot on	Piloto automático ligado
 Autopilot off	Piloto automático desligado
@@ -201,3 +214,24 @@ Radar on	Radar ligado
 Radar off	Radar desligado
 Spotter on	Observador ligado
 Spotter off	Observador desligado
+Waiting for players	Esperando jogadores
+%s wins	%s venceu
+Draw	Empate
+You're it	Você pega
+%s is it	%s pega
+Hidden	Escondido
+Hide	Esconda-se
+Seek	Procure
+Wait	Espere
+Lead	Fuja
+Chase	Persiga
+Watching	Assistindo
+%s tagged %s	%s pegou %s
+%s found %s	%s achou %s
+%s got past	%s passou
+%s got away	%s escapou
+Get ready	Prepare-se
+%d hidden	%d escondidos
+Tag	Pega-pega
+Hide and seek	Esconde-esconde
+Cat and mouse	Gato e rato

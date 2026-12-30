@@ -59,9 +59,12 @@
 #include <string.h>
 #include <atomic>
 
+#include "gt5_find.h"
 #include "ppu_context.h"
 
 extern "C" unsigned char* vm_base;
+extern "C" int gt5_splitbots_wanted(void);                        // gt5_splitbots.cpp: the split race's question comes through here
+bool gt5_splitbots_answer(uint32_t entry_num, uint32_t* out);
 
 namespace {
 
@@ -78,6 +81,9 @@ const Rel kRel[] = {
     {"1.00", 0x000CE608, 0x000CE638, 0x000CE710, 0x000CE860, 0x000CE938, 0x108, 0x010AFE30, 0x18, 0x00D5ED80},
     {"2.11", 0x000CC108, 0x000CC134, 0x000CC1F0, 0x000CC31C, 0x000CC3D8, 0x110, 0x00F37A54, 0x1C, 0x00C0A1AC},
     {"2.17", 0x000CC100, 0x000CC12C, 0x000CC1E8, 0x000CC314, 0x000CC3D0, 0x110, 0x00F39B84, 0x1C, 0x00C0C2E0},
+    // 2.11's a little further back (gt5_find.h).
+    {"Japan 2.11", 0x000CC108 - GT5_JP211_BACK, 0x000CC134 - GT5_JP211_BACK, 0x000CC1F0 - GT5_JP211_BACK,
+     0x000CC31C - GT5_JP211_BACK, 0x000CC3D8 - GT5_JP211_BACK, 0x110, 0x00F37A54, 0x1C, 0x00C0A1AC},
 };
 
 // The holder's type, as its vtable's typeinfo names it (Itanium ABI: typeinfo at vptr - 4, its name at + 4).
@@ -184,7 +190,7 @@ uint32_t entry_generate(uint32_t handle, const Rel& R)
 extern "C" int gt5_pre_onemake_type(ppu_context* ctx)
 {
     t_eg = 0;
-    if (!on() || (int32_t)(uint32_t)ctx->gpr[5] <= 0) return 0;     // a read: nothing to do
+    if ((!on() && !gt5_splitbots_wanted()) || (int32_t)(uint32_t)ctx->gpr[5] <= 0) return 0;     // a read: nothing to do
     const Rel* R = rel();
     if (!R) {
         if (!g_said_unknown.exchange(1, std::memory_order_relaxed))
@@ -203,10 +209,12 @@ extern "C" void gt5_hook_onemake_type(ppu_context*, uint64_t, uint64_t r4, uint6
 {
     const uint32_t eg = t_eg;
     t_eg = 0;
-    if (!eg || (int32_t)(uint32_t)r5 <= 0 || !on()) return;
+    if (!eg || (int32_t)(uint32_t)r5 <= 0) return;
     const Rel* R = rel();
     if (!R || entry_generate((uint32_t)r4, *R) != eg) return;       // not the object the write before saw
-    if (rd32(eg + 8) != kOneMake) return;                           // the write was not ONE_MAKE
+    uint32_t answer;
+    if (rd32(eg + 8) == kNone && gt5_splitbots_answer(rd32(eg), &answer)) { wr32(eg, answer); return; }
+    if (!on() || rd32(eg + 8) != kOneMake) return;                  // the write was not ONE_MAKE
     const int32_t entry_num = (int32_t)rd32(eg);
     if (entry_num > 0) return;                                      // a field to fill: One Make Race works
     const uint32_t back = t_old == kOneMake ? kNone : t_old;

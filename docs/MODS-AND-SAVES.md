@@ -2,11 +2,97 @@
 
 Part of the [GT5 Recomp README](../README.md#contents).
 
+<a id="mods"></a>
+## The mods
+
+Each is a card on the launcher's **Mods** page. All are off until you switch them on.
+
+<!-- list of mods: made by GT5/scripts/mods_table.py --write; do not edit by hand -->
+
+**Career**
+
+- **Race maker:** Your own races, in the game's menus
+- **Seasonal Events:** The online events, back and offline
+- **Rivals:** Beat twelve drivers, win their cars
+- **One-car run:** Ten races, one car, one loss ends it
+- **Collections:** 25 garage goals, each with a prize
+- **Traffic:** A Nürburgring lap through slow cars
+- **Hard mode:** Opponents push harder in faster cars
+- **Hardcore career:** ABS only, no restarts, no selling
+- **Event editor:** Prizes, opponents and rules
+- **Shuffled career:** Every event in a new place
+- **New Game+:** Start over and keep your garage
+- **Race length:** Fewer laps and smaller grids
+
+**Cars**
+
+- **Car editor:** Power, weight, gears and price
+- **Engine swaps:** Any car's engine in any other car
+- **Livery editor:** Paint numbers, stripes and shapes on cars
+- **Original engine sounds:** Pick cars that keep their old sound
+- **PSP cars:** Drive your PSP cars in GT Mode
+- **Standard car cockpits:** Drive every car from the inside
+- **Headlights:** On whenever you like, and brighter
+- **Tyre grip:** More grip, or much less
+
+**Driving**
+
+- **Radar:** See the cars around you
+- **Spotter:** A voice tells you who's beside you
+- **Race engineer:** A voice calls fuel, tyres and gaps
+- **Race the ghosts:** Seven ghost laps drive along with you
+- **Lap comparison:** See where you win or lose time
+- **HUD extras:** Pedals, lap difference, sectors and fuel
+- **Drift score:** Angle and points on any track
+- **Rain anywhere:** Drops and less grip on dry tracks
+- **Stronger bumps:** Feel kerbs, bumps and hits more
+- **Autopilot:** The AI drives your car
+- **Head tracking:** Look around by turning your head
+- **Telemetry:** For dashboards, shakers and motion seats
+
+**Look and sound**
+
+- **HD textures:** Sharper textures, made on this PC
+- **Custom pictures:** Your photos in the game's menus
+- **Finer raindrops:** Sharp drops on the windscreen
+- **Dirt and scratches:** Choose how fast cars get dirty
+- **Menu style:** Bright, night or classic game menus
+- **Colours:** Vivid, warm, film, black and white
+- **Free camera:** Fly anywhere in races and replays
+- **Photo tools:** Blur, borders and picture shapes
+- **HUD layout:** Drag every part where you want it
+- **Your music:** Songs from your own folders
+
+**Together**
+
+- **Online parties:** Race with others over the internet
+- **LAN races:** Several PCs in one home
+- **Player card:** Your picture, flag and levels in rooms
+- **Party games:** Tag, hide and seek, cat and mouse
+- **Split screen opponents:** Up to ten more cars for two
+- **Pink slips:** The winner takes the other's car
+- **Shared ghosts:** Send your best lap as a code
+
+**Extras**
+
+- **GT5 Master Mod:** The community's big mod for GT5
+- **Save sync:** One career on all your PCs
+- **Phone dashboard:** Revs, gear and laps on your phone
+- **Add to Steam:** Start it from Steam, pictures included
+- **Course Maker:** Draw your own tracks and race them
+- **Highlights:** Your best race moments as clips
+- **Vertical video:** Turn a clip into a phone video
+- **Career card:** Your career in one picture
+- **Twitch chat:** Your viewers vote on your race
+- **Record video:** Films races and replays
+
+<!-- end of the list of mods -->
+
 <a id="sharing-mods"></a>
 ## Installing and sharing mods
 
 A mod for `GT5\mods` (a game-code, data, car-stats or events mod; [MODDING.md](../MODDING.md#3-game-code-mods-gt5mods)
-says how to make one) travels as a zip with its `mod.json` in it. The launcher's **Mods** page has three parts:
+says how to make one) travels as a zip with its `mod.json` in it. Two pages of the launcher's **Mods** are for them:
 
 - **Installed:** each mod has a switch; it counts from the next start of the game. A mod that changes the game's code has a
   **Build** button first. A mod for another game version, or a damaged one, says so under its name.
@@ -19,14 +105,15 @@ says how to make one) travels as a zip with its `mod.json` in it. The launcher's
   - When two mods that are on change the same thing (the same car value, event value, file or piece of the game's data), the
     higher one wins. The order is kept in `GT5\mods\order.txt` (one folder a line, top first). For the game's code the name
     first in the alphabet wins instead, whatever the order.
-- **Browse:** the mods other players have shared ([`mods-index.json`](../mods-index.json) in this repository), the
+- **Downloads:** the mods other players have shared ([`mods-index.json`](../mods-index.json) in this repository), the
   [GT5 Master Mod](GAME-VERSIONS.md#game-mods) and [RPCS3's patches](#rpcs3-patches). **Install** downloads one mod's zip
   (https only), checks that it is exactly the file the list names (its size and SHA-256), keeps it in `downloads\mods` and
   installs it. To have your mod in the list, open a pull request
   ([MODDING.md, Getting your mod into the list](../MODDING.md#get-listed)) or post it in the Workshop Discord's #gt5-mods forum.
-- **Create:** the windows that make a mod: car stats, engine swaps, events, [races](#own-races),
-  [a shuffled career](#career), [Seasonal Events](#seasonal-events), [tracks](#course-maker-tracks), HD textures,
-  [pictures of your own](../MODDING.md#own-pictures) and liveries.
+
+Some of the cards make a mod: car stats, engine swaps, events, [races](#own-races), [a shuffled career](#career),
+[Seasonal Events](#seasonal-events), [tracks](#course-maker-tracks), HD textures,
+[pictures of your own](../MODDING.md#own-pictures) and liveries.
 
 A mod with a `files` folder (its own copies of files of the game) is not carried in a zip: its folder is copied into `GT5\mods`
 by hand.
@@ -53,7 +140,7 @@ thousand. The game holds 20,000,000 credits at most, so the McLaren F1 is set to
 - Nothing in the game's files or your save changes: with the mod off, the game's own prices are back, and
   the cars you bought stay yours.
 - It is a car-stats mod, so in LAN play and online parties your name ends in `-mod` while it is on.
-- Prices of your own: **Create** > **Car stats** ([MODDING.md](../MODDING.md#3-game-code-mods-gt5mods)); put
+- Prices of your own: **Mods** > **Car editor** ([MODDING.md](../MODDING.md#3-game-code-mods-gt5mods)); put
   its mod above this one and its prices win.
 - The prices are for the cars of the first release of the game (1.00). With a game update, cars added later
   (and the DLC cars) keep the game's prices.
@@ -91,6 +178,24 @@ starts. Something found in the way then (a new save the game made meanwhile) is 
 Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_profiles.py list` (also `new`, `copy`, `rename`,
 `delete`, `switch`, `fresh "New game"` and `repair`; its first lines say how). On Linux, `play.sh` finishes a cut-short switch before
 the game starts.
+
+<a id="save-sync"></a>
+## Save sync
+
+One save on several PCs, through any folder they share (OneDrive, Dropbox, Syncthing, a network drive). Turn it on on each PC
+and choose the same folder: the launcher's **Save sync**, or `bash GT5/play.sh sync` on Linux and a Steam Deck.
+
+- The save goes to the folder when the game closes and comes from there before the next start. The folder is
+  `GT5 Save Sync` inside the one you chose; it keeps the newest 4 saves.
+- Both PCs played since the last sync: you are asked once which save goes on, with time, levels and credits of both. The other
+  one goes to `GT5\save_backups`. Which one is newer is never guessed from the PCs' clocks.
+- Before a save comes in, the one it replaces is backed up too; the newest 5 of those are kept.
+- The folder isn't there, or is full: the game starts with the save on this PC, and the next sync catches up.
+- **Settings too** takes the game, race, HUD, camera and sound settings along, never those of screen, controls and network.
+- It works on the save profile that was in the game when you turned it on. Another profile isn't synced.
+- Both PCs need the same release of the game (Europe, US ...), and the same game update or mod if the save needs it.
+
+Without the launcher: `venv\Scripts\python.exe GT5\scripts\save_sync.py setup` (its first lines list the other commands).
 
 <a id="save-edit"></a>
 ## Edit save: money and levels
@@ -184,7 +289,7 @@ yet: a car in the game after its colour was changed, 2.xx saves, the game writin
   and special event goes back to not done, and their prizes (cars and credits) can be won again. The garage, the gifts, the
   credits, the levels and the licences stay, unless you choose **Licences too** or **Levels too**. Without the launcher:
   `career_tool.py new-game-plus [--licences] [--levels] [--credits N]`. The backup made first is kept until you delete it.
-- **Shuffled career** (Mods > **Create**): the A-Spec and B-Spec events change places, among places with the same number of races
+- **Shuffled career** (Mods): the A-Spec and B-Spec events change places, among places with the same number of races
   and a required level close by (the same band of five levels). Every event keeps its own rules and is there
   once, so the career can still be finished; the same **Number** gives the same career. It is saved as the mod `shuffled-career`,
   and switching that mod off brings the game's order back. Results stay with the places, so it suits a new career best.
@@ -267,17 +372,19 @@ needs a real PSP with that game and a USB cable to the PC:
    Arcade Mode's car list too. Cars that Gran Turismo 5 doesn't have (three at most) are named and left out.
 5. Leave Options the normal way and let the game save before you close it.
 
-**It hasn't worked with a real PSP yet.** The first one that was tried was found by the PC, then the transfer stopped before it began. The
-steps that were missing are in since v1.4.2, tested with a made-up PSP only, and not everything a real one expects is publicly known. If it
-stops, start it again on both sides without closing GT5, up to three times: each try is a different one. Then please send the launcher's report (**?** > **Save report**): the lines with `[psp]` in its
-log show each step. They hold no serial number and no name.
+If the transfer stops, start it again on both sides without closing GT5, up to three times: each try is a different one. If it still
+stops, send the launcher's report (**?** > **Save report**): the lines with `[psp]` in its log show each step. They hold no serial
+number and no name.
+
+**In GT Mode:** close the game, then launcher > **Mods** > **Cars** > **PSP cars**. Choose the cars: each one waits under Gifts as a
+coupon, in its own colour, once. **More than 50 in Arcade Mode:** the same card, 100, 200 or 400, from the game's next start.
 
 To take the driver away again: Device Manager, "WinUsb Device" (while the PSP is connected), Uninstall device.
 
 <a id="rpcs3-patches"></a>
 ## RPCS3 patches
 
-Launcher > **Mods** > **Browse** > **RPCS3** has the patches made for your exact copy of the game (release and update), from the
+Launcher > **Mods** > **Downloads** > **RPCS3** has the patches made for your exact copy of the game (release and update), from the
 patch list RPCS3 itself uses (rpcs3.net, the address RPCS3's own patch manager asks). Only those that can work in this port are
 there: a patch that adds code of its own can't be brought over to code that was converted ahead of time. A patch with settings
 (Aspect Ratio's screen shape, for one) has them under **⋯** > **Settings** once it is installed.
@@ -290,7 +397,7 @@ has the details.
 <a id="course-maker-tracks"></a>
 ## Course Maker tracks
 
-Launcher > **Mods** > **Create** > **Tracks** lists the tracks you made in the game's Course Maker
+Launcher > **Mods** > **Course Maker** lists the tracks you made in the game's Course Maker
 (`GT5\hdd0\game\<title ID>\USRDIR\course`), with their length and corners. **Share** saves one as a `.zip`. **Add file** adds a
 track from such a `.zip` as your next free track and puts it in the game's track list (`db\system.db`; a copy of it is kept
 first as `system.db.backup-<date>-<time>`); anything else is refused, and your own tracks are never written
@@ -306,7 +413,7 @@ are made.
 <a id="own-races"></a>
 ## Your own races
 
-Launcher > **Mods** > **Create** > **Races** makes a race of your own: the track (from your game's own track list),
+Launcher > **Mods** > **Race maker** makes a race of your own: the track (from your game's own track list),
 reverse, laps, the weather and time of day where the track has them, a grid or rolling start, the prize money,
 the cars you race against (**Pick by power** chooses them from the cars' figures) and how many, where you start,
 and the rules for your car (most power, most PP, softest tyres, drive). Up to six races make one event.
@@ -337,23 +444,36 @@ paste to a friend, **Paste code**, and **Save file** and **Open file** for a `.g
 <a id="seasonal-events"></a>
 ## Seasonal Events
 
-Gran Turismo 5's Seasonal Events were online-only and ended when its servers closed. Launcher > **Mods** > **Create** >
-**Seasonal Events** brings back their rules and prize money as packs (`GT5\seasonal\*.txt`): each pack is a set
+Gran Turismo 5's Seasonal Events were online-only and ended when its servers closed. Launcher > **Mods** > **Seasonal Events** brings back their rules and prize money as packs (`GT5\seasonal\*.txt`): each pack is a set
 of races with the rules for your car, prize money and, for some, a prize car. One pack is this week's (the same week on every PC,
 a new one each Monday), and you can play any of them whenever you like.
 
-- **In the game: On** puts the pack's races in place of A-Spec events of your level that aren't championships
-  (as in [Your own races](#own-races), one mod per event), or with the GT5 Master Mod as new **My Game** events.
-  **Off** brings the game's own events back.
+**With the GT5 Master Mod (game version 2.x)**, **In the game: On** puts the pack on the game's own page, GT Mode >
+**Seasonal Events**: a card with a picture and text, prize money, trophies and stars kept in your save, and the prize car
+from the game once every race is won. You need a car in your garage. **Off** takes the event off; your trophies stay.
+
+**Without the Master Mod**, its races take the place of A-Spec events of your level that aren't championships (as in
+[Your own races](#own-races), one mod per event), and **Off** brings the game's own events back.
+
 - Your results stay on this PC (`.gt5\seasonal\results.json` in the install folder): a race counts as won when
   the save says you won the event it took the place of. If you had already won that event before, mark it with
   **Won** or **Not won**.
 - Win every race of a pack and **Get it** gives its prize car once, as a Special Car Coupon in GT
   Mode's **Gifts** (the save is backed up first).
+- Game version 2.x can show the real page too: in the `GT5` folder run
+  `..\venv\Scripts\python.exe scripts\seasonal_page.py setup` once (the game starts by itself; quit it at the title
+  screen), then `seasonal_page.py add <pack>`. Before you install the Master Mod later, run `setup --off`.
+
+**Your own event:** copy `GT5\seasonal\page\track-day-1.txt`, give the copy another file name and `pack:` line, take
+its `number:` line out, and change the tracks, cars, rules, prizes and texts. A `picture:` line names a PNG (480 x 270)
+beside the text file. The launcher lists it with the others; `seasonal_page.py add <pack>` says which line is wrong, and
+with `--test` every race is one lap from pole.
+
 - The first six packs are written from public lists of the original events' rules and prize money; the sources are
   in each pack's file, with a `choice:` line naming what the port had to choose itself (the opponents, for one).
   A pack is a plain text file that you can write too (the first lines of `GT5\scripts\seasonal.py` give the
   format), and `seasonal.py build my-pack.txt` checks one.
 - Without the launcher: `seasonal.py list`, `week`, `show <pack>`, `install <pack> [--places 106,203]`,
   `remove <pack>`, `results`, `mark <pack> <race> won`, `claim <pack>`.
-- Versions and checks as for [Your own races](#own-races): not tried in the game yet.
+- The page was tried on North America 2.11, with and without the Master Mod. The A-Spec way: as for
+  [Your own races](#own-races), not tried in the game yet.

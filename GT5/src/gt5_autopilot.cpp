@@ -48,6 +48,7 @@ extern "C" void ps3_on_loaded(void (*fn)(void));
 extern "C" void ppu_register_function(uint64_t addr, void (*fn)(ppu_context*));
 extern "C" PPU_THREAD_LOCAL void (*g_trampoline_fn)(void*);
 extern "C" int rsx_replay_on(void);              // rsx_frame_rate.c: 1 a replay is on the screen, 0 no, -1 not known
+extern "C" int gt5_hardcore_wanted(void);        // gt5_hardcore.cpp: the hardcore career, no autopilot
 extern "C" long long gt5_race_view_age_ms(void); // gt5_freecam.cpp: -1 not known
 extern "C" int gt5_hud_on_screen(void);          // gt5_hud.cpp: the race display is there
 extern "C" int gt5_autopilot_state(void);
@@ -90,6 +91,7 @@ struct Driver {
 std::mutex s_mx;                     // s_drv, s_driven; never held over a call into the game
 Driver s_drv[4];                     // one a player on this PC; two with split screen
 gt5_driven s_driven;
+gt5_driven s_hands;                  // the same whether the race display is there or not
 
 double now_s()
 {
@@ -161,7 +163,7 @@ void step(ppu_context* ctx, uint32_t self)
     const double now = now_s();
     const bool is_auto = rd8(self + kAuto) != 0, held = rd8(self + kStop) != 0, locked = rd8(self + kLocked) != 0;
     const long long view = gt5_race_view_age_ms();
-    const bool may = s_want.load(std::memory_order_relaxed) != 0 && !s_lan && rsx_replay_on() != 1 && view < 1000;
+    const bool may = s_want.load(std::memory_order_relaxed) != 0 && !s_lan && !gt5_hardcore_wanted() && rsx_replay_on() != 1 && view < 1000;
     int call = -1;
     double grid_s = -1.0;                            // [ap-grid] the controller just got the car back from a hold
     bool grid_auto = false;
@@ -222,6 +224,7 @@ void getter_hook(ppu_context* ctx)
         const bool mine = (!rd8(self + kAuto) && !rd8(self + kStop)) || gt5_autopilot_state() == 2, display = gt5_hud_on_screen() != 0;
         std::lock_guard<std::mutex> lk(s_mx);
         s_driven.update(self, now_s(), mine, display);
+        s_hands.update(self, now_s(), mine, true);
     }
     ctx->gpr[3] = r;
 }
@@ -334,6 +337,14 @@ extern "C" int gt5_race_shown(void)
     return s_driven.show(now_s()) ? 1 : 0;
 }
 
+// The player has the car, or the autopilot they switched on: 1 yes, 0 no, -1 not known in this executable. Any thread.
+extern "C" int gt5_race_hands(void)
+{
+    if (!s_found) return -1;
+    std::lock_guard<std::mutex> lk(s_mx);
+    return s_hands.hands(now_s()) ? 1 : 0;
+}
+
 extern "C" int gt5_autopilot_found(void) { return s_found ? 1 : 0; }
 extern "C" int gt5_autopilot_lan(void) { return s_lan ? 1 : 0; }     // LAN play: not there
 extern "C" int gt5_autopilot_on(void) { return s_want.load(std::memory_order_relaxed); }
@@ -341,7 +352,7 @@ extern "C" int gt5_autopilot_on(void) { return s_want.load(std::memory_order_rel
 // 1 on, 0 off, -1 not possible (LAN play, or not in this executable).
 extern "C" int gt5_autopilot_set(int on)
 {
-    if (!s_found || s_lan) return on ? -1 : 0;
+    if (!s_found || s_lan || (on && gt5_hardcore_wanted())) return on ? -1 : 0;
     if (on) wrap();
     if (s_want.exchange(on ? 1 : 0) != (on ? 1 : 0)) fprintf(stderr, "[autopilot] switched %s\n", on ? "on" : "off");
     return on ? 1 : 0;

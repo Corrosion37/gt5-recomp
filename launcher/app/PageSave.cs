@@ -95,7 +95,7 @@ namespace Gt5Launcher
             Sheets.Type(Shell, T.Get(title), string.Format(T.Get("sv.name"), n), "", 32, T.Get("b.make"), delegate (string s) { W.Change("save_profiles.py", new[] { what, "--", s }, null, null); return true; });
         }
         // New Game+: the events, and the rest when it is wanted, to be done again; the garage stays.
-        void Plus()
+        public void Plus()
         {
             var p = new RowList(); var lic = new Switch(false); var lev = new Switch(false); Layer l = null;
             p.Add(T.Get("sv.plus.lic"), null, lic); p.Add(T.Get("sv.plus.lev"), null, lev);

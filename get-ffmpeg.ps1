@@ -14,7 +14,7 @@
 $ErrorActionPreference = "Continue"
 $base = $PSScriptRoot
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$Pin = @{ Version = "9.0.2"; MB = 75; Size = 76576818
+$Pin = @{ Version = "9.0.2"; MB = 75
           Url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-win64-lgpl-shared-9.0.zip"
           Sha256 = "e907b01fa4783913151237e37df2a10fa97d99a1598a021bf59d4ae62ffed4c0" }
 $Folder = "ffmpeg-n9.0-latest-win64-lgpl-shared-9.0"     # GT5\CMakeLists.txt, GT5_FFMPEG_DIR
@@ -22,24 +22,19 @@ $root = Join-Path $base "ffmpeg"
 $dir = Join-Path $root $Folder
 function Stop-Here([string]$m) { Write-Host "FFmpeg: not added this time: $m" -ForegroundColor Yellow; exit 1 }
 function Test-There { return (Test-Path -LiteralPath (Join-Path $dir "bin\avcodec-63.dll")) -and (Test-Path -LiteralPath (Join-Path $dir "include\libavcodec\avcodec.h")) }
+. (Join-Path $base "GT5\scripts\fetch_file.ps1")   # Get-File: a download that goes on where it stopped
 
 if (Test-There) { Write-Host "FFmpeg: already in $dir"; exit 0 }
 
-$work = Join-Path $root "download.tmp"
-Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+$work = Join-Path $root "download.tmp"     # an earlier run's half download stays in it
+Remove-Item -LiteralPath (Join-Path $work "x") -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $work | Out-Null
-$zip = Join-Path $work "ffmpeg.zip"
+$zip = Join-Path $work (Split-Path -Leaf $Pin.Url)
 # (setup.ps1's and the installer's progress read this line.)
 Write-Host "downloading FFmpeg $($Pin.Version) (about $($Pin.MB) MB)..."
-if (Get-Command curl.exe -ErrorAction SilentlyContinue) { & curl.exe -sSL --fail --retry 3 -o $zip $Pin.Url }
-if (-not (Test-Path -LiteralPath $zip) -or (Get-Item -LiteralPath $zip).Length -ne $Pin.Size) {
-    # curl.exe doesn't use the Windows proxy settings; Invoke-WebRequest does.
-    Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
-    try { $ProgressPreference = "SilentlyContinue"; Invoke-WebRequest -Uri $Pin.Url -OutFile $zip -UseBasicParsing -ErrorAction Stop } catch { }
-}
-if (-not (Test-Path -LiteralPath $zip)) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue; Stop-Here "the download didn't finish (no internet connection?)." }
-$h = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-if ($h -ne $Pin.Sha256) {
+$h = Get-File $Pin.Url $zip $Pin.Sha256
+if ($h -eq "lost") { Stop-Here "the download didn't finish (no internet connection?). What's downloaded is kept." }
+if ($h -ne "ok") {
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
     Stop-Here "the download isn't the expected file (SHA-256 $h); it was deleted."
 }

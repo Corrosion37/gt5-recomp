@@ -109,6 +109,9 @@ const Known kKnown[] = {
     // Square ("Square Garage" on GT Mode's event screens, #69): read from guest memory next to the Cross
     // symbol (29 Nov 2026), the same size and format.
     { 0x1039C39961BCDB83ull, 36, 36, "Square symbol", { { B_SQUARE } } },
+    // A car in the dealerships ("Switch Scene", "Demo", #69): the d-pad's up and down in one picture, and START.
+    { 0x10E8B85289A776F6ull, 36, 36, "Up and down symbol", { { B_UP | B_DOWN } } },
+    { 0x6FA4CE23B2352AF3ull, 36, 36, "START symbol", { { B_START } } },
     // Options > Hardware > Change Button Assignments: the controller picture, 460x720 DXT5 (the same layout
     // Project Tourline 5 measured on Prologue). Each cell is its button and a little around it; the d-pad arms'
     // and the face buttons' boxes overlap their neighbours', so the symbol goes in a box of its own there.
@@ -588,6 +591,7 @@ int bit_index(uint16_t bit)
 int symbol_for(uint16_t bit, const char** key)
 {
     *key = nullptr;
+    if (bit == (B_UP | B_DOWN)) return g_style == STYLE_XBOX ? GT5G_XPAD_UD : GT5G_NONE;   // (two arrows are right for a keyboard)
     const int i = bit_index(bit);
     if (i < 0) return GT5G_NONE;
     if (g_style == STYLE_KEYS) {
@@ -609,7 +613,7 @@ int symbol_for(uint16_t bit, const char** key)
     case SYM_RS: return GT5G_XRS;
     case SYM_VIEW: return GT5G_XVIEW;
     case SYM_MENU: return GT5G_XMENU;
-    default: return GT5G_NONE;   // the d-pad (the same on both), or nothing presses it
+    default: return GT5G_NONE;   // one arrow of the d-pad (the same on both), or nothing presses it
     }
 }
 

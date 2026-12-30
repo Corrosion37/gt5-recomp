@@ -21,7 +21,8 @@ namespace {
 #define REC_FNS(X)                                                                                                             \
     X(vkCreateBuffer) X(vkDestroyBuffer) X(vkGetBufferMemoryRequirements) X(vkAllocateMemory) X(vkFreeMemory) X(vkBindBufferMemory) \
     X(vkMapMemory) X(vkInvalidateMappedMemoryRanges) X(vkCreateEvent) X(vkDestroyEvent) X(vkGetEventStatus) X(vkResetEvent)      \
-    X(vkCmdSetEvent) X(vkCmdPipelineBarrier) X(vkCmdCopyImageToBuffer) X(vkGetPhysicalDeviceMemoryProperties)
+    X(vkCmdSetEvent) X(vkCmdPipelineBarrier) X(vkCmdCopyImageToBuffer) X(vkGetPhysicalDeviceMemoryProperties)                  \
+    X(vkCreateImage) X(vkDestroyImage) X(vkGetImageMemoryRequirements) X(vkBindImageMemory) X(vkCmdBlitImage)
 
 const unsigned POOL = 4;                         // one more than Direct3D 12's: the present thread runs further ahead here
 const unsigned LONG_GONE = 16;                   // pictures presented until no command buffer can still be under way
@@ -42,17 +43,21 @@ struct {
     VkDevice dev = VK_NULL_HANDLE;
     Slot slot[POOL];
     uint32_t w = 0, h = 0;                       // the size the buffers are for, 0 = there are none
+    VkImage less = VK_NULL_HANDLE;              // [highlights] the picture made smaller on the card, of the buffers' size
+    VkDeviceMemory less_mem = VK_NULL_HANDLE;
+    VkFormat less_fmt = VK_FORMAT_UNDEFINED;
     unsigned since = 0;                          // pictures presented since the last copy
     bool said_fmt = false, said_mem = false;
     unsigned long long wait_until = 0;           // no memory a moment ago: not again before this
 } s;
 
 // Memory the processor reads fast, else any it can read.
-int memory_type(uint32_t bits)
+int memory_type(uint32_t bits, bool card = false)          // card: its own memory, else any it takes
 {
     VkPhysicalDeviceMemoryProperties mp = {};
     s.f.vkGetPhysicalDeviceMemoryProperties(s.phys, &mp);
-    const VkMemoryPropertyFlags want[2] = {VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT};
+    const VkMemoryPropertyFlags reads = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, fast = reads | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, own = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+    const VkMemoryPropertyFlags want[2] = {card ? own : fast, card ? 0u : reads};
     for (const VkMemoryPropertyFlags f : want)
         for (uint32_t i = 0; i < mp.memoryTypeCount; i++)
             if ((bits >> i & 1u) && (mp.memoryTypes[i].propertyFlags & f) == f) return (int)i;
@@ -67,6 +72,9 @@ void pool_drop()
         if (b.mem) s.f.vkFreeMemory(s.dev, b.mem, nullptr);
         b.ev = VK_NULL_HANDLE; b.buf = VK_NULL_HANDLE; b.mem = VK_NULL_HANDLE; b.map = nullptr;
     }
+    if (s.less) s.f.vkDestroyImage(s.dev, s.less, nullptr);
+    if (s.less_mem) s.f.vkFreeMemory(s.dev, s.less_mem, nullptr);
+    s.less = VK_NULL_HANDLE; s.less_mem = VK_NULL_HANDLE;
     s.w = s.h = 0;
 }
 
@@ -74,6 +82,25 @@ bool pool_free()                                 // nobody has one of the buffer
 {
     for (const Slot& b : s.slot) if (b.busy.load()) return false;
     return true;
+}
+
+// [highlights] An image to blit into, of the buffers' size and the window's format.
+bool less_make(uint32_t w, uint32_t h, VkFormat fmt)
+{
+    VkImageCreateInfo ii = {}; ii.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    ii.imageType = VK_IMAGE_TYPE_2D; ii.format = fmt; ii.extent = {w, h, 1}; ii.mipLevels = ii.arrayLayers = 1; ii.samples = VK_SAMPLE_COUNT_1_BIT;
+    ii.tiling = VK_IMAGE_TILING_OPTIMAL; ii.usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    VkMemoryRequirements mr = {};
+    if (s.f.vkCreateImage(s.dev, &ii, nullptr, &s.less) != VK_SUCCESS) { s.less = VK_NULL_HANDLE; return false; }
+    s.f.vkGetImageMemoryRequirements(s.dev, s.less, &mr);
+    const int t = memory_type(mr.memoryTypeBits, true);
+    VkMemoryAllocateInfo ai = {}; ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO; ai.allocationSize = mr.size; ai.memoryTypeIndex = (uint32_t)(t < 0 ? 0 : t);
+    s.less_fmt = fmt;
+    if (t >= 0 && s.f.vkAllocateMemory(s.dev, &ai, nullptr, &s.less_mem) == VK_SUCCESS && s.f.vkBindImageMemory(s.dev, s.less, s.less_mem, 0) == VK_SUCCESS) return true;
+    s.f.vkDestroyImage(s.dev, s.less, nullptr);
+    if (s.less_mem) s.f.vkFreeMemory(s.dev, s.less_mem, nullptr);
+    s.less = VK_NULL_HANDLE; s.less_mem = VK_NULL_HANDLE;
+    return false;
 }
 
 bool pool_make(uint32_t w, uint32_t h)
@@ -139,7 +166,11 @@ bool record(VkCommandBuffer cb, VkImage img, VkFormat fmt, uint32_t w, uint32_t 
     }
     const unsigned tick = gt5rec::due();
     if (!tick) return false;
-    if (w != s.w || h != s.h) {
+    const uint32_t full_w = w, full_h = h;
+    const uint32_t lines = gt5rec::lines();
+    const bool shrink = lines && h > lines;      // [highlights]
+    if (shrink) { h = lines & ~1u; w = (uint32_t)((uint64_t)full_w * h / full_h) & ~1u; }
+    if (w != s.w || h != s.h || (shrink && s.less && s.less_fmt != fmt)) {
         if (s.w && (!pool_free() || s.since < LONG_GONE)) return false;     // pictures of the old size are still on their way
         if (s.w) pool_drop();
         const unsigned long long now = GetTickCount64();
@@ -152,6 +183,12 @@ bool record(VkCommandBuffer cb, VkImage img, VkFormat fmt, uint32_t w, uint32_t 
         if (x.busy.compare_exchange_strong(expect, true)) { b = &x; break; }
     }
     if (!b) return false;
+    if (shrink && !s.less && !less_make(w, h, fmt)) {
+        b->busy.store(false);
+        if (!s.said_mem) fprintf(stderr, "[rec] no memory for the clips' small pictures\n");
+        s.said_mem = true;
+        return false;
+    }
     s.f.vkResetEvent(s.dev, b->ev);              // the copy it belonged to is long done: its picture was read
 
     VkImageMemoryBarrier ib = {}; ib.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
@@ -161,13 +198,26 @@ bool record(VkCommandBuffer cb, VkImage img, VkFormat fmt, uint32_t w, uint32_t 
     ib.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL; ib.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
     const VkPipelineStageFlags X = VK_PIPELINE_STAGE_TRANSFER_BIT;
     s.f.vkCmdPipelineBarrier(cb, X, X, 0, 0, nullptr, 0, nullptr, 1, &ib);
+    if (shrink) {
+        VkImageMemoryBarrier sb = ib;
+        sb.image = s.less;
+        sb.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT; sb.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;   // behind the last picture's copy out of it
+        sb.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED; sb.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        s.f.vkCmdPipelineBarrier(cb, X, X, 0, 0, nullptr, 0, nullptr, 1, &sb);
+        VkImageBlit bl = {}; bl.srcSubresource = bl.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+        bl.srcOffsets[1] = {(int32_t)full_w, (int32_t)full_h, 1}; bl.dstOffsets[1] = {(int32_t)w, (int32_t)h, 1};
+        s.f.vkCmdBlitImage(cb, img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, s.less, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &bl, VK_FILTER_LINEAR);
+        sb.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT; sb.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+        sb.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL; sb.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+        s.f.vkCmdPipelineBarrier(cb, X, X, 0, 0, nullptr, 0, nullptr, 1, &sb);
+    }
     VkBufferImageCopy r = {}; r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}; r.imageExtent = {w, h, 1};
     // (a buffer that comes round again: behind the copy before)
     VkBufferMemoryBarrier hb = {}; hb.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
     hb.srcQueueFamilyIndex = hb.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED; hb.buffer = b->buf; hb.size = VK_WHOLE_SIZE;
     hb.srcAccessMask = hb.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
     s.f.vkCmdPipelineBarrier(cb, X, X, 0, 0, nullptr, 1, &hb, 0, nullptr);
-    s.f.vkCmdCopyImageToBuffer(cb, img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, b->buf, 1, &r);
+    s.f.vkCmdCopyImageToBuffer(cb, shrink ? s.less : img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, b->buf, 1, &r);
     hb.dstAccessMask = VK_ACCESS_HOST_READ_BIT;
     s.f.vkCmdPipelineBarrier(cb, X, VK_PIPELINE_STAGE_HOST_BIT | X, 0, 0, nullptr, 1, &hb, 0, nullptr);
     s.f.vkCmdSetEvent(cb, b->ev, X);

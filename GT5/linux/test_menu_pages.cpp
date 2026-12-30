@@ -145,7 +145,7 @@ int main(int argc, char** argv)
         const char* const page[] = { "graphics", "controls", "game", "all" };
         for (int p = 0; p < 3; p++) { gt5_menu_test_goto(p, 0); wait_ms(60); shoot(page[p]); }
         s_pad_kind = 2;
-        for (int n = 1; n <= 12; n++) {                       // the long list, a screen of it at a time
+        for (int n = 1; n <= 20; n++) {                       // the long list, a screen of it at a time
             gt5_menu_test_goto(3, 0);
             wait_ms(30);
             static char was[64];
@@ -158,7 +158,7 @@ int main(int argc, char** argv)
             char name[32];
             snprintf(name, sizeof name, "all_%02d", n);
             shoot(name);
-            if (n == 11) break;
+
         }
         key(SDL_SCANCODE_DOWN);                                // the keyboard's names at the bottom
         gt5_menu_test_goto(1, 1); wait_ms(80); shoot("keys");

@@ -40,6 +40,17 @@ No	Нет
 Settings	Настройки
 Overtaken, now P%d	Обогнали: теперь %d-е место
 Trophy earned	Получен трофей
+Chat connected	Чат подключён
+No connection to the chat	Нет связи с чатом
+Chat votes: channel name missing	Голосование чата: не указан канал
+Power +30%	Мощность +30%
+Power -30%	Мощность -30%
++300 kg	+300 кг
+Camera turned	Камера повёрнута
+HUD off	HUD выключен
+Mirror world	Зеркальный мир
+Chat	Чат
+Chat votes	Голосование чата
 HUD hidden	HUD скрыт
 Autopilot on	Автопилот включён
 Screenshot saved	Скриншот сохранён
@@ -51,6 +62,8 @@ Video saved	Видео сохранено
 Recording failed	Не удалось записать
 The last video is still being saved	Прошлое видео ещё сохраняется
 Disk almost full: recording paused	Диск почти заполнен: запись на паузе
+Highlights saved	Лучшие моменты сохранены
+No highlights: this graphics card can't record	Нет лучших моментов: эта видеокарта не умеет записывать
 Video recording doesn't work with this graphics driver	Запись видео не работает с этим драйвером видеокарты
 Video recording only works on Windows	Запись видео работает только в Windows
 Wheel not found	Руль не найден
@@ -201,3 +214,24 @@ Radar on	Радар включён
 Radar off	Радар выключен
 Spotter on	Споттер включён
 Spotter off	Споттер выключен
+Waiting for players	Ждём игроков
+%s wins	%s побеждает
+Draw	Ничья
+You're it	Ты водишь
+%s is it	%s водит
+Hidden	Спрятан
+Hide	Прячься
+Seek	Ищи
+Wait	Жди
+Lead	Уходи
+Chase	Догоняй
+Watching	Зритель
+%s tagged %s	%s осалил %s
+%s found %s	%s находит %s
+%s got past	%s впереди
+%s got away	%s ушёл
+Get ready	Приготовься
+%d hidden	Спрятано: %d
+Tag	Салки
+Hide and seek	Прятки
+Cat and mouse	Кошки-мышки

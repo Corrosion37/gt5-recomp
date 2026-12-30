@@ -5,6 +5,8 @@
 #   bash GT5/play.sh deck        the Steam Deck settings (below; or GT5_PRESET=deck, which bash setup.sh --deck
 #                                puts in GT5/settings.sh)
 #   bash GT5/play.sh settings    the settings (GT5/linux/settings_menu.py; it writes GT5/settings.sh)
+#   bash GT5/play.sh sync        the save on several PCs, through a folder they share (GT5/scripts/save_sync.py)
+#   bash GT5/play.sh steam       the game in Steam's list, with pictures; "steam off" takes it out (GT5/scripts/steam_add.py)
 # Keyboard while no controller is connected:
 #   Z = Cross (OK)   X = Circle   A = Square   S = Triangle   Q/W = L1/R1   1/2 = L2/R2
 #   arrows = D-pad   Enter = Start   Tab = Select   Esc = quit
@@ -15,6 +17,15 @@ if [ "${1:-}" = settings ]; then
     shift
     py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
     exec "$py" "$HERE/linux/settings_menu.py" "$@"
+fi
+if [ "${1:-}" = sync ]; then
+    py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
+    exec "$py" "$HERE/scripts/save_sync.py" setup --gt5 "$HERE"
+fi
+if [ "${1:-}" = steam ]; then
+    py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
+    [ "${2:-}" = off ] && exec "$py" "$HERE/scripts/steam_add.py" remove
+    exec "$py" "$HERE/scripts/steam_add.py" add
 fi
 GAME="$HERE/build-linux/gt5"
 if [ ! -x "$GAME" ]; then
@@ -95,6 +106,13 @@ notes=""
 # The in-game menu: F1, or Select + Start (View + Menu on a Steam Deck) held for half a second. What is changed there
 # goes to settings.sh, next to this file. Another key or other buttons: GT5_MENU_KEY=F2, GT5_MENU_PAD=l3r3, or off.
 export GT5_SETTINGS_FILE="$HERE/settings.sh"
+# Save sync, where it is on: what is newer in the shared folder comes in first (settings may come along: before they are
+# read). 3: the player wants to wait for it. Whatever is wrong with the folder, the game starts with the save that is here.
+if [ -f "$HERE/save_sync/sync.json" ]; then
+    py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
+    "$py" "$HERE/scripts/save_sync.py" before --gt5 "$HERE"
+    case $? in 3) exit 0;; 4) exit 1;; esac
+fi
 # Your own settings, one "export NAME=value" per line, win over the lines above.
 [ -f "$HERE/settings.sh" ] && . "$HERE/settings.sh"
 # Steam Deck (bash GT5/play.sh deck, or GT5_PRESET=deck in settings.sh, which setup.sh writes on a Deck): settings
@@ -220,6 +238,12 @@ if [ "${GT5_DECK_GPU_CLOCK:-0}" != 0 ]; then
     export PS3_AT_EXIT="LD_PRELOAD= bash '$HERE/linux/deck_gpu.sh' back 2>> '$HERE/logs/play.err'"
     away=""; command -v setsid > /dev/null 2>&1 && away=setsid      # not ended together with the game's terminal
     $away bash "$HERE/linux/deck_gpu.sh" "$GT5_DECK_GPU_CLOCK" $$ < /dev/null > /dev/null 2>> "$HERE/logs/play.err" &
+fi
+# Save sync: once the game has closed, its save goes to the shared folder.
+if [ -f "$HERE/save_sync/sync.json" ]; then
+    py="$HERE/../venv/bin/python"; [ -x "$py" ] || py="python3"
+    away=""; command -v setsid > /dev/null 2>&1 && away=setsid
+    LD_PRELOAD="" $away "$py" "$HERE/scripts/save_sync.py" after --pid $$ --gt5 "$HERE" < /dev/null > /dev/null 2>&1 &
 fi
 # How far this user may raise the priority of the game's busiest threads: SteamOS allows it, but starts every program with 0.
 ulimit -Se "$(ulimit -He 2> /dev/null)" 2> /dev/null || true

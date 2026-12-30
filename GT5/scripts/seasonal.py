@@ -18,18 +18,19 @@ Commands:
               the same on every PC. --date YYYY-MM-DD for another week.
   show PACK   One pack: its races, rules, prize money and prize car, its sources and what the port chose itself.
   build FILE  Read a pack's text (below) and say what is wrong with it, or print it as JSON (--out writes it).
-  install PACK  Put the pack's races in the game. On 2.11 with the GT5 Master Mod: as new events in the Arcade's My
-              Game list. Otherwise each in place of an A-Spec event (race_maker.py install): places with the
+  install PACK  Put the pack's races in the game. On 2.x with the GT5 Master Mod: on GT Mode's own Seasonal Events
+              page (seasonal_page.py). Otherwise each in place of an A-Spec event (race_maker.py install): places with the
               pack's number of races, not a championship, open at your A-Spec level, as few places as can be
               (--places 106,203 picks them yourself). Untick or remove the race-... mods and the game's events are
               back.
-  remove PACK The pack's mods or My Game files.
-  results     Per pack you put in: each race won or not (from the save's A-Spec results for its place, when the
+  remove PACK Its event on the page, or its mods.
+  results     Per pack you put in: each race won or not (on the page: from the save's results for it; otherwise from
+              the save's A-Spec results for its place, when the
               place's result changed after the install; or your own mark), your best lap on each race's track from
               GT5\laps\laps.txt since the install (written by the game with GT5_LAP_POST), and the prize car.
-  mark PACK N won|clear   Mark race N of a pack as won by you (My Game races, or when the save can't say).
+  mark PACK N won|clear   Mark race N of a pack as won by you (when the save can't say).
   claim PACK  When every race of the pack is won: its prize car as a Special Car Coupon in GT Mode's Gifts
-              (save_edit.py add-car; the save is backed up first). Once per pack.
+              (save_edit.py add-car; the save is backed up first). Once per pack. On the page the game gives it itself.
 
 Options: --gt5 DIR, --title-id ID, --json (the launcher's Seasonal Events window), --force (gt5.exe running).
 
@@ -54,6 +55,9 @@ A pack's text (GT5\seasonal\<pack>.txt; "#" starts a note):
     prize: 270,725 148,899 108,290           1st, 2nd, 3rd ... (the rest follow race_maker.py's curve)
     reverse: yes | weather: rain | time: 18:00 | start: rolling | experience: 5000    (as race_maker.py)
 
+Lines for the page only (text, picture, background, number; a race's name and text) are in seasonal_page.py. The packs in
+GT5\seasonal\page were written for the page: they are listed when the game has it, and aren't part of the rota.
+
 What a pack may hold: the rules and numbers of an event (its cars' class, tracks, laps and prize money), never text,
 pictures or files of the game or of anyone's page.
 """
@@ -71,6 +75,7 @@ sys.path.insert(0, str(HERE))
 import race_maker as rm  # noqa: E402
 
 FORMAT, VERSION = "gt5-seasonal", 1
+PAGE_KEYS, PAGE_RACE_KEYS = {"text", "picture", "background", "number"}, {"name", "text"}
 PACK_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 ROTA_START = datetime.date(2026, 1, 5)          # a Monday: week 0 of the rota
 TEXT_MAX = 64 << 10
@@ -129,6 +134,8 @@ def parse(text):
         if not m:
             raise Fail("line %d: \"%s\" is not \"name: value\"" % (n, line[:60]))
         key, v = m.group(1), m.group(2).strip()
+        if key in (PAGE_KEYS if race is None else PAGE_RACE_KEYS):     # seasonal_page.py reads these
+            continue
         if key == "race":
             race = {"track": v}
             pack["races"].append(race)
@@ -238,11 +245,21 @@ def pack_dir(gt5):
     return Path(gt5) / "seasonal"
 
 
+def has_page(gt5):
+    """The game's own Seasonal Events page reads a folder: 2.x with the Master Mod."""
+    _, version, mm, usr = rm.game_info(gt5)
+    return bool(mm and usr and version >= "02")
+
+
 def load_packs(gt5):
-    """{id: pack} of GT5\\seasonal\\*.txt, and [(file, problem)] for the ones that can't be read."""
+    """{id: pack} of GT5\\seasonal\\*.txt, with the page's own where the game has it, and [(file, problem)] for the
+    ones that can't be read."""
     out, bad = {}, []
     d = pack_dir(gt5)
-    for f in sorted(d.glob("*.txt")) if d.is_dir() else []:
+    files = sorted(d.glob("*.txt")) if d.is_dir() else []
+    if files and has_page(gt5):
+        files += sorted((d / "page").glob("*.txt"))
+    for f in files:
         if f.name.lower() == "readme.txt":     # the folder's own words, not a pack
             continue
         try:
@@ -255,8 +272,8 @@ def load_packs(gt5):
         except rm.Fail as e:
             bad.append((f.name, e.text))
             continue
-        p["file"] = f.name
-        out[p["id"]] = p
+        p["file"] = f.relative_to(d).as_posix()
+        out.setdefault(p["id"], p)
     return out, bad
 
 
@@ -266,9 +283,9 @@ def week_of(day):
 
 def week_pack(packs, day):
     """(pack id, the week's Monday, the next Monday) of the rota for that day; None without packs."""
-    if not packs:
+    ids = sorted(k for k, p in packs.items() if not p.get("file", "").startswith("page/"))
+    if not ids:
         return None
-    ids = sorted(packs)
     w = week_of(day)
     monday = ROTA_START + datetime.timedelta(days=7 * w)
     return ids[w % len(ids)], monday, monday + datetime.timedelta(days=7)
@@ -319,6 +336,21 @@ def place_results(gt5, title):
     for eid, res in rows:
         out.setdefault(str(int(eid) // 100), {})[str(int(eid) % 100)] = int(res if res is not None else -1)
     return out
+
+
+def page_results(gt5, title):
+    """{event id: result} of the save's t_seasonal_event (the events of the game's own page; 0 = won), or {}."""
+    try:
+        import save_edit
+        _, game, _ = save_edit.save_folders(gt5, title or None)
+        _, _, d = save_edit.open_copy(game)
+        try:
+            return {int(k): int(v if v is not None else -1)
+                    for k, v in d.con.execute("SELECT event_id, result FROM t_seasonal_event")}
+        finally:
+            d.close()
+    except Exception:
+        return {}
 
 
 def aspec_level(gt5, title):
@@ -409,10 +441,11 @@ def install(gt5, pid, places_wanted=None, title=None, force=False):
         entry["won"], entry["claimed"] = old.get("won", {}), old.get("claimed", False)
     notes = []
     others = set(res["packs"]) - {p["id"]}
-    if mm and usr and not places_wanted:
-        # (mygame_install replaces this pack's earlier My Game files itself, after its checks: never two copies)
-        r = rm.mygame_install(gt5, d, force, pack=p["id"])
-        entry["where"] = [{"mygame": f, "race": i + 1} for i, f in enumerate(r["files"])]
+    if not places_wanted and has_page(gt5):
+        import seasonal_page
+        r, _ = seasonal_page.add(gt5, str(pack_dir(gt5) / p["file"]) if p.get("file") else pid, force=force)
+        take_out(gt5, p["id"], others)               # an earlier version put it in My Game or in A-Spec places
+        entry["where"] = [{"page": seasonal_page.race_id(r["number"], i), "race": i} for i in range(1, len(d["races"]) + 1)]
         notes += r["notes"]
     else:
         plist, _ = rm.places(gt5)
@@ -471,13 +504,10 @@ def install(gt5, pid, places_wanted=None, title=None, force=False):
     return {"pack": p["id"], "where": entry["where"], "notes": notes}
 
 
-def remove(gt5, pid, force=False, keep_results=False):
-    """Take a pack's mods and My Game files out. -> what went."""
-    gone = []
+def take_out(gt5, pid, others):
+    """A pack's race mods and My Game files. -> what went."""
     import shutil
-    if not force and rm.game_running():        # before any file goes, My Game files too
-        raise Fail("Close the game first", "game")
-    others = set(load_results(gt5)["packs"]) - {pid}
+    gone = []
     for folder, m in rm.race_mods(gt5).items():
         if of_pack(m["custom_race"].get("pack", ""), pid, others):
             shutil.rmtree(Path(gt5) / "mods" / folder)
@@ -486,6 +516,15 @@ def remove(gt5, pid, force=False, keep_results=False):
     if usr:
         g, _ = rm.mygame_remove(usr, pid)
         gone += g
+    return gone
+
+
+def remove(gt5, pid, force=False, keep_results=False):
+    """Take a pack out: off the page, its mods, My Game files. -> what went."""
+    import seasonal_page
+    if not force and rm.game_running():        # before any file goes
+        raise Fail("Close the game first", "game")
+    gone = take_out(gt5, pid, set(load_results(gt5)["packs"]) - {pid}) + seasonal_page.take_off(gt5, pid)
     if not keep_results:
         res = load_results(gt5)
         if pid in res["packs"]:
@@ -500,6 +539,7 @@ def status(gt5, title=None):
     res = load_results(gt5)
     tid = rm.game_info(gt5)[0]
     rows = place_results(gt5, title or tid)
+    page = page_results(gt5, title or tid)
     codes = course_codes(gt5, title or tid)
     lap_list = laps(gt5)
     out = []
@@ -508,6 +548,8 @@ def status(gt5, title=None):
         races = p["race"]["races"] if p else []
         won = dict(e.get("won") or {})
         for w in e.get("where", []):
+            if page.get(w.get("page")) == 0:
+                won[str(w["race"])] = "save"
             if "place" in w and rows is not None:
                 now = rows.get(str(w["place"]), {}).get(str(w["place_race"]))
                 if now is not None and now != w.get("before") and now == 0:
@@ -524,6 +566,7 @@ def status(gt5, title=None):
                         "won": str(i) in won, "won_by": won.get(str(i), ""), "best_lap_ms": best})
         all_won = bool(lst) and all(x["won"] for x in lst)
         out.append({"pack": pid, "title": e.get("title", pid), "in_game": bool(e.get("where")), "races": lst,
+                    "page": any("page" in w for w in e.get("where", [])),
                     "all_won": all_won, "prize_car": p["prize_car"] if p else "", "claimed": e.get("claimed", False)})
     return out
 
@@ -604,7 +647,7 @@ def cmd_build(a):
 def cmd_install(a):
     wanted = [int(x) for x in re.findall(r"\d+", a.places)] if a.places else None
     r = install(gt5_dir(a), a.pack, wanted, a.title_id, a.force)
-    where = ", ".join(("place %d" % w["place"]) if "place" in w else w["mygame"] for w in r["where"])
+    where = ", ".join("place %d" % w["place"] for w in r["where"] if "place" in w) or "GT Mode > Seasonal Events"
     return r, "%s is in the game from the next start (%s).\n%s" % (a.pack, where, "\n".join("  " + n for n in r["notes"]))
 
 
@@ -656,6 +699,8 @@ def cmd_claim(a):
         raise Fail("%s has no prize car" % a.pack, "nocar")
     if s["claimed"]:
         raise Fail("The prize car of %s has been given already" % a.pack, "claimed")
+    if s["page"]:
+        raise Fail("The game gives this one itself, once every race is won", "page")
     if not s["all_won"]:
         raise Fail("Win every race of %s first" % a.pack, "notyet")
     import save_edit

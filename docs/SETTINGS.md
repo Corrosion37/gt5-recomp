@@ -86,6 +86,7 @@ A setting that isn't in the file is chosen for this PC.
 | Rain and dirt on glass | `PS3_NO_WINDOW_FX` | empty On, `1` Off |
 | Standard car cockpits | `GT5_STD_COCKPIT` | `1` On, empty Off |
 | Headlights | `PS3_HEADLIGHTS` | empty Automatic, `1` On, your car, `2` On, all cars |
+| Headlight strength | `PS3_HEADLIGHT_POWER` | empty 100 %, `300` 300 %, `600` 600 %, `1000` 1000 % |
 
 ## All settings: Track
 
@@ -118,6 +119,7 @@ A setting that isn't in the file is chosen for this PC.
 | Sector times | `GT5_HUD_SECTORS` | `1` On, empty Off |
 | Fuel per lap | `GT5_HUD_FUEL` | `1` On, empty Off |
 | Names of overtaken cars | `GT5_HUD_OVERTAKE` | `1` On, empty Off |
+| Names in the running order | `GT5_HUD_NAMES` | empty Drivers, `cars` Cars |
 | Drift score | `GT5_HUD_DRIFT` | `1` On, empty Off |
 | Radar | `GT5_HUD_RADAR` | empty Off, `near` Near cars, `1` On |
 | Radar position | `GT5_HUD_RADAR_POS` | empty Left, `right` Right, `bottom` Bottom, `top` Top |
@@ -151,8 +153,11 @@ A setting that isn't in the file is chosen for this PC.
 | Speakers | `PS3_AUDIO_CHANNELS` | empty Stereo, `6` 5.1, `8` 7.1 |
 | Sound in the background | `GT5_MUTE_BACKGROUND` | empty On, `1` Off |
 | Shuffle music | `GT5_MUSIC_SHUFFLE` | `1` On, empty Off |
+| Nonstop music | `GT5_MUSIC_NONSTOP` | `1` On, empty Off |
+| Nonstop music volume | `GT5_MUSIC_NONSTOP_VOLUME` | `0` to `100` % |
+| Song card | `GT5_SONG_CARD` | empty Off, `1` Fades away, `stay` Stays on screen |
 | Spotter | `GT5_SPOTTER` | empty Off, `voice` Voice, `beep` Beeps |
-| Spotter volume | `GT5_SPOTTER_VOLUME` | `0` to `100` % |
+| Voice volume | `GT5_SPOTTER_VOLUME` | `0` to `100` % |
 
 ## All settings: Wheel
 
@@ -173,6 +178,7 @@ A setting that isn't in the file is chosen for this PC.
 | Direct keyboard steering | `PS3_KEYS_STEER` | `1` On, empty Off |
 | Keyboard sensitivity | `PS3_KEYS_STEER_SENS` | `50` 50 %, empty 75 %, `100` 100 % |
 | Trigger resistance | `PAD_DS_TRIGGERS` | empty Off, `light` Light, `strong` Strong |
+| Trigger vibration | `PAD_XB_TRIGGERS` | `1` On, empty Off |
 | DualSense haptics | `PAD_DS_HAPTICS` | `1` On, empty Off |
 | Tilt for full lock | `PS3_TILT_STEER_ANGLE` | `10` to `120`° |
 | Mouse sensitivity | `PS3_MOUSE_STEER_SENS` | `5` to `1000` % |
@@ -192,6 +198,32 @@ A setting that isn't in the file is chosen for this PC.
 | Check for updates | `GT5_LAUNCHER_AUTOCHECK` | `1` On, empty Off |
 | Play page picture | `GT5_LAUNCHER_PICTURE` | empty Automatic, `own` Custom picture..., `none` None |
 
+## All settings: Mods
+
+| | `settings.bat` | |
+|---|---|---|
+| Phone dashboard | `GT5_DASHBOARD` | `1` On, empty Off |
+| Lap comparison | `GT5_LAP_LINES` | `1` On, empty Off |
+| Race engineer | `GT5_ENGINEER` | empty Off, `important` Important, `talkative` Talkative |
+| Bump strength | `GT5_BUMPS` | empty 100 %, `150` 150 %, `200` 200 %, `300` 300 % |
+| Radar with the HUD hidden | `GT5_HUD_RADAR_KEEP` | `1` On, empty Off |
+| Rain on any track | `GT5_RAIN` | empty Original, `changing` May rain, `rain` Rain |
+| Hard mode | `GT5_HARD_MODE` | empty Off, `1` Hard, `2` Brutal |
+| Hardcore career | `GT5_HARDCORE` | `1` On, empty Off |
+| PSP cars in Arcade Mode | `GT5_PSP_CARS` | empty 50, `100`, `200`, `400` |
+| Race the ghosts | `GT5_GHOST_RACE` | `1` On, empty Off |
+| Player card | `GT5_ROOM_CARD` | `1` On, empty Off |
+| Party game | `GT5_PARTY` | empty Off, `tag` Tag, `hide` Hide and seek, `cat` Cat and mouse |
+| Split screen opponents | `GT5_SPLIT_BOTS` | empty Off, `2`, `4`, `6`, `8`, `10` |
+| Finer raindrops | `GT5_FINE_GLASS` | `1` On, empty Off |
+| Dirt on cars | `GT5_CAR_DIRT` | `0` Off, empty Original, `3` 3x, `10` 10x, `30` 30x |
+| Dirt limit | `GT5_DIRT_LIMIT` | `25` 25 %, `50` 50 %, empty 100 %, `200` 200 % |
+| Scratches | `GT5_CAR_MARKS` | `0` Off, empty Original, `2` More, `3` Many |
+| Menu style | `GT5_MENU_STYLE` | empty Original, `bright` Bright, `night` Night, `classic` Classic |
+| Highlights | `GT5_HIGHLIGHTS` | `1` On, empty Off |
+| Twitch chat votes | `GT5_CHAT` | `1` On, empty Off |
+| Twitch channel | `GT5_CHAT_CHANNEL` | text |
+
 ## In no menu
 
 | `settings.bat` | Values | |
@@ -203,6 +235,7 @@ A setting that isn't in the file is chosen for this PC.
 | `GT5_CAMERA_PATH` | text | File of the camera path. Not set: camera\path.txt. |
 | `GT5_COOL` | `1`, `2`, `3` | Saves power: 1 a little, 2 more, 3 also 30 fps. |
 | `GT5_CURSOR_HIDE` | `0` to `60` s | The mouse pointer goes after so many seconds. |
+| `GT5_DASHBOARD_PORT` | `1024` to `65535` | The port of the phone dashboard's page. |
 | `GT5_DETAIL` | `lighter`, `light`, `vlight`, `1999`, `custom` | The detail step of older versions. Nothing reads it but the automatic quality; Quality takes its place. |
 | `GT5_DISCORD_APP` | text | Application ID for the Discord status. |
 | `GT5_FREECAM_KEY` | text | Key of the free camera. Not set: F6. |

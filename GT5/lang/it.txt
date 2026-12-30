@@ -181,11 +181,24 @@ Spun	Testacoda
 Overtaken, now P%d	Superata, ora P%d
 The last video is still being saved	L'ultimo video è ancora in fase di salvataggio
 Disk almost full: recording paused	Disco quasi pieno: registrazione in pausa
+Highlights saved	Momenti salienti salvati
+No highlights: this graphics card can't record	Niente momenti salienti: questa scheda grafica non può registrare
 Tab	Scheda
 Reverse direction	Inverti direzione
 Quit game?	Uscire dal gioco?
 Quit	Esci
 Saved %d min ago	Salvato %d min fa
+Chat connected	Chat collegata
+No connection to the chat	Nessuna connessione alla chat
+Chat votes: channel name missing	Voti della chat: manca il nome del canale
+Power +30%	Potenza +30%
+Power -30%	Potenza -30%
++300 kg	+300 kg
+Camera turned	Visuale girata
+HUD off	HUD spento
+Mirror world	Mondo allo specchio
+Chat	Chat
+Chat votes	Voti della chat
 HUD hidden	HUD nascosto
 Autopilot on	Pilota automatico attivo
 Autopilot off	Pilota automatico disattivato
@@ -201,3 +214,24 @@ Radar on	Radar attivato
 Radar off	Radar disattivato
 Spotter on	Spotter attivato
 Spotter off	Spotter disattivato
+Waiting for players	In attesa di giocatori
+%s wins	Vince %s
+Draw	Pareggio
+You're it	Tocca a te
+%s is it	Tocca a %s
+Hidden	Nascosto
+Hide	Nasconditi
+Seek	Cerca
+Wait	Aspetta
+Lead	Scappa
+Chase	Insegui
+Watching	Spettatore
+%s tagged %s	%s ha preso %s
+%s found %s	%s ha trovato %s
+%s got past	%s è passato
+%s got away	%s è scappato
+Get ready	Preparati
+%d hidden	%d nascosti
+Tag	Acchiapparella
+Hide and seek	Nascondino
+Cat and mouse	Gatto e topo

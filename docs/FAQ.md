@@ -370,6 +370,27 @@ does, at below-normal priority. `GT5_REC_CODEC=cpu` leaves the card out, `nvenc`
 It works with DirectX 12 and with Vulkan, on Windows. With frame generation the pictures the game drew are recorded, not
 the made ones between them.
 
+**Highlights** (`set "GT5_HIGHLIGHTS=1"`): after a race against other cars, up to five short clips of it are in
+`GT5\screenshots\clips`: overtakes, close fights, contacts, the fastest corner, the finish. A race you restart leaves none.
+They need a graphics card that can record. Windows only. **Vertical video** in the launcher makes one of them, or a video you
+recorded, into a tall one for phones (1080 x 1920) in `GT5\screenshots\vertical`.
+
+**Career card** in the launcher makes a picture of your career from your save: levels, wins, golds, cars, distance. Copy it, or keep
+it in `GT5\screenshots\cards`. The save is only read.
+
+**Twitch chat votes** (`set "GT5_CHAT=1"` and `set "GT5_CHAT_CHANNEL=yourchannel"`): in a race three words stand at the right, and
+whoever watches writes one of them, or its number, in the chat. After 90 seconds the one with the most votes happens for 30:
+
+| | |
+|---|---|
+| `power`, `slow` | 30 % more or less power |
+| `heavy` | 300 kg more |
+| `camera` | the camera turned a little |
+| `hud` | the HUD off |
+| `mirror` | left is right, the steering too |
+
+It needs no account, and no viewer's name is kept. Never in online or LAN races; in a time trial the car stays as it is.
+
 When no FFmpeg is found (`GT5_REC_FFMPEG` can name an `ffmpeg.exe`), or with `GT5_REC_CODEC=png`, a recording
 is PNG pictures (`frame_000001.png` and so on) instead, and from the GT5 folder
 `powershell -ExecutionPolicy Bypass -File scripts\encode_replays.ps1 -All` makes them into a video afterwards
@@ -420,6 +441,9 @@ it for all four wheels alike. The game keeps no plain numbers for the car's plac
 surface, so those stay zero: motion rigs have only the accelerations and that estimate. Nothing about a car is sent outside a
 race, in a replay or in B-Spec, and with the setting off nothing is read and no socket is opened.
 
+**Bump strength** (`GT5_BUMPS=150`, `200` or `300`) makes bumps, kerbs, gear changes and crashes stronger: in the telemetry (each
+wheel's own spring then, where the game's numbers can be read), in the controller's vibration and in the wheel's force. 100 % is the game as it is.
+
 It goes to this PC unless `GT5_TELEMETRY_ADDR` in `settings.bat` names another address on your network (a second PC, a phone or
 tablet with a dashboard app): `192.168.1.20`, or `192.168.1.20:20777` for another port.
 
@@ -450,6 +474,31 @@ goes, and the first packet. Lap times and position are not there on the Asian 2.
 device here to try it with, so if an effect feels wrong, say in the
 [discussions](https://github.com/MormonFTP-hub/gt5-recomp/discussions) what yours shows.
 
+<a id="phone-dashboard"></a>
+**Q: Can my phone show the speed, the lap times and the tyres?**
+
+Yes: **Mods** > **Phone dashboard**, or the F1 menu's **All settings** > **Mods**. The window has a code to scan; the game itself
+shows the address when you turn it on while it runs, and on Linux at each start (`http://`, this PC's address, `:5505`).
+The phone has to be in the same network. Only addresses of a home network are answered, nothing can be changed from
+the page, and nothing leaves the network. If the phone finds nothing, press **Let the phone in** in the same window: Windows'
+firewall keeps it out until then. `GT5_DASHBOARD_PORT` is the port.
+
+<a id="lap-comparison"></a>
+**Q: Where do I lose time against my best lap, or against a friend?**
+
+**Mods** > **Lap comparison**. Turn it on, drive whole laps, then choose two laps of a track: the track is red where the first
+one loses time and green where it gains, with speed, brakes and time beside it. Move the mouse over it, or press left and
+right. The 20 quickest laps of each car on each track are kept in `GT5/laps/lines`. Laps that the autopilot drove don't count.
+A ghost's lap is kept when you race it in Time Trial and it reaches the line before you do. A friend can also send a lap as
+a file: the **...** button saves one and adds one. Not on the Asian 2.01 game.
+
+<a id="steam"></a>
+**Q: Can I start it from Steam?**
+
+Yes: **Mods** > **Add to Steam**, with Steam closed. It goes into the list of every Steam account on this PC, with its own
+pictures for Big Picture. Your other games there stay as they are, and Steam's list from before is kept beside it as
+`shortcuts.gt5-backup.vdf`. The same window takes it out again. Linux: `bash GT5/play.sh steam` ([more](LINUX.md#steam-deck)).
+
 <a id="race-displays"></a>
 **Q: Can it show my pedals, how this lap compares with my best, or the cars around me?**
 
@@ -466,18 +515,29 @@ Yes: **Settings** > **All settings** > **HUD**, or the same place in the F1 menu
   what your last whole lap took and about how many laps that is.
 - **Names of overtaken cars** (`GT5_HUD_OVERTAKE`): right, for 4 seconds: the maker and model of the car you have just
   passed, and your new place. Cars in the pits don't count. Not in replays.
+- **Names in the running order** (`GT5_HUD_NAMES`): the game's own list of drivers in a race can name their cars instead.
 - **Drift score** (`GT5_HUD_DRIFT`): top centre: the angle between where the car points and where it goes, the points of the
   drift going on and your best since the game started. A spin (past 100°) loses the points. They are not the game's own
   drift trial score.
 - **Radar** (`GT5_HUD_RADAR`): the cars around you, seen from above, always or only while a car is near. **Radar position**,
   **Radar size** and **Radar range** come with it. The cars are drawn to scale: a range of 10 or 15 m makes them large
   enough to see how far one overlaps yours. In `settings.bat` also `GT5_HUD_RADAR_STYLE=cross` or `minimal` and, with
-  `GT5_HUD_RADAR_POS=custom`, `GT5_HUD_RADAR_X` and `GT5_HUD_RADAR_Y` in percent of the picture. Cars more than about 6 m above or below the road you're on (a bridge) are left out.
+  `GT5_HUD_RADAR_POS=custom`, `GT5_HUD_RADAR_X` and `GT5_HUD_RADAR_Y` in percent of the picture. Cars more than about 6 m above or below the road you're on (a bridge) are left out, and so are ghosts. **Radar with the HUD hidden**
+  (`GT5_HUD_RADAR_KEEP=1`) keeps it on the picture when F7 hides the rest.
 - **Spotter** (`GT5_SPOTTER=voice` or `beep`, under **Sound**): says "car left", "car right", "three wide" and "clear"
   when a car comes alongside or leaves. **Voice** uses Windows' own voice, **Beeps** plays two short beeps on the side the
-  car is on and one lower beep for clear. **Spotter volume** is its own. Linux: beeps only.
+  car is on and one lower beep for clear. **Voice volume** is its own. Linux: beeps only.
+- **Race engineer** (`GT5_ENGINEER=important` or `talkative`): says the final lap, how many laps the fuel lasts, "box this
+  lap", worn tyres, your position and the finish; **Talkative** adds lap times and the gaps to the car ahead and behind. It
+  waits until you are off the brakes. It speaks the menus' language if Windows has a voice for it, else English. Linux: a
+  beep and a line of text. Not on the Asian 2.01 game.
 
-Sector times, overtaken cars, the drift score, the radar and the spotter don't work on the Asian 2.01 game. The tyres' wear
+**Rain on any track** (All settings > Mods; `GT5_RAIN=rain` or `changing`): from the next race on it rains on the tracks GT5 keeps dry, with
+drops on the glass and less grip for everybody. **May rain** starts on a dry road and rain comes and goes. The sky and the road's look
+stay the track's own: GT5 has a grey sky and a shiny road only for its wet tracks. A replay keeps the weather. Races with weather of their own, online
+races, time trials, drift trials and overtaking challenges stay as they are.
+
+Sector times, overtaken cars, the cars' names, the drift score, the radar and the spotter don't work on the Asian 2.01 game. The tyres' wear
 and temperatures are in GT5's own tyre display, which can be moved and sized like the rest ([below](#hud-layout)).
 
 They go away with the HUD ([F7](#hide-hud)), in replays and in the menus. Which way is left is taken from your controller the
@@ -559,8 +619,9 @@ the port gives it a folder of your files instead.
 1. **Settings** > **Game** > **Music from a folder** > **On**.
 2. Put music in the folder named `music` beside the game. Folders inside it are played too. **Folders**, the button
    beside the switch in the launcher, opens the folder or names another.
-3. In the game: **Options** > **Sound**. Menus, races and slideshows each have a row there for your own
-   music. Press its button to pick the music (the port takes the whole folder at once), then tick its box. The game keeps
+3. In the game's options, open the sound page (game version 1.00: **Hardware** > **Audio Settings**, further down). Later
+   game versions have a row for your own music for menus, races and slideshows each, 1.00 only for races. Press its
+   button to pick the music (the port takes the whole folder at once), then tick its box and choose **OK**. The game keeps
    both in your save. Until this is done the game plays its own music, and the log has no `[music] selected` or
    `[music] saved selection` line.
 
@@ -591,6 +652,9 @@ folder each one took.
 | `GT5_MUSIC_DEALER_DIR`, `GT5_MUSIC_USEDCAR_DIR`, `GT5_MUSIC_GTAUTO_DIR`, `GT5_MUSIC_TUNING_DIR`, `GT5_MUSIC_REWARD_DIR` | A folder for that shop or screen (unset = the game's own music there) |
 | `GT5_MUSIC_DEALER_KEEP`, `GT5_MUSIC_USEDCAR_KEEP`, `GT5_MUSIC_GTAUTO_KEEP`, `GT5_MUSIC_TUNING_KEEP`, `GT5_MUSIC_REWARD_KEEP` = `1` | The menu music goes on there. Only your own music can be kept, not the game's |
 | `GT5_MUSIC_NEXT_KEY`, `GT5_MUSIC_PREV_KEY` | The keys for the next and the previous song; `none` = no key |
+| `set "GT5_MUSIC_NONSTOP=1"` | Your music goes on through loading, races and shops, without starting over |
+| `set "GT5_MUSIC_NONSTOP_VOLUME=70"` | How loud that is, 0 to 100. In the game: Ctrl + Page Up and Ctrl + Page Down |
+| `set "GT5_SONG_CARD=1"` | Title and artist when a song starts. `stay` = the card stays on screen, with nonstop music |
 
 On Linux the build needs FFmpeg's libavformat development files (Debian and Ubuntu: `libavformat-dev`, which
 `setup.sh --install` adds); without them the option does nothing.

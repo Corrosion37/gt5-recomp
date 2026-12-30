@@ -78,6 +78,10 @@ SPU_SV void gt5_w01603480_spu_func_00004360_orig_sv(spu_context* ctx);
 #  define NE_ORIG   gt5_w01603480_spu_func_00004360_sv
 #  define NE_NATIVE gt5_w01603480_native_00004360_sv
 #endif
+#ifndef NK_HARNESS
+int gt5_fineglass_on(void);                    /* gt5_fineglass.cpp: the windows' water drawn finer beside this, GT5_FINE_GLASS=1 */
+void gt5_fineglass_rows(const uint8_t* ls, const uint32_t* r);
+#endif
 SPU_SV void gt5_w01603480_spu_func_00006550_sv(spu_context* ctx);
 SPU_SV void gt5_w01603480_spu_func_000043D0_sv(spu_context* ctx);
 
@@ -645,6 +649,13 @@ SPU_SV void NK_NATIVE(spu_context* ctx)
     int on = g_nk_on;
     if (NK_UNLIKELY(on < 0)) on = nk_init();
     NK_STAT(0);
+#ifndef NK_HARNESS
+    if (NK_UNLIKELY(gt5_fineglass_on())) {
+        uint32_t r[10];
+        for (int i = 0; i < 10; i++) r[i] = NK_R(3 + i);
+        gt5_fineglass_rows(ctx->ls, r);
+    }
+#endif
     if (NK_LIKELY(on) && !NATIVE_GEO_IRQ_PENDING(ctx) && (g_spu_ls_rdiag | g_spu_ls_wdiag) == 0 && (_mm_getcsr() & SPU_MXCSR_RZFZ) == SPU_MXCSR_RZFZ &&
         (NK_LIKELY(g_nk_image > 0) || (g_nk_image == 0 && nk_image_ok(ctx) > 0))) {
         if (NK_UNLIKELY(on == 2)) { nk_compare(ctx, nk_run, gt5_w01603480_spu_func_00006550_sv, NK_ORIG); return; }

@@ -15,6 +15,7 @@ namespace Gt5Launcher
             l.Add(new Entry(T.Get("h.report"), A.Report.Save));
             l.Add(new Entry(T.Get("h.problem"), delegate { Hub.Open(Hub.Web + "/issues/new/choose"); }));
             l.Add(new Entry("Discord", delegate { Hub.Open(Hub.Discord); }));
+            l.Add(new Entry(T.Get("h.new"), delegate { Hub.Open(Hub.Web + "/releases"); }));
             l.Add(null);
             l.Add(new Entry(T.Get("h.version"), delegate { OpenParts.Open(A, "version"); }));
             string before = A.Up.Before();

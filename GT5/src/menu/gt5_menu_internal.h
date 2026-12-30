@@ -13,6 +13,8 @@
 
 struct gt5_lang_table;   // gt5_lang_data.h
 
+struct Gt5ChatShow;                          // ../gt5_chat.h
+
 namespace gt5m {
 
 enum Sub { SUB_NONE = 0, SUB_KEYS = 1, SUB_WHEEL = 2, SUB_HUD = 3 };   // over the four pages: the key map, the wheel map, the HUD's parts
@@ -158,10 +160,16 @@ struct RadarLook {
     int   style = 0;           // GT5_HUD_RADAR_STYLE: 0 as first made, 1 "cross", 2 "minimal"
     bool  near_only = false;   // GT5_HUD_RADAR=near
 };
-void         ui_build_radar(const RadarLook& look);   // [radar] the cars around, from above
+void         ui_build_radar(const RadarLook& look, bool on);   // [radar] the cars around, from above; on 0: it fades out
+bool         ui_radar_fading();                       // still on the picture, a moment after the last one with it on
 void         ui_build_passcard();            // [passcard] the car just overtaken, right (gt5_passcard.cpp)
+void         ui_build_chat(const ::Gt5ChatShow& c);   // [chat] what the stream's chat votes on, right (gt5_chat.cpp)
+const int    kChatHud = 4;                   // chat::HUD
 bool         drift_hud_on();                 // [drift] GT5_HUD_DRIFT (gt5_drift_ui.cpp; reads it when the settings change)
+void         ui_build_ghosts();              // [ghosts] the ghost laps' cars and their table (gt5_ghostrace_ui.cpp)
 void         ui_build_drift();               // [drift] drift angle and points, top centre
+bool         party_hud_on();                 // GT5_PARTY and a game that goes on (gt5_party_ui.cpp)
+void         ui_build_party();               // the party game's panel, left
 void         ui_key_taken(const char* key_name);   // a key arrived for the row that waits (NULL = cancelled)
 void         ui_apply_style(float scale);
 void         ui_set_lang(const char* code);  // en, zh, es, pt-br, fr, it, de, ru, or another of PS3_LANG's; "" = the system's

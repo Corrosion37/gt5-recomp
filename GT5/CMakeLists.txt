@@ -130,9 +130,15 @@ add_executable(gt5
     src/gt5_menufill.cpp
     src/gt5_spotter.cpp
     src/gt5_passcard.cpp
+    src/gt5_room.cpp
+    src/gt5_party.cpp
+    src/gt5_splitbots.cpp
+    src/gt5_chat.cpp
     src/gt5_units.cpp
     src/gt5_telemetry.cpp
     src/gt5_discord.cpp
+    src/gt5_dashboard.cpp
+    src/gt5_lapline.cpp
     src/gt5_music.cpp
     src/gt5_ticks.cpp
     src/gt5_rigstate.cpp
@@ -157,10 +163,12 @@ add_executable(gt5
     src/gt5_poolmarks.cpp
     src/gt5_courseroom.cpp
     src/gt5_dryglass.cpp
+    src/gt5_fineglass.cpp
     src/gt5_crowdsheet.cpp
     src/gt5_drivers.cpp
     src/gt5_purecall.cpp
     src/gt5_replayend.cpp
+    src/gt5_rain.cpp
     src/gt5_freecam.cpp
     src/gt5_autopilot.cpp
     src/gt5_carworkers.cpp
@@ -196,13 +204,19 @@ add_executable(gt5
     src/gt5_carstats.cpp
     src/gt5_stdcockpit.cpp
     src/gt5_headlamps.cpp
+    src/gt5_cardirt.cpp
     src/gt5_chaseswing.cpp
     src/gt5_vibration.cpp
     src/gt5_grip.cpp
     src/gt5_modfiles.cpp
     src/gt5_texcars.cpp
     src/gt5_modevents.cpp
+    src/gt5_career.cpp
+    src/gt5_hardmode.cpp
+    src/gt5_hardcore.cpp
     src/gt5_endurance.cpp
+    src/gt5_pspcars.cpp
+    src/gt5_ghostrace.cpp
     src/gt5_find.cpp
     src/gt5_features.cpp
     src/gt5_savever.cpp
@@ -229,12 +243,16 @@ if(WIN32 AND EXISTS "${GT5_IMGUI_DIR}/imgui.cpp" AND EXISTS "${CMAKE_CURRENT_SOU
         src/menu/gt5_look_dx12.cpp
         src/menu/gt5_look.cpp
         src/menu/gt5_look_files.cpp
+        src/menu/gt5_menustyle.cpp
         src/menu/gt5_menu_rows.cpp
         src/menu/gt5_drift_ui.cpp
+        src/menu/gt5_ghostrace_ui.cpp
+        src/menu/gt5_party_ui.cpp
         src/menu/gt5_shot_dx12.cpp
         src/menu/gt5_shot_file.cpp
         src/menu/gt5_cover.cpp
         src/menu/gt5_rec_dx12.cpp
+        src/gt5_highlights.cpp
         src/menu/gt5_photo.cpp
         src/menu/gt5_photo_dx12.cpp
         src/menu/gt5_photo_file.cpp
@@ -249,6 +267,7 @@ if(WIN32 AND EXISTS "${GT5_IMGUI_DIR}/imgui.cpp" AND EXISTS "${CMAKE_CURRENT_SOU
     set_source_files_properties(${GT5_MENU_SOURCES} ${GT5_IMGUI_SOURCES} PROPERTIES
         INCLUDE_DIRECTORIES "${_menu_inc}" COMPILE_DEFINITIONS "${_menu_defs}")
     set_source_files_properties(${GT5_IMGUI_SOURCES} PROPERTIES COMPILE_OPTIONS "/w")
+    set_source_files_properties(src/gt5_telemetry.cpp PROPERTIES COMPILE_DEFINITIONS "GT5_HIGHLIGHTS")   # [highlights] it feeds gt5_highlights.cpp
     # The Vulkan renderer's drawing: its functions come from the runtime's loader (VK_NO_PROTOTYPES), so
     # nothing links to vulkan-1.dll; the headers are the ones the Vulkan build uses.
     if(PS3RECOMP_RSX_VULKAN AND EXISTS "${GT5_IMGUI_DIR}/backends/imgui_impl_vulkan.cpp" AND PS3RECOMP_VULKAN_INCLUDE_DIR)
@@ -630,6 +649,9 @@ if(EXISTS "${GT5_NATIVE_DIR}/natives.txt" AND SPU_JOB_SOURCES)
             set(_nat_defs "SPU_USE_DISPATCH_MT;NATIVE_HOOKED")
             if(_src MATCHES "^native_w")   # the geometry natives; the sound ones keep their counters for the harness
                 string(APPEND _nat_defs "${_nat_stats}")
+            endif()
+            if(_src STREQUAL "native_w01603480.c")   # it calls gt5_fineglass.cpp, whose setting is in the menu then
+                set_source_files_properties(src/gt5_fineglass.cpp PROPERTIES COMPILE_DEFINITIONS GT5_FINE_GLASS_JOB)
             endif()
             if(GT5_CULL_PROF AND _src STREQUAL "native_w018CAD00.c")
                 string(APPEND _nat_defs ";GT5_CULL_PROF_HOOKS")

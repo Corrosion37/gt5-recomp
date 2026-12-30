@@ -68,7 +68,7 @@ What is fetched when:
   Visual Studio; you accept Microsoft's licence first), FFmpeg, the Vulkan parts, AMD FSR, and NVIDIA DLSS on a PC
   with an NVIDIA RTX card (its licence is named by the **Install** button). Updates fetch only what changed.
 - **Only when you ask for it**: game updates (launcher > ? > **Game version**), the GT5 Master Mod (launcher >
-  Mods > **Browse**), Real-ESRGAN (the HD pack maker), Intel XeSS (Settings > **Upscaling**), RPCS3's patches (Mods > **Browse**).
+  Mods > **Downloads**), Real-ESRGAN (the HD pack maker), Intel XeSS (Settings > **Upscaling**), RPCS3's patches (Mods > **Downloads**).
 
 <!-- downloads table: made by GT5/scripts/downloads_table.py --write; do not edit by hand -->
 

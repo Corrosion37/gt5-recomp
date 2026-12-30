@@ -11,7 +11,8 @@ struct Params;
 
 // Every GT5_LOOK* setting (a saved look's lines instead, while GT5_LOOK_FILE names one) into *out, the colour table
 // sent on its way (lut_set) when it changed. True: the picture changes, so the pass is worth running.
-bool read_settings(Params* out);
+// menus: the game shows its menus, so GT5_MENU_STYLE counts (gt5_menustyle.h).
+bool read_settings(Params* out, bool menus = false);
 
 // GT5\looks: next to settings.bat (gt5_settings_path), or .\looks.
 std::string looks_dir();

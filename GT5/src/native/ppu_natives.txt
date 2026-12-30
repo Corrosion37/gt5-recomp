@@ -233,6 +233,11 @@
 0035A1E4 hook:car_light_mode elf:4:fd1a079521e8ae64d9d814b396073e94ea6f236b   # Asia 2.01
 002A5DF0 hook:car_light_mode elf:4:fd1a079521e8ae64d9d814b396073e94ea6f236b   # Europe and North America 2.11
 002A5F50 hook:car_light_mode elf:4:fd1a079521e8ae64d9d814b396073e94ea6f236b   # Europe and North America 2.17
+# How strongly the lamps light the road (PS3_HEADLIGHT_POWER): the drawing state's "added light's gain", which the added-light pass sets.
+0095C15C wrap:addlight_gain elf:27:96535ec792f9ed891a802b6b19baba3f81a9e923   # Europe and Asia 1.00
+00ACF2F0 wrap:addlight_gain elf:27:96535ec792f9ed891a802b6b19baba3f81a9e923   # Asia 2.01
+008D8B88 wrap:addlight_gain elf:27:96535ec792f9ed891a802b6b19baba3f81a9e923   # Europe and North America 2.11
+008DACCC wrap:addlight_gain elf:27:96535ec792f9ed891a802b6b19baba3f81a9e923   # Europe and North America 2.17
 
 # Impossible script list sizes (src/gt5_arrayguard.cpp, on unless GT5_ARRAY_GUARD=0; Arcade Time Trial abort on 2.11 +
 # Master Mod): the script VM's list resize (this r3, n r4). A growth the game could never make (Array(-1) and the
@@ -567,6 +572,12 @@
 00AB33B4 wrap:tex_clean elf:40:f0da999568e1655e4b0d0dc160100d0d5c8805ed
 008C0494 wrap:tex_clean elf:40:b224760872d977cb9b579c5cfa653cc2aae28e66
 008C25D8 wrap:tex_clean elf:40:b224760872d977cb9b579c5cfa653cc2aae28e66
+# The round of the textures' store, once a picture (the same module): r3 the store. It begins the next read of those asked for. Europe and Asia 1.00;
+# Asia 2.01; Europe and North America 2.11; 2.17.
+009421C8 wrap:tex_round elf:40:341a0c741027f13082d58fceee8ec164727071b8
+00AB6300 wrap:tex_round elf:40:2435317d93b4020dc0a59843d94f8f941488fa8b
+008C083C wrap:tex_round elf:40:9626d689a91d4efd22e0835be882ab754516e526
+008C2980 wrap:tex_round elf:40:9626d689a91d4efd22e0835be882ab754516e526
 # A texture that was read gets its place in the store (the same module): r3 the store; and the store's account of its graphics memory is made: r6 how
 # many entries. Both take what they need without a look at whether it is there. Europe and Asia 1.00; Asia 2.01; Europe and North America 2.11; 2.17.
 00940638 wrap:tex_note elf:40:25e314d72789dbfe72e6eb772f0087cbd3fcd85a
@@ -585,6 +596,19 @@
 005F275C wrap:engine_setup elf:109:a6b7f254d56a2e90422f28be5c5fd99c475cfaa0
 004BE604 wrap:engine_setup elf:106:4e7a21f76a02d021e7bb9e2039d94d68b1981ead
 004C01D8 wrap:engine_setup elf:106:4e7a21f76a02d021e7bb9e2039d94d68b1981ead
+
+# What an engine gives at a speed (src/gt5_chat.cpp, [chat]): r3 the engine, f1 the speed (rad/s), r5 the state it is in or 0 -> f1 the
+# torque; and the car's mass from its weight and the fuel left (r3 the car). 2.11 and 2.17 up to their first data address. Europe 1.00; Asia 1.00; Asia 2.01; Europe and North America 2.11; 2.17.
+0055F16C hook:engine_torque elf:35:14798cacd444f3b6ea443a195696eb1d32aa7b16
+0055F170 hook:engine_torque elf:35:14798cacd444f3b6ea443a195696eb1d32aa7b16
+005F2F34 hook:engine_torque elf:37:5c71f30bb2c0ee6e6c777d5f39d28f329ed29512
+004BEE30 hook:engine_torque elf:21:1bc35f135b97f5ac1ac80737a5389afe410c30f0
+004C0A04 hook:engine_torque elf:21:1bc35f135b97f5ac1ac80737a5389afe410c30f0
+005598C8 hook:car_mass elf:12:3b596f5aa9e67f519d1efe56a86c42e73b466d44
+005598CC hook:car_mass elf:12:3b596f5aa9e67f519d1efe56a86c42e73b466d44
+005ED0C4 hook:car_mass elf:12:671ea50aeed5420ba6ae983eb6ad1fac9467a0c7
+004B8490 hook:car_mass elf:11:eeb86823d9a26082df185f63fe9808cc026fa5bb
+004BA064 hook:car_mass elf:11:eeb86823d9a26082df185f63fe9808cc026fa5bb
 
 # A replay's step (src/gt5_replayend.cpp): r3 the race's recorder, r4 the state of the race -> the state from now on. A recording that
 # can't be read any further gives none, and the game went on with that. Europe and Asia 1.00; Asia 2.01; 2.11; 2.17:
@@ -612,3 +636,137 @@
 003B9508 wrap:course_strip2 elf:100:88563b7a19d2b86da67db095ddb5d23313340532
 002E9F00 wrap:course_strip elf:100:0aeec0ceb7ee1db653cb1a3430000d98278dcb20
 002EA604 wrap:course_strip elf:100:e23a5ebb28298136659480fadd0eec14c655d89d
+
+# "This car's driver is called ..." (src/gt5_passcard.cpp, GT5_HUD_NAMES): r3 the race display's state, r4 the car, r5 the name;
+# copies 63 letters to state + 0x3375 + 64 * car, for every car at every step of a race. Only the display reads them there. The
+# whole function. Europe and North America 2.11; Europe and North America 2.17. (1.00 has no such table: gt5_hud.cpp. 2.01: not found.)
+00237690 wrap:row_name elf:14:2e18b573af62030e346207b07a7efcecc00f174f
+002377F0 wrap:row_name elf:14:076b9a8a2563ea99395d6af19afef9e703e6e37a
+
+# "A race of the player's starts" (src/gt5_rain.cpp, GT5_RAIN): r3 the race, r4 its numbers as the game's script made them (the starter's
+# own copy, which the weather is set up from as well). A replay comes by another function. The first 40 words. Europe 1.00; Asia 1.00;
+# Asia 2.01; Europe and North America 2.11; 2.17:
+0040FD44 wrap:race_live elf:40:8a166aa037807b2ecaf2debff03bd26d89bf067b
+0040FD48 wrap:race_live elf:40:8a166aa037807b2ecaf2debff03bd26d89bf067b
+0047C7E8 wrap:race_live elf:40:3333c289cb301eaf8fd66bf8e1db52d00a1708a8
+00392720 wrap:race_live elf:40:11e830de03002f06148a92a2cc5bf00e16ababdc
+00392364 wrap:race_live elf:40:88aac4e6dc16121158fc0da1e6a61b66e9e052af
+# The Japanese copy with update 2.11 (issue 246): Europe 2.11's code, but over a long stretch in its first half it lies 4 bytes
+# further back. So every hook of Europe 2.11 again, found by what stands there and not by where it is (kind near:, see
+# scripts/ppu_native_patch.py). Made from Europe 2.11's executable; proven on a copy of it with 4 bytes taken out and put
+# back elsewhere (scripts/test_ppu_native_shift.py), not on a Japanese one. A hook added for Europe 2.11 above needs a line here too:
+#   ppu_native_patch.py --near <Europe 2.11's EBOOT.elf> <ADDR8>:<N>
+# In Europe and North America 2.11 these find the same places as the lines above, which come first.
+00494BAC hook:specdb_row_id near:87:7f1fe94d622253b07e711d97202f9541f88366a1
+00494A4C hook:specdb_row_index near:88:543adee3bb7f8e52c6002aea40285ffe6abb3739
+00A6D85C wrap:modfile_load near:97:b4933079f04990a1f219bb30235bc5d893a424c8
+00A6D52C hook:modfile_stat near:62:655174560b26265bb93b46d68a7e98672ed4ff0a
+00A6ED64 hook:modfile_alias near:67:ab97e94d7170e62b5bff71b333251442a1fbd4a2
+0037AAA0 hook:race_racers_set near:12:b57e904a6969ade92c0a147379ecfac609b87c15
+0037AAC4 hook:race_entry_set near:12:6be79be1b64ff76d9a47e42dc1d39cd9b5adee06
+00379A5C hook:race_defaults near:12:cee01b346b86104116a2890e5fa32e1b58660f52
+00496410 hook:race_course_max near:12:5579e14d1a12f3d6230cbaf6f2851e83c4254d6c
+008B585C wrap:env_render near:77:3d5fe49cbda825d592ce924000ddab654b509b72
+0016FAF4 wrap:race_enter near:286:d61fe9597d84e3a5619fb159a2443d514af69e2b
+002C5FCC wrap:car_mirrors near:38:a8dcd0c626c0245f2a9dba29909979fdeb3d8dfd
+002C6328 wrap:car_mirror_simple near:35:6e746f13b16fec7e9c2999ac121b6601e5bab79c
+0048272C hook:chase_mount near:26:ddd9f4755af17bc2d9e0bcd29eb3a45d6a61ed24
+004841F4 wrap:chase_follow near:43:913f47b6527328f25575ea6de7e1d1c5262b099a
+002A7C20 hook:car_info near:12:e61d1cb87ece273fa4f1bd6119f2173ba7d98dd2
+002BA06C wrap:cabin_joints near:12:5c90fef600af90e579fef79551a8f5ade031ca27
+008CBF4C wrap:model_draw near:27:bd90e0542ff7dca68c8b5185854fb3d79cd87329
+002A5DF0 hook:car_light_mode near:12:81ba9bd8543981b54818e02d0f05a531fd8a6d8c
+008D8B88 wrap:addlight_gain near:27:96535ec792f9ed891a802b6b19baba3f81a9e923
+00A3D43C wrap:array_resize near:58:fe9cce5edbb1676ed3fd765b83a766cd4e18dcd8
+000CC108 wrap:onemake_type near:45:c9102b3fdedba179c11b244fc61e15dced07477b
+00971508 wrap:music_play near:17:b06e501aec1423ce546e18033bbf1c7175231569
+00970E9C wrap:music_fadeout near:39:296f1f417f1979e52af0ae2f3aeea1739b8434d4
+00970F38 wrap:music_fadein near:46:bdb1eae59b2af7199aec9e076441bf0346827366
+009DA95C wrap:ehcatch_arm near:21:00dc99d1b8fe615f471823aef722bbf5a0c8bff0
+00BE414C wrap:ehcatch_throw near:36:bfabee6bcadbf0b9fc0df92abe4709d1518db5db
+005854B0 wrap:ehcatch_top near:37:bd44cfe55d1b1884a8a34f65a7e36a126a3e7003
+008E1A7C wrap:shadow_layer near:13:b2b439ede60d11b21442e770dc244452a6527bff
+008E540C hook:shadow_fit near:12:5ec94f746897200f629a88a0bd9157d850eb025a
+009C3048 wrap:script_error near:32:8689a1d9dbadc800d8409ce1359fae626eeec08b
+00143D70 wrap:car_copy near:16:8a0026c0a5aebf85605decd099b9169155b29fc9
+00B99444 hook:list_finished near:98:3b5fdf691fba8d3317f6c8e3c28f643f24df52b7
+00BCD4AC wrap:guest_memcpy near:369:89e801f3093df310756c301e7e3cae46c5eb1a71
+00BAF7C4 wrap:pool_start near:25:20b205ed4a7b06f152f9e5c3aaff5e1b4a4f183a
+003D2FB4 wrap:window_water near:125:bec360a1af35f25f2a8b7e4a7d8a0257b3893256
+00414EF0 wrap:crowd_sheet near:65:858bb21d6b10c8d25f9a4eadfcf4b37d9ae1271e
+00276E94 wrap:driver_pose near:208:a8bcbecbef28d8a755e8caceec1463a18f32b727
+0029B484 wrap:driver_place near:14:9f7c584a190ccfe480c9ae087a61a93b7a397d49
+00BE7238 wrap:pure_call near:12:f3b4a5de6acc84a3cf5603f9ca7b9fd4ed737133
+002385D0 wrap:hud_publish near:53:1271c5d8d39980490571805ecdd2b93a513ae6f2
+00ABEA64 hook:mem_main near:40:23b42f4dbf6825c7383ced96c82d854e6a4b3c08
+00A9EDB8 hook:mem_scene near:40:9d247d5d69a1644cb4febbf25f67d12b387d0bf1
+00A9F3CC wrap:mem_scene_free near:40:7ad672bf8fd69fb195b347bfb1b5bdc15354529e
+00A9ECA0 wrap:mem_scene_end near:26:a6843e35336cac4705547a4c5a6cdd1f93f39bd1
+00DDBF7C hook:mem_gfx near:34:d1b5d521803bb80fcd4fd023ff117b0678a1fda7
+00DDBECC wrap:mem_gfx_free near:40:609fe69f47004ccd7dc918c5b79f1c0d6c8a7c49
+00DDC004 wrap:mem_gfx_end near:22:0f7f215ad49238e2ba6a1f7b289b4bc68c9a3ab5
+00BB04D4 hook:mem_list near:40:1354a5c36c30fe0676dc1d19f0d4df376065c4d8
+00BB0DD8 hook:mem_graphics near:32:0df21d214e31ff8a26c4ed1ffaaf8f9d5f2a902e
+00BB9710 hook:mem_config near:40:82242d0094b6656dc357c9a9f0806fe424562e98
+00BB8DD0 wrap:mem_jumps near:40:06bafff8656861539726452e23fa7a72a54be507
+004EEEB8 wrap:mem_pair near:40:1d31dd3c146e0b5210e4c93450f5a811efc3dc6f
+00179440 wrap:race_plan near:40:0dfcef12f339ac0706deaa81ee41ada4fd6314e8
+00179198 wrap:race_plan_again near:40:f6f7e06095337254418e3ac696b46ab4ab610251
+00A9F308 hook:mem_largest near:40:01614ab6713a885bc537568e1c938f27b4a41707
+00D7FB74 hook:mem_gfx_largest near:40:22534e1926a735c1a9b411caed5344e6cc758dbb
+00AB99C0 wrap:unpack_start_2 near:41:8445497f7a9a2e2fc0db6cdf6343b9c4601c5e7a
+00A97A80 wrap:unpack_file near:52:525fd083983c596d7c3111e339c7f1efbe24eb63
+00D83D38 wrap:course_build near:463:61a76262ed2fb5eeda065b39da202e53cb2952f9
+008BD134 wrap:course_pieces near:12:f60733a866f0c7d72f241605c56f6a8f11bc901d
+008BC7CC wrap:scenery near:40:0c1eb14c0eb31dee4044d396a4a44427e94fa50f
+008C0494 wrap:tex_clean near:40:94cfe97eb227f7fa69679263f21fab6a6ebc5c00
+008BF720 wrap:tex_note near:40:f3cdce951ea20655a30743cadaefe7241b431d48
+00A9E000 wrap:tex_table near:12:0bebb066299b2b473181f4e5ac1b11269b6e5df1
+004BE604 wrap:engine_setup near:106:f5c83363f688854e2ec43eefee414e477426e2df
+0023634C wrap:replay_step near:40:1c6e60bebc864721e67ac72aae8831b2bafb4faa
+0068E10C wrap:menu_nav_cut near:84:7ed426e0dba36398fe7fe41d399c6855cd1c7004
+002E9F00 wrap:course_strip near:100:9952c9277a1f030b21ceab0fca650cd869358e60
+00237690 wrap:row_name near:14:a39cb6af49058ee102f748ce62385e042e7dafca
+00392720 wrap:race_live near:40:33febfb99c100b21e9e0ee591b2f286357eeaca8
+0016ABB8 wrap:race_reserve near:74:a4dc6e6610b7b0fecb413b8240b18a47ae6e07d3
+000D3C90 hook:event_game_mode near:45:c9102b3fdedba179c11b244fc61e15dced07477b
+00A54150 hook:script_read near:10:3269f14739655bca313bbf697ddf2aec4f850e95
+002CC620 wrap:car_dirt near:60:87ca0e0bafefe53ff77b06526e6d9830df1f1d6b
+004BEE30 hook:engine_torque near:21:e8e85acf394512b6894fafb8a4eddec48bac0ce3
+004B8490 hook:car_mass near:11:eeb86823d9a26082df185f63fe9808cc026fa5bb
+008C083C wrap:tex_round near:40:85f1bb51438240367089bb7d938d2e3839e1f375
+# Hard mode (src/gt5_hardmode.cpp, GT5_HARD_MODE). "Put this car and these drivers on the race's list" (RaceOperator.makeReservation):
+# r4 the online ID, r6 the player's own, r7 the car, r8 four drivers, r9 the main one. The whole function.
+# Europe 1.00; Asia 1.00; Asia 2.01; Europe and North America 2.11; Europe and North America 2.17:
+00163C7C wrap:race_reserve elf:75:aa6e777de9afeb113579466ac99c502238abf14c
+00163C80 wrap:race_reserve elf:75:909f2eca39904980fc5e1fa696736b467bf2b1c8
+001857A0 wrap:race_reserve elf:79:f111bae5950f10f0d3641f45aaf157e48a6b4cc6
+0016ABB8 wrap:race_reserve elf:74:9545b2460d2087d2c07a3003a37793c2bcaf8d23
+0016AC94 wrap:race_reserve elf:74:5dd49de8d820433be9ca2b5d1600a43876c0cb4a
+# The script's event.game_mode: r3 -> the answer (a whole number), r5 0 = asked, 1 = set. Up to its first data address, as above:
+000C8008 hook:event_game_mode elf:36:905798217f71fe0d04900da71f28fa0c872ff334
+000C800C hook:event_game_mode elf:36:71f6a0569d8206149ecbdcd6eb0427538de1f8c9
+000E226C hook:event_game_mode elf:30:6474af798ea7166cb492c37c7b86de3749f60d0c
+000D3C90 hook:event_game_mode elf:45:87ce7eb9d1ff006db91d5f0b75827d97e66426b7
+000D3C88 hook:event_game_mode elf:45:ed5da7a9bb72ccf4592e231188395c52390511aa
+# The scripts' bytes as the game reads them (src/gt5_pspcars.cpp, GT5_PSP_CARS): the script reader's read, r3 the reader, r4 where to,
+# r5 how many; the answer is how many it read. Every compiled script goes through it, from its first eight bytes ("ADCH012") on.
+00B986DC hook:script_read elf:22:21307afcc200b8fd9c347dac58ecb289c95ed5a5   # Europe and Asia 1.00
+00C81DDC hook:script_read elf:22:b68ee82d786ab43e57065a1301bf5dd39a00cc8b   # Asia 2.01
+00A54150 hook:script_read elf:21:d81662988fe21001f42f2f78adb8d1c7dc4e5eda   # Europe and North America 2.11
+00A56294 hook:script_read elf:21:1f131ce4d335279ea711d354b7b2fbe6c2ef756d   # Europe and North America 2.17
+# A player's card on "Basic Info" in LAN rooms and online parties (src/gt5_room.cpp, GT5_ROOM_CARD). Script natives (r3 the result's slot,
+# r4 the object's, r5 how many arguments, r6 their slots): UserProfile2.requestUserProfile, Grim2.isInitialize2, a request's isDone,
+# UserProfile2.decodeUserProfile, Photo.getImagePath. Each up to its first data address. Europe and North America 2.11, the version LAN play is in.
+006CD990 wrap:user_profile_ask elf:25:e0f64155cf8faba521c0aa91e02b5374ebd5abb1
+00700AD8 wrap:grim_ready elf:19:eddd3a5f066f1733a337d309f50af049666ac290
+006CA874 wrap:http_done elf:13:369d7bb4d6d82873f7db56826a410fb051fea2fc
+006CCB2C wrap:user_profile_decode elf:15:28a6cc12c410291f3be0bb534292db1cc0e0fc22
+006BDEFC wrap:photo_path elf:20:6afae8708270ac84b6b5567f154c5baba1e73008
+# Dirt and scratches on cars (src/gt5_cardirt.cpp, GT5_CAR_DIRT, GT5_DIRT_LIMIT, GT5_CAR_MARKS): the function that paints both into
+# the picture laid over a car; its rates are put in place before it runs. The whole function.
+0032C534 wrap:car_dirt elf:338:046165fd24914c1c74ee9a5e8db096294451fd63   # Europe 1.00
+0032C538 wrap:car_dirt elf:338:8b17e5594cde5c7d320fa46729b4beae3c02a9b9   # Asia 1.00
+0038BB1C wrap:car_dirt elf:338:d4b7f067563bf50e51b0484fe48a91c43d8eacc1   # Asia 2.01
+002CC620 wrap:car_dirt elf:329:6794c8815f8384c84d054919176abb96d7d135ea   # Europe and North America 2.11
+002CCD24 wrap:car_dirt elf:329:54402d4abc666f842552ac69fc2b3265c39f122b   # Europe and North America 2.17

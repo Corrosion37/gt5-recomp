@@ -27,11 +27,17 @@
 // Sound: the game's mix as it goes to the sound device, at full volume whatever the player's is, from cellAudio's
 // tap (rsx-neutral, libs/audio/cellAudio.h), each block with the time it is heard. GT5_REC_SOUND=0: without.
 //
+// [highlights] The ring (start_ring): the same pictures and sound, but no file: FFmpeg sends the video back through a pipe and the
+// last seconds of it stay in memory (gt5_rec_ring.h). cut() takes a piece out, of the ring as of a video being written. The
+// ring's pictures are made smaller on the card first, only the card's own encoder is used, and nothing is said on the screen.
+//
 // The pool is a few read-back buffers in turn, made for the window picture's size and format and kept between
 // recordings. A picture is never held up by any of this: the copy on the game's list is the only work it does,
 // and when the pool is busy the tick is left empty.
 #include "gt5_rec_dx12.h"
 #include "gt5_rec_mux.h"
+#include "gt5_rec_ring.h"
+#include "gt5_rec_small.h"
 #include "gt5_rec_yuv.h"
 
 #include <windows.h>
@@ -90,7 +96,10 @@ struct Job {
     std::wstring start_at;                               // the start's date and time, for rec_info.txt
     unsigned fps = 60;
     bool sound = false;                                  // the sound thread's blocks come in too
+    bool ring = false;                                   // [highlights] no file: the last seconds, in memory
 };
+
+struct Want { double a, b; unsigned id; };               // [highlights] a piece that is asked for, in the recording's own time
 
 struct Rec {
     std::atomic<bool> running{false};
@@ -123,7 +132,22 @@ struct Rec {
     unsigned long long start_ms = 0, stop_ms = 0;
     std::wstring folder;
     Slot* pending = nullptr;                             // the buffer record() took, for submitted()
+    std::atomic<bool> ring{false};                       // [highlights] it is a ring, not a video
+    std::atomic<unsigned> session{0};
+    std::atomic<bool> ring_bad{false};                   // no encoder took a ring's pictures: not tried again
+    unsigned lines = 0;                                  // the ring's pictures: no higher than this
+    std::vector<Want> wants;                             // cut()'s, under m
+    bool closed = true;                                  // ... and nobody answers them any more
+    std::atomic<bool> asked{false};                      // there are some, or were
 } r;
+
+Small g_small;                                           // the window's thread only
+std::atomic<void (*)(const Piece&)> g_piece{nullptr};
+
+void piece_out(unsigned id, bool ok, const std::wstring& file, double from, double to)
+{
+    if (auto fn = g_piece.load()) fn(Piece{id, ok, file.c_str(), from, to});
+}
 
 // The sound thread's way in. Never taken apart: that thread may be inside the tap while a recording ends.
 Sound g_sound;
@@ -280,7 +304,7 @@ std::wstring find_ffmpeg()
 
 // The encoders to try in turn. Not set: the graphics card's own first, by the card's name; GT5_REC_CODEC names one, or
 // says cpu for none of the card's. MPEG-4 Part 2 (FFmpeg's own) is always the last.
-int encoder_chain(const std::wstring& codec, const char* out[4])
+int encoder_chain(const std::wstring& codec, bool ring, const char* out[4])
 {
     int n = 0;
     char card[160] = "";
@@ -288,8 +312,9 @@ int encoder_chain(const std::wstring& codec, const char* out[4])
     if (codec == L"nvenc" || strstr(card, "NVIDIA")) out[n++] = "h264_nvenc";
     else if (codec == L"amf" || strstr(card, "AMD") || strstr(card, "Radeon")) out[n++] = "h264_amf";
     else if (codec == L"qsv" || strstr(card, "Intel")) out[n++] = "h264_qsv";
+    if (ring && codec != L"cpu") return n;               // beside a race only what the card does by itself
     if (codec != L"mpeg4") out[n++] = "libopenh264";
-    out[n++] = "mpeg4";
+    if (!ring) out[n++] = "mpeg4";
     return n;
 }
 
@@ -298,9 +323,11 @@ int encoder_chain(const std::wstring& codec, const char* out[4])
 // 3840x2160's worth of pixels (H.264's level 5.1; a larger window is scaled down). The bit rate: 0.2 bits a pixel up to 30 pictures a second, less for those above (they differ less
 // from each other): 12 Mbit/s for 1080p at 30, 17 at 60. The sound follows its times (aresample): the sound card's
 // clock and the PC's never run quite alike.
+// A ring's (out is empty): a transport stream into the other pipe, a key frame every half second, no pictures out of order.
 std::wstring ff_command(const std::wstring& exe, const char* enc, unsigned w, unsigned h, unsigned fps, bool sound,
                         const std::wstring& out)
 {
+    const bool ring = out.empty();
     unsigned ow = w, oh = h;
     const double most = 3840.0 * 2160.0;
     if ((double)ow * oh > most) {
@@ -324,18 +351,73 @@ std::wstring ff_command(const std::wstring& exe, const char* enc, unsigned w, un
              " -hide_banner -nostats -loglevel warning -f matroska -i pipe:0 -map 0:v"
              " -vf setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv,%sformat=%s %s"
              " -fps_mode cfr -r %u -g %u"
-             "%s -movflags +frag_keyframe+empty_moov+delay_moov+default_base_moof -y ",
-             size, pix, codec, fps, fps * 2,
-             sound ? " -map 0:a -af aresample=async=1000:first_pts=0 -c:a aac -b:a 192k" : "");
+             "%s %s",
+             size, pix, codec, fps, ring ? (fps + 1) / 2 : fps * 2,
+             sound ? " -map 0:a -af aresample=async=1000:first_pts=0 -c:a aac -b:a 192k" : "",
+             ring ? "-bf 0 -f mpegts -muxdelay 0 -muxpreload 0 -flush_packets 1 pipe:1"
+                  : "-movflags +frag_keyframe+empty_moov+delay_moov+default_base_moof -y ");
     std::wstring cmd = L"\"" + exe + L"\"";
     for (const char* p = a; *p; p++) cmd += (wchar_t)(unsigned char)*p;
-    cmd += L"\"" + out + L"\"";
+    if (!ring) cmd += L"\"" + out + L"\"";
     return cmd;
 }
+
+// [highlights] What a ring's FFmpeg sends back: a thread of its own reads it into the ring and writes the pieces asked for, each
+// as soon as the ring has it to its end, in files of their own.
+struct Back {
+    HANDLE pipe = nullptr;
+    std::wstring folder;
+    std::thread th;
+    std::mutex m;
+    TsRing ts;
+    std::vector<Want> wants;                             // in the video's own time
+    std::atomic<unsigned long long> got{0};
+
+    void ask(const Want& w) { std::lock_guard<std::mutex> lk(m); wants.push_back(w); }
+    void write(const Want& w)
+    {
+        std::vector<uint8_t> d;
+        const std::wstring file = (std::filesystem::path(folder) / (std::to_wstring(w.id) + L".ts")).wstring();
+        bool ok = ts.cut(w.a, w.b, &d);
+        if (ok) {
+            FILE* f = nullptr;
+            ok = _wfopen_s(&f, file.c_str(), L"wb") == 0 && f;
+            if (ok) ok = fwrite(d.data(), 1, d.size(), f) == d.size();
+            if (f && fclose(f) != 0) ok = false;
+        }
+        piece_out(w.id, ok, file, 0.0, 0.0);
+    }
+    void due(bool end)
+    {
+        std::vector<Want> now;
+        {
+            std::lock_guard<std::mutex> lk(m);
+            for (size_t i = 0; i < wants.size();)
+                if (end || ts.newest() >= wants[i].b + 0.5) { now.push_back(wants[i]); wants.erase(wants.begin() + (long long)i); }
+                else i++;
+        }
+        for (const Want& w : now) {
+            try { write(w); } catch (...) { piece_out(w.id, false, std::wstring(), 0.0, 0.0); }
+        }
+    }
+    void run()
+    {
+        std::vector<uint8_t> buf((size_t)1 << 18);
+        DWORD n = 0;
+        while (ReadFile(pipe, buf.data(), (DWORD)buf.size(), &n, nullptr) && n) {
+            try { ts.push(buf.data(), n); } catch (...) {}
+            got.store(ts.got());
+            due(false);
+        }
+        due(true);
+    }
+    ~Back() { if (th.joinable()) th.join(); if (pipe) CloseHandle(pipe); }
+};
 
 struct Ff {
     HANDLE proc = nullptr, pipe = nullptr;
     unsigned fed = 0;                                    // pictures this FFmpeg has taken
+    std::unique_ptr<Back> back;                          // a ring's
 };
 
 // FFmpeg started hidden (no window, below-normal priority) with the pipe as its input and ffmpeg.log as its
@@ -343,9 +425,13 @@ struct Ff {
 bool ff_start(Ff& f, const Job& job, const char* enc, unsigned w, unsigned h, const std::wstring& out)
 {
     SECURITY_ATTRIBUTES sa = { sizeof sa, nullptr, TRUE };
-    HANDLE rd = nullptr, wr = nullptr;
+    HANDLE rd = nullptr, wr = nullptr, brd = nullptr, bwr = nullptr;
     if (!CreatePipe(&rd, &wr, &sa, 16u << 20)) return false;
     SetHandleInformation(wr, HANDLE_FLAG_INHERIT, 0);
+    if (job.ring) {
+        if (!CreatePipe(&brd, &bwr, &sa, 4u << 20)) { CloseHandle(rd); CloseHandle(wr); return false; }
+        SetHandleInformation(brd, HANDLE_FLAG_INHERIT, 0);
+    }
     const std::wstring logp = (std::filesystem::path(job.folder) / L"ffmpeg.log").wstring();
     HANDLE log = CreateFileW(logp.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_ALWAYS,
                              FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -360,9 +446,12 @@ bool ff_start(Ff& f, const Job& job, const char* enc, unsigned w, unsigned h, co
     si.StartupInfo.cb = sizeof si;
     si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
     si.StartupInfo.hStdInput = rd;
-    si.StartupInfo.hStdOutput = log;
+    si.StartupInfo.hStdOutput = bwr ? bwr : log;
     si.StartupInfo.hStdError = log;
-    HANDLE inherit[2] = { rd, log };
+    HANDLE inherit[3] = { rd };
+    size_t handles = 1;
+    if (log) inherit[handles++] = log;
+    if (bwr) inherit[handles++] = bwr;
     SIZE_T sz = 0;
     InitializeProcThreadAttributeList(nullptr, 1, 0, &sz);
     std::vector<unsigned char> al(sz ? sz : 64);
@@ -370,7 +459,7 @@ bool ff_start(Ff& f, const Job& job, const char* enc, unsigned w, unsigned h, co
     bool ok = InitializeProcThreadAttributeList(si.lpAttributeList, 1, 0, &sz) != 0;
     const bool list = ok;
     ok = ok && UpdateProcThreadAttribute(si.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit,
-                                         (log ? 2 : 1) * sizeof(HANDLE), nullptr, nullptr) != 0;
+                                         handles * sizeof(HANDLE), nullptr, nullptr) != 0;
     PROCESS_INFORMATION pi = {};
     DWORD err = 0;
     if (ok) {
@@ -382,8 +471,10 @@ bool ff_start(Ff& f, const Job& job, const char* enc, unsigned w, unsigned h, co
     if (list) DeleteProcThreadAttributeList(si.lpAttributeList);
     CloseHandle(rd);
     if (log) CloseHandle(log);
+    if (bwr) CloseHandle(bwr);
     if (!ok) {
         CloseHandle(wr);
+        if (brd) CloseHandle(brd);
         fprintf(stderr, "[rec] FFmpeg could not be started (%s, error %lu)\n", utf8(job.ffmpeg).c_str(), err);
         return false;
     }
@@ -391,6 +482,13 @@ bool ff_start(Ff& f, const Job& job, const char* enc, unsigned w, unsigned h, co
     f.proc = pi.hProcess;
     f.pipe = wr;
     f.fed = 0;
+    if (brd) {
+        f.back.reset(new Back);
+        f.back->pipe = brd;
+        f.back->folder = job.folder;
+        Back* const b = f.back.get();
+        b->th = std::thread([b] { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL); b->run(); });
+    }
     return true;
 }
 
@@ -421,6 +519,7 @@ DWORD ff_end(Ff& f, DWORD wait_ms)
         CloseHandle(f.proc);
         f.proc = nullptr;
     }
+    f.back.reset();                                      // its thread reads what is left, writes the last pieces and ends
     return code;
 }
 
@@ -456,8 +555,44 @@ struct Out {
     {
         job = j;
         name = std::filesystem::path(job.folder).filename().wstring();
-        nchain = encoder_chain(job.codec, chain);
-        video = !job.ffmpeg.empty() && job.codec != L"png";
+        nchain = encoder_chain(job.codec, job.ring, chain);
+        video = !job.ffmpeg.empty() && (job.codec != L"png" || job.ring);
+    }
+
+    // What FFmpeg has made of the pictures so far.
+    unsigned long long made() const
+    {
+        if (job.ring) return f.back ? f.back->got.load() : 0;
+        std::error_code ec;
+        const uintmax_t size = std::filesystem::file_size(vfile, ec);
+        return ec ? 0 : (unsigned long long)size;
+    }
+
+    // [highlights] The pieces asked for up to now, once the pictures have come to their end (all: whatever is there). A ring writes
+    // them itself; of a video, its file and the times in it are the answer.
+    void pieces(bool all, bool last = false)
+    {
+        std::vector<Want> now;
+        const double t = last_tick ? (double)last_tick / job.fps : -1.0;
+        {
+            std::lock_guard<std::mutex> lk(r.m);
+            if (last) r.closed = true;
+            for (size_t i = 0; i < r.wants.size();)
+                if (all || r.wants[i].b <= t) { now.push_back(r.wants[i]); r.wants.erase(r.wants.begin() + (long long)i); }
+                else i++;
+        }
+        for (Want w : now) {
+            double a, b;
+            if (w.b > t) w.b = t;
+            if (!video || base < 0.0 || w.b - w.a < 1.0 || !cuts.sound(w.b, &b)) { piece_out(w.id, false, std::wstring(), 0.0, 0.0); continue; }
+            if (!cuts.sound(w.a, &a)) a = b - 5.0;       // it began in a part that was cut out
+            a = a > base ? a - base : 0.0;
+            b -= base;
+            if (b - a < 1.0) piece_out(w.id, false, std::wstring(), 0.0, 0.0);
+            else if (!job.ring) piece_out(w.id, true, vfile, a, b);
+            else if (f.back) f.back->ask(Want{a, b, w.id});
+            else piece_out(w.id, false, std::wstring(), 0.0, 0.0);
+        }
     }
 
     // A new FFmpeg for the current size, from the encoder in use on. False: none could be started.
@@ -468,9 +603,10 @@ struct Out {
             wchar_t nm[300];
             if (part == 1) swprintf(nm, 300, L"%s.mp4", name.c_str());
             else swprintf(nm, 300, L"%s_%d.mp4", name.c_str(), part);
-            vfile = (std::filesystem::path(job.folder) / nm).wstring();
+            if (!job.ring) vfile = (std::filesystem::path(job.folder) / nm).wstring();
             if (ff_start(f, job, chain[ci], w & ~1u, h & ~1u, vfile)) {
-                fprintf(stderr, "[rec] FFmpeg (%s) writes %s, %s\n", chain[ci], utf8(vfile).c_str(), job.sound ? "with sound" : "no sound");
+                if (job.ring) fprintf(stderr, "[rec] the last seconds are kept for clips: %u x %u at %u, FFmpeg (%s), %s\n", w & ~1u, h & ~1u, job.fps, chain[ci], job.sound ? "with sound" : "no sound");
+                else fprintf(stderr, "[rec] FFmpeg (%s) writes %s, %s\n", chain[ci], utf8(vfile).c_str(), job.sound ? "with sound" : "no sound");
                 std::vector<uint8_t> head;
                 Mux::begin(head, w & ~1u, h & ~1u, job.fps, job.sound);
                 ff_write(f, head.data(), head.size());   // one that is gone already: the first picture finds out
@@ -491,9 +627,7 @@ struct Out {
     void keep_early(std::vector<uint8_t>&& p)
     {
         if (early_done) return;
-        std::error_code ec;
-        const uintmax_t size = std::filesystem::file_size(vfile, ec);
-        if ((!ec && size >= 4096) || early_bytes + p.size() > (256u << 20)) {
+        if (made() >= 4096 || early_bytes + p.size() > (job.ring ? 64u << 20 : 256u << 20)) {
             early_done = true;
             early.clear();
             return;
@@ -531,12 +665,13 @@ struct Out {
                 return true;
             }
             const unsigned fed = f.fed;
+            unsigned long long size = made();
             const DWORD code = ff_end(f, 10000);
+            if (!job.ring) size = made();
             // No video in its file: the encoder never got going.
             std::error_code ec;
-            const uintmax_t size = std::filesystem::file_size(vfile, ec);
-            if (ec || size < 4096) {
-                std::filesystem::remove(vfile, ec);
+            if (size < 4096) {
+                if (!job.ring) std::filesystem::remove(vfile, ec);
                 part--;
                 fprintf(stderr, "[rec] FFmpeg's %s encoder did not start (exit 0x%lX; ffmpeg.log in the folder says why)%s\n",
                         chain[ci], code, ci + 1 < nchain ? ": the next one is tried" : "");
@@ -546,6 +681,7 @@ struct Out {
             } else {
                 early.clear();
                 redo.clear();
+                if (job.ring) { fprintf(stderr, "[rec] FFmpeg stopped (exit 0x%lX; ffmpeg.log says why): no more clips of this race\n", code); return false; }
                 vfiles.push_back(vfile);
                 fprintf(stderr, "[rec] FFmpeg stopped after %u pictures (exit 0x%lX; ffmpeg.log in the folder says why): "
                                 "%s is kept%s\n", fed, code, utf8(vfile).c_str(),
@@ -584,7 +720,9 @@ struct Out {
         if (!f.proc && !f.pipe) return;
         sound_tail();
         const unsigned fed = f.fed;
+        pieces(true);
         const DWORD code = ff_end(f, 20000);
+        if (job.ring) return;
         vfiles.push_back(vfile);
         fprintf(stderr, "[rec] the video is finished: %s (%u pictures%s)\n", utf8(vfile).c_str(), fed,
                 code == 0 ? "" : "; FFmpeg ended with an error, ffmpeg.log in the folder says which");
@@ -636,9 +774,12 @@ struct Out {
         base = -1.0;                                     // sound.wav begins with the first of them
     }
 
+    bool gone = false;                                   // a ring nobody takes pictures for any more
+
     // A new picture from a read-back buffer, for `tick`; the ticks since the last picture show the last again.
     void take(const uint8_t* p, const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& fp, bool is_bgra, unsigned tick)
     {
+        if (gone) return;
         if (last_tick && tick <= last_tick) return;      // not newer than the last (cannot happen: said for safety)
         const unsigned pw = fp.Footprint.Width, ph = fp.Footprint.Height;
         if (pw < 2 || ph < 2) return;
@@ -666,7 +807,7 @@ struct Out {
         if (gap && !resized) {
             unsigned done = gap;
             if (!video) for (unsigned k = done = 0; k < gap; k++) done += png_repeat();
-            if (done) repeat_say(done);
+            if (done && !job.ring) repeat_say(done);
         }
         if (base < 0.0) base = at;
         last_tick = tick;
@@ -681,6 +822,13 @@ struct Out {
             to_i420(p + fp.Offset, fp.Footprint.RowPitch, vw, vh, bgra, cur.data() + front);
             if (video_feed(cur)) {
                 handed++;
+                if (r.asked.load(std::memory_order_acquire)) pieces(false);
+                return;
+            }
+            if (job.ring) {                              // no encoder: no clips, nothing else
+                if (ci >= nchain) r.ring_bad.store(true);
+                video = false;
+                gone = true;
                 return;
             }
             to_pictures();
@@ -706,7 +854,8 @@ struct Out {
     void finish()
     {
         if (video) video_close();
-        else sound_tail();
+        else if (!job.ring) sound_tail();
+        pieces(true, true);                              // (what a video's end didn't answer)
         wav.close();
         if (fac) { fac->Release(); fac = nullptr; }
     }
@@ -823,6 +972,12 @@ void worker_main(Job job)
     }
     o.finish();
     r.written.store(o.handed);
+    if (job.ring) {
+        fprintf(stderr, "[rec] no more is kept for clips (%u pictures%s)\n", o.handed, g_sound.lost() ? ", some sound lost" : "");
+        if (SUCCEEDED(co)) CoUninitialize();
+        r.worker_done.store(true);
+        return;
+    }
     info_write(o);
     fprintf(stderr, "[rec] the recording is finished: %s (%u pictures, %u ticks without one of their own, %u not written, "
                     "%.1f s of sound%s)%s\n",
@@ -912,6 +1067,59 @@ void pool_free()
 bool running() { return r.running.load(); }
 bool saving() { return !r.running.load() && r.worker.joinable() && !r.worker_done.load(); }
 bool disk_full() { return r.running.load() && r.free_said; }
+bool ring() { return r.ring.load(); }
+unsigned lines() { return r.lines; }
+unsigned session() { return r.session.load(); }
+
+bool copy_piece(const wchar_t* src, double from, double to, const wchar_t* out)
+{
+    static const std::wstring exe = find_ffmpeg();
+    if (exe.empty()) return false;
+    wchar_t at[96] = L"", len[48] = L"";
+    if (to > from) {
+        swprintf(at, 96, L" -ss %.3f", from);
+        swprintf(len, 48, L" -t %.3f", to - from);
+    }
+    std::wstring cmd = L"\"" + exe + L"\" -hide_banner -nostats -loglevel error -y" + at + L" -i \"" + src + L"\"" + len +
+                       L" -map 0 -c copy -avoid_negative_ts make_zero -movflags +faststart \"" + out + L"\"";
+    STARTUPINFOW si = {};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi = {};
+    if (!CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | IDLE_PRIORITY_CLASS, nullptr, nullptr, &si, &pi)) return false;
+    CloseHandle(pi.hThread);
+    DWORD code = 1;
+    if (WaitForSingleObject(pi.hProcess, 120000) != WAIT_OBJECT_0) TerminateProcess(pi.hProcess, 1);
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hProcess);
+    std::error_code ec;
+    if (code == 0 && std::filesystem::file_size(out, ec) > 4096 && !ec) return true;
+    std::filesystem::remove(out, ec);
+    return false;
+}
+bool ring_failed() { return r.ring_bad.load(); }
+
+double clock()
+{
+    if (!r.running.load() || g_sound_held.load()) return -1.0;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    return (double)((long long)now.QuadPart - (long long)g_sound_t0.load()) / g_sound_hz;
+}
+
+void on_piece(void (*fn)(const Piece&)) { g_piece.store(fn); }
+
+void cut(double a, double b, unsigned id)
+{
+    bool there = false;
+    {
+        std::lock_guard<std::mutex> lk(r.m);
+        if (!r.closed) { r.wants.push_back(Want{a, b, id}); there = true; }
+    }
+    if (there) r.asked.store(true, std::memory_order_release);
+    else piece_out(id, false, std::wstring(), 0.0, 0.0);
+}
+
+static bool begin(Job& job, const SYSTEMTIME& t);
 
 bool start(const wchar_t* root, unsigned fps)
 {
@@ -959,11 +1167,56 @@ bool start(const wchar_t* root, unsigned fps)
     else if (job.ffmpeg.empty())
         fprintf(stderr, "[rec] no ffmpeg.exe found (the install's ffmpeg folder, GT5_REC_FFMPEG, the PATH): the recording "
                         "is PNG pictures (GT5\\scripts\\encode_replays.ps1 makes the video)\n");
+    r.video.store(!job.ffmpeg.empty());
+    r.lines = 0;
+    return begin(job, t);
+}
+
+// [highlights] The ring. work: the folder its pieces go to (made here). False: it can't run now, or here.
+bool start_ring(const wchar_t* work, unsigned fps, unsigned lines)
+{
+    if (r.running.load() || saving() || r.ring_bad.load()) return false;
+    if (r.worker.joinable()) r.worker.join();
+    std::error_code ec;
+    std::filesystem::create_directories(work, ec);
+    if (!std::filesystem::is_directory(work, ec)) return false;
+    Job job;
+    job.ring = true;
+    job.folder = std::filesystem::absolute(work, ec).wstring();
+    if (ec || job.folder.empty()) job.folder = work;
+    job.fps = fps < 5 ? 5 : fps > 60 ? 60 : fps;
+    job.codec = env_w(L"GT5_REC_CODEC");
+    for (auto& c : job.codec) c = (wchar_t)std::towlower(c);
+    job.ffmpeg = find_ffmpeg();
+    const char* chain[4];
+    if (job.ffmpeg.empty() || !encoder_chain(job.codec, true, chain)) {
+        fprintf(stderr, "[rec] no clips: %s\n", job.ffmpeg.empty() ? "no ffmpeg.exe found" : "no video encoder known for this graphics card");
+        r.ring_bad.store(true);
+        return false;
+    }
+    std::filesystem::remove(std::filesystem::path(job.folder) / L"ffmpeg.log", ec);
+    SYSTEMTIME t;
+    GetLocalTime(&t);
+    r.video.store(true);
+    r.lines = lines;
+    return begin(job, t);
+}
+
+// What a video and a ring have in common: the clock, the sound, the thread.
+static bool begin(Job& job, const SYSTEMTIME&)
+{
+    const unsigned fps = job.fps;
+    r.ring.store(job.ring);
+    {
+        std::lock_guard<std::mutex> lk(r.m);
+        r.wants.clear();
+        r.closed = false;
+    }
+    r.asked.store(false);
     r.folder = job.folder;
     r.written.store(0);
     r.dropped.store(0);
     r.failed.store(0);
-    r.video.store(!job.ffmpeg.empty());
     r.pool_said = false;
     r.pool_wait = 0;
     r.free_check = 0;
@@ -987,6 +1240,7 @@ bool start(const wchar_t* root, unsigned fps)
     if (job.sound) cellAudio_set_tap(sound_tap);
     r.quit.store(false);
     r.worker_done.store(false);
+    r.session.fetch_add(1);
     r.running.store(true);
     try {
         r.worker = std::thread(worker_main, job);
@@ -1038,6 +1292,7 @@ void shutdown()
         else r.worker.detach();
     }
     pool_free();
+    g_small.release();
     r.folder.clear();
 }
 
@@ -1115,6 +1370,15 @@ bool record(ID3D12Device* dev, ID3D12GraphicsCommandList* l, ID3D12Resource* bac
     D3D12_RESOURCE_DESC bb = back_buffer->GetDesc();
     if (part_w && part_w < bb.Width) bb.Width = part_w;
     if (part_h && part_h < bb.Height) bb.Height = part_h;
+    if (r.lines && bb.Height > r.lines && !g_small.failed()) {     // [highlights] smaller, on the card
+        const unsigned h = r.lines & ~1u, w = (unsigned)(bb.Width * h / bb.Height) & ~1u;
+        ID3D12Resource* const less = g_small.draw(dev, l, back_buffer, state, (unsigned)bb.Width, bb.Height, w, h, !worker_idle());
+        if (less) {
+            back_buffer = less;
+            state = D3D12_RESOURCE_STATE_COPY_SOURCE;
+            bb = less->GetDesc();
+        } else if (!g_small.failed()) return false;
+    }
     if (!r.pool_ok || bb.Format != r.pool_fmt || bb.Width != r.width || bb.Height != r.height) {
         if (r.pool_ok && !worker_idle()) return false;   // the last pictures of the old size are still in the thread's hands
         if (r.pool_ok) pool_free();

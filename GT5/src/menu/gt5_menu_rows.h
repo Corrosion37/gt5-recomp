@@ -43,6 +43,7 @@ struct RowFacts {
     int made = 3;                      // the most pictures frame generation makes between two here (rsx_fg_most)
     std::string wheel, pad;            // the name of the one connected, "" = none
     bool sony = false;
+    bool xbox = false;
     int card = 2;                      // the graphics card's class, 0 to 3 (gt5_auto.h)
     bool freecam = false, autopilot = false;
     std::string language = "en";       // the system's, as PS3_LANG names it

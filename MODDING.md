@@ -61,8 +61,8 @@ start the game uses it instead of its own.
   PNG is the finished picture and is used as it is.
 - The launcher's **Mods** > **Installed** lists the folders in `textures\replace` as packs, a switch each: switched off,
   one moves to `GT5\textures\off` (kept, not read). **Add file** unpacks a pack's zip into a folder of its own there.
-  **Create** > **HD textures** > **Collect while driving** is the same as `PS3_TEX_DUMP=1`.
-- <a id="own-pictures"></a>**A picture of your own**, for a menu background, say: launcher > **Mods** > **Create** > **Custom pictures** >
+  **Mods** > **HD textures** > **Collect while driving** is the same as `PS3_TEX_DUMP=1`.
+- <a id="own-pictures"></a>**A picture of your own**, for a menu background, say: launcher > **Mods** > **Custom pictures** >
   **New**. Choose the dumped texture, then your picture; it is cut to the texture's shape. **Turn upside down** and
   **Remove** are in the picture's **⋯** menu. By hand: save it as `<hash>_mine.png` in a folder of its own in
   `textures\replace`, with the hash of the dumped texture and its shape, twice the size (a `_rect` texture: exactly
@@ -84,7 +84,7 @@ as for every other mod here.
 
 ### Making an HD pack on this PC
 
-Launcher > **Mods** > **Create** > **HD textures** makes an HD pack out of the textures your own game saved.
+Launcher > **Mods** > **HD textures** makes an HD pack out of the textures your own game saved.
 The pack is the game's own pictures made bigger, so it stays on your PC: never share it.
 
 1. Turn on **Collect while driving** and play: drive the tracks and cars you want.
@@ -143,15 +143,25 @@ A livery is your own pictures over a car's textures, for stickers, numbers and c
 say). It never needs the game's pictures to be shared: each PC paints the livery over the texture its own
 game saved.
 
-1. Tick **Save the game's textures** and show the car (in a dealer, your garage or a race).
-2. **Create** > **Liveries** > **New** makes a folder in `GT5\liveries` with `template\`: the textures saved in the last 15
+1. **Mods** > **Cars** > **Livery editor** > **New**: turn on **Collect while driving** there and show the car in the game (in a dealer,
+   your garage or a race).
+2. **New** again shows the textures of the cars you saw, the last one first. Pick the one with the car's sides on it: the editor opens.
+3. Add shapes, stripes, numbers, text and your own pictures. Drag to move, pull the corners for the size and the red dot to turn;
+   the wheel zooms. Arrows move by one point (Shift: ten), Ctrl + arrows turn and size, Ctrl + Z undoes, Ctrl + D duplicates,
+   Page Up and Page Down change what lies on top. With a controller, Cross takes hold of a piece: move, size, turn, one press each.
+4. **Save** makes the livery. The game shows it from its next start. If the game saved the same texture in smaller sizes, those
+   get it too. **Edit** opens it again.
+
+With a paint program instead:
+
+1. **For a paint program** makes a folder in `GT5\liveries` with `template\`: the textures saved in the last 15
    minutes at twice their size, grouped by car when the game noted which car they belong to (`car <id>`).
    The README there says the rest.
-3. In a paint program, paint on a new layer over the template, then export just your layer, with its
+2. In the program, paint on a new layer over the template, then export just your layer, with its
    transparency, as a PNG into the livery's folder (not into `template`), named with the same 16 characters
    at the start. It may be 1, 2, 4 or 8 times the texture's size, up to 8192 pixels a side (the most the
    game takes). Clear parts keep the game's own texture.
-4. **Use** puts every livery into `GT5\textures\replace\(Liveries made here)`. The game uses it
+3. **Use** puts every livery into `GT5\textures\replace\(Liveries made here)`. The game uses it
    from its next start.
 
 **⋯** > **Share** saves a zip of the livery's `livery.json` and your own PNGs, nothing else. **Add file** on the Mods page
@@ -286,7 +296,7 @@ Checked on v0.1.100 (17 Nov 2026): `half-rate` gives 29.97 game frames a second 
 clock's speed with about 40% less CPU, and 60 frames on screen with frame generation; the in-game
 menu (F1) keeps `GT5_MOD_...` lines and your own lines when it saves `settings.bat`.
 
-**RPCS3 patches.** RPCS3's game patches can become mods: the launcher's **Mods** > **Browse** downloads RPCS3's patch list
+**RPCS3 patches.** RPCS3's game patches can become mods: the launcher's **Mods** > **Downloads** > **RPCS3** fetches RPCS3's patch list
 from rpcs3.net (the same list RPCS3's patch manager uses) into `downloads\rpcs3\patch.yml` and shows
 the patches written for exactly your copy (release and update) that can work here. By hand, with any `patch.yml`:
 
@@ -301,7 +311,7 @@ patches while the game runs, but here the code was turned into PC code ahead of 
 adds code of its own (most long ones), points a branch somewhere new, or changes code the port didn't
 convert is left out whole. The patches are their authors' work: keep the generated mods on your PC.
 
-**Car stats.** Launcher > **Mods** > **Create** > **Car stats**: pick a car, give it a new
+**Car stats.** Launcher > **Mods** > **Car editor**: pick a car, give it a new
 weight, power, torque, rev limit, drag, front weight or price, and **Save** (it writes the mod
 `GT5\mods\car-stats`). By hand, a mod changes a car's numbers with a `"cars"` part, by the game's car
 labels:
@@ -376,7 +386,7 @@ labels:
 - In LAN play and online parties, a player with a car-stats mod on has `-mod` at the end of their name.
 - It works on the Windows build, on the releases whose code it knows (Europe 1.00 and 2.11 so far).
 
-**Engine swaps.** **Create** > **Engine swaps** gives a car the engine of another car and
+**Engine swaps.** **Mods** > **Engine swaps** gives a car the engine of another car and
 shows power, torque, rev limit, weight and PS per tonne before and after (it writes the mod
 `GT5\mods\engine-swap`). By hand, two more fields of the `"cars"`
 part take a car label instead of a number:
@@ -468,7 +478,7 @@ GT5\mods\my-cars\files\specdb\GT5_JP3009\GENERIC_CAR.dbt
   said, and read two scripts and a menu pack from a mod's folder. The other releases, the Linux build and a
   changed file in a race are untried.
 
-**Events.** Launcher > **Mods** > **Create** > **Events**: prize money, experience and laps
+**Events.** Launcher > **Mods** > **Event editor**: prize money, experience and laps
 for every event of the career at once (`x2` doubles, a number sets, `+1` adds), the opponents' skill and the
 game's catch-up, and the start of the A-Spec races (on the grid or rolling). It writes a mod like any
 other, `GT5\mods\event-changes\mod.json`, and you can write the same part by hand for more. Its laps are not
@@ -519,7 +529,7 @@ and B-Spec only, and comes after a mod's own `laps` for an event or a folder but
   band of five (0-4, 5-9, ...). The game reads an event's file, title and picture by the event, and its
   results and prize by the place, so each event keeps its own rules (the cars it allows), prize money and
   name, a place keeps its results and its prize car, and every event is still there once: the career can
-  still be finished. The same seed gives the same order on every PC. **Create** > **Shuffled career** writes
+  still be finished. The same seed gives the same order on every PC. **Mods** > **Shuffled career** writes
   such a mod (`shuffled-career`) and can shuffle the prize cars still to be won in the save as well
   ([Career](docs/MODS-AND-SAVES.md#career)). On the 1.00 game, seed 1234 gives 25 of the 54 A-Spec places
   and 33 of the 54 B-Spec places another event.
@@ -537,7 +547,7 @@ and B-Spec only, and comes after a mod's own `laps` for an event or a folder but
   shuffled career in the game. 2.11's scripts load the same `textdata\gt5\<folder>\r<number>.xml` files (read in its
   scripts, not tried in the game).
 
-**Races of your own and Seasonal Events packs.** `GT5\scripts\race_maker.py` (the launcher's **Create** > **Races**)
+**Races of your own and Seasonal Events packs.** `GT5\scripts\race_maker.py` (the launcher's **Mods** > **Race maker**)
 writes whole event files with the **Files** part above, and `GT5\scripts\seasonal.py` (**Seasonal Events**)
 puts packs of such races in the game ([player's guide](docs/MODS-AND-SAVES.md#own-races)).
 
@@ -603,7 +613,7 @@ are two or more mods (`[mods] order (mods\order.txt, the first wins where two ch
 
 <a id="mod-list"></a>
 
-**The shared list.** The launcher's **Mods** > **Browse** shows `mods-index.json` from the published
+**The shared list.** The launcher's **Mods** > **Downloads** shows `mods-index.json` from the published
 repository: the mods players have shared, with who made each. **Install** downloads that one mod's zip, from its `zip` address
 (https only). The launcher checks the zip's size and
 SHA-256 against the entry before it installs it the way **Add file** does, and `mod_tool.py`
@@ -648,11 +658,11 @@ request on GitHub:
 4. The pull request's check (`.github/workflows/mods-list.yml`) downloads each mod's zip from the list and
    runs the same `index-check` on it. A maintainer reads the `mod.json` and merges it. Not listed: a mod
    that holds files from the game or the disc, someone else's work without their leave, or a copy of
-   RPCS3's patch list (players get that one under **Browse**, too).
+   RPCS3's patch list (players get that one under **Downloads**, too).
 
 <a id="race-code"></a>
 
-**Mod sets and the race code.** **Create** > **Mod sets** keeps sets of mods under names of
+**Mod sets and the race code.** **Mods** > **Installed** > **Mod sets** keeps sets of mods under names of
 your own: **Save** takes the mods that are on now, and **Use** turns that set's mods on and every other mod off
 (from the next start) and puts their order first. The frame-rate mods
 stay as the **Frame rate** row has them. Sets are kept in `GT5\mods\profiles.json`.

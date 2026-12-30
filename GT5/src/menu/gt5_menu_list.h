@@ -2,26 +2,39 @@
 // Included by gt5_menu_rows.cpp. Languages: en, zh, es, pt-br, fr, it, de, ru; 0: as in English.
 
 extern "C" int gt5_autopilot_found(void);
+extern "C" int gt5_bumps_found(void);
 extern "C" int gt5_car_detail_found(void);
 extern "C" int gt5_car_passes_found(void);
+extern "C" int gt5_cardirt_found(void);
 extern "C" int gt5_chasecam_found(void);
 extern "C" int gt5_chaseswing_found(void);
 extern "C" int gt5_cockpit_steady_found(void);
 extern "C" int gt5_endurance_found(void);
+extern "C" int gt5_engineer_found(void);
 extern "C" int gt5_envshadow_found(void);
+extern "C" int gt5_fineglass_found(void);
 extern "C" int gt5_freecam_found(void);
+extern "C" int gt5_hardcore_found(void);
+extern "C" int gt5_hardmode_found(void);
 extern "C" int gt5_headlamps_found(void);
+extern "C" int gt5_headlamps_power_found(void);
 extern "C" int gt5_hud_found(void);
 extern "C" int gt5_menufill_found(void);
 extern "C" int gt5_mirror_found(void);
 extern "C" int gt5_orbit_found(void);
 extern "C" int gt5_outside_fov_found(void);
 extern "C" int gt5_passcard_found(void);
+extern "C" int gt5_passcard_rows_found(void);
+extern "C" int gt5_pspcars_found(void);
 extern "C" int gt5_radar_found(void);
+extern "C" int gt5_rain_found(void);
+extern "C" int gt5_room_found(void);
 extern "C" int gt5_skip_found(void);
+extern "C" int gt5_splitbots_found(void);
 extern "C" int gt5_stdcockpit_found(void);
 extern "C" int gt5_sunglare_found(void);
 extern "C" int gt5_telemetry_found(void);
+extern "C" int gt5_telemetry_race_found(void);
 extern "C" int gt5_units_found(void);
 extern "C" int gt5_vibration_found(void);
 extern "C" int gt5_world_detail_found(void);
@@ -42,6 +55,7 @@ const char* const k_group_name[][LANGS] = {
     { "Wheel", "方向盘", "Volante", "Volante", "Volant", "Volante", "Lenkrad", "Руль" },
     { "Controller", "手柄", "Mando", "Controle", "Manette", 0, 0, "Геймпад" },
     { "PC", "电脑", 0, 0, 0, 0, 0, "ПК" },
+    { "Mods", "模组", 0, 0, 0, "Mod", 0, "Моды" },
 };
 enum Word { W_GRAPHICS, W_CONTROLS, W_GAME, W_ALL, W_CUSTOM, W_ON, W_OFF, W_0_SCREEN, W_NO_LIMIT, W_KEYBOARD };
 const char* const k_word[][LANGS] = {
@@ -223,6 +237,12 @@ const ListValue k_v47[] = {
     { "2", { "On, all cars", "开，所有车辆", "Sí, todos los coches", "Ligado, todos os carros", "Oui, toutes les voitures", "Sì, tutte le auto", "Ein, alle Autos", "Вкл., все машины" }, 0, 0, false },
 };
 const ListValue k_v48[] = {
+    { "|100", { "100 %" }, 0, 0, false },
+    { "300", { "300 %" }, 0, 0, false },
+    { "600", { "600 %" }, 0, 0, false },
+    { "1000", { "1000 %" }, 0, 0, false },
+};
+const ListValue k_v49[] = {
     { "10", { "10 %" }, 0, 0, false },
     { "20", { "20 %" }, 0, 0, false },
     { "35", { "35 %" }, 0, 0, false },
@@ -232,26 +252,26 @@ const ListValue k_v48[] = {
     { "140", { "140 %" }, 0, 0, false },
     { "200", { "200 %" }, 0, 0, false },
 };
-const ListValue k_v49[] = {
+const ListValue k_v50[] = {
     { "|0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "1", { "Low", "低", "Baja", "Baixa", "Basse", "Bassa", "Niedrig", "Низкое" }, 0, 0, false },
     { "2", { "Medium", "中", "Media", "Média", "Moyenne", "Media", "Mittel", "Среднее" }, 0, 0, false },
     { "3", { "High", "高", "Alta", "Alta", "Haute", "Alta", "Hoch", "Высокое" }, 0, 0, false },
 };
-const ListValue k_v50[] = {
+const ListValue k_v51[] = {
     { "25", { "25 %" }, 0, 0, false },
     { "50", { "50 %" }, 0, 0, false },
     { "75", { "75 %" }, 0, 0, false },
     { "|100", { "100 %" }, 0, 0, false },
 };
-const ListValue k_v52[] = {
+const ListValue k_v53[] = {
     { "4", { "4" }, 0, 0, false },
     { "6", { "6" }, 0, 0, false },
     { "8", { "8" }, 0, 0, false },
     { "12", { "12" }, 0, 0, false },
     { "", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
 };
-const ListValue k_v53[] = {
+const ListValue k_v54[] = {
     { "1", { "1" }, 0, 0, false },
     { "3", { "3" }, 0, 0, false },
     { "5", { "5" }, 0, 0, false },
@@ -259,14 +279,14 @@ const ListValue k_v53[] = {
     { "", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
     { "x2", { "Double", "两倍", "Doble", "Dobro", 0, "Doppio", "Doppelt", "Вдвое больше" }, 0, 0, false },
 };
-const ListValue k_v54[] = {
+const ListValue k_v55[] = {
     { "30", { "30 min", 0, 0, 0, 0, 0, 0, "30 мин" }, 0, 0, false },
     { "60", { "1 h", 0, 0, 0, 0, 0, 0, "1 ч" }, 0, 0, false },
     { "120", { "2 h", 0, 0, 0, 0, 0, 0, "2 ч" }, 0, 0, false },
     { "240", { "4 h", 0, 0, 0, 0, 0, 0, "4 ч" }, 0, 0, false },
     { "", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
 };
-const ListValue k_v56[] = {
+const ListValue k_v57[] = {
     { "", { "50 %" }, 0, "GT5_GRIP_COMFORT=50 GT5_GRIP_SPORTS=50 GT5_GRIP_RACING=50", false },
     { "", { "70 %" }, 0, "GT5_GRIP_COMFORT=70 GT5_GRIP_SPORTS=70 GT5_GRIP_RACING=70", false },
     { "", { "80 %" }, 0, "GT5_GRIP_COMFORT=80 GT5_GRIP_SPORTS=80 GT5_GRIP_RACING=80", false },
@@ -280,40 +300,44 @@ const ListValue k_v56[] = {
     { "", { "175 %" }, 0, "GT5_GRIP_COMFORT=175 GT5_GRIP_SPORTS=175 GT5_GRIP_RACING=175", false },
     { "", { "200 %" }, 0, "GT5_GRIP_COMFORT=200 GT5_GRIP_SPORTS=200 GT5_GRIP_RACING=200", false },
 };
-const ListValue k_v57[] = {
+const ListValue k_v58[] = {
     { "", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
     { "dials", { "Round", "圆形", "Redondo", "Redondo", "Rond", "Rotondo", "Rund", "Круглый" }, 0, 0, false },
     { "digital", { "Digital", "数字", 0, 0, "Numérique", "Digitale", 0, "Цифровой" }, 0, 0, false },
 };
-const ListValue k_v58[] = {
+const ListValue k_v59[] = {
     { "", { "16:9" }, 0, 0, false },
     { "half", { "Between", "折中", "Intermedio", "Intermediário", "Intermédiaire", "Intermedia", "Dazwischen", "Средняя" }, 0, 0, false },
     { "1", { "Screen", "屏幕", "Pantalla", "Tela", "Écran", "Schermo", "Bildschirm", "По экрану" }, 0, 0, false },
 };
-const ListValue k_v59[] = {
+const ListValue k_v60[] = {
     { "0", { "16:9" }, 0, 0, false },
     { "|1", { "Screen", "屏幕", "Pantalla", "Tela", "Écran", "Schermo", "Bildschirm", "По экрану" }, 0, 0, false },
 };
 const ListValue k_v67[] = {
+    { "", { "Drivers", "车手", "Pilotos", "Pilotos", "Pilotes", "Piloti", "Fahrer", "Гонщики" }, 0, 0, false },
+    { "cars", { "Cars", "车辆", "Coches", "Carros", "Voitures", "Auto", "Autos", "Машины" }, 0, 0, false },
+};
+const ListValue k_v69[] = {
     { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "near", { "Near cars", "靠近车辆时", "Cerca de coches", "Perto de carros", "Près des voitures", "Vicino alle auto", "Nahe Autos", "Машины рядом" }, 0, 0, false },
     { "1", { "On", "开", "Sí", "Ligado", "Oui", "Sì", "Ein", "Вкл." }, 0, 0, false },
 };
-const ListValue k_v68[] = {
+const ListValue k_v70[] = {
     { "", { "Left", "左侧", "Izquierda", "Esquerda", "Gauche", "Sinistra", "Links", "Слева" }, 0, "GT5_HUD_RADAR_X= GT5_HUD_RADAR_Y=", false },
     { "right", { "Right", "右侧", "Derecha", "Direita", "Droite", "Destra", "Rechts", "Справа" }, 0, "GT5_HUD_RADAR_X= GT5_HUD_RADAR_Y=", false },
     { "bottom", { "Bottom", "下方", "Abajo", "Embaixo", "Bas", "In basso", "Unten", "Внизу" }, 0, "GT5_HUD_RADAR_X= GT5_HUD_RADAR_Y=", false },
     { "top", { "Top", "上方", "Arriba", "Em cima", "Haut", "In alto", "Oben", "Вверху" }, 0, "GT5_HUD_RADAR_X= GT5_HUD_RADAR_Y=", false },
     { "custom", { "Custom", "自定义", "Personalizada", "Personalizada", "Personnalisée", "Personalizzata", "Eigene", "Своё" }, 0, 0, true },
 };
-const ListValue k_v69[] = {
+const ListValue k_v71[] = {
     { "75", { "75 %" }, 0, 0, false },
     { "|100", { "100 %" }, 0, 0, false },
     { "140", { "140 %" }, 0, 0, false },
     { "200", { "200 %" }, 0, 0, false },
     { "300", { "300 %" }, 0, 0, false },
 };
-const ListValue k_v70[] = {
+const ListValue k_v72[] = {
     { "10", { "10 m" }, 0, 0, false },
     { "15", { "15 m" }, 0, 0, false },
     { "20", { "20 m" }, 0, 0, false },
@@ -321,7 +345,7 @@ const ListValue k_v70[] = {
     { "50", { "50 m" }, 0, 0, false },
     { "80", { "80 m" }, 0, 0, false },
 };
-const ListValue k_v71[] = {
+const ListValue k_v73[] = {
     { "-10", { "-10°" }, 0, 0, false },
     { "-5", { "-5°" }, 0, 0, false },
     { "|0", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
@@ -333,7 +357,7 @@ const ListValue k_v71[] = {
     { "30", { "+30°" }, 0, 0, false },
     { "40", { "+40°" }, 0, 0, false },
 };
-const ListValue k_v72[] = {
+const ListValue k_v74[] = {
     { "-30", { "-30 cm", 0, 0, 0, 0, 0, 0, "-30 см" }, 0, 0, false },
     { "-20", { "-20 cm", 0, 0, 0, 0, 0, 0, "-20 см" }, 0, 0, false },
     { "-10", { "-10 cm", 0, 0, 0, 0, 0, 0, "-10 см" }, 0, 0, false },
@@ -344,27 +368,27 @@ const ListValue k_v72[] = {
     { "20", { "+20 cm", 0, 0, 0, 0, 0, 0, "+20 см" }, 0, 0, false },
     { "30", { "+30 cm", 0, 0, 0, 0, 0, 0, "+30 см" }, 0, 0, false },
 };
-const ListValue k_v73[] = {
+const ListValue k_v75[] = {
     { "-10", { "-10 cm", 0, 0, 0, 0, 0, 0, "-10 см" }, 0, 0, false },
     { "-5", { "-5 cm", 0, 0, 0, 0, 0, 0, "-5 см" }, 0, 0, false },
     { "|0", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
     { "5", { "+5 cm", 0, 0, 0, 0, 0, 0, "+5 см" }, 0, 0, false },
     { "10", { "+10 cm", 0, 0, 0, 0, 0, 0, "+10 см" }, 0, 0, false },
 };
-const ListValue k_v74[] = {
+const ListValue k_v76[] = {
     { "0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "25", { "25 %" }, 0, 0, false },
     { "50", { "50 %" }, 0, 0, false },
     { "75", { "75 %" }, 0, 0, false },
     { "|100", { "100 %" }, 0, 0, false },
 };
-const ListValue k_v76[] = {
+const ListValue k_v78[] = {
     { "|0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "1", { "Low", "低", "Baja", "Baixa", "Basse", "Bassa", "Niedrig", "Низкое" }, 0, 0, false },
     { "2", { "Medium", "中", "Media", "Média", "Moyenne", "Media", "Mittel", "Среднее" }, 0, 0, false },
     { "3", { "High", "高", "Alta", "Alta", "Haute", "Alta", "Hoch", "Высокое" }, 0, 0, false },
 };
-const ListValue k_v77[] = {
+const ListValue k_v79[] = {
     { "|0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "10", { "10°" }, 0, 0, false },
     { "20", { "20°" }, 0, 0, false },
@@ -372,7 +396,7 @@ const ListValue k_v77[] = {
     { "45", { "45°" }, 0, 0, false },
     { "60", { "60°" }, 0, 0, false },
 };
-const ListValue k_v78[] = {
+const ListValue k_v80[] = {
     { "50", { "50 %" }, 0, 0, false },
     { "60", { "60 %" }, 0, 0, false },
     { "70", { "70 %" }, 0, 0, false },
@@ -384,17 +408,17 @@ const ListValue k_v78[] = {
     { "150", { "150 %" }, 0, 0, false },
     { "200", { "200 %" }, 0, 0, false },
 };
-const ListValue k_v79[] = {
+const ListValue k_v81[] = {
     { "|0", { "Normal", "普通", 0, 0, 0, "Normale", 0, "Обычное" }, 0, 0, false },
     { "1", { "Loose", "松", "Suelto", "Solto", "Souple", "Morbido", "Locker", "Свободное" }, 0, 0, false },
     { "2", { "Looser", "更松", "Más suelto", "Mais solto", "Plus souple", "Più morbido", "Lockerer", "Свободнее" }, 0, 0, false },
 };
-const ListValue k_v81[] = {
+const ListValue k_v83[] = {
     { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "1", { "This PC", "本机", "Este PC", "Este PC", "Ce PC", "Questo PC", "Dieser PC", "Этот ПК" }, 0, 0, false },
     { "2", { "Network", "网络", "Red", "Rede", "Réseau", "Rete", "Netzwerk", "Сеть" }, 0, 0, false },
 };
-const ListValue k_v83[] = {
+const ListValue k_v85[] = {
     { "|0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "1.4", { "f/1.4" }, 0, 0, false },
     { "2", { "f/2" }, 0, 0, false },
@@ -405,7 +429,7 @@ const ListValue k_v83[] = {
     { "11", { "f/11" }, 0, 0, false },
     { "16", { "f/16" }, 0, 0, false },
 };
-const ListValue k_v84[] = {
+const ListValue k_v86[] = {
     { "", { "Screen", "屏幕", "Pantalla", "Tela", "Écran", "Schermo", "Bildschirm", "По экрану" }, 0, 0, false },
     { "4:5", { "4:5" }, 0, 0, false },
     { "1:1", { "1:1" }, 0, 0, false },
@@ -414,68 +438,73 @@ const ListValue k_v84[] = {
     { "21:9", { "21:9" }, 0, 0, false },
     { "9:16", { "9:16" }, 0, 0, false },
 };
-const ListValue k_v85[] = {
+const ListValue k_v87[] = {
     { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "white", { "White", "白色", "Blanco", "Branca", "Blanche", "Bianco", "Weiß", "Белая" }, 0, 0, false },
     { "black", { "Black", "黑色", "Negro", "Preta", "Noire", "Nero", "Schwarz", "Чёрная" }, 0, 0, false },
     { "gallery", { "Wide", "宽", "Ancho", "Larga", "Large", "Largo", "Breit", "Широкая" }, 0, 0, false },
 };
-const ListValue k_v86[] = {
+const ListValue k_v88[] = {
     { "|2", { "Stereo", "立体声", "Estéreo", "Estéreo", "Stéréo", 0, 0, "Стерео" }, 0, 0, false },
     { "6", { "5.1" }, 0, 0, false },
     { "8", { "7.1" }, 0, 0, false },
 };
-const ListValue k_v89[] = {
+const ListValue k_v93[] = {
+    { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
+    { "1", { "Fades away", "自动消失", "Desaparece", "Desaparece", "Disparaît", "Scompare", "Blendet aus", "Исчезает" }, 0, 0, false },
+    { "stay", { "Stays on screen", "一直显示", "Siempre visible", "Sempre visível", "Toujours visible", "Sempre visibile", "Bleibt stehen", "Всегда на экране" }, 0, 0, false },
+};
+const ListValue k_v94[] = {
     { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "voice", { "Voice", "语音", "Voz", "Voz", "Voix", "Voce", "Stimme", "Голос" }, 0, 0, false },
     { "beep", { "Beeps", "提示音", "Pitidos", "Bipes", "Bips", "Bip", "Pieptöne", "Сигналы" }, 0, 0, false },
 };
-const ListValue k_v91[] = {
+const ListValue k_v96[] = {
     { "270", { "270°" }, 0, 0, false },
     { "540", { "540°" }, 0, 0, false },
     { "720", { "720°" }, 0, 0, false },
     { "|900", { "900°" }, 0, 0, false },
     { "1080", { "1080°" }, 0, 0, false },
 };
-const ListValue k_v94[] = {
+const ListValue k_v99[] = {
     { "", { "Logitech G27" }, 0, 0, false },
     { "dfgt", { "Driving Force GT" }, 0, 0, false },
 };
-const ListValue k_v95[] = {
+const ListValue k_v100[] = {
     { "|0", { "Fades", "减弱", "Se atenúa", "Enfraquece", "S'atténue", "Si attenua", "Wird schwächer", "Ослабевает" }, 0, 0, false },
     { "1", { "Stays strong", "保持强度", "Sigue fuerte", "Continua forte", "Reste forte", "Resta forte", "Bleibt stark", "Остаётся сильной" }, 0, 0, false },
 };
-const ListValue k_v99[] = {
+const ListValue k_v104[] = {
     { "50", { "50 %" }, 0, 0, false },
     { "|75", { "75 %" }, 0, 0, false },
     { "100", { "100 %" }, 0, 0, false },
 };
-const ListValue k_v100[] = {
+const ListValue k_v105[] = {
     { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "light", { "Light", "轻", "Ligera", "Leve", "Légère", "Leggera", "Leicht", "Слабое" }, 0, 0, false },
     { "strong", { "Strong", "强", "Fuerte", "Forte", "Forte", "Forte", "Stark", "Сильное" }, 0, 0, false },
 };
-const ListValue k_v104[] = {
+const ListValue k_v110[] = {
     { "|0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "50", { "Slow", "慢", "Lento", "Lento", "Lent", "Lento", "Langsam", "Медленное" }, 0, 0, false },
     { "100", { "Medium", "中", "Media", "Média", "Moyenne", "Media", "Mittel", "Среднее" }, 0, 0, false },
     { "200", { "Fast", "快", "Rápido", "Rápido", "Rapide", "Veloce", "Schnell", "Быстрое" }, 0, 0, false },
 };
-const ListValue k_v107[] = {
+const ListValue k_v113[] = {
     { "", { "Select + Start" }, 0, 0, false },
     { "l3r3", { "L3 + R3" }, 0, 0, false },
     { "guide", { "PS or Xbox button", "PS 键或 Xbox 键", "Botón PS o Xbox", "Botão PS ou Xbox", "Bouton PS ou Xbox", "Tasto PS o Xbox", "PS- oder Xbox-Taste", "Кнопка PS или Xbox" }, 0, 0, false },
     { "off", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
 };
-const ListValue k_v108[] = {
+const ListValue k_v114[] = {
     { "|dx12", { "DirectX 12" }, 0, 0, false },
     { "vulkan", { "Vulkan" }, 0, 0, false },
 };
-const ListValue k_v109[] = {
+const ListValue k_v115[] = {
     { "|1|2|3", { "On", "开", "Sí", "Ligado", "Oui", "Sì", "Ein", "Вкл." }, 0, 0, false },
     { "0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
 };
-const ListValue k_v110[] = {
+const ListValue k_v116[] = {
     { "", { "Automatic", "自动", "Automático", "Automático", "Automatique", "Automatico", "Automatisch", "Автоматически" }, 0, 0, false },
     { "ae", { "AE" }, 0, 0, false },
     { "ar", { "AR" }, 0, 0, false },
@@ -539,11 +568,77 @@ const ListValue k_v110[] = {
     { "vn", { "VN" }, 0, 0, false },
     { "za", { "ZA" }, 0, 0, false },
 };
-const ListValue k_v111[] = {
+const ListValue k_v117[] = {
     { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
     { "dirt", { "DiRT Rally" }, 0, 0, false },
     { "outgauge", { "OutGauge" }, 0, 0, false },
     { "gt7", { "Gran Turismo 7" }, 0, 0, false },
+};
+const ListValue k_v122[] = {
+    { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
+    { "important", { "Important", "重要信息", "Lo importante", "Importante", "Essentiel", "Essenziale", "Wichtiges", "Важное" }, 0, 0, false },
+    { "talkative", { "Talkative", "详细播报", "Hablador", "Falante", "Bavard", "Loquace", "Gesprächig", "Подробно" }, 0, 0, false },
+};
+const ListValue k_v123[] = {
+    { "|100", { "100 %" }, 0, 0, false },
+    { "150", { "150 %" }, 0, 0, false },
+    { "200", { "200 %" }, 0, 0, false },
+    { "300", { "300 %" }, 0, 0, false },
+};
+const ListValue k_v125[] = {
+    { "", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
+    { "changing", { "May rain", "可能下雨", "Puede llover", "Pode chover", "Pluie possible", "Pioggia possibile", "Regen möglich", "Возможен дождь" }, 0, 0, false },
+    { "rain", { "Rain", "雨天", "Lluvia", "Chuva", "Pluie", "Pioggia", "Regen", "Дождь" }, 0, 0, false },
+};
+const ListValue k_v126[] = {
+    { "|0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
+    { "1", { "Hard", "困难", "Difícil", "Difícil", "Difficile", "Difficile", "Hart", "Сложно" }, 0, 0, false },
+    { "2", { "Brutal", "残酷", 0, 0, 0, "Brutale", 0, "Жестоко" }, 0, 0, false },
+};
+const ListValue k_v128[] = {
+    { "", { "50" }, 0, 0, false },
+    { "100", { "100" }, 0, 0, false },
+    { "200", { "200" }, 0, 0, false },
+    { "400", { "400" }, 0, 0, false },
+};
+const ListValue k_v131[] = {
+    { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
+    { "tag", { "Tag", "抓人", "Pilla-pilla", "Pega-pega", "Chat perché", "Acchiapparella", "Fangen", "Салки" }, 0, 0, false },
+    { "hide", { "Hide and seek", "捉迷藏", "Escondite", "Esconde-esconde", "Cache-cache", "Nascondino", "Verstecken", "Прятки" }, 0, 0, false },
+    { "cat", { "Cat and mouse", "猫鼠追逐", "El gato y el ratón", "Gato e rato", "Le chat et la souris", "Gatto e topo", "Katz und Maus", "Кошки-мышки" }, 0, 0, false },
+};
+const ListValue k_v132[] = {
+    { "", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
+    { "2", { "2" }, 0, 0, false },
+    { "4", { "4" }, 0, 0, false },
+    { "6", { "6" }, 0, 0, false },
+    { "8", { "8" }, 0, 0, false },
+    { "10", { "10" }, 0, 0, false },
+};
+const ListValue k_v134[] = {
+    { "0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
+    { "|1", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
+    { "3", { "3x" }, 0, 0, false },
+    { "10", { "10x" }, 0, 0, false },
+    { "30", { "30x" }, 0, 0, false },
+};
+const ListValue k_v135[] = {
+    { "25", { "25 %" }, 0, 0, false },
+    { "50", { "50 %" }, 0, 0, false },
+    { "|100", { "100 %" }, 0, 0, false },
+    { "200", { "200 %" }, 0, 0, false },
+};
+const ListValue k_v136[] = {
+    { "0", { "Off", "关", "No", "Desligado", "Non", "No", "Aus", "Выкл." }, 0, 0, false },
+    { "|1", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
+    { "2", { "More", "更多", "Más", "Mais", "Plus", "Di più", "Mehr", "Больше" }, 0, 0, false },
+    { "3", { "Many", "很多", "Muchos", "Muitos", "Beaucoup", "Molti", "Viele", "Много" }, 0, 0, false },
+};
+const ListValue k_v137[] = {
+    { "", { "Original", "原版", 0, 0, "D'origine", "Originale", 0, "Оригинал" }, 0, 0, false },
+    { "bright", { "Bright", "明亮", "Claro", "Claro", "Clair", "Chiaro", "Hell", "Светлый" }, 0, 0, false },
+    { "night", { "Night", "夜间", "Noche", "Noite", "Nuit", "Notte", "Nacht", "Ночной" }, 0, 0, false },
+    { "classic", { "Classic", "经典", "Clásico", "Clássico", "Classique", "Classico", "Klassisch", "Классический" }, 0, 0, false },
 };
 
 const ListRow k_rows[] = {
@@ -595,72 +690,98 @@ const ListRow k_rows[] = {
     { "ps3_no_window_fx", "PS3_NO_WINDOW_FX", P_ALL, 2, K_TOGGLE, S_LIST, true, { "Rain and dirt on glass", "车窗雨滴和污渍", "Lluvia y suciedad en el cristal", "Chuva e sujeira no vidro", "Pluie et saleté sur la vitre", "Pioggia e sporco sul vetro", "Regen und Schmutz auf Glas", "Дождь и грязь на стекле" }, 0, [] { return (bool)((gt5_skip_found() & 2) != 0); }, "", "1", 0, 0, 0, 0, 0, 0, 0 },
     { "gt5_std_cockpit", "GT5_STD_COCKPIT", P_ALL, 2, K_TOGGLE, S_LIST, false, { "Standard car cockpits", "标准车驾驶舱", "Interiores de coches estándar", "Cockpits dos carros padrão", "Cockpits des voitures standard", "Abitacoli delle auto standard", "Cockpits der Standardautos", "Кокпиты стандартных машин" }, 0, [] { return (bool)(gt5_stdcockpit_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "ps3_headlights", "PS3_HEADLIGHTS", P_ALL, 2, K_CHOICE, S_LIST, true, { "Headlights", "车灯", "Faros", "Faróis", "Phares", "Fari", "Scheinwerfer", "Фары" }, 0, [] { return (bool)(gt5_headlamps_found()); }, "", "", 0, 0, 0, 0, 0, k_v47, 3 },
-    { "ps3_world_detail", "PS3_WORLD_DETAIL", P_ALL, 3, K_CHOICE, S_LIST, true, { "Track detail", "赛道细节", "Detalle del circuito", "Detalhe da pista", "Détail du circuit", "Dettaglio pista", "Streckendetails", "Детализация трассы" }, 0, [] { return (bool)(gt5_world_detail_found()); }, "", "", 0, 0, 0, 0, " %", k_v48, 8 },
-    { "gt5_heavy_tracks", "GT5_HEAVY_TRACKS", P_ALL, 3, K_CHOICE, S_LIST, true, { "Less detail in cities", "城市赛道降低细节", "Menos detalle en ciudades", "Menos detalhe nas cidades", "Moins de détails en ville", "Meno dettagli nelle città", "Weniger Details in Städten", "Меньше деталей в городах" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v49, 4 },
-    { "ps3_draw_dist", "PS3_DRAW_DIST", P_ALL, 3, K_CHOICE, S_LIST, true, { "View distance", "可视距离", "Distancia de visión", "Distância de visão", "Distance de vue", "Distanza visiva", "Sichtweite", "Дальность прорисовки" }, 0, [] { return (bool)(gt5_world_detail_found()); }, "", "", 0, 0, 0, 0, " %", k_v50, 4 },
+    { "ps3_headlight_power", "PS3_HEADLIGHT_POWER", P_ALL, 2, K_CHOICE, S_LIST, true, { "Headlight strength", "车灯亮度", "Potencia de los faros", "Potência dos faróis", "Puissance des phares", "Potenza dei fari", "Stärke der Scheinwerfer", "Яркость фар" }, 0, [] { return (bool)(gt5_headlamps_power_found()); }, "", "", 0, 0, 0, 0, 0, k_v48, 4 },
+    { "ps3_world_detail", "PS3_WORLD_DETAIL", P_ALL, 3, K_CHOICE, S_LIST, true, { "Track detail", "赛道细节", "Detalle del circuito", "Detalhe da pista", "Détail du circuit", "Dettaglio pista", "Streckendetails", "Детализация трассы" }, 0, [] { return (bool)(gt5_world_detail_found()); }, "", "", 0, 0, 0, 0, " %", k_v49, 8 },
+    { "gt5_heavy_tracks", "GT5_HEAVY_TRACKS", P_ALL, 3, K_CHOICE, S_LIST, true, { "Less detail in cities", "城市赛道降低细节", "Menos detalle en ciudades", "Menos detalhe nas cidades", "Moins de détails en ville", "Meno dettagli nelle città", "Weniger Details in Städten", "Меньше деталей в городах" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v50, 4 },
+    { "ps3_draw_dist", "PS3_DRAW_DIST", P_ALL, 3, K_CHOICE, S_LIST, true, { "View distance", "可视距离", "Distancia de visión", "Distância de visão", "Distance de vue", "Distanza visiva", "Sichtweite", "Дальность прорисовки" }, 0, [] { return (bool)(gt5_world_detail_found()); }, "", "", 0, 0, 0, 0, " %", k_v51, 4 },
     { "ps3_no_crowd", "PS3_NO_CROWD", P_ALL, 3, K_TOGGLE, S_LIST, true, { "Spectators", "观众", "Espectadores", "Espectadores", "Spectateurs", "Spettatori", "Zuschauer", "Зрители" }, 0, [] { return (bool)((gt5_skip_found() & 1) != 0); }, "", "1", 0, 0, 0, 0, 0, 0, 0 },
-    { "ps3_race_cars", "PS3_RACE_CARS", P_ALL, 4, K_CHOICE, S_LIST, true, { "Cars in a race", "比赛车辆数", "Coches por carrera", "Carros por corrida", "Voitures par course", "Auto in gara", "Autos im Rennen", "Машин в заезде" }, 0, [] { return (bool)(gt5_car_detail_found()); }, "", "", 0, 0, 0, 0, 0, k_v52, 5 },
-    { "gt5_race_laps", "GT5_RACE_LAPS", P_ALL, 4, K_CHOICE, S_LIST, true, { "Laps in a race", "比赛圈数", "Vueltas por carrera", "Voltas por corrida", "Tours par course", "Giri per gara", "Runden im Rennen", "Кругов в заезде" }, 0, [] { return (bool)(gt5_endurance_found()); }, "", "", 0, 0, 0, 0, 0, k_v53, 6 },
-    { "gt5_endurance", "GT5_ENDURANCE", P_ALL, 4, K_CHOICE, S_LIST, true, { "Endurance length", "耐力赛时长", "Duración de resistencia", "Duração das de resistência", "Durée des courses d'endurance", "Durata gare endurance", "Dauer der Langstrecken", "Гонки на выносливость" }, 0, [] { return (bool)(gt5_endurance_found()); }, "", "", 0, 0, 0, 0, " min", k_v54, 5 },
+    { "ps3_race_cars", "PS3_RACE_CARS", P_ALL, 4, K_CHOICE, S_LIST, true, { "Cars in a race", "比赛车辆数", "Coches por carrera", "Carros por corrida", "Voitures par course", "Auto in gara", "Autos im Rennen", "Машин в заезде" }, 0, [] { return (bool)(gt5_car_detail_found()); }, "", "", 0, 0, 0, 0, 0, k_v53, 5 },
+    { "gt5_race_laps", "GT5_RACE_LAPS", P_ALL, 4, K_CHOICE, S_LIST, true, { "Laps in a race", "比赛圈数", "Vueltas por carrera", "Voltas por corrida", "Tours par course", "Giri per gara", "Runden im Rennen", "Кругов в заезде" }, 0, [] { return (bool)(gt5_endurance_found()); }, "", "", 0, 0, 0, 0, 0, k_v54, 6 },
+    { "gt5_endurance", "GT5_ENDURANCE", P_ALL, 4, K_CHOICE, S_LIST, true, { "Endurance length", "耐力赛时长", "Duración de resistencia", "Duração das de resistência", "Durée des courses d'endurance", "Durata gare endurance", "Dauer der Langstrecken", "Гонки на выносливость" }, 0, [] { return (bool)(gt5_endurance_found()); }, "", "", 0, 0, 0, 0, " min", k_v55, 5 },
     { "gt5_autopilot", "GT5_AUTOPILOT", P_ALL, 4, K_TOGGLE, S_LIST, true, { "Autopilot", "自动驾驶", "Piloto automático", "Piloto automático", "Pilote automatique", "Pilota automatico", 0, "Автопилот" }, 0, [] { return (bool)(gt5_autopilot_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "grip", "", P_ALL, 4, K_CHOICE, S_LIST, false, { "Tyre grip", "轮胎抓地力", "Agarre de neumáticos", "Aderência dos pneus", "Adhérence des pneus", "Aderenza gomme", "Reifenhaftung", "Сцепление шин" }, 0, 0, "", "", 0, 0, 0, 0, " %", k_v56, 12 },
-    { "gt5_hud_meter", "GT5_HUD_METER", P_ALL, 5, K_CHOICE, S_LIST, true, { "Speedometer", "车速表", "Velocímetro", "Velocímetro", "Compteur de vitesse", "Tachimetro", "Tacho", "Спидометр" }, "!GT5_HUD_THEME=photo", [] { return (bool)((gt5_hud_found() & 1) != 0); }, "", "", 0, 0, 0, 0, 0, k_v57, 3 },
-    { "gt5_hud_wide", "GT5_HUD_WIDE", P_ALL, 5, K_CHOICE, S_LIST, true, { "HUD width", "HUD 宽度", "Ancho del HUD", "Largura do HUD", "Largeur du HUD", "Larghezza HUD", "HUD-Breite", "Ширина HUD" }, "wide !GT5_HUD_THEME=photo", [] { return (bool)((gt5_hud_found() & 2) != 0 && ps3_display_wide() > 0); }, "", "", 0, 0, 0, 0, 0, k_v58, 3 },
-    { "gt5_menu_fill", "GT5_MENU_FILL", P_ALL, 5, K_CHOICE, S_LIST, true, { "Menu width", "菜单宽度", "Ancho de los menús", "Largura dos menus", "Largeur des menus", "Larghezza menu", "Menübreite", "Ширина меню" }, "wide", [] { return (bool)(gt5_menufill_found() != 0 && ps3_display_wide() > 0); }, "", "", 0, 0, 0, 0, 0, k_v59, 2 },
+    { "grip", "", P_ALL, 4, K_CHOICE, S_LIST, false, { "Tyre grip", "轮胎抓地力", "Agarre de neumáticos", "Aderência dos pneus", "Adhérence des pneus", "Aderenza gomme", "Reifenhaftung", "Сцепление шин" }, 0, 0, "", "", 0, 0, 0, 0, " %", k_v57, 12 },
+    { "gt5_hud_meter", "GT5_HUD_METER", P_ALL, 5, K_CHOICE, S_LIST, true, { "Speedometer", "车速表", "Velocímetro", "Velocímetro", "Compteur de vitesse", "Tachimetro", "Tacho", "Спидометр" }, "!GT5_HUD_THEME=photo", [] { return (bool)((gt5_hud_found() & 1) != 0); }, "", "", 0, 0, 0, 0, 0, k_v58, 3 },
+    { "gt5_hud_wide", "GT5_HUD_WIDE", P_ALL, 5, K_CHOICE, S_LIST, true, { "HUD width", "HUD 宽度", "Ancho del HUD", "Largura do HUD", "Largeur du HUD", "Larghezza HUD", "HUD-Breite", "Ширина HUD" }, "wide !GT5_HUD_THEME=photo", [] { return (bool)((gt5_hud_found() & 2) != 0 && ps3_display_wide() > 0); }, "", "", 0, 0, 0, 0, 0, k_v59, 3 },
+    { "gt5_menu_fill", "GT5_MENU_FILL", P_ALL, 5, K_CHOICE, S_LIST, true, { "Menu width", "菜单宽度", "Ancho de los menús", "Largura dos menus", "Largeur des menus", "Larghezza menu", "Menübreite", "Ширина меню" }, "wide", [] { return (bool)(gt5_menufill_found() != 0 && ps3_display_wide() > 0); }, "", "", 0, 0, 0, 0, 0, k_v60, 2 },
     { "hudedit", "", P_ALL, 5, K_ACTION, S_LIST, true, { "Move HUD parts", "移动 HUD 部件", "Mover partes del HUD", "Mover partes do HUD", "Déplacer le HUD", "Sposta parti HUD", "HUD anordnen", "Расположение HUD" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_hud_found()); }, "", "", 0, 0, 0, 0, 0, 0, 0 },
     { "gt5_hud_inputs", "GT5_HUD_INPUTS", P_ALL, 5, K_TOGGLE, S_LIST, true, { "Pedals and steering", "踏板和转向", "Pedales y dirección", "Pedais e direção", "Pédales et direction", "Pedali e sterzo", "Pedale und Lenkung", "Педали и руль" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_telemetry_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "gt5_hud_delta", "GT5_HUD_DELTA", P_ALL, 5, K_TOGGLE, S_LIST, true, { "Lap time difference", "单圈时间差", "Diferencia por vuelta", "Diferença por volta", "Écart au tour", "Distacco sul giro", "Rundenzeitdifferenz", "Разница времени круга" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_telemetry_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "gt5_hud_sectors", "GT5_HUD_SECTORS", P_ALL, 5, K_TOGGLE, S_LIST, true, { "Sector times", "分段时间", "Tiempos por sector", "Tempos por setor", "Temps par secteur", "Tempi per settore", "Sektorzeiten", "Время по секторам" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_telemetry_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "gt5_hud_fuel", "GT5_HUD_FUEL", P_ALL, 5, K_TOGGLE, S_LIST, true, { "Fuel per lap", "每圈油耗", "Combustible por vuelta", "Combustível por volta", "Carburant par tour", "Carburante per giro", "Verbrauch pro Runde", "Расход топлива на круг" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_telemetry_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "gt5_hud_overtake", "GT5_HUD_OVERTAKE", P_ALL, 5, K_TOGGLE, S_LIST, true, { "Names of overtaken cars", "被超车辆的名称", "Nombre de coches adelantados", "Nomes dos carros ultrapassados", "Noms des voitures doublées", "Nomi delle auto superate", "Namen überholter Autos", "Названия обогнанных машин" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_passcard_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_hud_names", "GT5_HUD_NAMES", P_ALL, 5, K_CHOICE, S_LIST, true, { "Names in the running order", "车手排名中的名称", "Nombres en la clasificación", "Nomes na classificação", "Noms dans le classement", "Nomi in classifica", "Namen in der Rangliste", "Имена в списке позиций" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_passcard_rows_found()); }, "", "", 0, 0, 0, 0, 0, k_v67, 2 },
     { "gt5_hud_drift", "GT5_HUD_DRIFT", P_ALL, 5, K_TOGGLE, S_LIST, true, { "Drift score", "漂移得分", "Puntos de derrape", "Pontos de drift", "Score de drift", "Punteggio drift", "Driftpunkte", "Очки дрифта" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_telemetry_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "radar", "GT5_HUD_RADAR", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar", "雷达", 0, 0, 0, 0, 0, "Радар" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v67, 3 },
-    { "gt5_hud_radar_pos", "GT5_HUD_RADAR_POS", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar position", "雷达位置", "Posición del radar", "Posição do radar", "Position du radar", "Posizione radar", "Radarposition", "Положение радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v68, 5 },
-    { "gt5_hud_radar_size", "GT5_HUD_RADAR_SIZE", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar size", "雷达大小", "Tamaño del radar", "Tamanho do radar", "Taille du radar", "Dimensione radar", "Radargröße", "Размер радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, " %", k_v69, 5 },
-    { "gt5_hud_radar_range", "GT5_HUD_RADAR_RANGE", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar range", "雷达范围", "Alcance del radar", "Alcance do radar", "Portée du radar", "Raggio del radar", "Radarreichweite", "Дальность радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, " m", k_v70, 6 },
-    { "ps3_cockpit_fov", "PS3_COCKPIT_FOV", P_ALL, 6, K_CHOICE, S_LIST, true, { "Cockpit field of view", "车内视野", "Campo de visión interior", "Campo de visão interno", "Champ de vision cockpit", "Campo visivo abitacolo", "Sichtfeld im Cockpit", "Угол обзора в кокпите" }, 0, 0, "", "", 0, 0, 0, 0, "°", k_v71, 10 },
-    { "ps3_cockpit_seat", "PS3_COCKPIT_SEAT", P_ALL, 6, K_CHOICE, S_LIST, true, { "Seat position", "座椅前后", "Posición del asiento", "Posição do banco", "Position du siège", "Posizione sedile", "Sitzposition", "Положение сиденья" }, 0, 0, "", "", 0, 0, 0, 0, " cm", k_v72, 9 },
-    { "ps3_cockpit_height", "PS3_COCKPIT_HEIGHT", P_ALL, 6, K_CHOICE, S_LIST, true, { "Seat height", "座椅高度", "Altura del asiento", "Altura do banco", "Hauteur du siège", "Altezza sedile", "Sitzhöhe", "Высота сиденья" }, 0, 0, "", "", 0, 0, 0, 0, " cm", k_v73, 5 },
-    { "ps3_cockpit_head", "PS3_COCKPIT_HEAD", P_ALL, 6, K_CHOICE, S_LIST, true, { "Head movement", "头部晃动", "Movimiento de cabeza", "Movimento da cabeça", "Mouvement de la tête", "Movimento della testa", "Kopfbewegung", "Движение головы" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "", "", 0, 0, 0, 0, " %", k_v74, 5 },
+    { "radar", "GT5_HUD_RADAR", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar", "雷达", 0, 0, 0, 0, 0, "Радар" }, "!GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v69, 3 },
+    { "gt5_hud_radar_pos", "GT5_HUD_RADAR_POS", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar position", "雷达位置", "Posición del radar", "Posição do radar", "Position du radar", "Posizione radar", "Radarposition", "Положение радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v70, 5 },
+    { "gt5_hud_radar_size", "GT5_HUD_RADAR_SIZE", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar size", "雷达大小", "Tamaño del radar", "Tamanho do radar", "Taille du radar", "Dimensione radar", "Radargröße", "Размер радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, " %", k_v71, 5 },
+    { "gt5_hud_radar_range", "GT5_HUD_RADAR_RANGE", P_ALL, 5, K_CHOICE, S_LIST, true, { "Radar range", "雷达范围", "Alcance del radar", "Alcance do radar", "Portée du radar", "Raggio del radar", "Radarreichweite", "Дальность радара" }, "!GT5_HUD_RADAR= !GT5_HUD_THEME=photo", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, " m", k_v72, 6 },
+    { "ps3_cockpit_fov", "PS3_COCKPIT_FOV", P_ALL, 6, K_CHOICE, S_LIST, true, { "Cockpit field of view", "车内视野", "Campo de visión interior", "Campo de visão interno", "Champ de vision cockpit", "Campo visivo abitacolo", "Sichtfeld im Cockpit", "Угол обзора в кокпите" }, 0, 0, "", "", 0, 0, 0, 0, "°", k_v73, 10 },
+    { "ps3_cockpit_seat", "PS3_COCKPIT_SEAT", P_ALL, 6, K_CHOICE, S_LIST, true, { "Seat position", "座椅前后", "Posición del asiento", "Posição do banco", "Position du siège", "Posizione sedile", "Sitzposition", "Положение сиденья" }, 0, 0, "", "", 0, 0, 0, 0, " cm", k_v74, 9 },
+    { "ps3_cockpit_height", "PS3_COCKPIT_HEIGHT", P_ALL, 6, K_CHOICE, S_LIST, true, { "Seat height", "座椅高度", "Altura del asiento", "Altura do banco", "Hauteur du siège", "Altezza sedile", "Sitzhöhe", "Высота сиденья" }, 0, 0, "", "", 0, 0, 0, 0, " cm", k_v75, 5 },
+    { "ps3_cockpit_head", "PS3_COCKPIT_HEAD", P_ALL, 6, K_CHOICE, S_LIST, true, { "Head movement", "头部晃动", "Movimiento de cabeza", "Movimento da cabeça", "Mouvement de la tête", "Movimento della testa", "Kopfbewegung", "Движение головы" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "", "", 0, 0, 0, 0, " %", k_v76, 5 },
     { "ps3_cockpit_level", "PS3_COCKPIT_LEVEL", P_ALL, 6, K_TOGGLE, S_LIST, true, { "Level horizon", "保持地平线水平", "Horizonte nivelado", "Horizonte nivelado", "Horizon stable", "Orizzonte livellato", "Gerader Horizont", "Ровный горизонт" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "ps3_cockpit_steady", "PS3_COCKPIT_STEADY", P_ALL, 6, K_CHOICE, S_LIST, true, { "Steady view", "稳定视角", "Vista estable", "Visão estável", "Vue stabilisée", "Visuale stabile", "Ruhige Sicht", "Стабильный обзор" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "", "", 0, 0, 0, 0, 0, k_v76, 4 },
-    { "ps3_cockpit_look", "PS3_COCKPIT_LOOK", P_ALL, 6, K_CHOICE, S_LIST, true, { "Look into turns", "看向弯道", "Mirar hacia la curva", "Olhar para a curva", "Regard dans les virages", "Sguardo in curva", "Blick in die Kurve", "Взгляд в поворот" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "", "", 0, 0, 0, 0, "°", k_v77, 6 },
-    { "ps3_chase_height", "PS3_CHASE_HEIGHT", P_ALL, 6, K_CHOICE, S_LIST, true, { "Chase camera height", "追尾视角高度", "Altura de cámara trasera", "Altura da câmera traseira", "Hauteur caméra arrière", "Altezza visuale esterna", "Höhe der Verfolgerkamera", "Высота камеры сзади" }, 0, [] { return (bool)(gt5_chasecam_found()); }, "", "", 0, 0, 0, 0, " %", k_v78, 10 },
-    { "ps3_chase_move", "PS3_CHASE_MOVE", P_ALL, 6, K_CHOICE, S_LIST, true, { "Chase camera movement", "追尾视角跟随", "Movimiento de cámara trasera", "Movimento da câmera traseira", "Mouvement caméra arrière", "Movimento visuale esterna", "Bewegung der Verfolgerkamera", "Движение камеры сзади" }, 0, [] { return (bool)(gt5_chaseswing_found()); }, "", "", 0, 0, 0, 0, 0, k_v79, 3 },
+    { "ps3_cockpit_steady", "PS3_COCKPIT_STEADY", P_ALL, 6, K_CHOICE, S_LIST, true, { "Steady view", "稳定视角", "Vista estable", "Visão estável", "Vue stabilisée", "Visuale stabile", "Ruhige Sicht", "Стабильный обзор" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "", "", 0, 0, 0, 0, 0, k_v78, 4 },
+    { "ps3_cockpit_look", "PS3_COCKPIT_LOOK", P_ALL, 6, K_CHOICE, S_LIST, true, { "Look into turns", "看向弯道", "Mirar hacia la curva", "Olhar para a curva", "Regard dans les virages", "Sguardo in curva", "Blick in die Kurve", "Взгляд в поворот" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "", "", 0, 0, 0, 0, "°", k_v79, 6 },
+    { "ps3_chase_height", "PS3_CHASE_HEIGHT", P_ALL, 6, K_CHOICE, S_LIST, true, { "Chase camera height", "追尾视角高度", "Altura de cámara trasera", "Altura da câmera traseira", "Hauteur caméra arrière", "Altezza visuale esterna", "Höhe der Verfolgerkamera", "Высота камеры сзади" }, 0, [] { return (bool)(gt5_chasecam_found()); }, "", "", 0, 0, 0, 0, " %", k_v80, 10 },
+    { "ps3_chase_move", "PS3_CHASE_MOVE", P_ALL, 6, K_CHOICE, S_LIST, true, { "Chase camera movement", "追尾视角跟随", "Movimiento de cámara trasera", "Movimento da câmera traseira", "Mouvement caméra arrière", "Movimento visuale esterna", "Bewegung der Verfolgerkamera", "Движение камеры сзади" }, 0, [] { return (bool)(gt5_chaseswing_found()); }, "", "", 0, 0, 0, 0, 0, k_v81, 3 },
     { "gt5_orbit_cam", "GT5_ORBIT_CAM", P_ALL, 6, K_TOGGLE, S_LIST, true, { "Right stick looks around", "右摇杆环顾", "Mirar con stick derecho", "Olhar com direcional direito", "Regarder au stick droit", "Guarda con levetta destra", "Umsehen mit rechtem Stick", "Обзор правым стиком" }, 0, [] { return (bool)(gt5_orbit_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "ps3_headtrack", "PS3_HEADTRACK", P_ALL, 6, K_CHOICE, S_LIST, true, { "Head tracking", "头部追踪", "Seguimiento de cabeza", "Rastreio de cabeça", "Suivi de la tête", "Tracciamento testa", "Kopfverfolgung", "Отслеживание головы" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "", "", 0, 0, 0, 0, 0, k_v81, 3 },
+    { "ps3_headtrack", "PS3_HEADTRACK", P_ALL, 6, K_CHOICE, S_LIST, true, { "Head tracking", "头部追踪", "Seguimiento de cabeza", "Rastreio de cabeça", "Suivi de la tête", "Tracciamento testa", "Kopfverfolgung", "Отслеживание головы" }, 0, [] { return (bool)(gt5_cockpit_steady_found()); }, "", "", 0, 0, 0, 0, 0, k_v83, 3 },
     { "gt5_freecam", "GT5_FREECAM", P_ALL, 6, K_TOGGLE, S_LIST, true, { "Free camera", "自由视角", "Cámara libre", "Câmera livre", "Caméra libre", "Visuale libera", "Freie Kamera", "Свободная камера" }, 0, [] { return (bool)(gt5_freecam_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "gt5_photo_aperture", "GT5_PHOTO_APERTURE", P_ALL, 6, K_CHOICE, S_LIST, true, { "Photo aperture", "照片光圈", "Apertura de foto", "Abertura da foto", "Ouverture photo", "Apertura foto", "Fotoblende", "Диафрагма фото" }, "dx12 GT5_FREECAM=1", [] { return (bool)(gt5_freecam_found()); }, "", "", 0, 0, 0, 0, 0, k_v83, 9 },
-    { "gt5_photo_crop", "GT5_PHOTO_CROP", P_ALL, 6, K_CHOICE, S_LIST, true, { "Photo shape", "照片比例", "Formato de foto", "Formato da foto", "Format photo", "Formato foto", "Fotoformat", "Формат фото" }, "dx12 GT5_FREECAM=1", [] { return (bool)(gt5_freecam_found()); }, "", "", 0, 0, 0, 0, 0, k_v84, 7 },
-    { "gt5_photo_border", "GT5_PHOTO_BORDER", P_ALL, 6, K_CHOICE, S_LIST, true, { "Photo border", "照片边框", "Borde de foto", "Borda da foto", "Bordure photo", "Bordo foto", "Fotorahmen", "Рамка фото" }, "dx12 GT5_FREECAM=1", [] { return (bool)(gt5_freecam_found()); }, "", "", 0, 0, 0, 0, 0, k_v85, 4 },
-    { "ps3_audio_channels", "PS3_AUDIO_CHANNELS", P_ALL, 7, K_CHOICE, S_LIST, false, { "Speakers", "扬声器", "Altavoces", "Alto-falantes", "Haut-parleurs", "Altoparlanti", "Lautsprecher", "Колонки" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v86, 3 },
+    { "gt5_photo_aperture", "GT5_PHOTO_APERTURE", P_ALL, 6, K_CHOICE, S_LIST, true, { "Photo aperture", "照片光圈", "Apertura de foto", "Abertura da foto", "Ouverture photo", "Apertura foto", "Fotoblende", "Диафрагма фото" }, "dx12 GT5_FREECAM=1", [] { return (bool)(gt5_freecam_found()); }, "", "", 0, 0, 0, 0, 0, k_v85, 9 },
+    { "gt5_photo_crop", "GT5_PHOTO_CROP", P_ALL, 6, K_CHOICE, S_LIST, true, { "Photo shape", "照片比例", "Formato de foto", "Formato da foto", "Format photo", "Formato foto", "Fotoformat", "Формат фото" }, "dx12 GT5_FREECAM=1", [] { return (bool)(gt5_freecam_found()); }, "", "", 0, 0, 0, 0, 0, k_v86, 7 },
+    { "gt5_photo_border", "GT5_PHOTO_BORDER", P_ALL, 6, K_CHOICE, S_LIST, true, { "Photo border", "照片边框", "Borde de foto", "Borda da foto", "Bordure photo", "Bordo foto", "Fotorahmen", "Рамка фото" }, "dx12 GT5_FREECAM=1", [] { return (bool)(gt5_freecam_found()); }, "", "", 0, 0, 0, 0, 0, k_v87, 4 },
+    { "ps3_audio_channels", "PS3_AUDIO_CHANNELS", P_ALL, 7, K_CHOICE, S_LIST, false, { "Speakers", "扬声器", "Altavoces", "Alto-falantes", "Haut-parleurs", "Altoparlanti", "Lautsprecher", "Колонки" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v88, 3 },
     { "gt5_mute_background", "GT5_MUTE_BACKGROUND", P_ALL, 7, K_TOGGLE, S_LIST, true, { "Sound in the background", "后台声音", "Sonido en segundo plano", "Som em segundo plano", "Son en arrière-plan", "Audio in background", "Ton im Hintergrund", "Звук в фоне" }, 0, 0, "|0", "1", 0, 0, 0, 0, 0, 0, 0 },
     { "gt5_music_shuffle", "GT5_MUSIC_SHUFFLE", P_ALL, 7, K_TOGGLE, S_LIST, false, { "Shuffle music", "随机播放音乐", "Música aleatoria", "Música aleatória", "Musique aléatoire", "Musica casuale", "Zufällige Musik", "Перемешивать музыку" }, "GT5_MUSIC=1", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "gt5_spotter", "GT5_SPOTTER", P_ALL, 7, K_CHOICE, S_LIST, true, { "Spotter", "语音提示", "Observador", "Observador", 0, 0, 0, "Споттер" }, 0, [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v89, 3 },
-    { "gt5_spotter_volume", "GT5_SPOTTER_VOLUME", P_ALL, 7, K_NUMBER, S_LIST, true, { "Spotter volume", "语音提示音量", "Volumen del observador", "Volume do observador", "Volume du spotter", "Volume spotter", "Spotter-Lautstärke", "Громкость споттера" }, "!GT5_SPOTTER=", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 100, 5, 50, " %", 0, 0 },
-    { "ps3_wheel_range", "PS3_WHEEL_RANGE", P_ALL, 8, K_CHOICE, S_LIST, true, { "Wheel rotation", "方向盘转角", "Giro del volante", "Giro do volante", "Rotation du volant", "Rotazione volante", "Lenkradwinkel", "Угол поворота руля" }, "wheel !PS3_WHEEL=off|0|no", 0, "", "", 0, 0, 0, 0, "°", k_v91, 5 },
+    { "gt5_music_nonstop", "GT5_MUSIC_NONSTOP", P_ALL, 7, K_TOGGLE, S_LIST, false, { "Nonstop music", "音乐不间断", "Música sin pausas", "Música sem pausas", "Musique continue", "Musica continua", "Musik ohne Pausen", "Музыка без пауз" }, "GT5_MUSIC=1", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_music_nonstop_volume", "GT5_MUSIC_NONSTOP_VOLUME", P_ALL, 7, K_NUMBER, S_LIST, true, { "Nonstop music volume", "不间断音乐音量", "Volumen de música sin pausas", "Volume da música sem pausas", "Volume de la musique continue", "Volume musica continua", "Lautstärke ohne Pausen", "Громкость музыки без пауз" }, "GT5_MUSIC=1 GT5_MUSIC_NONSTOP=1", 0, "", "", 0, 100, 5, 70, " %", 0, 0 },
+    { "gt5_song_card", "GT5_SONG_CARD", P_ALL, 7, K_CHOICE, S_LIST, true, { "Song card", "歌曲卡片", "Tarjeta de canción", "Cartão da música", "Carte du morceau", "Scheda del brano", "Titelanzeige", "Карточка песни" }, "GT5_MUSIC=1", 0, "", "", 0, 0, 0, 0, 0, k_v93, 3 },
+    { "gt5_spotter", "GT5_SPOTTER", P_ALL, 7, K_CHOICE, S_LIST, true, { "Spotter", "语音提示", "Observador", "Observador", 0, 0, 0, "Споттер" }, 0, [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v94, 3 },
+    { "gt5_spotter_volume", "GT5_SPOTTER_VOLUME", P_ALL, 7, K_NUMBER, S_LIST, true, { "Voice volume", "语音音量", "Volumen de la voz", "Volume da voz", "Volume de la voix", "Volume della voce", "Lautstärke der Stimme", "Громкость голоса" }, 0, [] { return (bool)(gt5_radar_found()); }, "", "", 0, 100, 5, 50, " %", 0, 0 },
+    { "ps3_wheel_range", "PS3_WHEEL_RANGE", P_ALL, 8, K_CHOICE, S_LIST, true, { "Wheel rotation", "方向盘转角", "Giro del volante", "Giro do volante", "Rotation du volant", "Rotazione volante", "Lenkradwinkel", "Угол поворота руля" }, "wheel !PS3_WHEEL=off|0|no", 0, "", "", 0, 0, 0, 0, "°", k_v96, 5 },
     { "ps3_wheel_ffb_invert", "PS3_WHEEL_FFB_INVERT", P_ALL, 8, K_TOGGLE, S_LIST, true, { "Reverse wheel force", "反转方向盘力", "Invertir fuerza del volante", "Inverter força do volante", "Inverser la force du volant", "Inverti forza volante", "Lenkradkraft umkehren", "Инверсия усилия на руле" }, "wheel !PS3_WHEEL=off|0|no", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "ps3_wheel_pedal_deadzone", "PS3_WHEEL_PEDAL_DEADZONE", P_ALL, 8, K_NUMBER, S_LIST, true, { "Pedal dead zone", "踏板死区", "Zona muerta de pedales", "Zona morta dos pedais", "Zone morte des pédales", "Zona morta pedali", "Pedal-Totzone", "Мёртвая зона педалей" }, "wheel !PS3_WHEEL=off|0|no", 0, "", "", 0, 30, 1, 2, " %", 0, 0 },
-    { "ps3_wheel_model", "PS3_WHEEL_MODEL", P_ALL, 8, K_CHOICE, S_LIST, true, { "Wheel type", "方向盘型号", "Tipo de volante", "Tipo de volante", "Type de volant", "Tipo di volante", "Lenkradtyp", "Тип руля" }, "wheel !PS3_WHEEL=off|0|no", 0, "", "", 0, 0, 0, 0, 0, k_v94, 2 },
-    { "gt5_vibration_steady", "GT5_VIBRATION_STEADY", P_ALL, 9, K_CHOICE, S_LIST, true, { "Long vibration", "长时间振动", "Vibración prolongada", "Vibração prolongada", "Vibration prolongée", "Vibrazione prolungata", "Lange Vibration", "Долгая вибрация" }, 0, [] { return (bool)(gt5_vibration_found()); }, "", "", 0, 0, 0, 0, 0, k_v95, 2 },
+    { "ps3_wheel_model", "PS3_WHEEL_MODEL", P_ALL, 8, K_CHOICE, S_LIST, true, { "Wheel type", "方向盘型号", "Tipo de volante", "Tipo de volante", "Type de volant", "Tipo di volante", "Lenkradtyp", "Тип руля" }, "wheel !PS3_WHEEL=off|0|no", 0, "", "", 0, 0, 0, 0, 0, k_v99, 2 },
+    { "gt5_vibration_steady", "GT5_VIBRATION_STEADY", P_ALL, 9, K_CHOICE, S_LIST, true, { "Long vibration", "长时间振动", "Vibración prolongada", "Vibração prolongada", "Vibration prolongée", "Vibrazione prolungata", "Lange Vibration", "Долгая вибрация" }, 0, [] { return (bool)(gt5_vibration_found()); }, "", "", 0, 0, 0, 0, 0, k_v100, 2 },
     { "ps3_pad_steer", "PS3_PAD_STEER", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Direct stick steering", "摇杆直接转向", "Dirección directa del stick", "Direção direta no analógico", "Direction directe au stick", "Sterzo diretto levetta", "Direkte Stick-Lenkung", "Прямое руление стиком" }, 0, 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "ps3_pad_steer_lock", "PS3_PAD_STEER_LOCK", P_ALL, 9, K_NUMBER, S_LIST, true, { "Stick steering lock", "摇杆转向幅度", "Giro máximo del stick", "Giro máximo do analógico", "Braquage max du stick", "Sterzata massima levetta", "Lenkeinschlag am Stick", "Предел руления стиком" }, "PS3_PAD_STEER=1", 0, "", "", 10, 100, 5, 100, " %", 0, 0 },
     { "ps3_keys_steer", "PS3_KEYS_STEER", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Direct keyboard steering", "键盘直接转向", "Dirección directa del teclado", "Direção direta no teclado", "Direction directe au clavier", "Sterzo diretto da tastiera", "Direkte Tastaturlenkung", "Прямое руление с клавиатуры" }, 0, 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "ps3_keys_steer_sens", "PS3_KEYS_STEER_SENS", P_ALL, 9, K_CHOICE, S_LIST, true, { "Keyboard sensitivity", "键盘灵敏度", "Sensibilidad del teclado", "Sensibilidade do teclado", "Sensibilité du clavier", "Sensibilità della tastiera", "Tastaturempfindlichkeit", "Чувствительность клавиатуры" }, "PS3_KEYS_STEER=1", 0, "", "", 0, 0, 0, 0, 0, k_v99, 3 },
-    { "pad_ds_triggers", "PAD_DS_TRIGGERS", P_ALL, 9, K_CHOICE, S_LIST, true, { "Trigger resistance", "扳机阻力", "Resistencia de gatillos", "Resistência dos gatilhos", "Résistance des gâchettes", "Resistenza grilletti", "Triggerwiderstand", "Сопротивление триггеров" }, "sony", 0, "", "", 0, 0, 0, 0, 0, k_v100, 3 },
+    { "ps3_keys_steer_sens", "PS3_KEYS_STEER_SENS", P_ALL, 9, K_CHOICE, S_LIST, true, { "Keyboard sensitivity", "键盘灵敏度", "Sensibilidad del teclado", "Sensibilidade do teclado", "Sensibilité du clavier", "Sensibilità della tastiera", "Tastaturempfindlichkeit", "Чувствительность клавиатуры" }, "PS3_KEYS_STEER=1", 0, "", "", 0, 0, 0, 0, 0, k_v104, 3 },
+    { "pad_ds_triggers", "PAD_DS_TRIGGERS", P_ALL, 9, K_CHOICE, S_LIST, true, { "Trigger resistance", "扳机阻力", "Resistencia de gatillos", "Resistência dos gatilhos", "Résistance des gâchettes", "Resistenza grilletti", "Triggerwiderstand", "Сопротивление триггеров" }, "sony", 0, "", "", 0, 0, 0, 0, 0, k_v105, 3 },
+    { "pad_xb_triggers", "PAD_XB_TRIGGERS", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Trigger vibration", "扳机振动", "Vibración de gatillos", "Vibração dos gatilhos", "Vibration des gâchettes", "Vibrazione grilletti", "Trigger-Vibration", "Вибрация триггеров" }, "xbox windows", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "pad_ds_haptics", "PAD_DS_HAPTICS", P_ALL, 9, K_TOGGLE, S_LIST, true, { "DualSense haptics", "DualSense 触觉反馈", "Vibración háptica DualSense", "Resposta tátil DualSense", "Retour haptique DualSense", "Feedback aptico DualSense", "DualSense-Haptik", "Тактильная отдача DualSense" }, "sony", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "ps3_tilt_steer_angle", "PS3_TILT_STEER_ANGLE", P_ALL, 9, K_NUMBER, S_LIST, true, { "Tilt for full lock", "满舵倾斜角度", "Inclinación máxima", "Inclinação máxima", "Inclinaison maximale", "Inclinazione massima", "Neigung für Vollausschlag", "Наклон для полного поворота" }, "sony PS3_TILT_STEER=1", 0, "", "", 10, 120, 5, 40, "°", 0, 0 },
     { "ps3_mouse_steer_sens", "PS3_MOUSE_STEER_SENS", P_ALL, 9, K_NUMBER, S_LIST, true, { "Mouse sensitivity", "鼠标灵敏度", "Sensibilidad del ratón", "Sensibilidade do mouse", "Sensibilité de la souris", "Sensibilità mouse", "Mausempfindlichkeit", "Чувствительность мыши" }, "PS3_MOUSE_STEER=1", 0, "", "", 5, 1000, 5, 100, " %", 0, 0 },
-    { "ps3_mouse_steer_center", "PS3_MOUSE_STEER_CENTER", P_ALL, 9, K_CHOICE, S_LIST, true, { "Mouse returns to centre", "鼠标自动回正", "Centrado del ratón", "Mouse volta ao centro", "Retour de la souris au centre", "Ritorno al centro del mouse", "Maus kehrt zur Mitte zurück", "Возвращение мыши в центр" }, "PS3_MOUSE_STEER=1", 0, "", "", 0, 0, 0, 0, 0, k_v104, 4 },
+    { "ps3_mouse_steer_center", "PS3_MOUSE_STEER_CENTER", P_ALL, 9, K_CHOICE, S_LIST, true, { "Mouse returns to centre", "鼠标自动回正", "Centrado del ratón", "Mouse volta ao centro", "Retour de la souris au centre", "Ritorno al centro del mouse", "Maus kehrt zur Mitte zurück", "Возвращение мыши в центр" }, "PS3_MOUSE_STEER=1", 0, "", "", 0, 0, 0, 0, 0, k_v110, 4 },
     { "pad_cursor_clip", "PAD_CURSOR_CLIP", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Keep mouse in window", "鼠标限制在窗口内", "Ratón dentro de la ventana", "Mouse preso na janela", "Souris dans la fenêtre", "Mouse nella finestra", "Maus im Fenster halten", "Удерживать мышь в окне" }, "windows", 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
     { "pad_background", "PAD_BACKGROUND", P_ALL, 9, K_TOGGLE, S_LIST, true, { "Controller in the background", "后台使用手柄", "Mando en segundo plano", "Controle em segundo plano", "Manette en arrière-plan", "Controller in background", "Controller im Hintergrund", "Геймпад в фоне" }, 0, 0, "1", "", 0, 0, 0, 0, 0, 0, 0 },
-    { "gt5_menu_pad", "GT5_MENU_PAD", P_ALL, 9, K_CHOICE, S_LIST, true, { "Menu buttons", "菜单按键", "Botones del menú", "Botões do menu", "Boutons du menu", "Tasti del menu", "Menütasten", "Кнопки меню" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v107, 4 },
-    { "renderer", "GT5_RENDERER", P_ALL, 10, K_CHOICE, S_LIST, false, { "Renderer", "渲染器", "Renderizador", "Renderizador", "Moteur de rendu", 0, 0, "Рендерер" }, "windows", 0, "", "", 0, 0, 0, 0, 0, k_v108, 2 },
-    { "rsx_scene", "RSX_SCENE", P_ALL, 10, K_CHOICE, S_LIST, false, { "Fast drawing", "快速绘制", "Dibujado rápido", "Desenho rápido", "Rendu rapide", "Rendering veloce", "Schnelles Zeichnen", "Быстрая отрисовка" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v109, 2 },
-    { "country", "PS3_NP_COUNTRY", P_ALL, 10, K_CHOICE, S_LIST, false, { "Country", "国家/地区", "País", "País", "Pays", "Paese", "Land", "Страна" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v110, 62 },
-    { "gt5_telemetry", "GT5_TELEMETRY", P_ALL, 10, K_CHOICE, S_LIST, true, { "Telemetry", "遥测", "Telemetría", "Telemetria", "Télémétrie", "Telemetria", "Telemetrie", "Телеметрия" }, 0, [] { return (bool)(gt5_telemetry_found()); }, "", "", 0, 0, 0, 0, 0, k_v111, 4 },
+    { "gt5_menu_pad", "GT5_MENU_PAD", P_ALL, 9, K_CHOICE, S_LIST, true, { "Menu buttons", "菜单按键", "Botones del menú", "Botões do menu", "Boutons du menu", "Tasti del menu", "Menütasten", "Кнопки меню" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v113, 4 },
+    { "renderer", "GT5_RENDERER", P_ALL, 10, K_CHOICE, S_LIST, false, { "Renderer", "渲染器", "Renderizador", "Renderizador", "Moteur de rendu", 0, 0, "Рендерер" }, "windows", 0, "", "", 0, 0, 0, 0, 0, k_v114, 2 },
+    { "rsx_scene", "RSX_SCENE", P_ALL, 10, K_CHOICE, S_LIST, false, { "Fast drawing", "快速绘制", "Dibujado rápido", "Desenho rápido", "Rendu rapide", "Rendering veloce", "Schnelles Zeichnen", "Быстрая отрисовка" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v115, 2 },
+    { "country", "PS3_NP_COUNTRY", P_ALL, 10, K_CHOICE, S_LIST, false, { "Country", "国家/地区", "País", "País", "Pays", "Paese", "Land", "Страна" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v116, 62 },
+    { "gt5_telemetry", "GT5_TELEMETRY", P_ALL, 10, K_CHOICE, S_LIST, true, { "Telemetry", "遥测", "Telemetría", "Telemetria", "Télémétrie", "Telemetria", "Telemetrie", "Телеметрия" }, 0, [] { return (bool)(gt5_telemetry_found()); }, "", "", 0, 0, 0, 0, 0, k_v117, 4 },
     { "shot", "", P_ALL, 10, K_ACTION, S_LIST, true, { "Screenshot", "截图", "Captura de pantalla", "Captura de tela", "Capture d'écran", "Cattura schermo", "Bildschirmfoto", "Скриншот" }, 0, 0, "", "", 0, 0, 0, 0, 0, 0, 0 },
     { "record", "", P_ALL, 10, K_ACTION, S_LIST, true, { "Record video", "录制视频", "Grabar vídeo", "Gravar vídeo", "Enregistrer une vidéo", "Registra video", "Video aufnehmen", "Запись видео" }, 0, 0, "", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_dashboard", "GT5_DASHBOARD", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Phone dashboard", "手机仪表盘", "Panel en el móvil", "Painel no celular", "Tableau de bord mobile", "Cruscotto sul telefono", "Handy-Anzeige", "Приборы на телефоне" }, 0, [] { return (bool)(gt5_telemetry_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_lap_lines", "GT5_LAP_LINES", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Lap comparison", "单圈对比", "Comparar vueltas", "Comparar voltas", "Comparer des tours", "Confronto giri", "Runden vergleichen", "Сравнение кругов" }, 0, [] { return (bool)(gt5_telemetry_race_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_engineer", "GT5_ENGINEER", P_ALL, 11, K_CHOICE, S_LIST, true, { "Race engineer", "比赛工程师", "Ingeniero de pista", "Engenheiro de corrida", "Ingénieur de course", "Ingegnere di pista", "Renningenieur", "Гоночный инженер" }, 0, [] { return (bool)(gt5_engineer_found()); }, "", "", 0, 0, 0, 0, 0, k_v122, 3 },
+    { "gt5_bumps", "GT5_BUMPS", P_ALL, 11, K_CHOICE, S_LIST, true, { "Bump strength", "颠簸强度", "Fuerza de los baches", "Força dos solavancos", "Force des bosses", "Forza delle buche", "Stärke der Stöße", "Сила толчков" }, 0, [] { return (bool)(gt5_bumps_found()); }, "", "", 0, 0, 0, 0, 0, k_v123, 4 },
+    { "gt5_hud_radar_keep", "GT5_HUD_RADAR_KEEP", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Radar with the HUD hidden", "隐藏HUD时显示雷达", "Radar con el HUD oculto", "Radar com o HUD oculto", "Radar sans le HUD", "Radar con HUD nascosto", "Radar bei verstecktem HUD", "Радар при скрытом HUD" }, "!GT5_HUD_RADAR=", [] { return (bool)(gt5_radar_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_rain", "GT5_RAIN", P_ALL, 11, K_CHOICE, S_LIST, true, { "Rain on any track", "任何赛道下雨", "Lluvia en cualquier circuito", "Chuva em qualquer pista", "Pluie sur tous les circuits", "Pioggia su ogni pista", "Regen auf jeder Strecke", "Дождь на любой трассе" }, 0, [] { return (bool)(gt5_rain_found()); }, "", "", 0, 0, 0, 0, 0, k_v125, 3 },
+    { "gt5_hard_mode", "GT5_HARD_MODE", P_ALL, 11, K_CHOICE, S_LIST, true, { "Hard mode", "困难模式", "Modo difícil", "Modo difícil", "Mode difficile", "Modalità difficile", "Harter Modus", "Сложный режим" }, 0, [] { return (bool)(gt5_hardmode_found()); }, "", "", 0, 0, 0, 0, 0, k_v126, 3 },
+    { "gt5_hardcore", "GT5_HARDCORE", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Hardcore career", "硬核生涯", "Carrera extrema", "Carreira extrema", "Carrière extrême", "Carriera estrema", "Hardcore-Karriere", "Хардкорная карьера" }, 0, [] { return (bool)(gt5_hardcore_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_psp_cars", "GT5_PSP_CARS", P_ALL, 11, K_CHOICE, S_LIST, false, { "PSP cars in Arcade Mode", "街机模式中的 PSP 车辆", "Coches de PSP en Arcade", "Carros do PSP no Arcade", "Voitures PSP en Arcade", "Auto PSP in Arcade", "PSP-Autos im Arcade-Modus", "Машины с PSP в аркаде" }, 0, [] { return (bool)(gt5_pspcars_found()); }, "", "", 0, 0, 0, 0, 0, k_v128, 4 },
+    { "gt5_ghost_race", "GT5_GHOST_RACE", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Race the ghosts", "与幽灵车赛跑", "Correr contra fantasmas", "Correr contra fantasmas", "Course contre les fantômes", "Corsa con i fantasmi", "Gegen Ghosts fahren", "Гонка с призраками" }, 0, [] { return (bool)(gt5_radar_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_room_card", "GT5_ROOM_CARD", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Player card", "玩家名片", "Tarjeta de jugador", "Cartão do jogador", "Carte de joueur", "Scheda giocatore", "Spielerkarte", "Карточка игрока" }, "GT5_LAN=1", [] { return (bool)(gt5_room_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_party", "GT5_PARTY", P_ALL, 11, K_CHOICE, S_LIST, true, { "Party game", "派对游戏", "Juego de grupo", "Jogo em grupo", "Jeu de groupe", "Gioco di gruppo", "Partyspiel", "Игра для компании" }, "GT5_LAN=1", [] { return (bool)(gt5_radar_found()); }, "", "", 0, 0, 0, 0, 0, k_v131, 4 },
+    { "gt5_split_bots", "GT5_SPLIT_BOTS", P_ALL, 11, K_CHOICE, S_LIST, false, { "Split screen opponents", "分屏对手", "Rivales en pantalla dividida", "Rivais em tela dividida", "Adversaires en écran partagé", "Avversari a schermo diviso", "Gegner im Splitscreen", "Соперники на разделённом экране" }, 0, [] { return (bool)(gt5_splitbots_found()); }, "", "", 0, 0, 0, 0, 0, k_v132, 6 },
+    { "gt5_fine_glass", "GT5_FINE_GLASS", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Finer raindrops", "更精细的雨滴", "Gotas de lluvia más finas", "Gotas de chuva mais finas", "Gouttes de pluie plus fines", "Gocce di pioggia più fini", "Feinere Regentropfen", "Более чёткие капли дождя" }, 0, [] { return (bool)(gt5_fineglass_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_car_dirt", "GT5_CAR_DIRT", P_ALL, 11, K_CHOICE, S_LIST, true, { "Dirt on cars", "车身污渍", "Suciedad de los coches", "Sujeira nos carros", "Saleté des voitures", "Sporco sulle auto", "Schmutz auf Autos", "Грязь на машинах" }, 0, [] { return (bool)(gt5_cardirt_found()); }, "", "", 0, 0, 0, 0, 0, k_v134, 5 },
+    { "gt5_dirt_limit", "GT5_DIRT_LIMIT", P_ALL, 11, K_CHOICE, S_LIST, true, { "Dirt limit", "污渍上限", "Suciedad máxima", "Sujeira máxima", "Saleté maximale", "Sporco massimo", "Höchstens so schmutzig", "Предел загрязнения" }, 0, [] { return (bool)(gt5_cardirt_found()); }, "", "", 0, 0, 0, 0, 0, k_v135, 4 },
+    { "gt5_car_marks", "GT5_CAR_MARKS", P_ALL, 11, K_CHOICE, S_LIST, true, { "Scratches", "刮痕", "Arañazos", "Arranhões", "Rayures", "Graffi", "Kratzer", "Царапины" }, 0, [] { return (bool)(gt5_cardirt_found()); }, "", "", 0, 0, 0, 0, 0, k_v136, 4 },
+    { "gt5_menu_style", "GT5_MENU_STYLE", P_ALL, 11, K_CHOICE, S_LIST, true, { "Menu style", "菜单风格", "Estilo de los menús", "Estilo dos menus", "Style des menus", "Stile dei menu", "Menüstil", "Стиль меню" }, 0, 0, "", "", 0, 0, 0, 0, 0, k_v137, 4 },
+    { "gt5_highlights", "GT5_HIGHLIGHTS", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Highlights", "精彩片段", "Momentos destacados", "Melhores momentos", "Temps forts", "Momenti salienti", 0, "Лучшие моменты" }, "windows", [] { return (bool)(gt5_telemetry_race_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
+    { "gt5_chat", "GT5_CHAT", P_ALL, 11, K_TOGGLE, S_LIST, true, { "Twitch chat votes", "Twitch 聊天投票", "Votos del chat de Twitch", "Votos do chat da Twitch", "Votes du chat Twitch", "Voti della chat Twitch", "Twitch-Chat stimmt ab", "Голосование чата Twitch" }, 0, [] { return (bool)(gt5_telemetry_race_found()); }, "1", "", 0, 0, 0, 0, 0, 0, 0 },
 };
 
 }  // namespace gt5m

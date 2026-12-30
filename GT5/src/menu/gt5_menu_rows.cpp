@@ -127,6 +127,7 @@ bool Look::holds(const std::string& w)
     if (w == "wide") return f.here.w * 9 > f.here.h * 16 + f.here.h / 4;
     if (w == "wheel") return !f.wheel.empty();
     if (w == "sony") return f.sony;
+    if (w == "xbox") return f.xbox;
     if (w == "windows") return f.windows;
     const size_t eq = w.find('=');
     return eq != std::string::npos && one_of(get(w.substr(0, eq)), w.substr(eq + 1));

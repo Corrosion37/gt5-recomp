@@ -135,6 +135,7 @@ struct HostWheelInput {
 };
 extern "C" int wheel_host_read(HostWheelInput* out);
 extern "C" float gt5_pad_steer(void);
+extern "C" volatile long g_gt5_mirror_view;               // menu/gt5_menu.cpp: [mirror] the race the other way round
 // Head tracking (gt5_headtrack.cpp): started here, asked once per update of the cockpit view.
 extern "C" void gt5_headtrack_start(void);
 extern "C" int gt5_headtrack_on(void);
@@ -152,8 +153,9 @@ float player_steer()
 {
     HostWheelInput w;
     memset(&w, 0, sizeof w);
-    if (wheel_host_read(&w) && w.steer == w.steer) return fmaxf(-1.0f, fminf(1.0f, w.steer));
-    return gt5_pad_steer();
+    const float turned = g_gt5_mirror_view ? -1.0f : 1.0f;   // [mirror] what the game is told
+    if (wheel_host_read(&w) && w.steer == w.steer) return turned * fmaxf(-1.0f, fminf(1.0f, w.steer));
+    return turned * gt5_pad_steer();
 }
 bool s_track;         // head tracking is on
 bool s_probe;         // GT5_COCKPIT_PROBE=1
@@ -781,6 +783,7 @@ void outside_probe(uint32_t self)
 // and the first time it turned the chase view (with how far the eye is from the car).
 
 extern "C" int gt5_pad_right_stick(float* x, float* y);   // gt5_freecam.cpp: the menu's controller feed
+extern "C" float gt5_chat_view_turn(void);                // gt5_chat.cpp: [chat] radians
 extern "C" int gt5_pad_right_stick_used(void);             // gt5_padmap.cpp: 1 across, 2 up and down, -1 not known
 extern "C" int gt5_freecam_on(void);                       // gt5_freecam.cpp
 
@@ -965,7 +968,9 @@ void orbit_step()
             if (across) want_yaw = -x * kOrbitSide;                            // right: the view looks right
             if (updown) want_pitch = y > 0.0 ? y * kOrbitRise : y * kOrbitDrop;   // pulled down: from higher up
         }
+        if (g_gt5_mirror_view) want_yaw = -want_yaw;   // [chat] the picture is the other way round
     }
+    if (want_yaw == 0.0) want_yaw = gt5_chat_view_turn();   // [chat]
     s_orb_yaw = orbit_wrap(orbit_follow(s_orb_yaw, want_yaw, dt));
     s_orb_pitch = orbit_follow(s_orb_pitch, want_pitch, dt);
 }
@@ -1054,7 +1059,7 @@ void orbit_copy(uint32_t st)
 // After the game's update of a CameraOnboard (self): both copies of the chosen view's state.
 void orbit_update(uint32_t self)
 {
-    if (!s_orbit_on && !s_orb_active) return;   // off and back at the game's camera: nothing to do
+    if (!s_orbit_on && !s_orb_active && gt5_chat_view_turn() == 0.0f) return;   // off and back at the game's camera: nothing to do
     while (__atomic_test_and_set(&s_orb_lock, __ATOMIC_ACQUIRE)) {}
     orbit_step();
     orbit_copy(self + s_ob_out[0]);
@@ -1090,6 +1095,15 @@ void orbit_refresh()
                         " bumper, cockpit and roof views it turns the view to the side (race camera 0x%08X)\n", s_ob_code);
     else
         fprintf(stderr, "[orbit] off\n");
+}
+
+// [chat] The view can be turned by the chat too, whatever GT5_ORBIT_CAM says (gt5_chat.cpp asks once, when it is switched on).
+bool s_turn_wanted;
+void turn_wrap()
+{
+    if (!s_turn_wanted || s_ob_wrapped || !s_ob_opd || !s_ob_update) return;
+    wr32(s_ob_opd, s_ob_opd);
+    s_ob_wrapped = true;
 }
 
 void orbit_setting_changed(const char*, const char*, const char*, void*) { orbit_refresh(); }
@@ -1285,6 +1299,7 @@ void gt5_cockpit_apply()
     outside_refresh();
     gt5_settings_on_change("PS3_OUTSIDE_FOV", outside_setting_changed, nullptr);
     orbit_refresh();   // [orbit]
+    turn_wrap();       // [chat]
     gt5_settings_on_change("GT5_ORBIT_CAM", orbit_setting_changed, nullptr);
 
     chase_start();   // [chasecam] only looks and logs: the settings are read by the hook itself
@@ -1387,6 +1402,10 @@ extern "C" void gt5_hook_chase_mount(ppu_context*, uint64_t r3, uint64_t r4, uin
     if (r3) step_note((uint32_t)r3, (uint32_t)r4, (int32_t)(uint32_t)r5);
     chase_fix((uint32_t)r4, (int32_t)(uint32_t)r5);
 }
+
+// [chat]
+extern "C" int gt5_view_turn_found(void) { return s_ob_opd && s_ob_update ? 1 : 0; }
+extern "C" void gt5_view_turn_wanted(void) { s_turn_wanted = true; turn_wrap(); }
 
 // For the in-game menu: whether the chase view's distance and height can be set (the build's hook is on the function
 // it was made for, or the hook has already run).

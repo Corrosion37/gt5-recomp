@@ -73,6 +73,7 @@ namespace Gt5Launcher
                 case "hdr": return Screens.Hdr(Here());
                 case "wheel": return A.Devices.Wheel;
                 case "sony": return A.Devices.Sony;
+                case "xbox": return A.Devices.Xbox;
                 case "windows": return true;
                 case "fg3": case "fg4": return !A.Game.VulkanChosen() && !OnePicture();
             }
@@ -356,6 +357,12 @@ namespace Gt5Launcher
             l.Add(one(win == "" ? "English (US)" : win, ""));
             foreach (var t in Tongues) if (t[1] != l[0].Name) l.Add(one(t[1], t[0]));
             return l;
+        }
+
+        // On or off from somewhere else. on1: what on is, for a setting of more than two values.
+        public void Turn(SetRow r, bool on, string on1)
+        {
+            Put(r.Key, r.Key == Scenery && on == ByShadows() ? "" : on1 != null ? (on ? on1 : "") : First(on ? r.On : r.Off)); A.Saved(r.Key);
         }
 
         // -- the control at the right --

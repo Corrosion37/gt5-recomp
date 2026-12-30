@@ -18,7 +18,7 @@ enum {
     GT5G_XLB, GT5G_XRB, GT5G_XLT, GT5G_XRT,      /* bumpers and triggers */
     GT5G_XLS, GT5G_XRS,                          /* stick presses */
     GT5G_XVIEW, GT5G_XMENU,                      /* the two small middle buttons */
-    /* (the d-pad has the same shape on both pads: the game's own is kept) */
+    GT5G_XPAD_UD,                                /* the d-pad, up and down lit (a single arrow keeps the game's picture) */
     /* a keyboard key cap, its label from a key name (gt5g_paint's key argument) */
     GT5G_KEY,
     GT5G_COUNT

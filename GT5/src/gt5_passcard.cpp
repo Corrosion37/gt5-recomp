@@ -18,6 +18,12 @@
 // No picture of the car: the game drops its small car pictures when a race loads, as far as its scripts show; one would have to be
 // read from the disc.
 //
+// GT5_HUD_NAMES=cars (discussion 236): the running order in a race names the cars, not their drivers; also while a race runs. The
+// name is the short one, without the maker (the first of the twins above). On 2.11 and 2.17 the race's step writes every driver's
+// name into the race display's state, by one small function (the row_name wrap): the car's goes there instead, and the display
+// writes a row anew when its name has changed. 1.00 asks for the name once, when it fills a row: gt5_hud.cpp. Nothing else reads
+// the names from either place: the results, the save and the replay keep the drivers.
+//
 // Log: "[passcard] ..." once at the start of the first race with it, and when something doesn't add up.
 #include <stdint.h>
 #include <stdio.h>
@@ -37,6 +43,8 @@
 extern "C" unsigned char* vm_base;
 extern "C" void ps3_indirect_call_to(ppu_context* ctx, uint32_t target);
 extern "C" int gt5_setting_bool(const char* key, int if_unset);
+extern "C" int gt5_setting_is(const char* key, const char* value);
+extern "C" int gt5_hud_rows_found(void);                                            // gt5_hud.cpp: 1.00's rows can be written
 extern "C" void gt5_settings_on_change(const char* key,
                                        void (*fn)(const char* key, const char* old_value, const char* new_value, void* user),
                                        void* user);
@@ -52,14 +60,22 @@ extern "C" const uint64_t function_table_count;
 namespace {
 
 uint32_t s_name, s_maker;      // the two functions
+uint32_t s_short;              // the short name's; 0: not found, the full name does
 uint32_t s_toc;                // their TOC; 0: the caller's (2.11, 2.17: one TOC for all)
 bool s_found;
 std::atomic<bool> s_on{false};
 std::atomic<bool> s_beyond{false};
 
-struct Car { std::string maker, name; };
+std::atomic<bool> s_rows{false};   // GT5_HUD_NAMES=cars
+bool s_rows_found;                 // the names can be had, and the rows be written
+
+struct Car { std::string maker, name, brief; };
 std::mutex s_mx;               // the names and the cards
 std::unordered_map<uint64_t, Car> s_cars;
+const int kSlots = 64;
+uint64_t s_slot[kSlots];       // the race's cars in the order they entered: their numbers
+int s_slots;
+struct Brief { std::atomic<uint32_t> gen{0}; char text[32]; } s_brief[kSlots];   // their short names, read without a lock (odd gen: being written)
 passcard::Rule s_rule;         // the race update's thread only
 struct Up { Car car; int place; double t; };
 Up s_wait[4];
@@ -91,7 +107,7 @@ bool registered(uint32_t ea)
     return false;
 }
 
-uint32_t find_name()
+uint32_t find_name(uint32_t text)      // 0x70: the full name, 0x78: the short one
 {
     // stdu r1,-0x90(r1) ; mflr r0 ; std r30 ; mr r30,r4 ; addi r4,r1,0x70 ; std r31 ; std r0 ; mr r31,r5 ; bl <row> ; clrlwi r3,r3,24
     static const uint32_t w[] = {0xF821FF71u, 0x7C0802A6u, 0xFBC10080u, 0x7C9E2378u, 0x38810070u,
@@ -108,7 +124,7 @@ uint32_t find_name()
         for (uint32_t k = 12; k < 18; k++) {
             const uint32_t x = gt5_find_rd32(at[i] + 4 * k);
             if (x >> 16 != 0x8081u) continue;                         // lwz r4,D(r1)
-            if ((x & 0xFFFFu) == 0x70u) { if (hit) return 0; hit = at[i]; }
+            if ((x & 0xFFFFu) == text) { if (hit) return 0; hit = at[i]; }
             break;
         }
     }
@@ -185,13 +201,23 @@ Car ask(ppu_context* ctx, uint64_t number)
     ctx->gpr[3] = number; ctx->gpr[4] = text; ctx->gpr[5] = 0x100;
     ps3_indirect_call_to(ctx, s_name);
     const char* s = (const char*)vm_base + text;
-    if (memchr(s, 0, 0x100)) c.name.assign(s, strnlen(s, sizeof(Gt5PassCard::name) - 1));
-    // not in the middle of a letter
-    while (c.name.size() == sizeof(Gt5PassCard::name) - 1 && !c.name.empty()) {
-        const unsigned char last = (unsigned char)c.name.back();
-        c.name.pop_back();
-        if ((last & 0xC0u) != 0x80u) break;
+    auto take = [s](std::string& to, size_t most) {
+        if (memchr(s, 0, 0x100)) to.assign(s, strnlen(s, most));
+        // not in the middle of a letter
+        while (to.size() == most && !to.empty()) {
+            const unsigned char last = (unsigned char)to.back();
+            to.pop_back();
+            if ((last & 0xC0u) != 0x80u) break;
+        }
+    };
+    take(c.name, sizeof(Gt5PassCard::name) - 1);
+    if (s_short) {
+        memset(vm_base + text, 0, 0x100);
+        if (s_toc) ctx->gpr[2] = s_toc;
+        ctx->gpr[3] = number; ctx->gpr[4] = text; ctx->gpr[5] = 0x100;
+        ps3_indirect_call_to(ctx, s_short);
     }
+    take(c.brief, sizeof(Gt5PassCard::name) - 1);
     if (s_toc) ctx->gpr[2] = s_toc;
     ctx->gpr[3] = number; ctx->gpr[4] = two; ctx->gpr[5] = two + 4;
     ps3_indirect_call_to(ctx, s_maker);
@@ -206,6 +232,57 @@ void put_up(const Car& c, int place, double t)      // under s_mx
     s_wait[s_waiting++] = Up{c, place, t};
 }
 
+// A name that fits the running order's column, which ends at the picture's edge: 19 letters (a letter beyond Latin takes two places).
+// A longer one goes without its year, then without what is in brackets, then without its end.
+const int kColumn = 19;
+int places(const std::string& s, size_t upto = std::string::npos)
+{
+    int n = 0;
+    for (size_t i = 0; i < s.size() && i < upto; i++) {
+        const unsigned char c = (unsigned char)s[i];
+        if ((c & 0xC0u) != 0x80u) n += c >= 0xE0u ? 2 : 1;
+    }
+    return n;
+}
+std::string fitted(std::string s)
+{
+    const auto trim = [&] { while (!s.empty() && s.back() == ' ') s.pop_back(); };
+    if (places(s) > kColumn && s.size() > 4 && s[s.size() - 3] == '\'' && isdigit((unsigned char)s.back())) { s.resize(s.size() - 3); trim(); }
+    if (places(s) > kColumn && s.back() == ')' && s.rfind('(') != std::string::npos && s.rfind('(') > 3) { s.resize(s.rfind('(')); trim(); }
+    if (places(s) > kColumn || s.size() >= sizeof(Brief::text)) {
+        while (!s.empty() && (places(s) > kColumn - 2 || s.size() > sizeof(Brief::text) - 4)) {
+            while (!s.empty() && ((unsigned char)s.back() & 0xC0u) == 0x80u) s.pop_back();
+            if (!s.empty()) s.pop_back();
+        }
+        trim();
+        s += "...";
+    }
+    return s;
+}
+
+// The short names of the race's cars, by their place in the race. Under s_mx.
+void briefs(const uint64_t* car, int n)
+{
+    for (int i = 0; i < kSlots; i++) {
+        const uint64_t c = i < n ? car[i] : 0;
+        if (c == s_slot[i]) continue;
+        s_slot[i] = c;
+        Brief& b = s_brief[i];
+        const auto it = c ? s_cars.find(c) : s_cars.end();
+        const uint32_t g = b.gen.load(std::memory_order_relaxed);
+        b.gen.store(g + 1, std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_release);
+        snprintf(b.text, sizeof b.text, "%s", it == s_cars.end() ? "" : fitted(it->second.brief).c_str());
+        b.gen.store(g + 2, std::memory_order_release);
+    }
+    s_slots = n;
+}
+
+void read_rows(const char*, const char*, const char*, void*)
+{
+    s_rows.store(s_rows_found && gt5_setting_is("GT5_HUD_NAMES", "cars") != 0);
+}
+
 void read_setting(const char*, const char*, const char*, void*)
 {
     const bool on = s_found && gt5_setting_bool("GT5_HUD_OVERTAKE", 0) != 0;
@@ -218,7 +295,8 @@ void read_setting(const char*, const char*, const char*, void*)
 // Called by gt5_telemetry.cpp when the game is loaded, after it has looked for the race's order.
 extern "C" void gt5_passcard_start(void)
 {
-    s_name = find_name();
+    s_name = find_name(0x70);
+    s_short = s_name ? find_name(0x78) : 0;
     s_maker = find_maker();
     bool a = false, b = false;
     uint32_t ta = 0, tb = 0;
@@ -228,6 +306,13 @@ extern "C" void gt5_passcard_start(void)
     const bool hook = gt5_ppu_hook_in_build("race_enter", nullptr, nullptr) != 0;
     const bool funcs = s_name && s_maker && registered(s_name) && registered(s_maker);
     s_found = toc && hook && funcs && gt5_telemetry_race_found();
+    if (s_short && !registered(s_short)) s_short = 0;
+    s_rows_found = s_found && (gt5_ppu_hook_in_build("row_name", nullptr, nullptr) != 0 || gt5_hud_rows_found());
+    gt5_settings_on_change("GT5_HUD_NAMES", read_rows, nullptr);
+    read_rows(nullptr, nullptr, nullptr, nullptr);
+    if (gt5_setting_is("GT5_HUD_NAMES", "cars"))
+        fprintf(stderr, "[passcard] the running order: %s (short name %08X)\n", s_rows_found ? "the cars' names" :
+                "GT5_HUD_NAMES is set, but this executable doesn't have all it needs: the drivers' names", s_short);
     gt5_settings_on_change("GT5_HUD_OVERTAKE", read_setting, nullptr);
     if (gt5_setting_bool("GT5_HUD_OVERTAKE", 0)) {
         if (s_found) fprintf(stderr, "[passcard] overtaken cars are named (name %08X, maker %08X, toc %08X)\n", s_name, s_maker, s_toc);
@@ -242,7 +327,7 @@ extern "C" void gt5_passcard_start(void)
 // that isn't known yet. ctx is as the game's function left it; the result in r3 stays.
 extern "C" void gt5_passcard_race_enter(ppu_context* ctx, uint32_t organizer)
 {
-    if (!s_on.load(std::memory_order_relaxed)) return;
+    if (!s_on.load(std::memory_order_relaxed) && !s_rows_found) return;   // the running order's: always, the switch works in a race
     uint64_t car[passcard::MAX];
     const int n = gt5_telemetry_race_cars(organizer, car, passcard::MAX);
     const uint64_t r3 = ctx->gpr[3];
@@ -257,14 +342,46 @@ extern "C" void gt5_passcard_race_enter(ppu_context* ctx, uint32_t organizer)
         static int said;
         if (said < 3) {
             said++;
-            fprintf(stderr, "[passcard] car %016llX: \"%s\", \"%s\"\n", (unsigned long long)car[i], c.maker.c_str(), c.name.c_str());
+            fprintf(stderr, "[passcard] car %016llX: \"%s\", \"%s\", \"%s\"\n", (unsigned long long)car[i], c.maker.c_str(), c.name.c_str(), c.brief.c_str());
         }
         std::lock_guard<std::mutex> lk(s_mx);
         if (s_cars.size() > 2000) s_cars.clear();
         s_cars[car[i]] = c;
     }
     ctx->gpr[3] = r3;
+    std::lock_guard<std::mutex> lk(s_mx);
+    briefs(car, n > 0 ? n : 0);
 }
+
+// The running order names the cars: is it wanted, can it be had, and the name for a row (32 bytes; false: the driver's stays).
+extern "C" int gt5_passcard_rows(void) { return s_rows.load(std::memory_order_relaxed) ? 1 : 0; }
+extern "C" int gt5_passcard_rows_found(void) { return s_rows_found ? 1 : 0; }
+extern "C" int gt5_passcard_row(uint32_t slot, char out[32])
+{
+    if (slot >= (uint32_t)kSlots) return 0;
+    const Brief& b = s_brief[slot];
+    for (int tries = 0; tries < 8; tries++) {
+        const uint32_t g = b.gen.load(std::memory_order_acquire);
+        if (g & 1u) continue;
+        memcpy(out, b.text, 32);
+        std::atomic_thread_fence(std::memory_order_acquire);
+        if (b.gen.load(std::memory_order_relaxed) == g) return out[0] != 0;
+    }
+    return 0;
+}
+
+// The race display's state is given a car's driver's name: r3 the state, r4 the car, r5 the name. 1: written here.
+extern "C" int gt5_pre_row_name(ppu_context* ctx)
+{
+    if (!s_rows.load(std::memory_order_relaxed)) return 0;
+    char text[64] = {};
+    if (!gt5_passcard_row((uint32_t)ctx->gpr[4], text)) return 0;
+    const uint32_t to = (uint32_t)ctx->gpr[3] + 0x3375u + 64u * (uint32_t)ctx->gpr[4];
+    memcpy(vm_base + to, text, 64);
+    ctx->gpr[3] = to;
+    return 1;
+}
+extern "C" void gt5_hook_row_name(ppu_context*, uint64_t, uint64_t, uint64_t, uint64_t) {}
 
 extern "C" int gt5_passcard_found(void) { return s_found ? 1 : 0; }
 extern "C" int gt5_passcard_wanted(void) { return s_on.load(std::memory_order_relaxed) ? 1 : 0; }

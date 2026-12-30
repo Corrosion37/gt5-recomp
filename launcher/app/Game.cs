@@ -113,6 +113,7 @@ namespace Gt5Launcher
             A.Lan.Prepare();
             // Every change was written when it was made; this only catches one the file couldn't take then (it was open).
             A.Save();
+            if (SaveSync.First(A, Play)) return;
             if (PrepareFirst()) return;
             string bat = P.PlayBat;
             if (A.Party.In)
@@ -281,10 +282,11 @@ namespace Gt5Launcher
             {
                 var psi = new ProcessStartInfo("cmd.exe", "/c \"\"" + bat + "\"\"");
                 psi.WorkingDirectory = P.Gt5; psi.UseShellExecute = false; psi.CreateNoWindow = true;
-                psi.WindowStyle = ProcessWindowStyle.Hidden;
+                psi.WindowStyle = ProcessWindowStyle.Hidden; psi.EnvironmentVariables["GT5_SYNCED"] = "1";
                 OffBad(delegate { cmd = Process.Start(psi); });
             }
             catch { A.Say(T.Get("e.start")); return; }
+            SaveSync.Started();
             Line = null; told = null;                               // a new run: the line was about the one before
             Set(GameState.Running);
             ProblemReport.Log(P, "play: the game is starting" + (VulkanChosen() ? " (Vulkan)" : ""));
@@ -375,6 +377,7 @@ namespace Gt5Launcher
                 if (v != null && v.Kind != RunEnd.Fine && !ProblemReport.Seen(P, v.Key)) Tell(v);
                 if (code != 23) A.Front();      // (the old game was just brought there)
                 A.Reload();         // the game's own menu (F1) may have changed settings
+                if (code != 23) SaveSync.After(A);
                 Changed();
             });
         }

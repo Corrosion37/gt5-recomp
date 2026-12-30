@@ -47,6 +47,9 @@ any kind. The first one is player 1. On Windows a further PlayStation controller
 player when you press a button on it (not Share / Create, and not a trigger alone). It keeps that
 player while it is connected, and gets the same one back if it is unplugged and plugged in again.
 
+**Split screen opponents** puts 2 to 10 more cars into the race, chosen to suit player 1's. They start in front of you. Turned on
+for the first time, it needs a restart.
+
 If Steam Input or DS4Windows also shows your PlayStation controller as an Xbox pad, that copy is player
 1, and the controller itself doesn't become a second player: its presses come together with the copy's.
 
@@ -191,6 +194,15 @@ further you press, and the throttle has a little weight. The brake pulses when a
 the throttle when the driven wheels spin. It needs throttle and brake on the triggers: *Triggers: Throttle and
 brake*, or the same set in the game's own controller settings. The triggers move freely in menus, while the
 race is paused and in replays.
+
+<a id="xbox-triggers"></a>
+
+## Xbox trigger vibration
+
+The triggers of an Xbox One or Series controller have motors of their own. With **Settings** > **All settings** > **Controller** >
+**Trigger vibration** (`PAD_XB_TRIGGERS=1`, Windows) the brake trigger beats when a tyre locks or ABS works, and the throttle trigger
+hums when the driven wheels spin. **Vibration** makes it weaker or stronger. It needs throttle and brake on the triggers and one
+Xbox controller.
 
 <a id="input-profiles"></a>
 

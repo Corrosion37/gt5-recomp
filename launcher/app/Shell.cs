@@ -33,6 +33,7 @@ namespace Gt5Launcher
         public Action Closed;
         public bool Stays;                           // only its own buttons close it
         public Func<bool> Back;                      // its own way back, before it closes
+        public Func<Key, bool, bool, bool> Keys;     // keys of its own (the key, Ctrl, Shift), while nothing is being typed
     }
 
     class Shell : Grid
@@ -192,6 +193,8 @@ namespace Gt5Launcher
         {
             bool ctrl = (mod & ModifierKeys.Control) != 0, shift = (mod & ModifierKeys.Shift) != 0;
             if (Taker != null) { took = k; Taker(k == Key.Escape ? "Esc" : KeyBinds.FromKey(KeyInterop.VirtualKeyFromKey(k), k == Key.RightShift ? 0x360000 : k == Key.RightCtrl || k == Key.RightAlt ? 0x01000000 : 0)); return true; }
+            var own = box == null && layers.Count > 0 ? layers[layers.Count - 1].Keys : null;
+            if (own != null && own(k, ctrl, shift)) return true;
             // A long list where several lines can be selected has keys of its own.
             var list = box == null && (ctrl || shift) ? cur as BigList : null;
             if (list != null && Holds(Top, list) && list.Press(k, ctrl, shift)) { Put(list, true); return true; }
@@ -269,6 +272,12 @@ namespace Gt5Launcher
             return to != null;
         }
         static Stop FirstOf(List<Stop> l) { return l.Count > 0 ? l[0] : null; }
+        // A window's content came later than the window: to its first stop, unless something is open over it.
+        public void PutFirst(FrameworkElement place)
+        {
+            if (!Holds(Top, place)) return;
+            var l = new List<Stop>(); Ui.Stops(place, l); if (l.Count > 0) Put(l[0], ByKeys);
+        }
 
         public void Step(int d)
         {

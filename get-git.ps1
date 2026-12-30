@@ -19,21 +19,18 @@ $dir = Join-Path $base "tools\git"
 $exe = Join-Path $dir "cmd\git.exe"
 function Stop-Here([string]$m) { Write-Host "get-git stopped: $m" -ForegroundColor Red; exit 1 }
 function Get-Ver([string]$p) { return "$(& $p --version 2>$null)".Trim() }
+. (Join-Path $base "GT5\scripts\fetch_file.ps1")   # Get-File: a download that goes on where it stopped
 
 if ((Test-Path -LiteralPath $exe) -and (Get-Ver $exe) -match [regex]::Escape($Pin.Version)) { Write-Host "Git $($Pin.Version): already in $dir"; exit 0 }
 
-$work = Join-Path $base "tools\git.tmp"
-Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+$work = Join-Path $base "tools\git.tmp"     # an earlier run's half download stays in it
+Remove-Item -LiteralPath (Join-Path $work "x") -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $work | Out-Null
-$zip = Join-Path $work "mingit.zip"
+$zip = Join-Path $work "MinGit-$($Pin.Version)-64-bit.zip"
 Write-Host "Git $($Pin.Version): downloading Git for Windows' MinGit ($($Pin.MB) MB) into $dir..."
-if (Get-Command curl.exe -ErrorAction SilentlyContinue) { & curl.exe -sSL --fail --retry 3 -o $zip $Pin.Url }
-if (-not (Test-Path -LiteralPath $zip)) {
-    try { $ProgressPreference = "SilentlyContinue"; Invoke-WebRequest -Uri $Pin.Url -OutFile $zip -UseBasicParsing -ErrorAction Stop } catch { }
-}
-if (-not (Test-Path -LiteralPath $zip)) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue; Stop-Here "the download failed. Check the internet connection and run this again." }
-$h = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-if ($h -ne $Pin.Sha256) {
+$h = Get-File $Pin.Url $zip $Pin.Sha256
+if ($h -eq "lost") { Stop-Here "the download failed. Check the internet connection and run this again: what's downloaded is kept." }
+if ($h -ne "ok") {
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
     Stop-Here "the download isn't the expected file (SHA-256 $h). It was deleted. Run this again, and report it if it happens again."
 }

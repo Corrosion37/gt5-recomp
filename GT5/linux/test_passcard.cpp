@@ -20,13 +20,21 @@ typedef void (*Fn)(ppu_context*);
 struct Entry { uint64_t addr; Fn func; const char* name; };
 static int s_race = 1, s_hook = 1, s_replay = 0, s_set = 1, s_asked, s_wants;
 static std::vector<uint64_t> s_in;                 // the cars entered so far
-static void (*s_changed)(const char*, const char*, const char*, void*);
+typedef void (*Changed)(const char*, const char*, const char*, void*);
+static Changed s_changed;
+static std::vector<Changed> s_changes;
 extern "C" {
 unsigned char* vm_base;
-Entry function_table[2];
-uint64_t function_table_count = 2;
+Entry function_table[3];
+uint64_t function_table_count = 3;
 int gt5_setting_bool(const char*, int) { return s_set; }
-void gt5_settings_on_change(const char*, void (*fn)(const char*, const char*, const char*, void*), void*) { s_changed = fn; }
+static int s_cars;
+int gt5_setting_is(const char* k, const char* v) { return s_cars && !strcmp(k, "GT5_HUD_NAMES") && !strcmp(v, "cars"); }
+int gt5_hud_rows_found(void) { return 0; }
+int gt5_pre_row_name(ppu_context* ctx);
+int gt5_passcard_row(uint32_t slot, char out[32]);
+int gt5_passcard_rows_found(void);
+void gt5_settings_on_change(const char* key, Changed fn, void*) { s_changes.push_back(fn); if (!strcmp(key, "GT5_HUD_OVERTAKE")) s_changed = fn; }
 int gt5_ppu_hook_in_build(const char*, unsigned*, int*) { return s_hook; }
 void gt5_telemetry_refresh_wants(void) { s_wants++; }
 int gt5_telemetry_race_found(void) { return s_race; }
@@ -47,12 +55,18 @@ static void ok(bool good, const char* what) { printf("  %s %s\n", good ? "ok   "
 static void put(uint32_t ea, uint32_t v) { v = __builtin_bswap32(v); memcpy(vm_base + ea, &v, 4); }
 
 // ---- the game's two functions, played here ----
-static uint32_t s_name, s_maker, s_toc_name, s_toc_maker;
+static uint32_t s_name, s_short, s_maker, s_toc_name, s_toc_maker;
 extern "C" void ps3_indirect_call_to(ppu_context* ctx, uint32_t target)
 {
     const uint64_t n = ctx->gpr[3];
-    s_asked++;
-    if (target == s_name) {
+    s_asked += target != s_short;
+    if (target == s_short) {
+        if (ctx->gpr[2] != s_toc_name) ok(false, "the short name's table pointer");
+        const std::string s = n == 10 ? "" : n == 11 ? std::string(16, 'x') + "\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9" : n == 8 ? "SKYLINE GT-R V\xE3\x83\xBBspec II (R32) '94" :
+                              n == 5 ? "SKYLINE GTS-t (R32) '89" : "Short " + std::to_string(n);
+        memcpy(vm_base + (uint32_t)ctx->gpr[4], s.c_str(), s.size() + 1);
+        ctx->gpr[3] = 1;
+    } else if (target == s_name) {
         s_toc_name = (uint32_t)ctx->gpr[2];
         std::string s = n == 0x100000007ull ? "SKYLINE GT-R V\xE3\x83\xBBspec II (R32) '94" : n == 8 ? "Alfa Romeo Giulia '65" : n == 10 ? "" :
                         n == 11 ? std::string(126, 'x') + "\xC3\xA9 and more" : "Car " + std::to_string(n);
@@ -105,6 +119,32 @@ static void rule()
     ok(!strcmp(passcard::maker_name(15), "Honda") && !strcmp(passcard::maker_name(59), "Amuse") && !strcmp(passcard::maker_name(112), "Lamborghini") &&
        !strcmp(passcard::maker_name(119), "Tesla Motors") && !*passcard::maker_name(0) && !*passcard::maker_name(120) && !*passcard::maker_name(-1), "the makers' numbers");
     ok(!passcard::beyond_latin("Citro\xC3\xABn 2CV '54") && passcard::beyond_latin("V\xE3\x83\xBBspec"), "letters beyond Latin");
+}
+
+// The running order names the cars: after cards(), whose cars are the race's
+static void rows()
+{
+    printf("the running order:\n");
+    ppu_context ctx;
+    memset(&ctx, 0, sizeof ctx);
+    const uint32_t state = 0x05000000u, table = state + 0x3375u, theirs = 0x05100000u;
+    strcpy((char*)vm_base + theirs, "A. Driver");
+    const auto row = [&](uint32_t car) {
+        if (car < 64) memset(vm_base + table + 64 * car, 0x55, 64);
+        ctx.gpr[3] = state; ctx.gpr[4] = car; ctx.gpr[5] = theirs;
+        return gt5_pre_row_name(&ctx);
+    };
+    const char* at = (const char*)vm_base + table;
+    ok(gt5_passcard_rows_found() && !row(0) && at[0] == 0x55, "off: the game writes the driver's name");
+    s_cars = 1; for (auto f : s_changes) f("", "", "", nullptr);
+    ok(row(0) && !strcmp(at, "SKYLINE GTS-t (R32)") && row(1) && !strcmp(at + 64, "Short 4294967303") && row(2) && !strcmp(at + 128, "SKYLINE GT-R V\xE3\x83\xBB" "s..."),
+       "on: the cars' short names, in the order they entered; long ones without the year, the brackets, the end");
+    ok(!row(4) && !row(5) && !row(63) && !row(64) && !row(0xFFFFFFFFu), "a car without a name, a place without a car, no place at all: the game does it");
+    ok(row(6) && !strcmp(at + 6 * 64, "xxxxxxxxxxxxxxxx\xC3\xA9..."), "cut between two letters");
+    s_in = {8}; ctx.gpr[1] = 0x0B010000ull; ctx.gpr[2] = 0x01846AF0ull; gt5_passcard_race_enter(&ctx, 0x40000000u);
+    ok(row(0) && !strncmp(at, "SKYLINE GT-R V", 14) && !row(1), "the next race: its own cars only");
+    s_cars = 0; for (auto f : s_changes) f("", "", "", nullptr);
+    ok(!row(0), "off again");
 }
 
 static void cards()
@@ -175,13 +215,14 @@ int main(int argc, char** argv)
         const size_t p = ph + i * (size_t)be(0x36, 2);
         if (be(p, 4) == 1 && be(p + 16, 8) < 0x02000000u) memcpy(vm_base + be(p + 16, 8), &d[(size_t)be(p + 8, 8)], (size_t)be(p + 32, 8));
     }
-    static const struct { int rel; uint32_t name, maker, toc; } k[] = {
-        {GT5_REL_EU100, 0x5383CC, 0x5390DC, 0x1866624}, {GT5_REL_AS100, 0x5383D0, 0x5390E0, 0x186661C}, {GT5_REL_AS201, 0x5CAFD4, 0x5CBD0C, 0x19FE194},
-        {GT5_REL_211, 0x495D48, 0x4969AC, 0}, {GT5_REL_217, 0x496A60, 0x4976C4, 0}};
+    static const struct { int rel; uint32_t name, brief, maker, toc; } k[] = {
+        {GT5_REL_EU100, 0x5383CC, 0x538358, 0x5390DC, 0x1866624}, {GT5_REL_AS100, 0x5383D0, 0x53835C, 0x5390E0, 0x186661C},
+        {GT5_REL_AS201, 0x5CAFD4, 0x5CAF60, 0x5CBD0C, 0x19FE194}, {GT5_REL_211, 0x495D48, 0x495CE0, 0x4969AC, 0}, {GT5_REL_217, 0x496A60, 0x4969F8, 0x4976C4, 0}};
     const int rel = gt5_find_release();
     printf("%s (%s):\n", argv[1], gt5_find_release_name());
     for (const auto& e : k) if (e.rel == rel) {
-        s_name = e.name; s_maker = e.maker;
+        s_name = e.name; s_short = e.brief; s_maker = e.maker;
+        function_table[2].addr = e.brief;
         function_table[0].addr = e.name; function_table[1].addr = 1;
         gt5_passcard_start();
         ok(!gt5_passcard_found(), "a build that can't call one of the functions: not there");
@@ -195,7 +236,17 @@ int main(int argc, char** argv)
         gt5_passcard_start();
         ok(gt5_passcard_found() && gt5_passcard_wanted() && s_wants == 1, "all there: found, and on");
         cards();
+        rows();
         ok(s_toc_name == (e.toc ? e.toc : 0x01846AF0u) && s_toc_maker == s_toc_name, "both run with their own table pointer");
+        // 1.00's rows: the function that writes a label's text sits behind a stub, in the module of the names (another table pointer)
+        static const uint32_t w[] = {0x7B630020u, 0x48000001u, 0x60000000u, 0x78640020u, 0x7FE3FB78u, 0x48000001u, 0xE8410028u, 0x7FE3FB78u, 0x38800001u};
+        static const uint32_t m[] = {~0u, 0xFC000003u, ~0u, ~0u, ~0u, 0xFC000003u, ~0u, ~0u, ~0u};
+        const uint32_t at = gt5_find_pattern(w, m, 9, 0);
+        if (rel == GT5_REL_EU100 || rel == GT5_REL_AS100) {
+            ok(at && gt5_find_call_toc(at + 20, 0x01846AF0u) == e.toc, "the label's text is written with its own table pointer");
+            ok(at && gt5_find_call_toc(at + 4, 0x01846AF0u) == 0x01846AF0u, "a call without a stub keeps the caller's");
+            ok(!gt5_find_call_toc(at, 0x01846AF0u), "no call, no table pointer");
+        }
     }
     if (!s_name) ok(false, "a known release");
     printf(s_bad ? "FAILED: %d\n" : "all right\n", s_bad);

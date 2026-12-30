@@ -40,7 +40,8 @@ namespace Gt5Launcher
                 var hub = new Hub(new Paths(), true);
                 if (l != "") T.Use(l);
                 if (words.Contains("online")) { hub.Up.Check(); Wait(8000, delegate { return hub.Up.Latest != "" || hub.Up.Error != ""; }); }
-                Pages(hub);
+                if (words.Contains("share")) { Share(New(hub)); continue; }
+                if (words.Contains("pc")) Pc(New(hub)); else Pages(hub);
             }
             if (check) foreach (string k in T.Missing) { Bad++; found.Append("no text: " + k + "\r\n"); }
             if (check) File.WriteAllText(Path.Combine(dir, "check.txt"), Count + " pictures, " + Bad + " findings\r\n" + found, new UTF8Encoding(false));
@@ -91,10 +92,16 @@ namespace Gt5Launcher
             Controls(s);
             s.Go("mods");
             var mods = (PageMods)s.PageOf("mods");
-            foreach (string p in new[] { "installed", "browse", "create" }) { mods.Side.Open(p); Shot(s, "mods_" + p); }
+            foreach (string p in mods.Side.Tabs.ConvertAll(delegate (Tab t) { return t.Id; })) { mods.Side.Open(p); Shot(s, "mods_" + p); }
+            mods.Side.Open("all"); foreach (var c in Gallery.Of(s.A, "all", "")) { Gallery.Show(mods, c, null); Shot(s, "card_" + c.Id); s.CloseAll(); }
             mods.Side.Open("installed");
-            foreach (var t in Tools.All(mods)) { t.Open(); Inside(s, "mods_" + t.Id); s.CloseAll(); }
+            foreach (var t in Tools.All(mods)) { t.Open(); Inside(s, "tool_" + t.Id); s.CloseAll(); }
             ModSets.Open(s); Shot(s, "mods_sets"); s.CloseAll();
+            PspCars.Open(s); Inside(s, "mods_psp_cars"); s.CloseAll();
+            GhostRace.Open(s); Inside(s, "mods_ghost_race"); s.CloseAll();
+            PlayerCard.Open(s); Shot(s, "mods_playercard"); s.CloseAll();
+            Livery(s);
+            Share(s);
             s.Go("save");
             var save = (PageSave)s.PageOf("save");
             foreach (string p in new[] { "profiles", "backups", "import" }) { save.Open(p); Shot(s, "save_" + p); }
@@ -102,6 +109,54 @@ namespace Gt5Launcher
             save.Open("profiles");
             Edit(s);
             s.Go("online"); Online(s);
+            Pc(s);
+        }
+        // The windows behind the cards for this PC (the word "pc": only these).
+        static void Pc(Shell s)
+        {
+            Action<string> shot = delegate (string n) { Shot(s, n); };
+            SaveSync.Show(s, shot);
+            PhoneDash.Show(s, shot);
+            SteamAdd.Show(s, shot);
+            LapCompare.Show(s, shot);
+        }
+        // The livery editor over a sheet drawn here: choosing a texture, a few pieces, one of them held with the controller.
+        public static CarSheet Sheet(int w, int h, string car, int colour)
+        {
+            var v = new DrawingVisual(); var line = new Pen(new SolidColorBrush(Color.FromArgb(150, 20, 24, 32)), 2);
+            using (var dc = v.RenderOpen())
+            {
+                dc.PushTransform(new ScaleTransform(w / 512.0, h / 512.0)); dc.DrawRectangle(new SolidColorBrush(Ui.Rgb(colour)), null, new Rect(0, 0, 512, 512));
+                foreach (int y in new[] { 20, 180 })
+                {
+                    dc.DrawGeometry(null, line, Geometry.Parse("M20," + (y + 100) + " C30," + (y + 50) + " 120," + (y + 56) + " 160," + (y + 48) + " C200," + (y + 6) + " 320," + (y + 6) + " 360," + (y + 46) + " C420," + (y + 52) + " 480," + (y + 60) + " 490," + (y + 104) + " L484," + (y + 126) + " L26," + (y + 126) + " Z"));
+                    foreach (int x in new[] { 106, 404 }) dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(110, 20, 24, 32)), line, new Point(x, y + 118), 30, 30);
+                    dc.DrawLine(line, new Point(256, y + 18), new Point(256, y + 126));
+                }
+                dc.DrawRoundedRectangle(null, line, new Rect(24, 344, 220, 150), 34, 26); dc.DrawRoundedRectangle(null, line, new Rect(268, 344, 220, 150), 34, 26);
+            }
+            var b = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); b.Render(v); b.Freeze();
+            return new CarSheet { Hash = (w * 7919L + h * 31L + colour).ToString("X16"), Car = car, Time = new DateTime(2026, 12, 20, 21, 5, 0) }.Pose(b);
+        }
+        static void Livery(Shell s)
+        {
+            var all = new List<CarSheet> { Sheet(1024, 1024, "a", 0x9FB3C8), Sheet(512, 256, "a", 0x8C9099), Sheet(256, 256, "a", 0x565B66), Sheet(1024, 512, "", 0x6E7A5C) };
+            new LiverySheets(s, null) { From = delegate { return all; } }.Open(); Shot(s, "mods_livery_which"); s.CloseAll();
+            new LiverySheets(s, null) { From = delegate { return new List<CarSheet>(); } }.Open(); Shot(s, "mods_livery_nothing"); s.CloseAll();
+            var d = new LivDoc(null, all[0]); var e = new LiveryEditor(s, d, null); e.Show(); Shot(s, "mods_livery_empty");
+            var p = d.Add("stripe", new Point(520, 230), "speed"); p.W = 840; p.H = 90; p.Colour = Ui.Rgb(0xE1222B);
+            p = d.Add("shape", new Point(260, 830), "star"); p.Colour = Ui.Rgb(0xFFDD2E); p.Edge = 6; p.Turn = 12;
+            p = d.Add("text", new Point(740, 840), ""); d.Words(p, "NIGHT RUN", "Impact"); p.Colour = Ui.Rgb(0x14245C); p.H *= 380 / p.W; p.W = 380;
+            p = d.Add("number", new Point(520, 470), "disc"); d.Words(p, "27", ""); p.W = p.H = 190;
+            e.Fill(); Shot(s, "mods_livery_edit"); e.Board.On(NavKey.Ok); e.Board.On(NavKey.Ok); Shot(s, "mods_livery_hold"); s.Do(NavKey.Back);
+            e.Board.Choose(d.Pieces[0]); Shot(s, "mods_livery_stripe"); Find<LivSlot>(s.Over, 1).On(NavKey.Right); Shot(s, "mods_livery_menu"); s.CloseAll();
+        }
+        // Sharing: what is made of races and of the save. The word "share": only these.
+        static void Share(Shell s)
+        {
+            s.Go("mods");
+            VerticalVideo.Open(s); Shot(s, "share_vertical"); s.CloseAll();
+            CareerCard.Open(s); Inside(s, "share_card"); var g = Find<Segments>(s.Over, 0); if (g != null) { g.On(NavKey.Right); Shot(s, "share_card_tall"); } s.CloseAll();
         }
         // Something long on its way, stopped with an error, and finished: on the Play page and on another one.
         static void Work(Shell s)

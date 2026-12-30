@@ -64,13 +64,21 @@ extern "C" int gt5_chasecam_found(void);
 extern "C" int gt5_stdcockpit_found(void);
 extern "C" int gt5_headlamps_found(void);
 extern "C" int gt5_chaseswing_found(void);
+extern "C" int gt5_hardmode_found(void);
+extern "C" int gt5_hardcore_found(void);
 extern "C" int gt5_orbit_found(void);
 extern "C" int gt5_freecam_found(void);
 extern "C" int gt5_autopilot_found(void);
 extern "C" int gt5_telemetry_found(void);
+extern "C" int gt5_telemetry_race_found(void);
 extern "C" int gt5_hud_found(void);
 extern "C" int gt5_units_found(void);
 extern "C" int gt5_radar_found(void);
+extern "C" int gt5_engineer_found(void);
+extern "C" int gt5_bumps_found(void);
+extern "C" int gt5_rain_found(void);
+extern "C" int gt5_room_found(void);
+extern "C" int gt5_splitbots_found(void);
 extern "C" int gt5_passcard_found(void);
 extern "C" int gt5_mirror_found(void);
 extern "C" int gt5_interior_found(void);
@@ -126,6 +134,10 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_hook(gt5_chasecam_found() != 0, w); }},
     {"chase_move", "Chase view movement", "player", "PS3_CHASE_MOVE,PS3_CHASE_LAG,PS3_CHASE_ANGLE",
      [](const char** w) { return pull_hook(gt5_chaseswing_found() != 0, w); }},
+    {"hard_mode", "Hard mode", "player", "GT5_HARD_MODE",
+     [](const char** w) { return pull_hook(gt5_hardmode_found() != 0, w); }},
+    {"hardcore", "Hardcore career", "player", "GT5_HARDCORE",
+     [](const char** w) { return pull_hook(gt5_hardcore_found() != 0, w); }},
     {"std_cockpit", "Standard cars with a cockpit", "player", "GT5_STD_COCKPIT",
      [](const char** w) { return pull_hook(gt5_stdcockpit_found() != 0, w); }},
     {"headlights", "Headlights on any track", "player", "PS3_HEADLIGHTS",
@@ -152,9 +164,31 @@ const Feat kFeat[] = {
      [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
     {"spotter", "Spotter: car left, car right", "player", "GT5_SPOTTER",
      [](const char** w) { return pull_found(gt5_radar_found(), w); }},
+    {"engineer", "Race engineer", "player", "GT5_ENGINEER",
+     [](const char** w) { return pull_found(gt5_engineer_found(), w); }},
+    {"bumps", "Stronger bumps", "player", "GT5_BUMPS",
+     [](const char** w) { return pull_found(gt5_bumps_found(), w); }},
+    {"rain", "Rain on any track", "player", "GT5_RAIN",
+     [](const char** w) { return pull_found(gt5_rain_found(), w); }},
+    {"player_card", "Players' cards in rooms", "player", "GT5_ROOM_CARD",
+     [](const char** w) { return pull_found(gt5_room_found(), w); }},
+    {"party", "Party games in rooms", "player", "GT5_PARTY",
+     [](const char** w) { return pull_found(gt5_radar_found(), w); }},
+    {"split_bots", "Opponents in split screen", "player", "GT5_SPLIT_BOTS",
+     [](const char** w) { return pull_hook(gt5_splitbots_found() != 0, w); }},
+    {"chat", "Twitch chat votes on the race", "player", "GT5_CHAT",
+     [](const char** w) { return pull_found(gt5_telemetry_race_found(), w); }},
     {"overtake_card", "Overtaken cars named", "player", "GT5_HUD_OVERTAKE",
      [](const char** w) { return pull_found(gt5_passcard_found(), w); }},
+#ifdef _WIN32
+    {"highlights", "Highlights: clips of a race's best moments", "player", "GT5_HIGHLIGHTS",
+     [](const char** w) { return pull_found(gt5_telemetry_race_found(), w); }},
+#endif
     {"telemetry", "Car data for other programs", "player", "GT5_TELEMETRY",
+     [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
+    {"lap_lines", "Lap comparison", "player", "GT5_LAP_LINES",
+     [](const char** w) { return pull_found(gt5_telemetry_race_found(), w); }},
+    {"dashboard", "Phone dashboard", "player", "GT5_DASHBOARD",
      [](const char** w) { return pull_found(gt5_telemetry_found(), w); }},
 #if defined(_WIN32) || defined(GT5_HAVE_GOVERNOR)
     {"car_detail", "Car detail", "player", "PS3_CAR_DETAIL",

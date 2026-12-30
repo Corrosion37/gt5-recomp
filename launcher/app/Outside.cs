@@ -16,6 +16,12 @@ namespace Gt5Launcher
             if (Test != null) { Test("copy", text); return true; }
             try { Clipboard.SetDataObject(text, true); return true; } catch { return false; }
         }
+        // A picture: as Windows' own bitmap, and as a PNG for the programs that take one.
+        public static bool Copy(System.Windows.Media.Imaging.BitmapSource b, byte[] png)
+        {
+            if (Test != null) { Test("copy", "picture"); return true; }
+            try { var d = new DataObject(); d.SetImage(b); d.SetData("PNG", new MemoryStream(png), false); Clipboard.SetDataObject(d, true); return true; } catch { return false; }
+        }
         public static string Paste()
         {
             if (Test != null) return Test("paste", "") ?? "";

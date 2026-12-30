@@ -44,7 +44,7 @@ namespace Gt5Launcher
             if (A.Look) { Answer c = Canned(script, args); A.Later(delegate { done(c); }); return; }
             string file = A.Script(script);
             if (!ModTools.Ready(P, file)) { A.Later(delegate { done(new Answer { Why = "tool", Text = script + " or Python isn't there" }); }); return; }
-            bool ghosts = script == "ghosts.py";
+            bool ghosts = script == "ghosts.py" || script == "ghostrace.py";
             var l = new List<string> { file }; l.AddRange(args);
             if (ghosts) { string id; Tracks.Usr(A, out id); l.InsertRange(1, new[] { "--save", Path.Combine(P.Gt5, "hdd0", "game") }); if (!string.IsNullOrEmpty(id)) l.InsertRange(3, new[] { "--title-id", id }); }
             // "--": a name is in it, which may look like a switch ("-Testing-"). Before the command, the scripts take it nowhere else.
@@ -107,12 +107,12 @@ namespace Gt5Launcher
             }
             return T.Get("sv.f.save") + " " + T.Get("up.same");
         }
-        // ghosts.py has sentences only.
+        // ghosts.py and ghostrace.py have sentences only.
         static string OfGhosts(string t)
         {
             foreach (var p in new[] { new[] { "GT5 is running", "game" }, new[] { "service answered", "refused" }, new[] { "Could not reach|service", "server" }, new[] { "6 letters|has this code", "code" }, new[] { "already in the save", "again" },
                                       new[] { "a course this game", "course" }, new[] { "driven on game version", "release" }, new[] { "ghost file|to be a ghost|not a GT5 replay|Cannot read", "file" },
-                                      new[] { "no free replay slot", "full" }, new[] { "missing from the save|no ghost in slot", "missing" }, new[] { "no save|No save", "nosave" } })
+                                      new[] { "no free replay slot|laps already", "full" }, new[] { "gone already", "nothere" }, new[] { "missing from the save|no ghost in slot", "missing" }, new[] { "no save|No save", "nosave" } })
                 if (Regex.IsMatch(t, p[0])) return p[1];
             return "error";
         }

@@ -21,11 +21,13 @@
 #include "../gt5_auto.h"          // the card's class
 #include "../gt5_hud_layout.h"
 #include "../gt5_passcard.h"
+#include "../gt5_chat.h"
 #include "../gt5_telemetry.h"
 #include "gt5_look_dx12.h"
 #include "gt5_cover.h"
 #include "gt5_photo.h"   // [photo] [campath]
 #include "gt5_look_files.h"   // [looks2]
+#include "gt5_menustyle.h"
 
 #if defined(_WIN32) && !defined(GT5_MENU_SDL)
 #include <shellapi.h>
@@ -46,9 +48,14 @@ extern "C" int cellPad_race_pause_state(void);   // cellPad.c: 1 = the race is p
 volatile long g_gt5_menu_pause_on;   // gt5_menu.h: the game stands in that pause (libs/input/cellPad.c)
 volatile long g_gt5_menu_pause_want; // gt5_menu.h: the menu or the quit question is open ([win] GT5_MENU_PAUSE)
 volatile long g_gt5_menu_times;      // gt5_menu.h: [ftimes] the renderers say when they show a picture
+extern "C" int gt5_ghostrace_wanted(void);            // gt5_ghostrace.cpp [ghosts]
+extern "C" int gt5_ghostrace_beyond_latin(void);
 extern "C" int gt5_race_shown(void);      // gt5_autopilot.cpp
+extern "C" int gt5_party_blind(void);     // gt5_party.cpp: 1 no radar now
+extern "C" long long gt5_race_view_age_ms(void);   // gt5_freecam.cpp: since a race's camera drew, below 0 = never
 extern "C" int rsx_replay_on(void);       // rsx_frame_rate.c: 1 a replay, 0 not, -1 can't tell
 volatile long g_gt5_hud_hidden;      // gt5_menu.h: [hudoff] the HUD switched off (its key); never saved
+volatile long g_gt5_mirror_view;     // gt5_menu.h: [mirror] the race the other way round (gt5_chat.cpp)
 
 // [freecam] The free camera (GT5/src/gt5_freecam.cpp): its key, the keys, mouse and controller that fly it
 // come from here. While it is on, the game has no input, as while the menu is open.
@@ -70,6 +77,8 @@ extern "C" int  gt5_autopilot_set(int on);    // 1 on, 0 off, -1 not possible (L
 // [musicnext] Your own music (GT5/src/gt5_music.cpp): its key for the next song.
 extern "C" int  gt5_music_next_song(void);         // 0: none of it plays
 extern "C" int  gt5_music_prev_song(void);
+extern "C" int  music_host_nonstop(void);           // [flow] libs/codec/music_host.c
+namespace gt5m { bool ui_song(bool can, bool race, bool display); bool ui_song_beyond_latin(); void ui_build_song(bool driving); void ui_song_volume(); }   // [song] gt5_menu_ui.cpp
 
 // What the rows ask about this PC (gt5_menu_rows.h RowFacts)
 extern "C" int  gt5_auto_in_use(const char* key, char* out, size_t n);                             // gt5_auto.cpp
@@ -146,9 +155,11 @@ struct State {
     bool hud_inputs = false, hud_delta = false;   // [carhud] GT5_HUD_INPUTS, GT5_HUD_DELTA: the pedals, the lap time difference
     bool hud_sectors = false, hud_fuel = false;   // [hudlay] GT5_HUD_SECTORS, GT5_HUD_FUEL: sector times, fuel per lap
     bool hud_off = false;                         // HUD: Off
+    bool radar_keep = false;                      // [radar] GT5_HUD_RADAR_KEEP: with the HUD hidden too
     bool hud_radar = false;                       // [radar] GT5_HUD_RADAR: 1 = while driving, near = with a car in range
     RadarLook radar;                              // [radar] its range, place, size and style (gt5_menu_internal.h)
     bool look_can = false, look_on = false;       // [look] the renderer can draw a colour look; one is chosen
+    bool menus = true;                            // [menustyle] the game shows its menus: no race view is drawn
     gt5look::Params look = {};                    //        GT5_LOOK and the four GT5_LOOK_* numbers as the shader's
     // window mode
     volatile LONG apply_mode = 0, apply_size = 0, apply_monitor = 0;
@@ -285,6 +296,25 @@ void look_not_here()
     if (said || !s.inited || s.look_can || !s.look_on) return;
     said = true;
     fprintf(stderr, "[look] the colour look (with its grain, darker corners, sharpening and colour table) can't be drawn in this run\n");
+}
+
+void read_look()   // [look] the colour look the settings ask for, in the menus with their style ([menustyle])
+{
+    const bool was = s.look_on;
+    s.look_on = gt5look::read_settings(&s.look, s.menus);
+    if (s.look_on != was && s.look_can) look_say();
+    look_not_here();
+}
+
+// [menustyle] From the menus into a race or back: the menus' style goes or comes.
+void menus_or_race()
+{
+    const bool menus = gt5look::style_menus(gt5_race_view_age_ms());
+    if (menus == s.menus) return;
+    s.menus = menus;
+    char b[16];
+    gt5_setting_str("GT5_MENU_STYLE", b, sizeof b);
+    if (b[0]) read_look();
 }
 
 void refresh_settings()
@@ -433,6 +463,7 @@ void refresh_settings()
         gt5_setting_str("GT5_HUD_RADAR", b, sizeof b);
         s.hud_off = gt5_setting_is("GT5_HUD_THEME", "photo") != 0;
         s.hud_radar = gt5_setting_bool("GT5_HUD_RADAR", 0) != 0;
+        s.radar_keep = gt5_setting_bool("GT5_HUD_RADAR_KEEP", 0) != 0;
         s.radar.near_only = !_stricmp(b, "near");
         const double r = gt5_setting_float("GT5_HUD_RADAR_RANGE", 30.0);
         s.radar.range_m = r == r ? (float)(r < 10.0 ? 10.0 : r > 200.0 ? 200.0 : r) : 30.0f;
@@ -452,10 +483,7 @@ void refresh_settings()
     {   // [look] the colour look: a named one, the four numbers on top of it, the old-console picture (same pass), and
         // [looks2] grain, darker corners, sharpen, a .cube colour table, or a saved look's lines in their place
         // (gt5_look_files.cpp; GT5\looks)
-        const bool was = s.look_on;
-        s.look_on = gt5look::read_settings(&s.look);
-        if (s.look_on != was && s.look_can) look_say();
-        look_not_here();
+        read_look();
     }
     s.notices_allowed = gt5_setting_bool("GT5_NOTICES", 1) != 0;
     const int sc = gt5_setting_int("GT5_MENU_SCALE", 100);
@@ -661,6 +689,9 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
 [[maybe_unused]] const char* const kRuntimeNotices[][2] = {
     { "Trophy earned", "获得奖杯" },
     { "HUD hidden", "HUD 已隐藏" },
+    { "Chat connected", "聊天已连接" },
+    { "No connection to the chat", "无法连接聊天" },
+    { "Chat votes: channel name missing", "聊天投票：缺少频道名称" },
     { "Autopilot on", "自动驾驶已开启" },
     { "Screenshot saved", "截图已保存" },
     { "Screenshot failed", "截图失败" },
@@ -671,6 +702,8 @@ const int kNoticeFreecam = GT5_NOTICE_COUNT - 1;
     { "Recording failed", "录像失败" },
     { "The last video is still being saved", "上一段视频仍在保存" },
     { "Disk almost full: recording paused", "磁盘将满：录像已暂停" },
+    { "Highlights saved", "精彩片段已保存" },
+    { "No highlights: this graphics card can't record", "无精彩片段：此显卡无法录像" },
     { "Video recording doesn't work with this graphics driver", "此显卡驱动不支持录像" },
     { "Video recording only works on Windows", "录像仅限 Windows" },
     { "No song to skip", "没有可跳过的歌曲" },
@@ -1300,6 +1333,7 @@ unsigned long long notices_now()
 int build_frame(bool held)
 {
     if (!s.inited) return FRAME_NONE;
+    menus_or_race();
     refresh_settings();
     ask_look();                                      // [ask] a message of the PS3's system
     if (InterlockedExchange(&s.toggle_req, 0) && !ui.quit) set_open(!ui.open);   // [win] not while the quit question asks
@@ -1331,6 +1365,7 @@ int build_frame(bool held)
             right = ((float)s.pad.lx - 128.0f) / 127.0f;
             if (s.pad.buttons & (1 << 7)) right = -1.0f;
             else if (s.pad.buttons & (1 << 5)) right = 1.0f;
+            if (g_gt5_mirror_view) right = -right;                       // [mirror] what the game is told
         }
         ReleaseSRWLockShared(&s.feed_lock);
         gt5_telemetry_steer_hint(right);
@@ -1338,22 +1373,30 @@ int build_frame(bool held)
     const bool race = driving && gt5_race_shown() != 0;        // not in the menus before and after a race and its first cameras, where the car drives by itself
     const bool car = race && !ui.open && !ui.quit && (s.hud_inputs || s.hud_delta) && !g_gt5_hud_hidden;
     const bool laps = race && !ui.open && !ui.quit && (s.hud_sectors || s.hud_fuel) && !g_gt5_hud_hidden;   // [hudlay]
-    // [radar] As the pedals, but not in a replay: it stood still there (LeshaSche).
-    const bool radar = race && !ui.open && !ui.quit && s.hud_radar && !g_gt5_hud_hidden && rsx_replay_on() != 1;
+    // [radar] As the pedals, but not in a replay: it stood still there (LeshaSche). With the HUD hidden only if the player wants it. It
+    // fades out when any of that ends, so it is drawn a moment longer.
+    const bool radar_on = race && !ui.open && !ui.quit && s.hud_radar && (!g_gt5_hud_hidden || s.radar_keep) && rsx_replay_on() != 1 && !gt5_party_blind();   // not in Hide and seek
+    const bool radar = radar_on || (!ui.open && !ui.quit && ui_radar_fading());
     Gt5PassCard pass_now;
     const bool pass = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && gt5_passcard_read(&pass_now);   // [passcard]
+    // [chat] With the HUD off by the chat's own vote its box stays: how much longer. Not with the HUD off by the player.
+    Gt5ChatShow chat_now;
+    const bool chat = race && !ui.open && !ui.quit && gt5_chat_read(&chat_now) && (!g_gt5_hud_hidden || (chat_now.phase == 2 && chat_now.effect == kChatHud));
     const bool photo_up = photo_panel_shown();                     // [photo] Photo Mode's panel (over the game only)
     const bool photo = photo_up && !ui.open && !ui.quit;
     cover_frame(!ui.open && !ui.quit && !gt5_freecam_on(), photo);   // [cover]
     const bool drift = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && drift_hud_on();   // [drift] gt5_drift_ui.cpp
-    const bool nothing = !ui.open && !ui.quit && !s.osd && !notes && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f;
+    const bool ghosts = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && gt5_ghostrace_wanted() && rsx_replay_on() != 1;   // [ghosts] gt5_ghostrace_ui.cpp
+    const bool party = race && !ui.open && !ui.quit && !g_gt5_hud_hidden && !s.hud_off && party_hud_on();   // gt5_party_ui.cpp
+    const bool song = ui_song(!ui.open && !ui.quit && !photo, race, !g_gt5_hud_hidden && !s.hud_off && rsx_replay_on() != 1);     // [song] one of the player's own songs starts
+    const bool nothing = !ui.open && !ui.quit && !s.osd && !notes && !song && !car && !laps && !radar && !ghosts && !drift && !party && !pass && !chat && !photo && hint <= 0.0f;
     if (nothing && gt5_passcard_beyond_latin()) fonts_fallback();   // [passcard] while the race loads, not at the first card
     const bool warm = !ui.open && !ui.quit && ready_due(driving);
     if (nothing && !warm) return FRAME_NONE;
     // [keep] The counter and the notices, nothing else, and as they stand in the renderer's overlay already: laying them out and drawing
     // them anew was a fifth of all that follows a picture's last draw. GT5_OVERLAY_KEEP=0: anew with every picture, as before.
     State::Still now;
-    if (!warm && !ui.open && !ui.quit && !car && !laps && !radar && !drift && !pass && !photo && hint <= 0.0f)
+    if (!warm && !ui.open && !ui.quit && !song && !car && !laps && !radar && !ghosts && !drift && !party && !pass && !chat && !photo && hint <= 0.0f)
         now = { true, s.osd, notes ? notices_now() : 0ull, s.gen, s.w, s.h, s.client_w, s.client_h, text_px() };
     const bool as_before = now.still && now == s.laid;
     if (as_before && held && core_keep() && (!s.osd || ui_osd_same(s.osd == 2))) return FRAME_SAME;
@@ -1363,7 +1406,7 @@ int build_frame(bool held)
 
     ImGuiIO& io = ImGui::GetIO();
     // Text beyond Latin is on its way: the menu in Chinese, the languages' own names, a message in the game's language.
-    if (ui.zh || ui.ask || ui.open || warm || gt5_passcard_beyond_latin()) fonts_fallback();
+    if (ui.zh || ui.ask || ui.open || warm || gt5_passcard_beyond_latin() || (ghosts && gt5_ghostrace_beyond_latin()) || (song && ui_song_beyond_latin())) fonts_fallback();
     if (s.client_w <= 0 || s.client_h <= 0) client_refresh();
     const float px = text_px();
     if (px != s.applied_scale) {
@@ -1402,12 +1445,16 @@ int build_frame(bool held)
     else if (ui.open) ui_build(edges);
     if (s.osd && !ui.quit) ui_build_osd(s.osd == 2);     // top right, over the menu too: a change shows at once
     if (!ui.open && !ui.quit) {
+        if (ghosts) ui_build_ghosts();               // [ghosts] first: they are part of the picture, everything else lies over them
         if (notes) ui_build_notices();               // the top line, in the middle
         if (car) ui_build_car(s.hud_inputs, s.hud_delta);   // [carhud] bottom right, top centre
         if (laps) ui_build_laps(s.hud_sectors, s.hud_fuel);   // [hudlay] top left, bottom left
-        if (radar) ui_build_radar(s.radar);          // [radar] left, right, bottom or top middle, or the player's own place
+        if (radar) ui_build_radar(s.radar, radar_on);          // [radar] left, right, bottom or top middle, or the player's own place
         if (pass) ui_build_passcard();               // [passcard] right, above the middle
+        if (chat) ui_build_chat(chat_now);           // [chat] right, in the middle
         if (drift) ui_build_drift();                 // [drift] top centre, under the lap time difference
+        if (party) ui_build_party();                 // left, above the middle
+        if (song) ui_build_song(race);               // [song] bottom left
         if (hint > 0.0f) ui_build_hint(hint);        // bottom right
         if (photo) ui_build_photo();                 // [photo] bottom middle
     }
@@ -1657,6 +1704,7 @@ void row_facts(RowFacts* f)
     f->wheel = wheel_get(&w) ? (w.name[0] ? w.name : "Wheel") : "";
     char name[96] = "";
     f->sony = cellPad_name(name, (int)sizeof name) != 0;
+    f->xbox = !f->sony && !strcmp(name, "Xbox");
     f->pad = name;
     unsigned mb = 0;
     int shared = 1;
@@ -2077,6 +2125,15 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             }
             if (plain && s.spotter_vk && (int)wp == s.spotter_vk) {
                 if (!repeat) spotter_switch();
+                s.swallow_up_vk = (int)wp;
+                return 1;
+            }
+            // [flow] Ctrl with Page Up / Page Down: the player's nonstop music louder and quieter.
+            if (msg == WM_KEYDOWN && (wp == VK_PRIOR || wp == VK_NEXT) && GetKeyState(VK_CONTROL) < 0 && music_host_nonstop()) {
+                int v = gt5_setting_int("GT5_MUSIC_NONSTOP_VOLUME", 70) + (wp == VK_PRIOR ? 5 : -5);
+                v = v < 0 ? 0 : v > 100 ? 100 : v;
+                gt5_setting_set_int("GT5_MUSIC_NONSTOP_VOLUME", v);
+                ui_song_volume();                    // on the song's card
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }

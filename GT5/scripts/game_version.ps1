@@ -129,6 +129,13 @@ Say "GT5 $title is at version $(Show-Ver $cur); going to $(Show-Ver $want)." Whi
 if ($want -eq $cur) { Say "It's already at $(Show-Ver $want): nothing to do." Green; exit 0 }
 if ($modOn) { Fail "A game mod is installed (Help > Remove the game mod first): a different version would overwrite part of it." }
 $older = [double]$want -lt [double]$cur
+# The Seasonal Events page's script (seasonal_page.py setup) is made from one version's own and fits no other.
+function Remove-PageScript {
+    $m = Join-Path $Gt5 "mods\seasonal-page"
+    if (-not (Test-Path -LiteralPath $m)) { return }
+    Remove-Item -LiteralPath $m -Recurse -Force -ErrorAction SilentlyContinue
+    Say "  The Seasonal Events page was set up for version $(Show-Ver $cur): run seasonal_page.py setup again for this one"
+}
 
 # ---- Download what's missing, each checked against the list --------------------------------------------
 # A package is the listed file when its size is the listed size, the SHA-1 of all but its last 32 bytes is the
@@ -262,6 +269,7 @@ if ($cur -ne "01.00" -and $older) {
 if ($cur -ne "01.00" -and -not (Restore-Disc-Exe)) { Undo "The disc's executable isn't in GT5\input (EBOOT.disc-01.00.elf) and couldn't be unlocked again." }
 
 if ($want -eq "01.00") {
+    Remove-PageScript
     $null = Invoke-Change "Ready"
     Say "GT5 is the disc's version 1.00 again." Green
     Say "Next: run setup.bat (or setup.ps1) once. It generates and builds the game for this version (about an hour)." Green
@@ -277,6 +285,7 @@ $now = Read-Sfo (Join-Path $gameDir "PARAM.SFO")
 $now = if ($now -and $now["APP_VER"]) { Norm-Ver ([string]$now["APP_VER"]) } else { "" }
 if ($code -ne 0 -or $now -ne $want) { Undo "The game isn't at $(Show-Ver $want) after the install (it reads $(if ($now) { Show-Ver $now } else { 'none' }))." }
 if ((Test-Path $elf) -and ($discSha -contains (Get-FileHash $elf -Algorithm SHA1).Hash)) { Undo "The update's executable couldn't be unlocked (see above)." }
+Remove-PageScript
 $null = Invoke-Change "Ready"
 Say "GT5 $title is now at version $(Show-Ver $want)." Green
 exit 0

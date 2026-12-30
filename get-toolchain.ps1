@@ -50,10 +50,8 @@ $LicenceFallback = "https://go.microsoft.com/fwlink/?LinkId=2179911"
 
 function Ok([string]$m) { Write-Host "  [ok]      $m" -ForegroundColor Green }
 function Stop-Here([string]$m) { Write-Host ""; Write-Host "get-toolchain stopped: $m" -ForegroundColor Red; exit 1 }
-function Get-SizeMB([string]$p) {
-    $s = (Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
-    return [int][math]::Round($s / 1MB)
-}
+function Get-Bytes([string]$p) { return [long](Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum }
+function Get-SizeMB([string]$p) { return [int][math]::Round((Get-Bytes $p) / 1MB) }
 
 if (-not (Test-Path (Join-Path $base "GT5\scripts\build.cmd"))) {
     Stop-Here "run this in the gt5-recomp folder."
@@ -141,37 +139,30 @@ if (-not $msvcDone) {
 }
 
 # ---- Downloads, each checked against its SHA-256 -----------------------------------------------------------------
+. (Join-Path $base "GT5\scripts\fetch_file.ps1")   # Get-File: a download that goes on where it stopped
+# With curl's bar, whose figures the installer's window reads. Going on part way, curl first says 100 %, before it knows
+# the size: that figure is left out.
+function Invoke-Curl([string[]]$a) {
+    $global:LASTEXITCODE = -1
+    $c = @{ Http = ""; Bar = $false }
+    & curl.exe --progress-bar @a 2>&1 | ForEach-Object {
+        if ($_ -isnot [Management.Automation.ErrorRecord]) { $c.Http = "$_".Trim(); return }
+        if ("$_" -match '^([#\s]*[\d.]+%)') {
+            if ($c.Bar -or $Matches[1] -notmatch '\b100') { Write-Host "`r$($Matches[1])" -NoNewline; $c.Bar = $true }
+        }
+        if ("$_" -match '(curl: .*)$') { Write-Host "$(if ($c.Bar) { "`n" })$($Matches[1])"; $c.Bar = $false }
+    }
+    if ($c.Bar) { Write-Host "" }
+    return @{ Code = $LASTEXITCODE; Http = $c.Http }
+}
 function Get-Pinned([string]$key) {
     $p = $Pins[$key]
     New-Item -ItemType Directory -Force $dl | Out-Null
     $file = Join-Path $dl $p.File
-    if ((Test-Path -LiteralPath $file) -and (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq $p.Sha256) { return $file }
-    Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
     Write-Host "            downloading $($p.Name) ($($p.MB) MB)..."
-    if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
-        & curl.exe -L --fail --retry 3 --progress-bar -o $file $p.Url
-        if ($LASTEXITCODE -eq 35) {
-            # curl couldn't reach the certificate's revocation server ("CRYPT_E_REVOCATION_OFFLINE", #76: some
-            # networks block it). The file is checked against its SHA-256 below either way.
-            Write-Host "            trying again without the certificate revocation check (still checked by its SHA-256)..."
-            Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
-            & curl.exe -L --fail --retry 3 --progress-bar --ssl-no-revoke -o $file $p.Url
-        }
-        if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
-    }
-    if (-not (Test-Path -LiteralPath $file)) {
-        # No curl, or it failed: Windows' own download, which also goes through the PC's proxy settings.
-        try {
-            $ProgressPreference = "SilentlyContinue"
-            Invoke-WebRequest -Uri $p.Url -OutFile $file -UseBasicParsing -ErrorAction Stop
-        } catch { }
-    }
-    if (-not (Test-Path -LiteralPath $file)) { Stop-Here "downloading $($p.Name) failed. Check the internet connection and run get-toolchain.ps1 again." }
-    $h = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
-    if ($h -ne $p.Sha256) {
-        Remove-Item -LiteralPath $file -Force
-        Stop-Here "the $($p.Name) download isn't the expected file (SHA-256 $h). It was deleted. Run get-toolchain.ps1 again, and report it if it happens again."
-    }
+    $h = Get-File $p.Url $file $p.Sha256
+    if ($h -eq "lost") { Stop-Here "downloading $($p.Name) failed. Check the internet connection and run get-toolchain.ps1 again: what's downloaded is kept." }
+    if ($h -ne "ok") { Stop-Here "the $($p.Name) download isn't the expected file (SHA-256 $h). It was deleted. Run get-toolchain.ps1 again, and report it if it happens again." }
     return $file
 }
 # Unpacks into <name>.part and renames it when complete, so a folder that's there is a finished one.
@@ -247,18 +238,20 @@ if (-not $msvcDone) {
     Write-Host "            (--accept-license because you accepted it above; it fetches from Microsoft, 5-15 minutes)"
     # A connection that breaks off mid-file (#162: "SSL: DECRYPTION_FAILED_OR_BAD_RECORD_MAC") stops the script.
     # Its finished files stay in downloads and are checked by their SHA-256 on the next try, so trying again
-    # only fetches the rest. Three tries before giving up.
-    for ($try = 1; $try -le 3; $try++) {
-        if ($try -gt 1) {
-            Write-Host "            the download from Microsoft broke off; trying again ($try of 3), what's done is kept..." -ForegroundColor Yellow
-            Start-Sleep -Seconds 10
-            Remove-Item -LiteralPath (Join-Path $Path "msvc") -Recurse -Force -ErrorAction SilentlyContinue
-        }
+    # only fetches the rest: as often as it takes while files arrive, and three times in a row without a new one.
+    $none = 0
+    while ($true) {
+        $had = Get-Bytes $dl
         Push-Location -LiteralPath $Path
         & $pyExe @pyArgs $script @MsvcArgs --accept-license
         $code = $LASTEXITCODE
         Pop-Location
         if ($code -eq 0 -and (Test-Path (Join-Path $Path "msvc\setup_x64.bat"))) { break }
+        if ((Get-Bytes $dl) -gt $had) { $none = 0 } else { $none++ }
+        if ($none -ge 3) { break }
+        Write-Fetch "the download from Microsoft broke off; trying again, what's done is kept..."
+        Start-Sleep -Seconds 10
+        Remove-Item -LiteralPath (Join-Path $Path "msvc") -Recurse -Force -ErrorAction SilentlyContinue
     }
     if ($code -ne 0 -or -not (Test-Path (Join-Path $Path "msvc\setup_x64.bat"))) {
         Stop-Here "portable-msvc.py didn't finish (see above). Run get-toolchain.ps1 again: what's downloaded is kept."

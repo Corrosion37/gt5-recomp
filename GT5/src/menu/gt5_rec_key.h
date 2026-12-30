@@ -4,14 +4,21 @@
 #pragma once
 #include "gt5_menu_internal.h"
 #include "gt5_rec_dx12.h"
+#include "../gt5_highlights.h"
 
 namespace gt5m {
 
 inline bool rec_key()
 {
-    if (!core_rec_wanted() && !gt5rec::running()) return false;
+    // [highlights] The last seconds of a race are kept while no video is recorded (gt5_highlights.cpp); the key's wish goes first.
+    const int clips = gt5_highlights_ring();
+    const bool ring = gt5rec::running() && gt5rec::ring();
+    if (!core_rec_wanted() && !gt5rec::running() && !clips) return false;
     const bool held = core_rec_held();       // the menu is open: nothing starts, and what runs stands still
+    if (ring && (!clips || gt5rec::ring_failed() || (core_rec_wanted() && !held))) { gt5_highlights_flush(); gt5rec::stop(); return false; }
     gt5rec::hold(held);
+    if (core_rec_wanted() && gt5rec::ring() && (ring || gt5rec::saving())) return ring;     // a moment: the ring ends first
+    if (!gt5rec::running() && !core_rec_wanted()) return clips && !held && gt5_highlights_ring_start();
     if (core_rec_wanted() && (!held || gt5rec::running())) {
         core_rec_taken();
         if (!gt5rec::running()) {
@@ -27,6 +34,7 @@ inline bool rec_key()
                 core_rec_failed_folder();
             }
         } else {
+            gt5_highlights_flush();
             gt5rec::stop();
             const gt5rec::Stats st = gt5rec::stats();
             core_rec_set_on(false);

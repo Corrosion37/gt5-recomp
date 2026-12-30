@@ -5,6 +5,7 @@
     ppu_native_patch.py --where <ppu_natives.txt> <generated folder>     (CMake: the files that get a copy)
     ppu_native_patch.py --pin <generated folder> <ADDR8>...               (list lines for these functions)
     ppu_native_patch.py --elf <EBOOT.elf> <ADDR8>:<N>...                  (guest-code pins, see below)
+    ppu_native_patch.py --near <EBOOT.elf> <ADDR8>:<N>...                 (the same for a copy that lies a little off)
 
 GT5/src/native/ppu_natives.txt lists the functions, one a line:
 
@@ -13,6 +14,8 @@ GT5/src/native/ppu_natives.txt lists the functions, one a line:
     <ADDR8> wrap:<name> <sha1>
     <ADDR8> hook:<name> elf:<N>:<sha1>
     <ADDR8> wrap:<name> elf:<N>:<sha1>
+    <ADDR8> hook:<name> near:<N>:<sha1>
+    <ADDR8> wrap:<name> near:<N>:<sha1>
 
 `hook:<name>`: the lifted function runs as it is, then gt5_hook_<name>(ctx, r3, r4, r5, r6) (src/gt5_*.cpp) sees
 its arguments as they were on entry and its result. `wrap:<name>`: the same, and gt5_pre_<name>(ctx) is asked
@@ -24,6 +27,15 @@ same code there can lift it to different text (North America 2.11 and Europe 2.1
 function starts elsewhere, and the text of a function changes with them), and the text pin then leaves the hook
 out. Several lines may name one address: the first that matches is used. Each hook and wrap that is built in says
 so at start-up (gt5_ppu_hook_note, src/gt5_carstats.cpp), so a module can tell whether its hooks are in the build.
+
+`near:<N>:<sha1>` is for a copy of the game with the same code as a known one, a few bytes further on or back in places
+(Japan's 2.11 beside Europe's: 4 bytes back over a long stretch). The N words are hashed as for `elf:`, but how far a
+`b` or `bl` goes is left out (a call from one stretch to another differs in just that), and they may stand up to
+NEAR_BYTES before or after <ADDR8>. The hook goes to where they are, if that is exactly one place; none or two: left
+out. These lines count only in a copy that is as good as the known one: a quarter of them must fit at their very
+address (Japan's 2.11: more than half; the other releases: none, their hooks have lines of their own). The words must hold
+nothing that moves by itself, such as the address of read-only data, and be enough to tell the function from its
+neighbours: a short function's pin goes on past its end. See near_places().
 
 `leaf`: the native form is made from this lift's own text of the function by src/native/gen_ppu_leaf.py
 (its registers held in C locals; see there). <sha1> is the SHA-1 of the lifted function's text (its
@@ -47,6 +59,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ELF_PIN = re.compile(r"elf:([0-9]{1,5}):([0-9a-f]{40})")
+NEAR_PIN = re.compile(r"near:([0-9]{1,5}):([0-9a-f]{40})")
+NEAR_BYTES = 512
 _elf_cache = {}
 
 
@@ -111,8 +125,51 @@ def elf_sha1(path, addr, n):
     return None
 
 
+def near_places(path, addr, n, sha, reach=NEAR_BYTES):
+    """Where within `reach` bytes of addr the n words with this near: hash stand, in the ELF's code."""
+    for vaddr, blob in elf_segments(path)[:1]:
+        lo, hi = max(vaddr, addr - reach), min(vaddr + len(blob) - 4 * n, addr + reach)
+        if lo > hi:
+            continue
+        words = struct.unpack(f">{(hi - lo) // 4 + n}I", blob[lo - vaddr:hi - vaddr + 4 * n])
+        # opcode 18 is b, ba, bl, bla: its 24 bits of "how far" are not looked at.
+        b = struct.pack(f">{len(words)}I", *(w & 0xFC000003 if w >> 26 == 18 else w for w in words))
+        return [lo + o for o in range(0, hi - lo + 4, 4) if hashlib.sha1(b[o:o + 4 * n]).hexdigest() == sha]
+    return []
+
+
+def near_sha1(path, addr, n):
+    """The near: hash of n words at addr, or None when they are not in the ELF."""
+    for vaddr, blob in elf_segments(path)[:1]:
+        if vaddr <= addr and addr + 4 * n <= vaddr + len(blob):
+            words = struct.unpack(f">{n}I", blob[addr - vaddr:addr - vaddr + 4 * n])
+            return hashlib.sha1(struct.pack(f">{n}I", *(w & 0xFC000003 if w >> 26 == 18 else w for w in words))).hexdigest()
+    return None
+
+
+def placed(lines, elf):
+    """The lines with every near: one at the address its words have in this executable.
+
+    Left out: all of them when the executable is not as good as the one they were made from (see above), and each one
+    whose words are nowhere near or in more than one place.
+    """
+    near = [(int(a, 16), k, p, NEAR_PIN.fullmatch(p)) for a, k, p in lines if NEAR_PIN.fullmatch(p)]
+    if not near:
+        return lines
+    out = [x for x in lines if not NEAR_PIN.fullmatch(x[2])]
+    if 4 * sum(near_sha1(elf, a, int(m.group(1))) == m.group(2) for a, k, p, m in near) < len(near):
+        return out
+    for a, k, p, m in near:
+        at = near_places(elf, a, int(m.group(1)), m.group(2))
+        if len(at) == 1:
+            out.append((f"{at[0]:08X}", k, p))
+    return out
+
+
 def unpinned(gen, ftext, addr, pin, elf):
     """None when the function is the one the line was made for; else why not."""
+    if NEAR_PIN.fullmatch(pin):
+        return None                        # placed() has looked: these are its words
     m = ELF_PIN.fullmatch(pin)
     if m:
         if elf_sha1(elf, int(addr, 16), int(m.group(1))) == m.group(2):
@@ -152,9 +209,10 @@ def read_list(listing):
             continue
         if len(f) != 3 or not (f[1] == "leaf" or re.fullmatch(r"(hook|wrap):[a-z0-9_]+", f[1])) \
                 or not re.fullmatch(r"[0-9A-Fa-f]{1,8}", f[0]) \
-                or not (re.fullmatch(r"[0-9a-f]{40}", f[2]) or (f[1] != "leaf" and ELF_PIN.fullmatch(f[2]))):
+                or not (re.fullmatch(r"[0-9a-f]{40}", f[2])
+                        or (f[1] != "leaf" and (ELF_PIN.fullmatch(f[2]) or NEAR_PIN.fullmatch(f[2])))):
             sys.exit(f"[ppu-native] {listing}:{n}: not `<ADDR8> leaf|hook:<name>|wrap:<name> <sha1>` or "
-                     f"`<ADDR8> hook:<name>|wrap:<name> elf:<N>:<sha1>`: {line.strip()}")
+                     f"`<ADDR8> hook:<name>|wrap:<name> elf|near:<N>:<sha1>`: {line.strip()}")
         out.append((f[0].upper().rjust(8, "0"), f[1], f[2]))
     return out
 
@@ -181,7 +239,7 @@ def patch_text(text, src, listing, lines):
     elf = elf_for(os.path.dirname(os.path.abspath(src)))
     nl = "\r\n" if "\r\n" in text else "\n"
     tail, done, kept = [], [], []
-    for addr, pins in by_address(lines):
+    for addr, pins in by_address(placed(lines, elf)):
         name = f"func_{addr}"
         span = gen.find_function(text, name)
         if not span:
@@ -222,7 +280,7 @@ def patch_text(text, src, listing, lines):
                      # code); src/gt5_carstats.cpp keeps the list (gt5_ppu_hook_in_build).
                      'extern "C" int gt5_ppu_hook_note(const char* name, unsigned addr, int how);',
                      f'static const int gt5_ppu_hook_k_{addr} = gt5_ppu_hook_note("{kind[5:]}", 0x{addr}u, '
-                     f'{1 if ELF_PIN.fullmatch(sha) else 0});',
+                     f'{1 if ":" in sha else 0});',
                      ""]
             done.append(addr)
             continue
@@ -254,7 +312,9 @@ def patch_text(text, src, listing, lines):
 def where(listing, gdir):
     gen = load_gen(listing)
     elf = elf_for(gdir)
-    want = {f"func_{a}": (a, pins) for a, pins in by_address(read_list(listing))}
+    listed = read_list(listing)
+    lines = placed(listed, elf)
+    want = {f"func_{a}": (a, pins) for a, pins in by_address(lines)}
     heads = re.compile(r"^void (func_[0-9A-F]{8})\(ppu_context\* ctx\) \{", re.M)
     files, seen = [], set()
     for fn in sorted(os.listdir(gdir)):
@@ -278,8 +338,20 @@ def where(listing, gdir):
             continue
         for kind, p in pins:
             m = ELF_PIN.fullmatch(p)
-            if m and elf_sha1(elf, int(addr, 16), int(m.group(1))) == m.group(2):
+            if NEAR_PIN.fullmatch(p) or (m and elf_sha1(elf, int(addr, 16), int(m.group(1))) == m.group(2)):
                 print(f"ppu_native_patch: {addr} ({kind}) fits this executable, but no function starts there: left out", file=sys.stderr)
+                break
+    # A copy whose code lies a little off: how many hooks went to another place than the list's, and which found none.
+    near = {(k, p): a for a, k, p in listed if NEAR_PIN.fullmatch(p)}
+    at = {(k, p): a for a, k, p in lines if NEAR_PIN.fullmatch(p)}
+    if at:
+        moved = [k for k, a in at.items() if a != near[k]]
+        if moved:
+            print(f"ppu_native_patch: this copy's code lies a little off the known one: {len(moved)} of {len(near)} hooks moved with it",
+                  file=sys.stderr)
+        for k in near:
+            if k not in at:
+                print(f"ppu_native_patch: {near[k]} ({k[0]}): not found near there: left out", file=sys.stderr)
 
 
 def elf_pins(elf, specs):
@@ -289,6 +361,16 @@ def elf_pins(elf, specs):
         addr = a.upper().rjust(8, "0")
         sha = elf_sha1(os.path.abspath(elf), int(addr, 16), int(n))
         print(f"{addr} elf:{int(n)}:{sha}" if sha else f"# {addr}: {n} words are not in {elf}")
+
+
+def near_pins(elf, specs):
+    """`<ADDR8> near:<N>:<sha1>` for each <ADDR8>:<N>; refused when the words are not the only such ones near there."""
+    for s in specs:
+        a, n = s.split(":")
+        addr, elf = a.upper().rjust(8, "0"), os.path.abspath(elf)
+        sha = near_sha1(elf, int(addr, 16), int(n))
+        at = near_places(elf, int(addr, 16), int(n), sha, 2 * NEAR_BYTES) if sha else []
+        print(f"{addr} near:{int(n)}:{sha}" if len(at) == 1 else f"# {addr}: {n} words are in {len(at)} places near there")
 
 
 def pin(gdir, addrs):
@@ -317,6 +399,8 @@ def main():
         pin(a[1], a[2:])
     elif a and a[0] == "--elf" and len(a) >= 3:
         elf_pins(a[1], a[2:])
+    elif a and a[0] == "--near" and len(a) >= 3:
+        near_pins(a[1], a[2:])
     elif len(a) == 3:
         patch(*a)
     else:
