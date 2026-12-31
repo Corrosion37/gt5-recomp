@@ -20,7 +20,8 @@
   <a href="CHANGELOG.md"><b>Changelog</b></a> ·
   <a href="STATUS.md"><b>Status</b></a> ·
   <a href="MODDING.md"><b>Modding</b></a> ·
-  <a href="https://discord.gg/xvhGcuD7Kk"><b>Discord</b></a>
+  <a href="https://discord.gg/xvhGcuD7Kk"><b>Discord</b></a> ·
+  <a href="https://ko-fi.com/mormonftp"><b>Ko-fi</b></a>
 </p>
 <p align="center">
   <a href="https://discord.gg/xvhGcuD7Kk"><img src="docs/discord.png" width="100%" alt="Join MormonFTP's Workshop on Discord: install help, test reports, new releases and racing talk"></a>
