@@ -610,6 +610,7 @@ car-stats mods, RPCS3 patches, and the graphics, controller and sound code. [CON
   they stay their authors' work.
 - Pull requests from players: AlexWooz (Steam Deck speed, game update 2.17, DLC offline), zarif98 (Linux), Corrosion37
   (wide menus, nonstop music, the song card, events on the Seasonal Events page), wurtexxd-dot and melroy89 (docs).
+- moonphase: the launcher's top bar, with its mark and its lettering.
 - Ideas from players: gt5testerZA (vibration split by front and rear wheels), KDBNR78 (controller shortcuts).
 
 <a id="license"></a>
