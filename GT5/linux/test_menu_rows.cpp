@@ -22,10 +22,10 @@ static void check(const char* what, bool ok, const std::string& got = "")
 }
 
 #define FOUND(name) extern "C" int name(void) { return s_found; }
-FOUND(gt5_cardirt_found) FOUND(gt5_fineglass_found) FOUND(gt5_headlamps_power_found) FOUND(gt5_autopilot_found) FOUND(gt5_car_detail_found) FOUND(gt5_car_passes_found) FOUND(gt5_chasecam_found) FOUND(gt5_chaseswing_found) FOUND(gt5_hardmode_found) FOUND(gt5_hardcore_found) FOUND(gt5_headlamps_found) FOUND(gt5_headlamps_power_found) FOUND(gt5_stdcockpit_found) FOUND(gt5_cockpit_steady_found)
+FOUND(gt5_cardirt_found) FOUND(gt5_fineglass_found) FOUND(gt5_headlamps_power_found) FOUND(gt5_autopilot_found) FOUND(gt5_car_detail_found) FOUND(gt5_car_passes_found) FOUND(gt5_chasecam_found) FOUND(gt5_chaseswing_found) FOUND(gt5_hardmode_found) FOUND(gt5_hardcore_found) FOUND(gt5_headlamps_found) FOUND(gt5_stdcockpit_found) FOUND(gt5_cockpit_steady_found)
 FOUND(gt5_endurance_found) FOUND(gt5_engineer_found) FOUND(gt5_bumps_found) FOUND(gt5_rain_found) FOUND(gt5_envshadow_found) FOUND(gt5_freecam_found) FOUND(gt5_hud_found) FOUND(gt5_menufill_found) FOUND(gt5_mirror_found) FOUND(gt5_orbit_found)
-FOUND(gt5_outside_fov_found) FOUND(gt5_passcard_found) FOUND(gt5_passcard_rows_found) FOUND(gt5_radar_found) FOUND(gt5_skip_found) FOUND(gt5_sunglare_found)
-FOUND(gt5_headlamps_power_found) FOUND(gt5_pspcars_found) FOUND(gt5_telemetry_found) FOUND(gt5_telemetry_race_found) FOUND(gt5_units_found) FOUND(gt5_vibration_found) FOUND(gt5_world_detail_found) FOUND(gt5_world_shadow_found) FOUND(ps3_display_wide)
+FOUND(gt5_outside_fov_found) FOUND(gt5_passcard_found) FOUND(gt5_passcard_rows_found) FOUND(gt5_radar_found) FOUND(gt5_showcar_found) FOUND(gt5_skip_found) FOUND(gt5_sunglare_found)
+FOUND(gt5_pspcars_found) FOUND(gt5_telemetry_found) FOUND(gt5_telemetry_race_found) FOUND(gt5_units_found) FOUND(gt5_vibration_found) FOUND(gt5_world_detail_found) FOUND(gt5_world_shadow_found) FOUND(ps3_display_wide)
 
 static RowFacts s_f;
 namespace gt5m {
@@ -198,6 +198,16 @@ int main(int argc, char** argv)
     press("gt5_music_nonstop", -1);
     press("gt5_song_card", -1);
     put("GT5_MUSIC", "");
+
+    // [revs] the car on show in the menus: off, and its two other rows come with it
+    check("engines in menus are off", says("gt5_revs") == "Off" && !row("gt5_revs_volume").row && !row("gt5_revs_lights").row);
+    press("gt5_revs", 1);
+    check("on: the volume and the headlights", stored("GT5_REVS") == "1" && says("gt5_revs_volume") == "70 %" && says("gt5_revs_lights") == "On", says("gt5_revs_volume"));
+    press("gt5_revs_lights", 1);
+    check("the headlights stay off", stored("GT5_REVS_LIGHTS") == "0" && says("gt5_revs_lights") == "Off", stored("GT5_REVS_LIGHTS"));
+    press("gt5_revs_lights", 1);
+    press("gt5_revs", -1);
+    check("off again", says("gt5_revs") == "Off" && !row("gt5_revs_lights").row);
 
     // Units
     check("Units: English is miles", says("units") == "mph, hp" && row("units").picks.size() == 4, list("units"));

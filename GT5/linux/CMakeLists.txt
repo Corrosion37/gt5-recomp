@@ -199,6 +199,7 @@ add_executable(gt5
     "${GT5_DIR}/src/gt5_hud.cpp"
     "${GT5_DIR}/src/gt5_hud_layout.cpp"
     "${GT5_DIR}/src/gt5_menufill.cpp"
+    "${GT5_DIR}/src/gt5_showcar.cpp"
     "${GT5_DIR}/src/gt5_spotter.cpp"
     "${GT5_DIR}/src/gt5_passcard.cpp"
     "${GT5_DIR}/src/gt5_room.cpp"

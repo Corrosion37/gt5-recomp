@@ -153,6 +153,9 @@ A setting that isn't in the file is chosen for this PC.
 |---|---|---|
 | Speakers | `PS3_AUDIO_CHANNELS` | empty Stereo, `6` 5.1, `8` 7.1 |
 | Sound in the background | `GT5_MUTE_BACKGROUND` | empty On, `1` Off |
+| Engines in menus | `GT5_REVS` | `1` On, empty Off |
+| Engine volume in menus | `GT5_REVS_VOLUME` | `0` to `100` % |
+| Headlights in menus | `GT5_REVS_LIGHTS` | empty On, `0` Off |
 | Shuffle music | `GT5_MUSIC_SHUFFLE` | `1` On, empty Off |
 | Your music plays | `GT5_MUSIC_NONSTOP` | empty Everywhere, `0` As the game's options say |
 | Your music's volume | `GT5_MUSIC_NONSTOP_VOLUME` | `0` to `100` % |

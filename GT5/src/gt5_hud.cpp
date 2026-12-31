@@ -68,6 +68,7 @@
 #include "gt5_find.h"
 #include "gt5_hud_layout.h"
 #include "gt5_menufill.h"
+#include "gt5_showcar.h"
 #include "ppu_context.h"
 
 extern "C" unsigned char* vm_base;
@@ -570,6 +571,7 @@ int64_t now_ms() { return std::chrono::duration_cast<std::chrono::milliseconds>(
 void page_draw(ppu_context* ctx)
 {
     const uint32_t self = (uint32_t)ctx->gpr[3];
+    if (gt5_showcar_wanted()) gt5_showcar_page(ctx, self);           // GT5_REVS: a car on show in the menus
     const bool above = ptr_ok(self) && std::find(std::begin(s_above), std::end(s_above), self) != std::end(s_above);
     const bool moved = above && still_moved(), uncut = moved && (vm_base[self + s_page_flags] & 0x80);
     if (uncut) vm_base[self + s_page_flags] &= 0x7F;
@@ -910,6 +912,9 @@ void wrap_face()
     s_face_wrapped = true;
 }
 
+// GT5_REVS (gt5_showcar.cpp) looks at the pages as they are drawn.
+void showcar_changed(const char*, const char*, const char*, void*) { if (gt5_showcar_wanted()) wrap_page(); }
+
 // The menus out to the edges of a wide picture: gt5_menufill.cpp draws the pages with what was found here.
 void menus_start()
 {
@@ -920,6 +925,9 @@ void menus_start()
     const Gt5MenuFillWidget w = {s_f->opacity, s_f->center, s_f->scale, s_f->vis_word, s_f->vis_bit, s_f->dirty_word, s_f->dirty_bit,
                                  s_f->vchg_word, s_f->vchg_bit, s_page_flags};
     gt5_menufill_start(&w, s_page_draw, wrap_page, s_wide_missing);
+    if (s_wide_missing || !s_page_draw || !gt5_showcar_start(s_f->opacity, s_f->vis_word, s_f->vis_bit)) return;
+    showcar_changed(nullptr, nullptr, nullptr, nullptr);
+    gt5_settings_on_change("GT5_REVS", showcar_changed, nullptr);
 }
 
 void wide_refresh()

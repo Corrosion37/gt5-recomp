@@ -522,6 +522,41 @@ void write_specs()
     }
 }
 
+// [revs] mods\car_sounds.txt: each car's model code (the <model> of car/hq/<model>),
+// engine sound number, rev limit and label, for the engines at the dealerships (gt5_showcar.cpp).
+std::string db_text(uint32_t n);           // [carcolours] below
+std::string model_code(uint32_t n)        // string n of UnistrDB.sdb, "" when it is no model's
+{
+    const std::string s = db_text(n);
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_')) return "";
+    return s;
+}
+void write_sounds()
+{
+    auto cars = g_db.find("GENERIC_CAR");
+    auto va = g_src.find("VARIATION");
+    if (cars == g_db.end() || va == g_src.end()) return;
+    std::vector<std::string> lines;
+    std::vector<uint8_t> v, en;
+    for (const auto& kv : cars->second.ids) {
+        const int64_t i = va->second.index_of(kv.second);
+        if (i < 0 || !va->second.row_at((uint32_t)i, &v) || v.size() < 4) continue;
+        const std::string model = model_code(gt5specdb::be32(v.data()));
+        if (model.empty() || !car_row("ENGINE", kv.first, &en) || en.size() < 88) continue;
+        lines.push_back(model + "\t" + std::to_string(gt5specdb::be32(en.data())) + "\t" + std::to_string(en[84] * 100u) + "\t" + kv.first);
+    }
+    std::sort(lines.begin(), lines.end());
+    std::string s = "# Each car's model code, engine sound number, rev limit and label (GT5_CAR_LIST=1).\n";
+    for (const auto& l : lines) s += l + "\n";
+    s += g_from;   // last, as in car_codes.txt
+    if (FILE* f = fopen("mods/car_sounds.txt", "wb")) {
+        fwrite(s.data(), 1, s.size(), f);
+        fclose(f);
+        fprintf(stderr, "[carlist] mods\\car_sounds.txt written: %zu cars\n", lines.size());
+    }
+}
+
 // engine / engine_sound: the other car's ENGINE row, decoded now (the game may never ask for it). false: left out.
 bool take_donor(const Change& c, const std::string& table)
 {
@@ -851,6 +886,7 @@ void finish()
     write_colours();   // [carcolours]
     write_specs();
     if (g_list) write_facts();   // [lists]
+    write_sounds();   // [revs]
     g_src.erase("GEAR");
     g_src.erase("VARIATION");    // only the lists needed these
     g_src.erase("CAR_NAME_ALPHABET");
@@ -1423,7 +1459,7 @@ std::string from_line()
 // tell (a mod replaces the game's files) takes the ones that are there.
 bool carlist_current(const char** why)
 {
-    for (const char* p : {"mods/car_codes.txt", "mods/car_colours.txt", "mods/car_facts.txt"}) {
+    for (const char* p : {"mods/car_codes.txt", "mods/car_colours.txt", "mods/car_facts.txt", "mods/car_sounds.txt"}) {   // [revs] the last
         std::string s;
         if (!gt5mod::read_file(p, &s)) { *why = "a list isn't there yet"; return false; }
         if (s.size() < g_from.size() || s.compare(s.size() - g_from.size(), g_from.size(), g_from) != 0) {

@@ -59,6 +59,7 @@ int gt5_car_state_read(Gt5CarState*) { return 0; }
 void gt5_telemetry_steer_hint(float) {}
 void gt5_telemetry_frame(void) {}
 int gt5_radar_found(void) { return 1; }
+int gt5_showcar_found(void) { return 1; }
 int gt5_passcard_found(void) { return 1; }
 int gt5_passcard_rows_found(void) { return 1; }
 int gt5_passcard_beyond_latin(void) { return s_card.name[0] && passcard::beyond_latin(s_card.name); }

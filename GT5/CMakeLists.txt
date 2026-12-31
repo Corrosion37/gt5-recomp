@@ -128,6 +128,7 @@ add_executable(gt5
     src/gt5_hud.cpp
     src/gt5_hud_layout.cpp
     src/gt5_menufill.cpp
+    src/gt5_showcar.cpp
     src/gt5_spotter.cpp
     src/gt5_passcard.cpp
     src/gt5_room.cpp

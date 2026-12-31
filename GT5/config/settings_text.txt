@@ -207,6 +207,9 @@ Wide | 宽 | Ancho | Larga | Large | Largo | Breit | Широкая
 Speakers | 扬声器 | Altavoces | Alto-falantes | Haut-parleurs | Altoparlanti | Lautsprecher | Колонки
 Stereo | 立体声 | Estéreo | Estéreo | Stéréo | Stereo | Stereo | Стерео
 Sound in the background | 后台声音 | Sonido en segundo plano | Som em segundo plano | Son en arrière-plan | Audio in background | Ton im Hintergrund | Звук в фоне
+Engines in menus | 菜单中的引擎 | Motores en los menús | Motores nos menus | Moteurs dans les menus | Motori nei menu | Motoren in Menüs | Двигатели в меню
+Engine volume in menus | 菜单引擎音量 | Volumen de los motores en menús | Volume dos motores nos menus | Volume des moteurs (menus) | Volume motori nei menu | Motorlautstärke in Menüs | Громкость двигателей в меню
+Headlights in menus | 菜单中的车灯 | Faros en los menús | Faróis nos menus | Phares dans les menus | Fari nei menu | Scheinwerfer in Menüs | Фары в меню
 Shuffle music | 随机播放音乐 | Música aleatoria | Música aleatória | Musique aléatoire | Musica casuale | Zufällige Musik | Перемешивать музыку
 Song card | 歌曲卡片 | Tarjeta de canción | Cartão da música | Carte du morceau | Scheda del brano | Titelanzeige | Карточка песни
 Stays on screen | 一直显示 | Siempre visible | Sempre visível | Toujours visible | Sempre visibile | Bleibt stehen | Всегда на экране

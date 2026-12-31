@@ -73,6 +73,7 @@
 
 #include "gt5_career.h"
 #include "gt5_modjson.h"
+#include "gt5_showcar.h"
 #include "ppu_context.h"
 #include "../memory/vm_pages.h"
 
@@ -1170,6 +1171,10 @@ extern "C" void gt5_hook_modfile_alias(ppu_context* ctx, uint64_t r3, uint64_t r
         const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
         if (!p.empty()) gt5_rig_path_seen(p.c_str());
     }
+    if (gt5_showcar_wanted()) {     // GT5_REVS: the car on show in the menus
+        const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
+        if (!p.empty()) gt5_showcar_path_seen(p.c_str());
+    }
     if (gt5_texcars_path_watch()) { // [wtex] the car whose files load, for the saved textures' owners.txt
         const std::string p = guest_path(ctx->gpr[3] ? r4 : r3);
         if (!p.empty()) gt5_texcars_path_seen(p.c_str());
@@ -1255,4 +1260,39 @@ extern "C" void gt5_hook_modfile_stat(ppu_context* ctx, uint64_t r3, uint64_t r4
     wr32(result + 8, 0);
     wr64(result + 0x10, f->size);
     wr64(result + 0x18, f->size);
+}
+
+// A file of the volume for a part of ours (gt5_showcar.cpp), through the game's own load function on the thread of the game's that
+// ctx is: a mod's file where one replaces it, else the game's, unpacked. The memory it was loaded into is the game's again after got().
+extern "C" int gt5_modfiles_fetch(ppu_context* ctx, const char* path, void (*got)(void*, const unsigned char*, size_t), void* to)
+{
+    const Release* const rel = g_rel;
+    const std::string key = normalise(path, strlen(path) + 1, false), full = "/" + key;
+    if (!rel || key.empty() || full.size() > 0x2F0) return 0;
+    static void (*const alloc_fn)(ppu_context*) = lifted(rel->alloc.addr);
+    static void (*const free_fn)(ppu_context*) = lifted(rel->free_.addr);
+    static void (*const load_fn)(ppu_context*) = lifted(rel->load.addr);
+    static void (*const stat_fn)(ppu_context*) = lifted(rel->stat.addr);
+    if (!alloc_fn || !free_fn || !load_fn || !stat_fn) return 0;
+    // as fetch_all: +0 the result, +0x40 {buffer, size}, +0x50 the callbacks (none), +0x80 the path
+    const uint32_t mem = (uint32_t)call(ctx, alloc_fn, rel->alloc.addr, rel->toc, 0x400, 1);
+    if (mem < kLo || mem >= kHi) return 0;
+    int ok = 0;
+    vm_pages_ready(vm_base, mem, 0x400);
+    memset(vm_base + mem, 0, 0x400);
+    memcpy(vm_base + mem + 0x80, full.c_str(), full.size() + 1);
+    call(ctx, stat_fn, rel->stat.addr, rel->toc, mem, mem + 0x80);
+    const uint64_t size = (uint64_t)rd32(mem + 0x10) << 32 | rd32(mem + 0x14);
+    if (rd32(mem) == 0 && size && size <= kMaxFile) {
+        memset(vm_base + mem, 0, 0x80);
+        call(ctx, load_fn, rel->load.addr, rel->toc, mem, mem + 0x80, 0, mem + 0x40, mem + 0x50, 1);
+        const uint32_t buf = rd32(mem + 0x20);
+        const uint64_t n = (uint64_t)rd32(mem + 0x10) << 32 | rd32(mem + 0x14);
+        if (rd32(mem) == 0 && buf >= kLo && buf < kHi) {
+            if (n && n <= kMaxFile && buf + n <= kHi) { got(to, vm_base + buf, (size_t)n); ok = 1; }
+            call(ctx, free_fn, rel->free_.addr, rel->toc, buf, 0);
+        }
+    }
+    call(ctx, free_fn, rel->free_.addr, rel->toc, mem, 0);
+    return ok;
 }
