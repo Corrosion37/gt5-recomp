@@ -449,6 +449,7 @@ struct Drawing {                          // what is found out about the page on
     uint32_t fill = 0;                    // a picture whose sides go on to the edges (fill_sides)
     bool replay = false;
     bool home = false;                    // GT Life with its columns out at the edge
+    bool labels = false;                  // buttons out at the edge have labels there (label)
     int by_x = -1;                        // push_slid moves widgets by their x: not found out yet, no, yes
     size_t unseen = 0;                    // values asked for that can't be seen: strips above or below the picture
 };
@@ -612,14 +613,15 @@ bool shows_row(uint32_t w, const Box& g, int* left)
     return row && seen == 1;
 }
 
-// The status row at the top right of the menus (levels, credits, car, clock), to the right edge: the box it is in.
+// The status row at the top right of the menus (levels, credits, car, clock), to the right edge: the box it is in (24 further left in
+// Seasonal Events).
 void status_row()
 {
     int left = 400;
     for (const uint32_t w : Held{s_page, &left}) {
         if (!shown(w) || !holds(w)) continue;
         const Box b = box(w);
-        if (!near(b.w, kWide, 8.0f) || !near(b.x, 0.0f, was_shifted(w) ? 1000.0f : 4.0f) || !shows_row(w, b, &left)) continue;
+        if (!near(b.w, kWide, 8.0f) || !(near(b.x, 0.0f, was_shifted(w) ? 1000.0f : 4.0f) || near(b.x, -24.0f)) || !shows_row(w, b, &left)) continue;
         shift(w, s_beyond);
         SAY(0, "status row: to the right edge\n");
     }
@@ -823,6 +825,14 @@ std::atomic<int64_t> s_wide_until{0};                               // till when
 std::atomic<float> s_wide_by{0.0f};
 Lifted s_viewport;                                                  // the game's getViewport, nullptr = not found
 
+// A button's label may stand out at the edge as the button does.
+void labels_wide()
+{
+    s_d->labels = true;
+    s_wide_by.store(s_beyond, std::memory_order_relaxed);
+    s_wide_until.store(now_ms() + 250, std::memory_order_relaxed);
+}
+
 // GT Life ("my home"): two columns on the left, 96 and 280 wide and as high as the picture.
 bool home_sides()
 {
@@ -838,8 +848,7 @@ bool home_sides()
     }
     if (!found[0] || !found[1] || !s_viewport || !s_keys) return false;
     for (const uint32_t w : found) shift(w, -s_beyond - 1.0f);
-    s_wide_by.store(s_beyond, std::memory_order_relaxed);
-    s_wide_until.store(now_ms() + 250, std::memory_order_relaxed);
+    labels_wide();
     SAY(1, "GT Life: columns to the left edge\n");
     return true;
 }
@@ -1185,6 +1194,225 @@ void sheet_ends()
         }
         SAY(25, "a car's settings: the sheets on the right end with the page\n");
     }
+}
+
+// The same page of a car's settings as a whole: three boxes over each other, as wide as the middle. One is the ground: a texture over
+// all of it, on that a plate 420 wide on the left and one 640 wide on the right, each with colours, lines and a shade of its own beside
+// it. One is the head: the car's logo, name and colour. One has the kinds of parts (400 x 954) on the left, the list of parts, and the
+// figures and buttons (640 x 980) on the right. The left plate goes to the left edge with its buttons, the upright title and what is in
+// the head; the right one with all that lies on it to the right edge. The list of parts stays. What the plates leave free is the
+// ground's texture, which is seen there first; it gets wider only where the picture is so wide that it would end.
+void settings_page()
+{
+    uint32_t ground = 0, head = 0, body = 0, title = 0, kinds = 0, figures = 0, texture = 0;
+    int left = 200;
+    for (const uint32_t w : Held{s_page, &left}) {
+        const Kind k = kind(w);
+        const Box b = box(w);
+        if (k == K_TEXT && is(b, 20.0f, 633.0f, 486.0f, 48.0f)) title = w;
+        if (!holds(w)) continue;
+        if (k == K_SBOX && !ground && whole(b)) {
+            bool l = false, r = false;
+            for (const uint32_t c : Held{w, &left}) {
+                const Box q = box(c);
+                if (kind(c) == K_IMAGE && !texture && whole(q)) texture = c;
+                if (kind(c) != K_SBOX || !near(q.h, kHigh)) continue;
+                l |= near(q.w, 420.0f);
+                r |= near(q.w, 640.0f);
+            }
+            if (l && r) ground = w;
+        } else if (k == K_HBOX && !head && whole(b)) {
+            head = w;
+        } else if (k == K_HBOX && is(b, 0.0f, 100.0f, kWide, 980.0f)) {
+            body = w;
+            for (const uint32_t c : Held{w, &left}) {
+                const Box q = box(c, b.w, b.h);
+                if (kind(c) != K_SBOX) continue;
+                if (near(q.w, 400.0f) && near(q.h, 954.0f)) kinds = c;
+                if (near(q.w, 640.0f) && near(q.h, 980.0f)) figures = c;
+            }
+        }
+    }
+    if (!ground || !head || !kinds || !figures || !s_keys) return;  // (both sides have buttons)
+    const float d = s_beyond + 1.0f;                                // (beyond() is rounded down: no gap at the edge)
+    for (const uint32_t c : Held{ground, &left}) {
+        const Box b = box(c);
+        if (b.w >= 1000.0f) continue;
+        if (b.x + b.w <= 470.0f) shift(c, -d);
+        else if (b.x >= 1230.0f) shift(c, d);
+    }
+    if (texture && plain(texture) && 420.0f - d < 0.0f) wider(texture, s_bars);
+    for (const uint32_t c : Held{head, &left}) if (box(c).w < 1000.0f) shift(c, -d);
+    shift(kinds, -d);
+    shift(figures, d);
+    if (title) shift(title, -d);
+    if (s_viewport) labels_wide();
+    uncut(ground);
+    uncut(body);
+    SAY(33, "a car's settings: the kinds of parts and the car's name to the left edge, its figures to the right one\n");
+}
+
+// Arcade Mode's custom events (the Master Mod's My Game): a list of large cards, one in the middle and its neighbours beside it, over
+// a row of small ones as wide as the middle. The neighbours and the row's ends are cut off at the middle's ends, by the page and by
+// the row's box: neither cuts now. Nothing is moved.
+void custom_events()
+{
+    int left = 60, looks = 0;
+    uint32_t row = 0;
+    for (const uint32_t w : Held{s_page, &left}) {
+        const Box b = box(w);
+        if (kind(w) == K_IMAGE) looks += is(b, 420.0f, 36.0f, 1240.0f, 264.0f) || is(b, 160.0f, 729.0f, 1600.0f, 300.0f);
+        else if (holds(w) && is(b, 0.0f, 774.0f, kWide, 306.0f)) row = first_in(w);
+    }
+    if (looks != 2 || !row || !shown(row) || !is(box(row, kWide, 306.0f), 0.0f, 6.0f, kWide, 192.0f)) return;
+    uncut(s_page);
+    uncut(row);
+    SAY(31, "custom events: the cards whole\n");
+}
+
+// Seasonal Events: a backdrop over the whole middle, over it the list of events (a box of cards 864 high as wide as the middle, a scroll
+// bar with a tab at each end over it, the title in the top left corner), and the page of the chosen event, which has the title again. The
+// backdrop is widened, titles and tabs go out to the edges, and the cards are cut no more at the middle's ends. On an event's page its
+// name, picture and prizes go to the left edge under the title, and the dark panel (1040 wide, it ends 40 before the middle does) with all
+// that is on it to the right one; the races along the bottom stay. True: this is that page.
+void tabs_to_edges(uint32_t bar)                                    // (as the licence tests' tabs)
+{
+    int left = 20;
+    for (const uint32_t e : Held{bar, &left}) {
+        const float x0 = own_x(e, kWide), wide = box(e, kWide, 88.0f).w;
+        const int k = near(x0, 0.0f) ? 0 : near(x0 + wide, kWide) ? 1 : -1;
+        if (k >= 0 && holds(e) && wide <= 200.0f) shift_buttons(e, k ? s_beyond + 2.0f : -s_beyond - 2.0f);
+    }
+    uncut(bar);
+}
+void seasonal_event(uint32_t page_of_it)
+{
+    uint32_t sides = 0, bar = 0;
+    int left = 200;
+    for (const uint32_t c : Held{page_of_it, &left}) {
+        const Box q = box(c);
+        if (kind(c) == K_GROUP && whole(q)) {
+            const uint32_t f = first_in(c);
+            if (f && kind(f) == K_COLOR && is(box(f), 840.0f, 0.0f, 1040.0f, kHigh)) sides = c;
+        } else if (kind(c) == K_SBOX && is(q, 0.0f, 715.0f, kWide, 380.0f)) {
+            for (const uint32_t e : Held{c, &left}) if (kind(e) == K_SCROLL && holds(e) && near(box(e, q.w, q.h).w, kWide) && near(box(e, q.w, q.h).h, 88.0f)) bar = e;
+        }
+    }
+    if (bar) tabs_to_edges(bar);
+    if (!sides) return;
+    for (const uint32_t c : Held{page_of_it, &left}) {
+        const Box q = box(c);
+        if ((kind(c) == K_IMAGE && is(q, 100.0f, 220.0f, 384.0f, 216.0f)) || (kind(c) == K_TEXT && near(q.x, 60.0f) && near(q.w, 768.0f) && q.y < 200.0f)) shift(c, -s_beyond);
+    }
+    for (const uint32_t c : Held{sides, &left}) {
+        const Box q = box(c);
+        if (q.x < 830.0f) shift(c, -s_beyond);
+        else if (s_keys) shift(c, s_beyond);                        // (there are buttons on it)
+    }
+    if (s_viewport && s_keys) labels_wide();
+}
+bool seasonal_page()
+{
+    uint32_t back = 0, cards = 0, bar = 0, event = 0, title[2] = {0, 0};
+    int left = 200, titles = 0;
+    for (const uint32_t w : Held{s_page, &left}) {
+        const Box b = box(w);
+        if (!whole(b)) continue;
+        if (kind(w) == K_IMAGE && !back) back = w;
+        if (!back || !holds(w) || titles >= 2) continue;
+        const uint32_t before = title[0];
+        uint32_t box_here = 0, bar_here = 0, text = 0;
+        for (const uint32_t c : Held{w, &left}) {
+            const Box q = box(c, b.w, b.h);
+            const Kind k = kind(c);
+            if (k == K_TEXT && is(q, 40.0f, 15.0f, 640.0f, 112.0f)) text = c;
+            else if (k == K_SCROLL && holds(c) && is(q, 0.0f, 496.0f, kWide, 88.0f)) bar_here = c;
+            else if (k == K_GROUP && whole(q))
+                for (const uint32_t e : Held{c, &left}) if (is(box(e, q.w, q.h), 0.0f, 92.0f, kWide, 864.0f)) box_here = e;
+        }
+        if (!text || (!before && (!box_here || !bar_here))) continue;
+        title[titles++] = text;
+        if (!before) {
+            cards = box_here;
+            bar = bar_here;
+        } else {
+            event = w;
+        }
+    }
+    if (!cards || !bar) return false;
+    for (const uint32_t t : title) if (t) shift(t, -s_beyond);
+    tabs_to_edges(bar);
+    if (event) seasonal_event(event);
+    uncut(cards);
+    SAY(32, "Seasonal Events: the backdrop, titles and tabs out to the edges\n");
+    return true;
+}
+
+// The windows a part is set up in (gears, suspension, power limiter ...), pages of their own over that one: the same metal ground as the
+// settings sheet's, from under the head to the bottom, with a tint and then the head's shade (20 high). True: it is there.
+bool under_head(uint32_t w, float high)
+{
+    const Box b = box(w);
+    return near(b.x, 0.0f) && near(b.y, 100.0f) && near(b.w, kWide, 4.0f) && near(b.h, high, 4.0f);
+}
+void metal_wide(uint32_t metal, uint32_t tint)                      // (larger both ways: its holes stay round, its top where it was)
+{
+    larger(metal, s_bars, 0.5f, 0.0f);
+    if (plain(tint)) wider(tint, s_bars);
+}
+void setup_window()
+{
+    const uint32_t g = first_in(s_page);
+    if (!g || !shown(g) || kind(g) != K_SBOX || !whole(box(g))) return;
+    const uint32_t metal = first_in(g), tint = metal ? rd32(metal + kNext) : 0, shade = wid_ok(tint) && rd32(tint + kParent) == g ? rd32(tint + kNext) : 0;
+    if (!wid_ok(shade) || rd32(shade + kParent) != g) return;
+    if (kind(metal) != K_IMAGE || kind(tint) != K_COLOR || kind(shade) != K_COLOR) return;
+    if (!under_head(metal, 980.0f) || !under_head(tint, 980.0f) || !under_head(shade, 20.0f)) return;
+    metal_wide(metal, tint);
+    uncut(g);
+    SAY(30, "a part's settings: the ground out to the edges\n");
+}
+
+// The settings sheet, a page of its own over that one: a metal ground from under the head to the bottom, with a tint, and on the
+// right a sheet of paper with the parts fitted (648 x 824), which goes on past the middle's end, where it is cut. The paper goes on to
+// the right edge, and all that is on it stays.
+void settings_sheet()
+{
+    uint32_t metal = 0, tint = 0, frame = 0, paper = 0;
+    int left = 300;
+    for (const uint32_t a : Held{s_page, &left}) {
+        if (!shown(a) || kind(a) != K_SBOX || !whole(box(a))) continue;
+        for (const uint32_t b : Held{a, &left}) {
+            if (!shown(b) || !holds(b) || !whole(box(b))) continue;
+            for (const uint32_t g : Held{b, &left}) {
+                if (!shown(g) || !holds(g) || !whole(box(g))) continue;
+                for (const uint32_t c : Held{g, &left}) {
+                    if (!under_head(c, 980.0f)) continue;
+                    if (kind(c) == K_IMAGE) metal = c;
+                    else if (kind(c) == K_COLOR && metal) tint = c;
+                    if (!holds(c)) continue;
+                    for (const uint32_t f : Held{c, &left}) {
+                        const Box q = box(f, kWide, 980.0f);
+                        if (kind(f) != K_SBOX || !near(q.x, 1242.0f) || !near(q.w, 678.0f)) continue;
+                        const uint32_t d = first_in(f);
+                        if (d && near(box(d, q.w, q.h).w, 648.0f) && near(box(d, q.w, q.h).h, 824.0f)) { frame = f; paper = d; }
+                    }
+                }
+            }
+        }
+    }
+    if (!metal || !tint || !paper) return;
+    metal_wide(metal, tint);
+    const auto on = [](uint32_t w, float gw) {
+        const Box b = box(w, gw, 824.0f);
+        if (b.x >= -10.0f && b.x < 40.0f && b.w >= 600.0f && b.w < 700.0f) side_out(w, 1, b.w);
+    };
+    for (const uint32_t e : Held{paper, &left}) {
+        if (!holds(e)) on(e, 648.0f);
+        else for (const uint32_t f : Held{e, &left}) on(f, 648.0f);
+    }
+    uncut(frame);
+    SAY(29, "a car's settings sheet: its ground and the paper out to the edges\n");
 }
 
 // The dealerships: what stands on the left goes to the picture's left edge. The page's title; with one car shown its name
@@ -1604,6 +1832,18 @@ Slid* slid(uint32_t w)
     return nullptr;
 }
 
+// A button's label (GT Life, a car's settings): a list with a bubble and an arrow of 28 x 28. Over a button out at the edge it is wholly beside the
+// middle, and that is where the script put it (viewport): it hasn't slid off.
+bool label(uint32_t w)
+{
+    if (kind(w) != K_VBOX || !holds(w)) return false;
+    int left = 8;
+    for (const uint32_t c : Held{w, &left}) {
+        if (near(rdf(c + s_p.box + 8), 28.0f, 1.0f) && near(rdf(c + s_p.box + 12), 28.0f, 1.0f)) return true;
+    }
+    return false;
+}
+
 void push_slid(uint32_t group, float gx, float gw, int depth, int64_t now, int* left)
 {
     for (const uint32_t w : Held{group, left}) {
@@ -1619,6 +1859,7 @@ void push_slid(uint32_t group, float gx, float gw, int depth, int64_t now, int* 
             if (depth < 10) push_slid(w, x, b.w, depth + 1, now, left);
             continue;
         }
+        if (s_d->labels && label(w)) continue;
         // (without a width, a text: its left edge tells only when its group was moved)
         const bool off_left = b.w > 0.0f ? x + b.w <= 0.0f : x < 0.0f && gx < -100.0f, off = off_left || x >= kWide;
         Slid* e = slid(w);
@@ -1655,6 +1896,10 @@ void look(bool race)
         license_page();
         special_event();
         sheet_ends();
+        settings_page();
+        settings_sheet();
+        setup_window();
+        custom_events();
         s_d->wide_pic = s_m->comes_and_goes || tuning == 1;
         s_d->wide_pic |= framed_view();
         if (series_page()) {
@@ -1665,7 +1910,7 @@ void look(bool race)
         s_d->wide_pic |= tabs_out(s_page, kWide, kHigh, 0, &left);
         if (tuning == 2) s_d->wide_pic = false;
         arcade_page();
-        if (arcade_backdrop() || panel_page() || album_page() || manual_page()) s_d->wide_pic = true;
+        if (arcade_backdrop() || panel_page() || album_page() || manual_page() || seasonal_page()) s_d->wide_pic = true;
     } else {
         s_d->wide_pic = s_m->comes_and_goes;
     }

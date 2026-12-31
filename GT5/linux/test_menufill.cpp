@@ -571,6 +571,78 @@ static void test_first_release()
     }
 }
 
+// Seasonal Events: the widgets as the game had them (2.11 with the Master Mod).
+static void test_seasonal()
+{
+    new_heap();
+    const uint32_t p = page(), back = make("mImageFace", p, 0, 0, 1920, 1080), a = make("mComposite", p, 0, 0, 1920, 1080);
+    const uint32_t column = make("mComposite", a, 660, 0, 300, 1080), foot = make("mColorFace", a, 0, 880, 1920, 200), title = make("mTextFace", a, 40, 15, 640, 112);
+    const uint32_t in = make("mComposite", a, 0, 0, 1920, 1080), cards = make("mIconBox", in, 0, 92, 1920, 864);
+    const uint32_t bar = make("mHScrollbar", a, 0, 496, 1920, 88), l = make("mComposite", bar, 0, 0, 128, 88), r = make("mComposite", bar, 1792, 0, 128, 88);
+    const uint32_t dots = make("mListBox", a, 150, 938, 1620, 40), one = make("mSBox", p, 0, 0, 1920, 1080), sides = make("mComposite", one, 0, 0, 1920, 1080), panel = make("mColorFace", sides, 840, 0, 1040, 1080);
+    const uint32_t prizes = make("mComposite", sides, 120, 563, 683, 80), name = make("mTextFace", sides, 880, 154, 960, 46), buttons = make("mSBox", sides, 870, 606, 1002, 110);
+    const uint32_t races = make("mSBox", one, 0, 715, 1920, 380), row_of = make("mIconBox", races, 84, 24, 1752, 212), bar2 = make("mHScrollbar", races, 0, 90, 1920, 88), r2 = make("mComposite", bar2, 1792, 0, 128, 88);
+    const uint32_t sign = make("mImageFace", one, 100, 220, 384, 216), event = make("mTextFace", one, 60, 104, 768, 50);
+    const uint32_t title2 = make("mTextFace", one, 40, 15, 640, 112);
+    const uint32_t top = make("mSBox", p, -24, 0, 1920, 1080), row = make("mHBox", top, 713, 0, 1167, 80);
+    wr(bar + L->f.cut_word, 0x80000000u);
+    wr(cards + L->f.cut_word, 0x80000000u);
+    wf(l + L->shift, -200);                            // the first events: nothing on the left
+    bool cut = false;
+    s_meanwhile = [&](uint32_t w) { if (w == cards || w == r) cut |= rd(w == r ? bar + L->f.cut_word : cards + L->f.cut_word) >> 31; };
+    for (int i = 0; i < 3; i++) {
+        picture(p);
+        CHECK(edges(back) && edges(foot), "%s: Seasonal Events, backdrop at %.1f, foot at %.1f", L->name, at(back).x, at(foot).x);
+        CHECK(is(title, -280, 640) && is(title2, -280, 640) && is(row, 1009, 1167), "%s: Seasonal Events, titles at %.1f, %.1f, row at %.1f", L->name, at(title).x, at(title2).x, at(row).x);
+        CHECK(is(r, 2114, 128) && at(l).x + 128 < -320.0f && !cut, "%s: Seasonal Events, tabs at %.1f, %.1f, cut %d", L->name, at(l).x, at(r).x, cut);
+        CHECK(is(column, 660, 300) && is(cards, 0, 1920) && is(dots, 150, 1620) && is(row_of, 84, 1752), "%s: Seasonal Events, the middle stays", L->name);
+        CHECK(is(panel, 1160, 1040) && is(name, 1200, 960) && is(buttons, 1190, 1002) && is(r2, 2114, 128), "%s: a seasonal event, the panel at %.1f, buttons at %.1f, tab at %.1f", L->name, at(panel).x, at(buttons).x, at(r2).x);
+        CHECK(is(prizes, -200, 683) && is(sign, -220, 384) && is(event, -260, 768), "%s: a seasonal event, prizes at %.1f, picture at %.1f, name at %.1f", L->name, at(prizes).x, at(sign).x, at(event).x);
+        CHECK(rd(bar + L->f.cut_word) >> 31 && rd(cards + L->f.cut_word) >> 31, "%s: Seasonal Events, cut again after the drawing", L->name);
+    }
+    s_meanwhile = nullptr;
+    setting(false);
+    picture(p);
+    CHECK(is(back, 0, 1920) && is(title, 40, 640) && is(row, 689, 1167) && is(r, 1792, 128) && is(panel, 840, 1040) && is(prizes, 120, 683), "%s: Seasonal Events, switched off", L->name);
+    setting(true);
+}
+
+// A car's settings in the Tuning Shop as a whole, a part's window, and Arcade Mode's custom events.
+static void test_settings()
+{
+    new_heap();
+    const uint32_t p = page(), g = make("mSBox", p, 0, 0, 1920, 1080), texture = make("mImageFace", g, 0, 0, 1920, 1080);
+    const uint32_t pl = make("mSBox", g, 0, 0, 420, 1080), pr = make("mSBox", g, 1280, 0, 640, 1080), head = make("mHBox", p, 0, 0, 1920, 1080), logo = make("mImageFace", head, 40, 10, 80, 80);
+    const uint32_t body = make("mHBox", p, 0, 100, 1920, 980), kinds = make("mSBox", body, 0, 0, 400, 954), parts = make("mSBox", body, 440, 0, 800, 954), figures = make("mSBox", body, 1280, 0, 640, 980);
+    const uint32_t upright = make("mTextFace", p, 20, 633, 486, 48);
+    wr(g + L->f.cut_word, 0x80000000u);
+    wr(body + L->f.cut_word, 0x80000000u);
+    for (int i = 0; i < 3; i++) {
+        picture(p);
+        CHECK(is(pl, -321, 420) && is(kinds, -321, 400) && is(logo, -281, 80) && is(upright, -301, 486), "%s: a car's settings, the left at %.1f, %.1f, %.1f, %.1f", L->name, at(pl).x, at(kinds).x, at(logo).x, at(upright).x);
+        CHECK(is(pr, 1601, 640) && is(figures, 1601, 640) && is(parts, 440, 800) && at(texture).w >= 1920.0f, "%s: a car's settings, the right at %.1f, %.1f, the parts at %.1f", L->name, at(pr).x, at(figures).x, at(parts).x);
+        CHECK(rd(g + L->f.cut_word) >> 31 && rd(body + L->f.cut_word) >> 31, "%s: a car's settings, cut again after the drawing", L->name);
+    }
+    setting(false);
+    picture(p);
+    CHECK(is(pl, 0, 420) && is(kinds, 0, 400) && is(logo, 40, 80) && is(upright, 20, 486) && is(pr, 1280, 640) && is(figures, 1280, 640), "%s: a car's settings, switched off", L->name);
+    setting(true);
+    const uint32_t q = page(), b = make("mSBox", q, 0, 0, 1920, 1080), metal = make("mImageFace", b, 0, 100, 1920, 980), tint = make("mColorFace", b, 0, 100, 1920, 980), shade = make("mColorFace", b, 0, 100, 1920, 20);
+    const uint32_t gears = make("mSBox", q, 400, 200, 1120, 700);
+    for (int i = 0; i < 3; i++) {
+        picture(q);
+        CHECK(edges(metal) && edges(tint) && edges(shade) && fabsf(at(metal).y - 100.0f) < 0.6f && is(gears, 400, 1120), "%s: a part's window, the ground from %.1f, %.1f down, the tint %.1f, the shade %.1f", L->name, at(metal).x, at(metal).y, at(tint).x, at(shade).x);
+    }
+    const uint32_t c = page(), big = make("mImageFace", c, 420, 36, 1240, 264), low = make("mImageFace", c, 160, 729, 1600, 300), under = make("mSBox", c, 0, 774, 1920, 306), row = make("mIconBox", under, 0, 6, 1920, 192);
+    wr(c + L->f.cut_word, 0x80000000u);
+    wr(row + L->f.cut_word, 0x80000000u);
+    bool cut = true;
+    s_meanwhile = [&](uint32_t w) { if (w == row) cut = rd(row + L->f.cut_word) >> 31; };
+    for (int i = 0; i < 3; i++) picture(c);
+    CHECK(!cut && is(big, 420, 1240) && is(low, 160, 1600) && is(row, 0, 1920) && rd(row + L->f.cut_word) >> 31, "%s: custom events, the row cut %d", L->name, cut);
+    s_meanwhile = nullptr;
+}
+
 static void test_sheets()
 {
     new_heap();
@@ -896,6 +968,8 @@ int main(int argc, char** argv)
         test_manual();
         test_first_release();
         test_sheets();
+        test_seasonal();
+        test_settings();
         test_licence();
         test_arcade();
         test_photo();
