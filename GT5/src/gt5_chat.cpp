@@ -109,7 +109,7 @@ void apply(int e)
     s_torque.store(e == chat::POWER ? kMore : e == chat::SLOW ? kLess : 1.0f, std::memory_order_relaxed);
     s_kilos.store(e == chat::HEAVY ? kKilos : 0.0f, std::memory_order_relaxed);
     s_turn.store(e == chat::CAMERA ? kTurn : 0.0f, std::memory_order_relaxed);
-    if (e == chat::HUD && !g_gt5_hud_hidden) { flag(&g_gt5_hud_hidden, 1); s_hud_ours = true; }
+    if (e == chat::HUD && !g_gt5_hud_hidden) { flag(&g_gt5_hud_hidden, 2); s_hud_ours = true; }   // 2: not the pause screen (gt5_menu.h)
     if (e != chat::HUD && s_hud_ours) { if (g_gt5_hud_hidden) flag(&g_gt5_hud_hidden, 0); s_hud_ours = false; }
     flag(&g_gt5_mirror_view, e == chat::MIRROR ? 1 : 0);
     s_applied = e;

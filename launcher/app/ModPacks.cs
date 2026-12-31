@@ -88,7 +88,7 @@ namespace Gt5Launcher
     {
         public static void Open(Shell s)
         {
-            var A = s.A; var S = A.S; var p = new RowList(); Layer l = null; int scale = 2; Btn make = null, remove = null; bool open = true;
+            var A = s.A; var S = A.S; var p = new RowList(); Layer l = null; string kept = S.Get("GT5_TEXPACK_SCALE"); int scale = kept == "4" ? 4 : 2; Btn make = null, remove = null; bool open = true;
             string[] whats = { "", "world", "cars", "standard" }, names = { T.Get("hdp.only.all"), T.Get("hdp.only.world"), T.Get("hdp.only.cars"), T.Get("hdp.only.std") };
             Row space = null; Pack est = null;
             Action count = null;
@@ -96,7 +96,7 @@ namespace Gt5Launcher
             p.Add(T.Get("hd.collect"), null, dump);
             var what = new Drop(names, Math.Max(0, Array.IndexOf(whats, S.Get("GT5_TEXPACK_ONLY"))), ""); what.Changed += delegate (int i) { S.Set("GT5_TEXPACK_ONLY", whats[i]); A.Save(); count(); };
             p.Add(T.Get("m.textures"), null, what);
-            var size = new Segments(new[] { "2x", "4x" }, 0); p.Add(T.Get("hd.size"), null, size);
+            var size = new Segments(new[] { "2x", "4x" }, scale == 4 ? 1 : 0); p.Add(T.Get("hd.size"), null, size);
             var way = new Segments(new[] { T.Get("hd.quick"), "Real-ESRGAN" }, S.Get("GT5_TEXPACK_UPSCALER") == "esrgan" && A.Mods.Esrgan ? 1 : 0);
             way.Changed += delegate (int i)
             {
@@ -114,7 +114,7 @@ namespace Gt5Launcher
                 space = p.Add(T.Get("hd.space"), null, new Fact(est.Count == 0 ? T.Get("hd.none") : Size(scale == 2 ? est.Disk2 : est.Disk4)));
                 make.Active = est.Count > 0;
             };
-            size.Changed += delegate (int i) { scale = i == 0 ? 2 : 4; tell(); };
+            size.Changed += delegate (int i) { scale = i == 0 ? 2 : 4; S.Set("GT5_TEXPACK_SCALE", scale == 4 ? "4" : "2"); A.Save(); tell(); };
             count = delegate
             {
                 string only = S.Get("GT5_TEXPACK_ONLY"); var ui = SynchronizationContext.Current; string gt5 = A.P.Gt5;
@@ -122,7 +122,7 @@ namespace Gt5Launcher
                 ThreadPool.QueueUserWorkItem(delegate { var e = Pack.Of(gt5, only); ui.Post(delegate { if (S.Get("GT5_TEXPACK_ONLY") == only) { est = e; tell(); } }, null); });
             };
             var line = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 22, 0, 0) };
-            bool there = false; foreach (var k in A.Mods.Packs()) if (k.Key.StartsWith("HD pack x")) { there = true; if (k.Value && k.Key.EndsWith("4")) { size.Chosen = 1; scale = 4; } }
+            bool there = false; foreach (var k in A.Mods.Packs()) if (k.Key.StartsWith("HD pack x")) { there = true; if (kept == "" && k.Value && k.Key.EndsWith("4")) { size.Chosen = 1; scale = 4; } }
             if (there) { remove = new Btn(T.Get("b.remove"), Look2.Text, delegate { s.CloseAll(); A.Mods.TexPack("m.hd", null, "remove", "--hd"); }) { Height = 38, Margin = new Thickness(0, 0, 10, 0) }; line.Children.Add(remove); }
             make = new Btn(T.Get("b.make"), Look2.Main, delegate
             {

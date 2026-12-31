@@ -202,10 +202,10 @@ GT5 asks a controller for one vibration level, on its large motor only. With **S
 **Controller** > **Detailed vibration** (`PAD_DS_HAPTICS=1`) the controller plays what the car does instead, on both
 motors:
 
-- **Right motor, the light one: the front wheels.** Road, kerbs and grass under them, and a shudder when the front
-  starts to push wide.
+- **Right motor, the light one: the front wheels.** Bumps, kerbs and grass under them, and a front that pushes wide.
 - **Left motor, the heavy one: the rear wheels.** The same, and a rear that comes round.
-- **A locked wheel** beats. **Gear changes** are a knock on the right, **hits** a thud on the left.
+- **Kerbs** are separate beats, quicker the faster you drive. **Grass and sand** are an uneven rumble.
+- **A locked wheel** stutters. **Gear changes** are a knock on the right, **hits** a thud on the left.
 
 A car that rolls quietly is still. **Vibration** makes it weaker or stronger. Nothing vibrates in menus, while the race
 is paused, in replays and while the autopilot drives. In split screen only player 1's controller does this.

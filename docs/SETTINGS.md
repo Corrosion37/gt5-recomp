@@ -400,7 +400,7 @@ A setting that isn't in the file is chosen for this PC.
 | `GT5_SHOT_DIR=<folder>` | Where screenshots go. |
 | `GT5_SMOKE_FULL=0`, `LD_SMOKE_EDGE=0` | Smoke as on a PS3; its outline as on a PS3. |
 | `GT5_TELEMETRY_ANY=1` | [Car data](FAQ.md#car-data) for programs at any address. |
-| `GT5_TEXPACK_ONLY=world`, `GT5_TEXPACK_UPSCALER=esrgan` | What a [texture pack](../MODDING.md#2-textures-and-hd-texture-packs) is made of, and with what. |
+| `GT5_TEXPACK_ONLY=world`, `GT5_TEXPACK_SCALE=4`, `GT5_TEXPACK_UPSCALER=esrgan` | What a [texture pack](../MODDING.md#2-textures-and-hd-texture-packs) is made of, and with what. |
 | `GT5_TICK_PRIO=0`, `GT5_UNPARK=0` | Windows alone decides which thread runs where. |
 | `GT5_UNPACK=0` | Packed files are unpacked the PS3's way. |
 | `LD_A2C=0.5` | Hard edges on fences and leaves; `0`: solid. |

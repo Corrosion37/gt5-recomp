@@ -51,10 +51,12 @@ volatile long g_gt5_menu_times;      // gt5_menu.h: [ftimes] the renderers say w
 extern "C" int gt5_ghostrace_wanted(void);            // gt5_ghostrace.cpp [ghosts]
 extern "C" int gt5_ghostrace_beyond_latin(void);
 extern "C" int gt5_race_shown(void);      // gt5_autopilot.cpp
+extern "C" int gt5_hud_on_screen(void);   // gt5_hud.cpp: the race display is there
 extern "C" int gt5_party_blind(void);     // gt5_party.cpp: 1 no radar now
 extern "C" long long gt5_race_view_age_ms(void);   // gt5_freecam.cpp: since a race's camera drew, below 0 = never
 extern "C" int rsx_replay_on(void);       // rsx_frame_rate.c: 1 a replay, 0 not, -1 can't tell
 volatile long g_gt5_hud_hidden;      // gt5_menu.h: [hudoff] the HUD switched off (its key); never saved
+volatile long g_gt5_hud_menu;        // ... the game shows a menu of its own over a race
 volatile long g_gt5_mirror_view;     // gt5_menu.h: [mirror] the race the other way round (gt5_chat.cpp)
 
 // [freecam] The free camera (GT5/src/gt5_freecam.cpp): its key, the keys, mouse and controller that fly it
@@ -865,9 +867,17 @@ void fc_follow()
 // ---- [hudoff] the HUD off and on, for videos and screenshots ---------------------------------------------
 // The renderer reads g_gt5_hud_hidden at the start of each frame and then draws nothing over the 3D picture.
 // The key that gets it back is said in the corner for three seconds (a recording waits them out).
+// Pressed while one drives it stays away from the game's own menus: in the pause screen and on the pages before and after a race everything
+// is there again. Pressed there it hides those as well, until one drives on.
+bool s_hud_all;
+bool hud_over_menu()
+{
+    return cellPad_race_pause_state() == 1 || (rsx_replay_on() == 0 && !gt5_hud_on_screen());
+}
 void hud_switch(bool hidden)
 {
-    InterlockedExchange(&g_gt5_hud_hidden, hidden ? 1 : 0);
+    s_hud_all = hidden && hud_over_menu();
+    InterlockedExchange(&g_gt5_hud_hidden, !hidden ? 0 : s_hud_all ? 1 : 2);
     if (hidden) {
         char en[128], zh[128];
         snprintf(en, sizeof en, s.hud_key[0] ? "HUD hidden\n%s" : "HUD hidden", s.hud_key);
@@ -944,7 +954,7 @@ void shortcut_do(int act)
     case SC_LIGHTS_UP:   lights_step(1); break;
     case SC_LIGHTS_DOWN: lights_step(-1); break;
     case SC_FREECAM:     fc_switch(); break;
-    case SC_HUD:         hud_switch(!g_gt5_hud_hidden); break;
+    case SC_HUD:         hud_switch(!gt5_hud_off_now()); break;
     case SC_RADAR:       if (gt5_radar_found()) radar_switch(); break;
     case SC_SPOTTER:     if (gt5_radar_found()) spotter_switch(); break;
     case SC_SHOT:        if (!photo_take_key()) shot_ask(); break;
@@ -1432,6 +1442,11 @@ int build_frame(bool held)
         }
         ReleaseSRWLockShared(&s.feed_lock);
         gt5_telemetry_steer_hint(right);
+    }
+    if (g_gt5_hud_hidden) {                                    // [hudoff]
+        const bool menus = hud_over_menu();
+        InterlockedExchange(&g_gt5_hud_menu, menus ? 1 : 0);
+        if (s_hud_all && !menus) { s_hud_all = false; InterlockedCompareExchange(&g_gt5_hud_hidden, 2, 1); }
     }
     const bool race = driving && gt5_race_shown() != 0;        // not in the menus before and after a race and its first cameras, where the car drives by itself
     const bool car = race && !ui.open && !ui.quit && (s.hud_inputs || s.hud_delta) && !g_gt5_hud_hidden;
@@ -2158,7 +2173,7 @@ extern "C" int gt5_menu_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESU
             }
             // [hudoff] its key
             if (plain && s.hud_vk && (int)wp == s.hud_vk) {
-                if (!repeat) hud_switch(!g_gt5_hud_hidden);
+                if (!repeat) hud_switch(!gt5_hud_off_now());
                 s.swallow_up_vk = (int)wp;
                 return 1;
             }

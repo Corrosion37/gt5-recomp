@@ -203,7 +203,7 @@ private:
         s_.phase = RUNNING;
         s_.left += kRunning;
         s_.effect = n ? ties[rnd_() % (unsigned)n] : -1;                  // as many votes: by chance
-        if (s_.effect >= 0) last_ = s_.effect;
+        last_ = s_.effect;                                                // (a round without votes in between: it may come again)
         voters_.clear();
         salt_ = 0;
     }

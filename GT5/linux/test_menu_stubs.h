@@ -54,6 +54,7 @@ int gt5_telemetry_found(void) { return 1; }
 int gt5_telemetry_race_found(void) { return 1; }
 int gt5_car_state_fresh(void) { return s_driving; }
 int gt5_race_shown(void) { return s_on_screen; }
+int gt5_hud_on_screen(void) { return s_on_screen; }
 int gt5_car_state_read(Gt5CarState*) { return 0; }
 void gt5_telemetry_steer_hint(float) {}
 void gt5_telemetry_frame(void) {}
@@ -74,7 +75,8 @@ int rsx_auto_res_own(void) { return 1080; }
 int rsx_auto_res_most(void) { return 2160; }
 int rsx_auto_res_top(void) { return 0; }
 long long ps3_savedata_since_ms(void) { return -1; }
-int cellPad_race_pause_state(void) { return -1; }
+int s_race_pause = -1;
+int cellPad_race_pause_state(void) { return s_race_pause; }
 int rsx_replay_on(void) { return 0; }
 long long s_view_age = -1;
 long long gt5_race_view_age_ms(void) { return s_view_age; }

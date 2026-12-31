@@ -2283,10 +2283,33 @@ namespace GT5Tex
 
         const int Pad = 8;   // source texels around each picture (wrapped or held), cut off again afterwards
 
+        // The mean colour of each square of a picture: what is four times as large must have the same ones. On some graphics cards single
+        // pictures come back black or in wrong colours, with exit code 0.
+        public static int[] Means(byte[] p, int w, int h, int cell)
+        {
+            int bw = (w + cell - 1) / cell, bh = (h + cell - 1) / cell;
+            var sum = new long[bw * bh * 3]; var n = new int[bw * bh]; var m = new int[bw * bh * 3];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int b = y / cell * bw + x / cell, q = (y * w + x) * 4;
+                    sum[b * 3] += p[q]; sum[b * 3 + 1] += p[q + 1]; sum[b * 3 + 2] += p[q + 2]; n[b]++;
+                }
+            for (int i = 0; i < m.Length; i++) m[i] = (int)(sum[i] / n[i / 3]);
+            return m;
+        }
+        public static bool Broken(int[] was, int[] now)
+        {
+            if (was.Length != now.Length) return true;
+            int far = 0; long a = 0, b = 0;
+            for (int i = 0; i < was.Length; i++) { a += was[i]; b += now[i]; if (Math.Abs(was[i] - now[i]) > 48) far++; }
+            return far * 20 > was.Length || a > 8L * was.Length && b * 2 < a;
+        }
+
         public static void MakeAll(Dirs d, string exe, List<Src> todo, int scale, int max, string dir, Owners own, Action<Src, string, double> finished, ref int failed,
                                    Func<IEnumerable<Src>, double, bool> room, ref bool full)
         {
-            string work = Path.Combine(d.Tex, "esrgan_work");
+            string work = Path.Combine(d.Tex, "esrgan_work"); int wrong = 0;
             for (int b0 = 0; b0 < todo.Count && !full; b0 += 24)
             {
                 var batch = new List<Src>();
@@ -2296,7 +2319,7 @@ namespace GT5Tex
                 if (!room(batch, batch.Sum(s => 40.0 * s.W * s.H))) { full = true; break; }
                 string inDir = Path.Combine(work, "in"), outDir = Path.Combine(work, "out");
                 Directory.CreateDirectory(inDir); Directory.CreateDirectory(outDir);
-                var meta = new Dictionary<string, int[]>();
+                var meta = new Dictionary<string, int[]>(); var means = new Dictionary<string, int[]>();
                 foreach (var s in batch)
                 {
                     try
@@ -2315,14 +2338,14 @@ namespace GT5Tex
                                 p[q] = px[r]; p[q + 1] = px[r + 1]; p[q + 2] = px[r + 2]; p[q + 3] = 255;
                             }
                         Pic.SavePng(Path.Combine(inDir, s.Hash + ".png"), p, pw, ph);
-                        meta[s.Hash] = new[] { w, h };
+                        meta[s.Hash] = new[] { w, h }; means[s.Hash] = Means(p, pw, ph, 8);
                     }
                     catch (Exception e) { Console.WriteLine(s.Name + ": not handed to Real-ESRGAN (" + e.Message + ")"); }
                 }
                 bool esrOk = false;
                 if (meta.Count > 0)
                 {
-                    var psi = new ProcessStartInfo(exe, "-i \"" + inDir + "\" -o \"" + outDir + "\" -n realesrgan-x4plus -s 4 -f png")
+                    var psi = new ProcessStartInfo(exe, "-i \"" + inDir + "\" -o \"" + outDir + "\" -n realesrgan-x4plus -s 4 -f png -t 100 -j 1:1:2")   // small pieces, one after the other: the PC stays usable
                     { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = Path.GetDirectoryName(exe) };
                     Process p = null;
                     try { p = Process.Start(psi); }
@@ -2330,6 +2353,7 @@ namespace GT5Tex
                     if (p != null)
                         using (p)
                         {
+                            try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
                             p.OutputDataReceived += delegate { };
                             p.ErrorDataReceived += delegate { };
                             p.BeginOutputReadLine(); p.BeginErrorReadLine();
@@ -2357,7 +2381,8 @@ namespace GT5Tex
                         if (big != null && meta.TryGetValue(s.Hash, out m))
                         {
                             int w = m[0], h = m[1];
-                            if (ow == (w + 2 * Pad) * 4 && oh == (h + 2 * Pad) * 4)
+                            if (ow == (w + 2 * Pad) * 4 && oh == (h + 2 * Pad) * 4 && Broken(means[s.Hash], Means(big, ow, oh, 32))) wrong++;
+                            else if (ow == (w + 2 * Pad) * 4 && oh == (h + 2 * Pad) * 4)
                             {
                                 int k = PackMaker.Scale(s, scale, max), W = w * 4, H = h * 4;
                                 var crop = new byte[W * H * 4];
@@ -2375,6 +2400,7 @@ namespace GT5Tex
                     }
                 }
             }
+            if (wrong > 0) Console.WriteLine(wrong + " textures came back from Real-ESRGAN in wrong colours: the built-in upscaler made those.");
             if (Directory.Exists(work)) { try { Directory.Delete(work, true); } catch { } }
         }
         static int Edge(int i, int n, bool wrap) { if (wrap) { i %= n; return i < 0 ? i + n : i; } return i < 0 ? 0 : i >= n ? n - 1 : i; }

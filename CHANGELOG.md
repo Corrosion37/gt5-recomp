@@ -9,6 +9,14 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 31 Dec 2026
 
+🏷️ Released as **v1.6.3**
+
+🔧 **Fixed**
+- **Sharper main menu**: with the picture at your screen's own resolution, menus with a 3D scene behind them were softened a little (DirectX 12). Races were not (daijingwen477-byte, [#69](https://github.com/MormonFTP-hub/gt5-recomp/issues/69)).
+- **Detailed vibration** on Xbox and other controllers: still on a normal road, also when you drive slowly, separate beats on kerbs, an uneven rumble on grass, and a slide only when the grip is really gone (gt5testerZA, [#242](https://github.com/MormonFTP-hub/gt5-recomp/issues/242); JohnnyGusta).
+- **Hide the HUD (F7)**: the pause screen and the pages before and after a race stay. Pressed there, F7 hides those too, for a clean shot (JohnnyGusta).
+- **HD textures**: 2x or 4x is remembered. Real-ESRGAN works in smaller steps at low priority, and a texture it returns black or in wrong colours is made by the built-in upscaler (JohnnyGusta).
+
 🏷️ Released as **v1.6.2**
 
 🔧 **Fixed**

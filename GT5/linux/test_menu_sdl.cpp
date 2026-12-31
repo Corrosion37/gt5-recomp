@@ -322,6 +322,19 @@ int main(int argc, char** argv)
         s_card.alpha = 0.0f; s_card.name[0] = 0; s_driving = 0;
         check(wait_ms(60) == 0, "and gone");
     }
+    // [hudoff] F7: the race's displays go, the game's own menus over the race stay; pressed there it hides them too, until one drives on
+    {
+        const auto at = [](int pause, int shown) { s_race_pause = pause; s_on_screen = shown; wait_ms(60); return gt5_hud_off_now(); };
+        s_driving = 1; at(0, 1);
+        key(SDL_SCANCODE_F7); check(at(0, 1) == 1, "F7 in a race: no HUD");
+        check(at(1, 1) == 0 && g_gt5_hud_hidden, "... but the pause screen is there");
+        check(at(0, 1) == 1, "... and driving on: none again");
+        check(at(0, 0) == 0, "... the pages after the race are there");
+        key(SDL_SCANCODE_F7); check(at(0, 0) == 1, "F7 on such a page hides it");
+        check(at(0, 1) == 1 && at(1, 1) == 0, "... until one drives on: the next pause screen is there");
+        at(0, 1); key(SDL_SCANCODE_F7); check(at(0, 1) == 0 && !g_gt5_hud_hidden, "F7 again: the HUD");
+        s_race_pause = -1; s_driving = 0; s_on_screen = 1; wait_ms(60);
+    }
     // [chat] what the stream's chat votes on
     {
         s_chat = { 1, { 0, 4, 5 }, { 0, 0, 0 }, -1, 90.0f };

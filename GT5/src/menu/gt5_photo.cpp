@@ -84,6 +84,7 @@ struct Photo {
     bool last_ok = true;
     // the HUD, hidden by the panel
     bool hud_ours = false;
+    long hud_was = 0;
     // the controller (its feed's thread)
     unsigned pad_prev = 0;
     unsigned long long pad_t = 0, sel_t = 0;
@@ -131,7 +132,7 @@ void read_settings(bool now)
 
 void hud_restore()
 {
-    if (p.hud_ours && g_gt5_hud_hidden) InterlockedExchange(&g_gt5_hud_hidden, 0);
+    if (p.hud_ours && g_gt5_hud_hidden) InterlockedExchange(&g_gt5_hud_hidden, p.hud_was);
     p.hud_ours = false;
 }
 
@@ -143,7 +144,7 @@ void open_panel()
     p.read_t = -10.0;   // the settings are read again with the next picture (the renderer's thread)
     if (away > 0.0 && away < 60.0 && !(p.focus_set && p.focus_moves == moves)) { p.focus = clampd(away, kFocusMin, kFocusMax); p.focus_set = false; }
     ReleaseSRWLockExclusive(&p.lk);
-    if (!g_gt5_hud_hidden) { InterlockedExchange(&g_gt5_hud_hidden, 1); p.hud_ours = true; }
+    if (g_gt5_hud_hidden != 1) { p.hud_was = InterlockedExchange(&g_gt5_hud_hidden, 1); p.hud_ours = true; }
     p.take.store(0);
     p.open_tick.store(GetTickCount64());
     p.gen.fetch_add(1);

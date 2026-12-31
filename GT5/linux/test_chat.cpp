@@ -84,6 +84,13 @@ int main()
     check(!said && r.show().effect == -1, "nobody votes: nothing happens");
     while (r.show().phase == Rounds::RUNNING) { said = said || r.drive(0.5, all); t += 0.5; }
     check(!said && fabs(t - 120.0) <= 0.5, "a round is two minutes, whatever comes of it");
+    bool back = false;
+    for (int k = 0; k < 60 && !back; k++) {
+        while (r.show().phase != Rounds::VOTING) r.drive(0.5, all);
+        for (int i : r.show().choice) back = back || i == won;
+        while (r.show().phase == Rounds::VOTING) r.drive(0.5, all);
+    }
+    check(back, "after a round without votes what has been may come again");
 
     // what can't be had
     r.reset();

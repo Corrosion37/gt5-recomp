@@ -633,31 +633,36 @@ void read_wheels(uint32_t car, Gt5CarState* st, float* road_out)
     st->valid |= GT5T_WHEELS;
 }
 
-// [dshaptics] More of the same four blocks, for the DualSense's haptics (ds_haptics.h): out is 5 x 4 floats, front left,
-// front right, rear left, rear right. Told from a recorded drive (the 1.00 layout, by
+// [dshaptics] More of the same four blocks, for the controller's vibration (ds_haptics.h): out is 6 x 4 floats, front left,
+// front right, rear left, rear right; the last four are +0xc5 as it is. Told from a recorded drive (the 1.00 layout, by
 // lytvynenko98a), not from the game's code:
 //   +0xb8 the load on the tyre, N: the four add up to the car's weight, and it follows the spring's length (-0.8 to -0.9)
 //   +0xb0 how fast the spring moves, m/s: the change of its length (+0xa4), and the damper's force (+0xbc) follows it (-0.94)
 //   +0x10 the angle the tyre slides at, degrees, the slide along included: the side force stops growing at 4 to 5
-//   +0x08 the surface's grip: 1 on the road, 0.16 to 0.8 beside it
+//   +0x08 the surface's grip: 1 on the road, 0.16 to 0.8 beside it; below 50 km/h all four are lowered with the speed, to a tenth
+//         when standing (0.1 + 0.9 x speed / 50 km/h, 6113 updates on a road, to 0.4 %; 3 % at walking pace): taken out again here, or a
+//         slow corner is grass
 //   +0xc5 (a byte) 2 and 10 only in short runs at the road's edge, one side at a time, with springs three to five times
 //         as quick: taken as kerbs
 // 1: they make sense. After too many that don't they are never used again, and the haptics go by the wheels' speeds alone.
-bool read_corners(uint32_t car, float* out)
+bool read_corners(uint32_t car, float speed_ms, float* out)
 {
     static int bad;
     static bool said;
     if (bad > 300) return false;
     const uint32_t p = rd32(rd32(car + kCarObjStatus + kStatusAuto) + kAutoPhys);
+    const float slow = 0.1f + 0.9f * fminf(1.0f, fabsf(speed_ms) * (3.6f / 50.0f));
     float all = 0.0f;
     bool ok = true;
     for (int i = 0; i < 4; i++) {
         const uint32_t w = p + kPWheel + kPWheelStride * (uint32_t)i;
         out[i] = rdf(w + 0xb8); out[4 + i] = rdf(w + 0xb0); out[8 + i] = rdf(w + 0x10); out[12 + i] = rdf(w + 0x08);
         const int ground = rd8(w + 0xc5);
+        out[12 + i] /= slow;
         out[16 + i] = ground == 2 || ground == 10 ? 1.0f : 0.0f;
+        out[20 + i] = (float)ground;
         ok = ok && finite_in(out[i], 0.0f, 80000.0f) && finite_in(out[4 + i], -40.0f, 40.0f) &&
-             finite_in(out[8 + i], 0.0f, 181.0f) && finite_in(out[12 + i], 0.0f, 2.0f);
+             finite_in(out[8 + i], 0.0f, 181.0f) && finite_in(out[12 + i], 0.0f, 2.0f / slow);
         all += out[i];
     }
     if (!ok || all > 120000.0f) {
@@ -1548,10 +1553,10 @@ void snapshot(uint32_t driver)
     const bool hap = s_hap_want.load(std::memory_order_relaxed);
     const int bumps = s_bumps_pct.load(std::memory_order_relaxed);
     if (trig || hap || bumps > 100 || s_wheels_want.load(std::memory_order_relaxed)) {   // [dstrig] [wheels] [dshaptics] [bumps]
-        float road[4] = {0.0f, 0.0f, 0.0f, 0.0f}, corners[20];
+        float road[4] = {0.0f, 0.0f, 0.0f, 0.0f}, corners[24];
         read_wheels(vehicle, &st, road);
         const bool w = (st.valid & GT5T_WHEELS) != 0;
-        const bool c = w && (hap || bumps > 100) && read_corners(vehicle, corners);
+        const bool c = w && (hap || bumps > 100) && read_corners(vehicle, st.speed_ms, corners);
         if (bumps > 100) bumps_take(st, now, c ? corners : nullptr, bumps);
         if (trig)
             cellPad_drive_feel(w && st.brake > 0.1f && st.slip_brake > kSlipPulse, w && st.throttle > 0.1f && st.slip_drive > kSlipPulse);

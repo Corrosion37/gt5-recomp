@@ -318,9 +318,9 @@ the race. It stays on for the next races, and is off again the next time you sta
 <a id="hide-hud"></a>
 **Q: Can I hide the HUD for a video or a screenshot?**
 
-Yes: **F7**, and F7 again to bring it back. While it is hidden, the speedometer, map and lap times go, and so do the game's
-own menus over a race or replay, its pause bar too. Only the bumper view's mirror stays. Screens
-without a 3D picture are not touched. The HUD is there again at the next start; **Settings** > **Game** > **HUD** > **Off**
+Yes: **F7**, and F7 again to bring it back. While it is hidden, the speedometer, map and lap times go, in a replay the pause
+bar too. Only the bumper view's mirror stays. The game's own menus stay as well: the pause screen, and the pages before and
+after a race. Press F7 there to hide those too, for a clean shot. The HUD is there again at the next start; **Settings** > **Game** > **HUD** > **Off**
 hides it for good. **Keyboard keys** (Settings > Controls) has another key for it. If F7 is one of your driving
 keys, it stays yours. Together with the [free camera](#free-camera) it gives clean replay shots and clean
 shots of a paused race.
