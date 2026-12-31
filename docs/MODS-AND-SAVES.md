@@ -89,6 +89,8 @@ Each is a card on the launcher's **Mods** page. All are off until you switch the
 
 <!-- end of the list of mods -->
 
+The 250 cars of **Standard car cockpits** and whose cabin each gets: [the list](STANDARD-CABINS.md).
+
 <a id="sharing-mods"></a>
 ## Installing and sharing mods
 
