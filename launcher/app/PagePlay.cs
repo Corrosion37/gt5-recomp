@@ -24,7 +24,7 @@ namespace Gt5Launcher
         Grid back;
         RowList basics;                          // null: the game was started here before
         Border card;
-        Driver driver; StackPanel pins; Grid low; Image scene; readonly TranslateTransform drift = new TranslateTransform();
+        Driver driver; StackPanel pins; Grid low;
 
         public override void Shown()
         {
@@ -93,7 +93,7 @@ namespace Gt5Launcher
             away = new IconBtn(Ui.Cross, T.Get("w.close"), 34, delegate { var t = A.Game.Now(); if (t != null && t.Away != null) t.Away(); }) { Margin = new Thickness(4, 0, 0, 0) }; d.Children.Add(away);
             bar.Child = d; Children.Add(bar);
 
-            SizeChanged += delegate { Pins(); }; MouseMove += Drift; Background = Ui.None;
+            SizeChanged += delegate { Pins(); }; Background = Ui.None;
             A.Game.Changed += Again; A.Up.Changed += Again; A.Work.Changed += Again;
         }
         // As many of the liked ones as have room; another four every day.
@@ -103,12 +103,6 @@ namespace Gt5Launcher
             double room = ActualWidth - 40 - Foot.Right - Foot.Wide1 - 30 - (driver.Visibility == Visibility.Visible ? 366 : 0); int n = Math.Max(0, Math.Min(4, (int)(room / 164)));
             if (first) n = 0; if (pins.Children.Count == n) return; pins.Children.Clear(); var all = Gallery.Liked(A); double[] turn = { -2.5, 1.8, -1.4, 2.6 };
             int day = Ui.Still ? 0 : DateTime.Now.DayOfYear; for (int i = 0; i < n && i < all.Count; i++) pins.Children.Add(new Pinned(this, all[(day * 4 + i) % all.Count], 148, turn[i]) { Margin = new Thickness(4, 0, 4, 0) });
-        }
-        // The picture goes a little with the mouse.
-        void Drift(object s, MouseEventArgs e)
-        {
-            if (Ui.Still || scene == null) return; Point p = e.GetPosition(this); var d = TimeSpan.FromMilliseconds(420); var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-            drift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation((0.5 - p.X / Math.Max(1, ActualWidth)) * 22, d) { EasingFunction = ease }); drift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation((0.5 - p.Y / Math.Max(1, ActualHeight)) * 10, d) { EasingFunction = ease });
         }
         void Again() { if (Shell.At == "play" && Shell.PageOf("play") == this) Refresh(); }
 
@@ -235,16 +229,14 @@ namespace Gt5Launcher
         void Put(BitmapSource b, bool drawn)
         {
             if (b == null) return;
-            var im = new Image { Source = b, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = drawn ? VerticalAlignment.Bottom : VerticalAlignment.Center, RenderTransformOrigin = new Point(0.5, 1) };
-            var big1 = new ScaleTransform(1.03, 1.03); var moves = new TransformGroup(); moves.Children.Add(big1); moves.Children.Add(drift); im.RenderTransform = moves; scene = im;
+            var im = new Image { Source = b, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = drawn ? VerticalAlignment.Bottom : VerticalAlignment.Center };
             RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.HighQuality);
             var all = new Grid();
             all.Children.Add(im);
             all.Children.Add(new Border { Background = drawn ? Down1(0.0, 0, 0.7, 0, 1.0, 120) : Down1(0.0, 0, 0.55, 0, 0.8, 150, 1.0, 225) });
             back.Children.Add(all);
             if (Ui.Still) return;
-            all.Opacity = 0; Ui.Fade(all, 1, 320); var come = new DoubleAnimation(1.09, 1.03, TimeSpan.FromMilliseconds(1100)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
-            big1.BeginAnimation(ScaleTransform.ScaleXProperty, come); big1.BeginAnimation(ScaleTransform.ScaleYProperty, come);
+            all.Opacity = 0; Ui.Fade(all, 1, 320);
         }
     }
 }

@@ -5,6 +5,7 @@ Every release of the port, newest first. The details of each are on the
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.6.2](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.6.2) | 31 Dec 2026 | HD textures: guard rails stay in sight, no shade on sunny road |
 | [v1.6.1](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.6.1) | 31 Dec 2026 | Online races with three and more players; car shadows on Steam Deck and Linux; HD textures keep the cars' paint |
 | [v1.6.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.6.0) | 30 Dec 2026 | A new launcher look, a new Course Maker, films to the end |
 | [v1.5.0](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.5.0) | 29 Dec 2026 | every mod in one gallery, career races, online extras, highlights |

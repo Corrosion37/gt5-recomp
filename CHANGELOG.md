@@ -9,6 +9,13 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 31 Dec 2026
 
+🏷️ Released as **v1.6.2**
+
+🔧 **Fixed**
+- **HD textures**: guard rails and signs vanished a few metres ahead of the car, and parts of the road lay in a shade that isn't there. A pack you made before is repaired by itself, in the background (TacticalTurtleneck, [#256](https://github.com/MormonFTP-hub/gt5-recomp/issues/256)).
+- **Engine swaps** say which cars they change: all of that model in the game, yours too ([#258](https://github.com/MormonFTP-hub/gt5-recomp/issues/258)).
+- **Launcher**: the picture on the **Play** page stands still (JohnnyGusta).
+
 🏷️ Released as **v1.6.1**
 
 🔧 **Fixed**

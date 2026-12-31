@@ -14,7 +14,7 @@ using D = System.Drawing;
 namespace Gt5Launcher
 {
     // A pack of HD textures that GT5TexPack made before version 3 (the port up to v1.6.0: versions 1 and 2) turned cars black, or took away what mirrors in
-    // them. It is put right by itself: "GT5TexPack mend" takes out what is wrong (the game shows its own texture there) and makes that again,
+    // them; one of any version before 4 (up to v1.6.1) put patches of shade on tracks' roads and lost rails and signs in the distance. It is put right by itself: "GT5TexPack mend" takes out what is wrong (the game shows its own texture there) and makes that again,
     // behind everything else. The tables of numbers go at once, also while the game runs: their names say enough, that takes a moment, and they
     // are what made cars black. Looking through the rest and making it again wait until the game isn't running. Nothing waits for it. Another job that changes the packs ends it;
     // it carries on a minute later, or the next time the launcher starts.
@@ -25,8 +25,8 @@ namespace Gt5Launcher
         public HdRepair(string gt5, Func<bool> busy, Action<Action> later, Action<int, Action> after, Action<string> log) { this.gt5 = gt5; script = gt5 == null ? "" : Path.Combine(gt5, "scripts", "texpack.ps1"); this.busy = busy; this.later = later; this.after = after; this.log = log; }
         public bool On { get { return hp != null; } }
 
-        // Versions 1 (the port up to v1.5.0) and 2 (v1.6.0) made the same things wrong. Any other name, or none: left alone.
-        static readonly Regex Old = new Regex("^settings (?:scale [1-9][0-9]* .*|liveries) tool GT5TexPack [12]$");
+        // Versions 1 (the port up to v1.5.0), 2 (v1.6.0) and 3 (v1.6.1, also what that put right). Any other name, or none: left alone.
+        static readonly Regex Old = new Regex("^settings (?:scale [1-9][0-9]* .*|liveries) tool GT5TexPack [123]$");
         // Has a pack in use something to put right? Its pack.txt says which version made it, and what is still to be made again.
         public static bool Needed(string gt5)
         {
@@ -41,7 +41,7 @@ namespace Gt5Launcher
                     if (l.StartsWith("settings ", StringComparison.Ordinal)) head = l;
                     else if (l.StartsWith("again ", StringComparison.Ordinal)) open.Add(l.Substring(6).Trim());
                     else if (open.Count > 0 && (l.StartsWith("done ", StringComparison.Ordinal) || l.StartsWith("mine ", StringComparison.Ordinal)) && l.Length > 21) open.Remove(l.Substring(5, 16));
-                if (Old.IsMatch(head) || open.Count > 0 && head.StartsWith("settings scale ", StringComparison.Ordinal) && head.EndsWith(" tool GT5TexPack 3", StringComparison.Ordinal)) return true;
+                if (Old.IsMatch(head) || open.Count > 0 && head.StartsWith("settings scale ", StringComparison.Ordinal) && head.EndsWith(" tool GT5TexPack 4", StringComparison.Ordinal)) return true;
             }
             return false;
         }

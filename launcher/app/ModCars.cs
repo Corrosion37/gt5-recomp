@@ -241,6 +241,7 @@ namespace Gt5Launcher
             w.Fill = delegate
             {
                 string engine = m.M.Get(car, "engine"), weight = m.M.Get(car, "weight"); var b = A.Cars.Of(engine) ?? a;
+                if (engine != "") w.Under(T.Get("es.every"));      // (which car is it, then? issue 258)
                 w.Under(T.Get("es.donor")); var d = new DockPanel(); var pic = CarLook.Photo(A.P, b, 124, 70); DockPanel.SetDock(pic, Dock.Left); d.Children.Add(pic);
                 var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) }; var n = Ui.Bold(engine == "" ? T.Get("original") : b != null ? b.Full : engine, 14, Ui.Text); n.TextWrapping = TextWrapping.Wrap; n.MaxHeight = 40; t.Children.Add(n); if (b != null) { var e = Ui.Label(b.Engine, 12.5, Ui.Dim); e.Margin = new Thickness(0, 3, 0, 0); t.Children.Add(e); } d.Children.Add(t); w.Left.Children.Add(d);
                 w.Left.Children.Add(new Btn(T.Get("es.other"), Look2.Plain, delegate { CarBook.Open(m.S, T.Get("es.whose"), delegate (Car c) { return c.Label != car && c.Ps > 0; }, delegate (Car c) { bool box = engine == "" || m.M.Get(car, "gearbox") != ""; Put(m, car, c.Label); if (!box) { m.M.Set(car, "gearbox", "", true); m.Save(); } w.Again(); }, Engine); }) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 14, 0, 0) });

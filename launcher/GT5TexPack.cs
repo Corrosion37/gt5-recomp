@@ -9,7 +9,7 @@
 //   GT5TexPack estimate [--only ...]        what x2 and x4 would take on disk and in video memory
 //   GT5TexPack sample --out <dir> [--scale 2] [--count 8]   some of the saved textures before and after, as pictures
 //                                           (1a.png, 1b.png, ...; from the pack where there is one), for the launcher
-//   GT5TexPack mend                         puts the packs in use right that a version before "GT5TexPack 3" made: only what that made
+//   GT5TexPack mend                         puts the packs in use right that a version before "GT5TexPack 4" made: only what that made
 //                                           wrong is taken out and made again (the launcher runs it by itself)
 //   GT5TexPack remove --pack "<name>"       takes out a pack this tool made (only one with its pack.txt)
 //   GT5TexPack livery-new --name <n> [--minutes 15] [--car <id>] [--scale 2]
@@ -27,9 +27,9 @@
 // texture tiles (each edge wraps round when the opposite edges match, else is held), edges followed along their
 // direction (no stairs), no ringing (every new texel is held between the four source texels around it), a little
 // detail put back on brightness (held the same way), rough surfaces given finer grain of their own kind,
-// normal maps made unit length again, cut-out alpha (fences, trees) kept crisp and its coverage kept in every mip
-// level, the black of fully clear DXT1 texels not bled into the edges. A car's alpha is a number (how strongly the surface
-// mirrors) and stays one; what is 8 texels thin or less is a table the game looks up and is never made bigger. DXT textures stay DXT: BC1 for DXT1, BC3 for
+// normal maps made unit length again, cut-out alpha (fences, trees) kept crisp and as dense far away as the game's own,
+// the black of fully clear DXT1 texels not bled into the edges. A car's alpha is a number (how strongly the surface
+// mirrors) and stays one; what is 8 texels thin or less, or says where the sun falls on a track, is a table the game looks up and is never made bigger. DXT textures stay DXT: BC1 for DXT1, BC3 for
 // DXT3 and DXT5, with every mip level. Real-ESRGAN (ncnn Vulkan, the player fetches it: add_esrgan.ps1) can do the
 // colour of the colour textures instead; alpha, normal maps and texel-addressed textures always go the built-in way.
 using System;
@@ -885,6 +885,22 @@ namespace GT5Tex
         // Too thin to be a picture: rows of numbers the game looks up (a paint's colours by angle: 64x4). Never made bigger.
         public static bool Table(int w, int h) { return Math.Min(w, h) <= 8; }
 
+        // Where the sun falls on a track's road and walls, worked out beforehand: every stretch of ground has its piece of it, side by side
+        // in any order, and the white square in the top right corner is for all that lies in the sun. Made bigger, the square took on the
+        // black of the opposite edge (large straight-edged patches of road in the shade), and the smaller levels the game has for it aren't
+        // plain averages, so they can't be made. Known by the corner and the black along the top (DXT only): that finds 2662 of the
+        // 3476 on Europe 1.00's tracks and 4 of the 59995 other pictures of its tracks and cars, and those 4 are built the same way.
+        public static bool Light(byte[] p, int w, int h, int white = 250)
+        {
+            if (w < 16 || h < 16) return false;
+            int e = (w - 1) * 4, n = w * 7 / 8, black = 0;
+            if (Math.Min(p[e], Math.Min(p[e + 1], p[e + 2])) < white) return false;
+            for (int i = 0; i < n * 4; i += 4) if (Math.Max(p[i], Math.Max(p[i + 1], p[i + 2])) <= 12) black++;
+            return black >= n * 0.9;
+        }
+        // Is it cut out where it is drawn smaller, too?
+        public static bool Cut(byte[] p, int w, int h, int bc, bool car) { int a = Alpha(p, w, h, car); return a == 1 || bc == 1 && a != 0 || bc == 3 && a == 2 && Leaves(p, w, h, car); }
+
         // What versions up to "GT5TexPack 2" took the alpha for (Mend finds what they made wrong by it).
         public static int AlphaOf2(byte[] p, int w, int h)
         {
@@ -1338,7 +1354,7 @@ namespace GT5Tex
         // A texture worth looking at, and the place in it with the most to see; null for data, plain ones and cut-outs.
         static One Look(Src s)
         {
-            int w, h, f; var p = Pic.Load(s.Path, out w, out h, out f); if (Kind.Normal(p, w, h) || Kind.Data(p, w, h) || Kind.Alpha(p, w, h, false) == 1) return null;
+            int w, h, f; var p = Pic.Load(s.Path, out w, out h, out f); if (Kind.Normal(p, w, h) || Kind.Data(p, w, h) || s.Dds && Kind.Light(p, w, h) || Kind.Alpha(p, w, h, false) == 1) return null;
             One best = null; int nx = Math.Max(1, (w - CW) / 64 + 1), ny = Math.Max(1, (h - CH) / 48 + 1);
             for (int j = 0; j < ny; j++)
                 for (int i = 0; i < nx; i++)
@@ -1378,12 +1394,13 @@ namespace GT5Tex
     static class Mips
     {
         // Every level below the top, by 2x2 averages (the last row or column again for an odd size), as the port makes
-        // them for a file without; a cut-out keeps the share of texels at or over half alpha it has at the top.
+        // them for a file without, and as the game's own are. The alpha of a cut-out too: it used to be pushed until the share at half alpha
+        // was that of the top, which for something nearly solid means down to half, and the game asks some rails and signs for 200 or 239 of 255:
+        // they were gone a few metres away.
         public static List<byte[]> Chain(byte[] top, int w, int h, bool cutout, out List<int[]> sizes)
         {
             var l = new List<byte[]> { top };
             sizes = new List<int[]> { new[] { w, h } };
-            double cover = cutout ? Coverage(top, 1.0) : 0;
             byte[] prev = top; int pw = w, ph = h;
             while ((pw > 1 || ph > 1) && l.Count < 15)
             {
@@ -1402,30 +1419,18 @@ namespace GT5Tex
                         if (cutout && all > 0 && all < 1020) for (int k = 0; k < 3; k++) cur[o + k] = (byte)((prev[a + k] * wa + prev[b + k] * wb + prev[c + k] * wc + prev[d + k] * wd + all / 2) / all);
                     }
                 }
-                if (cutout && mw * mh >= 4) KeepCoverage(cur, cover);
                 l.Add(cur); sizes.Add(new[] { mw, mh });
                 prev = cur; pw = mw; ph = mh;
             }
             return l;
         }
-        static double Coverage(byte[] p, double k)
+        // The levels as a DDS gets them. A DXT1 texel is there or not: in a smaller level from an average of 80 of 255 on, which comes closest to the
+        // game's own (351 of its cut-outs, 1807 levels: 6.8 points of a hundred off, 9.8 when the share of the top was kept).
+        public static List<byte[]> ForDds(byte[] top, int w, int h, int fmt, bool cutout, out List<int[]> sizes)
         {
-            long n = p.Length / 4, c = 0;
-            for (long i = 0; i < n; i++) if (Math.Min(255.0, p[i * 4 + 3] * k) >= 127.5) c++;
-            return (double)c / n;
-        }
-        static void KeepCoverage(byte[] p, double want)
-        {
-            double lo = 0.25, hi = 4;
-            for (int it = 0; it < 14; it++)
-            {
-                double m = (lo + hi) / 2;
-                if (Coverage(p, m) < want) lo = m; else hi = m;
-            }
-            // lo is under the share wanted, hi at or over it: the closer of the two (a level too small to hold the
-            // pattern flips all at once; it then goes clear rather than solid when that is closer).
-            double k = Math.Abs(Coverage(p, lo) - want) <= Math.Abs(Coverage(p, hi) - want) ? lo : hi;
-            for (int i = 3; i < p.Length; i += 4) p[i] = (byte)Math.Min(255, (int)(p[i] * k + 0.5));
+            var l = Chain(top, w, h, cutout, out sizes);
+            if (cutout && fmt == Pic.BC1) foreach (var p in l.Skip(1)) for (int k = 3; k < p.Length; k += 4) p[k] = p[k] >= 80 ? (byte)255 : (byte)0;
+            return l;
         }
     }
 
@@ -1472,7 +1477,7 @@ namespace GT5Tex
     // ---- the HD pack maker ------------------------------------------------------------------------------------------------
     static class PackMaker
     {
-        public const string Tool = "GT5TexPack 3";      // 3: right alpha and tables; a pack of 1 or 2 is put right by Mend, not made anew
+        public const string Tool = "GT5TexPack 4";      // 3: right alpha and tables, 4: right smaller levels, no light tables; a pack of 1 to 3 is put right by Mend, not made anew
 
         public static string PackName(int scale) { return "HD pack x" + scale; }
 
@@ -1612,6 +1617,7 @@ namespace GT5Tex
             public readonly HashSet<string> Again = new HashSet<string>(StringComparer.OrdinalIgnoreCase);                         // taken out by Mend, to be made again
             public readonly Dictionary<string, string> Done = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // hash -> output file
             public readonly HashSet<string> Livery = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            public readonly HashSet<string> Table = new HashSet<string>(StringComparer.OrdinalIgnoreCase);                         // left to the game for good
             public readonly Dictionary<string, string> Mine = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // the player changed the picture since: his, no longer the tool's
             public static Manifest Read(string path)
             {
@@ -1627,6 +1633,7 @@ namespace GT5Tex
                     }
                     else if (line.StartsWith("again ")) m.Again.Add(line.Substring(6).Trim());
                     else if (line.StartsWith("livery ")) m.Livery.Add(line.Substring(7).Trim());
+                    else if (line.StartsWith("table ")) m.Table.Add(line.Substring(6).Trim());
                     else if (line.StartsWith("mine ")) { var t = line.Split(new[] { ' ' }, 3); if (t.Length == 3) { m.Mine[t[1]] = t[2]; m.Done.Remove(t[1]); m.Again.Remove(t[1]); } }
                 }
                 return m;
@@ -1701,7 +1708,7 @@ namespace GT5Tex
             int leftToOthers = 0;
             foreach (var kv in man.Done.ToList())
                 if (others.Contains(kv.Key)) { DeleteOwn(dir, kv.Value); man.Done.Remove(kv.Key); }
-            int done = 0, skipped = 0, failed = 0, fresh = 0, his2 = 0;
+            int done = 0, skipped = 0, failed = 0, fresh = 0, his2 = 0, light = 0;
             bool full = false;
             double bytes = 0;
             var todo = new List<Src>();
@@ -1710,6 +1717,7 @@ namespace GT5Tex
                 string outName;
                 if (others.Contains(s.Hash)) { leftToOthers++; continue; }
                 if (livery.Contains(s.Hash)) { skipped++; continue; }
+                if (man.Table.Contains(s.Hash)) { light++; continue; }
                 if (man.Mine.TryGetValue(s.Hash, out outName) && OwnFile(dir, outName) != null && File.Exists(OwnFile(dir, outName))) { his2++; continue; }
                 if (man.Done.TryGetValue(s.Hash, out outName) && OwnFile(dir, outName) != null && File.Exists(OwnFile(dir, outName))) { done++; continue; }
                 todo.Add(s);
@@ -1726,8 +1734,9 @@ namespace GT5Tex
                 double lastPct = -1;
                 Action<Src, string, double> finished = delegate (Src s, string outName, double len)
                 {
-                    log.WriteLine("done " + s.Hash + " " + outName);
-                    bytes += len; fresh++; at++;
+                    log.WriteLine(outName == null ? "table " + s.Hash : "done " + s.Hash + " " + outName);
+                    if (outName == null) light++; else fresh++;
+                    bytes += len; at++;
                     double pct = 100.0 * at / Math.Max(1, total);
                     if ((int)pct != (int)lastPct) { lastPct = pct; Say.Add("make", pct * 0.99, "Making the pack: " + at + " of " + total); }
                 };
@@ -1780,6 +1789,7 @@ namespace GT5Tex
                 catch (Exception e) { Console.WriteLine("The pack is in textures\\off and couldn't be ticked: " + e.Message); }
             }
             long size = Files.DirBytes(dir);
+            if (light > 0) Console.WriteLine(light + " say where the sun falls on a track: the game uses its own.");
             Console.WriteLine("Made " + fresh + " textures in " + sw.Elapsed.TotalSeconds.ToString("0") + " s" + (failed > 0 ? " (" + failed + " left as they are, see above)" : "") +
                               ". The pack \"" + name + "\" holds " + (done + fresh) + " textures, " + Say.MB(size) + " on disk, in " + dir + ". The game uses it from its next start.");
             Say.Add("done", 100, "Made " + (done + fresh) + " textures, " + Say.MB(size));
@@ -1787,7 +1797,7 @@ namespace GT5Tex
         }
 
         // One texture made bigger with the built-in upscaler (or with colour from Real-ESRGAN: esrganRgb, already the
-        // right size), its mip levels made and written in its own format. Returns the file name.
+        // right size), its mip levels made and written in its own format. Returns the file name; null for a light table, which isn't made.
         public static string MakeOne(Src s, int scale, int max, string dir, bool car, byte[] esrganRgb, out double len)
         {
             int w, h, fmt;
@@ -1796,6 +1806,8 @@ namespace GT5Tex
             if (w != s.W || h != s.H) throw new InvalidDataException("its size is not the one its name says");
             if (k < 2) throw new InvalidDataException("already " + w + "x" + h);
             if (Kind.Table(w, h)) throw new InvalidDataException("a table of numbers, not a picture");
+            len = 0;
+            if (s.Dds && Kind.Light(px, w, h)) return null;
             bool normal = Kind.Normal(px, w, h);
             int alpha = Kind.Alpha(px, w, h, car);
             bool wx = Kind.Tiles(px, w, h, true), wy = Kind.Tiles(px, w, h, false);
@@ -1806,7 +1818,7 @@ namespace GT5Tex
             // (where a texel of a car is clear and black the game's picture is black: so is this one, whoever gave the colour, and of 32 bits too)
             if (alpha == 2 && (s.Dds ? esrganRgb != null : car))
                 for (int i = 0; i < W * H; i++) if (Mend.Empty(px, i / W / k * w + i % W / k)) up[i * 4] = up[i * 4 + 1] = up[i * 4 + 2] = 0;
-            return Write(s.Hash, s.Bc, up, W, H, alpha == 1 || (s.Bc == 1 && alpha != 0) || (s.Bc == 3 && alpha == 2 && Kind.Leaves(px, w, h, car)), dir, "hd", out len);
+            return Write(s.Hash, s.Bc, up, W, H, Kind.Cut(px, w, h, s.Bc, car), dir, "hd", out len);
         }
 
         // An RGBA8 picture to <hash>_<W>x<H>_<tag>.dds|png in dir: BC1 / BC3 with every mip level, or a PNG for a
@@ -1819,9 +1831,9 @@ namespace GT5Tex
             else
             {
                 List<int[]> sizes;
-                var levels = Mips.Chain(rgba, W, H, cutout, out sizes);
                 var enc = new List<byte[]>();
                 int f = bc == 1 ? Pic.BC1 : Pic.BC3;
+                var levels = Mips.ForDds(rgba, W, H, f, cutout, out sizes);
                 for (int i = 0; i < levels.Count; i++) enc.Add(Bc.Encode(levels[i], sizes[i][0], sizes[i][1], f));
                 Pic.SaveDds(path, enc, W, H, f);
             }
@@ -1857,18 +1869,19 @@ namespace GT5Tex
         }
     }
 
-    // ---- packs a version before 3 made -------------------------------------------------------------------------------------
+    // ---- packs a version before 4 made -------------------------------------------------------------------------------------
     // "GT5TexPack 1" (the port up to v1.5.0) and "GT5TexPack 2" (v1.6.0) lost the colour of a 32-bit texture wherever its alpha was 0, made tables of numbers
-    // bigger, and took the alpha of many cars for a cut-out: cars came out black, or without what mirrors in them. Mend looks
+    // bigger, and took the alpha of many cars for a cut-out: cars came out black, or without what mirrors in them. All up to "GT5TexPack 3" (v1.6.1) made the
+    // tracks' light tables bigger, and the smaller levels of cut-outs too thin: patches of shade on the road, rails and signs gone a few metres away. Mend looks
     // through a pack once and takes out what is wrong (the game shows its own texture there), then makes only those again. It can be
-    // ended at any moment and carries on the next time: pack.txt says "tool GT5TexPack 3" once it is looked through, "again <hash>"
+    // ended at any moment and carries on the next time: pack.txt says "tool GT5TexPack 4" once it is looked through, "again <hash>"
     // for what is still to be made, "table <hash>" for what never will and "mine <hash> <file>" for a picture the player changed. Only
     // files this tool made are touched, never a player's own pictures.
     static class Mend
     {
-        public static readonly string[] Old = { "GT5TexPack 1", "GT5TexPack 2" };      // (they made the same things wrong; 2 only draws finer)
-        static readonly Regex OldHead = new Regex("^settings (?:scale [1-9][0-9]* .*|liveries) tool (GT5TexPack [12])$");
-        // The version before 3 that wrote this head of a pack.txt; null for any other, a name nobody knows, or none: such a pack is left alone.
+        public static readonly string[] Old = { "GT5TexPack 1", "GT5TexPack 2", "GT5TexPack 3" };      // (1 and 2 made the same things wrong, 2 only draws finer; a pack 3 made, or put right, has only the light tables and the levels wrong)
+        static readonly Regex OldHead = new Regex("^settings (?:scale [1-9][0-9]* .*|liveries) tool (GT5TexPack [123])$");
+        // The version before 4 that wrote this head of a pack.txt; null for any other, a name nobody knows, or none: such a pack is left alone.
         public static string Before(string head) { var m = OldHead.Match(head); return m.Success ? m.Groups[1].Value : null; }
         public static string Renamed(string head) { return head.Substring(0, head.Length - Before(head).Length) + PackMaker.Tool; }
         const string Bent = "a plain colour, taken for a normal map";      // (made by the built-in upscaler in every pack)
@@ -2006,6 +2019,34 @@ namespace GT5Tex
                 }
             }
         }
+        // The smaller levels of a cut-out, made again from the picture's own top level: that stays byte for byte, with the colour Real-ESRGAN gave it, and the
+        // saved texture needn't be there: only a cut-out's levels were ever anything but plain averages, so the file itself says it. Written over those in the file: ended in the middle, they are found wrong again the next time. True: they were wrong.
+        static bool Levels(string file, DateTime when)
+        {
+            var b = File.ReadAllBytes(file); int w, h, f, at = 128, first = 0; List<int[]> size;
+            var top = Pic.LoadDds(b, out w, out h, out f);
+            if (f != Pic.BC1 && f != Pic.BC3 || Kind.Alpha(top, w, h, true) == 0) return false;
+            var l = Mips.ForDds(top, w, h, f, true, out size);
+            if (b.Length != 128 + size.Sum(z => (z[0] + 3L) / 4 * ((z[1] + 3) / 4) * (f == Pic.BC1 ? 8 : 16))) return false;                 // (not as this tool writes them)
+            bool wrong = false;
+            for (int i = 0; i < l.Count && !wrong; i++)
+            {
+                int n = (size[i][0] + 3) / 4 * ((size[i][1] + 3) / 4) * (f == Pic.BC1 ? 8 : 16);
+                if (i == 0) first = at + n;
+                else
+                {
+                    var was = Bc.Decode(b, at, size[i][0], size[i][1], f); Func<byte[], bool> other = delegate (byte[] q) { long off = 0; for (int k = 3; k < q.Length; k += 4) off += Math.Abs(was[k] - q[k]); return off > q.Length; };
+                    wrong = other(l[i]) && other(Bc.Decode(Bc.Encode(l[i], size[i][0], size[i][1], f), 0, size[i][0], size[i][1], f));                 // (by more than packing it takes away)
+                }
+                at += n;
+            }
+            if (!wrong) return false;
+            var now = Enumerable.Range(1, l.Count - 1).Select(i => Bc.Encode(l[i], size[i][0], size[i][1], f)).ToList();
+            Free(file);
+            Patient(delegate { using (var o = new FileStream(file, FileMode.Open, FileAccess.Write, FileShare.None)) { o.Position = first; foreach (var e in now) o.Write(e, 0, e.Length); } });
+            Date(file, when);
+            return true;
+        }
         public static bool Empty(byte[] p, int i) { return p[i * 4 + 3] == 0 && p[i * 4] == 0 && p[i * 4 + 1] == 0 && p[i * 4 + 2] == 0; }
 
         // Takes the tables out of a pack, by their size alone. The saved original says it where it is still there (a strip that would have
@@ -2033,17 +2074,19 @@ namespace GT5Tex
             if (tables + his > 0) Put(man, lines, when);
             if (tables > 0) Console.WriteLine("\"" + Path.GetFileName(pack) + "\": " + tables + " tables of numbers are out of it: the game uses its own.");
         }
-        // Takes out what else is wrong in it, and writes down what has to be made again. What was found right stands in "pack.txt.seen":
+        // Takes out what else is wrong in it, and writes down what has to be made again. What was found right stands in "pack.txt.seen4":
         // ended in the middle, the next look goes on from there.
         public static void Look(Dirs d, string pack, Owners own, bool wait)
         {
             var dump = Dump(d);
             Tables(pack, dump);
-            string man = Path.Combine(pack, "pack.txt"), seen = man + ".seen";
+            string man = Path.Combine(pack, "pack.txt"), seen = man + ".seen4";
             DateTime when = File.GetLastWriteTimeUtc(man);
             var lines = File.ReadAllLines(man).ToList();
-            int head = lines.FindLastIndex(l => l.StartsWith("settings ")), wrong = 0, blind = 0, his = 0;
+            int head = lines.FindLastIndex(l => l.StartsWith("settings ")), wrong = 0, blind = 0, his = 0, light = 0, levels = 0;
             if (head < 0 || Before(lines[head]) == null) return;
+            bool before3 = Before(lines[head]) != "GT5TexPack 3"; Gone(man + ".seen");      // (what v1.6.1 found right was looked at for less)
+            int scale; int.TryParse(lines[head].Split(' ')[2], out scale);
             bool esrgan = lines[head].Contains(" upscaler esrgan ");
             Console.WriteLine("\"" + Path.GetFileName(pack) + "\" was made by " + Before(lines[head]) + ": it is looked through.");
             var right = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -2064,9 +2107,23 @@ namespace GT5Tex
                         {
                             Src s; int w, h, f;
                             if (right.Contains(hash)) continue;
-                            if (!dump.TryGetValue(hash, out s)) { blind++; continue; }
+                            bool dds = file.EndsWith(".dds", StringComparison.OrdinalIgnoreCase);
+                            if (!dump.TryGetValue(hash, out s))
+                            {
+                                blind++; Wait(d, wait);
+                                if (!dds) continue;
+                                // The pack's own picture has to do. (A light table made bigger lost some of its white corner: made as small as it was, it still has 160 of it.)
+                                var q = Pic.Load(file, out w, out h, out f); List<int[]> z; var small = Mips.Chain(q, w, h, false, out z); int m = 0;
+                                while (2 << m <= scale && m + 1 < z.Count) m++;
+                                if (Kind.Light(small[m], z[m][0], z[m][1], 160)) { if (Gone(file)) { lines[i] = "table " + hash; light++; } }
+                                else if (!own.IsCar(hash) && Levels(file, when)) levels++;
+                                continue;
+                            }
                             Wait(d, wait);
-                            string why = Wrong(Pic.Load(s.Path, out w, out h, out f), w, h, s.Bc, own.IsCar(hash));
+                            var px = Pic.Load(s.Path, out w, out h, out f);
+                            if (s.Dds && Kind.Light(px, w, h)) { lines[i] = (Gone(file) ? "table " : "again ") + hash; light++; continue; }
+                            string why = before3 ? Wrong(px, w, h, s.Bc, own.IsCar(hash)) : null;
+                            if (why == null && dds && Kind.Cut(px, w, h, s.Bc, own.IsCar(hash))) try { if (Levels(file, when)) levels++; } catch (IOException) { why = "its levels"; } catch (UnauthorizedAccessException) { why = "its levels"; }
                             if (why == null) { try { if (note != null) note.WriteLine(hash); } catch (IOException) { } continue; }
                             // (what Real-ESRGAN made of the colour is right and is kept for the new one: "<name>.was", which the game doesn't read)
                             if (esrgan && s.Bc == 3 && why != Bent) { try { Gone(file + ".was"); File.Move(file, file + ".was"); } catch (Exception) { } }
@@ -2081,8 +2138,10 @@ namespace GT5Tex
             Put(man, lines, when);
             Gone(seen);
             Console.WriteLine(wrong + " of the other " + rest.Count + " were wrong and are made again; until then the game shows its own." +
+                              (light > 0 ? " " + light + " say where the sun falls on a track and are out of it: the game uses its own." : "") +
+                              (levels > 0 ? " " + levels + " got new smaller sizes: rails, signs and fences stay to be seen from far away." : "") +
                               (his > 0 ? " " + his + " are the player's own work (changed since the pack was made): they stay." : "") +
-                              (blind > 0 ? " " + blind + " couldn't be looked at: their saved textures are gone." : ""));
+                              (blind > 0 ? " " + blind + " could only be looked at as they are now: their saved textures are gone." : ""));
         }
         static Dictionary<string, Src> Dump(Dirs d)
         {
@@ -2127,6 +2186,7 @@ namespace GT5Tex
                     if (File.Exists(was)) { try { rgb = Pic.LoadDds(File.ReadAllBytes(was), out w, out h, out f); } catch (Exception) { } if (w != s.W * k || h != s.H * k) rgb = null; }
                     double len;
                     string made1 = PackMaker.MakeOne(s, scale, max, pack, own.IsCar(hash), rgb, out len);
+                    if (made1 == null) { not[hash] = "table"; continue; }
                     Date(Path.Combine(pack, made1), when);                                      // (not younger than pack.txt: it is the tool's)
                     Note(man, "done " + hash + " " + made1, when);
                     made++;
@@ -2166,7 +2226,7 @@ namespace GT5Tex
             DateTime when = File.GetLastWriteTimeUtc(man);
             var lines = File.ReadAllLines(man).ToList();
             var dump = Dump(d);
-            int made = 0;
+            int made = 0; bool before3 = !lines.Any(l => Before(l) == "GT5TexPack 3");
             for (int i = 0; i < lines.Count; i++)
             {
                 var m = Regex.Match(lines[i], "^done ([0-9A-Fa-f]{16}) (.+?) from (.+)$");
@@ -2178,7 +2238,12 @@ namespace GT5Tex
                     Wait(d, wait);
                     var px = Pic.Load(s.Path, out w, out h, out f);
                     bool car = own.IsCar(s.Hash);
-                    if (!Kind.Table(w, h) && Wrong(px, w, h, s.Bc, car) == null) continue;
+                    if (!before3 || !Kind.Table(w, h) && Wrong(px, w, h, s.Bc, car) == null)
+                    {
+                        string file = PackMaker.OwnFile(pack, m.Groups[2].Value);
+                        if (file.EndsWith(".dds", StringComparison.OrdinalIgnoreCase) && Kind.Cut(px, w, h, s.Bc, car) && Levels(file, when)) made++;
+                        continue;
+                    }
                     string mine = Liveries.PictureOf(Path.Combine(d.Liveries, Files.Clean(m.Groups[3].Value)), s.Hash);
                     if (mine == null) continue;
                     var over = Pic.LoadPng(mine, out ow, out oh, Liveries.StoreMax);
@@ -2238,7 +2303,7 @@ namespace GT5Tex
                     {
                         int w, h, fmt;
                         byte[] px = Pic.Load(s.Path, out w, out h, out fmt);
-                        if (Kind.Normal(px, w, h) || Kind.Data(px, w, h) || PackMaker.Scale(s, scale, max) < 2) continue;   // built in for these
+                        if (Kind.Normal(px, w, h) || Kind.Data(px, w, h) || s.Dds && Kind.Light(px, w, h) || PackMaker.Scale(s, scale, max) < 2) continue;   // built in for these
                         bool wx = Kind.Tiles(px, w, h, true), wy = Kind.Tiles(px, w, h, false);
                         int pw = w + 2 * Pad, ph = h + 2 * Pad;
                         var p = new byte[pw * ph * 4];
@@ -2494,10 +2559,10 @@ namespace GT5Tex
         public static string Lay(Src s, byte[] baseP, int w, int h, byte[] over, int ow, int oh, bool car, string outDir, out double len)
         {
             int k = ow / w, alpha = Kind.Alpha(baseP, w, h, car);
-            bool leaves = s.Bc == 3 && alpha == 2 && Kind.Leaves(baseP, w, h, car);
+            bool cut = Kind.Cut(baseP, w, h, s.Bc, car);
             if (k > 1) baseP = Up.Builtin(baseP, w, h, k, Kind.Tiles(baseP, w, h, true), Kind.Tiles(baseP, w, h, false), false, alpha, s.Dds, true);
             Over(baseP, over);
-            return PackMaker.Write(s.Hash, s.Bc, baseP, ow, oh, alpha == 1 || (s.Bc == 1 && alpha != 0) || leaves, outDir, "livery", out len);
+            return PackMaker.Write(s.Hash, s.Bc, baseP, ow, oh, cut, outDir, "livery", out len);
         }
         // The picture a livery has for a texture, null for none.
         public static string PictureOf(string dir, string hash)
@@ -3248,7 +3313,7 @@ namespace GT5Tex
                     foreach (int kind in new[] { Pic.BC1, Pic.BC3 }) { var dc = Bc.Decode(Bc.Encode(c4, 64, 64, kind), 0, 64, 64, kind); for (int i = 0; i < dc.Length; i++) worst = Math.Max(worst, Math.Abs(dc[i] - c4[i])); }
                     Check(worst <= 2, "plain colours come within 2 of what they were (" + worst + ")");
                 }
-                foreach (string old in Mend.Old)
+                foreach (string old in Mend.Old.Take(2))
                 {
                     // The same pack as the version before would have left it: wrong files, a wrong livery, a hand-made picture beside them.
                     var right = Directory.GetFiles(cp, "*_hd.*").ToDictionary(x => Path.GetFileName(x), x => Sha(x)); var lines = File.ReadAllLines(cm).Select(l => l.Replace(PackMaker.Tool, old)).ToList();
@@ -3276,8 +3341,8 @@ namespace GT5Tex
                     Directory.CreateDirectory(c.Off); Directory.Move(cp, Path.Combine(c.Off, "HD pack x2")); Check(run(new[] { "mend" }) == 2, "an unticked pack is left for later"); Directory.Move(Path.Combine(c.Off, "HD pack x2"), cp);
                     Check(run(new[] { "make", "--scale", "2" }) == 0 && Sha(bf) == right[Path.GetFileName(bf)] && File.ReadAllText(rf) == "right" && File.ReadAllText(hf) == "right too", "making it again does the same, and nothing else twice");
                     // Looked through in part (one is known to be right), and a picture the player painted over: his, for good.
-                    put(bf, "wrong"); put(uf, "his own"); File.SetLastWriteTimeUtc(uf, then.AddHours(1)); File.WriteAllLines(cm, File.ReadAllLines(cm).Select(l => l.Replace(PackMaker.Tool, old)).ToArray()); File.SetLastWriteTimeUtc(cm, then); File.WriteAllText(cm + ".seen", BO + "\r\n");
-                    Check(run(new[] { "mend" }) == 0 && File.ReadAllText(bf) == "wrong" && !File.Exists(cm + ".seen"), "a look that was ended goes on where it was");
+                    put(bf, "wrong"); put(uf, "his own"); File.SetLastWriteTimeUtc(uf, then.AddHours(1)); File.WriteAllLines(cm, File.ReadAllLines(cm).Select(l => l.Replace(PackMaker.Tool, old)).ToArray()); File.SetLastWriteTimeUtc(cm, then); File.WriteAllText(cm + ".seen4", BO + "\r\n");
+                    Check(run(new[] { "mend" }) == 0 && File.ReadAllText(bf) == "wrong" && !File.Exists(cm + ".seen4"), "a look that was ended goes on where it was");
                     Check(File.ReadAllText(uf) == "his own" && File.ReadAllLines(cm).Contains("mine " + UN + " " + Path.GetFileName(uf)) && run(new[] { "make", "--scale", "2" }) == 0 && run(new[] { "make", "--scale", "2", "--only", "world" }) == 0 && File.ReadAllText(uf) == "his own", "a picture the player changed stays his, also when the pack is made again");
                     File.Delete(uf); File.Delete(bf); File.WriteAllLines(cm, File.ReadAllLines(cm).Where(l => !l.Contains(BO)).ToArray()); Check(run(new[] { "make", "--scale", "2" }) == 0 && Sha(uf) == right[Path.GetFileName(uf)] && Sha(bf) == right[Path.GetFileName(bf)], "until he takes it out");
                 }
@@ -3287,6 +3352,65 @@ namespace GT5Tex
                     string p = Path.Combine(cp, BO + "_256x256_hd.dds"), t = odd + "\r\ndone " + BO + " " + Path.GetFileName(p) + "\r\nagain " + UN + "\r\n"; File.WriteAllText(p, "theirs"); File.WriteAllText(cm, t);
                     Check(run(new[] { "mend" }) == 2 && File.ReadAllText(p) == "theirs" && File.ReadAllText(cm) == t, "a pack of " + (odd.Contains("tool") ? "an unknown version" : "no version") + " is left alone");
                 }
+            }
+
+            // 15. a rail, nearly solid, that the game asks for 239 of 255, and the table that says where the sun falls: right in a new pack, put right in an old one
+            {
+                string g3 = Path.Combine(root, "track"), du = Path.Combine(g3, "textures", "dump"); Directory.CreateDirectory(du); var c = Dirs.From(new Args(new[] { "x", "--gt5", g3 }, 1));
+                const string LG = "B000000000000007", RL = "B000000000000001", FE = "B000000000000002", LT = "B000000000000003", DK = "B000000000000004", HI = "B000000000000005", L3 = "B000000000000006";
+                var rail = Make(256, 128, delegate (int x, int y, byte[] o, int i) { bool on = y >= 20 && (x % 64 > 5 || y < 100); o[i] = o[i + 1] = o[i + 2] = on ? (byte)(150 + x % 32) : (byte)0; o[i + 3] = on ? (byte)247 : (byte)0; });
+                Func<bool, byte[]> sun = delegate (bool corner) { return Make(256, 256, delegate (int x, int y, byte[] o, int i) { bool on = y < 8 ? corner && x >= 248 : y < 248 && (x / 23 + y / 31) % 3 == 0; o[i] = o[i + 1] = o[i + 2] = on ? (byte)255 : (byte)0; o[i + 3] = 255; }); };
+                DumpDds(du, RL, rail, 256, 128, Pic.BC3); DumpDds(du, HI, rail, 256, 128, Pic.BC3); DumpDds(du, FE, fence, 128, 128, Pic.BC1); DumpDds(du, LT, sun(true), 256, 256, Pic.BC1); DumpDds(du, L3, sun(true), 256, 256, Pic.BC3); DumpDds(du, DK, sun(false), 256, 256, Pic.BC1);
+                Check(Kind.Light(sun(true), 256, 256) && !Kind.Light(sun(false), 256, 256) && !Kind.Light(tile, 256, 256) && !Kind.Light(fence, 128, 128), "a track's light table is known by its corner");
+                Func<string[], int> run = delegate (string[] a2) { var x = new Args(a2.Concat(new[] { "--gt5", g3, "--now" }).ToArray(), 1); return a2[0] == "mend" ? Mend.Run(c, x) : a2[0] == "livery-make" ? Liveries.Make(c, x) : PackMaker.Make(c, x); };
+                Check(run(new[] { "make", "--scale", "2" }) == 0, "a pack of a track ran");
+                string cp = Path.Combine(c.Replace, "HD pack x2"), cm = Path.Combine(cp, "pack.txt"), rl = Path.Combine(cp, RL + "_512x256_hd.dds"), hi = Path.Combine(cp, HI + "_512x256_hd.dds"), fe = Path.Combine(cp, FE + "_256x256_hd.dds"), dk = Path.Combine(cp, DK + "_512x512_hd.dds"), lt = Path.Combine(cp, LT + "_512x512_hd.dds");
+                Func<bool> none = delegate { return Directory.GetFiles(cp, LT + "*").Length + Directory.GetFiles(cp, L3 + "*").Length == 0 && File.ReadAllLines(cm).Count(l => l == "table " + LT || l == "table " + L3) == 2; };
+                Check(none() && File.Exists(dk), "light tables are left to the game, a dark picture isn't"); DateTime made = File.GetLastWriteTimeUtc(dk);
+                Check(run(new[] { "make", "--scale", "2" }) == 0 && none() && File.GetLastWriteTimeUtc(dk) == made, "also when it is made again");
+                // How much of each level is there at the value the game asks for.
+                Func<string, int, string> far = delegate (string f, int ask)
+                {
+                    int W, H, fmt, mips; var lv = DdsLevels(f, out W, out H, out fmt, out mips); var t = new StringBuilder();
+                    for (int m = 0; m < lv.Count && lv[m][1] >= 16 && lv[m][2] >= 16; m++) { var q = DdsLevel(f, lv[m], fmt); int on = 0; for (int i = 3; i < q.Length; i += 4) if (q[i] > ask) on++; t.Append((400 * on / q.Length).ToString()).Append(' '); }
+                    return t.ToString().Trim();
+                };
+                string r1 = far(rl, 239), f1 = far(fe, 128); var part = r1.Split(' ').Select(int.Parse).ToArray();
+                Check(part.Length == 5 && part.All(v => v > 60 && v <= part[0] + 3), "a rail stays solid in every level (percent there: " + r1 + ")");
+                var fp = f1.Split(' ').Select(int.Parse).ToArray(); Check(fp.Take(3).All(v => Math.Abs(v - fp[0]) < 6) && fp.All(v => v > fp[0] - 6 && v < fp[0] + 35), "a fence doesn't thin out, and gets denser only where it is a few texels across, as the game's own do (" + f1 + ")");
+                // As the versions before left it: every level below the top at half the alpha, or thinned out.
+                var then = new DateTime(2026, 12, 30, 12, 0, 0, DateTimeKind.Utc);
+                Action<string> spoil = delegate (string f)
+                {
+                    int W, H, fmt, mips; var lv = DdsLevels(f, out W, out H, out fmt, out mips); var b = File.ReadAllBytes(f);
+                    for (int m = 1; m < lv.Count; m++) { var q = DdsLevel(f, lv[m], fmt); for (int i = 3; i < q.Length; i += 4) q[i] = fmt == Pic.BC1 ? (byte)(i / 4 % 3 == 0 ? q[i] : 0) : (byte)(q[i] * 130 / 255); var e = Bc.Encode(q, lv[m][1], lv[m][2], fmt); Buffer.BlockCopy(e, 0, b, lv[m][0], e.Length); }
+                    File.SetAttributes(f, FileAttributes.Normal); File.WriteAllBytes(f, b); File.SetLastWriteTimeUtc(f, then);
+                };
+                Func<string, string> top = delegate (string f) { int W, H, fmt, mips; var lv = DdsLevels(f, out W, out H, out fmt, out mips); return Sha2(File.ReadAllBytes(f).Skip(lv[0][0]).Take(lv[0][3]).ToArray()); };
+                string dsha = Sha(dk), rtop = top(rl), ftop = top(fe);
+                foreach (string old in Mend.Old)
+                {
+                    spoil(rl); spoil(fe); spoil(hi); string spoilt = Sha(hi); File.SetLastWriteTimeUtc(hi, then.AddHours(1)); File.WriteAllText(lt, "made bigger"); File.SetLastWriteTimeUtc(lt, then); File.SetLastWriteTimeUtc(dk, then); File.SetAttributes(rl, FileAttributes.ReadOnly);
+                    var lines = File.ReadAllLines(cm).Where(l => !l.Contains(LT) && !l.StartsWith("mine ") && !l.Contains(HI)).Select(l => l.Replace(PackMaker.Tool, old)).Concat(new[] { "done " + HI + " " + Path.GetFileName(hi), "done " + LT + " " + Path.GetFileName(lt) }).ToArray();
+                    File.WriteAllLines(cm, lines); File.SetLastWriteTimeUtc(cm, then); File.WriteAllText(cm + ".seen", RL + "\r\n" + LT + "\r\n");
+                    string fd = Directory.GetFiles(du, FE + "*")[0]; File.Move(fd, fd + ".away");                        // its saved texture is gone
+                    string lg; double len; { var q = Up.Builtin(sun(true), 256, 256, 2, true, true, false, 0, true, true); lg = Path.Combine(cp, PackMaker.Write(LG, 1, q, 512, 512, false, cp, "hd", out len)); } File.SetLastWriteTimeUtc(lg, then); File.AppendAllText(cm, "done " + LG + " " + Path.GetFileName(lg) + "\r\n"); File.SetLastWriteTimeUtc(cm, then);
+                    Check(far(rl, 239) != r1 && run(new[] { "mend" }) == 0, "a track's pack of " + old + " is put right");
+                    File.Move(fd + ".away", fd);
+                    Check(far(rl, 239) == r1 && top(rl) == rtop, "the rail is there again from far away, and up close nothing changed (" + far(rl, 239) + ")");
+                    Check(far(fe, 128) == f1 && top(fe) == ftop, "so is a fence whose saved texture is gone (" + far(fe, 128) + ")");
+                    Check(none() && !File.Exists(lg) && File.ReadAllLines(cm).Contains("table " + LG), "the light table is out of it, and one whose saved texture is gone"); Check(Sha(dk) == dsha, "what was right isn't touched"); Check(Sha(hi) == spoilt && File.ReadAllLines(cm).Contains("mine " + HI + " " + Path.GetFileName(hi)), "a picture the player changed stays his");
+                    Check(File.ReadAllLines(cm).Count(l => l.StartsWith("settings ") && l.EndsWith(PackMaker.Tool)) == 1 && !File.Exists(cm + ".seen") && !File.Exists(cm + ".seen4") && File.GetLastWriteTimeUtc(cm) == then && File.GetLastWriteTimeUtc(rl) == then && run(new[] { "mend" }) == 2, "it is written down, once and for all");
+                    // Ended in the middle of a file: its levels are half old and half new, and pack.txt still names the version before.
+                    spoil(fe); var half = File.ReadAllBytes(rl); spoil(rl); var bad = File.ReadAllBytes(rl); Buffer.BlockCopy(half, 0, bad, 0, half.Length * 9 / 10); File.WriteAllBytes(rl, bad); File.SetLastWriteTimeUtc(rl, then);
+                    File.WriteAllLines(cm, File.ReadAllLines(cm).Select(l => l.Replace(PackMaker.Tool, old)).ToArray()); File.SetLastWriteTimeUtc(cm, then); File.WriteAllText(cm + ".seen4", DK + "\r\n");
+                    Check(run(new[] { "mend" }) == 0 && far(rl, 239) == r1 && far(fe, 128) == f1 && !File.Exists(cm + ".seen4"), "ended in the middle, the next look goes on");
+                }
+                // A livery over a rail.
+                string ml = Path.Combine(c.Liveries, "Red rail"), lo = Path.Combine(c.Replace, Liveries.PackName); Directory.CreateDirectory(ml);
+                Pic.SavePng(Path.Combine(ml, RL + "_mine.png"), Make(256, 128, delegate (int x, int y, byte[] o, int i) { o[i] = 255; o[i + 3] = x > 200 && y > 40 && y < 80 ? (byte)255 : (byte)0; }), 256, 128); run(new[] { "livery-make" });
+                string ll = Directory.GetFiles(lo, RL + "*.dds")[0], lf3 = far(ll, 239), lm = Path.Combine(lo, "pack.txt"), lt1 = top(ll); spoil(ll); File.WriteAllText(lm, File.ReadAllText(lm).Replace(PackMaker.Tool, "GT5TexPack 3")); File.SetLastWriteTimeUtc(lm, then);
+                Check(far(ll, 239) != lf3 && run(new[] { "mend" }) == 0 && far(ll, 239) == lf3 && top(ll) == lt1 && File.ReadAllText(lm).Contains(PackMaker.Tool), "and so is a livery's rail (" + lf3 + ")");
             }
 
             // 12. [hunt] names from other people's theme.json / livery.json: always a folder of its own, never the one above
