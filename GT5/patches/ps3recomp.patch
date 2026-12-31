@@ -15458,7 +15458,7 @@ new file mode 100644
 +
 +#endif /* SPU_WWS_IRQ_NATIVE_H */
 diff --git a/libs/video/rsx_draw_engine.c b/libs/video/rsx_draw_engine.c
-index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c22bcbd66 100644
+index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..7d2b3e50107231b9fb8d034c33b2b9f37970b511 100644
 --- a/libs/video/rsx_draw_engine.c
 +++ b/libs/video/rsx_draw_engine.c
 @@ -13,16 +13,48 @@
@@ -20855,7 +20855,47 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      if (s_pd.state == 0) pd_capturing();
      if (s_pd.state == 1 && !s_pd.after_s && g.guest_draws >= s_pd.min_draws) {
          if (pd_open_index())
-@@ -3022,10 +7079,2678 @@ static void eng_log_rect_clear(const char* what, const u32 rc[4], u32 w, u32 h)
+@@ -2994,6 +7051,13 @@ static void eng_scissor_rect(const rsx_dsp_surface* sf, u32 w, u32 h, u32 out[4]
+  * on the right half (640,0 640x720), a clear and player 2's view. Cleared
+  * whole, the second clear wiped player 1's view, and only the HUD, drawn
+  * later into the display buffer, was left on that side. */
++/* PS3RECOMP_ENG_RECT_CLEAR=0: every clear whole, as before. */
++static int eng_rect_clear_on(void)
++{
++    static int on = -1;
++    if (on < 0) { const char* e = getenv("PS3RECOMP_ENG_RECT_CLEAR"); on = !(e && *e && atoi(e) == 0); }
++    return on;
++}
+ static int eng_clear_rect(const rsx_dsp_surface* sf, u32 w, u32 h, u32 out[4])
+ {
+     const u32 cw = sf->clip_w && sf->clip_w < w ? sf->clip_w : w;
+@@ -3007,10 +7071,21 @@ static int eng_clear_rect(const rsx_dsp_surface* sf, u32 w, u32 h, u32 out[4])
+      * own, and Resistance's campaign fell from ~30 fps to ~1. */
+     const int whole = out[0] == 0 && out[1] == 0 && out[2] >= cw && out[3] >= ch;
+     if (whole) { out[0] = out[1] = 0; out[2] = w; out[3] = h; return 1; }
+-    /* PS3RECOMP_ENG_RECT_CLEAR=0: every clear whole, as before. */
+-    static int on = -1;
+-    if (on < 0) { const char* e = getenv("PS3RECOMP_ENG_RECT_CLEAR"); on = !(e && *e && atoi(e) == 0); }
+-    if (!on) { out[0] = out[1] = 0; out[2] = w; out[3] = h; return 1; }
++    if (!eng_rect_clear_on()) { out[0] = out[1] = 0; out[2] = w; out[3] = h; return 1; }
++    return 2;
++}
++/* The same for a zeta of w x h that was bound with up to ext_w x ext_h. A shadow map (DEPTH16) keeps its layers
++ * one below the other, each cleared and drawn through a clip of its own: a clear that is whole within its clip
++ * leaves the other layers alone. GT5 clears the nearest layer after it has drawn the cars into the farther two;
++ * taken as a clear of the whole map it took the cars' shadows with it. */
++static int eng_clear_rect_z(const rsx_dsp_surface* sf, u32 w, u32 h, u32 ext_w, u32 ext_h, u32 out[4])
++{
++    const int part = eng_clear_rect(sf, w, h, out);
++    if (part != 1 || sf->depth_format != 1u || !eng_rect_clear_on()) return part;
++    const u32 cw = sf->clip_w && sf->clip_w < w ? sf->clip_w : w;
++    const u32 ch = sf->clip_h && sf->clip_h < h ? sf->clip_h : h;
++    if (cw >= ext_w && ch >= ext_h) return 1;
++    out[2] = cw; out[3] = ch;                          /* from 0,0: a whole clear has no other origin */
+     return 2;
+ }
+ 
+@@ -3022,10 +7097,2678 @@ static void eng_log_rect_clear(const char* what, const u32 rc[4], u32 w, u32 h)
                  what, rc[0], rc[1], rc[2], rc[3], w, h);
  }
  
@@ -21329,7 +21369,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
 +    if (!z->sm_handle || !z->sm_s || eng_sm_scale_of(z->location, z->offset) != z->sm_s) return;
 +    const u32 s = z->sm_s;
 +    u32 rc[4];
-+    const int part = eng_clear_rect(sf, z->sm_w / s, z->sm_h / s, rc);
++    const int part = eng_clear_rect_z(sf, z->sm_w / s, z->sm_h / s, z->ext_w, z->ext_h, rc);
 +    if (!part) return;
 +    if (part == 2 && g.be->clear_depth_stencil_rect) {
 +        if (!z->sm_cleared)
@@ -23535,7 +23575,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      /* Mixed geometry sources have no defined concatenation here. Reject the
       * whole group instead of drawing partial/misordered geometry. */
      if (dc.n_immediate && (dc.n_arr || dc.n_idx || dc.inl_bytes ||
-@@ -3050,13 +9775,32 @@ static void sink_end(void* user, const rsx_dispatch* r)
+@@ -3050,13 +9793,32 @@ static void sink_end(void* user, const rsx_dispatch* r)
      }
  
      rsx_vertex_layout_plan layout;
@@ -23570,7 +23610,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
          if (!eng_topology_rebuild(prim, dc.refs_remapped, &indexed)) return;
          n_draw = indexed
              ? rsx_draw_engine_topology_index_count(prim, dc.n_source_refs,
-@@ -3067,18 +9811,20 @@ static void sink_end(void* user, const rsx_dispatch* r)
+@@ -3067,18 +9829,20 @@ static void sink_end(void* user, const rsx_dispatch* r)
  
      rsx_be_render_state rs;
      rsx_draw_engine_decode_render_state(&g.rsx, &rs);
@@ -23602,7 +23642,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
  
      /* A guest program pair that will not translate has no fallback: the draw
       * is dropped, as the reference engine drops it. Substituting the built-in
-@@ -3087,12 +9833,42 @@ static void sink_end(void* user, const rsx_dispatch* r)
+@@ -3087,12 +9851,42 @@ static void sink_end(void* user, const rsx_dispatch* r)
      int pipeline_is_fixed = 1;
      u32 tex_used = 0;
      u64 fp_hash = 0;
@@ -23648,7 +23688,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
  
      /* Textures before any pipeline or target binding: a cache refresh can
       * replace a resource, and the backend is free to submit while doing it. */
-@@ -3104,13 +9880,56 @@ static void sink_end(void* user, const rsx_dispatch* r)
+@@ -3104,13 +9898,56 @@ static void sink_end(void* user, const rsx_dispatch* r)
      memset(samplers, 0, sizeof samplers);
      memset(vtextures, 0, sizeof vtextures);
      memset(vsamplers, 0, sizeof vsamplers);
@@ -23706,7 +23746,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
          if (!dc_reserve_indices(n_draw)) return;
          rsx_draw_engine_write_topology_indices(
              prim, dc.n_source_refs, dc.cuts, dc.n_cuts,
-@@ -3118,31 +9937,72 @@ static void sink_end(void* user, const rsx_dispatch* r)
+@@ -3118,31 +9955,72 @@ static void sink_end(void* user, const rsx_dispatch* r)
              g.indices);
      }
  
@@ -23797,7 +23837,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      if (g.fp_cb_cap < fp_bytes) {
          u8* n = (u8*)realloc(g.fp_cb, fp_bytes);
          if (!n) return;
-@@ -3160,36 +10020,47 @@ static void sink_end(void* user, const rsx_dispatch* r)
+@@ -3160,36 +10038,47 @@ static void sink_end(void* user, const rsx_dispatch* r)
        const u32 win = rsx_dsp_reg(&g.rsx, 0x1D88);
        alpha[1] = ((win >> 12) & 0xFu) ? (float)(win & 0xFFFu) : 0.0f;
        alpha[2] = ((win >> 16) & 0xFu) ? -0.5f : 0.0f;
@@ -23867,7 +23907,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      /* Dynamic, and deliberately outside the pipeline key. */
      g.be->set_stencil_ref(g.be->user,
                            rsx_dsp_reg(&g.rsx, M_STENCIL_FUNC_REF) & 0xFFu);
-@@ -3206,8 +10077,9 @@ static void sink_end(void* user, const rsx_dispatch* r)
+@@ -3206,8 +10095,9 @@ static void sink_end(void* user, const rsx_dispatch* r)
  
      /* Polygon offset: dynamic state, like the stencil reference. The
       * enable that applies is the one for what the primitive rasterises as. */
@@ -23878,7 +23918,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
          const u32 en = topology == RSX_TOPOLOGY_POINTS ? M_POLY_OFFSET_POINT
                       : (topology == RSX_TOPOLOGY_LINES || topology == RSX_TOPOLOGY_LINE_STRIP)
                         ? M_POLY_OFFSET_LINE : M_POLY_OFFSET_FILL;
-@@ -3219,45 +10091,195 @@ static void sink_end(void* user, const rsx_dispatch* r)
+@@ -3219,45 +10109,195 @@ static void sink_end(void* user, const rsx_dispatch* r)
              if (slope != slope) slope = 0.0f;   /* NaN */
              if (units != units) units = 0.0f;
          }
@@ -24089,7 +24129,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
          const u32 c = rsx_dsp_clear_color(&g.rsx);
          const float rgba[4] = {
              (float)((c >> 16) & 0xFF) / 255.0f,
-@@ -3277,73 +10299,344 @@ static void sink_clear(void* user, const rsx_dispatch* r, u32 mask)
+@@ -3277,73 +10317,344 @@ static void sink_clear(void* user, const rsx_dispatch* r, u32 mask)
              if (!part) continue;
              if (part == 2 && g.be->clear_color_rect) {
                  eng_log_rect_clear("colour", rc, s->w, s->h);
@@ -24183,7 +24223,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
 +             * which the backend folds into the next pass. */
 +            const eng_zdepth* z = &g.zdepths[zslot];
 +            u32 rc[4];
-+            const int part = eng_clear_rect(&sf, z->w, z->h, rc);
++            const int part = eng_clear_rect_z(&sf, z->w, z->h, z->ext_w, z->ext_h, rc);
 +            if (!part) return;
 +            const int partial = part == 2 && g.be->clear_depth_stencil_rect &&
 +                                !(rc[0] == 0 && rc[1] == 0 &&
@@ -24489,7 +24529,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
  /* Resolve a flip's buffer id to a REGISTERED surface rather than whatever is
   * currently bound: the live target at that instant is often an offscreen
   * shadow or post-process surface, and copying it presents black despite the
-@@ -3360,12 +10653,49 @@ static u32 eng_present_surface(u32 buffer_id)
+@@ -3360,12 +10671,49 @@ static u32 eng_present_surface(u32 buffer_id)
      return eng_current_surface();
  }
  
@@ -24540,7 +24580,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      if (getenv("PS3RECOMP_METAL_FRAME_DUMP") && g.frames % 120 == 0) {
          u32 current = eng_current_surface();
          fprintf(stderr, "[rsx capture] frame=%u buffer=%u selected=%u current=%u draws=%u surfaces=%u\n",
-@@ -3375,9 +10705,38 @@ static void eng_present(u32 buffer_id)
+@@ -3375,9 +10723,38 @@ static void eng_present(u32 buffer_id)
                      i, g.surfaces[i].location, g.surfaces[i].offset,
                      g.surfaces[i].w, g.surfaces[i].h, g.surfaces[i].handle);
      }
@@ -24580,7 +24620,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      g.frames++;
      g.last_guest_draws = g.guest_draws;
      g.guest_draws = 0;
-@@ -3424,13 +10783,14 @@ int rsx_draw_engine_enabled(void)
+@@ -3424,13 +10801,14 @@ int rsx_draw_engine_enabled(void)
  int rsx_draw_engine_init(u32 width, u32 height)
  {
      if (!g.be) return -1;
@@ -24596,7 +24636,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      if (!g.vp_cb) return -1;
      if (g.be->init && g.be->init(g.be->user, g.width, g.height) != 0) {
          free(g.vp_cb); g.vp_cb = NULL;
-@@ -3447,7 +10807,16 @@ int rsx_draw_engine_init(u32 width, u32 height)
+@@ -3447,7 +10825,16 @@ int rsx_draw_engine_init(u32 width, u32 height)
      sink.immediate_vertex = sink_immediate_vertex;
      sink.flip             = sink_flip;
      rsx_dispatch_init(&g.rsx, &sink);
@@ -24613,7 +24653,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      /* Display buffers the title registered before the backend came up. */
      cellGcm_replay_display_buffers_to_engine();
      fprintf(stderr, "[rsx engine] register-file draw engine up (%ux%u)\n",
-@@ -3458,21 +10827,57 @@ int rsx_draw_engine_init(u32 width, u32 height)
+@@ -3458,21 +10845,57 @@ int rsx_draw_engine_init(u32 width, u32 height)
  void rsx_draw_engine_shutdown(void)
  {
      if (!g.be) return;
@@ -24673,7 +24713,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
  
      rsx_draw_engine_set_guest_memory(NULL, NULL);
      free(dc.refs); free(dc.cuts); free(dc.verts); free(dc.immediate);
-@@ -3481,6 +10886,7 @@ void rsx_draw_engine_shutdown(void)
+@@ -3481,6 +10904,7 @@ void rsx_draw_engine_shutdown(void)
      free(g.tex_staging); free(g.vp_cb); free(g.fp_cb); free(g.indices);
      const rsx_draw_backend* be = g.be;
      memset(&g, 0, sizeof g);
@@ -24681,7 +24721,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      g.be = be;
  }
  
-@@ -3497,9 +10903,33 @@ void rsx_draw_engine_method(u32 method, u32 arg)
+@@ -3497,9 +10921,33 @@ void rsx_draw_engine_method(u32 method, u32 arg)
      rsx_dispatch_method(&g.rsx, m, arg);
  }
  
@@ -24715,7 +24755,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
      if (buffer_id >= 8) return;
      eng_display_buffer* d = &g.display_buffers[buffer_id];
      d->location = location;
-@@ -3508,6 +10938,7 @@ void rsx_draw_engine_set_display_buffer(u32 buffer_id, u32 location, u32 offset,
+@@ -3508,6 +10956,7 @@ void rsx_draw_engine_set_display_buffer(u32 buffer_id, u32 location, u32 offset,
      d->width = width;
      d->height = height;
      d->valid = width && height;
@@ -24723,7 +24763,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
  }
  
  void rsx_draw_engine_flush(void)
-@@ -3524,7 +10955,9 @@ void rsx_draw_engine_present(void)
+@@ -3524,7 +10973,9 @@ void rsx_draw_engine_present(void)
       * re-present a double-buffered title's OTHER scanout. Presenting twice is
       * harmless either way -- the engine never clears the surface, so a second
       * present just blits the same image again. */
@@ -24733,7 +24773,7 @@ index 8dff60111014f70f55d3dffd3bfff093fa5ec1b8..0fdfc9d419224dabb04d1e68100c5e2c
  }
  
  void rsx_draw_engine_present_buffer(u32 buffer_id)
-@@ -3551,7 +10984,7 @@ u32 rsx_draw_engine_readback_center(void)
+@@ -3551,7 +11002,7 @@ u32 rsx_draw_engine_readback_center(void)
      const eng_surface* s = &g.surfaces[slot];
      if (!s->handle || s->fmt != RSX_BE_FMT_R8G8B8A8 || !s->w || !s->h) return 0;
      u8 px[4] = { 0, 0, 0, 0 };
@@ -120948,7 +120988,7 @@ new file mode 100644
 +const gt5_upscale_api* gt5_smaa_get(void) { return 0; }
 +#endif
 diff --git a/libs/network/sysNet.c b/libs/network/sysNet.c
-index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2e47130dd 100644
+index 87595f3779116d2001cd933cfef242a1aa51f597..124c5bf0358f01ce2155f94fe68ae31d09578aa9 100644
 --- a/libs/network/sysNet.c
 +++ b/libs/network/sysNet.c
 @@ -50,6 +50,7 @@
@@ -121418,7 +121458,30 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
      return 0;
  }
  
-@@ -602,10 +947,71 @@ static void trace(const char* op, int32_t s, int n, const struct sockaddr_in* a)
+@@ -566,6 +911,22 @@ static int host_recv_flags(int32_t flags)
+     return f;
+ }
+ 
++/* A datagram longer than the title's buffer: the console (BSD) fills the
++ * buffer, drops the rest and returns the buffer's size. Windows fills it too,
++ * but calls that an error (WSAEMSGSIZE). GT5 looks with one byte
++ * (MSG_PEEK | MSG_DONTWAIT) whether another packet waits and takes them all
++ * while the answer is yes; with the error it took one a picture, and a race
++ * with three players, two packets a picture for everyone, ran seconds behind. */
++static int host_dgram_len(int n, uint32_t len)
++{
++#ifdef _WIN32
++    if (n == HOST_SOCKET_ERROR && WSAGetLastError() == WSAEMSGSIZE) return (int)len;
++#else
++    (void)len;
++#endif
++    return n;
++}
++
+ /* PS3_NET_TRACE=1: log every packet sent and every one received (not the
+  * empty polls), with its peer. How a title's own session handshake is seen. */
+ static int net_trace(void)
+@@ -602,10 +963,71 @@ static void trace(const char* op, int32_t s, int n, const struct sockaddr_in* a)
             op, s, ip, a ? ntohs(a->sin_port) : 0, n, err);
  }
  
@@ -121490,7 +121553,7 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
      int n = send(s_sockets[s].host_fd, GUEST_PTR(EA(buf), const char*), (int)len, PS3_NET_HOST_SEND_FLAGS);
      if (net_trace()) trace("send", s, n, NULL);
      return n == HOST_SOCKET_ERROR ? host_fail() : n;
-@@ -617,23 +1023,118 @@ int32_t sys_net_bnet_sendto(int32_t s, const void* buf, uint32_t len, int32_t fl
+@@ -617,23 +1039,119 @@ int32_t sys_net_bnet_sendto(int32_t s, const void* buf, uint32_t len, int32_t fl
      (void)tolen;
      struct sockaddr_in a;
      if (!valid_socket(s)) return fail(SYS_NET_EBADF);
@@ -121607,12 +121670,14 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
 +    }
 +    if (lan_dgram(s)) return sys_net_bnet_recvfrom(s, buf, len, flags, NULL, NULL);   /* opened there */
      if (would_block(s, flags, POLLIN)) return fail(SYS_NET_EWOULDBLOCK);
-     int n = recv(s_sockets[s].host_fd, GUEST_PTR(EA(buf), char*), (int)len, host_recv_flags(flags));
+-    int n = recv(s_sockets[s].host_fd, GUEST_PTR(EA(buf), char*), (int)len, host_recv_flags(flags));
++    int n = host_dgram_len(recv(s_sockets[s].host_fd, GUEST_PTR(EA(buf), char*), (int)len,
++                                host_recv_flags(flags)), len);
 +    if (n > 0) ps3net_rx_count = ps3net_rx_count + 1u;   /* [idle] */
      if (net_trace() && n != HOST_SOCKET_ERROR) trace("recv", s, n, NULL);
      return n == HOST_SOCKET_ERROR ? host_fail() : n;
  }
-@@ -645,6 +1146,8 @@ int32_t sys_net_bnet_recvfrom(int32_t s, void* buf, uint32_t len, int32_t flags,
+@@ -645,6 +1163,8 @@ int32_t sys_net_bnet_recvfrom(int32_t s, void* buf, uint32_t len, int32_t flags,
      socklen_t alen;
      int n;
      if (!valid_socket(s)) return fail(SYS_NET_EBADF);
@@ -121621,7 +121686,7 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
  
      /* psnr's own packets (probe replies, peers' punches) are consumed here;
       * the title only ever sees its own traffic. */
-@@ -652,9 +1155,47 @@ int32_t sys_net_bnet_recvfrom(int32_t s, void* buf, uint32_t len, int32_t flags,
+@@ -652,9 +1172,47 @@ int32_t sys_net_bnet_recvfrom(int32_t s, void* buf, uint32_t len, int32_t flags,
          if (would_block(s, flags, POLLIN)) return fail(SYS_NET_EWOULDBLOCK);
          memset(&a, 0, sizeof(a));
          alen = sizeof(a);
@@ -121654,8 +121719,8 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
 +                continue;
 +            }
 +        } else {
-+            n = recvfrom(s_sockets[s].host_fd, GUEST_PTR(EA(buf), char*), (int)len,
-+                         host_recv_flags(flags), (struct sockaddr*)&a, &alen);
++            n = host_dgram_len(recvfrom(s_sockets[s].host_fd, GUEST_PTR(EA(buf), char*), (int)len,
++                                        host_recv_flags(flags), (struct sockaddr*)&a, &alen), len);
 +            if (n == HOST_SOCKET_ERROR) return host_fail();
 +            if (bind_ip(NULL) && !s_sockets[s].stream && !s_sockets[s].p2p &&
 +                lan_dgram_is_ours(GUEST_PTR(EA(buf), const uint8_t*), n)) {
@@ -121672,7 +121737,7 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
          if (s_sockets[s].p2p && n > 0) {
              uint32_t un = (uint32_t)n;
              uint16_t port = ntohs(a.sin_port);
-@@ -663,14 +1204,151 @@ int32_t sys_net_bnet_recvfrom(int32_t s, void* buf, uint32_t len, int32_t flags,
+@@ -663,14 +1221,151 @@ int32_t sys_net_bnet_recvfrom(int32_t s, void* buf, uint32_t len, int32_t flags,
              n = (int)un;                      /* possibly a peer's, unwrapped */
              a.sin_port = htons(port);
          }
@@ -121824,7 +121889,7 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
  /* ---------------------------------------------------------------------------
   * Socket options
   * -----------------------------------------------------------------------*/
-@@ -739,6 +1417,8 @@ int32_t sys_net_bnet_setsockopt(int32_t s, int32_t level, int32_t optname,
+@@ -739,6 +1434,8 @@ int32_t sys_net_bnet_setsockopt(int32_t s, int32_t level, int32_t optname,
           * dropped; map them when a title's traffic depends on one. */
          printf("[sys_net] setsockopt(%d, level %d, 0x%X) ignored\n", s, level, (unsigned)optname);
      }
@@ -121833,7 +121898,7 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
      return ret == HOST_SOCKET_ERROR ? host_fail() : 0;
  }
  
-@@ -827,6 +1507,9 @@ static int run_poll(const int32_t* gfd, const short* gev, short* grev, int n, in
+@@ -827,6 +1524,9 @@ static int run_poll(const int32_t* gfd, const short* gev, short* grev, int n, in
      for (int i = 0; i < n; i++) {
          grev[i] = 0;
          if (!valid_socket(gfd[i])) { grev[i] = SYS_NET_POLLNVAL; nval++; continue; }
@@ -121843,7 +121908,7 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
          hp[nh].fd = s_sockets[gfd[i]].host_fd;
          hp[nh].events = 0;
          if (gev[i] & SYS_NET_POLLIN)  hp[nh].events |= POLLIN;
-@@ -989,6 +1672,19 @@ uint32_t sys_net_bnet_gethostbyname(const char* name)
+@@ -989,6 +1689,19 @@ uint32_t sys_net_bnet_gethostbyname(const char* name)
      uint32_t h = scratch(&s_hostent_ea, HOSTENT_SCRATCH);
      struct addrinfo hints, *res = NULL;
      if (!host || !h) return 0;
@@ -121863,7 +121928,7 @@ index 87595f3779116d2001cd933cfef242a1aa51f597..91a8c7bc8dcf6fd884d857e3f800c3b2
  
      memset(&hints, 0, sizeof(hints));
      hints.ai_family = AF_INET;
-@@ -1083,6 +1779,9 @@ void ps3_net_host_register(unsigned int (*guest_alloc)(unsigned int size, unsign
+@@ -1083,6 +1796,9 @@ void ps3_net_host_register(unsigned int (*guest_alloc)(unsigned int size, unsign
      };
      s_alloc = guest_alloc;
      net_startup();
@@ -133652,7 +133717,7 @@ index 0000000000000000000000000000000000000000..804aaac6eec1a23719626c21ce29d744
 +unsigned long long ps3_ms_now(void) { return 0; }
 +#endif
 diff --git a/libs/video/tests/test_rsx_draw_engine.c b/libs/video/tests/test_rsx_draw_engine.c
-index 8099901af64e29322c8584e9c3bc9c636acd6179..dcf624b9d0638f32bc5d0e7447fbd55c7ae7a853 100644
+index 8099901af64e29322c8584e9c3bc9c636acd6179..24efa02b6c47921699d82376c87227388fbda7d9 100644
 --- a/libs/video/tests/test_rsx_draw_engine.c
 +++ b/libs/video/tests/test_rsx_draw_engine.c
 @@ -714,6 +714,52 @@ static void test_texture_lookup_memo(void)
@@ -133788,7 +133853,39 @@ index 8099901af64e29322c8584e9c3bc9c636acd6179..dcf624b9d0638f32bc5d0e7447fbd55c
            "after a clear and a new depth pass the read takes a new snapshot (%d)",
            stub.n_depth_snapshot);
      CHECK(!stub.alive[first], "the stale snapshot was released");
-@@ -2438,11 +2529,545 @@ static void test_clear_rect(void)
+@@ -2427,6 +2518,31 @@ static void test_clear_rect(void)
+           g_rect.n_depth - rects_before, stub.n_clear_ds - wholes_before);
+     engine_down();
+ 
++    /* GT5's shadow map: DEPTH16, three layers one below the other. The farthest is cleared and drawn first, the
++     * nearest is cleared last, through a clip of its own that the clear fills: the other two must keep what was drawn. */
++    engine_up_with(&be);
++    memset(&g_rect, 0, sizeof g_rect);
++    m(M_CONTEXT_DMA_ZETA, DMA_LOCAL);
++    m(M_ZETA_OFFSET, ZETA_OFFSET);
++    m(M_SURFACE_FORMAT, 8u | (1u << 5));                /* A8R8G8B8, Z16 */
++    m(M_SURFACE_CLIP_H, 128u << 16);
++    m(M_SURFACE_CLIP_V, 192u << 16);
++    m(M_SCISSOR_H, 128u << 16);
++    m(M_SCISSOR_V, (64u << 16) | 128u);
++    m(M_CLEAR_BUFFERS, 0x01u);
++    draw_triangle();
++    m(M_SCISSOR_V, (64u << 16) | 64u);
++    m(M_CLEAR_BUFFERS, 0x01u);
++    draw_triangle();
++    const int layers_whole = stub.n_clear_ds, layers_rect = g_rect.n_depth;
++    m(M_SURFACE_CLIP_V, 64u << 16);
++    m(M_SCISSOR_V, 64u << 16);
++    m(M_CLEAR_BUFFERS, 0x01u);
++    CHECK(stub.n_clear_ds == layers_whole && g_rect.n_depth == layers_rect + 1 && RECT_IS(g_rect.depth_rect, 0u, 0u, 128u, 64u),
++          "the nearest layer's clear leaves a shadow map's other layers alone (%d whole; %u,%u %ux%u)",
++          stub.n_clear_ds - layers_whole, g_rect.depth_rect[0], g_rect.depth_rect[1], g_rect.depth_rect[2], g_rect.depth_rect[3]);
++    engine_down();
++
+     /* A backend without the rectangle hooks keeps the whole-target clear. */
+     engine_up();
+     m(M_SCISSOR_H, (128u << 16) | 128u);
+@@ -2438,11 +2554,545 @@ static void test_clear_rect(void)
      engine_down();
  }
  
@@ -134334,7 +134431,7 @@ index 8099901af64e29322c8584e9c3bc9c636acd6179..dcf624b9d0638f32bc5d0e7447fbd55c
      /* Three vertices of float4 position, so the fetch has something real to
       * read: the engine treats an unreadable ATTR0 as a failed group. */
      for (u32 i = 0; i < 3 * 4; i++) {
-@@ -2450,15 +3075,18 @@ int main(void)
+@@ -2450,15 +3100,18 @@ int main(void)
          p[0] = 0x3F; p[1] = 0x80; p[2] = 0; p[3] = 0;    /* 1.0f big-endian */
      }
  
@@ -134353,7 +134450,7 @@ index 8099901af64e29322c8584e9c3bc9c636acd6179..dcf624b9d0638f32bc5d0e7447fbd55c
      test_indexed_draws();
      test_scissor();
      test_readback();
-@@ -2483,6 +3111,9 @@ int main(void)
+@@ -2483,6 +3136,9 @@ int main(void)
      test_immediate_compositor();
      test_immediate_packed_zero_and_inline();
      test_clear_rect();
@@ -187195,3 +187292,48 @@ index 0cda949f88d14ec8f1ab0a82bc6cb876234ca03e..f8c065a3ac6a50a297e38b01a7db9857
      return 0;
  #else
      const long N = 2000000;
+diff --git a/libs/network/tests/test_sys_net.c b/libs/network/tests/test_sys_net.c
+index e9f78886acbe79b8fa26270ee86ba0b49c302fa7..dcb2c62c0bf0571ee25819c25e6c01318b26c8c9 100644
+--- a/libs/network/tests/test_sys_net.c
++++ b/libs/network/tests/test_sys_net.c
+@@ -23,6 +23,12 @@ int  spu_coh_is_reserved(uint32_t addr) { (void)addr; return 0; }
+ void spu_lockline_lock(void) {}
+ void spu_lockline_unlock(void) {}
+ void spu_coh_notify_write(uint32_t addr) { (void)addr; }
++void spu_lockline_lock_span(uint32_t ea, uint32_t size) { (void)ea; (void)size; }
++void spu_lockline_unlock_span(uint32_t ea, uint32_t size) { (void)ea; (void)size; }
++void spu_coh_notify_write_ppu(uint32_t addr) { (void)addr; }
++void spu_coh_ppu_after(uint32_t addr) { (void)addr; }
++unsigned char g_vm_page_bitmap[65536 / 8];
++volatile int g_vm_pages_exact;
+ void ps3_ww_report_inline(uint32_t addr, uint64_t val, int width) { (void)addr; (void)val; (void)width; }
+ static uint16_t s_p2p_port = 36658;
+ uint16_t np_psnr_p2p_port(void) { return s_p2p_port; }
+@@ -140,6 +146,27 @@ int main(void)
+     assert(memcmp(vm_base + BUF, "hello", 5) == 0);
+     assert(vm_read32(ADDR_B + 4) == LOOP);
+ 
++    /* A packet longer than the buffer: the buffer is filled and its size
++     * returned, no error (Windows says WSAEMSGSIZE). GT5's receive loop looks
++     * with one byte whether another packet waits: three sent, three taken. */
++    memset(vm_base + BUF, 'x', 120);
++    for (int i = 0; i < 3; i++) assert(call("sendto", b, BUF, 120, 0, ADDR_A, 16) == 120);
++    assert(C3("socketpoll", POLLFD, 1, 1000) == 1);
++    {
++        int taken = 0;
++        do {
++            assert(call("recvfrom", a, BUF, 1500, SYS_NET_MSG_DONTWAIT, ADDR_B, LEN) == 120);
++            taken++;
++        } while (call("recv", a, BUF, 1, SYS_NET_MSG_PEEK | SYS_NET_MSG_DONTWAIT, 0, 0) == 1);
++        assert(taken == 3);
++    }
++    memcpy(vm_base + BUF, "longer", 6);
++    assert(call("sendto", b, BUF, 6, 0, ADDR_A, 16) == 6);
++    memset(vm_base + BUF, 0, 16);
++    vm_write32(LEN, 16);
++    assert(call("recvfrom", a, BUF, 4, 0, ADDR_B, LEN) == 4);          /* the rest is gone */
++    assert(!memcmp(vm_base + BUF, "long\0", 5) && vm_read32(ADDR_B + 4) == LOOP);
++
+     /* Nothing queued: SO_NBIO and MSG_DONTWAIT both give -1 / EWOULDBLOCK (35). */
+     assert((uint32_t)call("recvfrom", a, BUF, 64, SYS_NET_MSG_DONTWAIT, 0, 0) == 0x80010223u);
+     assert(errno_cell() == SYS_NET_EWOULDBLOCK);

@@ -35,6 +35,7 @@ namespace Gt5Launcher
         public readonly MoveWork Move;
         public readonly Devices Devices = new Devices();
         public readonly ControlFiles Controls;
+        public readonly HdRepair HdPack;
         public Shell Shell;
         public Action Close = delegate { }, Down = delegate { }, Front = delegate { };
         public Func<bool> IsSmall = delegate { return false; };
@@ -51,6 +52,7 @@ namespace Gt5Launcher
             Work.Logs = P.Logs; Work.Gt5 = P.Gt5;
             Game = new Game(this); Up = new Updater(this); Version = new VersionWork(this); Saves = new SaveWork(this); Mods = new Mods(this); Cars = new Cars(this);
             Lan = new Lan(this); Party = new Party(this); Parts = new Parts(this); Report = new Reporter(this); Move = new MoveWork(this); Rows = new Rows(this);
+            HdPack = new HdRepair(P.Gt5, delegate { return Busy; }, Later, After, delegate (string l) { ProblemReport.Log(P, l); });
         }
 
         // What the start of the launcher sets right or looks up, once its window is there.
@@ -64,6 +66,7 @@ namespace Gt5Launcher
             Party.Resume();
             Up.LookAside();
             if (S.Get("GT5_LAUNCHER_AUTOCHECK") == "1") Up.Check();        // off is written as nothing
+            HdPack.Look();
         }
 
         public void Later(Action a) { ui.BeginInvoke(DispatcherPriority.Normal, a); }
@@ -126,6 +129,7 @@ namespace Gt5Launcher
             if (Busy) { Say(T.Get("e.busy")); return false; }
             if (Game.Up) { Say(T.Get("fail.game")); return false; }
             Cars.Pass.Stop();                                        // (it reads what is about to change; it starts again when it is needed)
+            HdPack.Stop();
             return true;
         }
         public string Script(string name) { return Path.Combine(P.Gt5, "scripts", name); }

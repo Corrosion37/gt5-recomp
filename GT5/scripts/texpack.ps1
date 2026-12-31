@@ -25,6 +25,10 @@ try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false) } catch {
 $src = @((Join-Path $root 'launcher\GT5TexPack.cs'), (Join-Path $root 'share_docs\launcher\GT5TexPack.cs')) |
        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 $exe = Join-Path $root 'GT5TexPack.exe'
+# Left behind when this was ended while the tool was being built.
+Get-ChildItem -LiteralPath $root -Filter 'GT5TexPack.new-*.exe' -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^GT5TexPack\.new-[0-9a-f]{32}\.exe$' -and $_.LastWriteTimeUtc -lt [DateTime]::UtcNow.AddHours(-1) } |
+    Remove-Item -Force -ErrorAction SilentlyContinue
 if (-not $src -and -not (Test-Path -LiteralPath $exe)) { Stop-AddOn 1 "launcher\GT5TexPack.cs is missing: update first." 'Update first' }
 
 if ($src -and (-not (Test-Path -LiteralPath $exe) -or (Get-Item -LiteralPath $exe).LastWriteTimeUtc -lt (Get-Item -LiteralPath $src).LastWriteTimeUtc)) {

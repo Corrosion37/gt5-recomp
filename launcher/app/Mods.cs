@@ -533,13 +533,16 @@ namespace Gt5Launcher
         {
             if (A.Look) return;
             string to = Path.Combine(Textures(on ? "replace" : "off"), name);
+            A.HdPack.Stop();
             try { Directory.CreateDirectory(Path.GetDirectoryName(to)); Directory.Move(Path.Combine(Textures(on ? "off" : "replace"), name), to); }
             catch (Exception e) { A.Say(e.Message); Changed(); }
+            A.HdPack.Look();
         }
         public void RemovePack(string name, bool on)
         {
             if (A.Look) return;
             if (name.StartsWith("HD pack x", StringComparison.Ordinal)) { TexPack("m.hd", null, "remove", "--hd"); return; }
+            A.HdPack.Stop();
             try { Directory.Delete(Path.Combine(Textures(on ? "replace" : "off"), name), true); } catch (Exception e) { A.Say(e.Message); }
             Changed();
         }

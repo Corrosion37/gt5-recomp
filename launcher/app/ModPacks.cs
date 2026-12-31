@@ -13,6 +13,76 @@ using D = System.Drawing;
 
 namespace Gt5Launcher
 {
+    // A pack of HD textures that GT5TexPack made before version 3 (the port up to v1.6.0: versions 1 and 2) turned cars black, or took away what mirrors in
+    // them. It is put right by itself: "GT5TexPack mend" takes out what is wrong (the game shows its own texture there) and makes that again,
+    // behind everything else. The tables of numbers go at once, also while the game runs: their names say enough, that takes a moment, and they
+    // are what made cars black. Looking through the rest and making it again wait until the game isn't running. Nothing waits for it. Another job that changes the packs ends it;
+    // it carries on a minute later, or the next time the launcher starts.
+    class HdRepair
+    {
+        readonly string gt5, script; readonly Func<bool> busy; readonly Action<Action> later; readonly Action<int, Action> after; readonly Action<string> log;
+        HelperProcess hp; bool looking, soon;
+        public HdRepair(string gt5, Func<bool> busy, Action<Action> later, Action<int, Action> after, Action<string> log) { this.gt5 = gt5; script = gt5 == null ? "" : Path.Combine(gt5, "scripts", "texpack.ps1"); this.busy = busy; this.later = later; this.after = after; this.log = log; }
+        public bool On { get { return hp != null; } }
+
+        // Versions 1 (the port up to v1.5.0) and 2 (v1.6.0) made the same things wrong. Any other name, or none: left alone.
+        static readonly Regex Old = new Regex("^settings (?:scale [1-9][0-9]* .*|liveries) tool GT5TexPack [12]$");
+        // Has a pack in use something to put right? Its pack.txt says which version made it, and what is still to be made again.
+        public static bool Needed(string gt5)
+        {
+            string dir = Path.Combine(gt5, "textures", "replace");
+            if (!Directory.Exists(dir)) return false;
+            foreach (string pack in Directory.GetDirectories(dir))
+            {
+                string f = Path.Combine(pack, "pack.txt");
+                if (!File.Exists(f)) continue;
+                var open = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string head = "";
+                foreach (string l in File.ReadLines(f))
+                    if (l.StartsWith("settings ", StringComparison.Ordinal)) head = l;
+                    else if (l.StartsWith("again ", StringComparison.Ordinal)) open.Add(l.Substring(6).Trim());
+                    else if (open.Count > 0 && (l.StartsWith("done ", StringComparison.Ordinal) || l.StartsWith("mine ", StringComparison.Ordinal)) && l.Length > 21) open.Remove(l.Substring(5, 16));
+                if (Old.IsMatch(head) || open.Count > 0 && head.StartsWith("settings scale ", StringComparison.Ordinal) && head.EndsWith(" tool GT5TexPack 3", StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
+        public void Look()
+        {
+            if (gt5 == null || looking || hp != null) return;
+            looking = true;
+            ThreadPool.QueueUserWorkItem(delegate { bool yes = false; try { yes = Needed(gt5); } catch { } later(delegate { looking = false; if (yes) Start(); }); });
+        }
+        void Start()
+        {
+            if (hp != null) return;
+            if (busy()) { Soon(); return; }
+            var p = new HelperProcess();
+            try { p.Start(script, new[] { "mend" }, gt5, null); } catch { return; }
+            hp = p;
+            var th = new Thread(delegate ()
+            {
+                string said = ""; bool over;
+                do
+                {
+                    over = p.Ended;
+                    foreach (var i in p.Take()) if (i.Kind == 0 && (i.Text.StartsWith("MENDED ") || i.Text.Contains(" are out of it") || i.Text.Contains(" were wrong ") || i.Text.StartsWith("Stopped"))) { said = i.Text; log("HD textures: " + said); }
+                    if (!over) Thread.Sleep(250);
+                } while (!over);
+                later(delegate { p.Close(); if (hp == p) hp = null; });
+            });
+            th.IsBackground = true; th.Start();
+        }
+        // The packs' files are needed now.
+        public void Stop()
+        {
+            var p = hp; if (p == null) return;
+            hp = null; p.Stop();
+            for (int i = 0; i < 40 && !p.Ended; i++) Thread.Sleep(50);
+            Soon();
+        }
+        void Soon() { if (soon) return; soon = true; after(60000, delegate { soon = false; Look(); }); }
+    }
+
     // The game saves the textures it shows while one drives (PS3_TEX_DUMP); a pack is made of those, twice or four times as large.
     static class HdTextures
     {
@@ -101,7 +171,7 @@ namespace Gt5Launcher
                         var m = Name.Match(f.Name);
                         if (!m.Success || m.Groups[5].Success) continue;
                         int w = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture), h = int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture);
-                        if (w < 16 && h < 16) continue;
+                        if (w < 16 && h < 16 || Math.Min(w, h) <= 8) continue;      // (nothing to gain, or a table of numbers: GT5TexPack leaves them)
                         bool dds = m.Groups[6].Value.Equals("dds", StringComparison.OrdinalIgnoreCase); string hash = m.Groups[1].Value, id;
                         if (only == "world" && !dds || only == "cars" && !(dds && car.ContainsKey(hash)) || only == "standard" && !(dds && car.TryGetValue(hash, out id) && !prem.ContainsKey(id))) continue;
                         double point = !dds ? 2 : m.Groups[4].Value.Equals("dxt1", StringComparison.OrdinalIgnoreCase) ? 0.5 * 4 / 3 : 4.0 / 3;

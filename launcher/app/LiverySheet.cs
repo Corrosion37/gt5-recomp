@@ -170,9 +170,13 @@ namespace Gt5Launcher
                                    Turn = Num(d, "turn", 0), Edge = Num(d, "edge", 0), See = Num(d, "see", 1), Flip = ModTools.True(d, "flip"), Off = ModTools.True(d, "off") };
             Color c; if (Hex(ModTools.Str(d, "colour"), out c)) p.Colour = c; if (Hex(ModTools.Str(d, "second"), out c)) p.Second = c;
             p.W = Math.Max(1, Math.Min(20000, p.W)); p.H = Math.Max(1, Math.Min(20000, p.H)); p.See = Math.Max(0, Math.Min(1, p.See)); p.Edge = Math.Max(0, Math.Min(50, p.Edge));
-            if (Path.GetFileName(p.What) != p.What) p.What = "";        // (a picture lies beside the file, nowhere else)
+            if (Array.IndexOf(Fonts, p.Font) < 0) p.Font = "";                 // (the name of a font can be a place on somebody's PC: only ours)
+            if (p.Text.Length > 200) p.Text = p.Text.Substring(0, 200);  // (a text without an end would hold the launcher up)
+            if (!Beside(p.What)) p.What = "";                           // (a picture lies beside the file, nowhere else)
             return p;
         }
+        // A name and nothing more: no drive, no folder, no part of a file (a:b), none that Windows keeps for itself.
+        public static bool Beside(string n) { return n.Length < 120 && n.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && n.IndexOf("..", StringComparison.Ordinal) < 0 && n.TrimEnd('.', ' ') == n && !Regex.IsMatch(n, @"^\s*(con|prn|aux|nul|com\d|lpt\d)\s*(\.|$)", RegexOptions.IgnoreCase); }
         static double Round(double v) { return Math.Round(v, 3); }
         static double Num(Dictionary<string, object> d, string k, double def)
         {
@@ -290,11 +294,18 @@ namespace Gt5Launcher
             if (Dir == null) return;
             string f = Finished(Dir, Sheet.Hash), own = Own(Dir, Sheet.Hash);
             // (painted over since in another program: that is what counts)
-            if (File.Exists(own) && (f == null || File.GetLastWriteTimeUtc(f) < File.GetLastWriteTimeUtc(own).AddSeconds(10))) { Take(File.ReadAllText(own)); return; }
+            if (File.Exists(own) && (f == null || File.GetLastWriteTimeUtc(f) < File.GetLastWriteTimeUtc(own).AddSeconds(10))) { if (new FileInfo(own).Length > 16 << 20) throw new InvalidDataException("the file with the pieces is too large"); Take(File.ReadAllText(own)); Fits(); return; }
             if (f == null) return;
             string name = Bring(f); if (name == null) return;
             Pieces.Add(new LivPiece { Kind = "picture", What = name, X = Sheet.W / 2.0, Y = Sheet.H / 2.0, W = Sheet.W, H = Sheet.H });
         }
+        // More than can be held: nothing is loaded.
+        void Fits()
+        {
+            if (Pieces.Count > 1000) throw new InvalidDataException("too many pieces"); long all = 0; var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in Pieces) if (p.Kind == "picture" && p.What != "" && seen.Add(p.What)) { string f = Path.Combine(Layers(Dir), p.What); if (!File.Exists(f)) continue; try { using (var s = File.OpenRead(f)) { var b = BitmapDecoder.Create(s, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0]; double k = Shrink(b.PixelWidth, b.PixelHeight); all += (long)(b.PixelWidth * k * (b.PixelHeight * k)); } } catch { } if (all > 120000000) throw new InvalidDataException("its pictures are too large"); }
+        }
+        static double Shrink(int w, int h) { return Math.Min(1, 4096.0 / Math.Max(w, h)); }
         static string Finished(string dir, string hash) { var f = Finisheds(dir, hash); return f.Length == 0 ? null : f[0]; }
         static string[] Finisheds(string dir, string hash)
         {
@@ -309,7 +320,7 @@ namespace Gt5Launcher
             foreach (string h in l.ToArray())
             {
                 string own = Own(dir, h); if (!File.Exists(own)) continue;
-                try { foreach (string a in Js.Strings(ModTools.Json(File.ReadAllText(own)), "again")) if (!File.Exists(Own(dir, a))) l.Remove(a); } catch { }
+                try { foreach (string a in Js.Strings(ModTools.Json(new FileInfo(own).Length > 16 << 20 ? "" : File.ReadAllText(own)), "again")) if (Regex.IsMatch(a, "^[0-9A-Fa-f]{16}\\z") && !File.Exists(Own(dir, a))) l.Remove(a); } catch { }
             }
             return l;
         }
@@ -334,8 +345,8 @@ namespace Gt5Launcher
         {
             using (var ms = new MemoryStream(b))
             {
-                int w; using (var m2 = new MemoryStream(b)) w = BitmapDecoder.Create(m2, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0].PixelWidth;
-                var i = new BitmapImage(); i.BeginInit(); i.CacheOption = BitmapCacheOption.OnLoad; i.StreamSource = ms; if (w > 4096) i.DecodePixelWidth = 4096; i.EndInit(); i.Freeze(); return i;
+                int w, h; using (var m2 = new MemoryStream(b)) { var f = BitmapDecoder.Create(m2, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0]; w = f.PixelWidth; h = f.PixelHeight; } if ((long)w * h > 200000000) throw new InvalidDataException("too large"); double k = Shrink(w, h);
+                var i = new BitmapImage(); i.BeginInit(); i.CacheOption = BitmapCacheOption.OnLoad; i.StreamSource = ms; if (k < 1) i.DecodePixelWidth = Math.Max(1, (int)(w * k)); i.EndInit(); i.Freeze(); return i;
             }
         }
         public BitmapSource Pic(string name)

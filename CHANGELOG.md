@@ -7,6 +7,16 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 > or repeated frames (fixed on 4 Nov and 9 Nov), so treat them as rough before-and-after comparisons.
 > From 9 Nov on, numbers are the game's own frames.
 
+## 31 Dec 2026
+
+🏷️ Released as **v1.6.1**
+
+🔧 **Fixed**
+- **Online and LAN races with three or more players**: the other cars flew around and stood where they had been seconds before. They are where they belong now, also after a stutter with two players (SneadFairway). Everyone in the room needs this version.
+- **Steam Deck, Linux and Vulkan on Windows**: cars a few metres away had no sun shadow, or one cut off in a straight line. Every car has its whole shadow now (xuyi224, Sgt. Bilko).
+- **HD textures**: cars like the McLaren MP4-12C or the Corvette ZR1 turned black, and the paint of older cars went matte. A pack you made before is repaired by itself (jessrt426, TacticalTurtleneck).
+- **Livery editor**: a livery from someone else could name a font on another computer, and Windows would try to fetch it from there. Fonts come from this PC only now.
+
 ## 30 Dec 2026
 
 🏷️ Released as **v1.6.0**
