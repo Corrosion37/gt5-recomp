@@ -5,6 +5,7 @@ Every release of the port, newest first. The details of each are on the
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.6.4](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.6.4) | 31 Dec 2026 | Clear windscreens on Linux, vibration on every game version |
 | [v1.6.3](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.6.3) | 31 Dec 2026 | Sharper main menu, kerbs you can feel |
 | [v1.6.2](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.6.2) | 31 Dec 2026 | HD textures: guard rails stay in sight, no shade on sunny road |
 | [v1.6.1](https://github.com/MormonFTP-hub/gt5-recomp/releases/tag/v1.6.1) | 31 Dec 2026 | Online races with three and more players; car shadows on Steam Deck and Linux; HD textures keep the cars' paint |

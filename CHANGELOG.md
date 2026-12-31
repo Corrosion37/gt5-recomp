@@ -9,6 +9,12 @@ release on the tested rig in [STATUS.md](STATUS.md) unless a day says otherwise.
 
 ## 31 Dec 2026
 
+🏷️ Released as **v1.6.4**
+
+🔧 **Fixed**
+- **Clear windscreens on Linux and Steam Deck**: with a game update (2.xx), the windows in the cockpit view showed the last picture instead of the road. The Vulkan renderer on Windows had it too (cause and repair by frey0r, [#262](https://github.com/MormonFTP-hub/gt5-recomp/issues/262)).
+- **Detailed vibration with a game update (2.xx)**: only gear changes and hits could be felt. Kerbs, grass, slides and bumps are there now, on every controller. **Bump strength** reads the right numbers there too (JohnnyGusta).
+
 🏷️ Released as **v1.6.3**
 
 🔧 **Fixed**

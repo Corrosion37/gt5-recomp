@@ -95,6 +95,7 @@ typedef int tm_socket;
 #include "gt5_highlights.h"
 #endif
 #include "gt5_gt7.h"   // [gt7]
+#include "gt5_find.h"   // the release
 #include "gt5_bumps.h" // [bumps]
 #include "gt5_chat.h"  // [chat]
 #ifndef _WIN32
@@ -644,11 +645,15 @@ void read_wheels(uint32_t car, Gt5CarState* st, float* road_out)
 //         slow corner is grass
 //   +0xc5 (a byte) 2 and 10 only in short runs at the road's edge, one side at a time, with springs three to five times
 //         as quick: taken as kerbs
-// 1: they make sense. After too many that don't they are never used again, and the haptics go by the wheels' speeds alone.
+// That is 1.00, Europe's and Asia's. In every 2.xx what comes from +0xa4 on lies 12 bytes further on (the suspension's own code, which writes
+// them, is the same otherwise: 0x0054828C on 1.00, 0x004A56F8 on 2.11, 0x004A72CC on 2.17, 0x005DB4B4 on Asia's 2.01); +0x08 and +0x10 don't.
+// 1: they make sense. After too many that don't, or wheels that carry nothing while the car drives, they are never used again, and the
+// haptics go by the wheels' speeds alone.
 bool read_corners(uint32_t car, float speed_ms, float* out)
 {
-    static int bad;
+    static int bad, empty;
     static bool said;
+    static const uint32_t on = [] { const int r = gt5_find_release(); return r == GT5_REL_EU100 || r == GT5_REL_AS100 ? 0u : 12u; }();
     if (bad > 300) return false;
     const uint32_t p = rd32(rd32(car + kCarObjStatus + kStatusAuto) + kAutoPhys);
     const float slow = 0.1f + 0.9f * fminf(1.0f, fabsf(speed_ms) * (3.6f / 50.0f));
@@ -656,8 +661,8 @@ bool read_corners(uint32_t car, float speed_ms, float* out)
     bool ok = true;
     for (int i = 0; i < 4; i++) {
         const uint32_t w = p + kPWheel + kPWheelStride * (uint32_t)i;
-        out[i] = rdf(w + 0xb8); out[4 + i] = rdf(w + 0xb0); out[8 + i] = rdf(w + 0x10); out[12 + i] = rdf(w + 0x08);
-        const int ground = rd8(w + 0xc5);
+        out[i] = rdf(w + on + 0xb8); out[4 + i] = rdf(w + on + 0xb0); out[8 + i] = rdf(w + 0x10); out[12 + i] = rdf(w + 0x08);
+        const int ground = rd8(w + on + 0xc5);
         out[12 + i] /= slow;
         out[16 + i] = ground == 2 || ground == 10 ? 1.0f : 0.0f;
         out[20 + i] = (float)ground;
@@ -665,6 +670,8 @@ bool read_corners(uint32_t car, float speed_ms, float* out)
              finite_in(out[8 + i], 0.0f, 181.0f) && finite_in(out[12 + i], 0.0f, 2.0f / slow);
         all += out[i];
     }
+    // Nothing on any wheel: a car in the air, for a second or two. Many times that and it's the wrong place.
+    if (all > 500.0f) empty = 0; else if (fabsf(speed_ms) > 5.0f && ++empty > 900) ok = false;
     if (!ok || all > 120000.0f) {
         if ((bad += 10) > 300)
             fprintf(stderr, "[telemetry] the wheels' loads and springs can't be read here: haptics from the wheels' speeds only\n");
