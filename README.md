@@ -9,6 +9,7 @@
   <a href="#master-mod"><img src="https://img.shields.io/badge/GT5_Master_Mod-supported-34C759?style=for-the-badge" alt="The GT5 Master Mod is supported"></a>
   <img src="https://img.shields.io/badge/license-MIT-E8312F?style=for-the-badge" alt="MIT license">
   <a href="https://discord.gg/xvhGcuD7Kk"><img src="https://img.shields.io/badge/Discord-join_the_Workshop-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord: join the Workshop"></a>
+  <a href="https://ko-fi.com/mormonftp"><img src="https://img.shields.io/badge/Ko--fi-tip_any_amount-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Ko-fi: tip any amount"></a>
 </p>
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
@@ -20,8 +21,7 @@
   <a href="CHANGELOG.md"><b>Changelog</b></a> ·
   <a href="STATUS.md"><b>Status</b></a> ·
   <a href="MODDING.md"><b>Modding</b></a> ·
-  <a href="https://discord.gg/xvhGcuD7Kk"><b>Discord</b></a> ·
-  <a href="https://ko-fi.com/mormonftp"><b>Ko-fi</b></a>
+  <a href="https://discord.gg/xvhGcuD7Kk"><b>Discord</b></a>
 </p>
 <p align="center">
   <a href="https://discord.gg/xvhGcuD7Kk"><img src="docs/discord.png" width="100%" alt="Join MormonFTP's Workshop on Discord: install help, test reports, new releases and racing talk"></a>
